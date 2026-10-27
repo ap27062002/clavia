@@ -1,0 +1,861 @@
+// The playbook page (the reference's playbook-view.js pbRender): an index of
+// clauses down the left — numbered sections that fold, rename in place and
+// take clauses dragged between them — and one sheet with every clause laid out
+// as its positions: Starting Position, Not acceptable, Fallback, Fallback 2…
+// Every text is typed into where it is read; an older version reads only.
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { toast } from 'sonner'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import PopMenu from '@/clavia/chat/PopMenu'
+import { blankClause, usePlaybookStore } from '@/clavia/data/playbookStore'
+import type { Clause, Playbook } from '@/clavia/data/playbooks'
+import { NavIcon } from '@/clavia/icons'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+
+/* ── marks and glyphs, from the reference ── */
+const TRI = 'M8 11.6c-.25 0-.5-.13-.63-.36L4.6 6.5c-.28-.5.08-1.1.64-1.1h5.52c.56 0 .92.6.64 1.1l-2.77 4.74c-.13.23-.38.36-.63.36z'
+type PosKind = 'preferred' | 'walkaway' | 'fallback'
+function Mark({ k }: { k: PosKind }) {
+  return (
+    <span className="pbv-mark" data-k={k}>
+      {k === 'preferred' ? (
+        <svg viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6.8" fill="#DDF2E3" />
+          <circle cx="8" cy="8" r="3.5" fill="#1A8A3F" />
+        </svg>
+      ) : k === 'walkaway' ? (
+        <svg viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6.8" fill="#FBE1DD" />
+          <path d={TRI} transform="matrix(1 0 0 -1 0 16.3)" fill="#D2332B" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6.8" fill="#FDEBCF" />
+          <path d={TRI} fill="#F08A12" />
+        </svg>
+      )}
+    </span>
+  )
+}
+const S = (props: { vb?: string; w?: number; d: string; fill?: boolean }) => (
+  <svg
+    viewBox={props.vb ?? '0 0 16 16'}
+    fill={props.fill ? 'currentColor' : 'none'}
+    stroke={props.fill ? 'none' : 'currentColor'}
+    strokeWidth={props.w ?? 1.3}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    dangerouslySetInnerHTML={{ __html: props.d }}
+  />
+)
+const G = {
+  panel: <S d='<rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6.2 2.5v11"/>' />,
+  addClause: <S w={1.25} d='<rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.3 6.4h5.4M5.3 9.4h3.2"/>' />,
+  addSection: <S w={1.25} d='<path d="M2.5 4h11"/><rect x="2.5" y="7" width="11" height="2.6" rx="1"/><rect x="2.5" y="11.4" width="11" height="2.6" rx="1"/>' />,
+  collapseAll: <S d='<path d="M5 2.6 8 5.4l3-2.8M5 13.4 8 10.6l3 2.8"/>' />,
+  expandAll: <S d='<path d="M5 5.6 8 2.8l3 2.8M5 10.4 8 13.2l3-2.8"/>' />,
+  grip: (
+    <svg viewBox="0 0 12 14" fill="currentColor">
+      {[3, 7, 11].flatMap((y) => [<circle key={`a${y}`} cx="3.5" cy={y} r="1.15" />, <circle key={`b${y}`} cx="8.5" cy={y} r="1.15" />])}
+    </svg>
+  ),
+  pencil: <S d='<path d="M10.6 2.9l2.5 2.5L6 12.5 3 13l.5-3z"/>' />,
+  trash: <S vb="0 0 24 24" w={1.6} d='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>' />,
+  x: <S w={1.5} d='<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>' />,
+  chev: <S w={1.4} d='<path d="M6 3.5 10.5 8 6 12.5"/>' />,
+  search: <S vb="0 0 24 24" w={1.7} d='<circle cx="11" cy="11" r="7"/><path d="m21 21-5.2-5.2"/>' />,
+}
+const POS_LABEL: Record<PosKind, string> = { preferred: 'Starting Position', walkaway: 'Not acceptable', fallback: 'Fallback' }
+
+interface Group {
+  name: string
+  clauses: Clause[]
+}
+/* sections are the distinct names, in the order they first appear */
+const groupsOf = (clauses: Clause[]): Group[] => {
+  const out: Group[] = []
+  for (const c of clauses) {
+    const name = c.section || 'General'
+    let g = out.find((x) => x.name === name)
+    if (!g) out.push((g = { name, clauses: [] }))
+    g.clauses.push(c)
+  }
+  return out
+}
+
+/** A field typed into where it is read; the textarea grows to fit (field-sizing in clavia.css). */
+function Field({
+  tag,
+  value,
+  onChange,
+  className,
+  placeholder,
+  ariaLabel,
+  focusOnMount,
+}: {
+  tag: 'input' | 'textarea'
+  value: string
+  onChange: (v: string) => void
+  className: string
+  placeholder: string
+  ariaLabel?: string
+  focusOnMount?: boolean
+}) {
+  const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (focusOnMount) setTimeout(() => ref.current?.focus({ preventScroll: true }), 300)
+  }, [focusOnMount])
+  const props = {
+    ref,
+    className,
+    placeholder,
+    'aria-label': ariaLabel,
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
+  }
+  return tag === 'input' ? <input {...props} /> : <textarea rows={1} {...props} />
+}
+
+export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | null }) {
+  const editable = vi == null
+  const src = editable ? pb : pb.versions![vi]!.snap
+  const edit = usePlaybookStore((s) => s.edit)
+  const idxHidden = useArtifactStore((s) => s.idxHidden)
+  const setIdxHidden = useArtifactStore((s) => s.setIdxHidden)
+  const flash = useArtifactStore((s) => s.flash)
+  const setFlash = useArtifactStore((s) => s.setFlash)
+
+  const groups = useMemo(() => groupsOf(src.clauses), [src.clauses])
+  const change = useCallback((fn: (p: Playbook) => void) => edit(pb.id, fn), [edit, pb.id])
+  const onClause = (id: string, fn: (c: Clause) => void) => change((p) => fn(p.clauses.find((c) => c.id === id)!))
+
+  /* ── what is folded, found and current ── */
+  const [idxFolded, setIdxFolded] = useState<Set<string>>(new Set())
+  const [secFolded, setSecFolded] = useState<Set<string>>(new Set())
+  const [clFolded, setClFolded] = useState<Set<string>>(new Set())
+  const [query, setQuery] = useState('')
+  const [findOpen, setFindOpen] = useState(false)
+  const [cur, setCur] = useState<{ id: string | null; sec: string | null }>({ id: null, sec: src.clauses[0]?.section ?? null })
+  const [ctx, setCtx] = useState<{ n: string; name: string } | null>(null)
+  const [stuck, setStuck] = useState(false)
+  const [renamingSec, setRenamingSec] = useState<string | null>(null)
+  const [fresh, setFresh] = useState<{ id: string; how: string } | null>(null)
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
+  const [confirmSec, setConfirmSec] = useState<string | null>(null)
+  const held = useRef(false)
+
+  const scroll = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  const qIn = useRef<HTMLInputElement>(null)
+  const idxRef = useRef<HTMLElement>(null)
+
+  /* a search looks at what you can read: a section's name, a clause's title, every position */
+  const q = query.trim().toLowerCase()
+  const has = (t: string) => (t || '').toLowerCase().includes(q)
+  const hit = (g: Group, c: Clause) => !q || has(g.name) || has(c.topic) || has(c.preferred) || has(c.walkaway) || c.fallbacks.some((f) => has(f.text))
+  const shown = groups.reduce((n, g) => n + g.clauses.filter((c) => hit(g, c)).length, 0)
+
+  const scrollToEl = (el: Element | null | undefined) => {
+    const sc = scroll.current
+    if (!el || !sc) return
+    sc.scrollTo({ top: el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 60, behavior: 'smooth' })
+  }
+  const clauseNode = (id: string) => scroll.current?.querySelector(`.pbv-cl[data-id="${CSS.escape(id)}"]`)
+  const secNode = (name: string) => [...(scroll.current?.querySelectorAll<HTMLElement>('.pbv-sec') ?? [])].find((x) => x.dataset.sec === name)
+
+  const jump = (id: string) => {
+    const c = src.clauses.find((x) => x.id === id)
+    if (!c) return
+    held.current = true
+    setCur({ id, sec: c.section })
+    setIdxFolded((s) => (s.has(c.section) ? new Set([...s].filter((x) => x !== c.section)) : s))
+    setSecFolded((s) => (s.has(c.section) ? new Set([...s].filter((x) => x !== c.section)) : s))
+    setClFolded((s) => (s.has(id) ? new Set([...s].filter((x) => x !== id)) : s))
+    requestAnimationFrame(() => {
+      const el = clauseNode(id)
+      scrollToEl(el)
+      el?.classList.remove('is-pinged')
+      void (el as HTMLElement | undefined)?.offsetWidth
+      el?.classList.add('is-pinged')
+    })
+  }
+  const goSec = (name: string) => {
+    held.current = true
+    setCur((c) => ({ ...c, sec: name }))
+    setIdxFolded((s) => new Set([...s].filter((x) => x !== name)))
+    requestAnimationFrame(() => scrollToEl(secNode(name)))
+  }
+
+  /* the index follows the reading: the clause at the top of the sheet is lit,
+     and once a section's heading has scrolled away its name rides in the bar */
+  const spy = useCallback(() => {
+    const sc = scroll.current
+    const b = bar.current
+    if (!sc || !b) return
+    setStuck(sc.scrollTop > 24)
+    const edge = b.getBoundingClientRect().bottom + 30
+    let at: HTMLElement | null = null
+    for (const sec of sc.querySelectorAll<HTMLElement>('.pbv-sec')) {
+      const head = sec.querySelector('.pbv-sec-head')!
+      if (head.getBoundingClientRect().bottom > edge) break
+      at = sec.getBoundingClientRect().bottom > edge + 8 ? sec : null
+    }
+    setCtx(at ? { n: at.querySelector('.pbv-sec-n')?.textContent ?? '', name: at.dataset.sec ?? '' } : null)
+    if (held.current) return
+    const top = sc.getBoundingClientRect().top + 120
+    let el: HTMLElement | null = null
+    for (const x of sc.querySelectorAll<HTMLElement>('.pbv-cl')) {
+      if (!el || x.getBoundingClientRect().top <= top) el = x
+    }
+    setCur({ id: el?.dataset.id ?? null, sec: el?.closest<HTMLElement>('.pbv-sec')?.dataset.sec ?? null })
+  }, [])
+  useEffect(() => {
+    const sc = scroll.current
+    if (!sc) return
+    const release = () => {
+      if (held.current) {
+        held.current = false
+        spy()
+      }
+    }
+    sc.addEventListener('scroll', spy, { passive: true })
+    for (const t of ['wheel', 'touchmove', 'pointerdown']) sc.addEventListener(t, release, { passive: true })
+    requestAnimationFrame(spy)
+    return () => {
+      sc.removeEventListener('scroll', spy)
+      for (const t of ['wheel', 'touchmove', 'pointerdown']) sc.removeEventListener(t, release)
+    }
+  }, [spy])
+
+  /* a change made from the chat is shown where it happened */
+  useLayoutEffect(() => {
+    if (!flash) return
+    const el = clauseNode(flash)
+    if (el && scroll.current) {
+      scroll.current.scrollTop = el.getBoundingClientRect().top - scroll.current.getBoundingClientRect().top + scroll.current.scrollTop - 68
+      setFresh({ id: flash, how: 'is-changed' })
+    }
+    setFlash(null)
+  }, [flash, setFlash])
+
+  /* `/` anywhere on the sheet (but not while typing) starts a search */
+  useEffect(() => {
+    const slash = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      if ((e.target as HTMLElement).closest?.('input, textarea, [contenteditable]')) return
+      if (!scroll.current?.offsetParent) return
+      e.preventDefault()
+      setFindOpen(true)
+      qIn.current?.focus()
+    }
+    addEventListener('keydown', slash)
+    return () => removeEventListener('keydown', slash)
+  }, [])
+
+  /* ── adding and removing ── */
+  const addClause = (secName: string | null) => {
+    const names = groups.map((g) => g.name)
+    const section = secName && names.includes(secName) ? secName : (names[names.length - 1] ?? 'General')
+    const c = blankClause(section)
+    change((p) => {
+      let last = -1
+      p.clauses.forEach((x, i) => {
+        if (x.section === section) last = i
+      })
+      if (last < 0) p.clauses.push(c)
+      else p.clauses.splice(last + 1, 0, c)
+    })
+    setSecFolded((s) => new Set([...s].filter((x) => x !== section)))
+    landOn(c.id)
+  }
+  const addClauseAfter = (after: Clause) => {
+    const c = blankClause(after.section)
+    change((p) => p.clauses.splice(p.clauses.findIndex((x) => x.id === after.id) + 1, 0, c))
+    landOn(c.id)
+  }
+  const addSection = () => {
+    const names = new Set(groups.map((g) => g.name))
+    let name = 'New section'
+    let n = 2
+    while (names.has(name)) name = `New section ${n++}`
+    const c = blankClause(name)
+    change((p) => void p.clauses.push(c))
+    setFresh({ id: c.id, how: 'is-new' })
+    requestAnimationFrame(() => {
+      const sec = secNode(name)
+      sec?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setTimeout(() => {
+        const t = sec?.querySelector<HTMLInputElement>('.pbv-sec-t')
+        t?.focus({ preventScroll: true })
+        t?.select()
+      }, 300)
+    })
+  }
+  const landOn = (id: string) => {
+    setFresh({ id, how: 'is-new' })
+    setFocusId(id)
+    requestAnimationFrame(() => clauseNode(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  }
+  const deleteClause = (c: Clause) => {
+    const before = structuredClone(pb.clauses)
+    change((p) => void (p.clauses = p.clauses.filter((x) => x.id !== c.id)))
+    toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) } })
+  }
+  const deleteSection = (name: string) => {
+    const before = structuredClone(pb.clauses)
+    const n = pb.clauses.filter((c) => c.section === name).length
+    change((p) => void (p.clauses = p.clauses.filter((c) => c.section !== name)))
+    toast(`Deleted “${name}” and its ${n === 1 ? 'clause' : `${n} clauses`}`, {
+      action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) },
+    })
+  }
+  /* a section's name lives on its clauses, so renaming it renames them all */
+  const renameSection = (from: string, to: string) => {
+    const next = to.trim()
+    if (!next || next === from) return
+    if (groups.some((g) => g.name === next)) {
+      toast('A section with that name already exists.')
+      return
+    }
+    change((p) => p.clauses.forEach((c) => c.section === from && (c.section = next)))
+    const swap = (s: Set<string>) => (s.has(from) ? new Set([...s].filter((x) => x !== from).concat(next)) : s)
+    setIdxFolded(swap)
+    setSecFolded(swap)
+  }
+
+  const allClFolded = src.clauses.length > 0 && src.clauses.every((c) => clFolded.has(c.id))
+  const allIdxFolded = groups.length > 0 && groups.every((g) => idxFolded.has(g.name))
+  const toggle = (set: React.Dispatch<React.SetStateAction<Set<string>>>, key: string) =>
+    set((s) => {
+      const n = new Set(s)
+      if (!n.delete(key)) n.add(key)
+      return n
+    })
+
+  /* ── carrying a clause to a new place in the index ──
+     Pointer-driven, so the row follows the hand, the list opens a slot for it
+     as it goes and the numbers count themselves again before it is put down. */
+  const [drag, setDrag] = useState<{ id: string; order: Group[]; x: number; y: number; dx: number; dy: number; w: number; label: ReactNode } | null>(null)
+  const dragRef = useRef(drag)
+  dragRef.current = drag
+  const startDrag = (e: React.PointerEvent, c: Clause, label: ReactNode) => {
+    if (!editable || e.button !== 0 || q) return
+    const row = e.currentTarget as HTMLElement
+    const x0 = e.clientX
+    const y0 = e.clientY
+    let started = false
+    const move = (ev: PointerEvent) => {
+      if (!started) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return
+        started = true
+        const r = row.getBoundingClientRect()
+        setDrag({ id: c.id, order: groupsOf(pb.clauses), x: ev.clientX, y: ev.clientY, dx: x0 - r.left, dy: y0 - r.top, w: r.width, label })
+      }
+      ev.preventDefault()
+      const d = dragRef.current
+      if (!d) return
+      // what the pointer is over decides where the slot goes
+      const stops = [...(idxRef.current?.querySelectorAll<HTMLElement>('.pbv-idx-it:not(.is-slot), .pbv-idx-sec') ?? [])].filter((el) => el.offsetParent)
+      const next = stops.find((el) => {
+        const r = el.getBoundingClientRect()
+        return ev.clientY < r.top + r.height / 2
+      })
+      const order = d.order.map((g) => ({ ...g, clauses: g.clauses.filter((x) => x.id !== d.id) }))
+      const carried = pb.clauses.find((x) => x.id === d.id)!
+      if (next?.classList.contains('pbv-idx-it')) {
+        const g = order.find((x) => x.name === next.closest<HTMLElement>('.pbv-idx-group')!.dataset.group)!
+        g.clauses.splice(g.clauses.findIndex((x) => x.id === next.dataset.id), 0, carried)
+      } else {
+        // above a heading is the end of the section before it; past the last row, the end of the last section
+        const gi = next ? order.findIndex((x) => x.name === next.dataset.sec) - 1 : order.length - 1
+        const g = order[Math.max(0, gi)]!
+        if (gi < 0) g.clauses.unshift(carried)
+        else g.clauses.push(carried)
+      }
+      setDrag({ ...d, order, x: ev.clientX, y: ev.clientY })
+    }
+    const up = (cancel: boolean) => {
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerup', onUp)
+      removeEventListener('keydown', key, true)
+      const d = dragRef.current
+      if (!started || !d) return
+      // the release would otherwise read as a click, and jump
+      const eat = (ev: Event) => {
+        ev.stopPropagation()
+        ev.preventDefault()
+      }
+      idxRef.current?.addEventListener('click', eat, { capture: true })
+      setTimeout(() => idxRef.current?.removeEventListener('click', eat, { capture: true }), 0)
+      setDrag(null)
+      if (cancel) return
+      const next = d.order.flatMap((g) => g.clauses.map((x) => ({ ...x, section: g.name })))
+      if (next.map((x) => x.id + x.section).join() === pb.clauses.map((x) => x.id + x.section).join()) return
+      change((p) => {
+        const byId = new Map(p.clauses.map((x) => [x.id, x]))
+        p.clauses = next.map((x) => ({ ...byId.get(x.id)!, section: x.section }))
+      })
+      setFresh({ id: d.id, how: 'is-changed' })
+      requestAnimationFrame(() => jump(d.id))
+    }
+    const onUp = () => up(false)
+    const key = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && dragRef.current) {
+        ev.stopPropagation()
+        ev.preventDefault()
+        up(true)
+      }
+    }
+    addEventListener('pointermove', move)
+    addEventListener('pointerup', onUp)
+    addEventListener('keydown', key, true)
+  }
+  const idxGroups = drag ? drag.order : groups
+
+  /* ── the index ── */
+  const index = (
+    <aside className={`pbv-idx${idxHidden ? ' is-hidden' : ''}`} ref={idxRef} inert={idxHidden}>
+      <div className="pbv-idx-head">
+        <span className="pbv-cap">Clauses</span>
+        <span className="pb-grow" />
+        <button
+          className="pbv-icon"
+          type="button"
+          aria-pressed={allIdxFolded}
+          aria-label={allIdxFolded ? 'Show All Clauses' : 'Show Sections Only'}
+          title={allIdxFolded ? 'Show All Clauses' : 'Show Sections Only'}
+          onClick={() => setIdxFolded(allIdxFolded ? new Set() : new Set(groups.map((g) => g.name)))}
+        >
+          {allIdxFolded ? G.expandAll : G.collapseAll}
+        </button>
+        <button className="pbv-icon" type="button" aria-label="Hide the clause list" title="Hide Clause List" onClick={() => setIdxHidden(true)}>
+          {G.panel}
+        </button>
+      </div>
+      <div className="pbv-idx-list">
+        {idxGroups.map((g, si) => {
+          const visible = g.clauses.filter((c) => hit(g, c))
+          if (q && !visible.length) return null
+          const open = !!q || !idxFolded.has(g.name)
+          return (
+            <div key={g.name} className="pbv-idx-group" data-group={g.name}>
+              <div className={`pbv-idx-sec${renamingSec === g.name ? ' is-renaming' : ''}`} data-sec={g.name} data-open={String(open)} aria-current={cur.sec === g.name}>
+                {editable && (
+                  <span className="pbv-idx-grip" aria-hidden="true">
+                    {G.grip}
+                  </span>
+                )}
+                <span className="pbv-idx-no pbv-idx-sec-no">{si + 1}.</span>
+                {renamingSec === g.name ? (
+                  <input
+                    className="pbv-idx-sec-in"
+                    defaultValue={g.name}
+                    aria-label="Section name"
+                    autoFocus
+                    onFocus={(e) => e.currentTarget.select()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Enter') e.currentTarget.blur()
+                      if (e.key === 'Escape') {
+                        e.currentTarget.value = g.name
+                        e.currentTarget.blur()
+                      }
+                    }}
+                    onBlur={(e) => {
+                      renameSection(g.name, e.currentTarget.value)
+                      setRenamingSec(null)
+                    }}
+                  />
+                ) : (
+                  <button className="pbv-idx-sec-t" type="button" onClick={() => goSec(g.name)} onDoubleClick={editable ? () => setRenamingSec(g.name) : undefined}>
+                    <span className="pbv-idx-sec-name">{g.name}</span>
+                  </button>
+                )}
+                {editable && (
+                  <button className="pbv-idx-ren" type="button" aria-label={`Rename ${g.name}`} title="Rename Section" onClick={() => setRenamingSec(g.name)}>
+                    {G.pencil}
+                  </button>
+                )}
+                <button
+                  className="pbv-idx-fold"
+                  type="button"
+                  aria-expanded={open}
+                  aria-label={`${open ? 'Collapse' : 'Expand'} ${g.name}`}
+                  title={open ? 'Collapse Section' : 'Expand Section'}
+                  onClick={() => toggle(setIdxFolded, g.name)}
+                >
+                  {G.chev}
+                </button>
+              </div>
+              <div className="pbv-idx-items" hidden={!open}>
+                {(q ? visible : g.clauses).map((c, ci) => (
+                  <button
+                    key={c.id}
+                    className={`pbv-idx-it${drag?.id === c.id ? ' is-slot' : ''}`}
+                    type="button"
+                    data-id={c.id}
+                    aria-current={cur.id === c.id}
+                    onClick={() => jump(c.id)}
+                    onPointerDown={(e) =>
+                      startDrag(
+                        e,
+                        c,
+                        <>
+                          <span className="pbv-idx-grip" aria-hidden="true">
+                            {G.grip}
+                          </span>
+                          <span className="pbv-idx-no">{`${si + 1}.${ci + 1}`}</span>
+                          <span className="pbv-idx-t">{c.topic || 'Untitled clause'}</span>
+                        </>,
+                      )
+                    }
+                  >
+                    {editable && (
+                      <span className="pbv-idx-grip" aria-hidden="true">
+                        {G.grip}
+                      </span>
+                    )}
+                    <span className="pbv-idx-no">{`${si + 1}.${ci + 1}`}</span>
+                    <span className="pbv-idx-t">{c.topic || 'Untitled clause'}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </aside>
+  )
+
+  /* ── a position card ── */
+  const posCard = (kind: PosKind, label: string, value: string, set: (v: string) => void, ph: string, del?: () => void) => (
+    <div className="pbv-pos" data-k={kind}>
+      <div className="pbv-pos-head">
+        <Mark k={kind} />
+        <span className="pbv-pos-l">{label}</span>
+        <span className="pb-grow" />
+        {editable && del && (
+          <button className="pbv-icon pbv-pos-del" type="button" aria-label={`Delete ${label}`} title={`Delete ${label}`} onClick={del}>
+            {G.trash}
+          </button>
+        )}
+      </div>
+      {editable ? (
+        <Field tag="textarea" className="pbv-pos-t" value={value} onChange={set} placeholder={ph} />
+      ) : (
+        <p className={`pbv-pos-t${value?.trim() ? '' : ' is-empty'}`}>{value?.trim() || 'Not set'}</p>
+      )}
+    </div>
+  )
+
+  const clauseEl = (c: Clause, n: string) => {
+    const folded = !q && clFolded.has(c.id)
+    const cls = `pbv-cl${folded ? ' is-folded' : ''}${fresh?.id === c.id ? ` ${fresh.how}` : ''}`
+    return (
+      <section key={c.id} className={cls} data-id={c.id}>
+        <div className="pbv-cl-head">
+          {editable && (
+            <span className="pbv-grip" aria-hidden="true">
+              {G.grip}
+            </span>
+          )}
+          <span className="pbv-cl-n">{n}</span>
+          {editable ? (
+            <Field tag="input" className="pbv-cl-t" value={c.topic} onChange={(v) => onClause(c.id, (x) => void (x.topic = v))} placeholder="Untitled clause" focusOnMount={focusId === c.id} />
+          ) : (
+            <h3 className="pbv-cl-t">{c.topic || 'Untitled clause'}</h3>
+          )}
+          {editable && (
+            <button className="pbv-icon pbv-cl-del" type="button" aria-label="Delete clause" title="Delete Clause" onClick={() => deleteClause(c)}>
+              {G.trash}
+            </button>
+          )}
+          <button
+            className="pbv-icon pbv-cl-fold"
+            type="button"
+            aria-expanded={!folded}
+            aria-label={folded ? 'Expand Clause' : 'Collapse Clause'}
+            title={folded ? 'Expand Clause' : 'Collapse Clause'}
+            onClick={() => toggle(setClFolded, c.id)}
+          >
+            {G.chev}
+          </button>
+        </div>
+        <div className="pbv-cl-body" inert={folded}>
+          <div className="pbv-cl-in">
+            <div className="pbv-cards">
+              {posCard('preferred', POS_LABEL.preferred, c.preferred, (v) => onClause(c.id, (x) => void (x.preferred = v)), 'Our ideal position, in plain words.')}
+              {posCard('walkaway', POS_LABEL.walkaway, c.walkaway, (v) => onClause(c.id, (x) => void (x.walkaway = v)), 'What we will not accept.')}
+              {c.fallbacks.map((f, i) => (
+                <Fragment key={i}>
+                  {posCard(
+                    'fallback',
+                    i ? `Fallback ${i + 1}` : 'Fallback',
+                    f.text,
+                    (v) => onClause(c.id, (x) => void (x.fallbacks[i]!.text = v)),
+                    'What we can concede to.',
+                    () => onClause(c.id, (x) => void x.fallbacks.splice(i, 1)),
+                  )}
+                </Fragment>
+              ))}
+            </div>
+            {editable && (
+              <div className="pbv-cl-acts">
+                <button className="pbv-add-fb" type="button" onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>
+                  Add Fallback
+                </button>
+                <button className="pbv-add-fb" type="button" onClick={() => addClauseAfter(c)}>
+                  Add Clause
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  /* ── the sheet ── */
+  const sheet = (
+    <div className="pbv-sheet">
+      <div className={`pbv-bar${stuck ? ' is-stuck' : ''}`} ref={bar}>
+        <span className="pbv-bar-t">Clauses</span>
+        <span className="pbv-count">{src.clauses.length}</span>
+        <div className="pbv-bar-sub">
+          <button
+            className={`pbv-bar-ctx${ctx ? ' is-on' : ''}`}
+            type="button"
+            tabIndex={ctx ? 0 : -1}
+            aria-hidden={!ctx}
+            title="Go to Section Start"
+            onClick={() => ctx && scrollToEl(secNode(ctx.name))}
+          >
+            <span className="pbv-bar-ctx-n">{ctx?.n}</span>
+            <span className="pbv-bar-ctx-t">{ctx?.name}</span>
+          </button>
+        </div>
+        <span className="pb-grow" />
+        <div className={`pb-find pbv-find${findOpen || q ? ' is-open' : ''}${q ? ' has-q' : ''}`}>
+          <button
+            className="pb-find-btn"
+            type="button"
+            aria-label="Search clauses"
+            title="Search Clauses  ( / )"
+            onClick={() => {
+              setFindOpen(true)
+              qIn.current?.focus()
+            }}
+          >
+            {G.search}
+          </button>
+          <input
+            ref={qIn}
+            type="search"
+            placeholder="Search clauses"
+            aria-label="Search clauses"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation()
+                setQuery('')
+                setFindOpen(false)
+                e.currentTarget.blur()
+              }
+            }}
+            onBlur={() => !query && setFindOpen(false)}
+          />
+          <span className="pbv-find-ct" aria-live="polite">
+            {q ? `${shown} of ${src.clauses.length}` : ''}
+          </span>
+          <button
+            className="pbv-find-x"
+            type="button"
+            aria-label="Clear search"
+            title="Clear Search"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setQuery('')
+              qIn.current?.focus()
+            }}
+          >
+            {G.x}
+          </button>
+        </div>
+        <button
+          className="pbv-add pbv-fold-all"
+          type="button"
+          aria-pressed={allClFolded}
+          aria-label={allClFolded ? 'Expand All Clauses' : 'Collapse All Clauses'}
+          title={allClFolded ? 'Expand All Clauses' : 'Collapse All Clauses'}
+          onClick={() => setClFolded(allClFolded ? new Set() : new Set(src.clauses.map((c) => c.id)))}
+        >
+          {allClFolded ? G.expandAll : G.collapseAll}
+        </button>
+        {editable && (
+          <button
+            className="pbv-add"
+            type="button"
+            aria-label="Add"
+            title="Add Clause or Section"
+            aria-haspopup="menu"
+            aria-expanded={!!addMenu}
+            onClick={(e) => {
+              e.stopPropagation()
+              setAddMenu(addMenu ? null : e.currentTarget)
+            }}
+          >
+            <NavIcon name="plus" className="ico ico-14" />
+          </button>
+        )}
+      </div>
+      <div className="pbv-body">
+        {editable ? (
+          <Field tag="input" className="pbv-title" value={pb.name} onChange={(v) => change((p) => void (p.name = v))} placeholder="Untitled playbook" />
+        ) : (
+          <h1 className="pbv-title">{src.name || 'Untitled playbook'}</h1>
+        )}
+        {editable ? (
+          <Field
+            tag="textarea"
+            className="pbv-desc"
+            value={pb.description}
+            onChange={(v) => change((p) => void (p.description = v))}
+            placeholder="When should this playbook be used? Clavia reads this to pick it for a contract."
+          />
+        ) : src.description ? (
+          <p className="pbv-desc">{src.description}</p>
+        ) : null}
+        <div className={`pbv-cls${q ? ' is-searching' : ''}`}>
+          {groups.map((g, si) => {
+            const visible = g.clauses.filter((c) => hit(g, c))
+            if (q && !visible.length) return null
+            const folded = !q && secFolded.has(g.name)
+            return (
+              <section key={g.name} className={`pbv-sec${folded ? ' is-folded' : ''}`} data-sec={g.name}>
+                <header className="pbv-sec-head">
+                  {editable && (
+                    <span className="pbv-grip" aria-hidden="true">
+                      {G.grip}
+                    </span>
+                  )}
+                  <span className="pbv-sec-n">{si + 1}.</span>
+                  {editable ? (
+                    <input
+                      className="pbv-sec-t"
+                      defaultValue={g.name}
+                      placeholder="Untitled section"
+                      aria-label="Section name"
+                      onBlur={(e) => {
+                        if (e.currentTarget.value.trim() && e.currentTarget.value.trim() !== g.name) renameSection(g.name, e.currentTarget.value)
+                        else e.currentTarget.value = g.name
+                      }}
+                      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                    />
+                  ) : (
+                    <h2 className="pbv-sec-t">{g.name}</h2>
+                  )}
+                  <button
+                    className="pbv-icon pbv-sec-fold"
+                    type="button"
+                    aria-expanded={!folded}
+                    aria-label={folded ? 'Expand Section' : 'Collapse Section'}
+                    title={folded ? 'Expand Section' : 'Collapse Section'}
+                    onClick={() => toggle(setSecFolded, g.name)}
+                  >
+                    {G.chev}
+                  </button>
+                  {editable && (
+                    <button className="pbv-icon pbv-sec-tool pbv-sec-del" type="button" aria-label="Delete section" title="Delete Section" onClick={() => setConfirmSec(g.name)}>
+                      {G.trash}
+                    </button>
+                  )}
+                  {editable && (
+                    <button className="pbv-icon pbv-sec-tool pbv-sec-add" type="button" aria-label="Add a clause to this section" title="Add Clause" onClick={() => addClause(g.name)}>
+                      <NavIcon name="plus" className="ico ico-14" />
+                    </button>
+                  )}
+                </header>
+                <div className="pbv-sec-wrap" inert={folded}>
+                  <div className="pbv-sec-body">{(q ? visible : g.clauses).map((c) => clauseEl(c, `${si + 1}.${g.clauses.indexOf(c) + 1}`))}</div>
+                </div>
+              </section>
+            )
+          })}
+        </div>
+        <p className="pbv-none" hidden={!q || shown > 0}>
+          No clause matches that search.
+        </p>
+      </div>
+    </div>
+  )
+
+  const confirmN = confirmSec ? pb.clauses.filter((c) => c.section === confirmSec).length : 0
+  const app = typeof document !== 'undefined' ? document.querySelector('.cv-app') : null
+
+  return (
+    <div className={`pbv${idxHidden ? ' is-idx-hidden' : ''}${editable ? ' is-editable' : ''}${drag ? ' is-dragging' : ''}`}>
+      <div className="pbv-idx-wrap">{index}</div>
+      <div className="pbv-scroll" ref={scroll}>
+        {sheet}
+      </div>
+      <button className="pbv-icon pbv-panel-btn pbv-show-idx" type="button" aria-label="Show the clause list" title="Show Clause List" onClick={() => setIdxHidden(false)}>
+        {G.panel}
+      </button>
+
+      {addMenu && (
+        <PopMenu
+          anchor={addMenu}
+          onClose={() => setAddMenu(null)}
+          items={[
+            { label: 'Add New Clause', run: () => addClause(cur.sec) },
+            { label: 'Add New Section', run: addSection },
+          ]}
+        />
+      )}
+
+      {drag &&
+        app &&
+        createPortal(
+          <div className="pbv-idx-it pbv-drag-ghost" style={{ position: 'fixed', left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w }}>
+            {drag.label}
+          </div>,
+          app,
+        )}
+
+      <AlertDialog open={!!confirmSec} onOpenChange={(o) => !o && setConfirmSec(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete “{confirmSec}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmN === 1 ? 'This section and the clause in it will be deleted.' : `This section and the ${confirmN} clauses in it will be deleted.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                if (confirmSec) deleteSection(confirmSec)
+                setConfirmSec(null)
+              }}
+            >
+              Delete section
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+}

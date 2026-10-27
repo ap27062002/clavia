@@ -1,0 +1,358 @@
+// The list page every Clavia module shares (playbooks.js pbList, modules.js
+// mxList): a sticky title with its New button, status tabs with counts and a
+// sliding underline, a search box, and a sortable table whose columns are spaced
+// evenly to fit (pbFit). The DOM and class names follow the reference one for
+// one so clavia.css lays it out identically.
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
+
+export interface ListColumn<T> {
+  key: string
+  label: string
+  render: (row: T) => ReactNode
+  /** Sortable when given. */
+  sortValue?: (row: T) => string | number
+  /** Right-aligned numbers (Clauses, Version, Files…). */
+  num?: boolean
+  /** Extra class on the cell (pb-td-when, pb-td-owner…). */
+  cellClass?: string
+}
+
+export interface ListTab<T> {
+  key: string
+  label: string
+  match: (row: T) => boolean
+}
+
+export interface ListMenuItem<T> {
+  label: string
+  onSelect: (row: T) => void
+  danger?: boolean
+  separator?: boolean
+}
+
+/** A tab that shows something other than the table (a vault's Review). */
+export interface ListBodyTab {
+  key: string
+  label: string
+  body: (query: string) => ReactNode
+}
+
+export interface ListTableProps<T> {
+  /** The table's accessible name. */
+  label: string
+  /** The first tab's name; "All" on a list page, "Files" in a vault. */
+  allLabel?: string
+  items: T[]
+  getId: (row: T) => string
+  columns: ListColumn<T>[]
+  tabs: ListTab<T>[]
+  searchPlaceholder: string
+  searchText: (row: T) => string
+  defaultSort?: { key: string; dir: 1 | -1 }
+  rowHref?: (row: T) => string
+  /** Opens a row in place (a dialog), when it has no page of its own. */
+  onOpen?: (row: T) => void
+  rowMenu?: (row: T) => ListMenuItem<T>[]
+  /** Grid columns before the fit pass runs (the reference's --pb-cols). */
+  cols?: string
+  emptyLabel: string
+  bodyTabs?: ListBodyTab[]
+  /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
+  toolbar?: ReactNode
+  /** Narrows the rows before the tab and search do. */
+  where?: (row: T) => boolean
+}
+
+interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
+  title: string
+  newLabel: string
+  onNew?: () => void
+  /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
+  module?: boolean
+  children?: ReactNode
+}
+
+/* pbFit, ported: every column as wide as its widest content, the widest one
+   gives way first when space is short, and the space left over is shared equally
+   between the columns. Also measures the sticky offsets for the list page. */
+function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: unknown[]) {
+  useLayoutEffect(() => {
+    const table = tableRef.current
+    if (!table) return
+    const fit = () => {
+      const head = table.querySelector<HTMLElement>('.pb-thead')
+      if (!head || !head.offsetWidth) return
+      const lines = [head, ...table.querySelectorAll<HTMLElement>('.pb-row')]
+      const n = head.children.length
+      if (n < 2) return
+      table.style.setProperty('--pb-fit', `repeat(${n}, max-content)`)
+      table.classList.add('is-measuring')
+      table.classList.remove('is-fit')
+      const w = new Array<number>(n).fill(0)
+      for (const line of lines) {
+        Array.from(line.children).forEach((c, i) => {
+          if (i < n) w[i] = Math.max(w[i]!, Math.ceil(c.getBoundingClientRect().width))
+        })
+      }
+      table.classList.remove('is-measuring')
+      const cs = getComputedStyle(head)
+      const avail = head.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      let lead = 0
+      w.forEach((x, i) => {
+        if (i < n - 1 && x > w[lead]!) lead = i
+      })
+      const MIN = 24
+      const sum = w.reduce((a, b) => a + b, 0)
+      let gap = (avail - sum) / (n - 1)
+      if (gap < MIN) {
+        gap = MIN
+        w[lead] = Math.max(160, w[lead]! - (sum + MIN * (n - 1) - avail))
+      }
+      table.style.setProperty('--pb-fit', w.map((x, i) => (i === lead ? `minmax(0, ${x}px)` : `${x}px`)).join(' '))
+      table.style.setProperty('--pb-gap', `${gap.toFixed(1)}px`)
+      table.classList.add('is-fit')
+
+      const page = table.closest<HTMLElement>('.pb')
+      const lh = page?.querySelector<HTMLElement>(':scope > .lib-head')
+      const bar = page?.querySelector<HTMLElement>('.pb-card > .pb-bar-list')
+      if (page && lh) {
+        page.style.setProperty('--stk1', `${lh.offsetHeight}px`)
+        page.style.setProperty('--stk2', `${lh.offsetHeight + (bar ? bar.offsetHeight : 0)}px`)
+      }
+    }
+    fit()
+    let raf = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(fit)
+    })
+    ro.observe(table)
+    void document.fonts?.ready.then(fit)
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(raf)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}
+
+export default function ListPage<T>({ title, newLabel, onNew, module = false, children, ...table }: ListPageProps<T>) {
+  return (
+    <div className={`pb${module ? ' mx' : ''} is-list`}>
+      <header className="lib-head pb-head">
+        <h1 className="view-title">{title}</h1>
+        <button className="btn btn--primary pb-new" type="button" onClick={onNew}>
+          <NavIcon name="plus" className="ico ico-14" />
+          {newLabel}
+        </button>
+      </header>
+      <ListTable label={title} {...table} />
+      {children}
+    </div>
+  )
+}
+
+/** The card: tabs with counts, search, and the table that fits its columns. */
+export function ListTable<T>({
+  label,
+  allLabel = 'All',
+  bodyTabs = [],
+  toolbar,
+  where,
+  items,
+  getId,
+  columns,
+  tabs,
+  searchPlaceholder,
+  searchText,
+  defaultSort,
+  rowHref,
+  onOpen,
+  rowMenu,
+  cols,
+  emptyLabel,
+}: ListTableProps<T>) {
+  const navigate = useNavigate()
+  const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
+  const [tab, setTab] = useState('all')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
+
+  const rows = useMemo(() => {
+    const t = allTabs.find((x) => x.key === tab) ?? allTabs[0]!
+    const q = query.trim().toLowerCase()
+    const list = items.filter((r) => (!where || where(r)) && t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
+    const col = sort && columns.find((c) => c.key === sort.key)
+    if (col?.sortValue) {
+      const sv = col.sortValue
+      list.sort((a, b) => {
+        const x = sv(a)
+        const y = sv(b)
+        return (x < y ? -1 : x > y ? 1 : 0) * sort!.dir
+      })
+    }
+    return list
+  }, [allTabs, tab, query, items, searchText, sort, columns, where])
+
+  const tableRef = useRef<HTMLDivElement>(null)
+  useFitColumns(tableRef, [rows, columns])
+
+  // the underline slides under the selected tab
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const [bar, setBar] = useState<{ w: number; x: number; placed: boolean }>({ w: 0, x: 0, placed: false })
+  useLayoutEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (el) setBar((b) => ({ w: el.offsetWidth, x: el.offsetLeft, placed: b.w > 0 }))
+  }, [tab, items.length])
+
+  const clickSort = (key: string) =>
+    setSort((s) => (s?.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }))
+
+  const bodyTab = bodyTabs.find((b) => b.key === tab)
+
+  return (
+      <div className="pb-card">
+        <div className={`pb-bar-list${toolbar ? ' has-drops' : ''}`}>
+          {toolbar}
+          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar}>
+            {allTabs.map((t) => (
+              <button
+                key={t.key}
+                className="pb-tab"
+                type="button"
+                role="tab"
+                aria-selected={tab === t.key}
+                onClick={() => setTab(t.key)}
+              >
+                {t.label}
+                <span className="pb-tab-n">{items.filter(t.match).length}</span>
+              </button>
+            ))}
+            {bodyTabs.map((b) => (
+              <button key={b.key} className="pb-tab" type="button" role="tab" aria-selected={tab === b.key} onClick={() => setTab(b.key)}>
+                {b.label}
+              </button>
+            ))}
+            <span
+              className={`pb-tab-bar${bar.placed ? ' is-placed' : ''}`}
+              aria-hidden="true"
+              style={{ width: bar.w, transform: `translateX(${bar.x}px)` }}
+            />
+          </div>
+          <div className="pb-find pb-list-find">
+            <button className="pb-find-btn" type="button" aria-label={searchPlaceholder} tabIndex={-1}>
+              <SearchGlyph />
+            </button>
+            <input
+              type="search"
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div
+          className="pb-table"
+          role="table"
+          aria-label={label}
+          ref={tableRef}
+          hidden={rows.length === 0 || !!bodyTab}
+          style={cols ? ({ '--pb-cols': cols } as CSSProperties) : undefined}
+        >
+          <div className="pb-tr pb-thead" role="row">
+            {columns.map((c) => {
+              const on = sort?.key === c.key
+              const cls = `pb-th${c.num ? ' pb-th-num' : ''}${on ? ' is-on' : ''}`
+              return c.sortValue ? (
+                <button
+                  key={c.key}
+                  className={cls}
+                  type="button"
+                  role="columnheader"
+                  aria-sort={on ? (sort!.dir === 1 ? 'ascending' : 'descending') : 'none'}
+                  onClick={() => clickSort(c.key)}
+                >
+                  {c.label}
+                  <span className="pb-th-ar" data-dir={on ? sort!.dir : 0}>
+                    <SortArrow />
+                  </span>
+                </button>
+              ) : (
+                <span key={c.key} className={cls} role="columnheader">
+                  {c.label}
+                </span>
+              )
+            })}
+            <span className="pb-th pb-th-act" role="columnheader" aria-label="Actions" />
+          </div>
+          <div className="pb-tbody" role="rowgroup">
+            {rows.map((r) => {
+              const href = rowHref?.(r)
+              const open = () => (onOpen ? onOpen(r) : href && navigate(href))
+              const menu = rowMenu?.(r)
+              return (
+                <div
+                  key={getId(r)}
+                  className="pb-tr pb-row"
+                  role="row"
+                  tabIndex={0}
+                  onClick={open}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && e.target === e.currentTarget) open()
+                  }}
+                >
+                  {columns.map((c) => (
+                    <span
+                      key={c.key}
+                      className={`pb-td${c.num ? ' pb-td-num' : ''}${c.cellClass ? ` ${c.cellClass}` : ''}`}
+                      role="cell"
+                    >
+                      {c.render(r)}
+                    </span>
+                  ))}
+                  <span className="pb-td pb-td-act" role="cell" onClick={(e) => e.stopPropagation()}>
+                    {menu && menu.length > 0 && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button className="pb-row-more" type="button" aria-label="More Actions">
+                            <MoreDots />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {menu.map((m) => (
+                            <span key={m.label}>
+                              {m.separator && <DropdownMenuSeparator />}
+                              <DropdownMenuItem
+                                variant={m.danger ? 'destructive' : 'default'}
+                                onSelect={() => m.onSelect(r)}
+                              >
+                                {m.label}
+                              </DropdownMenuItem>
+                            </span>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+        {bodyTab ? bodyTab.body(query.trim().toLowerCase()) : rows.length === 0 && emptyLabel !== '' && (
+          <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
+        )}
+      </div>
+  )
+}

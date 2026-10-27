@@ -1,0 +1,195 @@
+// A playbook's own conversation (the reference's pbSession, pbSummary,
+// pbSuggest, PB_ASKS and playbookTurn): what it says when the playbook opens
+// beside it, what it suggests, and the plain kinds of change it can make —
+// each one a new version, the one before it kept in the history.
+import { blankClause, pbUid } from '@/clavia/data/playbookStore'
+import type { Clause, Playbook } from '@/clavia/data/playbooks'
+
+export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`
+export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)
+
+const sections = (pb: Playbook) => new Set(pb.clauses.map((c) => c.section || 'General'))
+
+export function pbSummary(pb: Playbook) {
+  const n = pb.clauses.length
+  const hard = pb.clauses.filter((c) => !c.fallbacks.length).length
+  const two = pb.clauses.filter((c) => c.fallbacks.length > 1).length
+  const secs = sections(pb).size
+  const v = `v${pb.versions?.length ?? pb.version}`
+  const pub = pb.published != null ? `v${pb.published + 1} is the one reviews use` : 'nothing is published yet'
+  return (
+    `It is open beside this chat — ${n} clauses in ${secs} ${secs === 1 ? 'section' : 'sections'}. ` +
+    (hard ? `${hard} hold one line with nothing to concede` : 'Every clause has somewhere to move to') +
+    (two ? `, and ${two} have more than one fallback.` : '.') +
+    `\n\nYou are on ${v}; ${pub}. Tell me what to change and I will make it a new version — the one before it stays in the history.`
+  )
+}
+
+// the clause a playbook of this kind is most often missing
+const MISSING: Record<string, string> = {
+  nda: 'non-solicitation of employees',
+  dpa: 'AI training on personal data',
+  services: 'change requests',
+  supplier: 'business continuity',
+}
+
+export function pbSuggest(pb: Playbook) {
+  const out: string[] = []
+  const firm = pb.clauses.find((c) => /governing|law|venue|liab/i.test(c.topic) && c.fallbacks.length) ?? pb.clauses.find((c) => c.fallbacks.length)
+  if (firm) out.push(`Make ${firm.topic} a hard line, with no fallback`)
+  const term = pb.clauses.find((c) => /\bterm\b|duration/i.test(c.topic))
+  if (term) out.push(`Change ${term.topic} to a shorter 2-year window`)
+  else {
+    const one = pb.clauses.find((c) => c.fallbacks.length === 1)
+    if (one) out.push(`Add a second fallback to ${one.topic}`)
+  }
+  out.push(`Add a clause covering ${MISSING[pb.id] ?? 'AI and the use of customer data'}`)
+  return out
+}
+
+const words = (s: string) => s.toLowerCase().match(/[a-z]{4,}/g) ?? []
+function clauseIn(pb: Playbook, text: string) {
+  const ask = new Set(words(text))
+  let best: Clause | null = null
+  let score = 0
+  for (const c of pb.clauses) {
+    const hit = words(c.topic).filter((w) => ask.has(w)).length
+    if (hit > score) {
+      best = c
+      score = hit
+    }
+  }
+  return best
+}
+const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s)
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+/* which section a new clause belongs in, from what it is about */
+const SECTION_HINTS: [RegExp, RegExp][] = [
+  [/secur|breach|incident|encrypt|certif|personnel/i, /secur/i],
+  [/subprocessor|transfer|residen|locali|government|cross-border/i, /subprocessor|transfer/i],
+  [/audit|complian|regulat|assist|request|record|\bai\b|training|impact/i, /complian|assist/i],
+  [/liab|indemn|fine|penalt|insur|cap\b/i, /liab|risk/i],
+  [/fee|pay|pric|term\b|renew|terminat/i, /commercial|term/i],
+  [/law|venue|assign|notice|preceden/i, /general|preceden/i],
+]
+function guessSection(pb: Playbook, topic: string) {
+  const names = [...sections(pb)]
+  for (const [about, sec] of SECTION_HINTS) {
+    if (about.test(topic)) {
+      const hit = names.find((n) => sec.test(n))
+      if (hit) return hit
+    }
+  }
+  return names[names.length - 1] ?? 'General'
+}
+
+/** A change worked out from the ask: what it does, what the version is called, what to say. */
+export interface PbChange {
+  clauseId: string
+  name: string
+  change: (pb: Playbook) => void
+  say: string
+}
+
+const at = (pb: Playbook, id: string) => pb.clauses.find((c) => c.id === id)!
+
+const ASKS: { test: (q: string) => boolean; run: (pb: Playbook, q: string) => PbChange | null }[] = [
+  {
+    // a hard line
+    test: (q) => /hard (red )?line|no fallback|non-?negotiable|red line/.test(q),
+    run: (pb, q) => {
+      const c = clauseIn(pb, q) ?? pb.clauses.find((x) => x.fallbacks.length)
+      if (!c) return null
+      return {
+        clauseId: c.id,
+        name: `Made ${c.topic} a hard line`,
+        change: (p) => {
+          const x = at(p, c.id)
+          x.walkaway = `Anything short of our starting position on ${c.topic.toLowerCase()}. There is no fallback: escalate rather than concede.`
+          x.fallbacks = []
+        },
+        say: `${c.topic} is now a hard line — the fallbacks are gone, and Not acceptable says to escalate rather than concede.`,
+      }
+    },
+  },
+  {
+    // a shorter term
+    test: (q) => /(\d+|one|two|three|four|five)[- ]year/.test(q),
+    run: (pb, q) => {
+      const c = clauseIn(pb, q) ?? pb.clauses.find((x) => /\bterm\b|duration/i.test(x.topic))
+      if (!c) return null
+      const m = /(\d+|one|two|three|four|five)[- ]year/.exec(q)!
+      const n = isNaN(Number(m[1])) ? NUM.indexOf(m[1]!) : Number(m[1])
+      return {
+        clauseId: c.id,
+        name: `${c.topic}: ${n} years`,
+        change: (p) => {
+          at(p, c.id).preferred = `Obligations last ${NUM[n] ?? n} (${n}) years from each disclosure, and trade secrets stay protected for as long as they remain trade secrets.`
+        },
+        say: `${c.topic} now starts at ${n} years. I left Not acceptable and the fallbacks alone — tell me if the floor should move with it.`,
+      }
+    },
+  },
+  {
+    // another fallback
+    test: (q) => /fallback/.test(q),
+    run: (pb, q) => {
+      const c = clauseIn(pb, q) ?? pb.clauses[0]
+      if (!c) return null
+      return {
+        clauseId: c.id,
+        name: `Added a fallback to ${c.topic}`,
+        change: (p) => {
+          at(p, c.id).fallbacks.push({
+            text: `As a last step before walking away: accept the counterparty's position on ${c.topic.toLowerCase()} if it is mutual and capped, with Legal sign-off.`,
+            language: '',
+          })
+        },
+        say: `${c.topic} has a new last fallback — mutual, capped, and only with Legal's sign-off. It sits after the others, so it is the last thing you concede.`,
+      }
+    },
+  },
+  {
+    // a new clause
+    test: (q) => /\b(add|new)\b.*\b(clause|rule|position)\b/.test(q),
+    run: (pb, q) => {
+      const m = /(?:covering|for|on|about|around)\s+(?:the\s+)?(.+?)[.?!]?$/.exec(q)
+      const subject = (m ? m[1]! : 'a new subject').replace(/\s+as a (standalone|separate) clause$/, '')
+      const topic = cap(subject)
+      const section = guessSection(pb, subject)
+      const id = pbUid('clause')
+      return {
+        clauseId: id,
+        name: `Added ${topic}`,
+        change: (p) => {
+          const c: Clause = {
+            ...blankClause(section),
+            id,
+            topic,
+            covers: `Anything on ${subject}`,
+            preferred: `${topic} on our standard terms: mutual, limited to what the agreement needs, and written into the agreement rather than a side letter.`,
+            walkaway: `Terms on ${subject} that apply to us but not to them, or that sit outside the liability cap.`,
+            fallbacks: [{ text: `${topic} on the counterparty's wording, if it is mutual and Legal has reviewed it.`, language: '' }],
+          }
+          // after the last clause of its section, so sections stay whole
+          let last = -1
+          p.clauses.forEach((x, i) => {
+            if (x.section === section) last = i
+          })
+          if (last < 0) p.clauses.push(c)
+          else p.clauses.splice(last + 1, 0, c)
+        },
+        say: `Added ${topic} under ${section}, with a starting position, what we will not accept, and one fallback. Read it before it goes live — it is a first draft.`,
+      }
+    },
+  },
+]
+
+export function pbChangeFor(pb: Playbook, prompt: string): PbChange | null {
+  const q = prompt.toLowerCase()
+  return ASKS.find((a) => a.test(q))?.run(pb, q) ?? null
+}
+
+export const PB_MISS =
+  'I could not tell which clause that is about. Name the clause and the position — Starting Position, Not acceptable, or a fallback — and I will make the change as a new version.'
