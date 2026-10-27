@@ -1,0 +1,7 @@
+{
+  "name": "remind",
+  "version": 4,
+  "code": "for each task where status is open and reminder_at has passed: send the reminder email",
+  "description": "sends one reminder to each open task, once a day",
+  "page": {"limit": 50}
+}

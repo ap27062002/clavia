@@ -1,0 +1,568 @@
+---
+name: dev-loop
+description: Use when a developer picks up one Atlas ticket in Dev Todo and must take it to Dev Review — a frontend PR in the frontend folder, a backend change through Nebula, or both. Backend changes are tested by test rows a script runs (run_tests.py), UI changes in a real browser; the loop ends when the PR is open, and In QA tickets are picked up later in bulk (qa). Subcommands pick, build, test, review, qa, book-error, one per stage. A ticket that is 1-3 gaps, severity normal, no open PM question and no stored-data or part-way change takes the short path (pick -> build -> review -> test -> write-back, with one proof line instead of the full S2-S5 council); anything bigger or riskier runs the full line (check-today through plan-tasks) before build starts.
+---
+
+# dev-loop
+
+Folders in this file (`<book>/`, `<work>/`, `<backend>/`, `<frontend>/`) come from
+`product-book.json`, as `<plugin>/SETTINGS.md` says. Run commands from the app repo root.
+`<plugin>` is this plugin's folder.
+
+Takes one Atlas ticket from Dev Todo to Dev Review. Subcommands, one per stage: `pick`, `build`,
+`test`, `review`, then later and in bulk `qa`; `book-error` stops a ticket. Each stage has its own
+check; a script count decides pass, never an agent's word (`<plugin>/skills/LINE.md` rule 3).
+
+## Statuses
+
+| Atlas status | Backend ticket (automations, objects) | UI ticket (a change in `<frontend>/`) |
+|---|---|---|
+| In Dev | `build`: the change, plus its test rows in `tests/automations/<automation id>.json` | `build`: the change |
+| Dev Testing | `test`: `run_tests.py --mode draft` runs every row of each changed automation | `test`: the "How to check it" steps in a real browser (and `run_tests.py` too if a backend item changed) |
+| Dev Review | `review`: the PR is open and reviewed. **The loop's work on this ticket ends here.** | same |
+| after merge | **In QA**: picked up later, many at once, by `qa` | **Done**: its browser check already ran in Dev Testing |
+| Done | `qa` passed: `run_tests.py --mode deployed` and the ticket's screen check, if it names one | — |
+
+Why: an agent running tests by hand was the slowest and costliest part of a ticket (one trace:
+57 test runs, 1.7M characters of run output re-read on every later turn). A test row is
+written once and a script runs it in seconds, every time the automation changes again.
+
+**A third kind of ticket: an AI agent change.** A ticket whose parent is the AI assistant epic
+(the ticket in `atlas.ai_agent_parent`) has neither column's test. Its output is non-deterministic -- the same question can
+produce different wording, a different number of tool calls or a different field choice -- so a
+pass/fail on exact output is either flaky or vacuous. Its `test` stage runs the `agent-test` skill
+instead, which asserts what IS deterministic: the tools offered, the arguments they were called
+with, and the rendered evidence. Everything else in this skill is unchanged for it, and unchanged
+for every other ticket.
+
+## The main thread only hands out work; scripts do the lookups
+
+In the first measured batch the main thread was 37% of all tokens: it looked things up by hand
+inside a day-long session, so each turn re-read about 448k tokens. Now (the rule: subagents,
+not a separate `claude -p` process):
+- **Scripts do every lookup.** `pick.py` writes `batch.json`, `sync_items.py` pulls only
+  the batch's items, and `action_steps.py` cuts each brief down to one action's steps
+ . The main thread reads `batch.json` and the agents' short reports, nothing bigger.
+- **Agents do the work.** Test writers, builders and the reviewer are subagents, each briefed
+  from its own group in `batch.json`.
+- **A follow-up goes to a NEW agent** with a short brief (the finding, the automation, the
+  version), not by resuming a long one: the resumed snippet builder ran at 260k tokens per turn.
+- **`measure_run.py` checks it** at the end of every batch (`improve`): a main thread over 30% of
+  the run is a slow-or-costly finding, and gets an issue.
+
+### Scripts for a batch
+
+| script | what it does | in which stage |
+|---|---|---|
+| `<plugin>/skills/dev-loop/scripts/pick.py --tickets <rows.json> --out batch.json` | groups the tickets' gap rows by the backend item a builder changes (`work`: `automation`, `object`, `new backend item` for one that does not exist yet, or `ui`), one group per item. Each group has the tickets, the rules with their book text, the gap rows (each with its own `work`, `target_says` and gap row id), the action values, the app's call shape and the existing test rows and setups. A ticket it cannot place goes in `ungrouped`, whole, with the reason. | `pick` |
+| `<plugin>/skills/dev-loop/scripts/sync_items.py --only <kind:id>,...` (`automation:<id>`, `object:<name>`) | pulls only these items from the tenant (`entity read`), then runs `one_version.py --fix` and `repoint_quotes.py --fix`. Never `solution refresh` in a batch: it can pull hundreds of files, many of them other people's. | `build`, before the briefs and after each save |
+| `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
+| `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
+
+## Test rows: `tests/automations/` and `scripts/run_tests.py`
+
+Each backend automation has one test file, `tests/automations/<automation id>.json`; values shared
+by every file (the test workspace, the test user) are in `tests/automations/_vars.json`. A row
+names the book rule it checks, the calls to make, and what each answer must hold; the row shape is
+in `run_tests.py`'s header. **The file only grows**: a row written for one ticket stays, so every
+later change to that automation runs it again and an old fix cannot quietly break.
+
+```
+python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --automation <id>     # Dev Testing: the saved, undeployed version
+python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode deployed --automation <id>  # qa: what callers really get
+python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --ticket TB-12       # only one ticket's rows
+```
+
+- `draft` runs through Nebula's own script tool (`tool-calls.mjs`, from `<backend>/`, after
+  `/nebula:privacy-check`); `deployed` through the app's endpoint with `<frontend>/.env.local`'s test
+  sign-in. Both refuse anything that is not a test tenant.
+- The agent reads the one-line-per-row table; every call and answer goes to
+  `<work>/test-runs/latest/results.json` (not committed), read only to explain a failure.
+- Rules for a row: every book rule the ticket touches gets at least one row; a row that makes a
+  record names it `QA ${run} ...` and deletes it in `cleanup`; a row checks the answer's fields, never
+  only `status: ok`; a refusal row checks the reason's words.
+- A run that checked 0 rows exits 2 and never counts as a pass.
+- **Shared setups** (`tests/automations/_setups.json`): test data made the same way every time,
+  for example `approved-email-template` or `landing-page-using-snippet` (`needs: sid`). A row uses
+  `{"setup": "<name>"}`; the setup's saved values join the row and its cleanup runs after the
+  row's. A test writer looks there first, and adds a setup when it works out a new way to make
+  data, so the next writer does not learn it again (a test writer once spent 81
+  turns on exactly this). Setups name their records with `${run}` and `${row}`, because rows run
+  4 at a time.
+
+**Thinking example (a first suite).** A "new project" rule says a new project starts with 3
+default labels: To do, Doing and Done. A weak row checks `status: ok` and passes even when the
+labels are wrong. The real row checks each label by position and that there are exactly 3, then
+deletes the project. The duplicate-name row creates "QA <run> Same Name", then asks for
+"qa <run> same name", and expects `status: invalid` with the word "name" in the reason, so a
+case-blind name check is proved, not assumed.
+
+`dev-loop` does not redo S1-S5 of `<plugin>/skills/LINE.md` when they already ran upstream (the PM loop or
+`fix-group`): if `tasks.md`, `proofs.md` and `nebula-brief.md` already exist in the slice folder,
+`pick` reads them and skips straight to `build`. When they do not exist yet — the common case for
+a ticket filed straight from a gap row — `pick` decides,
+by script, whether this ticket takes the **short path** or the **full line**.
+
+## Short path vs. full line (decided by script, not by feel)
+
+`<plugin>/skills/dev-loop/scripts/size_slice.py` reads the ticket and its gap rows and answers one of two words:
+
+- **short**, when all of these hold:
+  1. the slice has 1 to 3 gap rows (from `<work>/gaps/gaps.json`, `status: confirmed`, this slice),
+  2. every one is `severity: normal` (not `high` or higher — read from the ticket's own Severity
+     custom field, or the gap row if the ticket has none),
+  3. no PM question is open for this slice (no `status: Awaiting Customer` custom status, no
+     unanswered `question` block on the slice's book pages),
+  4. the change note (`chg.md`, which `pick` still writes — see below) touches no stored field
+     shape, no send to a real person, and no one already-enrolled person's state — the same
+     "door words" `make-decisions/scripts/common.py`'s `DOOR_WORDS` list uses. A text-only fix
+     (a changed refusal message) always passes this; a field-shape or ripple change never does.
+- **full**, otherwise.
+
+A short-path ticket still gets a `today.md` (what the code does now, with sources) — that is
+non-negotiable, because a build must never start from a guess. It skips `cases.md`,
+`hard-parts.md`, `decisions-review.md`, the proof council and task sizing; `build` writes one
+proof line straight into the slice folder instead (see "Writes" below). A full-line ticket runs
+every S1-S5 skill for real, in order, before `build` starts.
+
+**Thinking example.** The ticket was "Name what really blocked a project delete, not always 'it has
+tasks'": 1 gap row, severity normal, book already `decided` with no open question, and the fix is a
+refusal string that never changes a stored field, never sends to a real person, never changes
+anyone already enrolled. `size_slice.py` answers `short`. Contrast with "let people edit a
+recurring task while it is running" (CLAUDE.md P3): that touches a part-way state (people already
+inside) — one door word alone forces `full`, however small the ticket looks, because the
+door-word list exists exactly to catch "this looks small but touches someone already inside."
+
+## Subcommands
+
+### `pick <ticket>`
+- **Reads:** the Atlas ticket (`fetch_issue_details`); the slice's book pages; `<work>/gaps/gaps.json`
+  for this slice; `tasks.md`/`proofs.md`/`nebula-brief.md` if they already exist.
+- **Method:**
+  1. Refuse if a PM question is open: ticket status `Awaiting Customer`, or an unanswered
+     `question` block on the slice's book pages (`status: open`, no `answer:`). State which one.
+  2. Refuse if the book is not ready: run `check.py` on the book; refuse if any blocking count is
+     not 0, or the slice's rules are not `decided` or `today` (an `unknown` rule with no answer
+     blocks). CLAUDE.md "Nothing is built until the book is ready."
+  3. Check the test app setup for the ticket's side (frontend: `<frontend>/.env` has `APP_AUTH_TOKEN`,
+     not committed; backend: the Nebula solution folder for this repo is bound — see Part 2 below).
+  4. Save the tickets' Atlas rows to a JSON file and run `<plugin>/skills/dev-loop/scripts/pick.py --tickets <file> --out
+     batch.json`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
+     `batch_plan.py` (Batch mode, step 1) splits the tickets into batches, run `pick.py` again on
+     each batch's own tickets: each batch gets its own `batch.json`, so a group never mixes
+     tickets from two batches (a door ticket is always its own batch). Every
+     later stage reads its group from `batch.json`; no agent looks up the automation, rule text,
+     action value, call shape or test rows by hand. A ticket in `ungrouped` leaves the batch whole,
+     with its reason, and stays in Dev Todo. Each group's `work` says who builds it:
+     - `automation`: a Nebula automation builder changes that automation;
+     - `object`: a Nebula object builder (`nebula:fde-agent`) changes that object;
+     - `new backend item`: the automation or object does not exist yet; a Nebula builder makes it;
+     - `ui`: a frontend change in `<frontend>/`.
+     A group may also hold a row with a frontend source (`is_ui`, `ui_tickets`): the same build
+     stage makes that frontend change too, so no row is left without an owner.
+  5. If `tasks.md` already exists: read it, confirm every row has a task naming a proof, done.
+  6. Else, run `<plugin>/skills/dev-loop/scripts/size_slice.py ... --out <slice-dir>/size.json` (always pass `--out`: the
+     saved file is what `check_pick.py`'s P5 checks a plan's own `slice_kind` against, instead of
+     trusting an agent's memory of what the script said). **short**: run `check-today` (S1) only — write `today.md` and `chg.md`
+     for real, through its own `check.py`, 0 blocking. **full**: run check-today through
+     plan-tasks (S1-S5) for real, each through its own `check.py`, in order.
+  7. Assign each ticket left in the batch to the developer picking it up; move Atlas status to
+     **In Dev**.
+- **Writes:** `today.md`, `chg.md`, `size.json` (always); `cases.md`, `hard-parts.md`,
+  `decisions-review.md`, `questions.md`, `proofs.md`, `tasks.md` (full line only); Atlas assignee
+  + status; `batch.json` (pick.py's own grouping, already saved as step 4's first action).
+- **Judged by:** `check.py` of each line skill that ran, 0 blocking; `<plugin>/skills/dev-loop/scripts/check_pick.py` for the
+  Atlas-side checks (assignee set, status is In Dev, no open PM question, and with `--size-json`/
+  `--batch-json --ticket`: the plan's claimed sizing and grouping actually match what
+  `size_slice.py` and `pick.py` really answered); no ticket that moved
+  to In Dev is in `batch.json`'s `ungrouped`.
+- **Decides alone:** short vs. full (a script decision, see above); which seeds to give
+  `find_touched.py`.
+- **Must ask:** never silently treat a `full`-shaped ticket as `short` — if `size_slice.py` and a
+  reviewer disagree, `full` wins. A PM question always stops the stage; it is never answered here.
+- **Stops on:** open PM question; book not ready; test app setup missing (see Part 2); a
+  `tasks.md` row with no task; a ticket in `batch.json`'s `ungrouped` (that ticket only).
+
+### `build <ticket>`
+- **Reads:** `today.md`/`chg.md` (short path) or `tasks.md`/`nebula-brief.md` (full line).
+- **Method:**
+  - **Frontend task** (side touches `<frontend>/`): make the change in `<frontend>/`; before any edit, list
+    every caller of a shared function or component the change touches (`grep -rn`), and fix at
+    the root, never a second copy of the same rule (CLAUDE.md P8; `copilot-fix`'s rule).
+  - **Backend task:** hand to the Nebula builder agent (`nebula:automation-agent`,
+    `nebula:fde-agent` or `nebula:app-agent`, by what the task touches), briefed from
+    `nebula-brief.md` (full line) or directly from `today.md`'s claims and the proof line (short
+    path). **Run every Nebula command and builder agent with `<backend>/` as the working folder,
+    never the repo root** — `<backend>/` is this repo's Nebula solution root (it has `<backend>/.nebula`
+    and its own guide in `<backend>/CLAUDE.md`); a worktree's own `<backend>/` copy is not
+    automatically bound to a Nebula session (its `.nebula/` cache is copied, but the CLI's session
+    registry is keyed by exact folder path) — bind it once with
+    `node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant> --id <solutionId>` run
+    from inside `<backend>/`, confirmed by `solution context` before any builder agent runs.
+    A "Nebula tools not available" error usually comes from running at the repo
+    root, or from an unbound worktree `<backend>/`, not from Nebula being unset up.
+  - Short path: a builder agent edits the live automation/object/page directly, test-runs it
+    against the bound tenant with a planted scenario matching the proof line, and reports the
+    before/after diff and the test-run result — no deploy beyond what a normal save needs.
+  - Full line: run `hand-to-nebula` (S6) then `release-to-test` (S7) unchanged.
+  - Push the branch; open a **draft PR** with `.github/pull_request_template.md` filled: Book ids
+    (the slice id and every rule id touched), "Found by the book, or missed?" (found — name the
+    gap row), proofs linked (the proof line, or `proofs.md`'s locked rows).
+  - **Deploys follow Nebula's own rules.** An automation change only reaches callers after a deploy. When to
+    deploy and publish is decided by `nebula-change` § Releases, run from `<backend>/` (see `<backend>/CLAUDE.md`).
+    If a Nebula builder agent refuses to deploy, stop and report; never deploy past its refusal from another agent.
+  - **Sync only the batch's items.** Before the briefs, and after each save, run
+    `python3 <plugin>/skills/dev-loop/scripts/sync_items.py --only automation:<id>,object:<name>,...` with
+    the automations and objects of the groups in `batch.json`. It runs the two steps below itself.
+  - **One file per backend item.** After any Nebula sync or export, run
+    `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --no-repoint` from the repo root. A sync writes the new
+    version beside the old one (`<id>_7.json` next to `<id>_8.json`); `--fix` deletes every older
+    file and keeps the highest version. Then commit only the files of this ticket's items; leave
+    other people's synced items for a separate backend sync PR.
+    **Why `--no-repoint` here and `--repoint` everywhere else.** `--fix` refuses to delete a file the
+    book still quotes unless told what to do about those quotes. Outside a batch the answer is
+    `--repoint`. Inside one it is not: `--repoint` would scope the move to every item `one_version`
+    cleaned, which is all of `<backend>/entities`, not this batch's ids — exactly the widening that
+    made two batches rewrite a shared page's citation to two different numbers. So a batch says
+    `--no-repoint` and runs its own scoped repoint in the next step.
+  - **Then move the book's quotes.** Deleting `<id>_7.json` breaks every book quote that cites it (one run broke 84). Run
+    `python3 <plugin>/skills/dev-loop/scripts/repoint_quotes.py --fix`: each quote moves to the newest file and its new line;
+    a quote whose words are no longer in the code is listed as CHANGED and left for write-back or a person, never hidden.
+  - **Test rows first, by a test writer that does not build.** Before any build
+    agent starts, a separate agent (Sonnet) adds rows to `tests/automations/<automation id>.json`:
+    at least one per book rule the ticket touches, plus one "still works" row. It runs them with
+    `run_tests.py --mode draft`; **every gap row must FAIL on today's code** (that proves the gap is
+    real) and the "still works" row must pass. A rule that cannot be driven from outside (a race
+    between two calls) gets no fake row; it is named as "proved by code read". Only then does the
+    build agent start, one per automation, all automations in parallel. This once
+    caught a build that its own builder called done: the row still failed.
+  - **Every build brief carries only the steps it needs.** For each action the group touches, paste
+    the output of `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>`, plus the group's
+    rules, gap rows and call shape from `batch.json`. If the script exits 2 for an action, the brief
+    says so, and the builder reads that automation with `open_workflow` itself. The main thread
+    never reads an automation. A gap row whose own `work` is `ui` inside a backend group was seen in
+    `<frontend>/` code, but its fix may need the backend too (a save the server must refuse). It goes to
+    BOTH: the Nebula builder (backend part) and a frontend agent (the `<frontend>/` part), each told the
+    other has it.
+  - **Every build brief carries the edge-case checklist** (a fresh review once found 5
+    blocking faults the builders' own runs passed). The builder answers each line in its report:
+    1. *Revert paths*: if the change can undo a write (a second check, a race guard), does every
+       record it touched go back to exactly its old value, and does nothing run after the revert?
+    2. *Every state*: each state the book lists for the thing (for example `approved` and
+       `approved_with_draft`), not only the common one.
+    3. *Check order*: if the change adds a refusal, where it sits among the existing ones, and
+       which refusal the book says wins when two apply.
+    4. *Empty and top level*: a missing optional input, a move to the top level, an empty list.
+    5. *What it must not change*: the paths the brief did not name still behave as before.
+  - **One builder per automation at a time, and re-open before save.** Two builds of
+    Project CRUD from different versions both saved; the later one silently dropped the other's
+    deployed fix. Inside a batch, `pick.py` makes one group per automation,
+    and one group gets one builder. Across open batches nothing checks it yet. Every build
+    brief says: just before `compile_and_save_workflow`, run
+    `open_workflow` again; if the saved version is newer than the one you started from, stop and
+    re-apply your change on top of it.
+  - **Test writers copy the app's own call.** A test row calls an automation with the input shape
+    the app sends (`<frontend>/src/data/*.ts`), never a guessed one: once a row sent
+    `page_snippet_ids` where the app sends `body.page_snippet_refs`, and cost a builder round.
+  - **Builders test only on records they create.** A build agent's own test run writes only to
+    records it made in this task, named "QA ...", and removes them. Once 3 builders
+    acted on existing records (a delete tried on a built-in template, a snippet unapproved, a
+    template moved). Say it in every build brief. Nebula has the same rule.
+  - **The build agent cannot run `run_tests.py`** (Nebula's guard blocks a builder from scripts
+    that call the tenant). The main session runs it after each build reports.
+  - **Review the draft, then deploy.** The fresh review (`review`)
+    runs on the saved draft, before any deploy. Only when the rows pass AND the review has no
+    blocking finding is the builder told to deploy. Once the review came after the
+    deploy, so 2 automations were built and deployed twice.
+- **Writes:** the code change; for backend, the exported automation code under `<backend>/entities/`
+  (committed, per `<backend>/CLAUDE.md` being "committed in full"), one file per item; the test rows;
+  the draft PR.
+- **Judged by:** a script diff of changed files against the task's own file list (full line) or
+  against `today.md`'s "Code read" table (short path) — any file outside that list fails the
+  stage; for backend, the builder agent's own test-run result, read back, not claimed; and
+  `one_version.py` (no `--fix`) exits 0 — any item with two export files fails the stage.
+- **Decides alone:** the exact wording of a two-way-door text fix (no stored data, no send, no
+  door word) — this is a two-way door, an agent may pick it, as long as it matches the book rule's
+  intent and does not regress an unrelated case (see the short-path example above).
+- **Must ask:** any one-way door found mid-build goes to `book-error`, never decided here.
+- **Stops on:** a build brief whose task names no proof; release aimed at a live/shared tenant
+  (hard refusal, `nebula-safety`'s production-tenant check); a Nebula tool refusing (privacy
+  check, folder not bound, no tenant) — stage stops, ticket -> Dev Blocked, never worked around.
+
+### `test <ticket>` — Atlas status Dev Testing
+- **Reads:** the ticket's side (backend, UI or both); its test rows; its "How to check it" steps.
+- **Method:**
+  - **Backend items:** `run_tests.py --mode draft --automation <each changed automation>`. All rows
+    of those automations run, not only this ticket's, so an older rule this change broke shows up
+    here. Any FAIL or ERROR goes back to `build`, same branch.
+  - **UI change:** confirm the target host is the test tenant, never production, before any click;
+    run the "How to check it" steps for real in a browser (Claude in Chrome or Chrome DevTools MCP).
+    Screenshots go to the Atlas ticket, never git.
+  - **An AI agent change** (the ticket's parent is the ticket in `atlas.ai_agent_parent`): run the `agent-test` skill, not
+    `run_tests.py` -- the agent is not an automation with test rows, and its answers are not
+    comparable by equality. The skill writes its results in the shape `prove` already uses, so
+    `evidence.md` and `write-back` consume them unchanged. A ticket that changes BOTH an agent and
+    an automation runs both, and both must pass.
+  - Write `<work>/slices/<slice-id>/evidence.md`: the `run_tests.py` table lines and, for UI, each
+    browser step with expected, seen, pass/fail and the Atlas attachment link.
+- **Writes:** `evidence.md`; Atlas status -> **Dev Testing** while it runs.
+- **Judged by:** `run_tests.py` exit 0 for every changed automation (exit 2, nothing ran, is a
+  fail); for UI, every browser step passed with evidence (a PASS with no evidence is a FAIL);
+  for an AI agent change, `python3 <plugin>/skills/agent-test/scripts/check.py <slice-dir>` exit 0 -- it
+  re-reads the evidence rather than trusting the results file, and its A07 and A13 are the agent
+  equivalents of the exit-2 rule above: A07 fails a pass recorded against an empty result (an agent
+  offered no tools answers every question with no tool call, so every "it did not do the forbidden
+  thing" assertion passes), and A13 fails an assertion made on the agent's own prose instead of its
+  trace. A13 is this skill's own `check_evidence.py` rule, reused rather than re-derived;
+  `<plugin>/skills/dev-loop/scripts/check_write_sites.py --slice-dir <dir> --tests tests/automations` exit 0 -- when
+  `hard-parts.md` names several places one value is written (`becomes: sites: <a>, <b>, ...`),
+  a suite asserting only one of them is not done, however green `run_tests.py` is.
+- **Must ask:** a step that would send a real email or touch a real person's data stops and asks.
+- **Stops on:** any row failing; the host resolving to production; no sign-in (Part 2).
+
+### `review <ticket>` — Atlas status Dev Review; the loop's work ends here
+- **Reads:** the PR diff; `today.md`'s claims (short path) or `tasks.md` (full line); the book
+  rule(s) the PR claims to serve; the test rows it added.
+- **Method:** a **fresh** agent (did not write the code) reviews the diff and the new test rows
+  against the book rule for correctness and scope: a row that checks only `status: ok`, or misses a
+  touched rule, is a blocking finding. Runs the frontend's own test and lint commands when `<frontend>/` changed
+  (read from `<frontend>/package.json`, never guessed); checks CI (`gh pr checks`). On no blocking
+  finding: mark the PR ready, run `write-back` (S9) for the slice, comment on Atlas with the PR link
+  and `evidence.md`, and move the ticket to **Dev Review**.
+- **Gap rows close when the PR opens, as "fixed, not yet verified".**
+  `write-back` drops each gap row this PR fixes with the reason `fixed in PR #<n>, not yet
+  verified on the deployed version`, so no picker offers it again. It also drops every OTHER
+  confirmed row whose rule the new test rows now prove, whichever slice owns it: one
+  ticket's rows can already be fixed by another ticket's run, which never closed them.
+  If `qa` later fails a row, it puts the gap row back to `confirmed` with the failing row named.
+  Go through every row in the batch's `gaps` lists in `batch.json`, screen-text rows included,
+  and close each one this PR fixed. A delete-confirm row (`seed:...`, a
+  frontend fix) was once fixed but stayed open after the PR merged, because nobody went through the
+  full list. A row the PR did not fix stays `confirmed` and gets its own new Atlas ticket (same
+  Book id, linked to the old one, named in the PR body), so the old ticket can still reach Done
+  with all of its own rows closed (CLAUDE.md: Done means the gap rows are closed).
+- **Writes:** a PR review comment; `write-back`'s book changes; Atlas comment + status.
+- **Judged by:** zero blocking findings from the fresh reviewer; CI green on the current head.
+- **Must ask:** a blocking finding routes back to `build`, never silently fixed by the reviewer.
+- **After merge** (a person merges): a backend ticket moves to **In QA**; a UI-only ticket to
+  **Done**, since its browser check already ran in Dev Testing.
+
+### `qa` — bulk, for tickets in In QA
+- **Reads:** every In QA ticket of the team (or a module: `qa --module <name>`); their test rows.
+- **Method:** once per run, not per ticket: `run_tests.py --mode deployed` for every automation
+  those tickets touched, in one call. Then one browser session for the tickets whose "How to check
+  it" names a screen, each ticket's own steps in turn. Pass: Atlas -> **Done** with the table lines.
+  Fail: the ticket goes back to **Dev Todo** with the failing row named; the rest still close.
+- **Judged by:** each ticket closes only on its own rows passing, never on the batch's.
+- **Decides alone:** nothing; this stage only checks and records.
+
+### `book-error <ticket> "<what>"`
+- **Reads:** the slice's book pages; `bugs.md`.
+- **Method:** writes the disagreement as a `bugs.md` row (class `book`); moves Atlas to **Dev
+  Blocked** with a comment; files the question in `questions.md`, or routes straight to
+  `make-decisions` if it is a one-way door (a door word is present).
+- **Writes:** `bugs.md`, Atlas status + comment, `questions.md`.
+- **Judged by:** the row exists in `bugs.md` with a `source` field; Atlas shows Dev Blocked.
+- **Decides alone:** nothing — this stage is itself a stop.
+- **Must ask:** the similar-miss hunt (CLAUDE.md "A book error has brothers") is not run inside
+  this call unless it already happened; name that it is still owed.
+- **Stops on:** nothing — calling this stage *is* the stop for the ticket.
+
+### `improve` — the loop's last stage, every batch
+First `<plugin>/skills/improve-loop/scripts/measure_run.py` on this batch's main transcript and agent
+transcripts; its slow-or-costly rows go into the evidence with everything else.
+- **Reads:** this ticket's slice's `evidence.md`, `went-wrong.md` and `<work>/notes/skills-todo.md`.
+- **Method:** once the ticket reaches Done (or Dev Blocked via `book-error`), run
+  `/improve-loop --from <slice dir>/evidence.md <work>/notes/skills-todo.md`. `improve-loop`
+  groups this run's own open lines by root cause, dedupes against existing GitHub issues, and
+  files or comments one `self-improve`-labelled issue per cause.
+- **Writes:** nothing of its own — `improve-loop` owns the GitHub issue and the skills-todo write-back.
+- **Judged by:** `improve-loop`'s own test; `dev-loop` only has to call it, every ticket, not skip it.
+- **Decides alone:** nothing. **Must ask:** nothing — calling improve-loop is unconditional.
+
+## Part 2: sign-in
+
+**Frontend (`<frontend>/`).** The dev server reads `APP_AUTH_TOKEN` from `<frontend>/.env` (gitignored,
+`API_PROXY_TARGET`/`VITE_APPLICATION_ID`/`APP_AUTH_TOKEN`, refreshed on build) and sends it as the `x-ua-app-auth-token` header (`<frontend>/vite.config.ts`). A 401 from the
+dev server routes to `/login`. If `APP_AUTH_TOKEN` is missing, `test` stops and says: ask the
+platform to refresh `<frontend>/.env` once; `dev-loop` does not fabricate a token.
+
+**Backend (Nebula).** This repo's Nebula solution root is `<backend>/` (`<backend>/.nebula`,
+`<backend>/CLAUDE.md`). Every Nebula command and builder agent runs with `<backend>/` as the working
+folder. A fresh worktree's copy of `<backend>/` carries the `.nebula/` cache (committed) but is
+**not** automatically a bound CLI session — the Nebula session registry
+keys on the exact folder path, so a different worktree path needs its own bind. Check with
+`solution context --json` run from inside `<backend>/`; `{"error":{"code":"NOT_STARTED",...}}` means
+bind it once:
+
+```
+node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant from <backend>/.nebula/sync.json> \
+  --id <solutionId from <backend>/.nebula/sync.json> --json
+```
+
+(`<backend>/.nebula/sync.json` has `tenant` and `solutionId` already, from the last `solution-refresh`.)
+This does not re-sync or re-create anything; it only registers this folder's path against the same
+solution. The main checkout can have a bound session while a fresh worktree has none; `solution open`
+with the existing tenant and id binds it in under a second with no new sign-in. If `solution open` itself fails (no credential, tenant unreachable), *that* is "Nebula not
+set up" — stop and tell the owner to run `/nebula:setup`.
+
+## Writes (short path, when no full-line proofs.md exists)
+
+`<work>/slices/<slice-id>/proof.md` — one small table, `id | rule | oracle | setup | action |
+expected | fail if`, written by `pick` (not a full proof-writer/reviewer pair). `write-back` (S9)
+reads this file exactly like a locked `proofs.md` row when `proofs.md` does not exist.
+
+## Judged by (the skill as a whole)
+
+The loop's work on a ticket is complete at Dev Review when: its test rows exist and
+`run_tests.py --mode draft` exits 0 for every changed automation (or, for UI, every browser step
+passed with evidence; or, for an AI agent change, `agent-test`'s own check exits 0); the PR has a
+review with no blocking finding and green CI; `write-back`
+closed the gap row; the book's `check.py` is 0 blocking. A ticket is Done when `qa` (backend) passed
+on the deployed version, or when its UI-only PR merged. A fresh agent re-checks 1 in 10 Done tickets , re-running `test`'s steps against the saved evidence.
+
+## Decides alone / must ask, for the skill as a whole
+
+- **Decides alone:** short vs. full line (scripted); wording of a two-way-door text fix; which
+  Nebula builder agent owns a backend task; style-only review findings.
+- **Must ask:** any one-way door (stored data shape, a send to real people, a change for someone
+  already enrolled, permissions, lost history) — `book-error`, never decided in `build`; a
+  disagreement between the book and the code found mid-build (same); a sign-in gap this skill
+  cannot close itself (Part 2).
+
+## Thinking examples
+
+See "Short path vs. full line" above (the text-only fix vs. the edit-while-running case) and `build`'s
+door-word note. A second example, for `book-error`: if a dev picks up a ticket and finds the book
+rule itself contradicts the reference product with no decision on file, that is not a thing to
+"just fix" — CLAUDE.md's rule is book error -> fix the book first, then hunt similar misses, before
+any code lands; `book-error` exists so a developer under time pressure cannot skip that step.
+
+## What went wrong in a run
+
+Write it in `<work>/pilots/dev-loop-<ticket>.md`, a full, timestamped account. Summary rows go in
+`<work>/notes/skills-todo.md` as usual (rule 8 of `<plugin>/skills/LINE.md`).
+
+## Batch mode (the only mode)
+
+Every run is a batch: one ticket is a batch of one, through the same
+steps, files and scripts. There is no separate single-ticket path to keep in step. Batch mode is
+`pick` given one or more tickets — `/dev-loop pick TB-1 TB-2 TB-3`, or `/dev-loop pick --module
+<name>` for every Dev Todo ticket of that module — so a developer working through a module does
+not open a separate branch, PR, review and browser sign-in for each small ticket one by one. It
+is one piece flow like `fix-group`'s (`<plugin>/skills/fix-group/SKILL.md`, "one slice fully done before
+the next starts"), but the unit fix-group finishes one at a time is here finished **together**
+up through review, then split apart again at `test` so one ticket's failure never holds up
+another's.
+
+### 1. Decide which tickets go together — `<plugin>/skills/dev-loop/scripts/batch_plan.py`
+
+A script decides, never a feeling (LINE.md rule 3; the same rule `size_slice.py` already
+follows for short vs. full). `pick` runs `check-today` (S1) for every named ticket first, same
+as the single-ticket path — a batch still needs a real `today.md`/`chg.md` per ticket, because
+a build must never start from a guess — then feeds `<plugin>/skills/dev-loop/scripts/size_slice.py`'s answer, each
+ticket's slice severity (the worst of its confirmed gap rows, the same rule
+`fix-group/scripts/common.py`'s `slice_severity` already uses) and each ticket's open-PM-question
+flag into:
+
+```
+python3 <plugin>/skills/dev-loop/scripts/batch_plan.py --tickets tickets.json
+```
+
+`tickets.json` is a small list `pick` writes from what it already read — one record per ticket,
+`{ticket, slice, module, path, severity, pm_question_open, files}`, where `files` is every code
+path the ticket's slice names (from `today.md`'s "Code read" table on the short path, or the
+gap rows' own `source` lines on the full line — the same paths `check_scope.py` already treats
+as the ticket's own).
+
+Two tickets may share a batch only when **all** of these hold:
+- neither has an open PM question (no `Awaiting Customer` status, no unanswered `question`
+  block) — refused alone, same as `pick`'s single-ticket rule 1;
+- neither slice's severity is `law`, `one-way-door`, `privacy` or `part-way` — the same door
+  severities `fix-group` already treats as "needs a PM"; a door ticket never shares a branch
+  with anything, because a one-way door's own review and sign-off must not be diluted by riding
+  along with easier work;
+- they are the same module, **or** they name at least one shared code file;
+- both are short path, or both are full line — never mixed, because the full line's S2-S5
+  council work (hard parts, decisions review, proofs, task sizing) does not exist for a
+  short-path ticket, and running them side by side would either skip that work for the full-line
+  ticket or force it, unneeded, on the short one;
+- the resulting batch holds at most 5 tickets — a connected group bigger than 5 is cut into
+  chunks of 5, oldest-ticket-first, each chunk its own batch, rather than one unreviewable PR.
+
+Anything left unpaired — no module-mate, no shared file, mixed path, a door, an open question,
+or past the 5-ticket cap — becomes its own single-ticket batch (the plain old `pick <ticket>` path,
+run through the same batch machinery so there is only one code path, not two). `batch_plan.py`
+prints every batch and the reason it was made or split, to stdout as JSON for `pick` to act on
+and to stderr in plain words for the person running it to read.
+
+**Thinking example.** Three Projects tickets, same module, same backend automation file: a plain
+grouping rule would put all three in one PR just because they share a file. But if one of them
+turned out to add a unique key to the `project` object (a stored-data-shape door), `batch_plan.py`
+would pull it out on its own — the other two's two-way-door text and logic fixes should not wait
+on, or be bundled into, a one-way door's own review and sign-off. The grouping rule is "same file
+or module, same path, no door, no open question" — all four, not just the file match.
+
+### 2. One branch and PR per batch
+
+For a batch of more than one ticket: one branch (`dev-loop-batch-<first ticket>`), one draft PR.
+The PR template (`.github/pull_request_template.md`) is filled once for the whole batch: its
+"Book ids" section lists every ticket's slice id and every rule id touched, one line per ticket,
+so a reviewer can still tell which lines serve which ticket. Backend tasks of the batch go to the
+Nebula builder agent **together** — one briefing covering every ticket's backend change, since
+they are already known to share a file or a module — then `one_version.py --fix --no-repoint` once,
+after all of the batch's backend work is done, not once per ticket (a mid-batch `--fix` could delete a
+version another ticket in the same batch still needs to diff against).
+
+### 3. One review of the whole diff
+
+One fresh agent (did not write any of the batch's code) reviews the whole diff at once, against
+every ticket's own book rule in turn — not one review per ticket. The same scope check applies
+per ticket (`check_scope.py` against each ticket's own `today.md`), so a batch cannot let one
+ticket's change spill into a file only another ticket named.
+
+### 4. One test run for the batch, one browser session for its UI tickets
+
+`run_tests.py --mode draft` runs once for every automation the batch changed. For the batch's UI
+tickets only, sign in once. Then run each ticket's own "How to check it" steps, one ticket at a time. Evidence
+is never shared across tickets, even inside one batch, because `write-back` and the Done check
+both read one ticket's own evidence and must never credit one ticket's pass to another's.
+
+**What goes where: git holds words, Atlas holds pictures.**
+A screenshot is never committed. Each screenshot or raw-response capture is uploaded straight to
+that ticket's own Atlas issue (`atlas_upload_file` / `create_comment`'s attachment), and the Atlas
+comment linking the PR (step 5) links the uploaded image too. Git gets exactly **one** short file
+per ticket, `<work>/slices/<slice-id>/evidence.md` — not an `evidence/` folder — holding: the
+step run, what was expected, what happened, pass/fail, and the Atlas attachment's link (not the
+image itself). This is the only slice file this skill commits; everything else `pick`/`build`
+write into `<work>/slices/<slice-id>/` (`today.md`, `chg.md`, `touched.json`, `bugs.md`,
+working notes) stays local working state and is **not** committed, in any mode, single-ticket or
+batch — only the code change, any `<book>/` book change, and skill changes go to git, same as this
+rule says for the pilot report below.
+
+### 5. Each ticket finishes on its own
+
+A batch is reviewed and tested together, but **closed one ticket at a time**:
+- pass → that ticket's Atlas status moves to Dev Review, with a comment linking the shared PR and
+  the evidence it already uploaded (the comment names the file, the image lives in Atlas, never git);
+  after merge it moves to In QA (backend) or Done (UI only), as in "Statuses" above;
+- fail → that ticket's part of the diff is split out to its own branch and PR (`git diff` of just
+  that ticket's files, applied fresh — never the whole batch's branch renamed), and it stays in
+  **Dev Testing**; the rest of the batch is not held up waiting for it.
+
+A script checks every ticket moved to Dev Review has its own passing proof before the move happens —
+the same "a PASS with no evidence file is a FAIL" rule as the single-ticket path, now checked per
+ticket inside a shared PR instead of assuming the PR's own merge covers everyone in it; "evidence
+file" here is each ticket's one `evidence.md`, not a screenshot in git.
+
+### Thinking examples (planted-fault tests, `<plugin>/skills/dev-loop/scripts/test_batch_plan.py`)
+
+- An open PM question on one ticket never drags its module-mate into the same refusal — the
+  module-mate still batches with anyone else eligible; only the PM-question ticket goes alone.
+- A one-way-door severity (`law`, `one-way-door`, `privacy`, `part-way`) ticket always goes alone,
+  even when every other rule would have grouped it.
+- Mixed short/full on the same module splits into two single-path groups, never one mixed batch.
+- Seven tickets that are all connected (same module) split into chunks of at most 5, and every
+  ticket still appears in exactly one chunk — none silently dropped.
+- Two tickets in different modules with no shared file split apart; the same two tickets, given
+  one shared code file, batch together even across modules — the file match is enough on its own.

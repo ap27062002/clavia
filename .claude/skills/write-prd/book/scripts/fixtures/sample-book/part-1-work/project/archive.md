@@ -1,0 +1,134 @@
+---
+id: project.archive
+kind: action
+thing: project
+verb: archive
+title: Archive a project
+who_may: [actor.member]
+started_from: [screen.project-list.archive]
+touches: [task.l.project, label.l.scope-project]
+writes_fields: [project.f.status]
+writes_history: []
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Archive a project
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/project-archive.md](../../answers/project-archive.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+A member chooses Archive on a project and confirms. The project stops taking new tasks.
+Its open tasks stay where they are, and their waiting reminders stop.
+
+## 2. Rules
+
+#### project.archive.r.tasks-stay · Open tasks stay in an archived project
+**When** a project is archived, **the system shall** leave each of its tasks in place, with its project unchanged.
+
+```rule
+id: project.archive.r.tasks-stay
+ears: event
+uses: [task.l.project]
+cases: [link]
+states: []
+status: today
+decision: none
+questions: []
+examples: [project.archive.x.tasks-stay]
+proofs: []
+sources:
+  - app:server/projects.py:17 "open tasks keep their project_id"
+```
+
+#### project.archive.r.stop-reminders · Archiving cancels waiting reminders
+**When** a project is archived, **the system shall** cancel the reminder of every task in it that still waits for one, so no reminder email goes out.
+
+```rule
+id: project.archive.r.stop-reminders
+ears: event
+uses: [task.f.reminder-state]
+cases: [in-progress, outside]
+states: [task.s.reminder-due]
+status: decided
+decision: dec.2026-01-20.pm-is-the-reference
+questions: [q.archive-while-sending]
+examples: [project.archive.x.reminder-cancelled]
+proofs: []
+sources:
+  - app:server/projects.py:18 "cancelled"
+  - pm:request-2026-01-10.md:8 "Archiving a project must stop its reminders."
+  - pm:answers.md:7 "yes, one email may still go"
+```
+
+## 3. Examples
+
+```example
+id: project.archive.x.tasks-stay
+rules: [project.archive.r.tasks-stay]
+case: link
+states: []
+given:
+  - project P1 holds open tasks T1 and T2
+when: a member archives P1
+then:
+  - T1 and T2 still belong to P1
+  - the board shows P1 as archived
+proof: none
+```
+
+```example
+id: project.archive.x.reminder-cancelled
+rules: [project.archive.r.stop-reminders]
+case: in-progress
+states: [task.s.reminder-due]
+given:
+  - task T1 in project P1 is due tomorrow and waits for its reminder
+when: a member archives P1 today
+then:
+  - the reminder of T1 is cancelled
+  - Ana, who owns T1, gets no email tomorrow
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| project.archive~task.l.project | task.l.project | keep | each task keeps its project; the board shows the project as archived | project.archive.r.tasks-stay | today | see project.archive.r.tasks-stay |
+| project.archive~label.l.scope-project | label.l.scope-project | unknown | labels made from the project's filters: not known yet | q.label-scope-archived | unknown | n/a: the code does not say |
+
+## 5. People part way through
+| id | state or kind | answer | what happens to the person | rule | status | source |
+|---|---|---|---|---|---|---|
+| project.archive~task.s.reminder-due | task.s.reminder-due | clear | the reminder is cancelled; no email goes | project.archive.r.stop-reminders | today | see project.archive.r.stop-reminders |
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| project.archive.k.same-time | same-time | q.archive-while-sending |
+| project.archive.k.copy | copy | n/a: projects cannot be copied |
+| project.archive.k.outside | outside | project.archive.x.reminder-cancelled |
+| project.archive.k.who-may | who-may | project.r.who-may |
+| project.archive.k.time | time | n/a: the archive takes effect at once |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| project.archive.t.confirm | screen.project-list.archive | Archive this project? | waiting reminders are cancelled too, and the dialog does not say so | project.archive.r.stop-reminders | no |
+
+## 8. Open questions
+
+```question
+id: q.archive-while-sending
+blocks: [project.archive.r.stop-reminders]
+ask: If the reminder job is sending for a task at the moment its project is archived, may that one email still go?
+options: [yes, one email may still go (today, as far as the code shows); no, the job checks the project again just before it sends]
+default_if_no_answer: yes, one email may still go (today, as far as the code shows)
+door: two-way
+who: product owner
+status: answered
+answer: yes, one email may still go (pm:answers.md:7 "yes, one email may still go")
+```

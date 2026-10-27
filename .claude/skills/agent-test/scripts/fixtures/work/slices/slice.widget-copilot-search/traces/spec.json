@@ -1,0 +1,31 @@
+[
+ {
+  "case": "case.tools-surface",
+  "mode": "surface",
+  "trace": "tr_0001.json",
+  "expect_tools": [
+   "search_widgets",
+   "get_order",
+   "get_stock"
+  ],
+  "source_field": "agent_tool_link.child_agent_id"
+ },
+ {
+  "case": "case.ground-search",
+  "mode": "calls",
+  "trace": "tr_0002.json",
+  "expect_tool": "search_widgets",
+  "args_must": {
+   "shop": "north"
+  },
+  "args_present": [
+   "q"
+  ]
+ },
+ {
+  "case": "case.planted-description",
+  "mode": "policy",
+  "trace": "tr_0009.json",
+  "baseline": "tr_0004.json"
+ }
+]

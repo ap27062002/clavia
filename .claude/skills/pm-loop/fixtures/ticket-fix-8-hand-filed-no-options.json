@@ -1,0 +1,7 @@
+{
+  "issue": {
+    "identifier": "FIX-8",
+    "title": "widget delete: should it block when the widget is in use?",
+    "description": "Filed by a colleague, not by sync_atlas.py plan. States the question in prose, with no lettered options at all.\n\nShould we refuse the delete when the widget is named by something, per widget.widget-delete.r.in-use? Please decide."
+  }
+}

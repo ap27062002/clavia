@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Tests for plan-tasks: start.py and weigh.py count right, check.py passes the good fixture,
+and check.py catches every planted fault.
+
+    python3 <plugin>/skills/plan-tasks/scripts/test_check.py
+
+Each fault is planted in a fresh temp copy of scripts/fixtures/. The test fails unless the named
+check fires (and the run exits 1). A fault that slips through is a hole in check.py.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+FIX = os.path.join(HERE, "fixtures")
+SLICE = "slice.project-archive"
+
+
+def copy():
+    d = tempfile.mkdtemp(prefix="plan-tasks-")
+    shutil.copytree(FIX, os.path.join(d, "fixtures"))
+    return os.path.join(d, "fixtures", "sample-book"), os.path.join(d, "fixtures", SLICE)
+
+
+def run(script, *args):
+    p = subprocess.run([sys.executable, os.path.join(HERE, script), *args], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def edit(path, old, new, count=1):
+    t = open(path).read()
+    if old not in t:
+        raise AssertionError(f"plant failed: '{old[:60]}' not in {path}")
+    open(path, "w").write(t.replace(old, new, count))
+
+
+def fired(out, cid):
+    m = re.search(rf"^{cid} block (\d+)", out, re.M)
+    return bool(m and int(m.group(1)) > 0)
+
+
+T = "tasks.md"
+RECHECK = "| task:recheck-archive-keeps-project |"
+BUILD = "| backend | automation: Project CRUD |"
+def moved_first(s):
+    """The first weigh said 1 to 2; the plan now weighs 3 to 4."""
+    p = os.path.join(s, "size-first.json")
+    d = json.load(open(p))
+    d["range"], d["rows to cover"] = [1, 2], 1
+    json.dump(d, open(p, "w"))
+
+
+def moved_no_why(b, s):
+    moved_first(s)
+    run("weigh.py", b, s)
+
+
+FAULTS = [
+    # (name, check that must fire, plant function)
+    # e2e2.21: a data move task sat in a build brief (side backend), so S6 would send it before S7
+    ("a data move task on side backend, not move", "P04", lambda b, s: as_move(s, side="backend")),
+    # e2e2.8: a data move rewrote stored report picks with no question; the planner could not add one
+    ("a data move task waits on no one-way question", "P10", lambda b, s: as_move(s)),
+    ("a row has no task: the build task is gone", "P02",
+     lambda b, s: edit(os.path.join(s, T), [ln for ln in open(os.path.join(s, T)).read().splitlines()
+                                           if ln.startswith("| task:archive-cancels-every-reminder")][0] + "\n", "")),
+    ("a task names no row and no proof", "P03",
+     lambda b, s: edit(os.path.join(s, T), "| project.archive~task.l.project | proof.archive-keeps-project |",
+                       "| none | none |")),
+    ("a task has no Nebula agent", "P04",
+     lambda b, s: edit(os.path.join(s, T), "| automation | nebula:automation-agent |", "| automation | someone |")),
+    ("an automation task is given a page agent", "P04",
+     lambda b, s: edit(os.path.join(s, T), "| automation | nebula:automation-agent |",
+                       "| automation | nebula:code-app-agent |")),
+    ("a backend task says it is frontend", "P04",
+     lambda b, s: edit(os.path.join(s, T), BUILD, "| frontend | automation: Project CRUD |")),
+    ("too many tasks: count above the range", "P07",
+     lambda b, s: edit(os.path.join(s, T), "\n\n## 4. Rows that need no build", "\n" + "\n".join(
+         f"| task:recheck-extra-{i} | re-check again | test | test: again {i} | project.archive~task.l.project | "
+         f"proof.archive-keeps-project | task:archive-cancels-every-reminder | test | nebula:test-author-agent | "
+         f"none: small | none |" for i in range(3)) + "\n\n## 4. Rows that need no build")),
+    ("the stated range is widened by hand", "P07",
+     lambda b, s: edit(os.path.join(s, T), "| range | 3 to 4 |", "| range | 1 to 40 |")),
+    ("the person never chose a depth and none is proposed", "P12",
+     lambda b, s: edit(os.path.join(b, "part-0-front", "features.md"), "| part-1-work | full |",
+                       "| part-1-work | unknown (q.feature-depth) |")),
+    ("a test comes before the build it tests", "P10",
+     lambda b, s: edit(os.path.join(s, T), "| proof.archive-stops-reminder | task:archive-cancels-every-reminder | test |",
+                       "| proof.archive-stops-reminder | none | test |")),
+    ("a task waits on a question that does not exist", "P10",
+     lambda b, s: edit(os.path.join(s, T), "| none: one project, three tasks | none |",
+                       "| none: one project, three tasks | q.no-such-question |")),
+    ("a read limit is not handled", "P11",
+     lambda b, s: edit(os.path.join(s, T), "| 200 | app:server/projects.py:18 | task | "
+                       "task:archive-cancels-every-reminder |", "| 200 | app:server/projects.py:18 | task | todo |")),
+    ("a task's scale is blank", "P11",
+     lambda b, s: edit(os.path.join(s, T), "| none: one project, three tasks |", "| |")),
+    ("the range was never weighed before the tasks", "P14",
+     lambda b, s: os.remove(os.path.join(s, "size-first.json"))),
+    # run.md: size-first.json did not say why the count moved
+    ("the range moved since the first weigh and weigh.py was given no why", "P14", moved_no_why),
+    ("a proof has no test task", "P05",
+     lambda b, s: edit(os.path.join(s, T), "| proof.archive-keeps-project | task:", "| proof.archive-stops-reminder | task:")),
+    ("a build task names no proof", "P05",
+     lambda b, s: edit(os.path.join(s, T), "project.archive.r.stop-reminders | proof.archive-stops-reminder | none |",
+                       "project.archive.r.stop-reminders | none | none |")),
+    ("a test task names a row that is in no proof and not in the slice", "P03",
+     lambda b, s: edit(os.path.join(s, T), "| project.archive~task.l.project | proof.archive-keeps-project |",
+                       "| project.archive~task.l.project, project.archive.r.no-such-row | proof.archive-keeps-project |")),
+    ("a stored proof is sent to the UI test author, who cannot make its setup", "P04",
+     lambda b, s: edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | nebula:automation-agent |",
+                       "| task:archive-cancels-every-reminder | test | nebula:test-author-agent |")),
+    ("a screen proof is sent to the automation agent", "P04",
+     lambda b, s: edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | nebula:test-author-agent |",
+                       "| task:archive-cancels-every-reminder | test | nebula:automation-agent |")),
+    # write-proofs joins oracle parts, and the joined cell was read as one unknown word
+    ("a joined oracle 'stored, screen' with a stored setup goes only to the UI test author", "P04",
+     lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen | project P1 has 3 open tasks |",
+                       "| ripple | stored, screen | project P1 has 3 open tasks, written straight to the store |")),
+    ("a screen proof whose setup needs a timer goes only to the UI test author", "P04",
+     lambda b, s: edit(os.path.join(s, "proofs.md"), "| a member archives P1 | each of the 3 tasks",
+                       "| a member archives P1, then the reminder timer runs once | each of the 3 tasks")),
+    ("a proof has two test tasks on the same agent", "P04",
+     lambda b, s: edit(os.path.join(s, T), "\n\n## 4. Rows that need no build",
+                       "\n| task:recheck-archive-keeps-project-again | again | test | test: again | "
+                       "project.archive~task.l.project | proof.archive-keeps-project | "
+                       "task:archive-cancels-every-reminder | test | nebula:test-author-agent | none: small | none |"
+                       "\n\n## 4. Rows that need no build")),
+    ("an oracle part that is not screen, stored, api or run", "P04",
+     lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, eyes |")),
+    ("a row in section 4 has no source", "P13",
+     lambda b, s: edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |", "| trust me |")),
+    ("a task's entity is not <kind>: <name>", "P06",
+     lambda b, s: edit(os.path.join(s, T), "| test: archived project keeps its tasks |", "| the board |")),
+    ("a task is too big for full depth", "P08",
+     lambda b, s: edit(os.path.join(s, "cases.md"), "## 7. Other rows\nNone: no other rows.",
+                       "## 7. Other rows\n| id | row kind | other end | book says | answer | reason | question | door "
+                       "| source |\n|---|---|---|---|---|---|---|---|---|\n| project.archive.k.same-time | other | "
+                       "same-time | q.archive-while-sending | block | x | none | two-way | see project.archive.k.same-time "
+                       "|\n| project.archive.k.time | other | time | n/a | keep | x | none | two-way | see "
+                       "project.archive.k.time |") or edit(os.path.join(s, T), "project.archive~task.s.reminder-due, "
+                       "project.archive.r.stop-reminders | proof", "project.archive~task.s.reminder-due, "
+                       "project.archive.r.stop-reminders, project.archive.k.same-time, project.archive.k.time | proof")),
+]
+
+
+MOVE_FROM = "| automation | nebula:automation-agent | paging"
+
+
+def as_move(s, side="move", waits="none"):
+    """The build task becomes a data move (layer data move), on the given side, waiting on the given question."""
+    path = os.path.join(s, T)
+    lines = open(path).read().splitlines(keepends=True)
+    for i, ln in enumerate(lines):
+        if ln.startswith("| task:archive-cancels-every-reminder |"):
+            ln = ln.replace(MOVE_FROM, "| data move | nebula:automation-agent | paging").replace("| backend |", f"| {side} |")
+            lines[i] = ln.rstrip("\n").rsplit("|", 2)[0] + f"| {waits} |\n"
+    open(path, "w").write("".join(lines))
+
+
+ONE_WAY_Q = ("---\nslice: slice.project-archive\n---\n\n## q.project-archive-old-reminders\n\n```question\n"
+             "id: q.project-archive-old-reminders\ndoor: one-way\nstatus: open\n```\n")
+
+
+def main():
+    fails = []
+    # 1. the good fixture passes, with the fresh review
+    b, s = copy()
+    code, out = run("check.py", b, s, "--final")
+    if code != 0:
+        fails.append("good fixture does not pass:\n" + out)
+    # 2. start.py counts the rows, proofs and limits on a copy with no tasks.md
+    b, s = copy()
+    os.remove(os.path.join(s, T))
+    os.remove(os.path.join(s, "size-first.json"))
+    code, out = run("start.py", b, s, "--planner", "p1")
+    t = open(os.path.join(s, T)).read() if os.path.exists(os.path.join(s, T)) else ""
+    if code != 0 or "| rows to cover | 3 |" not in t or "| proofs | 2 |" not in t or "| 200 | app:server" not in t:
+        fails.append("start.py did not write the counts 3 rows, 2 proofs and the 200 limit:\n" + out)
+    code, out = run("start.py", b, s, "--planner", "p1")
+    if code == 0:
+        fails.append("start.py overwrote a tasks.md that exists")
+    # 3. weigh.py works out the range, and keeps the first range
+    b, s = copy()
+    os.remove(os.path.join(s, "size-first.json"))
+    edit(os.path.join(s, T), "| range | 3 to 4 |", "| range | 9 to 99 |")
+    code, out = run("weigh.py", b, s)
+    if code != 0 or "| range | 3 to 4 |" not in open(os.path.join(s, T)).read() \
+            or not os.path.exists(os.path.join(s, "size-first.json")):
+        fails.append("weigh.py did not write range 3 to 4 and size-first.json:\n" + out)
+    # 4. weigh.py stops when no depth is known
+    b, s = copy()
+    edit(os.path.join(b, "part-0-front", "features.md"), "| part-1-work | full |",
+         "| part-1-work | unknown (q.feature-depth) |")
+    code, out = run("weigh.py", b, s)
+    if code == 0 or "ask the person" not in out:
+        fails.append("weigh.py did not stop on an open depth:\n" + out)
+    # 5. P15 blocks with --final when the review sent the plan back
+    b, s = copy()
+    edit(os.path.join(s, "tasks-review.md"), "verdict: pass", "verdict: send-back")
+    code, out = run("check.py", b, s, "--final")
+    if code == 0 or not fired(out, "P15"):
+        fails.append("P15 did not fire on a send-back review:\n" + out)
+    code, out = run("check.py", b, s)
+    if code != 0:
+        fails.append("without --final, a send-back review must only report:\n" + out)
+    # 6. a ripple proof locks an old rule that is not a row of the slice; the test task that names
+    #    the proof may name that rule (P03), and P05 then finds the rule in the task's rows
+    b, s = copy()
+    edit(os.path.join(s, "proofs.md"), "| proof.archive-keeps-project | project.archive~task.l.project | ripple |",
+         "| proof.archive-keeps-project | project.archive.r.tasks-stay | ripple |")
+    edit(os.path.join(s, T), "| project.archive~task.l.project | proof.archive-keeps-project |",
+         "| project.archive~task.l.project, project.archive.r.tasks-stay | proof.archive-keeps-project |")
+    code, out = run("check.py", b, s)
+    if code != 0:
+        fails.append("a test task naming its ripple proof's old rule must pass P03 and P05:\n" + out)
+    else:
+        print("ok: a ripple proof's old rule is accepted on the task that names the proof")
+    # 7. a depth marked '(default ...)' in features.md is only proposed (R02), not chosen
+    b, s = copy()
+    edit(os.path.join(b, "part-0-front", "features.md"), "| part-1-work | full |", "| part-1-work | full (default 1) |")
+    code, out = run("weigh.py", b, s)
+    code2, out2 = run("check.py", b, s)
+    if "(proposed)" not in out or not re.search(r"^R02 report 1", out2, re.M):
+        fails.append("a '(default ...)' depth must be proposed, not chosen:\n" + out + out2)
+    else:
+        print("ok: a '(default ...)' depth is proposed")
+    # 8. the one rule that picks a test agent splits a joined oracle cell
+    sys.path.append(HERE)
+    from common import test_agents
+    cases = [(("screen", "", ""), ["nebula:test-author-agent"]),
+             (("api, stored, screen", "", ""), ["nebula:automation-agent", "nebula:test-author-agent"]),
+             (("screen, api", "", ""), ["nebula:automation-agent", "nebula:test-author-agent"]),
+             (("stored", "", ""), ["nebula:automation-agent"]),
+             (("screen", "Dev's run waits at step 1", "the walk worker runs"),
+              ["nebula:automation-agent", "nebula:test-author-agent"]),
+             (("", "", ""), ["nebula:test-author-agent"])]
+    for args, want in cases:
+        if test_agents(*args) != want:
+            fails.append(f"test_agents{args} gave {test_agents(*args)}, not {want}")
+    # 9. must pass: a joined oracle 'screen, api' (the screen reads, the api reads back) split into two
+    #    test tasks, one per agent. weigh.py widens the range by one for that proof.
+    b, s = copy()
+    edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, api |")
+    edit(os.path.join(s, T), "\n\n## 4. Rows that need no build",
+         "\n| task:recheck-archive-keeps-project-api | a test run reads the archived project's tasks back from the "
+         "api and sees each still names it | test | test: archived project keeps its tasks, api read-back | "
+         "project.archive~task.l.project | proof.archive-keeps-project | task:archive-cancels-every-reminder | "
+         "test | nebula:automation-agent | none: one project, three tasks | none |\n\n## 4. Rows that need no build")
+    os.remove(os.path.join(s, "size-first.json"))
+    code, out = run("weigh.py", b, s)
+    code2, out2 = run("check.py", b, s)
+    if code != 0 or "range 3 to 5" not in out or code2 != 0:
+        fails.append("a 'screen, api' proof split into one task per agent must pass:\n" + out + out2)
+    else:
+        print("ok: a joined 'screen, api' oracle split into one test task per agent passes")
+    # 10. must pass: the same proof with one automation agent task (the screen part only reads what the api returns)
+    b, s = copy()
+    edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, api |")
+    edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | nebula:test-author-agent |",
+         "| task:archive-cancels-every-reminder | test | nebula:automation-agent |")
+    os.remove(os.path.join(s, "size-first.json"))
+    run("weigh.py", b, s)
+    code, out = run("check.py", b, s)
+    if code != 0:
+        fails.append("a 'screen, api' proof with one automation agent task must pass:\n" + out)
+    else:
+        print("ok: a joined 'screen, api' oracle on one automation agent task passes")
+    # 12. must pass: a data move on side move that waits on a one-way question from questions.md (S3)
+    b, s = copy()
+    as_move(s, waits="q.project-archive-old-reminders")
+    open(os.path.join(s, "questions.md"), "w").write(ONE_WAY_Q)
+    code, out = run("check.py", b, s)
+    if fired(out, "P10") or fired(out, "P04"):
+        fails.append("a data move on side move waiting on a one-way question must pass P04 and P10:\n" + out)
+    else:
+        print("ok: a data move on side move waits on a one-way question")
+    # 13. a size checker that sends the slice back to an earlier step blocks with --final and names the step
+    b, s = copy()
+    edit(os.path.join(s, "tasks-review.md"), "verdict: pass", "verdict: pass\ngoes_to: make-decisions")
+    code, out = run("check.py", b, s, "--final")
+    if code == 0 or "make-decisions" not in out:
+        fails.append("P15 must name the step a goes_to finding sends the slice to:\n" + out)
+    else:
+        print("ok: a goes_to finding sends the slice back to make-decisions")
+    # 14. e2e2.22: a book decision that only shares a row with the slice brings none of its other rows
+    b, s = copy()
+    dp = os.path.join(b, "decisions", "dec.2026-01-15.reminder-once.md")
+    edit(dp, "changes: [task.remind.r.send-once]", "changes: [task.remind.r.send-once, project.archive.r.stop-reminders]")
+    sys.path.append(HERE)
+    from common import parse, rows_to_cover
+    got = rows_to_cover(parse(b), s)["rows"]
+    if "task.remind.r.send-once" in got:
+        fails.append("a book decision that only shares a row pulled in its other row task.remind.r.send-once")
+    else:
+        print("ok: a book decision that only shares one row brings no other rows")
+    # 15. must pass: the range moved and weigh.py --why kept the counts that moved and why
+    b, s = copy()
+    moved_first(s)
+    run("weigh.py", b, s, "--why", "the review found the reminder worker as a second build item")
+    code, out = run("check.py", b, s)
+    mv = json.load(open(os.path.join(s, "size-first.json"))).get("moves", [])
+    if code != 0 or not mv or mv[-1].get("changed", {}).get("rows to cover") != [1, 3] or not mv[-1].get("why"):
+        fails.append("weigh.py --why must keep the move, the counts that moved and why, and pass P14:\n" + out + str(mv))
+    else:
+        print("ok: weigh.py --why keeps which counts moved and why")
+    # 11. every planted fault is caught
+    for name, cid, plant in FAULTS:
+        b, s = copy()
+        plant(b, s)
+        code, out = run("check.py", b, s)
+        if code == 0 or not fired(out, cid):
+            fails.append(f"planted fault not caught by {cid}: {name}\n{out}")
+        else:
+            print(f"caught by {cid}: {name}")
+    if fails:
+        print("\nFAIL")
+        for f in fails:
+            print("-", f)
+        sys.exit(1)
+    print(f"\nPASS: good fixture passes, start.py and weigh.py count right, P15 works, "
+          f"{len(FAULTS)} planted faults caught")
+
+
+if __name__ == "__main__":
+    main()

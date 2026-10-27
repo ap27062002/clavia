@@ -1,0 +1,17 @@
+{
+  "id": "reminder-sweep",
+  "description": "Sends one reminder for every task whose due date has passed, and never a second one.",
+  "version": 3,
+  "deployedVersion": 2,
+  "schedule": "0 * * * *",
+  "steps": [
+    {
+      "name": "pick",
+      "code": "rows = store.due_tasks(now); return [r for r in rows if not r.reminded]"
+    },
+    {
+      "name": "send",
+      "code": "for r in rows: mail(r.owner, r.title); store.mark_reminded(r.id)"
+    }
+  ]
+}

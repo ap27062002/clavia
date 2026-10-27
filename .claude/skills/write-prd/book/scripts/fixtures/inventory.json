@@ -1,0 +1,56 @@
+{
+  "stack": "sample",
+  "made_at": "2026-01-20T10:00:00Z",
+  "sources": [
+    {"root": "fixtures/sample-src/server", "kind": "backend"},
+    {"root": "fixtures/sample-src/web", "kind": "frontend"}
+  ],
+  "things": [
+    {"id": "project", "table": "projects", "source": "server/store.py:3 \"projects\""},
+    {"id": "task", "table": "tasks", "source": "server/store.py:4 \"tasks\""},
+    {"id": "label", "table": "labels", "source": "server/store.py:5 \"labels\""},
+    {"id": "comment", "table": "comments", "source": "server/store.py:7 \"comments\""}
+  ],
+  "actions": [
+    {"id": "project.create", "thing": "project", "verb": "create",
+     "started_from": [{"kind": "screen", "ref": "screen.project-list.new-project", "source": "web/ProjectList.tsx:5 \"api.createProject()\""}]},
+    {"id": "project.archive", "thing": "project", "verb": "archive",
+     "started_from": [{"kind": "screen", "ref": "screen.project-list.archive", "source": "web/ProjectList.tsx:8 \"api.archiveProject(p.id)\""}]},
+    {"id": "task.create", "thing": "task", "verb": "create",
+     "started_from": [{"kind": "screen", "ref": "screen.task-board.add-task", "source": "web/TaskBoard.tsx:5 \"api.createTask(project.id)\""}]},
+    {"id": "task.complete", "thing": "task", "verb": "update",
+     "started_from": [{"kind": "screen", "ref": "screen.task-board.mark-done", "source": "web/TaskBoard.tsx:8 \"api.completeTask(t.id)\""}]},
+    {"id": "task.remind", "thing": "task", "verb": "update",
+     "started_from": [{"kind": "automation", "ref": "send-reminders", "source": "server/reminders.py:5 \"def send_reminders(now):\""}]},
+    {"id": "task.edit", "thing": "task", "verb": "update",
+     "started_from": [{"kind": "automation", "ref": "edit-task", "source": "server/tasks.py:1 \"Tasks live in one project.\""}]},
+    {"id": "label.create", "thing": "label", "verb": "create",
+     "started_from": [{"kind": "automation", "ref": "import-labels", "source": "server/labels.py:14 \"def import_labels(rows):\""}]},
+    {"id": "label.delete", "thing": "label", "verb": "delete",
+     "started_from": [{"kind": "screen", "ref": "screen.label-admin.delete", "source": "web/LabelAdmin.tsx:5 \"api.deleteLabel(l.id)\""}]}
+  ],
+  "screen_controls": [
+    {"id": "screen.project-list.new-project", "label": "New project", "calls": "createProject", "source": "web/ProjectList.tsx:5 \"New project\""},
+    {"id": "screen.project-list.archive", "label": "Archive", "calls": "archiveProject", "source": "web/ProjectList.tsx:8 \"Archive\""},
+    {"id": "screen.task-board.add-task", "label": "Add task", "calls": "createTask", "source": "web/TaskBoard.tsx:5 \"Add task\""},
+    {"id": "screen.task-board.mark-done", "label": "Mark done", "calls": "completeTask", "source": "web/TaskBoard.tsx:8 \"Mark done\""},
+    {"id": "screen.task-board.export", "label": "Export", "calls": "nothing", "source": "web/TaskBoard.tsx:11 \"Button disabled\""},
+    {"id": "screen.label-admin.delete", "label": "Delete", "calls": "deleteLabel", "source": "web/LabelAdmin.tsx:5 \"Delete\""}
+  ],
+  "automations": [
+    {"id": "send-reminders", "name": "Send reminders", "version": 3, "writes": ["tasks", "task_history"], "reads": ["tasks", "projects"], "source": "server/reminders.py"},
+    {"id": "import-labels", "name": "Import labels", "version": 1, "writes": ["labels"], "reads": [], "source": "server/labels.py"},
+    {"id": "edit-task", "name": "Edit task", "version": 1, "writes": ["tasks"], "reads": ["tasks"], "source": "server/tasks.py"}
+  ],
+  "kinds": [
+    {"list": "task-event", "value": "created", "source": "server/store.py:9 \"HISTORY_TYPES\""},
+    {"list": "task-event", "value": "done", "source": "server/store.py:9 \"HISTORY_TYPES\""},
+    {"list": "task-event", "value": "reminded", "source": "server/store.py:9 \"HISTORY_TYPES\""}
+  ],
+  "json_id_paths": [
+    {"holder": "task", "path": "tags[].label_id", "points_to": "label", "source": "server/tasks.py:10 \"label_id\""},
+    {"holder": "label", "path": "scope.owner_id", "points_to": "project|task", "source": "server/labels.py:20 \"owner_id\""},
+    {"holder": "label", "path": "scope.source_id", "points_to": "unknown", "source": "server/labels.py:20 \"source_id\""},
+    {"holder": "label", "path": "scope.key", "points_to": "label", "own_handle": true, "source": "server/labels.py:20 \"key\""}
+  ]
+}

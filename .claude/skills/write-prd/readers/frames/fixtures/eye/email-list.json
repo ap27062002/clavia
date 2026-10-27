@@ -1,0 +1,16 @@
+{
+ "read_by": "eye",
+ "file": "email-list",
+ "frames": [
+  {
+   "id": "img-01", "name": "Email list", "image": "email-list.png",
+   "nodes": [
+    {"id": "img-01.1", "type": "text", "text": "Emails"},
+    {"id": "img-01.2", "type": "button", "text": "New email"},
+    {"id": "img-01.3", "type": "button", "text": "Duplicate"},
+    {"id": "img-01.4", "type": "button", "text": "Approve"},
+    {"id": "img-01.5", "type": "link", "text": "Back", "goes_to": null}
+   ]
+  }
+ ]
+}

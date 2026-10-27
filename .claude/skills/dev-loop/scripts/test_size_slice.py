@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Fixture test for size_slice.py. A small fake gaps.json and chg.md; plants faults the script
+must catch, and cases that must pass. Run: python3 <plugin>/skills/dev-loop/scripts/test_size_slice.py
+"""
+import json
+import os
+os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "taskboard.product-book.json")
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SCRIPT = os.path.join(HERE, "size_slice.py")
+
+
+def run(slice_id, gaps, chg_text=None, severity=None):
+    with tempfile.TemporaryDirectory() as d:
+        gaps_path = os.path.join(d, "gaps.json")
+        with open(gaps_path, "w") as f:
+            json.dump(gaps, f)
+        chg_path = None
+        if chg_text is not None:
+            chg_path = os.path.join(d, "chg.md")
+            with open(chg_path, "w") as f:
+                f.write(chg_text)
+        cmd = [sys.executable, SCRIPT, slice_id, "--gaps", gaps_path]
+        if chg_path:
+            cmd += ["--chg", chg_path]
+        if severity:
+            cmd += ["--severity", severity]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        return p.returncode, p.stdout.strip(), p.stderr
+
+
+def one_gap(slug, severity="normal", status="confirmed"):
+    return {"slice": slug, "severity": severity, "status": status}
+
+
+def main():
+    fails = []
+
+    def check(name, cond):
+        if not cond:
+            fails.append(name)
+
+    # --- must pass: a clean 1-gap, normal-severity, door-word-free slice -> short
+    rc, out, _ = run("slice.x", [one_gap("slice.x")], chg_text="rename a button label")
+    check("pass: clean slice is short", rc == 0 and out == "short")
+
+    # --- must pass: 3 gaps is still within range
+    rc, out, _ = run("slice.y", [one_gap("slice.y")] * 3, chg_text="rename a label")
+    check("pass: 3 gaps is still short", rc == 0 and out == "short")
+
+    # --- must pass: no chg.md yet -> reported, not a door hit, but not yet 'short' on door rule
+    # (rule 4 cannot be confirmed without chg.md, so the script must not claim 'short')
+    rc, out, _ = run("slice.z", [one_gap("slice.z")], chg_text=None)
+    check("pass: missing chg.md does not falsely say short", out == "full" and rc == 1)
+
+    # --- planted fault 1: 4 gaps must be full, not short
+    rc, out, _ = run("slice.a", [one_gap("slice.a")] * 4, chg_text="rename a label")
+    check("fault: 4 gaps must be full", rc == 1 and out == "full")
+
+    # --- planted fault 2: a high-severity gap must be full
+    rc, out, _ = run("slice.b", [one_gap("slice.b", severity="high")], chg_text="rename a label")
+    check("fault: high severity must be full", rc == 1 and out == "full")
+
+    # --- planted fault 3: a door word (sends to real people) must force full
+    rc, out, _ = run(
+        "slice.c", [one_gap("slice.c")],
+        chg_text="the fix re-sends the campaign email to every contact already on the list",
+    )
+    check("fault: door word (resend) must force full", rc == 1 and out == "full")
+
+    # --- planted fault 4: a stored-data door word must force full
+    rc, out, _ = run(
+        "slice.d", [one_gap("slice.d")],
+        chg_text="this migrates the stored picks to the new shape",
+    )
+    check("fault: door word (migrate stored data) must force full", rc == 1 and out == "full")
+
+    # --- planted fault 5: 0 gaps for the slice must be full, not short (nothing to check-today)
+    rc, out, _ = run("slice.e", [one_gap("slice.other")], chg_text="rename a label")
+    check("fault: 0 matching gap rows must be full", rc == 1 and out == "full")
+
+    # --- planted fault 6: a non-confirmed gap row does not count
+    rc, out, _ = run(
+        "slice.f", [one_gap("slice.f", status="candidate")], chg_text="rename a label"
+    )
+    check("fault: an unconfirmed gap row must not count towards short", out == "full" and rc == 1)
+
+    # --- --out saves the real decision to disk, so a plan's own claim can be checked
+    # against it instead of trusted from memory.
+    with tempfile.TemporaryDirectory() as d:
+        gaps_path = os.path.join(d, "gaps.json")
+        json.dump([{**one_gap("slice.g"), "id": "gap.1"}], open(gaps_path, "w"))
+        chg_path = os.path.join(d, "chg.md")
+        open(chg_path, "w").write("rename a label")
+        out_path = os.path.join(d, "size.json")
+        rc = subprocess.run([sys.executable, SCRIPT, "slice.g", "--gaps", gaps_path, "--chg", chg_path,
+                              "--out", out_path]).returncode
+        saved = json.load(open(out_path))
+        check("--out writes the real decision", rc == 0 and saved["decision"] == "short")
+        check("--out writes the gap row ids this decision actually counted",
+              saved["gap_row_ids"] == ["gap.1"] and saved["gap_row_count"] == 1)
+
+    if fails:
+        print("FAILED:")
+        for f in fails:
+            print(" -", f)
+        sys.exit(1)
+    print(f"size_slice.py: all checks passed (14 cases)")
+
+
+if __name__ == "__main__":
+    main()

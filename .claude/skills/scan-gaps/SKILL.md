@@ -1,0 +1,293 @@
+---
+name: scan-gaps
+description: Use when an app has a target product book (write-prd Way 4) and you need the list of every place its code, frontend and backend, does not do what the book says. Writes one gap row per difference into <work>/gaps/gaps.json and gaps.md, with the book row, a code quote, a severity and a slice, so a team can fix the gaps day to day. Also seeds the list from a findings file of bugs already written down.
+---
+
+# scan-gaps
+
+This skill lists every gap between an app's code and its target book.
+A gap is one place where the code does not do what the target book says.
+The list is the work list: each row says what to fix, where, how bad it is, and which slice it belongs to.
+
+In three sentences:
+1. `find.py` joins the target book, the as-built book, the code reader's inventory and an optional findings file, and lists candidate gaps.
+2. One agent per book part reads the code and confirms or drops each candidate of its part.
+3. `check.py` fails until every row has a book id and a code quote, and a fresh reviewer re-checks 20% of the confirmed rows.
+
+Folder names in `<angle brackets>` come from `product-book.json` (see `SETTINGS.md`): `<book>/` is `folders.book`, `<work>/` is `folders.work`, `<as-built>/` is `folders.as_built`. `<plugin>` is the plugin folder, two folders above this skill's base directory. Run every command from the app repo root.
+
+**No code yet?** A new app may have no code and no inventory. Then there is nothing to compare, and every row of the target book is a gap. Do not run `find.py`. Tell the person: "no code yet, so every book row is a gap; nothing to compare". The build then starts from the book.
+
+## What it reuses
+
+- **write-prd's book reader.** `scripts/common.py` imports `parse.py`, `ids.py` and `md.py` from `../write-prd/book/scripts/`. scan-gaps never reads a book page itself. If write-prd changes the book shape, scan-gaps follows.
+- **write-prd's code reader output.** `inventory.json` from `write-prd/readers/<stack>/read.py`, including its `gaps` part (actions nothing starts, automation ids with no saved file, buttons that ask for a job the automation does not do).
+- **write-prd's ids.** Book ids, source quotes (`alias:path:line "quote"`) and slice ids (`slice.<thing>-<slug>`) are the same as in the book.
+- **write-prd's way of working.** Agent cards in the same 8 parts. One owner per part. A fresh reviewer who wrote nothing.
+
+One new thing: the **gap row**. write-prd's review findings judge the book. A gap row judges the code against the book, so it needs a different shape.
+
+## What is in this folder
+
+| Path | What it is |
+|---|---|
+| `scripts/find.py` | step 1: lists candidate gaps; writes `candidates.json`, `todo/<part>.json`, `gaps.json`, `gaps.md` |
+| `scripts/chunk.py` | splits a `todo/<part>.json` over 60 rows into `todo/<part>-<n>.json` chunks of at most 60, by thing |
+| `scripts/seed.py` | turns a findings file into candidate rows (`find.py --seed` calls it) |
+| `scripts/join.py` | joins candidates with the agents' `done/<part>.json` into `gaps.json` and `gaps.md` |
+| `scripts/check.py` | checks `gaps.json`: book id, source quote, kind, severity, slice, no candidate left |
+| `scripts/pick_sample.py` | picks the 20% the fresh reviewer re-checks |
+| `scripts/show_code.py` | shows an automation's code node bodies split the way a person reads them, and checks a candidate quote |
+| `scripts/test_scan.py` | plants 3 known gaps in a tiny fixture and fails unless all 3 are found |
+| `scripts/fixtures/` | a 2-thing sample book (customers and invoices), its code, an inventory, a sample findings file |
+| `agents/gap-confirmer.md` | card for the agent that confirms the candidates of one book part |
+| `agents/gap-reviewer.md` | card for the fresh agent that re-checks a sample |
+
+## Inputs
+
+| Input | Where | Needed |
+|---|---|---|
+| target book | `<book>/` (write-prd Way 4) | yes |
+| inventory | `<work>/inventory.json`, from a fresh run of the code reader | yes |
+| as-built book | `<as-built>/` (write-prd Way 4 step 1) | no, but without it the rule, ripple, part-way, access and privacy joins are skipped |
+| findings file | any markdown list of bugs, one bullet per bug that starts with a bold word | no |
+
+Run the code reader again before you start. A gap list made from an old inventory lists gaps that are already fixed.
+
+## Outputs
+
+All in `<work>/gaps/`:
+
+| File | Who writes it | What it holds |
+|---|---|---|
+| `candidates.json` | `find.py` | every lead, status `candidate` |
+| `todo/<part>.json` | `find.py` | the candidates of one part, for its agent |
+| `done/<part>.json` | the confirm agent of that part | its rows, each `confirmed` or `dropped` |
+| `gaps.json` | `join.py` | every row: candidates, then the agents' rows on top |
+| `gaps.md` | `join.py` | the same rows for people, worst first, with counts by severity, kind, slice and part |
+| `review/sample-round-<n>.json` | `pick_sample.py` | the rows the reviewer must re-check |
+| `review/round-<n>.md` | the reviewer | what it found |
+
+Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<part>.json` and run `join.py`.
+
+## The gap row
+
+```json
+{
+ "id": "missing-action:invoice.void",
+ "kind": "missing-action",
+ "book_id": "invoice.void",
+ "part": "part-1-billing",
+ "target_says": "Void an invoice. A clerk voids an open invoice. Started from: screen.invoice-list.void.",
+ "code_does": "invoice statuses are open and paid only; nothing voids an invoice",
+ "source": "app:server/billing.py:4 \"INVOICE_STATUSES = [\"",
+ "severity": "money",
+ "slice": "slice.invoice-void",
+ "status": "confirmed",
+ "reason": "",
+ "found_by": "gap-confirmer-part-1",
+ "hint": ""
+}
+```
+
+- `id` is `<kind>:<book id>`. A seeded row starts as `seed:<first words>` and keeps that id.
+- `book_id` is a row id from the target book (action, rule, ripple row, part-way row, control, history row, keep row), or an id the inventory has when the target book has no page for it.
+- `source` is what the code does, as `alias:path:line "3 to 8 words from that line"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch.
+- `slice` is a slice id from the target book's `slices.md`. If no slice there holds the row, or the book has no `slices.md` yet, `find.py` suggests one: `slice.<thing>-<action>` (for example `slice.invoice-void`). The next step of the line picks gap rows by slice.
+- `reason` is needed when `status` is `dropped`, and on a confirmed `one-way-door` row as `cannot undo: <what is sent or lost for good>` (G10).
+- `hint` is where a seeded row came from, and where its evidence may be.
+
+### Kinds
+
+| Kind | Means |
+|---|---|
+| `missing-action` | the target has an action the code does not have, or a button asks for a job the code does not do |
+| `missing-screen-control` | the target has a screen control the code does not have |
+| `rule-differs` | the code follows a rule differently from the target |
+| `ripple-differs` | an action does something to a linked thing that the target does not say |
+| `part-way-differs` | people part way through get something the target does not say |
+| `privacy` | personal data is kept, copied or not erased against the target |
+| `access` | who may do it differs from the target, or a check is missing |
+| `stale-code` | code that nothing starts, or that the target does not want |
+| `missing-automation-file` | the frontend calls an automation that has no saved file |
+
+### Severity (worst first)
+
+| Severity | Use it when the gap |
+|---|---|
+| `one-way-door` | the code does a thing that cannot be undone: an email or other message sent to real people, data lost with no restore, stored shape changed. The row's `reason` says `cannot undo: <what>` (G10). A delete the target refuses is not one-way by itself: if the deleted thing can be restored, or only a link breaks that the fix can repair, it is `normal` or `part-way` |
+| `money` | changes what someone pays or is paid |
+| `privacy` | keeps, copies or shows personal data it should not |
+| `law` | breaks a duty in the target's `goals-duties-cost.md` (consent, unsubscribe, keep-for limits) |
+| `part-way` | changes what happens to people already part way through a flow, a wait or a sequence |
+| `normal` | none of the above |
+
+Pick the first one that fits. `gaps.md` lists rows in this order, so the worst come first.
+`find.py`'s own guess for a `rule-differs` or `stale-code` row is `part-way` only when the rule's thing has `runs: yes` in its front matter (a thing people run through over time); otherwise `normal`. That guess fits most rules, but not every one: a confirmer still reads the rule, not only the thing's front matter, before picking the severity.
+
+Two cases the table above does not spell out, so two agents picked different severities for the same gap (todo.20):
+- **Harm from a later step, not this one.** The code this row quotes looks harmless by itself (it stores a wrong value, or skips a check), but a later step reads what it stored and sends, charges or deletes for real. Pick the severity of that later harm (`money`, `one-way-door`, ...), not `normal`, even though the quoted code itself does nothing yet.
+- **Data lost only after a person turns a setting on.** The code drops or overwrites data today only when a setting is off by default; once a person turns it on, the same code loses data for good. This is still `one-way-door` (or whatever the loss is worth): a gap a setting can trigger is still the gap, not a lesser one because today's default hides it.
+
+When one gap is found twice and the rows merge into one (the same `id`, or a ripple/part-way/keep row folded into the rule it cites), the merged row keeps the worse of the two severities, never whichever one happened to be written first.
+
+## Step 0. Seed from a findings file (if the team has one)
+
+People often write bugs down while they write the book. Do not lose them.
+Pass the file to `find.py` with `--seed`. Each bullet that starts with a bold word becomes one candidate row:
+
+```
+- **privacy** The send log copies the customer's email address. (billing-writer)
+```
+
+The bold word picks the kind (`bug` and `mismatch` become `rule-differs`, `gap` becomes `missing-action`, `stale` becomes `stale-code`; an unknown word becomes `rule-differs` and is kept in the hint).
+The words in brackets at the end go in the hint. They usually name the notes file that holds the quote.
+A seeded row has no book id and no source yet. Its part is `unplaced`. The confirm agent fills both, or drops it.
+
+A bullet that names a rule, ripple, part-way, question or decision id `find.py` already made a candidate for (directly, or through a question's `blocks` or a rule's `decision`) is not seeded again. A bullet naming 2 or more such ids holds more than one gap; it is split into one row per id, so a confirmer does not have to untangle several gaps hiding in one bullet.
+
+Check how many will be seeded first: `python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings.md>`.
+
+## Step 1. List candidates
+
+```
+python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> --inventory <work>/inventory.json [--seed <findings.md>] [--only <id prefix>]
+```
+
+For a scoped run (one bug, one slice), pass `--only` with a book id prefix or a slice id, once or more: `--only task.task-delete --only flow.l.step-remind`. Never hand-filter `candidates.json`.
+`--only` drops every seeded findings row that names no prefix, and prints how many. A ripple or part-way row whose answer word is the same in both books, but whose case text differs, is a candidate when the target row is `decided` (the second run missed the A/B test row that way); the confirmer drops wording-only ones. A rule marked `ours: yes` is a candidate like any other unless it is `unknown` or `conflict`.
+
+It prints the count by kind and by part. What it joins:
+
+| Join | Candidate kind |
+|---|---|
+| target action with no inventory action | `missing-action` (its rules, ripple rows and button are folded into this one row) |
+| target action marked `ours: no-code-yet`, even when the inventory happens to hold an entry under that exact id (something else sharing the name is not this action's own code) | `missing-action` |
+| target screen control with no inventory control, whose own `source` quote is also not found again in its file | `missing-screen-control` (a quote still found means a shifted inventory id, not a missing control) |
+| inventory action with no target page and no not-written row | `stale-code` |
+| inventory action that nothing starts (`gaps.actions_with_no_start`) | `stale-code` |
+| button that asks for a job the automation does not do (`gaps.controls_with_unmatched_job`), unless the job was sent as a variable (unknown, not missing) or the control already joined to a real action | `missing-action` |
+| automation id the frontend calls with no saved file (`gaps.frontend_ids_with_no_automation`), or an automation called only by another automation that has no saved file either | `missing-automation-file` |
+| inventory catalogue entry (`inv.kinds`: a filter, trigger or step kind) with no target `kind.*` row of its own -- a mention of its id inside some other page's table cell does not count | `missing-catalogue-entry` |
+| rule whose target status differs from its as-built status (and whose own sentence is not word for word the same text), a `decided` rule the as-built book lacks, or a `today` rule the target dropped | `rule-differs` |
+| a target `.t.` screen-text row marked `match: no` (the screen's own text does not match what the action really does) | `rule-differs` |
+| a target `.t.` screen-text row whose own text claims WHEN its effect happens ("applies after", "until you", "right away", ...), checked against the rule it cites -- found even when `match` was never set to `no`, and even with no rule cited at all | `rule-differs` |
+| ripple row whose answer differs, or a `decided` row the as-built book lacks (a `keep` row the as-built book lacks is not a candidate when the action never writes the linked table) | `ripple-differs` |
+| part-way row whose answer differs, or a `decided` row the as-built book lacks | `part-way-differs` |
+| a cross-cutting concern (rollback of a half-finished write, duplicate or repeated call, reach outside the caller's workspace, an allowed-list gate, token or HTML escaping) settled on one action of a verb and never mentioned on a sibling action of the same verb; a single mention anywhere in the silent page's own text, including one line of prose saying why it does not apply, clears it | `sibling-differs` |
+| action whose `who_may` differs | `access` |
+| as-built history row that copies a personal field the target does not let it copy; keep-and-erase rule that differs, for a thing that has a personal field | `privacy` |
+
+`sibling-differs` is the one join that reads no code: it compares two pages of the book with each other. It exists because every other join here works a page at a time, and two sibling create paths once disagreed on rollback and on workspace reach without a single page being wrong on its own. It compares named concerns rather than diffing rule-id tails, because two actions on different things are SUPPOSED to have different rules.
+
+It skips rules with status `conflict`: those are book questions, not code gaps.
+A rule with `ours: yes` (ours, beyond the reference) is still compared, status and all, even when its sentence did not change. The second run lost `email.delete.r.check-again` because it was skipped.
+A rule or ripple row with status `unknown` is skipped too, unless its open question has a `default_if_no_answer`. Then the default is the target until someone answers, and the row is a candidate whose `target_says` starts `[unknown, default of q.<id>]`.
+A thing-level rule (`<thing>.r.x`, no action of its own) on a thing with not one action in the inventory is folded into that thing's `missing-action` rows, the same way an action's own rules are. Its suggested slice, when it needs one, is `slice.<thing>-rules`, not `slice.<thing>-<gap kind>`.
+A ripple, part-way or privacy (keep) row whose `rule` column names a rule that already has its own `rule-differs` candidate is folded into that row, not added as a row of its own: one code cause gives one row.
+
+## Step 2. Confirm, one agent per part
+
+Start one agent per file in `todo/`, all in one message, so they run at the same time.
+`todo/unplaced.json` holds the seeded rows and anything `find.py` could not place. It gets its own agent, with the same card.
+If one part has more than 60 candidates, run `python3 <plugin>/skills/scan-gaps/scripts/chunk.py <work>/gaps` first. It splits every `todo/<part>.json` over 60 rows into `todo/<part>-1.json`, `todo/<part>-2.json`, ... by thing (one chunk never splits a thing across two agents unless the thing alone is over 60), and removes the single `todo/<part>.json` it replaces. A real run can have 200 to 900 candidates in a part; do not split one by hand. Start one agent per chunk file; each writes `done/<part>-1.json`, `done/<part>-2.json`, and so on. `join.py` reads every file in `done/`.
+
+Use this brief. Fill the angle brackets.
+
+```
+Read <skill-folder>/agents/gap-confirmer.md and follow it exactly.
+Target book: <book>. As-built book: <as-built>. Inventory: <work>/inventory.json.
+Your name: <agent-name>. Your list: <work>/gaps/todo/<part>.json.
+Write your rows to <work>/gaps/done/<part>.json. Write notes to <work>/gaps/notes/<agent-name>.md.
+Before you return, run: python3 <plugin>/skills/scan-gaps/scripts/check.py <work>/gaps/done/<part>.json --draft. Fix every block line of your rows.
+Return: counts confirmed, dropped and added; every one-way-door row; every id you could not place.
+```
+
+## Step 3. Join and check
+
+```
+python3 <plugin>/skills/scan-gaps/scripts/join.py <work>/gaps
+python3 <plugin>/skills/scan-gaps/scripts/check.py <work>/gaps --draft
+```
+
+`check.py <work>/gaps/done/<part>.json` checks one agent's rows alone, before the join: it takes the book and inventory from `candidates.json`. Send each failing row back to the agent of its part. When no candidate is left, run `check.py` without `--draft`. It must exit 0.
+
+| Check | Blocks | What it asks |
+|---|---|---|
+| G1 | yes | every confirmed row has a book id the target book, the as-built book or the inventory has |
+| G2 | yes | every confirmed row has a source quote in the shape `alias:path:line "quote"` |
+| G3, G4 | yes | kind and severity are from the lists |
+| G5 | yes | every confirmed row names a slice id |
+| G6 | yes | every row id is used once |
+| G7 | yes (report with `--draft`) | no row is still a candidate |
+| G8 | yes | every status is from the list; every dropped row has a reason, and that reason is not just the as-built text find.py already quoted (that text argues the gap is real, not that it should be dropped) |
+| G9 | yes | every confirmed row says what the target says and what the code does |
+| G10 | yes | every confirmed `one-way-door` row has `reason: cannot undo: <what>` |
+| R1 | report | source quotes not found again in their file |
+| R2 | report | suggested slices the target book's `slices.md` does not have yet. A book with no `slices.md` (a new target book) reports 0: the suggested ids are the slice ids until write-back adds the file (`skills/LINE.md`) |
+
+## Step 4. Fresh review of a sample
+
+```
+python3 <plugin>/skills/scan-gaps/scripts/pick_sample.py <work>/gaps --round 1
+```
+
+It picks at least 20% of the confirmed rows of each part, at random, and at least 1 row of every slice. The reviewer does not choose.
+Start one reviewer with `agents/gap-reviewer.md`. It must be a new agent that confirmed no row.
+It writes `review/round-1.md`. Each refuted row goes back to the agent of its part. Then run step 3 again.
+If round 1 refutes more than 1 row in 10, run round 2 with a new reviewer and `--round 2`. At most 3 rounds.
+After round 3, any refuted row still open goes to the person, with the evidence.
+
+## Done
+
+Report each line as a number.
+
+| Measure | Must be |
+|---|---|
+| `python3 <plugin>/skills/scan-gaps/scripts/test_scan.py` | passes |
+| `check.py` exit code (no `--draft`) | 0 |
+| rows still `candidate` | 0 |
+| seeded rows confirmed or dropped | 100% |
+| confirmed rows the reviewer re-checked | at least 20% |
+| refuted rows in the last review round | 0 |
+| R1 quotes not found again | 0 |
+| inventory read on the day of the scan | yes |
+
+Also give the person:
+- every `one-way-door` row first, then `money`, `privacy`, `law`, `part-way`;
+- the count of rows by slice, so the team can pick the next slice to fix;
+- R2: the suggested slices that the target book does not have yet, for its owner to add;
+- every note an agent wrote about the target book itself (a page that is missing or wrong). Those are book work, not code gaps.
+
+## Who decides
+
+- **Agents decide alone:** confirm or drop, kind, source quote, slice, and severity `normal` or `part-way`.
+- **The person decides:** any row an agent marks `one-way-door`, `money` or `law` stays as the agent wrote it, but the person sees it first and may change the severity. Whether a `stale-code` row is deleted is always the person's call.
+- scan-gaps never fixes code and never edits the book. It only lists.
+
+## Rules for every agent
+
+- Every confirmed row has a book id and a quote from the code. No quote, no row.
+- Read the highest saved version of every automation. The inventory names it.
+- One row per gap. The same gap found twice: keep one, drop the other with `reason: same as <id>`.
+- Plain English. Short sentences. One idea per sentence.
+
+## Time and the skill version
+
+`find.py`, `join.py` and `check.py` take under 2 minutes. A confirmer: about 1 minute per candidate. The gap reviewer writes its file first, with only its front matter and `status: started`. If a script may hang: `perl -e 'alarm shift; exec @ARGV' 600 python3 <plugin>/skills/scan-gaps/scripts/<script>.py ...` (macOS has no `timeout`).
+Before you hand on: `python3 <plugin>/skills/check-today/scripts/skill_version.py stamp <work>/gaps/gaps.md`.
+
+## Last step. What went wrong in this run
+
+Do this before you hand on, every run (LINE.md, "Skills learn from each run").
+For each problem with **this skill** (not slice work), add one line. Fixed shape: skill, step, what, smallest fix.
+
+```
+python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --slice gaps --skill scan-gaps \
+    --step "<step or card>" --what "<what went wrong, one line>" --fix "<smallest fix>"
+```
+
+If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice gaps --skill scan-gaps`.
+A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
+A wrong claim you fixed inside the slice is slice work, not a skill problem.
+The next slice cannot start (check-today W1) until each line is fixed, with a planted fault in this skill's test, or marked `not fixing: <why>`.

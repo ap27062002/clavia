@@ -1,0 +1,984 @@
+#!/usr/bin/env python3
+"""Proves scan-gaps finds planted gaps and that its check fires.
+
+1. Copies fixtures/sample-book twice (target and as-built), the sample code and the inventory
+   into a temp folder. find.py must find 0 candidates: nothing differs yet.
+2. Plants 3 known gaps:
+   - the target book gets an action the code does not have (invoice.void)  -> missing-action
+   - the inventory gets an action the target book does not have (customer.merge) -> stale-code
+   - a target rule changes from today to decided, with a new number   -> rule-differs
+   find.py must find all 3, and nothing else.
+3. Confirms the 3 the way an agent would (done/<part>.json). check.py must pass.
+4. Breaks one row at a time: no source quote (G2), a book id nobody has (G1), no slice id (G5).
+   check.py must fail each time.
+5. Seeds from fixtures/findings-sample.md. Each finding must become a candidate row.
+
+Run: python3 test_scan.py      Exit code 1 when anything is wrong.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # the Taskboard sample
+FIX = os.path.join(HERE, "fixtures")
+PLANTED = {"missing-action:invoice.void", "stale-code:customer.merge", "rule-differs:invoice.create.r.due-in-30"}
+
+VOID_PAGE = """---
+id: invoice.void
+kind: action
+thing: invoice
+verb: domain
+title: Void an invoice
+who_may: [actor.clerk]
+started_from: [screen.invoice-list.void]
+touches: []
+writes_fields: [invoice.f.status]
+writes_history: []
+edits_kinds: []
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Void an invoice
+
+## 1. What it does
+A clerk voids an open invoice. The customer no longer owes it.
+
+## 2. Rules
+
+#### invoice.void.r.only-open · Only an open invoice can be voided
+**If** the invoice is paid, **the system shall** refuse to void it.
+
+```rule
+id: invoice.void.r.only-open
+ears: unwanted
+uses: [invoice.f.status]
+cases: []
+states: []
+status: decided
+decision: dec.2026-01-20.reference-is-the-floor
+questions: []
+examples: []
+proofs: []
+sources:
+  - ref:billing-guide.md:12 "Only open invoices can be voided"
+```
+"""
+
+failures = []
+
+
+def run(*args):
+    p = subprocess.run([sys.executable, *args], cwd=HERE, capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def expect(ok, what, out=""):
+    print(("PASS " if ok else "FAIL ") + what)
+    if not ok:
+        failures.append(what)
+        if out:
+            print("    " + out.strip().replace("\n", "\n    "))
+
+
+def edit(path, old, new):
+    with open(path) as fh:
+        text = fh.read()
+    assert old in text, f"{old!r} not in {path}"
+    with open(path, "w") as fh:
+        fh.write(text.replace(old, new))
+
+
+def ids(gaps_dir, status=None):
+    with open(os.path.join(gaps_dir, "gaps.json")) as fh:
+        return {r["id"] for r in json.load(fh)["rows"] if status is None or r["status"] == status}
+
+
+def cand(gaps_dir):
+    with open(os.path.join(gaps_dir, "candidates.json")) as fh:
+        return {r["id"]: r for r in json.load(fh)["rows"]}
+
+
+def check_line(out, cid):
+    for ln in out.splitlines():
+        if ln.startswith(cid + " "):
+            return int(ln.split()[2])
+    return -1
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-test-")
+    try:
+        book, built = os.path.join(tmp, "book"), os.path.join(tmp, "book-as-built")
+        inv = os.path.join(tmp, "inventory.json")
+        gaps = os.path.join(tmp, "book-work", "gaps")
+        shutil.copytree(os.path.join(FIX, "sample-book"), book)
+        shutil.copytree(os.path.join(FIX, "sample-book"), built)
+        shutil.copytree(os.path.join(FIX, "sample-src"), os.path.join(tmp, "sample-src"))
+        shutil.copy(os.path.join(FIX, "inventory.json"), inv)
+        find = ["find.py", book, "--as-built", built, "--inventory", inv]
+
+        # 1. clean
+        code, out = run(*find)
+        expect(code == 0 and ids(gaps) == set(), "clean fixture gives 0 candidates", out)
+
+        # 2. plant 3 gaps
+        with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
+            fh.write(VOID_PAGE)
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+             "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md:12 \"voided\" |\n| create | invoice.create |")
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["actions"].append({"id": "customer.merge", "thing": "customer", "verb": "merge", "started_from": [],
+                                "source": "app:server/billing.py:21 \"def merge_customers(keep_id, drop_id):\""})
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
+        edit(page, "status: today\ndecision: none", "status: decided\ndecision: dec.2026-01-20.reference-is-the-floor")
+        code, out = run(*find)
+        found = ids(gaps)
+        expect(PLANTED <= found, f"all 3 planted gaps found (missing: {sorted(PLANTED - found)})", out)
+        expect(found == PLANTED, f"nothing else found (extra: {sorted(found - PLANTED)})", out)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            rows = {r["id"]: r for r in json.load(fh)["rows"]}
+        want = {"rule-differs:invoice.create.r.due-in-30": "slice.bill-a-customer",
+                "missing-action:invoice.void": "slice.invoice-void", "stale-code:customer.merge": "slice.customer-merge"}
+        got = {i: r.get("slice") for i, r in rows.items()}
+        expect(got == want, f"each gap gets its book slice, or a suggested slice.<thing>-<slug> (got {got})")
+        expect(all(r["part"] == "part-1-billing" for r in rows.values()), "every planted gap is put in its part")
+        expect(os.path.isfile(os.path.join(gaps, "todo", "part-1-billing.json")), "todo file written for the part")
+        code, out = run("check.py", gaps)
+        expect(code == 1 and check_line(out, "G7") == 3, "check fails while 3 candidates are left (G7)", out)
+
+        # 3. confirm the 3, as an agent would
+        src = {"missing-action:invoice.void": "app:server/billing.py:4 \"INVOICE_STATUSES = [\"",
+               "stale-code:customer.merge": "app:server/billing.py:21 \"def merge_customers(keep_id, drop_id):\"",
+               "rule-differs:invoice.create.r.due-in-30": "app:server/billing.py:17 \"due_days = 30\""}
+        done = []
+        for rid, r in rows.items():
+            r = dict(r, status="confirmed", source=src[rid], found_by="test-agent")
+            if r["kind"] == "missing-action":
+                r["code_does"] = "invoice statuses are open and paid only; nothing voids an invoice"
+                r["severity"] = "money"
+            done.append(r)
+        os.makedirs(os.path.join(gaps, "done"))
+        done_path = os.path.join(gaps, "done", "part-1-billing.json")
+        with open(done_path, "w") as fh:
+            json.dump(done, fh, indent=1)
+        code, out = run("join.py", gaps)
+        expect(code == 0 and ids(gaps, "confirmed") == PLANTED, "join takes the agent's rows", out)
+        code, out = run("check.py", gaps)
+        expect(code == 0 and check_line(out, "R1") == 0, "check passes on 3 confirmed rows, every quote found", out)
+        with open(os.path.join(gaps, "gaps.md")) as fh:
+            md_text = fh.read()
+        expect(all(i in md_text for i in PLANTED) and "## Confirmed: money (1)" in md_text,
+               "gaps.md lists the 3 rows, worst first")
+
+        # todo.2: the book's own README alias table can be stale (it names the main
+        # checkout's folder, not a worktree's own copy); the inventory's source, read
+        # fresh for this run, must win
+        edit(os.path.join(book, "README.md"), "| app | ../sample-src |", "| app | ../no-such-folder |")
+        code, out = run("check.py", gaps)
+        expect(code == 0 and check_line(out, "R1") == 0,
+               "R1 uses the inventory's source root, not a stale book README alias", out)
+        edit(os.path.join(book, "README.md"), "| app | ../no-such-folder |", "| app | ../sample-src |")
+
+        code, out = run("pick_sample.py", gaps, "--round", "1")
+        expect(code == 0 and os.path.isfile(os.path.join(gaps, "review", "sample-round-1.json")) and "picked 3 of 3" in out,
+               "the reviewer's sample is at least 20% of confirmed rows, at least 1 per part and 1 per slice", out)
+        with open(os.path.join(gaps, "review", "sample-round-1.json")) as fh:
+            picked = {r["slice"] for r in json.load(fh)}
+        expect(picked == set(want.values()), f"every slice has a row in the sample (got {sorted(picked)})")
+
+        # R2: with slices.md, a suggested slice is reported; with no slices.md, the suggestion is the id
+        code, out = run("check.py", gaps)
+        expect(check_line(out, "R2") == 2, "R2 reports the 2 suggested slices the book's slices.md lacks", out)
+        os.rename(os.path.join(book, "slices.md"), os.path.join(tmp, "slices.md"))
+        code, out = run("check.py", gaps)
+        expect(code == 0 and check_line(out, "R2") == 0 and "no slices.md" in out,
+               "R2 accepts suggested slice ids when the book has no slices.md", out)
+        os.rename(os.path.join(tmp, "slices.md"), os.path.join(book, "slices.md"))
+
+        # 4. break one row at a time
+        for cid, key, bad in (("G2", "source", ""), ("G1", "book_id", "invoice.no-such-thing"),
+                              ("G5", "slice", "none: not sure")):
+            broken = [dict(r, **{key: bad}) if r["id"] == "stale-code:customer.merge" else r for r in done]
+            with open(done_path, "w") as fh:
+                json.dump(broken, fh, indent=1)
+            run("join.py", gaps)
+            code, out = run("check.py", gaps)
+            expect(code == 1 and check_line(out, cid) == 1, f"check fires {cid} when a row has no {key}", out)
+        with open(done_path, "w") as fh:
+            json.dump(done, fh, indent=1)
+
+        # 4b. one done/<part>.json alone, before join.py (the second run could not check one part)
+        code, out = run("check.py", done_path)
+        expect(code == 0 and check_line(out, "G1") == 0, "check.py checks one done/<part>.json alone", out)
+        broken = [dict(r, source="") if r["id"] == "stale-code:customer.merge" else r for r in done]
+        part_bad = os.path.join(gaps, "done", "part-9-bad.json")
+        with open(part_bad, "w") as fh:
+            json.dump(broken, fh, indent=1)
+        code, out = run("check.py", part_bad)
+        expect(code == 1 and check_line(out, "G2") == 1, "check.py on one part file fires G2 for its row", out)
+        os.remove(part_bad)
+
+        # 4c. one-way-door only when the row says what cannot be undone (it fitted every refused delete)
+        one_way = [dict(r, severity="one-way-door") if r["id"] == "stale-code:customer.merge" else r for r in done]
+        with open(done_path, "w") as fh:
+            json.dump(one_way, fh, indent=1)
+        code, out = run("check.py", done_path)
+        expect(code == 1 and check_line(out, "G10") == 1,
+               "G10 fires: a one-way-door row that does not say what cannot be undone", out)
+        one_way = [dict(r, reason="cannot undo: the dropped customer's invoices move and its row is deleted, "
+                                  "with no restore") if r["severity"] == "one-way-door" else r for r in one_way]
+        with open(done_path, "w") as fh:
+            json.dump(one_way, fh, indent=1)
+        code, out = run("check.py", done_path)
+        expect(code == 0 and check_line(out, "G10") == 0, "a one-way-door row with 'cannot undo: <what>' passes", out)
+        with open(done_path, "w") as fh:
+            json.dump(done, fh, indent=1)
+
+        # 5. seed from a findings file
+        code, out = run(*find, "--seed", os.path.join(FIX, "findings-sample.md"))
+        seeded = {i for i in ids(gaps) if i.startswith("seed:")}
+        expect(len(seeded) == 3, f"3 findings seeded as candidates (got {len(seeded)})", out)
+        code, out = run("check.py", gaps, "--draft")
+        expect(code == 0 and check_line(out, "G7") == 3, "check --draft passes with seeded candidates left", out)
+
+        # 6. --only keeps a scoped run to its rows; nobody edits candidates.json by hand
+        code, out = run(*find, "--only", "invoice.void")
+        expect(set(cand(gaps)) == {"missing-action:invoice.void"}, f"--only invoice.void keeps 1 row (got {sorted(cand(gaps))})", out)
+        code, out = run(*find, "--only", "slice.customer-merge")
+        expect(set(cand(gaps)) == {"stale-code:customer.merge"}, f"--only <slice id> keeps that slice's row (got {sorted(cand(gaps))})", out)
+
+        # 7. an unknown rule whose question has a default is a candidate, with the default as target
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "status: decided\ndecision: dec.2026-01-20.reference-is-the-floor\nquestions: []",
+             "status: unknown\ndecision: none\nquestions: [q.invoice-due-days]")
+        edit(page, "## 8. Open questions\nNone: nothing is open.",
+             "## 8. Open questions\n\n```question\nid: q.invoice-due-days\nblocks: [invoice.create.r.due-in-30]\n"
+             "asks: How many days until an invoice is due?\nwhy_it_matters: customers pay late\n"
+             "default_if_no_answer: due in 14 days\nwho_answers: finance\nstatus: open\n```")
+        code, out = run(*find, "--only", "invoice.create")
+        got = cand(gaps)
+        r = got.get("rule-differs:invoice.create.r.due-in-30") or {}
+        expect("due in 14 days" in r.get("target_says", ""),
+               f"an unknown rule with a question default is listed, default as target (got {r.get('target_says')})", out)
+        edit(page, "default_if_no_answer: due in 14 days", "default_if_no_answer: none: nobody knows")
+        code, out = run(*find, "--only", "invoice.create")
+        expect("rule-differs:invoice.create.r.due-in-30" not in cand(gaps),
+               "an unknown rule whose question has no default is not listed", out)
+
+        # 6. a decided rule we add beyond the reference (ours: yes) is still a gap when the code lacks it
+        #    (second end-to-end run: email.delete.r.check-again never reached the gap list)
+        cpage = os.path.join(book, "part-1-billing", "customer", "create.md")
+        edit(cpage, "status: today\ndecision: none", "status: decided\nours: yes\ndecision: none")
+        code, out = run(*find, "--only", "customer.create")
+        expect("rule-differs:customer.create.r.email-needed" in cand(gaps),
+               "a decided rule marked ours: yes that the as-built book has as today is listed", out)
+
+        # 8. --only says how many seeded findings rows it dropped (the second run dropped 692 with no word)
+        code, out = run(*find, "--seed", os.path.join(FIX, "findings-sample.md"), "--only", "customer.create")
+        expect("--only dropped" in out and "seeded findings rows" in out,
+               "--only says how many seeded findings rows it dropped", out)
+
+        # 9. a decided ripple row with the same answer word but another case is a candidate (the A/B test row)
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "| block | a missing customer refuses the invoice | n/a: no rule block yet | today |",
+             "| block | a missing customer refuses the invoice and names the customer id | n/a: no rule block yet | decided |")
+        code, out = run(*find, "--only", "invoice.create~")
+        expect(any(k.endswith("invoice.create~invoice.l.customer") for k in cand(gaps)),
+               f"a decided ripple row with the same answer but another case is listed (got {sorted(cand(gaps))})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    test_chunk()
+    test_sibling_concern()
+    test_more_fixes()
+    test_join_fixes()
+    test_check_g8()
+    test_show_code()
+    test_merge_keeps_worse_severity()
+
+    print()
+    print("ok" if not failures else f"{len(failures)} failed")
+    sys.exit(1 if failures else 0)
+
+
+def fresh_book():
+    """A new, untouched copy of the sample book (target, as-built, code, inventory),
+    in its own temp folder. Returns (tmp, book, built, inv, gaps, find_cmd)."""
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-more-test-")
+    book, built = os.path.join(tmp, "book"), os.path.join(tmp, "book-as-built")
+    inv = os.path.join(tmp, "inventory.json")
+    gaps = os.path.join(tmp, "book-work", "gaps")
+    shutil.copytree(os.path.join(FIX, "sample-book"), book)
+    shutil.copytree(os.path.join(FIX, "sample-book"), built)
+    shutil.copytree(os.path.join(FIX, "sample-src"), os.path.join(tmp, "sample-src"))
+    shutil.copy(os.path.join(FIX, "inventory.json"), inv)
+    find = ["find.py", book, "--as-built", built, "--inventory", inv]
+    return tmp, book, built, inv, gaps, find
+
+
+ALWAYS_RULE = (
+    "## 9. Always-true rules\n\n"
+    "#### invoice.r.always-numbered · Every invoice has a number\n"
+    "**The system shall** give every invoice a unique number when it is made.\n\n"
+    "```rule\n"
+    "id: invoice.r.always-numbered\n"
+    "ears: ubiquitous\n"
+    "uses: []\n"
+    "cases: []\n"
+    "states: []\n"
+    "status: decided\n"
+    "decision: dec.2026-01-20.reference-is-the-floor\n"
+    "questions: []\n"
+    "examples: []\n"
+    "proofs: []\n"
+    "sources:\n"
+    "  - app:server/billing.py:20 \"invoice_number =\"\n"
+    "```"
+)
+
+
+def test_more_fixes():
+    """Planted cases for todo.4 to todo.15 (the gap confirmer's own find.py fixes),
+    one isolated book copy per case so none of them step on another's edits."""
+
+    # todo.4: status differs, but the rule's own sentence is the same word for word:
+    # not worth a confirmer's time
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "customer", "create.md")
+        edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
+        code, out = run(*find, "--only", "customer.create.r.email-needed")
+        expect("rule-differs:customer.create.r.email-needed" not in cand(gaps),
+               "todo.4: a status-only difference with the same rule text is not a candidate", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.5: part-way severity only for a thing whose own page says people run
+    # through it over time (runs: yes); the sample things say runs: no
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
+        edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
+        code, out = run(*find, "--only", "invoice.create.r.due-in-30")
+        r = cand(gaps).get("rule-differs:invoice.create.r.due-in-30") or {}
+        expect(r.get("severity") == "normal",
+               f"todo.5: a thing with runs: no gets severity normal (got {r.get('severity')!r})", out)
+        about = os.path.join(book, "part-1-billing", "invoice", "00-about.md")
+        edit(about, "runs: no", "runs: yes")
+        code, out = run(*find, "--only", "invoice.create.r.due-in-30")
+        r = cand(gaps).get("rule-differs:invoice.create.r.due-in-30") or {}
+        expect(r.get("severity") == "part-way",
+               f"todo.5: a thing with runs: yes gets severity part-way (got {r.get('severity')!r})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.6: a keep-and-erase row is a privacy candidate only for a thing that has
+    # a personal field; invoice has none, customer has one (email)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(built, "part-1-billing", "customer", "00-about.md"),
+             "Customers are kept until an admin deletes them.", "Customers are kept forever, with no erase.")
+        edit(os.path.join(built, "part-1-billing", "invoice", "00-about.md"),
+             "Invoices are kept forever.", "Invoices are kept for 7 years, then erased.")
+        code, out = run(*find, "--only", "customer.keep", "--only", "invoice.keep")
+        got = cand(gaps)
+        expect(any(k.startswith("privacy:customer.keep") for k in got),
+               f"todo.6: a keep row of a thing with a personal field is a candidate (got {sorted(got)})", out)
+        expect(not any(k.startswith("privacy:invoice.keep") for k in got),
+               f"todo.6: a keep row of a thing with no personal field is not a candidate (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.7: a second ripple row that cites the same rule folds into that rule's own
+    # row, instead of becoming a row of its own (one code cause, one row)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
+        edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
+        edit(page,
+             '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |',
+             '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |\n'
+             '| invoice.create~invoice.l.customer-extra | invoice.l.customer | cascade | a second effect '
+             'that follows the same rule | invoice.create.r.due-in-30 | decided | '
+             'app:server/billing.py:17 "due_days = 30" |')
+        code, out = run(*find, "--only", "invoice.create")
+        got = cand(gaps)
+        expect("rule-differs:invoice.create.r.due-in-30" in got, "the rule itself is still a candidate", out)
+        expect("ripple-differs:invoice.create~invoice.l.customer-extra" not in got,
+               f"todo.7: a ripple row citing the same rule folds into it, not a row of its own (got {sorted(got)})", out)
+        expect("invoice.create~invoice.l.customer-extra" in got.get("rule-differs:invoice.create.r.due-in-30", {}).get("code_does", ""),
+               "the folded ripple's evidence is appended to the rule row's code_does", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.8: a "keep" ripple row the as-built book lacks is not a gap when the
+    # action never writes the linked table in the first place
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page,
+             '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |',
+             '| invoice.create~invoice.l.customer | invoice.l.customer | keep | the customer id is stored and '
+             'never changes | n/a: no rule cited | decided | app:server/billing.py:16 "no such customer" |')
+        bpage = os.path.join(built, "part-1-billing", "invoice", "create.md")
+        edit(bpage,
+             '| invoice.create~invoice.l.customer | invoice.l.customer | block | a missing customer refuses '
+             'the invoice | n/a: no rule block yet | today | app:server/billing.py:16 "no such customer" |\n',
+             '')  # the as-built book never had a row for this link
+        code, out = run(*find, "--only", "invoice.create~invoice.l.customer")
+        expect("ripple-differs:invoice.create~invoice.l.customer" not in cand(gaps),
+               "todo.8: a keep row the as-built book lacks is not a gap when the action never writes "
+               "the linked table (invoice.create never writes customers)", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.9: a thing-level rule on a thing with no code at all is folded (dropped):
+    # the thing's missing actions already carry the gap
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+             "## 9. Always-true rules\nNone: every rule belongs to an action.", ALWAYS_RULE)
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["actions"] = [a for a in data["actions"] if a["id"] != "invoice.create"]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find, "--only", "invoice")
+        got = cand(gaps)
+        expect("missing-action:invoice.create" in got, "the missing action itself is still listed", out)
+        expect("rule-differs:invoice.r.always-numbered" not in got,
+               f"todo.9: a thing-level rule on a thing with zero code is folded, not its own row "
+               f"(got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.15: a thing-level rule's suggested slice is slice.<thing>-rules, not
+    # slice.<thing>-<gap kind> (the gap kind is not a slug a person would pick)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+             "## 9. Always-true rules\nNone: every rule belongs to an action.", ALWAYS_RULE)
+        code, out = run(*find, "--only", "invoice.r.always-numbered")
+        r = cand(gaps).get("rule-differs:invoice.r.always-numbered") or {}
+        expect(r.get("slice") == "slice.invoice-rules",
+               f"todo.15: a thing-level rule's slice names the thing, not the gap kind (got {r.get('slice')!r})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.10: a missing-screen-control candidate is dropped when the control's own
+    # quote is still found in its file (a shifted inventory id, not a missing control)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "screens", "index.md"),
+             '| screen.invoice-list.new-invoice | New invoice | top of the list | invoice.create | '
+             'actor.clerk | app:web/InvoiceList.tsx:3 "New invoice" |',
+             '| screen.invoice-list.new-invoice | New invoice | top of the list | invoice.create | '
+             'actor.clerk | app:web/InvoiceList.tsx:3 "New invoice" |\n'
+             '| screen.invoice-list.new-invoice-2 | New invoice | top of the list | invoice.create | '
+             'actor.clerk | app:web/InvoiceList.tsx:3 "New invoice" |\n'
+             '| screen.invoice-list.ghost-button | Ghost button | top of the list | invoice.create | '
+             'actor.clerk | app:web/InvoiceList.tsx:3 "This text is not in the file" |')
+        code, out = run(*find, "--only", "screen.invoice-list")
+        got = cand(gaps)
+        expect("missing-screen-control:screen.invoice-list.new-invoice-2" not in got,
+               f"todo.10: a quote still found in its file is not a missing control (got {sorted(got)})", out)
+        expect("missing-screen-control:screen.invoice-list.ghost-button" in got,
+               "a quote really not found is still a missing control", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.11: controls_with_unmatched_job is not always missing-action: a variable
+    # job ("job not known") is unknown, not missing; a control already joined to a
+    # real action for another job plainly has code
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["gaps"]["controls_with_unmatched_job"] = [
+            "screen.customer-list.new-customer: Some Automation: job not known",
+            "screen.invoice-list.new-invoice: Another Automation: job rename is not one the automation does",
+        ]
+        for c in data["screen_controls"]:
+            if c["id"] == "screen.invoice-list.new-invoice":
+                c["actions"] = ["invoice.create"]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("missing-action:screen.customer-list.new-customer" not in got,
+               f"todo.11: a job sent as a variable is unknown, not missing (got {sorted(got)})", out)
+        expect("missing-action:screen.invoice-list.new-invoice" not in got,
+               f"todo.11: a control already joined to a real action is not missing (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.12: an automation called only by another automation, never the frontend,
+    # is a missing-automation-file gap too
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["automations"].append({"id": "auto-known", "name": "Known caller", "version": 1, "trigger": [],
+                                    "writes": [], "reads": [], "calls": ["auto-missing"],
+                                    "source": "app:server/billing.py:1 \"known\""})
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("missing-automation-file:auto-missing" in got,
+               f"todo.12: an automation called only by another automation is a gap too (got {sorted(got)})", out)
+        expect("Known caller" in got.get("missing-automation-file:auto-missing", {}).get("target_says", ""),
+               "the row names the automation that calls it", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.13: the rule's own sentence is kept whole in target_says, not cut at the
+    # old 300 characters (the part that showed the real difference was often cut,
+    # so a confirmer had to reopen the page)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        long_tail = " ".join(f"word{i}" for i in range(60))  # well over 300 characters
+        edit(page, "**the system shall** set it due 30 days later.",
+             f"**the system shall** set it due 30 days later, and also: {long_tail}.")
+        edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
+        code, out = run(*find, "--only", "invoice.create.r.due-in-30")
+        r = cand(gaps).get("rule-differs:invoice.create.r.due-in-30") or {}
+        expect("word59" in r.get("target_says", ""),
+               f"todo.13: the full rule sentence is kept, not cut at 300 characters (len {len(r.get('target_says', ''))})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.14: a target screen-text row marked match: no is a rule-differs candidate
+    # by itself (found from the target book alone, no as-built needed)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "## 7. Screen text that must match\nNone: the button says New invoice and nothing more.",
+             "## 7. Screen text that must match\n"
+             "| id | screen control | text shown | what really happens | rule | match |\n"
+             "|---|---|---|---|---|---|\n"
+             "| invoice.create.t.confirm | screen.invoice-list.new-invoice | New invoice | "
+             "the invoice is due in 30 days, which the button does not say | n/a: no rule cited | no |")
+        code, out = run(*find, "--only", "invoice.create.t")
+        expect("rule-differs:invoice.create.t.confirm" in cand(gaps),
+               "todo.14: a screen-text row marked match: no is a candidate", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # #832: a screen's own timing claim about its own effect, checked against the rule it
+    # cites -- not only once a person has already noticed and set match: no
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "\n\n## 3. Examples",
+             "\n\n#### invoice.create.r.visible-now · The invoice is visible right away\n"
+             "**When** an invoice is made, **the system shall** show it to the customer right away.\n\n"
+             "```rule\n"
+             "id: invoice.create.r.visible-now\n"
+             "ears: event\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
+             "questions: []\nexamples: []\nproofs: []\n"
+             "sources:\n  - app:server/billing.py:17 \"due_days = 30\"\n"
+             "```\n\n## 3. Examples")
+        edit(page, "## 7. Screen text that must match\nNone: the button says New invoice and nothing more.",
+             "## 7. Screen text that must match\n"
+             "| id | screen control | text shown | what really happens | rule | match |\n"
+             "|---|---|---|---|---|---|\n"
+             "| invoice.create.t.visible | screen.invoice-list.new-invoice | "
+             "Your invoice is not shown until you confirm it | shown to the customer right away once saved | "
+             "invoice.create.r.visible-now | yes |\n"
+             "| invoice.create.t.visible-ok | screen.invoice-list.new-invoice | "
+             "Your invoice is shown right away | shown to the customer right away once saved | "
+             "invoice.create.r.visible-now | yes |\n"
+             "| invoice.create.t.uncited | screen.invoice-list.new-invoice | "
+             "Nothing happens until you confirm it | n/a | n/a: no rule cited | yes |")
+        code, out = run(*find, "--only", "invoice.create.t")
+        got = cand(gaps)
+        expect("rule-differs:invoice.create.t.visible" in got,
+               "#832: a DEFERRED screen-text claim against a rule that claims IMMEDIATE is a "
+               "candidate, even though match says yes (planted fault)", out)
+        expect("rule-differs:invoice.create.t.visible-ok" not in got,
+               "#832: a screen-text timing claim that matches its cited rule's own claim is not a candidate", out)
+        expect("rule-differs:invoice.create.t.uncited" in got,
+               "#832: a screen text making a timing claim with no rule cited is a candidate too "
+               "(planted fault)", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # #833: (a) a not-built page's own `ours: no-code-yet` must be read directly -- an
+    # inventory entry that happens to share the id must never suppress the row
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
+            fh.write(VOID_PAGE)
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+             "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md:12 \"voided\" |\n| create | invoice.create |")
+        with open(inv) as fh:
+            data = json.load(fh)
+        # something else in the code happens to share this exact id -- the absence check
+        # alone (missing_actions) would call the not-built page covered by this
+        data["actions"].append({"id": "invoice.void", "thing": "invoice", "verb": "domain", "started_from": [],
+                                "source": "app:server/billing.py:30 \"def unrelated_void_helper():\""})
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find, "--only", "invoice.void")
+        expect("missing-action:invoice.void" in cand(gaps),
+               "#833a: a no-code-yet page is still a candidate even though the inventory has "
+               "an entry under the same id (planted fault)", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # #833: (b) a code catalogue entry with no book row of its own is a gap, even when its
+    # id string happens to be quoted inside some other page's table cell
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "## 8. Open questions\nNone: nothing is open.",
+             "## 8. Open questions\nNone: nothing is open.\n\n"
+             "## 9. Catalogue (test only)\n"
+             "| id | name |\n"
+             "|---|---|\n"
+             "| kind.step.webhook | Webhook step |")
+        # a mention of the uncovered id inside a wholly unrelated cell must not count as
+        # the book having a row of its own for it
+        edit(page, "a missing customer refuses the invoice |",
+             "a missing customer refuses the invoice (see also kind.step.delay) |")
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["kinds"] = [{"list": "step", "value": "webhook"}, {"list": "step", "value": "delay"}]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find, "--only", "kind.step")
+        got = cand(gaps)
+        expect("missing-catalogue-entry:kind.step.delay" in got,
+               "#833b: a catalogue entry with no book row of its own is a candidate, even "
+               "though its id is quoted inside another page's table cell (planted fault)", out)
+        expect("missing-catalogue-entry:kind.step.webhook" not in got,
+               "#833b: a catalogue entry that does have its own book row is not a candidate", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.16a: a bullet naming 2 distinct ids holds 2 gaps, and seed.py splits it
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-seed-test-")
+    try:
+        findings = os.path.join(tmp, "findings.md")
+        with open(findings, "w") as fh:
+            fh.write("# Findings\n\n## Section\n"
+                     "- **bug** q.invoice-due-days and q.invoice-currency both need review.\n")
+        code, out = run("seed.py", findings)
+        expect(code == 0 and "2 findings would be seeded" in out,
+               f"todo.16: a bullet naming 2 ids splits into 2 seed rows (got {out.strip()!r})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # todo.16b: a bullet naming a rule find.py already made a candidate for is not
+    # seeded again
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
+        edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
+        findings = os.path.join(tmp, "findings.md")
+        with open(findings, "w") as fh:
+            fh.write("# Findings\n\n## Section\n"
+                     "- **bug** invoice.create.r.due-in-30 fires the wrong number of days. (someone)\n")
+        code, out = run(*find, "--seed", findings)
+        got = cand(gaps)
+        seeded = [k for k in got if k.startswith("seed:")]
+        expect(seeded == [],
+               f"todo.16: a bullet naming a rule find.py already has a candidate for is not seeded (got {seeded})", out)
+        expect("rule-differs:invoice.create.r.due-in-30" in got, "the rule's own candidate is still there", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def gap_row(rid, book_id, slice_):
+    return {"id": rid, "kind": "rule-differs", "book_id": book_id, "part": "part-1", "target_says": "t",
+            "code_does": "c", "source": "", "severity": "normal", "slice": slice_, "status": "candidate",
+            "reason": "", "found_by": "find.py", "hint": ""}
+
+
+ROLLBACK_RULE = (
+    "#### invoice.create.r.header-rollback \u00b7 A create that fails part way leaves nothing behind\n"
+    "**If** the second write fails after the invoice row is stored, **then the system shall** "
+    "delete the row again, so nothing is half-created and the clerk can simply retry.\n\n"
+    "```rule\n"
+    "id: invoice.create.r.header-rollback\n"
+    "ears: unwanted\n"
+    "uses: [invoice.f.status]\n"
+    "cases: []\n"
+    "states: []\n"
+    "status: today\n"
+    "decision: none\n"
+    "questions: []\n"
+    "examples: []\n"
+    "proofs: []\n"
+    "sources:\n"
+    "  - app:server/billing.py:17 \"due_days = 30\"\n"
+    "```\n\n"
+    "#### invoice.create.r.due-in-30"
+)
+
+
+def test_sibling_concern():
+    """A concern settled on one action of a verb and never mentioned by its sibling.
+
+    Two real misses in one day were invisible to every other pass, because the book's
+    rules, ripple rows and part-way rows are all written per action and nothing ever put
+    two actions of the same verb side by side. Planted here on the sample app's own two
+    creates: `invoice.create` learns to roll back a half-finished create, `customer.create`
+    says nothing about it, and nothing else in the book changes.
+    """
+    # a. clean: the two creates differ in every rule they have, and that is NOT a gap --
+    #    an invoice is due in 30 days and a customer needs an email, and diffing rule tails
+    #    would report both. Nothing fires until a listed concern is one-sided.
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        code, out = run(*find)
+        sib = {i for i in cand(gaps) if i.startswith("sibling-differs:")}
+        expect(code == 0 and sib == set(),
+               f"sibling: two creates with wholly different rules are not a gap (got {sorted(sib)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # b. planted: invoice.create answers rollback, customer.create never mentions it
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "#### invoice.create.r.due-in-30", ROLLBACK_RULE)
+        code, out = run(*find)
+        rows = cand(gaps)
+        want = "sibling-differs:customer.create.rollback"
+        expect(want in rows, f"sibling: the silent sibling is named (got {sorted(rows)})", out)
+        expect("sibling-differs:invoice.create.rollback" not in rows,
+               "sibling: the page that ANSWERS the concern is not itself a gap", out)
+        if want in rows:
+            r = rows[want]
+            expect(r["kind"] == "sibling-differs" and r["book_id"] == "customer.create"
+                   and "invoice.create" in r["target_says"],
+                   f"sibling: the row names the concern, the verb and the sibling that settles it (got {r})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # c. the page itself clears it: one line of prose saying why it does not apply is enough,
+    #    because only the page can say the silence was deliberate
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+             "#### invoice.create.r.due-in-30", ROLLBACK_RULE)
+        edit(os.path.join(book, "part-1-billing", "customer", "create.md"),
+             "## 2. Rules",
+             "## 2. Rules\n\nA customer create writes one row and nothing else, so there is "
+             "nothing to roll back when it fails.\n")
+        code, out = run(*find)
+        rows = cand(gaps)
+        expect("sibling-differs:customer.create.rollback" not in rows,
+               f"sibling: a page that accounts for the concern in prose is cleared (got {sorted(rows)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_chunk():
+    """todo.3: SKILL.md says split a part over 60 candidates into two halves, but a real
+    run had parts of 205 to 888 rows, chunked by hand. chunk.py must do it: at most 60
+    rows a chunk, rows of one thing kept together, a thing bigger than 60 cut into
+    pieces of exactly 60."""
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-chunk-test-")
+    try:
+        gaps = os.path.join(tmp, "gaps")
+        todo = os.path.join(gaps, "todo")
+        os.makedirs(todo)
+        rows = [gap_row(f"rule-differs:thing-a.create.r.x{i}", f"thing-a.create.r.x{i}", "slice.thing-a-create")
+                for i in range(70)]
+        rows += [gap_row(f"rule-differs:thing-b.create.r.x{i}", f"thing-b.create.r.x{i}", "slice.thing-b-create")
+                 for i in range(60)]
+        with open(os.path.join(todo, "part-1-billing.json"), "w") as fh:
+            json.dump(rows, fh)
+        code, out = run("chunk.py", gaps)
+        expect(code == 0, "chunk.py exits 0", out)
+        expect(not os.path.exists(os.path.join(todo, "part-1-billing.json")),
+               "chunk.py removes the single todo/<part>.json it replaces")
+        chunk_files = sorted(f for f in os.listdir(todo) if f.startswith("part-1-billing-"))
+        expect(len(chunk_files) == 3, f"a 70-row thing and a 60-row thing make 3 chunks (got {chunk_files})", out)
+        total, things = 0, []
+        for f in chunk_files:
+            with open(os.path.join(todo, f)) as fh:
+                cr = json.load(fh)
+            expect(len(cr) <= 60, f"{f} has at most 60 rows (got {len(cr)})")
+            total += len(cr)
+            things.append({r["book_id"].split(".")[0] for r in cr})
+        expect(total == 130, f"no row lost or duplicated across chunks (got {total})")
+        expect(all(len(t) == 1 for t in things), f"each chunk holds rows of one thing only (got {things})")
+
+        # a rerun with no single todo/<part>.json left (find.py's own cleanup leaves
+        # chunk files alone until it writes fresh ones) touches nothing
+        code, out = run("chunk.py", gaps)
+        expect(code == 0 and "nothing chunked" in out, "a part with no un-chunked file left is untouched", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_join_fixes():
+    """todo.19: join.py false and repeat rows.
+    - two chunk files of the same part (chunk.py) can both touch one border id;
+      the later chunk wins instead of being refused.
+    - a gap two confirmers each dropped as "same as" the other is never confirmed;
+      join.py must list that, not silently lose it."""
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-join-test-")
+    try:
+        gaps = os.path.join(tmp, "gaps")
+        done = os.path.join(gaps, "done")
+        os.makedirs(done)
+        a = gap_row("rule-differs:thing-a.r.x1", "thing-a.r.x1", "slice.thing-a-create")
+        b = gap_row("rule-differs:thing-a.r.x2", "thing-a.r.x2", "slice.thing-a-create")
+        with open(os.path.join(gaps, "candidates.json"), "w") as fh:
+            json.dump({"made_at": "2026-01-01T00:00:00Z", "book": "x", "as_built": None, "inventory": "x",
+                      "seed": None, "rows": [a, b]}, fh)
+
+        # same border id confirmed differently by two chunk files of one part: the
+        # later one (part-1-billing-2) wins, not a refused write
+        row_v1 = dict(a, status="confirmed", source='app:x.py:1 "one"', reason="")
+        row_v2 = dict(a, status="confirmed", source='app:x.py:1 "one"', code_does="the final word", reason="")
+        with open(os.path.join(done, "part-1-billing-1.json"), "w") as fh:
+            json.dump([row_v1], fh)
+        with open(os.path.join(done, "part-1-billing-2.json"), "w") as fh:
+            json.dump([row_v2], fh)
+        problems = run_join(gaps)
+        expect(not any("thing-a.r.x1" in p and "written by both" in p for p in problems),
+               f"todo.19: two chunks of one part touching the same id is not refused (got {problems})", problems)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            final = {r["id"]: r for r in json.load(fh)["rows"]}
+        expect(final["rule-differs:thing-a.r.x1"]["code_does"] == "the final word",
+               "the later chunk file's row wins")
+        os.remove(os.path.join(done, "part-1-billing-1.json"))
+        os.remove(os.path.join(done, "part-1-billing-2.json"))
+
+        # two different parts writing the same id is still a real problem
+        with open(os.path.join(done, "part-1-billing.json"), "w") as fh:
+            json.dump([row_v1], fh)
+        with open(os.path.join(done, "part-2-content.json"), "w") as fh:
+            json.dump([row_v2], fh)
+        problems = run_join(gaps)
+        expect(any("thing-a.r.x1" in p and "written by both" in p for p in problems),
+               f"two unrelated parts writing the same id is still a problem (got {problems})", problems)
+        os.remove(os.path.join(done, "part-1-billing.json"))
+        os.remove(os.path.join(done, "part-2-content.json"))
+
+        # two confirmers each drop their row as "same as" the other: neither is
+        # ever confirmed, and join.py must say so
+        drop1 = dict(a, status="dropped", reason="same as rule-differs:thing-a.r.x2")
+        drop2 = dict(b, status="dropped", reason="same as rule-differs:thing-a.r.x1")
+        with open(os.path.join(done, "part-1-billing.json"), "w") as fh:
+            json.dump([drop1, drop2], fh)
+        problems = run_join(gaps)
+        expect(any("dropped as same as" in p and "not confirmed" in p for p in problems),
+               f"todo.19: two rows each dropped as same-as the other is reported (got {problems})", problems)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_join(gaps):
+    code, out = run("join.py", gaps)
+    return [ln.split("problem: ", 1)[1] for ln in out.splitlines() if ln.startswith("problem: ")]
+
+
+def test_check_g8():
+    """todo.21: G8 accepted a drop reason that was just the as-built text find.py
+    already quoted as code_does ("the as-built book has no such rule, so the code
+    does not do it") -- that sentence argues the gap is real, not that it should
+    be dropped. check.py must block it."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        head = {"made_at": "2026-01-01T00:00:00Z", "book": book, "as_built": built,
+                "inventory": inv, "seed": None}
+
+        def write(reason):
+            row_ = gap_row("rule-differs:invoice.create.r.due-in-30", "invoice.create.r.due-in-30",
+                           "slice.bill-a-customer")
+            row_.update(status="dropped", code_does=code_does, reason=reason, source="")
+            os.makedirs(gaps, exist_ok=True)
+            with open(os.path.join(gaps, "gaps.json"), "w") as fh:
+                json.dump(dict(head, rows=[row_]), fh)
+
+        code_does = "the as-built book has no such rule, so the code does not do it"
+        write(code_does)
+        code, out = run("check.py", gaps)
+        expect(code == 1 and check_line(out, "G8") == 1,
+               "todo.21: a drop reason that is just the as-built text is blocked", out)
+
+        write("as-built [today] the admin screen shows the same count")
+        code, out = run("check.py", gaps)
+        expect(code == 1 and check_line(out, "G8") == 1,
+               "todo.21: a drop reason starting 'as-built [' is blocked too", out)
+
+        write("fixed: the newest version 9 does it, see app:server/billing.py:12 \"fixed\"")
+        code, out = run("check.py", gaps)
+        expect(code == 0 and check_line(out, "G8") == 0, "a real drop reason still passes", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_show_code():
+    """todo.17: a saved automation's code is a JSON string (or a list of line
+    strings) inside a file whose own lines almost all hold a double quote.
+    show_code.py must show the code split the way a person reads it, and say
+    whether a candidate quote is usable as a source quote."""
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-showcode-test-")
+    try:
+        auto = os.path.join(tmp, "auto_1.json")
+        with open(auto, "w") as fh:
+            json.dump({"id": "auto", "version": 1, "entity": {"nodes": [
+                {"id": "n1", "title": "Check status", "inputs": {
+                    "code": "def run(x):\n    if x[\"status\"] == \"open\":\n        return True\n"}}]}}, fh)
+        code, out = run("show_code.py", auto)
+        expect(code == 0 and "code line 2:" in out and 'x["status"]' in out,
+               "show_code.py splits the code the way a person reads it, with its own line numbers", out)
+        code, out = run("show_code.py", auto, "--check", 'if x["status"] == "open":')
+        expect("holds a double quote" in out, "a quote with a double quote mark is flagged unusable", out)
+        code, out = run("show_code.py", auto, "--check", "def run(x):")
+        expect("holds a double quote" not in out and "<-- here" in out,
+               "a real one-line, no-quote quote is found and not flagged", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_merge_keeps_worse_severity():
+    """todo.20: when two gap causes fold into one row by id (Finder.add()), the
+    merged row keeps the worse of the two severities, not whichever was added
+    first; 19 merged gaps once got two different severities from two agents."""
+    sys.path.insert(0, HERE)
+    import find as find_mod
+    from common import row as row_
+
+    f = find_mod.Finder.__new__(find_mod.Finder)
+    f.rows = {}
+    f.add(row_("rule-differs", "thing.r.x", "part-1", "t1", "c1", severity="normal"))
+    f.add(row_("rule-differs", "thing.r.x", "part-1", "t2", "c2", severity="money"))
+    got = f.rows["rule-differs:thing.r.x"]["severity"]
+    expect(got == "money", f"todo.20: a merge keeps the worse severity, normal then money (got {got!r})")
+
+    g = find_mod.Finder.__new__(find_mod.Finder)
+    g.rows = {}
+    g.add(row_("rule-differs", "thing.r.y", "part-1", "t1", "c1", severity="money"))
+    g.add(row_("rule-differs", "thing.r.y", "part-1", "t2", "c2", severity="normal"))
+    got = g.rows["rule-differs:thing.r.y"]["severity"]
+    expect(got == "money", f"todo.20: the same, in the other order, money then normal (got {got!r})")
+
+
+if __name__ == "__main__":
+    main()

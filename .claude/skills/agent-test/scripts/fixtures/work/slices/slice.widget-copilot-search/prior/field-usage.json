@@ -1,0 +1,1 @@
+{"source": "query log 2026-01, 90 days", "all_fields": ["shop_code", "shop_name", "shop_code_old", "colour", "sku"], "intents": {"by shop": {"shop_code": 812, "shop_name": 44, "shop_code_old": 3}}}

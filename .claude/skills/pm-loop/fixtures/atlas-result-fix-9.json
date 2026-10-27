@@ -1,0 +1,19 @@
+{
+  "issue": {
+    "identifier": "FIX-9",
+    "title": "[slice.widget-rename] widget rename, read straight from Atlas",
+    "description": {
+      "type": "doc",
+      "content": [
+        {"type": "paragraph", "content": [{"type": "text", "text": "What is wrong today"}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "A widget's rename does not check for a clash."}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "PM question"}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "May two widgets share a name?"}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "A. Refuse a clashing rename. (book's answer)"}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "B. Allow it."}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "How to check it"}]},
+        {"type": "paragraph", "content": [{"type": "text", "text": "1. Rename a widget to a name another widget already has."}]}
+      ]
+    }
+  }
+}

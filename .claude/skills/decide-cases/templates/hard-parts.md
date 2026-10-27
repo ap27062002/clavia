@@ -1,0 +1,34 @@
+---
+id: hard-parts.<slice-id>
+kind: hard-parts
+slice: <slice-id>
+change: <chg-id>
+status: draft
+---
+<!-- TEMPLATE for <book>-work/slices/<slice-id>/hard-parts.md. The hard-part judge writes it.
+     Section 1: one row per finder file. rows: how many rows the file has.
+     Section 2: id hp.<slug>. found by: finder row ids (book.1, scale.2). Every finder row appears here once.
+     becomes: one or more targets split by "; ". Each is a row id in cases.md, a q. id, "proof: <what to prove>", or "out of slice: <slice id>" (a risk left for later: the slice that will take it).
+     Example: "label.delete~task.l.labels; proof: a label on task 501 is gone after the delete". check.py H05 checks each target.
+     status: kept, merged ("same as hp.<id>" in becomes), dropped (reason in becomes).
+     Section 3: every prompt, with the hard parts it led to, or "does not apply: <reason>". -->
+
+# Hard parts: <slice-id>
+
+## 1. Finders
+| finder | source read | file | rows |
+|---|---|---|---|
+| book | the book pages of the touched things and actions | finders/book.md | 0 |
+| code | the code of the touched actions, at the newest version | finders/code.md | 0 |
+| reference | the reference product docs (the docs of the product this app copies, if any) | finders/reference.md | 0 |
+| findings | the findings file of bugs already written down | finders/findings.md | 0 |
+| scale | read limits and sizes in the code (limits.md) | finders/scale.md | 0 |
+
+## 2. Hard parts
+| id | hard part | why it is hard for this change | found by | evidence | becomes | status |
+|---|---|---|---|---|---|---|
+
+## 3. Prompt list
+| prompt | hard parts it led to, or why it does not apply |
+|---|---|
+<!-- PROMPT ROWS -->

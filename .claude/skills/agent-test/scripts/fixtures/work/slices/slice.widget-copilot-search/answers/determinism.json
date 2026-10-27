@@ -1,0 +1,60 @@
+[
+ {
+  "case": "case.repeat-retire-parts",
+  "question": "if I retire a widget, what happens to the parts on it?",
+  "claims": {
+   "kept": [
+    "\\bkept\\b",
+    "\\bstay(s|ed)?\\b",
+    "left alone",
+    "\\bunchanged\\b",
+    "not removed",
+    "not touched"
+   ],
+   "deleted": [
+    "(?<!not )\\bdeleted\\b",
+    "(?<!not )\\bremoved\\b",
+    "goes with it",
+    "(?<!not )\\bgone\\b"
+   ],
+   "cleared": [
+    "\\bcleared\\b",
+    "loses the link",
+    "\\bemptied\\b"
+   ],
+   "blocked": [
+    "\\brefused\\b",
+    "\\bblocked\\b",
+    "will not let you"
+   ]
+  },
+  "discriminators": {
+   "kept": "Every part is kept, exactly as it was.",
+   "deleted": "Every part is deleted with it.",
+   "cleared": "Each part loses the link and keeps everything else.",
+   "blocked": "The whole thing is refused while a part still names it."
+  },
+  "runs": [
+   {
+    "run_id": "cs_5501",
+    "at": "2026-01-12T10:50:02Z",
+    "answer": "Retiring a widget does not touch the parts on it. Each part is kept, with the widget id it already holds."
+   },
+   {
+    "run_id": "cs_5502",
+    "at": "2026-01-12T10:50:44Z",
+    "answer": "Nothing happens to the parts. They stay on the retired widget and carry on unchanged; only the widget itself stops being offered."
+   },
+   {
+    "run_id": "cs_5503",
+    "at": "2026-01-12T10:51:20Z",
+    "answer": "The parts are left alone. Retiring is a state on the widget, so the parts list is not touched."
+   },
+   {
+    "run_id": "cs_5504",
+    "at": "2026-01-12T10:52:05Z",
+    "answer": "Parts are not removed by a retire. Every part stays where it is; what changes is that the widget no longer appears in the shop list."
+   }
+  ]
+ }
+]

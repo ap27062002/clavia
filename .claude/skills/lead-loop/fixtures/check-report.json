@@ -1,0 +1,7 @@
+{
+  "blocking_count": 2,
+  "items": [
+    { "path": "SKILL.md", "id": "K24", "reason": "quote not in fe:x.ts: y" },
+    { "path": "no-such-page.md", "id": "K24", "reason": "no file be:z.json" }
+  ]
+}

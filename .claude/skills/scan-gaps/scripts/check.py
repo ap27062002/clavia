@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Checks gaps.json.
+
+    python3 scripts/check.py <gaps-dir or gaps.json> [--draft] [--full]
+    python3 scripts/check.py <gaps-dir>/done/<part>.json      checks one agent's rows alone
+
+Given one done/<part>.json, it takes the book, as-built book and inventory from candidates.json
+beside done/, and checks only that file's rows. A confirm agent runs it before join.py.
+
+Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
+--draft turns G7 (rows still to check) into a report, for use between steps.
+--full prints every failing item under its line.
+Exit code 1 when any blocking check counts more than 0.
+"""
+import argparse
+import os
+import sys
+
+from common import (KINDS, SEVERITIES, STATUSES, SRC, aliases, inventory_ids, is_slice_id, load_json, parse,
+                    quote_found)
+
+BLANK = ("", "-", "n/a", "unknown")
+
+
+def load(path):
+    """(head, rows). A gaps.json holds both. A done/<part>.json holds rows only (a list, or {"rows": [...]});
+    its head comes from candidates.json (or gaps.json) in the gaps folder above done/."""
+    got = load_json(path)
+    if isinstance(got, dict) and "book" in got:
+        return got, got.get("rows", [])
+    rows = got.get("rows", []) if isinstance(got, dict) else got
+    gaps_dir = os.path.dirname(os.path.dirname(os.path.abspath(path)))
+    for name in ("candidates.json", "gaps.json"):
+        p = os.path.join(gaps_dir, name)
+        if os.path.exists(p):
+            head = load_json(p)
+            return {k: v for k, v in head.items() if k != "rows"}, rows
+    sys.exit(f"{path}: no candidates.json or gaps.json in {gaps_dir}, so the book is not known. Run find.py first.")
+
+
+ONE_WAY_REASON = "cannot undo:"
+
+
+def run(gaps_path, draft=False):
+    data, rows = load(gaps_path)
+    T = parse(data["book"])
+    A = parse(data["as_built"]) if data.get("as_built") else None
+    inv = load_json(data["inventory"]) if data.get("inventory") else {}
+    known = set(T["defs"]) | set(T["actions"]) | set(T["things"]) | inventory_ids(inv)
+    if A:
+        known |= set(A["defs"]) | set(A["actions"]) | set(A["things"])
+    slices = {k for k in T["defs"] if k.startswith("slice.")}
+    inv_dir = os.path.dirname(data["inventory"]) if data.get("inventory") else "."
+    alias_map = aliases(inv, [data["book"], data.get("as_built")], inv_dir)
+    conf = [r for r in rows if r.get("status") == "confirmed"]
+
+    def blank(v):
+        return (v or "").strip().lower() in BLANK or (v or "").strip().lower().startswith("unknown:")
+
+    seen, dup = set(), []
+    for r in rows:
+        if r.get("id") in seen:
+            dup.append(r.get("id"))
+        seen.add(r.get("id"))
+
+    # A book with no slices.md yet (a new target book): the suggested ids are the slice ids
+    # until write-back adds slices.md (skills/LINE.md). Nothing to report then.
+    if "slices.md" in T["files"]:
+        r2_name = "slices named by confirmed rows that the target book's slices.md does not have yet"
+        r2_items = sorted({r["slice"] for r in conf if is_slice_id(r.get("slice")) and r["slice"] not in slices})
+    else:
+        r2_name = "the book has no slices.md yet, so the suggested slice ids stand as the slice ids (LINE.md)"
+        r2_items = []
+
+    checks = [
+        ("G1", True, "every confirmed row has a book id the target book, the as-built book or the inventory has",
+         [f"{r['id']}: '{r.get('book_id')}'" for r in conf if r.get("book_id") not in known]),
+        ("G2", True, "every confirmed row has a source quote: alias:path:line \"quote\"",
+         [f"{r['id']}: '{r.get('source')}'" for r in conf if not SRC.fullmatch((r.get("source") or "").strip())]),
+        ("G3", True, "every row's kind is from the list",
+         [f"{r.get('id')}: '{r.get('kind')}'" for r in rows if r.get("kind") not in KINDS]),
+        ("G4", True, "every row's severity is from the list",
+         [f"{r.get('id')}: '{r.get('severity')}'" for r in rows if r.get("severity") not in SEVERITIES]),
+        ("G5", True, "every confirmed row names a slice id: slice.<thing>-<slug>",
+         [f"{r['id']}: '{r.get('slice')}'" for r in conf if not is_slice_id(r.get("slice"))]),
+        ("G6", True, "every row id is used once", dup),
+        ("G7", not draft, "no row is still a candidate",
+         [r["id"] for r in rows if r.get("status") == "candidate"]),
+        ("G8", True, "every row's status is from the list, every dropped row has a reason, and that reason "
+                     "is not just the as-built text find.py already quoted (that argues for the gap, not against it)",
+         [f"{r.get('id')}: status '{r.get('status')}'" for r in rows if r.get("status") not in STATUSES] +
+         [f"{r['id']}: no reason" for r in rows if r.get("status") == "dropped" and blank(r.get("reason"))] +
+         [f"{r['id']}: reason copies the as-built text" for r in rows if r.get("status") == "dropped"
+          and not blank(r.get("reason"))
+          and ((r.get("reason") or "").strip().lower().startswith("as-built [")
+               or (r.get("reason") or "").strip() == (r.get("code_does") or "").strip())]),
+        ("G9", True, "every confirmed row says what the target says and what the code does",
+         [r["id"] for r in conf if blank(r.get("target_says")) or blank(r.get("code_does"))]),
+        ("G10", True, "every confirmed one-way-door row says in its reason what cannot be undone: "
+                      "'cannot undo: <what is sent or lost for good>'",
+         [r["id"] for r in conf if r.get("severity") == "one-way-door"
+          and not ((r.get("reason") or "").strip().lower().startswith(ONE_WAY_REASON)
+                   and len((r.get("reason") or "").strip()) > len(ONE_WAY_REASON) + 3)]),
+        ("R2", False, r2_name, r2_items),
+        ("R1", False, "source quotes not found again in their file",
+         [f"{r['id']}: {why}" for r in conf for why in [quote_found(r.get("source"), alias_map)]
+          if why and SRC.fullmatch((r.get("source") or "").strip())]),
+    ]
+    return checks
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("gaps")
+    ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--full", action="store_true")
+    args = ap.parse_args()
+    path = os.path.join(args.gaps, "gaps.json") if os.path.isdir(args.gaps) else args.gaps
+    failed = False
+    for cid, blocking, name, items in run(path, args.draft):
+        print(f"{cid} {'block' if blocking else 'report'} {len(items)} {items[:5]}  # {name}")
+        if args.full:
+            for i in items:
+                print(f"    {i}")
+        failed |= blocking and bool(items)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

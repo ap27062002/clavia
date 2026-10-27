@@ -1,0 +1,41 @@
+[
+ {
+  "case": "case.enum-kind-parity",
+  "tool": "search_widgets",
+  "param": "kind",
+  "description": "Which kind of widget to look for in the \"Widget Store\". One of \"bolt\", \"cap\", \"pin\".",
+  "description_source": "get_agent(ag_0012): tools[0].parameters.kind.description",
+  "allow_list_code": "const okKinds = [\"bolt\", \"cap\", \"pin\"];  // gift_card: sold as credit, never stocked as a widget kind",
+  "allow_list_source": "open_workflow(wf_0007): node check_kind, okKinds",
+  "stored_values": {
+   "bolt": 180,
+   "cap": 142,
+   "pin": 90,
+   "gift_card": 4
+  },
+  "live_probe": {
+   "call": "trigger_workflow_run(wf_0007): input {kind: <value>, shop: north}",
+   "manifest_captured_at": "2026-01-10T00:00:00Z",
+   "probes": {
+    "bolt": {
+     "outcome": "returned",
+     "rows": 180,
+     "expect": "floor:1",
+     "at": "2026-01-12T10:33:01Z"
+    },
+    "cap": {
+     "outcome": "returned",
+     "rows": 142,
+     "expect": "floor:1",
+     "at": "2026-01-12T10:33:08Z"
+    },
+    "pin": {
+     "outcome": "returned",
+     "rows": 90,
+     "expect": "floor:1",
+     "at": "2026-01-12T10:33:15Z"
+    }
+   }
+  }
+ }
+]

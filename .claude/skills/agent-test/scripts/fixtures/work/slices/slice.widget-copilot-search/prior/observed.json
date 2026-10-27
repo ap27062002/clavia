@@ -1,0 +1,52 @@
+[
+ {
+  "case": "q1",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q2",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q3",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q4",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q5",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q6",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q7",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q8",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q9",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ },
+ {
+  "case": "q10",
+  "intent": "by shop",
+  "chosen_field": "shop_code"
+ }
+]

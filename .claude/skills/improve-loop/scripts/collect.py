@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Stage 1 (gather): list every open line a loop run left behind, in one flat shape.
+
+Reads:
+  - <work>/notes/skills-todo.md, "## From line runs" table, every row with status "open"
+    (a "fixed: ..." or "not fixing: ..." row is closed; this script never re-opens it)
+  - every <work>/pilots/*.md file's "what went wrong" / "problems found" style section
+    (a markdown table under a heading matching WENT_WRONG_HEADING, or a numbered list of
+    bold-titled items under one of those headings)
+
+Each row becomes one evidence dict: {id, source, where, what, fix_hint}. `where` is the file
+and section/row id it came from, so a GitHub issue can always point back at real evidence --
+never a claim with nothing behind it.
+
+    python3 collect.py --work <work> --pilots <work>/pilots > evidence.json
+
+A row this script cannot turn into {where, what} (an empty cell, a heading with no table or
+list under it) is skipped and counted in "skipped", never silently merged into a neighbour.
+
+Two branches can both append a follow-up row to `notes/skills-todo.md` with the same
+hand-numbered id, or a row can land below the wrong heading with no header/divider above it.
+Either way nothing used to say so (#800's incident: 8 rows lost twice, found only because the
+collected count came up short). This script now reports both instead of silently losing one
+side of a collision or missing a row outside its table: "duplicate_ids" and "orphan_rows" in
+its output. It never fixes either on its own -- that is `check-today/scripts/skills_todo.py`'s
+job, picking the next free id before writing a row.
+
+A run can also write a follow-up as a plain prose bullet ("- skill | step | what | fix |
+open, ...") instead of a table row -- the table-matching above already finds a table under any
+heading (it matches by column shape, not heading text, so #835's main claim -- "one hard-coded
+heading" -- no longer holds), but a bullet is not a table row at all and was never read by
+either path (#835's real remainder: a loop run writes a finding in prose, in good faith, and
+nothing reads it again). This script does not try to parse a bullet's free-form text into
+{what, fix_hint} -- the shapes vary too much across runs to do that without guessing -- but it
+does report one, by line, in "unstructured_open_lines", the same "report, never silently lose"
+rule as duplicate_ids and orphan_rows. A person turns one into a real row by hand; a bullet
+whose own text marks it already closed ("DONE", "fixed: ...") is left out, same as a closed
+table row.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SKILLS = os.path.dirname(os.path.dirname(HERE))
+sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
+import md  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
+import settings  # noqa: E402
+
+
+def _work_default():
+    folder = settings.load().folder("work")
+    return str(folder) if folder else "work"
+
+TODO_HEADING = "## From line runs"
+TODO_HEADER = ["id", "slice", "skill", "step", "what", "smallest fix", "status"]
+
+WENT_WRONG_HEADING = re.compile(
+    r"^#+\s*(what went wrong|problems found|what the pilot found)", re.I
+)
+BOLD_ITEM = re.compile(
+    r"^\d+\.\s+\*\*(?P<title>[^*]+)\*\*[:.]?\s*(?P<rest>.*?)(?=\n\d+\.\s+\*\*|\Z)",
+    re.M | re.S,
+)
+
+
+def read(p):
+    with open(p, encoding="utf-8") as fh:
+        return fh.read()
+
+
+ORPHAN_ROW_RE = re.compile(r"^\|\s*([a-z][\w-]*\.\d+)\s*\|")
+BULLET_RE = re.compile(r"^-\s")
+BULLET_OPEN_MARK_RE = re.compile(r"\|\s*open\b|(?<![A-Za-z])OPEN:")
+BULLET_CLOSED_MARK_RE = re.compile(r"\bDONE\b|\bfixed:|\bnot fixing:", re.I)
+
+
+def from_skills_todo(work):
+    """Returns (rows, duplicate_ids, orphan_rows, unstructured_open_lines). `duplicate_ids` are
+    ids that appear on more than one row of the recognized table -- the second row shadows the
+    first wherever anything downstream keys evidence by id (`triage.by_id`), so a silent
+    collision must be visible here first. `orphan_rows` are table-row-shaped lines that sit
+    outside any table this script recognizes -- a row pasted under the wrong heading, with no
+    header/divider line above it, which `md.tables()` never sees at all (#800). The table match
+    above is by column shape (TODO_HEADER), not by which markdown heading a table sits under, so
+    a run writing to a second, differently-worded heading is already collected the same way --
+    #835's main claim no longer holds. `unstructured_open_lines` is a different, real shape of
+    the same problem: a plain prose bullet, never a table row at all, that marks itself open
+    (`| open`/`OPEN:`) and does not also mark itself closed. Reported by line, never parsed into
+    a structured row -- the prose shapes vary too much across runs to guess {what, fix_hint}
+    reliably (#835)."""
+    p = os.path.join(work, "notes", "skills-todo.md")
+    if not os.path.isfile(p):
+        return [], [], [], []
+    text = read(p)
+    rows = []
+    seen_ids = set()
+    duplicate_ids = []
+    consumed_lines = set()
+    for tb in md.tables(text):
+        if tb["header"] != TODO_HEADER:
+            continue
+        consumed_lines.update({tb["line"], tb["line"] + 1})
+        for r in tb["rows"]:
+            consumed_lines.add(r["_line"])
+            rid = r["id"]
+            if rid in seen_ids:
+                duplicate_ids.append(rid)
+            seen_ids.add(rid)
+            if r.get("status") != "open":
+                continue
+            rows.append({
+                "id": rid,
+                "source": "skills-todo.md",
+                "where": f"notes/skills-todo.md#{rid} ({r['skill']}/{r['step']}, slice {r['slice']})",
+                "what": r["what"],
+                "fix_hint": r["smallest fix"],
+            })
+
+    orphan_rows = []
+    unstructured_open_lines = []
+    for i, line in enumerate(text.splitlines(), start=1):
+        if i in consumed_lines:
+            continue
+        m = ORPHAN_ROW_RE.match(line)
+        if m:
+            orphan_rows.append(f"notes/skills-todo.md:{i} (row for {m.group(1)} outside its table): {line.strip()}")
+            continue
+        if (BULLET_RE.match(line) and BULLET_OPEN_MARK_RE.search(line)
+                and not BULLET_CLOSED_MARK_RE.search(line)):
+            unstructured_open_lines.append(f"notes/skills-todo.md:{i}: {line.strip()}")
+    return rows, duplicate_ids, orphan_rows, unstructured_open_lines
+
+
+def _section_text(text, heading_pat):
+    """Every chunk of text starting at a heading the pattern matches, up to the next heading
+    of the same or higher level."""
+    lines = text.splitlines()
+    out = []
+    i = 0
+    while i < len(lines):
+        if heading_pat.match(lines[i]):
+            level = len(re.match(r"^#+", lines[i]).group(0))
+            j = i + 1
+            while j < len(lines) and not re.match(rf"^#{{1,{level}}}\s", lines[j]):
+                j += 1
+            out.append("\n".join(lines[i:j]))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def from_pilot(path):
+    text = read(path)
+    name = os.path.basename(path)
+    rows = []
+    n = 0
+    for section in _section_text(text, WENT_WRONG_HEADING):
+        heading = section.splitlines()[0].strip("# ").strip()
+        tbs = md.tables(section)
+        found_table = False
+        for tb in tbs:
+            found_table = True
+            for r in tb["rows"]:
+                n += 1
+                what = r.get("what") or r.get("what went wrong") or next(iter(r.values()), "")
+                fix = r.get("smallest fix") or r.get("fix") or ""
+                status = (r.get("status") or "").strip()
+                rows.append({
+                    "id": f"{name}:{heading}:{n}",
+                    "source": name,
+                    "where": f"{path}#{heading} (row {n})",
+                    "what": what,
+                    "fix_hint": fix,
+                    "status": status,
+                })
+        if not found_table:
+            # a numbered list of bold-titled findings (e.g. smart-list.md's "Problems found")
+            for m in BOLD_ITEM.finditer(section):
+                n += 1
+                rest = " ".join(m.group("rest").split())
+                rows.append({
+                    "id": f"{name}:{heading}:{n}",
+                    "source": name,
+                    "where": f"{path}#{heading} (item {n})",
+                    "what": f"{m.group('title').strip()}: {rest}",
+                    "fix_hint": "",
+                    "status": "",
+                })
+    return rows
+
+
+def from_pilots(pilots_dir):
+    rows = []
+    for p in sorted(glob.glob(os.path.join(pilots_dir, "*.md"))):
+        rows.extend(from_pilot(p))
+    return rows
+
+
+def collect(work, pilots_dir):
+    todo_rows, duplicate_ids, orphan_rows, unstructured_open_lines = from_skills_todo(work)
+    rows = todo_rows + from_pilots(pilots_dir)
+    kept, skipped = [], []
+    for r in rows:
+        if str(r.get("what", "")).strip() and str(r.get("where", "")).strip():
+            kept.append(r)
+        else:
+            skipped.append(r.get("id", "?"))
+    return {"rows": kept, "skipped": skipped, "duplicate_ids": duplicate_ids, "orphan_rows": orphan_rows,
+            "unstructured_open_lines": unstructured_open_lines}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--work", default=_work_default())
+    ap.add_argument("--pilots", default=os.path.join(_work_default(), "pilots"))
+    args = ap.parse_args()
+    print(json.dumps(collect(args.work, args.pilots), indent=2))
+
+
+if __name__ == "__main__":
+    main()

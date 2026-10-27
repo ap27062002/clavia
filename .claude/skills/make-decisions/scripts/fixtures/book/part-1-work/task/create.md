@@ -1,0 +1,116 @@
+---
+id: task.create
+kind: action
+thing: task
+verb: create
+title: Add a task
+who_may: [actor.member]
+started_from: [screen.task-board.add-task]
+touches: [task.l.project, task.l.labels]
+writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, task.f.reminder-state]
+writes_history: [kind.task-event.created]
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Add a task
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/task-create.md](../../answers/task-create.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+A member chooses Add task on a project's board and fills in a title, a person and, if they want, a due date and labels.
+
+## 2. Rules
+
+#### task.create.r.project-active · No new tasks in an archived project
+**If** the project is archived, **the system shall** refuse to add the task and say that the project is archived.
+
+```rule
+id: task.create.r.project-active
+ears: unwanted
+uses: [task.l.project, project.f.status]
+cases: [link]
+states: []
+status: today
+decision: none
+questions: []
+examples: [task.create.x.archived-project]
+proofs: []
+sources:
+  - app:server/tasks.py:9 "project is archived"
+```
+
+#### task.create.r.reminder-set · A due date sets a reminder
+**When** a task is added with a due date, **the system shall** set its reminder state to due, so the reminder job picks it up.
+
+```rule
+id: task.create.r.reminder-set
+ears: event
+uses: [task.f.due-at, task.f.reminder-state]
+cases: [time]
+states: []
+status: today
+decision: none
+questions: []
+examples: [task.create.x.with-due-date]
+proofs: []
+sources:
+  - app:server/tasks.py:11 "reminder_state"
+```
+
+## 3. Examples
+
+```example
+id: task.create.x.archived-project
+rules: [task.create.r.project-active]
+case: link
+states: []
+given:
+  - project P1 is archived
+when: a member adds a task to P1
+then:
+  - no task is made
+  - the screen says the project is archived
+proof: none
+```
+
+```example
+id: task.create.x.with-due-date
+rules: [task.create.r.reminder-set]
+case: time
+states: []
+given:
+  - project P1 is active
+when: a member adds task T1 for Ana, due on Friday at 09:00
+then:
+  - the reminder state of T1 is due
+  - the reminder job picks T1 up on Friday soon after 09:00
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| task.create~task.l.project | task.l.project | block | an archived project refuses the new task | task.create.r.project-active | today | see task.create.r.project-active |
+| task.create~task.l.labels | task.l.labels | keep | each label is only pointed at and does not change | n/a: nothing changes on the label | today | app:server/tasks.py:10 "label_id" |
+
+## 5. People part way through
+None: no reach row names this thing. A new task with a due date starts to wait; see task.create.r.reminder-set.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| task.create.k.same-time | same-time | n/a: two adds make two tasks |
+| task.create.k.copy | copy | n/a: tasks are never copied |
+| task.create.k.outside | outside | n/a: nothing leaves the app when a task is added |
+| task.create.k.who-may | who-may | project.r.who-may |
+| task.create.k.time | time | task.create.r.reminder-set |
+
+## 7. Screen text that must match
+None: the screen says Add task and promises nothing more.
+
+## 8. Open questions
+None: nothing is open.

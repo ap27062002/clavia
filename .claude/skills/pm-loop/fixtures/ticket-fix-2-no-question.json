@@ -1,0 +1,7 @@
+{
+  "issue": {
+    "identifier": "FIX-2",
+    "title": "[slice.widget-privacy] widget privacy",
+    "description": "What is wrong today\nThe history row copies the owner's email instead of masking it.\n\nWhat it should do\nMask the owner's email in the history row.\n\nHow to check it\n1. Delete a widget, check the history row has no email.\n\nScreen\nnone\n\nWho starts\nPM"
+  }
+}

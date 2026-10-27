@@ -1,0 +1,21 @@
+{
+ "match": "ALL",
+ "filters": [
+  {
+   "index": 1,
+   "field": "shop",
+   "operator": "is",
+   "values": [
+    "north"
+   ]
+  },
+  {
+   "index": 2,
+   "field": "stock",
+   "operator": "less than",
+   "values": [
+    "20"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "app": { "name": "Taskboard", "slug": "taskboard" },
+  "folders": { "book": "book", "work": "work", "backend": "backend", "frontend": "app" },
+  "atlas": {
+    "ticket_prefix": "TB",
+    "fields": { "book_id": "field-book-id-test" }
+  }
+}

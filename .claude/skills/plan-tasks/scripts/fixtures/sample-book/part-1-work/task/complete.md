@@ -1,0 +1,83 @@
+---
+id: task.complete
+kind: action
+thing: task
+verb: domain
+title: Mark a task done
+who_may: [actor.member]
+started_from: [screen.task-board.mark-done]
+touches: []
+writes_fields: [task.f.done, task.f.reminder-state]
+writes_history: [kind.task-event.done]
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Mark a task done
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/task-complete.md](../../answers/task-complete.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+A member chooses Mark done on a task card. The task is finished and leaves the open column.
+
+## 2. Rules
+
+#### task.complete.r.cancel-reminder · A done task gets no reminder
+**When** a task is marked done, **the system shall** cancel its reminder if it still waits, so its person gets no email about finished work.
+
+```rule
+id: task.complete.r.cancel-reminder
+ears: event
+uses: [task.f.reminder-state]
+cases: [in-progress]
+states: [task.s.reminder-due]
+status: today
+decision: none
+questions: []
+examples: [task.complete.x.reminder-cancelled]
+proofs: []
+sources:
+  - app:server/tasks.py:20 "cancelled"
+```
+
+## 3. Examples
+
+```example
+id: task.complete.x.reminder-cancelled
+rules: [task.complete.r.cancel-reminder]
+case: in-progress
+states: [task.s.reminder-due]
+given:
+  - task T1 is due on Friday and waits for its reminder
+when: Ana marks T1 done on Thursday
+then:
+  - the reminder of T1 is cancelled
+  - Ana gets no email on Friday
+proof: none
+```
+
+## 4. Ripple
+None: marking a task done changes no link.
+
+## 5. People part way through
+| id | state or kind | answer | what happens to the person | rule | status | source |
+|---|---|---|---|---|---|---|
+| task.complete~task.s.reminder-due | task.s.reminder-due | clear | the reminder is cancelled | task.complete.r.cancel-reminder | today | see task.complete.r.cancel-reminder |
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| task.complete.k.same-time | same-time | n/a: the reminder job reads the done flag just before it sends |
+| task.complete.k.copy | copy | n/a: tasks are never copied |
+| task.complete.k.outside | outside | task.complete.x.reminder-cancelled |
+| task.complete.k.who-may | who-may | project.r.who-may |
+| task.complete.k.time | time | n/a: the change takes effect at once |
+
+## 7. Screen text that must match
+None: the screen says Mark done and promises nothing more.
+
+## 8. Open questions
+None: nothing is open.

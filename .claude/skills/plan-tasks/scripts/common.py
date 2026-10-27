@@ -1,0 +1,382 @@
+"""Shared by every plan-tasks script.
+
+It reuses two readers and never reads a book page or a cases file itself:
+- write-prd's book reader (parse.py, ids.py, md.py), for the book;
+- decide-cases' reader (read_cases, read_change), for cases.md and chg.md.
+It holds the shape of tasks.md, the layers, the Nebula agent of each layer and the size sum.
+It is also the one home of the rule that picks a proof's test agent (test_agents). hand-to-nebula imports it.
+"""
+import importlib.util
+import json
+import math
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SKILL = os.path.dirname(HERE)
+SKILLS = os.path.dirname(SKILL)
+BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
+CASES_COMMON = os.path.join(SKILLS, "decide-cases", "scripts", "common.py")
+for need in (BOOK_SCRIPTS, CASES_COMMON):
+    if not os.path.exists(need):
+        sys.exit(f"{need} not found. plan-tasks needs write-prd and decide-cases beside it.")
+sys.path.insert(0, BOOK_SCRIPTS)
+
+import md  # noqa: E402  (write-prd)
+from ids import shape  # noqa: E402  (write-prd)
+from parse import SRC, ids_in, parse, sections  # noqa: E402,F401  (write-prd)
+
+_spec = importlib.util.spec_from_file_location("decide_cases_common", CASES_COMMON)
+cases_reader = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cases_reader)
+read_cases = cases_reader.read_cases      # cases.md -> {rows{id: row}, questions{id: block}, ...}
+read_change = cases_reader.read_change    # chg.md -> {added, changed, removed, ...}
+
+# ---------------------------------------------------------------- words
+
+# the row shapes that are work: each one needs a task
+ROW_SHAPES = {"rule", "ripple", "partway", "field", "link", "state", "condition", "history", "keep",
+              "case", "screen-text", "reach"}
+BUILD_LAYERS = ["object", "automation", "page"]
+LAYERS = BUILD_LAYERS + ["data move", "test"]
+# side, by layer (LINE.md, S5 tasks.md): backend, frontend, test or move, never two.
+# A data move has its own side: S6 builds the one-off but never runs it; only S7 runs it (e2e2.21).
+SIDE = {"object": "backend", "automation": "backend", "data move": "move", "page": "frontend", "test": "test"}
+# entity kinds each layer may use, and the Nebula agent of each kind.
+# The kind -> agent pairs match hand-to-nebula's scripts/common.py, so its briefs go to the same agent.
+KINDS = {"object": ["object"], "automation": ["automation"], "page": ["code-app", "app", "page"],
+         "data move": ["record", "automation"], "test": ["test"]}
+AGENT_OF_KIND = {"object": "nebula:fde-agent", "record": "nebula:fde-agent",
+                 "automation": "nebula:automation-agent", "code-app": "nebula:code-app-agent",
+                 "app": "nebula:app-agent", "page": "nebula:app-agent", "test": "nebula:test-author-agent"}
+# Which agent runs a proof's test (test_agents below). This is the one home of the rule.
+# hand-to-nebula imports it. The UI test author drives the screen; the automation agent does a test run.
+SCREEN_TEST_AGENT = "nebula:test-author-agent"
+BACKEND_TEST_AGENT = "nebula:automation-agent"
+ORACLE_PARTS = ["screen", "stored", "api", "run"]
+# the oracle parts only a backend test run can read: the store, a backend call, a run
+BACKEND_PARTS = {"stored", "api", "run"}
+# words in a proof's setup or action that only a backend test run can make happen
+BACKEND_SETUP_WORDS = re.compile(
+    r"(?i)\b(engine|timer|worker|schedule|cast|queue|backfill|test run|direct call|"
+    r"straight to the store|straight on the backend|on the backend|written straight)\b")
+AGENTS = {layer: sorted({AGENT_OF_KIND[k] for k in kinds}) for layer, kinds in KINDS.items()}
+AGENTS["test"] = sorted({SCREEN_TEST_AGENT, BACKEND_TEST_AGENT})
+DEPTHS = ["small", "medium", "full"]
+# most rows one build task may name, by feature depth. Deeper means each case gets its own task.
+CAP = {"small": 8, "medium": 5, "full": 3}
+
+TASK_ID = re.compile(r"^task:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+Q_ID = re.compile(r"^q\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+TASKS_HEADINGS = ["1. Size", "2. Build items", "3. Tasks", "4. Rows that need no build", "5. Read limits",
+                  "6. Notes for the person"]
+SIZE_HEADER = ["measure", "value", "source"]
+ITEM_HEADER = ["entity", "layer", "why it is touched", "source"]
+# the first 7 columns are the line's shape (LINE.md); the last 4 are plan-tasks' own
+TASK_HEADER = ["id", "task", "side", "entity", "rows", "proofs", "needs", "layer", "agent", "scale", "waits on"]
+NOBUILD_HEADER = ["row", "why no build", "source", "test task"]
+LIMIT_HEADER = ["limit", "where", "reads", "handled by"]
+SIZE_MEASURES = ["feature", "depth", "rows to cover", "rows that need no build", "rows to build",
+                 "proofs", "build items", "layers", "data moves",
+                 "rows per task at most", "range", "first range"]
+REVIEW_VERDICTS = ["pass", "send-back"]
+# numbers in a rule sentence that say a read stops: "reads at most 500", "the first 200"
+RULE_LIMIT = re.compile(r"(?i)\b(?:at most|only|first|up to)\s+(?:the\s+)?(?:first\s+)?(\d{1,3}(?:,\d{3})*|\d{2,6})\b")
+
+
+def blank(v):
+    v = (v or "").strip().lower()
+    return v in ("", "-", "n/a", "tbd", "todo", "unknown") or v.startswith("tbd") or v.startswith("todo")
+
+
+def cell_list(v):
+    """'a, b; c' -> ['a', 'b', 'c']. 'none' or 'none: ...' -> []."""
+    v = (v or "").replace("`", "").strip()
+    if not v or v.lower() == "none" or v.lower().startswith("none:"):
+        return []
+    return [x.strip() for x in re.split(r"[,;]", v) if x.strip()]
+
+
+def number(v):
+    """'500' or '1,000' -> 500 / 1000. None when the cell is not a number."""
+    m = re.match(r"^\s*(\d{1,3}(?:,\d{3})+|\d+)\b", v or "")
+    return int(m.group(1).replace(",", "")) if m else None
+
+
+def range_of(v):
+    """'11 to 20' -> (11, 20)."""
+    m = re.match(r"^\s*(\d+)\s+to\s+(\d+)\s*$", v or "")
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def read(path):
+    with open(path) as fh:
+        return fh.read()
+
+
+def load_json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def save_json(path, data):
+    with open(path, "w") as fh:
+        json.dump(data, fh, indent=1)
+        fh.write("\n")
+
+
+# ---------------------------------------------------------------- inputs from the steps before
+
+PROOF_HEADER = ["id", "rule", "kind"]   # LINE.md, S4 proofs.md: id | rule | kind | oracle | setup | action | expected
+
+
+def read_proofs(path):
+    """proofs.md of the slice (write-proofs): {proof id: [the row id it locks]}.
+    Its table starts 'id | rule | kind'. rule is a book id, or an id chg.md adds."""
+    out = {}
+    if not os.path.exists(path):
+        return out
+    for tb in md.tables(read(path)):
+        if tb["header"][:3] != PROOF_HEADER:
+            continue
+        for r in tb["rows"]:
+            pid = r["id"].replace("`", "").strip()
+            rule = r["rule"].replace("`", "").strip()
+            out[pid] = [rule] if shape(rule) in ROW_SHAPES else []
+    return out
+
+
+def read_proof_tests(path):
+    """proofs.md of the slice: {proof id: {"oracle", "setup", "action"}}, the cells that pick the test agent.
+    A cell the table does not have is ''. write-proofs may join oracle parts: 'api, stored, screen'."""
+    out = {}
+    if not os.path.exists(path):
+        return out
+    for tb in md.tables(read(path)):
+        if tb["header"][:3] != PROOF_HEADER:
+            continue
+        for r in tb["rows"]:
+            out[r["id"].replace("`", "").strip()] = {
+                k: (r.get(k) or "").replace("`", "").strip() for k in ("oracle", "setup", "action")}
+    return out
+
+
+def oracle_parts(cell):
+    """'api, stored, screen' -> ['api', 'stored', 'screen']. The cell is split on commas."""
+    return [p.strip().lower() for p in (cell or "").replace("`", "").split(",") if p.strip()]
+
+
+def test_agents(oracle="", setup="", action=""):
+    """The agents a proof's test needs, as a list. The rule, in three lines:
+    1. Only a screen part, and a setup a person can make on the screen: the UI test author.
+    2. A stored, api or run part, or a setup or action that needs the engine, a timer or a worker:
+       the automation agent, as a test run.
+    3. Both: two test tasks, one per agent, each naming the proof. Or one automation agent task,
+       when the screen part only reads a value the API also returns.
+    A proof with no oracle counts as a screen proof."""
+    parts = oracle_parts(oracle)
+    backend = bool(set(parts) & BACKEND_PARTS) or bool(BACKEND_SETUP_WORDS.search(f"{setup} {action}"))
+    screen = "screen" in parts or not parts
+    return ([BACKEND_TEST_AGENT] if backend else []) + ([SCREEN_TEST_AGENT] if screen else [])
+
+
+def change_decisions(slice_dir):
+    """The decision ids chg.md names under 'decisions:' (LINE.md, S1 chg.md)."""
+    p = os.path.join(slice_dir, "chg.md")
+    for d, _ in md.fenced(read(p), "change"):
+        return md.as_list(d.get("decisions"))
+    return []
+
+
+def slice_decisions(B, cases, chg, named=()):
+    """Decisions in the book that chg.md names, or that answer a question of this slice,
+    or that change one of its rows."""
+    qs = set(cases["questions"]) | {q for r in cases["rows"].values() for q in cell_list(r.get("question"))}
+    ids = set(cases["rows"]) | set(chg["added"] + chg["changed"] + chg["removed"])
+    out = {}
+    for did, d in B["decisions"].items():
+        answers, changes = set(md.as_list(d.get("answers"))), set(md.as_list(d.get("changes")))
+        if did in named or answers & qs or changes & ids:
+            out[did] = d
+    return out
+
+
+def rows_to_cover(B, slice_dir):
+    """{row id: where it came from}. The rows the tasks must cover, and the proofs, counted by script."""
+    cases = read_cases(os.path.join(slice_dir, "cases.md"))
+    chg = read_change(os.path.join(slice_dir, "chg.md"))
+    rows = {}
+    for rid in cases["order"]:
+        rows[rid] = "cases.md"
+    for key in ("added", "changed", "removed"):
+        for rid in chg[key]:
+            if shape(rid) in ROW_SHAPES:
+                rows.setdefault(rid, f"chg.md {key}")
+    named = change_decisions(slice_dir)
+    decs = slice_decisions(B, cases, chg, named)
+    qs = set(cases["questions"]) | {q for r in cases["rows"].values() for q in cell_list(r.get("question"))}
+    for did, d in decs.items():
+        # a decision of this slice (named in chg.md, or answering its question) brings all the rows it changes;
+        # a book decision that only shares a row brings none of its other rows (e2e2.22: 10 report rows came in)
+        own = did in named or set(md.as_list(d.get("answers"))) & qs
+        for rid in md.as_list(d.get("changes")):
+            if shape(rid) in ROW_SHAPES and (own or rid in rows):
+                rows.setdefault(rid, did)
+    proofs = read_proofs(os.path.join(slice_dir, "proofs.md"))
+    tests = read_proof_tests(os.path.join(slice_dir, "proofs.md"))
+    missing = [d for d in named if d not in B["decisions"]]
+    return {"rows": rows, "proofs": proofs, "tests": tests, "cases": cases, "chg": chg, "decisions": decs,
+            "missing_decisions": missing}
+
+
+def read_limits(slice_dir):
+    """limits.md (decide-cases find_limits.py): [(number, 'alias:path:line', reads)]."""
+    p = os.path.join(slice_dir, "limits.md")
+    out = []
+    if not os.path.exists(p):
+        return None
+    for tb in md.tables(read(p)):
+        if tb["header"][:4] != ["file", "line", "number", "reads"]:
+            continue
+        for r in tb["rows"]:
+            n = number(r["number"])
+            if n is not None:
+                out.append((n, f"{r['file']}:{r['line']}", r["reads"]))
+    return out
+
+
+def rule_limits(B, rows):
+    """Numbers in the sentences of covered rules that say a read stops: [(number, rule id)]."""
+    out = []
+    for rid in rows:
+        d = B["rules"].get(rid)
+        if not d:
+            continue
+        text = d.get("_text", "")
+        m = re.search(r"^#### " + re.escape(rid) + r"(.*?)\n```rule", text, re.S | re.M)
+        sentence = m.group(1) if m else ""
+        for n in RULE_LIMIT.findall(sentence):
+            v = int(n.replace(",", ""))
+            if v >= 50 and (v, rid) not in out:
+                out.append((v, rid))
+    return out
+
+
+# ---------------------------------------------------------------- features.md
+
+def feature_depth(book, feature):
+    """(depth, how): depth from features.md, or the proposed depth when the person has not chosen.
+    depth is None when neither exists."""
+    p = os.path.join(book, "part-0-front", "features.md")
+    if not os.path.exists(p):
+        return None, "no features.md", None
+    for tb in md.tables(read(p)):
+        if not tb["header"] or tb["header"][0] != "feature":
+            continue
+        for r in tb["rows"]:
+            if r["feature"].strip() != feature:
+                continue
+            d = r.get("depth", "").strip().lower()
+            first = d.split()[0] if d else ""
+            why = r.get("why this depth", "").strip().lower()
+            if first in DEPTHS:
+                # "full (default ...)" in the depth or the why cell is a default the person has not chosen
+                if "(default" in d or re.match(r"^(small|medium|full)\s*\(default", why):
+                    return first, "proposed", r.get("part", "").strip()
+                return first, "chosen", r.get("part", "").strip()
+            m = re.match(r"^proposed (small|medium|full)\b", why)
+            if m:
+                return m.group(1), "proposed", r.get("part", "").strip()
+            return None, "open, with no proposal", r.get("part", "").strip()
+    return None, "not in features.md", None
+
+
+# ---------------------------------------------------------------- tasks.md
+
+def read_tasks(path):
+    t = read(path)
+    secs = sections(t)
+    out = {"fm": md.front_matter(t), "headings": [h for h, _ in secs], "size": {}, "items": [], "tasks": [],
+           "nobuild": [], "limits": [], "bad": [], "none": set()}
+    want = {"1. Size": (SIZE_HEADER, "size"), "2. Build items": (ITEM_HEADER, "items"),
+            "3. Tasks": (TASK_HEADER, "tasks"), "4. Rows that need no build": (NOBUILD_HEADER, "nobuild"),
+            "5. Read limits": (LIMIT_HEADER, "limits")}
+    for h, body in secs:
+        if re.search(r"^None: \S", body, re.M):
+            out["none"].add(h)
+        if h not in want:
+            continue
+        header, key = want[h]
+        for tb in md.tables(body):
+            if tb["header"] != header:
+                out["bad"].append(f"[{h}] header is not '{' | '.join(header)}'")
+                continue
+            for line, _raw in tb["bad"]:
+                out["bad"].append(f"[{h}] line {line}: wrong number of cells")
+            for r in tb["rows"]:
+                r = {k: (v.replace("`", "").strip() if isinstance(v, str) else v) for k, v in r.items()}
+                if key == "size":
+                    out["size"][r["measure"].lower()] = r
+                else:
+                    out[key].append(r)
+    return out
+
+
+def size_value(T, measure):
+    return (T["size"].get(measure) or {}).get("value", "").strip()
+
+
+def expected_range(depth, rows_build, items, layers, moves, proofs, two_agent_proofs=0):
+    """The size sum. Every input is a count of things a planner cannot cut smaller.
+
+    build tasks: at least one per build item, and at least rows_build / cap; at most one per row per layer.
+    data moves:  one task each.
+    proofs:      one test task each. A proof that needs both test agents may have two: the high end counts two.
+                 Rows that need no build ride on these tests (re-checks).
+    """
+    cap = CAP[depth]
+    build_low = max(items, math.ceil(rows_build / cap)) if rows_build or items else 0
+    build_high = max(items, rows_build * max(layers, 1))
+    return build_low + moves + proofs, build_high + moves + proofs + two_agent_proofs
+
+
+def counts_from_tasks(T, rows_total):
+    """The counts the size table must show, from sections 2 and 4 and the rows to cover.
+    Only sections 1, 2 and 4 are needed, so the size is known before any task is listed."""
+    build_items = [i for i in T["items"] if i["layer"] in BUILD_LAYERS]
+    moves = [i for i in T["items"] if i["layer"] == "data move"]
+    layers = sorted({i["layer"] for i in build_items})
+    nobuild = len({r["row"] for r in T["nobuild"]})
+    return {"build items": len(build_items), "data moves": len(moves), "layers": len(layers),
+            "layer names": layers, "rows to cover": rows_total, "rows that need no build": nobuild,
+            "rows to build": rows_total - nobuild}
+
+
+def size_from(T, R, book):
+    """Everything the size table must say, worked out by script. Returns (dict, list of faults)."""
+    faults = []
+    c = counts_from_tasks(T, len(R["rows"]))
+    c["proofs"] = len(R["proofs"])
+    feature = size_value(T, "feature")
+    depth, how, part = feature_depth(book, feature)
+    c.update({"feature": feature, "depth": depth, "depth how": how, "feature part": part})
+    if depth is None:
+        faults.append(f"feature '{feature}': depth {how}; ask the person how deep to build first")
+        return c, faults
+    c["rows per task at most"] = CAP[depth]
+    two = sum(1 for p in R["proofs"] if len(test_agents(**R["tests"].get(p, {}))) == 2)
+    c["range"] = expected_range(depth, c["rows to build"], c["build items"], c["layers"], c["data moves"],
+                                c["proofs"], two)
+    return c, faults
+
+
+def entity_kind(entity):
+    """'automation: Stream CRUD' -> 'automation'. '' when the cell is not '<kind>: <name>'."""
+    m = re.match(r"^\s*([a-z-]+)\s*:\s*\S", entity or "")
+    return m.group(1) if m else ""
+
+
+def slice_slug(slice_dir):
+    name = os.path.basename(os.path.abspath(slice_dir).rstrip(os.sep))
+    return name[len("slice."):] if name.startswith("slice.") else name
