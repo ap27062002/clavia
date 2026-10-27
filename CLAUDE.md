@@ -50,6 +50,23 @@ owns it. Everything else is built from it.
    and proofs.
 6. **Tasks go to Atlas.** Team "Legal BRAIN", ticket prefix `LB`.
 
+## The prototype shows screens. The PM decides behaviour.
+
+`prototype/` is where the team tries ideas fast and shares them on Vercel. The book reads it as
+a **screens source**, quoted as `proto:<path>:<line> "<words>"`.
+
+- **What a quote from the prototype can say:** which screens exist, their buttons and controls,
+  what starts an action, and the text on the screen.
+- **What it never says on its own:** how anything behaves. What a button does, what is saved,
+  who can see it. Each of these becomes a question for the PM, with the prototype's way as the
+  recommended option. The `check.py` check K67 blocks a decided rule that quotes only the prototype.
+- **Sample data is never a rule.** The people, contracts and numbers in the prototype are made up.
+- **The prototype keeps changing.** When a quoted line moves, `check.py` shows it, and the book
+  page is updated.
+
+Run it locally with `node dev-server.mjs` in `prototype/` (port 4325). `node build.mjs` builds
+`prototype/dist/`, which is what Vercel serves. See `prototype/README.md`.
+
 ## Nothing is built until the book is ready
 
 No feature, change or fix starts until its book pages are **ready**. Agents may write pages and
@@ -84,6 +101,7 @@ permissions. For a legal app, law and privacy doors come up often. Expect many P
 | `prd/` | **The book.** What Legal Brain must do. | Only through `write-prd` and its scripts. |
 | `prd-work/` | **The work folder.** PM requests and answers, findings, decisions, the gap list, slices. | Agents and people. |
 | `prd-as-built/` | **What the code does today**, read from the code. Appears once there is code. | Nobody by hand. |
+| `prototype/` | **The clickable prototype**, Clavia. Plain JavaScript, sample data, no real backend. Deployed to Vercel. | The team, freely. |
 | `app/` | The React app. | Through the line skills. |
 
 **The book's parts are fixed.** One part per main menu item, in menu order. Use these folder
