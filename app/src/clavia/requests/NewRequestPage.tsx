@@ -70,19 +70,19 @@ export default function NewRequestPage() {
   return (
     <div className="mx-auto flex h-full max-w-2xl flex-col px-8 py-6">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="cv-serif text-xl text-[var(--cv-ink)]">New Request</h1>
+        <h1 className="cv-serif text-xl text-[var(--cv-text)]">New Request</h1>
         <div className="flex gap-1">
           <button
             type="button"
             onClick={() => setMode('chat')}
-            className={`rounded-md px-3 py-1.5 text-[13px] ${mode === 'chat' ? 'bg-[var(--cv-panel)] font-medium' : 'text-[var(--cv-ink-soft)]'}`}
+            className={`rounded-md px-3 py-1.5 text-[13px] ${mode === 'chat' ? 'bg-[var(--cv-panel)] font-medium' : 'text-[var(--cv-text-soft)]'}`}
           >
             Describe it
           </button>
           <button
             type="button"
             onClick={() => setMode('form')}
-            className={`rounded-md px-3 py-1.5 text-[13px] ${mode === 'form' ? 'bg-[var(--cv-panel)] font-medium' : 'text-[var(--cv-ink-soft)]'}`}
+            className={`rounded-md px-3 py-1.5 text-[13px] ${mode === 'form' ? 'bg-[var(--cv-panel)] font-medium' : 'text-[var(--cv-text-soft)]'}`}
           >
             Fill a form
           </button>
@@ -97,7 +97,7 @@ export default function NewRequestPage() {
                 {m.from === 'clavia' && <ClaviaQuill tone="paper" size={18} className="mt-1 flex-none" />}
                 <div
                   className={`max-w-md rounded-lg px-3 py-2 text-sm ${
-                    m.from === 'you' ? 'bg-[var(--cv-gold)]/15 text-[var(--cv-ink)]' : 'bg-[var(--cv-panel)] text-[var(--cv-ink)]'
+                    m.from === 'you' ? 'bg-[var(--cv-gold)]/15 text-[var(--cv-text)]' : 'bg-[var(--cv-panel)] text-[var(--cv-text)]'
                   }`}
                 >
                   {m.text}
@@ -124,11 +124,11 @@ export default function NewRequestPage() {
       ) : (
         <div className="flex flex-col gap-4">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-ink-soft)]">Title</span>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-text-soft)]">Title</span>
             <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-ink-soft)]">Type</span>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-text-soft)]">Type</span>
             <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v as RequestType }))}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -143,11 +143,11 @@ export default function NewRequestPage() {
             </Select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-ink-soft)]">Counterparty</span>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-text-soft)]">Counterparty</span>
             <Input value={form.counterparty} onChange={(e) => setForm((f) => ({ ...f, counterparty: e.target.value }))} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-ink-soft)]">What do you need?</span>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--cv-text-soft)]">What do you need?</span>
             <Textarea rows={3} value={form.detail} onChange={(e) => setForm((f) => ({ ...f, detail: e.target.value }))} />
           </label>
           <Button

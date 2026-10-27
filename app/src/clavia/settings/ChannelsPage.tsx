@@ -27,19 +27,19 @@ export default function ChannelsPage() {
       <PageHeader title="Channels" line="Where the business asks legal, and what Clavia does with every ask, whichever channel it came in on." />
       <div className="px-8 py-6">
         <section className="mb-8">
-          <h3 className="mb-3 text-sm font-semibold text-[var(--cv-ink)]">Where people ask</h3>
+          <h3 className="mb-3 text-sm font-semibold text-[var(--cv-text)]">Where people ask</h3>
           <div className="divide-y divide-[var(--cv-line)] rounded-lg border border-[var(--cv-line)]">
             {asks.map((c) => {
               const x = byId[c.id]
               return (
                 <Link key={c.id} to={`/settings/connectors/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--cv-panel)]">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px] font-medium text-[var(--cv-ink)]">{c.name}</span>
-                    <span className="block truncate text-xs text-[var(--cv-ink-soft)]">
+                    <span className="block text-[13.5px] font-medium text-[var(--cv-text)]">{c.name}</span>
+                    <span className="block truncate text-xs text-[var(--cv-text-soft)]">
                       {x?.st === 'on' && x.see?.length ? x.see.join(' · ') : c.tagline}
                     </span>
                   </span>
-                  <span className="text-xs text-[var(--cv-ink-soft)]">{x?.st === 'on' ? 'Connected' : x?.st === 'wait' ? 'Waiting on IT' : 'Set up'}</span>
+                  <span className="text-xs text-[var(--cv-text-soft)]">{x?.st === 'on' ? 'Connected' : x?.st === 'wait' ? 'Waiting on IT' : 'Set up'}</span>
                 </Link>
               )
             })}
@@ -47,16 +47,16 @@ export default function ChannelsPage() {
         </section>
 
         <section className="mb-8">
-          <h3 className="mb-3 text-sm font-semibold text-[var(--cv-ink)]">What happens when someone asks</h3>
+          <h3 className="mb-3 text-sm font-semibold text-[var(--cv-text)]">What happens when someone asks</h3>
           <ol className="flex flex-col gap-5">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4">
-                <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[var(--cv-panel)] text-xs font-medium text-[var(--cv-ink-soft)]">
+                <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[var(--cv-panel)] text-xs font-medium text-[var(--cv-text-soft)]">
                   {i + 1}
                 </span>
                 <div className="flex-1">
-                  <h4 className="text-sm font-medium text-[var(--cv-ink)]">{s.title}</h4>
-                  <p className="mt-0.5 text-xs text-[var(--cv-ink-soft)]">{s.line}</p>
+                  <h4 className="text-sm font-medium text-[var(--cv-text)]">{s.title}</h4>
+                  <p className="mt-0.5 text-xs text-[var(--cv-text-soft)]">{s.line}</p>
                   {i === 0 && (
                     <div className="mt-2 flex flex-col gap-2">
                       <label className="flex items-center gap-2 text-sm">

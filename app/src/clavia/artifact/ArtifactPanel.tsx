@@ -12,6 +12,8 @@ import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { usePlaybookStore } from '@/clavia/data/playbookStore'
 import type { Playbook } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
+import RequestArtifact, { SubmitButton } from '@/clavia/intake/RequestArtifact'
+import { useDraftStore } from '@/clavia/intake/draftStore'
 
 const Ic = ({ d }: { d: string }) => (
   <svg className="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
@@ -412,7 +414,7 @@ export default function ArtifactPanel() {
   const open = useArtifactStore((s) => s.open)
   const close = useArtifactStore((s) => s.close)
   const setWidth = useArtifactStore((s) => s.setWidth)
-  const pb = usePlaybookStore((s) => (open ? s.playbooks.find((p) => p.id === open.id) : undefined))
+  const pb = usePlaybookStore((s) => (open?.kind === 'playbook' ? s.playbooks.find((p) => p.id === open.id) : undefined))
   const { pathname } = useLocation()
 
   // moving to another page closes it, as the reference's go() does
@@ -446,9 +448,40 @@ export default function ArtifactPanel() {
     <>
       <div className="split" role="separator" aria-orientation="vertical" aria-label="Resize artifact panel" tabIndex={0} onPointerDown={drag} />
       <aside className="artifact-panel" aria-label="Artifact">
-        {open && pb && <PlaybookArtifact key={pb.id} pb={pb} />}
-        {open && !pb && <div className="pbv-gone">This playbook has been deleted.</div>}
+        {open?.kind === 'playbook' && pb && <PlaybookArtifact key={pb.id} pb={pb} />}
+        {open?.kind === 'playbook' && !pb && <div className="pbv-gone">This playbook has been deleted.</div>}
+        {open?.kind === 'request' && <RequestPanel draftId={open.id} />}
       </aside>
     </>
+  )
+}
+
+/** A request being put together in chat: its name, Submit, full screen and close. */
+function RequestPanel({ draftId }: { draftId: string }) {
+  const expanded = useArtifactStore((s) => s.expanded)
+  const { close, setExpanded } = useArtifactStore.getState()
+  const title = useDraftStore((s) => s.drafts[draftId]?.d.title) ?? 'New request'
+  return (
+    <div className="deck-view" data-kind="request" data-banner="false">
+      <header className="deck-top">
+        <div className="deck-top-l">
+          <div className="deck-title">
+            <span className="deck-title-name">{title}</span>
+          </div>
+        </div>
+        <div className="deck-top-actions">
+          <SubmitButton draftId={draftId} threadId={`rq-ses-${draftId}`} />
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={() => setExpanded(!expanded)}>
+            <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
+          </button>
+          <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={close}>
+            <Ic d={CLOSE_D} />
+          </button>
+        </div>
+      </header>
+      <div className="artifact-shell" data-readonly="false">
+        <RequestArtifact draftId={draftId} />
+      </div>
+    </div>
   )
 }

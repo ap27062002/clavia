@@ -13,6 +13,8 @@ export type SourceKey =
   | 'edit'
   | 'playbook'
   | 'project'
+  | 'registry'
+  | 'request'
   | 'template'
   | 'imanage'
   | 'sharepoint'
@@ -50,7 +52,7 @@ export interface Cite {
 
 /** Something in legal-brain the turn produced or points at, opened from its card. */
 export interface ChatArtifact {
-  kind: 'playbook' | 'template' | 'contract' | 'doc'
+  kind: 'playbook' | 'template' | 'contract' | 'doc' | 'request'
   name: string
   sub: string
   href: string

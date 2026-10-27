@@ -1119,131 +1119,131 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Letter of Authorisation"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "LUMEN ANALYTICS LTD · 1 FINSBURY AVENUE, LONDON EC2M 2PF · REGISTERED IN ENGLAND AND WALES NO. 09876543"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Our ref: LA/GS/2026/014"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Date: [Date of issue]"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Al Noor Technology Company"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Attn: Mr Faisal Al-Qahtani, General Manager"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Building 3125, King Fahd Road, Al Olaya District, Riyadh 12214, Kingdom of Saudi Arabia"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Copy: Gulf Systems LLC, Office 1204, Al Habtoor Tower, Dubai, United Arab Emirates (Attn: Omar Haddad, Managing Director)"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Dear Mr Al-Qahtani,"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "1. About Lumen"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Lumen Analytics Ltd (\"Lumen\") develops and supplies the Lumen Analytics Platform, a hosted data analytics service (the \"Platform\"). Lumen owns all intellectual property rights in the Platform, its documentation, and the Lumen name and logo."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "2. Our appointment of Gulf Systems"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Lumen has appointed Gulf Systems LLC, a limited liability company registered in the Emirate of Dubai under licence number 784512 (\"Gulf Systems\"), as a non-exclusive reseller of the Platform in the United Arab Emirates and the Kingdom of Saudi Arabia under a Reseller Agreement dated [Reseller Agreement date] (the \"Reseller Agreement\")."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "3. Authorisation"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "At Gulf Systems’ request, Lumen confirms that Al Noor Technology Company, a limited liability company registered in the Kingdom of Saudi Arabia under commercial registration number 1010785412 (\"Al Noor\"), is authorised, as a sub-reseller appointed by Gulf Systems, to market, promote and resell subscriptions to the Platform to customers in the Kingdom of Saudi <del data-c=\"1\">Arabia.</del> <ins data-c=\"1\">Arabia, including through public tenders and government procurement portals in its own name.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "For the purposes of the Reseller Agreement, this letter is Lumen’s written consent to Gulf Systems appointing Al Noor as its sub-reseller in the Kingdom of Saudi Arabia."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "The products Al Noor may resell, and the customers excluded from this authorisation, are set out in the Schedule to this letter."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "4. Scope of this letter"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This authorisation is non-exclusive. Lumen may appoint other resellers in the Kingdom of Saudi Arabia, and may sell subscriptions to the Platform directly to any customer."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Al Noor buys subscriptions from Gulf Systems and not from Lumen. Each customer must accept Lumen’s standard customer terms before it is given access to the Platform, and Al Noor may not make any commitment to a customer about the Platform that goes beyond those terms or the Platform documentation."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Al Noor is not Lumen’s agent, partner or employee, and has no authority to bind Lumen or to make any representation on Lumen’s behalf. It may use the Lumen name and logo only to promote the Platform, and only in accordance with Lumen’s brand guidelines."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Al Noor must comply with all laws that apply to its activities under this letter, including anti-bribery, sanctions and export control laws."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "5. Validity"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This letter takes effect on the date above and remains valid <del data-c=\"2\">for twelve (12) months, unless it ends earlier under this paragraph. It ends automatically if the Reseller Agreement ends or if Gulf Systems ends its appointment of Al Noor, and Lumen may revoke it at any time by giving thirty (30) days’ written notice to Al Noor and Gulf Systems.</del> <ins data-c=\"2\">until 31 December 2027, unless it ends earlier under this paragraph. It ends automatically if the Reseller Agreement ends or if Gulf Systems ends its appointment of Al Noor, and Lumen may revoke it at any time by giving thirty (30) days’ written notice to Al Noor and Gulf Systems.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "When this letter ends, Al Noor must stop presenting itself as authorised to resell the Platform. Subscriptions already sold to customers continue for their term in accordance with Lumen’s customer terms."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "6. Verification"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Any customer or public authority may confirm the status of this authorisation by writing to partners@lumen.io and quoting the reference above.<ins data-c=\"3\"> On Al Noor’s reasonable request and at its cost, Lumen will provide a signed original of this letter bearing an apostille, for use in tenders.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "7. Governing law"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This letter, and any dispute arising out of or in connection with it, is governed by the laws of England and Wales."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Yours faithfully,"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Roger Bennett, General Counsel, for and on behalf of Lumen Analytics Ltd …………………………"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Acknowledged for and on behalf of Gulf Systems LLC by Omar Haddad, Managing Director ………………………… Date ……………"
               }
             ],
             "cmp": {
@@ -1255,10 +1255,32 @@ export const SEED_INTAKE: IntakeRequest[] = [
                 "v": 3,
                 "name": "Priya’s edits"
               },
-              "changes": 0,
-              "ins": 0,
-              "del": 0,
-              "summary": []
+              "changes": 3,
+              "ins": 3,
+              "del": 2,
+              "summary": [
+                {
+                  "head": "3. Authorisation",
+                  "c": 1,
+                  "n": 1,
+                  "del": "Arabia.",
+                  "ins": "Arabia, including through public tenders and government procurement…"
+                },
+                {
+                  "head": "5. Validity",
+                  "c": 2,
+                  "n": 1,
+                  "del": "for twelve (12) months, unless it ends earlier under this paragraph.…",
+                  "ins": "until 31 December 2027, unless it ends earlier under this paragraph.…"
+                },
+                {
+                  "head": "6. Verification",
+                  "c": 3,
+                  "n": 1,
+                  "del": "",
+                  "ins": "On Al Noor’s reasonable request and at its cost, Lumen will provide…"
+                }
+              ]
             }
           }
         ]
@@ -1318,18 +1340,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Matt Rivera",
         "to": "Roger Bennett",
         "text": "The reseller agreement in RQ-1044 is not signed yet. Do we issue this now, or hold it until RQ-1044 is signed?",
-        "when": "2026-10-22T16:12:26.819Z",
+        "when": "2026-10-22T16:27:37.709Z",
         "status": "closed",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "Hold it. Date it the day RQ-1044 is signed and send the two together. It must also end when the Reseller Agreement ends.",
-            "when": "2026-10-22T18:36:26.819Z"
+            "when": "2026-10-22T18:51:37.709Z"
           },
           {
             "who": "Matt Rivera",
             "text": "Done in v2. Paragraph 5 ties it to the Reseller Agreement, and the date stays blank until signing.",
-            "when": "2026-10-24T16:12:26.820Z"
+            "when": "2026-10-24T16:27:37.709Z"
           }
         ],
         "draft": null
@@ -1343,7 +1365,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Matt Rivera",
         "to": "Roger Bennett",
         "text": "Priya moved the end date from 12 months to 31 December 2027 so it covers next year’s tender round. The Reseller Agreement runs 24 months, so this sits inside it, and it still ends early if that does. OK with you?",
-        "when": "2026-10-26T23:24:26.820Z",
+        "when": "2026-10-26T23:39:37.709Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -1357,13 +1379,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Matt Rivera",
         "to": "Priya Shah",
         "text": "Do Al Noor bid in their own name, or do the tender boards want us as the bidder? If it is us, this letter is not enough.",
-        "when": "2026-10-25T21:00:26.820Z",
+        "when": "2026-10-25T21:15:37.709Z",
         "status": "replied",
         "thread": [
           {
             "who": "Priya Shah",
             "text": "Their own name. The boards only want proof that the vendor has authorised them, and this letter is what they will attach.",
-            "when": "2026-10-26T01:48:26.820Z"
+            "when": "2026-10-26T02:03:37.709Z"
           }
         ],
         "draft": null
@@ -1377,13 +1399,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Roger Bennett",
         "to": "Matt Rivera",
         "text": "The original has to be notarised before it can be apostilled, and our notary needs a few days. Can you book it for the day RQ-1044 is signed?",
-        "when": "2026-10-27T04:12:26.820Z",
+        "when": "2026-10-27T04:27:37.709Z",
         "status": "open",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "assigned this to Matt Rivera",
-            "when": "2026-10-27T04:12:26.820Z",
+            "when": "2026-10-27T04:27:37.709Z",
             "sys": true
           }
         ],
@@ -1399,18 +1421,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Priya Shah",
         "to": "Matt Rivera",
         "text": "Omar asked whether we can call Al Noor our exclusive partner in Riyadh. I said I would check.",
-        "when": "2026-10-26T06:36:26.820Z",
+        "when": "2026-10-26T06:51:37.709Z",
         "status": "closed",
         "thread": [
           {
             "who": "Matt Rivera",
             "text": "No. Gulf Systems is non-exclusive, so Al Noor cannot be exclusive either. The sentence stays.",
-            "when": "2026-10-26T09:00:26.820Z"
+            "when": "2026-10-26T09:15:37.709Z"
           },
           {
             "who": "Priya Shah",
             "text": "Told Omar. He expected that.",
-            "when": "2026-10-26T13:48:26.820Z"
+            "when": "2026-10-26T14:03:37.709Z"
           }
         ],
         "draft": null
@@ -1424,13 +1446,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Matt Rivera",
         "to": "Priya Shah",
         "text": "Their annual CR confirmation falls due before this letter ends. Can you ask Omar for the confirmed extract next March so we keep it on file?",
-        "when": "2026-10-24T01:48:26.820Z",
+        "when": "2026-10-24T02:03:37.709Z",
         "status": "open",
         "thread": [
           {
             "who": "Matt Rivera",
             "text": "assigned this to Priya Shah",
-            "when": "2026-10-24T01:48:26.820Z",
+            "when": "2026-10-24T02:03:37.709Z",
             "sys": true
           }
         ],
@@ -1446,13 +1468,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Daniel Okafor",
         "to": "Priya Shah",
         "text": "We have two direct pilots in Riyadh. If Al Noor never sees the excluded list they will end up bidding against us.",
-        "when": "2026-10-25T01:48:26.820Z",
+        "when": "2026-10-25T02:03:37.709Z",
         "status": "replied",
         "thread": [
           {
             "who": "Priya Shah",
             "text": "The list goes to Omar once the Gulf Systems NDA is signed, so it is covered, and he passes it to Al Noor.",
-            "when": "2026-10-25T06:36:26.820Z"
+            "when": "2026-10-25T06:51:37.709Z"
           }
         ],
         "draft": null
@@ -2497,203 +2519,203 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Mutual Non-Disclosure Agreement"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "BETWEEN LUMEN ANALYTICS LTD AND GULF SYSTEMS LLC"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This Agreement is made on the date of the last signature below between:"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "(1) Lumen Analytics Ltd, a company registered in England and Wales under number 09876543 whose registered office is at 1 Finsbury Avenue, London EC2M 2PF (\"Lumen\"); and"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "(2) Gulf Systems LLC, a limited liability company registered in the Emirate of Dubai under licence number 784512 whose principal office is at Office 1204, Al Habtoor Tower, Dubai, United Arab Emirates (\"Gulf Systems\"),"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "each a \"party\" and together the \"parties\"."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "Background"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "(A) The parties are discussing a channel partnership under which Gulf Systems would resell the Lumen Analytics Platform in the United Arab Emirates and the Kingdom of Saudi Arabia, and will hold a technical workshop on 22 October 2026 at Gulf Systems’ offices in Dubai to take those discussions forward."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "(B) Each party expects to disclose Confidential Information to the other in the course of those discussions, and wishes to protect it on the terms of this Agreement."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "1. Definitions"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "1.1 In this Agreement: <del data-c=\"1\">\"Business Day\" means a day other than a Saturday, Sunday or public holiday in London or Dubai; \"Disclosing Party\" means the party that discloses Confidential Information, directly or through its Representatives; \"Purpose\" means evaluating the partnership described in recital (A), including at the Workshop; \"Receiving Party\" means the party that receives Confidential Information; \"Representatives\" means, in relation to a party, its employees, officers, contractors and professional advisers; and \"Workshop\" means the technical workshop referred to in recital (A) and any follow-up session the parties agree in writing.</del> <ins data-c=\"1\">\"Affiliate\" means any entity that controls, is controlled by or is under common control with a party; \"Business Day\" means a day other than a Saturday, Sunday or public holiday in London or Dubai; \"Disclosing Party\" means the party that discloses Confidential Information, directly or through its Representatives; \"Purpose\" means evaluating the partnership described in recital (A), including at the Workshop; \"Receiving Party\" means the party that receives Confidential Information; \"Representatives\" means, in relation to a party, its Affiliates and its and their employees, officers, contractors and professional advisers; and \"Workshop\" means the technical workshop referred to in recital (A) and any follow-up session the parties agree in writing.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "1.2 Headings do not affect interpretation. Schedule 1 forms part of this Agreement. \"Including\" and similar words do not limit the words that come before them."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "2. Confidential Information"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "2.1 \"Confidential Information\" means all information of a confidential nature disclosed by or on behalf of the Disclosing Party to the Receiving Party, before or after the date of this Agreement, in writing, orally, visually, electronically or by any other means, that is marked <del data-c=\"2\">confidential or that a reasonable person would understand to be confidential. It includes product roadmaps, source code, system architecture, integration designs, pricing, customer and pipeline information, the information described in Schedule 1, and the existence and terms of this Agreement.</del> <ins data-c=\"2\">confidential, or, if disclosed orally or visually, is identified as confidential at the time of disclosure and summarised in writing within thirty (30) days. It includes product roadmaps, source code, system architecture, integration designs, pricing, customer and pipeline information, the information described in Schedule 1, and the existence and terms of this Agreement.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "2.2 Confidential Information does not include information that the Receiving Party can show: (a) is or becomes generally available to the public other than through a breach of this Agreement; (b) was lawfully in its possession before disclosure, free of any duty of confidence; (c) is independently developed by or for it without use of the Confidential Information; or (d) is lawfully received from a third party who is free to disclose it."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "3. Obligations of Confidentiality"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "3.1 The Receiving Party shall: (a) use the Confidential Information only for the Purpose; (b) keep it secure, using at least the care it uses to protect its own confidential information and in any event no less than reasonable care; (c) not disclose it to any person except in accordance with clause 4 or clause 5; and (d) not copy it or reduce it to writing except as reasonably needed for the Purpose."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "3.2 The Receiving Party shall not reverse engineer, decompile or disassemble any software, prototype or sample provided under this Agreement, or use any demonstration environment made available to it for any purpose other than the Purpose."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "3.3 The Receiving Party shall notify the Disclosing Party promptly in writing if it becomes aware of any unauthorised use or disclosure of the Confidential Information, and shall take reasonable steps to stop it."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"3\">4. Representatives</del> <ins data-c=\"3\">3.4 Nothing in this Agreement restricts either party from using, for any purpose, the general skills, know-how and experience retained in the unaided memory of its Representatives, provided that this clause does not permit the disclosure of Confidential Information.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"4\">4.1 The Receiving Party may disclose Confidential Information to those of its Representatives who need to know it for the Purpose, provided that it tells them of its confidential nature before disclosure and ensures that they comply with this Agreement as if they were party to it.</del> <ins data-c=\"4\">4. Representatives</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"5\">4.2 The Receiving Party is responsible for any act or omission of its Representatives that would be a breach of this Agreement if it had been done by the Receiving Party.</del> <ins data-c=\"5\">4.1 The Receiving Party may disclose Confidential Information to those of its Representatives who need to know it for the Purpose, provided that it tells them of its confidential nature before disclosure and ensures that they comply with this Agreement as if they were party to it.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"6\">5. Compelled Disclosure</del> <ins data-c=\"6\">4.2 The Receiving Party is responsible for any act or omission of its Representatives that would be a breach of this Agreement if it had been done by the Receiving Party.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"7\">5.1 The Receiving Party may disclose Confidential Information to the extent required by law, by any governmental or regulatory authority, or by a court of competent jurisdiction, provided that, to the extent it is lawful to do so, it gives the Disclosing Party as much notice as is practicable, takes into account the Disclosing Party’s reasonable requests about the content and timing of the disclosure, and discloses only the minimum required.</del> <ins data-c=\"7\">5. Compelled Disclosure</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"8\">6. Term</del> <ins data-c=\"8\">5.1 The Receiving Party may disclose Confidential Information to the extent required by law, by any governmental or regulatory authority, or by a court of competent jurisdiction, provided that, to the extent it is lawful to do so, it gives the Disclosing Party as much notice as is practicable, takes into account the Disclosing Party’s reasonable requests about the content and timing of the disclosure, and discloses only the minimum required.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"9\">6.1 This Agreement applies to Confidential Information disclosed during the twelve (12) months after the date above. The obligations in clauses 2 to 5 continue for three (3) years from the date of each disclosure, except that, for source code and trade secrets, they continue for as long as the information remains confidential.</del> <ins data-c=\"9\">6. Term</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"10\">6.2 Either party may end the period during which information is disclosed under this Agreement by giving the other thirty (30) days’ written notice. Ending it does not affect the obligations in respect of information already disclosed.</del> <ins data-c=\"10\">6.1 This Agreement applies to Confidential Information disclosed during the twelve (12) months after the date above. The obligations in clauses 2 to 5 continue for two (2) years from the date of each disclosure, except that, for source code and trade secrets, they continue for as long as the information remains confidential.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"11\">7. Return and Destruction</del> <ins data-c=\"11\">6.2 Either party may end the period during which information is disclosed under this Agreement by giving the other thirty (30) days’ written notice. Ending it does not affect the obligations in respect of information already disclosed.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"12\">7.1 Within ten (10) Business Days of the Disclosing Party’s written request, the Receiving Party shall return or destroy all documents and materials containing the Disclosing Party’s Confidential Information and, if asked, confirm in writing that it has done so.</del> <ins data-c=\"12\">7. Return and Destruction</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"13\">7.2 The Receiving Party may keep one archival copy where required by law or regulation, and need not delete electronic copies held in routine back-up systems, provided that any copy it keeps remains subject to this Agreement for as long as it is kept.</del> <ins data-c=\"13\">7.1 Within ten (10) Business Days of the Disclosing Party’s written request, the Receiving Party shall return or destroy all documents and materials containing the Disclosing Party’s Confidential Information and, if asked, confirm in writing that it has done so.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"14\">8. No Licence, Warranty or Further Obligation</del> <ins data-c=\"14\">7.2 The Receiving Party may keep one archival copy where required by law or regulation, and need not delete electronic copies held in routine back-up systems, provided that any copy it keeps remains subject to this Agreement for as long as it is kept.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"15\">8.1 All Confidential Information remains the property of the Disclosing Party. No licence of any patent, copyright, trade mark or other intellectual property right is granted by this Agreement, other than the limited right to use the Confidential Information for the Purpose.</del> <ins data-c=\"15\">8. No Licence, Warranty or Further Obligation</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"16\">8.2 Confidential Information is provided \"as is\". The Disclosing Party gives no warranty as to its accuracy or completeness, and has no liability for the Receiving Party’s use of it, except as set out in a later written agreement between the parties.</del> <ins data-c=\"16\">8.1 All Confidential Information remains the property of the Disclosing Party. No licence of any patent, copyright, trade mark or other intellectual property right is granted by this Agreement, other than the limited right to use the Confidential Information for the Purpose.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"17\">8.3 Nothing in this Agreement obliges either party to enter into any further agreement, including the reseller agreement the parties are negotiating, or prevents either party from discussing similar arrangements with others, provided it does not use the other party’s Confidential Information to do so.</del> <ins data-c=\"17\">8.2 Confidential Information is provided \"as is\". The Disclosing Party gives no warranty as to its accuracy or completeness, and has no liability for the Receiving Party’s use of it, except as set out in a later written agreement between the parties.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"18\">9. Remedies</del> <ins data-c=\"18\">8.3 Nothing in this Agreement obliges either party to enter into any further agreement, including the reseller agreement the parties are negotiating, or prevents either party from discussing similar arrangements with others, provided it does not use the other party’s Confidential Information to do so.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"19\">9.1 Each party acknowledges that damages alone may not be an adequate remedy for a breach of this Agreement, and that the other party is entitled to seek an injunction, specific performance or other equitable relief for any threatened or actual breach, in addition to any other remedy available to it.</del> <ins data-c=\"19\">9. Remedies</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"20\">10. Data Protection</del> <ins data-c=\"20\">9.1 Each party acknowledges that damages alone may not be an adequate remedy for a breach of this Agreement, and that the other party is entitled to seek an injunction, specific performance or other equitable relief for any threatened or actual breach, in addition to any other remedy available to it.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"21\">10.1 The parties do not expect to share personal data under this Agreement, other than the business contact details of the people involved in the discussions and the Workshop. Each party shall process any such personal data in accordance with the data protection laws that apply to it, including the UK GDPR and Federal Decree-Law No. 45 of 2021 of the United Arab Emirates.</del> <ins data-c=\"21\">10. Data Protection</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"22\">11. General</del> <ins data-c=\"22\">10.1 The parties do not expect to share personal data under this Agreement, other than the business contact details of the people involved in the discussions and the Workshop. Each party shall process any such personal data in accordance with the data protection laws that apply to it, including the UK GDPR and Federal Decree-Law No. 45 of 2021 of the United Arab Emirates.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"23\">11.1 This Agreement is the entire agreement between the parties about its subject matter and replaces any earlier understanding about it. Any variation must be in writing and signed by both parties.</del> <ins data-c=\"23\">11. General</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"24\">11.2 Neither party may assign or transfer any of its rights or obligations under this Agreement without the other party’s prior written consent.</del> <ins data-c=\"24\">11.1 This Agreement is the entire agreement between the parties about its subject matter and replaces any earlier understanding about it. Any variation must be in writing and signed by both parties.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"25\">11.3 Any notice under this Agreement shall be in writing and delivered by hand or by international courier to the address of the other party set out above.</del> <ins data-c=\"25\">11.2 Neither party may assign or transfer any of its rights or obligations under this Agreement without the other party’s prior written consent.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"26\">11.4 This Agreement may be signed in any number of counterparts, including by electronic signature, each of which is an original and which together form one agreement.</del> <ins data-c=\"26\">11.3 Any notice under this Agreement shall be in writing and delivered by hand or by international courier to the address of the other party set out above, or by email to legal@lumen.io (for Lumen) and legal@gulfsystems.ae (for Gulf Systems).</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"27\">12. Governing Law and Jurisdiction</del> <ins data-c=\"27\">11.4 This Agreement may be signed in any number of counterparts, including by electronic signature, each of which is an original and which together form one agreement.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"28\">12.1 This Agreement and any dispute or claim arising out of or in connection with it, including non-contractual disputes or claims, are governed by the laws of England and Wales.</del> <ins data-c=\"28\">11.5 This Agreement is made in the English language. If it is translated into Arabic or any other language, the English text prevails.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"29\">12.2 The courts of England and Wales have exclusive jurisdiction to settle any dispute or claim arising out of or in connection with this Agreement.</del> <ins data-c=\"29\">12. Governing Law and Jurisdiction</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"30\">Signed for and on behalf of Lumen Analytics Ltd by Roger Bennett, General Counsel ………………………… Date ……………</del> <ins data-c=\"30\">12.1 This Agreement and any dispute or claim arising out of or in connection with it, including non-contractual disputes or claims, are governed by the laws of the Dubai International Financial Centre.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"31\">Signed for and on behalf of Gulf Systems LLC by Omar Haddad, Managing Director ………………………… Date ……………</del> <ins data-c=\"31\">12.2 The Courts of the Dubai International Financial Centre have exclusive jurisdiction to settle any dispute or claim arising out of or in connection with this Agreement.</ins>"
               },
               {
                 "t": "p",
-                "v": "<ins data-c=\"1\"></ins>"
+                "v": "<ins data-c=\"32\">Signed for and on behalf of Lumen Analytics Ltd by Roger Bennett, General Counsel ………………………… Date ……………</ins>"
               },
               {
                 "t": "p",
-                "v": "<ins data-c=\"2\"></ins>"
+                "v": "<ins data-c=\"33\">Signed for and on behalf of Gulf Systems LLC by Omar Haddad, Managing Director ………………………… Date ……………</ins>"
               }
             ],
             "cmp": {
@@ -2705,16 +2727,93 @@ export const SEED_INTAKE: IntakeRequest[] = [
                 "v": 3,
                 "name": "Gulf Systems’ redline"
               },
-              "changes": 2,
-              "ins": 2,
-              "del": 0,
+              "changes": 33,
+              "ins": 33,
+              "del": 31,
               "summary": [
                 {
-                  "head": "Opening",
+                  "head": "1. Definitions",
                   "c": 1,
+                  "n": 1,
+                  "del": "\"Business Day\" means a day other than a Saturday, Sunday or public…",
+                  "ins": "\"Affiliate\" means any entity that controls, is controlled by or is…"
+                },
+                {
+                  "head": "2. Confidential Information",
+                  "c": 2,
+                  "n": 1,
+                  "del": "confidential or that a reasonable person would understand to be…",
+                  "ins": "confidential, or, if disclosed orally or visually, is identified as…"
+                },
+                {
+                  "head": "3. Obligations of Confidentiality",
+                  "c": 3,
+                  "n": 1,
+                  "del": "4. Representatives",
+                  "ins": "3.4 Nothing in this Agreement restricts either party from using, for…"
+                },
+                {
+                  "head": "4. Representatives",
+                  "c": 4,
+                  "n": 3,
+                  "del": "4.1 The Receiving Party may disclose Confidential Information to…",
+                  "ins": "4. Representatives"
+                },
+                {
+                  "head": "5. Compelled Disclosure",
+                  "c": 7,
                   "n": 2,
-                  "del": "",
-                  "ins": ""
+                  "del": "5.1 The Receiving Party may disclose Confidential Information to the…",
+                  "ins": "5. Compelled Disclosure"
+                },
+                {
+                  "head": "6. Term",
+                  "c": 9,
+                  "n": 3,
+                  "del": "6.1 This Agreement applies to Confidential Information disclosed…",
+                  "ins": "6. Term"
+                },
+                {
+                  "head": "7. Return and Destruction",
+                  "c": 12,
+                  "n": 3,
+                  "del": "7.1 Within ten (10) Business Days of the Disclosing Party’s written…",
+                  "ins": "7. Return and Destruction"
+                },
+                {
+                  "head": "8. No Licence, Warranty or Further Obligation",
+                  "c": 15,
+                  "n": 4,
+                  "del": "8.1 All Confidential Information remains the property of the…",
+                  "ins": "8. No Licence, Warranty or Further Obligation"
+                },
+                {
+                  "head": "9. Remedies",
+                  "c": 19,
+                  "n": 2,
+                  "del": "9.1 Each party acknowledges that damages alone may not be an…",
+                  "ins": "9. Remedies"
+                },
+                {
+                  "head": "10. Data Protection",
+                  "c": 21,
+                  "n": 2,
+                  "del": "10.1 The parties do not expect to share personal data under this…",
+                  "ins": "10. Data Protection"
+                },
+                {
+                  "head": "11. General",
+                  "c": 23,
+                  "n": 6,
+                  "del": "11.1 This Agreement is the entire agreement between the parties…",
+                  "ins": "11. General"
+                },
+                {
+                  "head": "12. Governing Law and Jurisdiction",
+                  "c": 29,
+                  "n": 5,
+                  "del": "12.2 The courts of England and Wales have exclusive jurisdiction to…",
+                  "ins": "12. Governing Law and Jurisdiction"
                 }
               ]
             }
@@ -2776,13 +2875,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Grace Coleman",
         "to": "Roger Bennett",
         "text": "Layla wants DIFC law and the DIFC Courts. It is common law, in English, and a DIFC judgment is enforced onshore in Dubai far more easily than an English one. I would accept, but the playbook says UK law only, so it needs your sign-off.",
-        "when": "2026-10-26T01:48:26.820Z",
+        "when": "2026-10-26T02:03:37.709Z",
         "status": "open",
         "thread": [
           {
             "who": "Grace Coleman",
             "text": "assigned this to Roger Bennett",
-            "when": "2026-10-26T01:48:26.820Z",
+            "when": "2026-10-26T02:03:37.709Z",
             "sys": true
           }
         ],
@@ -2798,7 +2897,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Layla Mansour",
         "to": "Grace Coleman",
         "text": "Can you confirm today whether DIFC works for you? Omar wants this signed before the team travels on the 21st.",
-        "when": "2026-10-27T09:00:26.820Z",
+        "when": "2026-10-27T09:15:37.709Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -2812,13 +2911,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Grace Coleman",
         "to": "Priya Shah",
         "text": "Most of the workshop is demos and whiteboard. Will anyone write a summary within 30 days? If not, this wording leaves the whole session unprotected.",
-        "when": "2026-10-25T21:00:26.820Z",
+        "when": "2026-10-25T21:15:37.709Z",
         "status": "replied",
         "thread": [
           {
             "who": "Priya Shah",
             "text": "No one will. Leo’s team is demoing the connectors live and nobody takes minutes. Please keep our wording.",
-            "when": "2026-10-25T23:24:26.820Z"
+            "when": "2026-10-25T23:39:37.709Z"
           }
         ],
         "draft": null
@@ -2832,18 +2931,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Grace Coleman",
         "to": "Roger Bennett",
         "text": "Layla has added a residuals clause. Their engineers will see our connector architecture at the workshop. I want to strike it, not narrow it. Agree?",
-        "when": "2026-10-25T23:24:26.820Z",
+        "when": "2026-10-25T23:39:37.709Z",
         "status": "closed",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "Strike it. We never give residuals where architecture or code is shown.",
-            "when": "2026-10-26T11:24:26.820Z"
+            "when": "2026-10-26T11:39:37.709Z"
           },
           {
             "who": "Grace Coleman",
             "text": "Marked as keep ours in the review.",
-            "when": "2026-10-26T13:48:26.820Z"
+            "when": "2026-10-26T14:03:37.709Z"
           }
         ],
         "draft": null
@@ -2857,13 +2956,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Layla Mansour",
         "to": "Grace Coleman",
         "text": "Two years is our group standard for pre-contract NDAs. Anything longer has to go to our board.",
-        "when": "2026-10-25T18:36:26.820Z",
+        "when": "2026-10-25T18:51:37.709Z",
         "status": "replied",
         "thread": [
           {
             "who": "Grace Coleman",
             "text": "Two years works for us, provided the source code and trade secret carve-out stays as drafted.",
-            "when": "2026-10-26T04:12:26.820Z"
+            "when": "2026-10-26T04:27:37.709Z"
           }
         ],
         "draft": null
@@ -2877,13 +2976,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Elena Petrova",
         "to": "Grace Coleman",
         "text": "This will be for Gulf Systems Arabia, their Riyadh company. Fine, but check they stay responsible for what their affiliates do.",
-        "when": "2026-10-26T09:00:26.820Z",
+        "when": "2026-10-26T09:15:37.709Z",
         "status": "closed",
         "thread": [
           {
             "who": "Grace Coleman",
             "text": "They do. Clause 4.2 makes each party responsible for its Representatives, and affiliates are now Representatives.",
-            "when": "2026-10-26T11:24:26.820Z"
+            "when": "2026-10-26T11:39:37.709Z"
           }
         ],
         "draft": null
@@ -2897,7 +2996,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Roger Bennett",
         "to": "Grace Coleman",
         "text": "If we end up in the DIFC Courts this does little, but it does no harm. Happy to leave it in unless you see a reason not to.",
-        "when": "2026-10-27T06:36:26.820Z",
+        "when": "2026-10-27T06:51:37.709Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -2911,18 +3010,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Priya Shah",
         "to": "Grace Coleman",
         "text": "Two of their people are from the Riyadh company, not Gulf Systems LLC. Does the NDA cover them, or do they sign separately?",
-        "when": "2026-10-24T21:00:26.820Z",
+        "when": "2026-10-24T21:15:37.709Z",
         "status": "closed",
         "thread": [
           {
             "who": "Grace Coleman",
             "text": "Their redline adds affiliates to Representatives and we are accepting it, so they are covered. No separate signature.",
-            "when": "2026-10-25T18:36:26.820Z"
+            "when": "2026-10-25T18:51:37.709Z"
           },
           {
             "who": "Priya Shah",
             "text": "Great, I will tell Omar.",
-            "when": "2026-10-25T21:00:26.820Z"
+            "when": "2026-10-25T21:15:37.709Z"
           }
         ],
         "draft": null
@@ -3898,151 +3997,151 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Master Services Agreement"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "LUMEN ANALYTICS LTD AND BRIGHTWELL ENERGY PLC"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This Agreement is made on 1 November 2026 between Lumen Analytics Ltd, registered in England and Wales under number 09876543, whose registered office is at 1 Finsbury Avenue, London EC2M 2PF (\"Provider\"), and Brightwell Energy plc, registered in England and Wales under number 05521984, whose registered office is at 40 Holborn Viaduct, London EC1N 2PB (\"Customer\")."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "1. Services"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider will provide the Lumen Analytics Platform and the services described in each Order Form (the \"Services\"). Each Order Form forms part of this Agreement; if an Order Form conflicts with this Agreement, this Agreement prevails unless the Order Form expressly says otherwise."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider will perform the Services with reasonable skill and care, in accordance with good industry practice, using appropriately qualified people."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Customer will use the Services only for its internal business purposes and in accordance with the Documentation. Customer is responsible for its users’ compliance with this Agreement and for keeping their log-in details secure."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider may update the Platform from time to time, provided that no update materially reduces the functionality or security of the Services during the then-current term."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "2. Term and Renewal"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This Agreement starts on the Effective Date and continues for an initial term of thirty-six (36) months. It renews for successive periods of twelve (12) months unless either party gives notice of non-renewal at least <del data-c=\"1\">sixty (60) days before the end of the then-current term.</del> <ins data-c=\"1\">ninety (90) days before the end of the then-current term.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Each Order Form has its own subscription term. If an Order Form runs beyond the end of this Agreement, this Agreement continues to apply to that Order Form until it ends."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "3. Fees and Payment"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Customer will pay the fees in each Order Form. Fees are invoiced annually in advance and are payable within <del data-c=\"2\">thirty (30) days of the invoice date. Fees may increase on each renewal by no more than five per cent (5%).</del> <ins data-c=\"2\">sixty (60) days of the invoice date. Fees are fixed for the initial term and may increase on renewal by no more than CPI.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "If Customer disputes an invoice in good faith, it will tell Provider in writing within fifteen (15) days of receiving it, giving its reasons, and will pay the undisputed part on time. The parties will work together to resolve the dispute promptly."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider may charge interest on overdue amounts at four per cent (4%) a year above the Bank of England base rate, from the due date until payment. All fees are exclusive of VAT, which Customer will pay at the applicable rate."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "4. Service Levels"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider will make the Platform available 99.9% of the time in each calendar month. If Provider misses this commitment, Customer will receive the service credits set out in Schedule <del data-c=\"3\">2, which are Customer’s sole remedy for the failure.</del> <ins data-c=\"3\">2.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Availability is measured monthly. It excludes scheduled maintenance notified at least five (5) working days in advance and carried out outside 07:00 to 19:00 UK time on working days, and any failure caused by Customer or by events outside Provider’s reasonable control."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider will provide support under the support plan in the Order Form, and will respond to Severity 1 incidents within thirty (30) minutes, at any time of day."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "5. Data Protection"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Each party will comply with applicable data protection law. Provider processes Customer Personal Data as a processor under the Data Processing Addendum, which forms part of this Agreement. Provider will notify Customer of a Personal Data Breach <del data-c=\"4\">without undue delay.</del> <ins data-c=\"4\">within twenty-four (24) hours.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider will maintain the technical and organisational security measures described in the Data Processing Addendum, and will keep its ISO/IEC 27001 certification and an annual SOC 2 Type II report throughout the term."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "6. Confidentiality"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Each party will keep the other’s Confidential Information confidential, use it only to perform this Agreement, and disclose it only to those who need to know it and are bound by equivalent obligations. These obligations survive for five (5) years after this Agreement ends."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Confidential Information does not include information that is or becomes public through no fault of the recipient, was already lawfully known to it, or is independently developed by it. A party may disclose Confidential Information where the law requires, after giving the other party notice where it is lawful to do so."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "7. Intellectual Property"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "All rights in the Platform and the Documentation remain with Provider. Customer owns Customer Data and grants Provider a licence to use it only to provide the <del data-c=\"5\">Services, and to create aggregated, anonymised statistics that do not identify Customer.</del> <ins data-c=\"5\">Services.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Provider will defend Customer against any claim that Customer’s use of the Platform in accordance with this Agreement infringes a third party’s intellectual property rights in the United Kingdom, and will pay any damages finally awarded, provided that Customer tells Provider of the claim promptly and lets Provider control its defence."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "8. Limitation of Liability"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Neither party excludes liability for death or personal injury caused by negligence, fraud, or anything that cannot be limited by law. Subject to that, each party’s total liability in each contract year is limited to <del data-c=\"6\">the fees paid and payable in the twelve (12) months before the claim.</del> <ins data-c=\"6\">two hundred per cent (200%) of the fees paid and payable in the twelve (12) months before the claim, save that Provider’s liability for breach of clause 5 (Data Protection) is unlimited.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Neither party is liable for any loss of profits, revenue, business, goodwill or anticipated savings, or for any indirect or consequential loss, however it arises. Nothing in this clause limits Customer’s obligation to pay the fees."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "9. Termination"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Either party may terminate this Agreement on written notice if the other commits a material breach and does not remedy it within thirty (30) days of notice.<ins data-c=\"7\"> Customer may terminate this Agreement for convenience on ninety (90) days’ written notice.</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "When this Agreement ends, Customer’s right to use the Services ends, Customer will pay all fees due up to that date, and each party will return or destroy the other’s Confidential Information. Provider will keep Customer Data available for export for thirty (30) days and will then delete it."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "10. Governing Law"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This Agreement is governed by the laws of England and Wales, and the courts of England and Wales have exclusive jurisdiction."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Before starting court proceedings, the parties will try in good faith to resolve any dispute between their senior executives within twenty (20) working days, unless one of them needs urgent relief."
               }
             ],
             "cmp": {
@@ -4054,10 +4153,60 @@ export const SEED_INTAKE: IntakeRequest[] = [
                 "v": 3,
                 "name": "Brightwell’s redline"
               },
-              "changes": 0,
-              "ins": 0,
-              "del": 0,
-              "summary": []
+              "changes": 7,
+              "ins": 7,
+              "del": 6,
+              "summary": [
+                {
+                  "head": "2. Term and Renewal",
+                  "c": 1,
+                  "n": 1,
+                  "del": "sixty (60) days before the end of the then-current term.",
+                  "ins": "ninety (90) days before the end of the then-current term."
+                },
+                {
+                  "head": "3. Fees and Payment",
+                  "c": 2,
+                  "n": 1,
+                  "del": "thirty (30) days of the invoice date. Fees may increase on each…",
+                  "ins": "sixty (60) days of the invoice date. Fees are fixed for the initial…"
+                },
+                {
+                  "head": "4. Service Levels",
+                  "c": 3,
+                  "n": 1,
+                  "del": "2, which are Customer’s sole remedy for the failure.",
+                  "ins": "2."
+                },
+                {
+                  "head": "5. Data Protection",
+                  "c": 4,
+                  "n": 1,
+                  "del": "without undue delay.",
+                  "ins": "within twenty-four (24) hours."
+                },
+                {
+                  "head": "7. Intellectual Property",
+                  "c": 5,
+                  "n": 1,
+                  "del": "Services, and to create aggregated, anonymised statistics that do…",
+                  "ins": "Services."
+                },
+                {
+                  "head": "8. Limitation of Liability",
+                  "c": 6,
+                  "n": 1,
+                  "del": "the fees paid and payable in the twelve (12) months before the claim.",
+                  "ins": "two hundred per cent (200%) of the fees paid and payable in the…"
+                },
+                {
+                  "head": "9. Termination",
+                  "c": 7,
+                  "n": 1,
+                  "del": "",
+                  "ins": "Customer may terminate this Agreement for convenience on ninety (90)…"
+                }
+              ]
             }
           }
         ]
@@ -4376,7 +4525,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Elena Petrova",
         "to": "Roger Bennett",
         "text": "Are you comfortable with a £3m aggregate cap for data breaches? Fiona will push for per claim.",
-        "when": "2026-10-26T11:24:26.821Z",
+        "when": "2026-10-26T11:39:37.710Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -4390,7 +4539,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Fiona Grant",
         "to": "Elena Petrova",
         "text": "Is the £3m super-cap per claim or in the aggregate?",
-        "when": "2026-10-26T21:00:26.821Z",
+        "when": "2026-10-26T21:15:37.710Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -4404,13 +4553,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Sarah Lin",
         "to": "Roger Bennett",
         "text": "Does 45 days apply to the implementation fee as well?",
-        "when": "2026-10-24T11:24:26.821Z",
+        "when": "2026-10-24T11:39:37.710Z",
         "status": "replied",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "Yes, the same terms. The Order Form invoices it on signature.",
-            "when": "2026-10-24T16:12:26.821Z"
+            "when": "2026-10-24T16:27:37.710Z"
           }
         ],
         "draft": null
@@ -4424,7 +4573,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Roger Bennett",
         "to": "Marcus Lee",
         "text": "Are we comfortable with a three-year initial term, or do we push for two?",
-        "when": "2026-10-27T09:00:26.821Z",
+        "when": "2026-10-27T09:15:37.710Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -4438,18 +4587,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Daniel Okafor",
         "to": "Roger Bennett",
         "text": "Brightwell are asking for 99.95%. Can we go higher than 99.9%?",
-        "when": "2026-10-26T01:48:26.821Z",
+        "when": "2026-10-26T02:03:37.710Z",
         "status": "open",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "@Matt Rivera can you check with engineering what we can actually commit to?",
-            "when": "2026-10-26T04:12:26.821Z"
+            "when": "2026-10-26T04:27:37.710Z"
           },
           {
             "who": "Roger Bennett",
             "text": "assigned this to Matt Rivera",
-            "when": "2026-10-26T04:12:26.821Z",
+            "when": "2026-10-26T04:27:37.710Z",
             "sys": true
           }
         ],
@@ -4465,13 +4614,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Grace Coleman",
         "to": "Roger Bennett",
         "text": "Brightwell may come back asking for Scots law. Can you own the answer on this one?",
-        "when": "2026-10-26T18:36:26.821Z",
+        "when": "2026-10-26T18:51:37.710Z",
         "status": "open",
         "thread": [
           {
             "who": "Grace Coleman",
             "text": "assigned this to Roger Bennett",
-            "when": "2026-10-26T18:36:26.821Z",
+            "when": "2026-10-26T18:51:37.710Z",
             "sys": true
           }
         ],
@@ -4487,18 +4636,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Marcus Lee",
         "to": "Roger Bennett",
         "text": "Their DPO wants confidentiality to last indefinitely for trade secrets. Do we agree?",
-        "when": "2026-10-23T13:48:26.821Z",
+        "when": "2026-10-23T14:03:37.710Z",
         "status": "closed",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "Fine for trade secrets only. Keep five years for everything else.",
-            "when": "2026-10-23T16:12:26.821Z"
+            "when": "2026-10-23T16:27:37.710Z"
           },
           {
             "who": "Marcus Lee",
             "text": "Done. The carve-out is in v4.",
-            "when": "2026-10-24T01:48:26.821Z"
+            "when": "2026-10-24T02:03:37.710Z"
           }
         ],
         "draft": null
@@ -4512,23 +4661,23 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "James Whitfield",
         "to": "Elena Petrova",
         "text": "Should we add a right to terminate on insolvency? It is missing here.",
-        "when": "2026-10-25T06:36:26.821Z",
+        "when": "2026-10-25T06:51:37.710Z",
         "status": "replied",
         "thread": [
           {
             "who": "Elena Petrova",
             "text": "Yes, it is standard for us. Can you draft the wording?",
-            "when": "2026-10-25T09:00:26.821Z"
+            "when": "2026-10-25T09:15:37.710Z"
           },
           {
             "who": "James Whitfield",
             "text": "Drafted. It mirrors the insolvency clause in the Kestrel MSA.",
-            "when": "2026-10-25T18:36:26.821Z"
+            "when": "2026-10-25T18:51:37.710Z"
           },
           {
             "who": "Elena Petrova",
             "text": "Looks right. Send it to Fiona with the next turn.",
-            "when": "2026-10-25T21:00:26.821Z"
+            "when": "2026-10-25T21:15:37.710Z"
           }
         ],
         "draft": null
@@ -4542,7 +4691,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Aisha Rahman",
         "to": "Roger Bennett",
         "text": "Their 60-day subprocessor notice: we only add one or two a year. I think we can live with it.",
-        "when": "2026-10-25T13:48:26.821Z",
+        "when": "2026-10-25T14:03:37.710Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -4556,18 +4705,18 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Daniel Okafor",
         "to": "Roger Bennett",
         "text": "Marcus wants the 400 seats split across two divisions. Does the Order Form need to change?",
-        "when": "2026-10-22T13:48:26.821Z",
+        "when": "2026-10-22T14:03:37.710Z",
         "status": "closed",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "No. One Order Form covers both divisions.",
-            "when": "2026-10-22T16:12:26.821Z"
+            "when": "2026-10-22T16:27:37.710Z"
           },
           {
             "who": "Daniel Okafor",
             "text": "Great, thanks.",
-            "when": "2026-10-22T18:36:26.821Z"
+            "when": "2026-10-22T18:51:37.710Z"
           }
         ],
         "draft": null
@@ -5117,111 +5266,111 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Mutual Non-Disclosure Agreement"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "BETWEEN LUMEN ANALYTICS LTD AND NORTHWIND LTD"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This Agreement is made on 9 October 2026 between Lumen Analytics Ltd, a company registered in England and Wales under number 09876543 whose registered office is at 1 Finsbury Avenue, London EC2M 2PF (\"Lumen\"), and Northwind Ltd, a company registered in England and Wales under number 08812345 whose registered office is at 14 Calder Street, Leeds LS1 4AB (\"Northwind\"). Each is a \"party\"."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "1. Purpose"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "The parties wish to share confidential information with each other for the purpose of evaluating a partnership on EV charging analytics, including the sharing of product roadmaps and pricing (the \"Purpose\")."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "2. Confidential Information"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "\"Confidential Information\" means any information disclosed by one party to the other, in any form, that is marked <del data-c=\"1\">confidential or that a reasonable person would understand to be</del> confidential. It includes product roadmaps, pricing, customer and charging-network data, and the terms of this Agreement."
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "It does not include information that is or becomes public through no fault of the recipient, was already known to the recipient, is independently developed, or is lawfully received from a third party without restriction."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "3. Obligations"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "Each party will use the other’s Confidential Information only for the Purpose, will keep it secure using at least the care it uses for its own confidential information, and will disclose it only to its employees, officers and professional advisers who need to know it and are bound by obligations at least as protective as these."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "4. Compelled Disclosure"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "A party may disclose Confidential Information where required by law or a regulator, provided it gives the other party prompt notice, where lawful, and discloses only what is required."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "5. Term"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "This Agreement applies to information disclosed during the twelve (12) months after the date above. The obligations of confidentiality continue for <del data-c=\"2\">three (3) years from each disclosure.</del> <ins data-c=\"2\">one (1) year from each disclosure.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "6. Return of Information"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "On written request, each party will promptly return or destroy the other’s Confidential Information, and may keep one archival copy where the law requires it, which remains subject to this Agreement."
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "7. <del data-c=\"3\">No Licence</del> <ins data-c=\"3\">Non-solicitation</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"4\">No licence or other right is granted under this Agreement, and all Confidential Information remains the property of the party that disclosed it. Nothing obliges either party to enter into any further agreement.</del> <ins data-c=\"4\">For twelve (12) months after the date of this Agreement, neither party will solicit or hire any employee of the other party with whom it had contact in connection with the Purpose, without the other party’s prior written consent.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "8. <del data-c=\"5\">Remedies</del> <ins data-c=\"5\">No Licence</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"6\">Each party acknowledges that damages may not be an adequate remedy for a breach of this Agreement, and that the other party may seek an injunction or other equitable relief.</del> <ins data-c=\"6\">No licence or other right is granted under this Agreement, and all Confidential Information remains the property of the party that disclosed it. Nothing obliges either party to enter into any further agreement.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "9. <del data-c=\"7\">Notices</del> <ins data-c=\"7\">Remedies</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"8\">Notices under this Agreement must be in writing and delivered to the addresses above.</del> <ins data-c=\"8\">Each party acknowledges that damages may not be an adequate remedy for a breach of this Agreement, and that the other party may seek an injunction or other equitable relief.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "10. <del data-c=\"9\">Governing Law</del> <ins data-c=\"9\">Notices</ins>"
               },
               {
                 "t": "p",
-                "v": ""
+                "v": "<del data-c=\"10\">This Agreement is governed by the laws of England and Wales, and the courts of England and Wales have exclusive jurisdiction over any dispute arising from it.</del> <ins data-c=\"10\">Notices under this Agreement must be in writing and delivered to the addresses above, or by email to legal@lumen.io and legal@northwind.co.uk.</ins>"
               },
               {
                 "t": "h2",
-                "v": ""
+                "v": "<del data-c=\"11\">Signed for Lumen Analytics Ltd by Roger Bennett, General Counsel, and for Northwind Ltd by Helen Ward, General Counsel.</del> <ins data-c=\"11\">11. Governing Law</ins>"
               },
               {
                 "t": "p",
-                "v": "<ins data-c=\"1\"></ins>"
+                "v": "<ins data-c=\"12\">This Agreement is governed by the laws of Scotland, and the Court of Session in Edinburgh have exclusive jurisdiction over any dispute arising from it.</ins>"
               },
               {
                 "t": "p",
-                "v": "<ins data-c=\"2\"></ins>"
+                "v": "<ins data-c=\"13\">Signed for Lumen Analytics Ltd by Roger Bennett, General Counsel, and for Northwind Ltd by Helen Ward, General Counsel.</ins>"
               }
             ],
             "cmp": {
@@ -5233,16 +5382,58 @@ export const SEED_INTAKE: IntakeRequest[] = [
                 "v": 3,
                 "name": "Northwind’s redline"
               },
-              "changes": 2,
-              "ins": 2,
-              "del": 0,
+              "changes": 13,
+              "ins": 12,
+              "del": 11,
               "summary": [
                 {
-                  "head": "Opening",
+                  "head": "2. Confidential Information",
                   "c": 1,
-                  "n": 2,
-                  "del": "",
+                  "n": 1,
+                  "del": "confidential or that a reasonable person would understand to be",
                   "ins": ""
+                },
+                {
+                  "head": "5. Term",
+                  "c": 2,
+                  "n": 1,
+                  "del": "three (3) years from each disclosure.",
+                  "ins": "one (1) year from each disclosure."
+                },
+                {
+                  "head": "7.  Non-solicitation",
+                  "c": 3,
+                  "n": 2,
+                  "del": "No Licence",
+                  "ins": "Non-solicitation"
+                },
+                {
+                  "head": "8.  No Licence",
+                  "c": 5,
+                  "n": 2,
+                  "del": "Remedies",
+                  "ins": "No Licence"
+                },
+                {
+                  "head": "9.  Remedies",
+                  "c": 7,
+                  "n": 2,
+                  "del": "Notices",
+                  "ins": "Remedies"
+                },
+                {
+                  "head": "10.  Notices",
+                  "c": 9,
+                  "n": 2,
+                  "del": "Governing Law",
+                  "ins": "Notices"
+                },
+                {
+                  "head": "11. Governing Law",
+                  "c": 11,
+                  "n": 3,
+                  "del": "Signed for Lumen Analytics Ltd by Roger Bennett, General Counsel,…",
+                  "ins": "11. Governing Law"
                 }
               ]
             }
@@ -5502,7 +5693,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Jamie Cole",
         "to": "Grace Coleman",
         "text": "Two years works for us. Can notices go to legal@northwind.co.uk only?",
-        "when": "2026-10-27T06:36:26.822Z",
+        "when": "2026-10-27T06:51:37.711Z",
         "status": "open",
         "thread": [],
         "draft": null
@@ -5516,13 +5707,13 @@ export const SEED_INTAKE: IntakeRequest[] = [
         "by": "Grace Coleman",
         "to": "Roger Bennett",
         "text": "OK to accept Scots law? Their GC insists on it.",
-        "when": "2026-10-25T09:00:26.822Z",
+        "when": "2026-10-25T09:15:37.711Z",
         "status": "replied",
         "thread": [
           {
             "who": "Roger Bennett",
             "text": "Yes, any UK law is fine.",
-            "when": "2026-10-25T11:24:26.822Z"
+            "when": "2026-10-25T11:39:37.711Z"
           }
         ],
         "draft": null
@@ -5540,7 +5731,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "progress",
     "due": "2026-10-28T13:00:00.000Z",
     "urgent": true,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "followed": true,
     "submitter": "Daniel Okafor",
     "detail": "Acme sent back their redline of our MSA (v3). They have pushed on liability and IP. Sales would like to sign by the end of the month.",
@@ -5548,17 +5739,129 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "documents": [
       {
         "id": "d1",
-        "title": ".docx",
+        "title": "Acme redline – MSA v3.docx",
         "versions": [
           {
             "name": "Our draft",
             "by": "Grace Coleman",
             "when": "2026-10-14T06:20:00.000Z",
-            "file": " — our draft.docx",
+            "file": "Acme – MSA v3 — our draft.docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Acme – MSA v3"
+              },
+              {
+                "t": "h2",
+                "v": "1. Definitions"
+              },
+              {
+                "t": "p",
+                "v": "“Services” means Provider’s hosted analytics platform described in the Order Form. “Documentation” means Provider’s then-current user guides. “Customer Data” means data Customer submits to the Services. “Affiliate” means an entity that controls, is controlled by, or is under common control with a party."
+              },
+              {
+                "t": "h2",
+                "v": "2. Subscription and Access"
+              },
+              {
+                "t": "p",
+                "v": "Provider grants Customer a non-exclusive, non-transferable right to access and use the Services during the Subscription Term for Customer’s internal business purposes, subject to the user limits in the Order Form."
+              },
+              {
+                "t": "h2",
+                "v": "3. Fees and Payment"
+              },
+              {
+                "t": "p",
+                "v": "Fees are invoiced annually in advance and are payable within thirty (30) days of the invoice date. Late amounts accrue interest at one percent (1%) per month."
+              },
+              {
+                "t": "h2",
+                "v": "4. Term and Renewal"
+              },
+              {
+                "t": "p",
+                "v": "The initial Subscription Term is twelve (12) months. This Agreement renews automatically for successive twelve (12) month terms unless either party gives notice of non-renewal at least thirty (30) days before the end of the then-current term."
+              },
+              {
+                "t": "h2",
+                "v": "5. Termination"
+              },
+              {
+                "t": "p",
+                "v": "Either party may terminate this Agreement if the other party materially breaches it and fails to cure the breach within thirty (30) days of written notice."
+              },
+              {
+                "t": "h2",
+                "v": "6. Warranties"
+              },
+              {
+                "t": "p",
+                "v": "Provider warrants that the Services will perform materially in accordance with the Documentation. EXCEPT AS EXPRESSLY STATED IN THIS SECTION, PROVIDER DISCLAIMS ALL IMPLIED WARRANTIES, INCLUDING MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE."
+              },
+              {
+                "t": "h2",
+                "v": "7. Data Protection"
+              },
+              {
+                "t": "p",
+                "v": "Provider will process Customer personal data in accordance with the Data Processing Addendum. Provider will notify Customer of a Security Breach without undue delay. Provider’s audit obligations are satisfied by providing its most recent SOC 2 Type II report on request."
+              },
+              {
+                "t": "h2",
+                "v": "8. Service Levels"
+              },
+              {
+                "t": "p",
+                "v": "Provider will make the Services available 99.5% of the time each month. If Provider misses this commitment, Customer will receive service credits of up to ten percent (10%) of the monthly fees, which are Customer’s sole and exclusive remedy for the failure."
+              },
+              {
+                "t": "h2",
+                "v": "9. Limitation of Liability"
+              },
+              {
+                "t": "p",
+                "v": "EXCEPT FOR FRAUD OR WILFUL MISCONDUCT, EACH PARTY’S TOTAL LIABILITY WILL NOT EXCEED THE FEES PAID OR PAYABLE IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM. NEITHER PARTY IS LIABLE FOR INDIRECT, CONSEQUENTIAL OR LOST-PROFIT DAMAGES."
+              },
+              {
+                "t": "h2",
+                "v": "10. Indemnification"
+              },
+              {
+                "t": "p",
+                "v": "Provider will defend Customer against third-party claims alleging that the Services infringe a third party’s intellectual property rights. Customer will defend Provider against third-party claims arising from Customer Data."
+              },
+              {
+                "t": "h2",
+                "v": "11. Governing Law"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement is governed by the laws of the State of Delaware, and the parties submit to the exclusive jurisdiction of the courts located in Wilmington, Delaware."
+              },
+              {
+                "t": "h2",
+                "v": "12. Assignment"
+              },
+              {
+                "t": "p",
+                "v": "Neither party may assign this Agreement without the other party’s prior written consent, except that either party may assign it to a successor in a merger or acquisition."
+              },
+              {
+                "t": "h2",
+                "v": "13. Most Favored Customer"
+              },
+              {
+                "t": "p",
+                "v": "Provider represents that the fees charged to Customer are no higher than the fees charged to any other customer for comparable Services. If Provider offers lower fees to another customer, Provider will extend those fees to Customer from the same date."
+              },
+              {
+                "t": "h2",
+                "v": "14. General"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement, including the Order Form and the Data Processing Addendum, is the entire agreement between the parties. Notices must be in writing and sent to the addresses in the Order Form. If any provision is unenforceable, the rest of this Agreement remains in effect."
               }
             ]
           },
@@ -5566,11 +5869,123 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "name": "Acme Corp’s redline",
             "by": "Acme Corp",
             "when": "2026-10-23T06:20:00.000Z",
-            "file": ".docx",
+            "file": "Acme redline – MSA v3.docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Acme redline – MSA v3"
+              },
+              {
+                "t": "h2",
+                "v": "1. Definitions"
+              },
+              {
+                "t": "p",
+                "v": "“Services” means Provider’s hosted analytics platform described in the Order Form. “Documentation” means Provider’s then-current user guides. “Customer Data” means data Customer submits to the Services. “Affiliate” means an entity that controls, is controlled by, or is under common control with a party."
+              },
+              {
+                "t": "h2",
+                "v": "2. Subscription and Access"
+              },
+              {
+                "t": "p",
+                "v": "Provider grants Customer a non-exclusive, non-transferable right to access and use the Services during the Subscription Term for Customer’s internal business purposes, subject to the user limits in the Order Form."
+              },
+              {
+                "t": "h2",
+                "v": "3. Fees and Payment"
+              },
+              {
+                "t": "p",
+                "v": "Fees are invoiced annually in advance and are payable within <del>thirty (30)</del><ins>forty-five (45)</ins> days of the invoice date. Late amounts accrue interest at one percent (1%) per month."
+              },
+              {
+                "t": "h2",
+                "v": "4. Term and Renewal"
+              },
+              {
+                "t": "p",
+                "v": "The initial Subscription Term is twelve (12) months. This Agreement renews automatically for successive twelve (12) month terms unless either party gives notice of non-renewal at least <del>thirty (30)</del><ins>sixty (60)</ins> days before the end of the then-current term."
+              },
+              {
+                "t": "h2",
+                "v": "5. Termination"
+              },
+              {
+                "t": "p",
+                "v": "Either party may terminate this Agreement if the other party materially breaches it and fails to cure the breach within thirty (30) days of written notice.<ins> Customer may also terminate this Agreement for convenience at any time on thirty (30) days’ written notice, and Provider will refund any prepaid fees for the remainder of the Subscription Term.</ins>"
+              },
+              {
+                "t": "h2",
+                "v": "6. Warranties"
+              },
+              {
+                "t": "p",
+                "v": "Provider warrants that the Services will perform materially in accordance with the Documentation.<ins> Provider further warrants that the Services will be error-free and uninterrupted.</ins><del> EXCEPT AS EXPRESSLY STATED IN THIS SECTION, PROVIDER DISCLAIMS ALL IMPLIED WARRANTIES, INCLUDING MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.</del>"
+              },
+              {
+                "t": "h2",
+                "v": "7. Data Protection"
+              },
+              {
+                "t": "p",
+                "v": "Provider will process Customer personal data in accordance with the Data Processing Addendum. Provider will notify Customer of a Security Breach <del>without undue delay</del><ins>within twenty-four (24) hours</ins>. Provider’s audit obligations are satisfied by providing its most recent SOC 2 Type II report on request."
+              },
+              {
+                "t": "h2",
+                "v": "8. Service Levels"
+              },
+              {
+                "t": "p",
+                "v": "Provider will make the Services available 99.5% of the time each month. If Provider misses this commitment, Customer will receive service credits of up to ten percent (10%) of the monthly fees, which are Customer’s sole and exclusive remedy for the failure."
+              },
+              {
+                "t": "h2",
+                "v": "9. Limitation of Liability"
+              },
+              {
+                "t": "p",
+                "v": "EXCEPT FOR FRAUD OR WILFUL MISCONDUCT, EACH PARTY’S TOTAL LIABILITY WILL NOT EXCEED THE FEES PAID OR PAYABLE IN THE <del>TWELVE (12)</del><ins>TWENTY-FOUR (24)</ins> MONTHS PRECEDING THE CLAIM<ins>, EXCEPT THAT PROVIDER’S LIABILITY FOR BREACHES OF SECTION 7 (DATA PROTECTION) WILL BE UNLIMITED</ins>. NEITHER PARTY IS LIABLE FOR INDIRECT, CONSEQUENTIAL OR LOST-PROFIT DAMAGES."
+              },
+              {
+                "t": "h2",
+                "v": "10. Indemnification"
+              },
+              {
+                "t": "p",
+                "v": "Provider will defend Customer against third-party claims alleging that the Services infringe a third party’s intellectual property rights<ins>, and against third-party claims arising from a Security Breach caused by Provider’s failure to comply with Section 7, subject to Section 9</ins>. Customer will defend Provider against third-party claims arising from Customer Data."
+              },
+              {
+                "t": "h2",
+                "v": "11. Governing Law"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement is governed by the laws of the State of <del>Delaware</del><ins>California</ins>, and the parties submit to the exclusive jurisdiction of the courts located in <del>Wilmington, Delaware</del><ins>San Francisco County, California</ins>."
+              },
+              {
+                "t": "h2",
+                "v": "12. Assignment"
+              },
+              {
+                "t": "p",
+                "v": "Neither party may assign this Agreement without the other party’s prior written consent, except that either party may assign it to a successor in a merger or acquisition<ins> or to an Affiliate, on written notice</ins>."
+              },
+              {
+                "t": "h2",
+                "v": "13. Most Favored Customer"
+              },
+              {
+                "t": "p",
+                "v": "<ins>Provider represents that the fees charged to Customer are no higher than the fees charged to any other customer for comparable Services. If Provider offers lower fees to another customer, Provider will extend those fees to Customer from the same date.</ins>"
+              },
+              {
+                "t": "h2",
+                "v": "14. General"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement, including the Order Form and the Data Processing Addendum, is the entire agreement between the parties. Notices must be in writing and sent to the addresses in the Order Form. If any provision is unenforceable, the rest of this Agreement remains in effect."
               }
             ]
           }
@@ -5678,7 +6093,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "waiting",
     "due": "2026-10-31T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Hannah Lee",
     "detail": "Marketing wants to show customer logos on the new website. Do we need each customer’s written permission, and does our standard MSA already cover it?",
     "created": "2026-10-24T06:20:00.000Z",
@@ -5745,7 +6160,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "new",
     "due": "2026-10-26T13:00:00.000Z",
     "urgent": true,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Tom Becker",
     "detail": "We are moving off Brightline’s hosting. The contract renews on 14 January unless we give notice. Please send whatever notice is needed.",
     "created": "2026-10-21T06:20:00.000Z",
@@ -5902,7 +6317,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "progress",
     "due": "2026-11-02T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Priya Shah",
     "detail": "Gulf Systems will resell the platform in the UAE and Saudi Arabia. We need reseller terms: 25% discount, 24-month term.",
     "created": "2026-10-24T06:20:00.000Z",
@@ -6265,7 +6680,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "waiting",
     "due": "2026-10-30T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "followed": true,
     "submitter": "Sofia Marin",
     "detail": "Harbor Retail’s privacy team marked up our DPA, mainly the sub-processor and international transfer terms. What can we accept?",
@@ -6273,17 +6688,73 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "documents": [
       {
         "id": "d1",
-        "title": ".docx",
+        "title": "Harbor Retail – DPA (customer redline).docx",
         "versions": [
           {
             "name": "Our draft",
             "by": "Grace Coleman",
             "when": "2026-10-15T06:20:00.000Z",
-            "file": " — our draft.docx",
+            "file": "Harbor Retail – DPA — our draft.docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Harbor Retail – DPA"
+              },
+              {
+                "t": "h2",
+                "v": "1. Processing Instructions"
+              },
+              {
+                "t": "p",
+                "v": "Processor will process Customer Personal Data only on Customer’s documented instructions, which are set out in the Agreement and this DPA."
+              },
+              {
+                "t": "h2",
+                "v": "2. Subprocessors"
+              },
+              {
+                "t": "p",
+                "v": "Customer generally authorizes Processor to use the subprocessors listed at lumen.cloud/subprocessors. Processor will give thirty (30) days’ notice of any new subprocessor. If Customer reasonably objects, its sole remedy is to terminate the affected Services."
+              },
+              {
+                "t": "h2",
+                "v": "3. Personal Data Breach"
+              },
+              {
+                "t": "p",
+                "v": "Processor will notify Customer without undue delay after becoming aware of a Personal Data Breach."
+              },
+              {
+                "t": "h2",
+                "v": "4. Audits"
+              },
+              {
+                "t": "p",
+                "v": "Processor will make available its most recent SOC 2 Type II report and respond to one reasonable security questionnaire per year."
+              },
+              {
+                "t": "h2",
+                "v": "5. International Transfers"
+              },
+              {
+                "t": "p",
+                "v": "Where Customer Personal Data is transferred outside the EEA or the UK, the Standard Contractual Clauses apply and are incorporated into this DPA."
+              },
+              {
+                "t": "h2",
+                "v": "6. Deletion of Data"
+              },
+              {
+                "t": "p",
+                "v": "Within thirty (30) days after the Services end, Processor will delete or return Customer Personal Data, unless applicable law requires it to be retained."
+              },
+              {
+                "t": "h2",
+                "v": "7. Liability"
+              },
+              {
+                "t": "p",
+                "v": "Each party’s liability under this DPA is subject to the limitations and exclusions of liability in the Agreement."
               }
             ]
           },
@@ -6291,11 +6762,67 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "name": "Harbor Retail plc’s redline",
             "by": "Harbor Retail plc",
             "when": "2026-10-24T06:20:00.000Z",
-            "file": ".docx",
+            "file": "Harbor Retail – DPA (customer redline).docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Harbor Retail – DPA (customer redline)"
+              },
+              {
+                "t": "h2",
+                "v": "1. Processing Instructions"
+              },
+              {
+                "t": "p",
+                "v": "Processor will process Customer Personal Data only on Customer’s documented instructions, which are set out in the Agreement and this DPA<ins>, and on any other instructions Customer issues from time to time at no additional charge</ins>."
+              },
+              {
+                "t": "h2",
+                "v": "2. Subprocessors"
+              },
+              {
+                "t": "p",
+                "v": "<del>Customer generally authorizes Processor to use the subprocessors listed at lumen.cloud/subprocessors. Processor will give thirty (30) days’ notice of any new subprocessor. If Customer reasonably objects, its sole remedy is to terminate the affected Services.</del><ins>Processor will not engage any subprocessor without Customer’s prior specific written consent.</ins>"
+              },
+              {
+                "t": "h2",
+                "v": "3. Personal Data Breach"
+              },
+              {
+                "t": "p",
+                "v": "Processor will notify Customer without undue delay<ins>, and in any event within seventy-two (72) hours,</ins> after becoming aware of a Personal Data Breach."
+              },
+              {
+                "t": "h2",
+                "v": "4. Audits"
+              },
+              {
+                "t": "p",
+                "v": "Processor will make available its most recent SOC 2 Type II report and respond to one reasonable security questionnaire per year.<ins> Customer may also conduct on-site audits of Processor at any time.</ins>"
+              },
+              {
+                "t": "h2",
+                "v": "5. International Transfers"
+              },
+              {
+                "t": "p",
+                "v": "Where Customer Personal Data is transferred outside the EEA or the UK, the Standard Contractual Clauses apply and are incorporated into this DPA."
+              },
+              {
+                "t": "h2",
+                "v": "6. Deletion of Data"
+              },
+              {
+                "t": "p",
+                "v": "Within thirty (30) days after the Services end, Processor will delete or return Customer Personal Data<ins> and, on request, certify the deletion in writing</ins>, unless applicable law requires it to be retained."
+              },
+              {
+                "t": "h2",
+                "v": "7. Liability"
+              },
+              {
+                "t": "p",
+                "v": "Each party’s liability under this DPA is subject to the limitations and exclusions of liability in the Agreement<ins>, except that Processor’s liability for breaches of this DPA is unlimited</ins>."
               }
             ]
           }
@@ -6399,7 +6926,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "progress",
     "due": "2026-10-27T13:00:00.000Z",
     "urgent": true,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Daniel Okafor",
     "detail": "Trellis Health signed off on 120 seats. We need the order form so we can get it signed this week.",
     "created": "2026-10-22T06:20:00.000Z",
@@ -6651,7 +7178,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "new",
     "due": "2026-11-01T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Sofia Marin",
     "detail": "Vantage’s procurement team asked whether our SLA service credits hold up under German law. Can we answer before the renewal call on Friday?",
     "created": "2026-10-24T06:20:00.000Z",
@@ -6703,24 +7230,80 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "progress",
     "due": "2026-10-29T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Tom Becker",
     "detail": "Kestrel Freight sent their own supplier agreement for the logistics contract. Please review it against our playbook.",
     "created": "2026-10-24T06:20:00.000Z",
     "documents": [
       {
         "id": "d1",
-        "title": ".docx",
+        "title": "Kestrel Freight – Supplier Agreement (their paper).docx",
         "versions": [
           {
             "name": "Our draft",
             "by": "Roger Bennett",
             "when": "2026-10-15T06:20:00.000Z",
-            "file": " — our draft.docx",
+            "file": "Kestrel Freight – Supplier Agreement — our draft.docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Kestrel Freight – Supplier Agreement"
+              },
+              {
+                "t": "h2",
+                "v": "1. Services"
+              },
+              {
+                "t": "p",
+                "v": "Supplier will provide facilities management services at Buyer’s San Francisco office, including cleaning, maintenance and front-desk staffing, as described in the Service Schedule."
+              },
+              {
+                "t": "h2",
+                "v": "2. Fees and Payment"
+              },
+              {
+                "t": "p",
+                "v": "Buyer will pay each invoice within fifteen (15) days of the invoice date. Late payments accrue interest at one and a half percent (1.5%) per month."
+              },
+              {
+                "t": "h2",
+                "v": "3. Price Adjustments"
+              },
+              {
+                "t": "p",
+                "v": "Supplier may adjust its prices at any time on thirty (30) days’ written notice to Buyer."
+              },
+              {
+                "t": "h2",
+                "v": "4. Term"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement has an initial term of thirty-six (36) months and renews automatically for successive twelve (12) month terms unless either party gives notice of non-renewal at least one hundred and twenty (120) days before the end of the then-current term. Buyer may not terminate this Agreement for convenience."
+              },
+              {
+                "t": "h2",
+                "v": "5. Limitation of Liability"
+              },
+              {
+                "t": "p",
+                "v": "Supplier’s total liability under this Agreement will not exceed the fees paid in the three (3) months preceding the claim."
+              },
+              {
+                "t": "h2",
+                "v": "6. Insurance"
+              },
+              {
+                "t": "p",
+                "v": "Supplier will maintain commercial general liability insurance of at least $1,000,000 per occurrence and cyber liability insurance of at least $2,000,000."
+              },
+              {
+                "t": "h2",
+                "v": "7. Governing Law"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement is governed by the laws of the State of Delaware."
               }
             ]
           },
@@ -6728,11 +7311,67 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "name": "Kestrel Freight’s redline",
             "by": "Kestrel Freight",
             "when": "2026-10-24T06:20:00.000Z",
-            "file": ".docx",
+            "file": "Kestrel Freight – Supplier Agreement (their paper).docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Kestrel Freight – Supplier Agreement (their paper)"
+              },
+              {
+                "t": "h2",
+                "v": "1. Services"
+              },
+              {
+                "t": "p",
+                "v": "Supplier will provide facilities management services at Buyer’s San Francisco office, including cleaning, maintenance and front-desk staffing, as described in the Service Schedule."
+              },
+              {
+                "t": "h2",
+                "v": "2. Fees and Payment"
+              },
+              {
+                "t": "p",
+                "v": "Buyer will pay each invoice within fifteen (15) days of the invoice date. Late payments accrue interest at one and a half percent (1.5%) per month."
+              },
+              {
+                "t": "h2",
+                "v": "3. Price Adjustments"
+              },
+              {
+                "t": "p",
+                "v": "Supplier may adjust its prices at any time on thirty (30) days’ written notice to Buyer."
+              },
+              {
+                "t": "h2",
+                "v": "4. Term"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement has an initial term of thirty-six (36) months and renews automatically for successive twelve (12) month terms unless either party gives notice of non-renewal at least one hundred and twenty (120) days before the end of the then-current term. Buyer may not terminate this Agreement for convenience."
+              },
+              {
+                "t": "h2",
+                "v": "5. Limitation of Liability"
+              },
+              {
+                "t": "p",
+                "v": "Supplier’s total liability under this Agreement will not exceed the fees paid in the three (3) months preceding the claim."
+              },
+              {
+                "t": "h2",
+                "v": "6. Insurance"
+              },
+              {
+                "t": "p",
+                "v": "Supplier will maintain commercial general liability insurance of at least $1,000,000 per occurrence and cyber liability insurance of at least $2,000,000."
+              },
+              {
+                "t": "h2",
+                "v": "7. Governing Law"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement is governed by the laws of the State of Delaware."
               }
             ]
           }
@@ -6811,24 +7450,96 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "new",
     "due": "2026-10-28T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Priya Shah",
     "detail": "Birch Labs want to use their own NDA for the pilot. Is it OK to sign as it is?",
     "created": "2026-10-23T06:20:00.000Z",
     "documents": [
       {
         "id": "d1",
-        "title": ".docx",
+        "title": "Birch Labs – Mutual NDA (their paper).docx",
         "versions": [
           {
             "name": "Our draft",
             "by": "Roger Bennett",
             "when": "2026-10-14T06:20:00.000Z",
-            "file": " — our draft.docx",
+            "file": "Birch Labs – Mutual NDA — our draft.docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Birch Labs – Mutual NDA"
+              },
+              {
+                "t": "h2",
+                "v": "1. Definition of Confidential Information"
+              },
+              {
+                "t": "p",
+                "v": "“Confidential Information” means information disclosed in writing by a party that is clearly marked “Confidential” at the time of disclosure."
+              },
+              {
+                "t": "h2",
+                "v": "2. Exclusions from Confidential Information"
+              },
+              {
+                "t": "p",
+                "v": "Confidential Information does not include information that (a) is or becomes public through no fault of the recipient, (b) was known to the recipient before disclosure, (c) is independently developed, (d) is lawfully received from a third party, or (e) is retained in the unaided memory of the recipient’s personnel, which the recipient may use for any purpose."
+              },
+              {
+                "t": "h2",
+                "v": "3. Use Restrictions"
+              },
+              {
+                "t": "p",
+                "v": "The recipient will use Confidential Information solely to evaluate a potential business relationship between the parties and to perform any agreement the parties later sign."
+              },
+              {
+                "t": "h2",
+                "v": "4. Disclosure to Representatives"
+              },
+              {
+                "t": "p",
+                "v": "The recipient may disclose Confidential Information to its employees, affiliates, advisors and financing sources who need to know it and are bound by confidentiality obligations. The recipient is responsible for any breach by them."
+              },
+              {
+                "t": "h2",
+                "v": "5. Term"
+              },
+              {
+                "t": "p",
+                "v": "The recipient’s obligations under this Agreement survive for one (1) year after the date of each disclosure."
+              },
+              {
+                "t": "h2",
+                "v": "6. Return or Destruction of Confidential Information"
+              },
+              {
+                "t": "p",
+                "v": "Within thirty (30) days of the disclosing party’s written request, the recipient will return or destroy the Confidential Information, except for copies kept in routine backups, which remain confidential."
+              },
+              {
+                "t": "h2",
+                "v": "7. No License or Rights Granted"
+              },
+              {
+                "t": "p",
+                "v": "No license is granted under this Agreement. All Confidential Information is provided “as is”, and neither party is obligated to proceed with any transaction."
+              },
+              {
+                "t": "h2",
+                "v": "8. Remedies for Breach"
+              },
+              {
+                "t": "p",
+                "v": "The recipient will pay the disclosing party liquidated damages of $250,000 for each breach of this Agreement, in addition to any other remedies."
+              },
+              {
+                "t": "h2",
+                "v": "9. Governing Law"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement is governed by the laws of the State of Delaware."
               }
             ]
           },
@@ -6836,11 +7547,83 @@ export const SEED_INTAKE: IntakeRequest[] = [
             "name": "Birch Labs’s redline",
             "by": "Birch Labs",
             "when": "2026-10-23T06:20:00.000Z",
-            "file": ".docx",
+            "file": "Birch Labs – Mutual NDA (their paper).docx",
             "blocks": [
               {
                 "t": "h1",
-                "v": ""
+                "v": "Birch Labs – Mutual NDA (their paper)"
+              },
+              {
+                "t": "h2",
+                "v": "1. Definition of Confidential Information"
+              },
+              {
+                "t": "p",
+                "v": "“Confidential Information” means information disclosed in writing by a party that is clearly marked “Confidential” at the time of disclosure."
+              },
+              {
+                "t": "h2",
+                "v": "2. Exclusions from Confidential Information"
+              },
+              {
+                "t": "p",
+                "v": "Confidential Information does not include information that (a) is or becomes public through no fault of the recipient, (b) was known to the recipient before disclosure, (c) is independently developed, (d) is lawfully received from a third party, or (e) is retained in the unaided memory of the recipient’s personnel, which the recipient may use for any purpose."
+              },
+              {
+                "t": "h2",
+                "v": "3. Use Restrictions"
+              },
+              {
+                "t": "p",
+                "v": "The recipient will use Confidential Information solely to evaluate a potential business relationship between the parties and to perform any agreement the parties later sign."
+              },
+              {
+                "t": "h2",
+                "v": "4. Disclosure to Representatives"
+              },
+              {
+                "t": "p",
+                "v": "The recipient may disclose Confidential Information to its employees, affiliates, advisors and financing sources who need to know it and are bound by confidentiality obligations. The recipient is responsible for any breach by them."
+              },
+              {
+                "t": "h2",
+                "v": "5. Term"
+              },
+              {
+                "t": "p",
+                "v": "The recipient’s obligations under this Agreement survive for one (1) year after the date of each disclosure."
+              },
+              {
+                "t": "h2",
+                "v": "6. Return or Destruction of Confidential Information"
+              },
+              {
+                "t": "p",
+                "v": "Within thirty (30) days of the disclosing party’s written request, the recipient will return or destroy the Confidential Information, except for copies kept in routine backups, which remain confidential."
+              },
+              {
+                "t": "h2",
+                "v": "7. No License or Rights Granted"
+              },
+              {
+                "t": "p",
+                "v": "No license is granted under this Agreement. All Confidential Information is provided “as is”, and neither party is obligated to proceed with any transaction."
+              },
+              {
+                "t": "h2",
+                "v": "8. Remedies for Breach"
+              },
+              {
+                "t": "p",
+                "v": "The recipient will pay the disclosing party liquidated damages of $250,000 for each breach of this Agreement, in addition to any other remedies."
+              },
+              {
+                "t": "h2",
+                "v": "9. Governing Law"
+              },
+              {
+                "t": "p",
+                "v": "This Agreement is governed by the laws of the State of Delaware."
               }
             ]
           }
@@ -6906,7 +7689,7 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "status": "done",
     "due": "2026-10-25T13:00:00.000Z",
     "urgent": false,
-    "updated": "2026-10-27T16:12:26.786Z",
+    "updated": "2026-10-27T16:27:37.392Z",
     "submitter": "Tom Becker",
     "detail": "The Ironclad supplier agreement is agreed. Please send it for signature.",
     "created": "2026-10-20T06:20:00.000Z",
@@ -6953,3 +7736,135 @@ export const SEED_INTAKE: IntakeRequest[] = [
     "comments": []
   }
 ]
+
+/** Open deals by name, as Salesforce has them (the reference's MX_DEALS). */
+export const DEALS: Record<string, { value: string; stage: string; close: string; owner: string }> = {
+  "Northwind — partnership": {
+    "value": "—",
+    "stage": "Discovery",
+    "close": "30 Nov 2026",
+    "owner": "Priya Shah"
+  },
+  "Acme Corp — platform expansion": {
+    "value": "£1,240,000",
+    "stage": "Negotiation",
+    "close": "31 Oct 2026",
+    "owner": "Daniel Okafor"
+  },
+  "Brightline — hosting renewal": {
+    "value": "£86,000 a year",
+    "stage": "Renewal",
+    "close": "14 Jan 2027",
+    "owner": "Tom Becker"
+  },
+  "Gulf Systems — channel launch": {
+    "value": "£420,000",
+    "stage": "Proposal",
+    "close": "15 Dec 2026",
+    "owner": "Priya Shah"
+  },
+  "Harbor Retail — EU rollout": {
+    "value": "£610,000",
+    "stage": "Negotiation",
+    "close": "20 Nov 2026",
+    "owner": "Sofia Marin"
+  },
+  "Trellis — new logo": {
+    "value": "£324,000",
+    "stage": "Closing",
+    "close": "10 Oct 2026",
+    "owner": "Daniel Okafor"
+  },
+  "Vantage — DACH renewal": {
+    "value": "£275,000",
+    "stage": "Renewal",
+    "close": "1 Dec 2026",
+    "owner": "Sofia Marin"
+  },
+  "Kestrel Freight — logistics": {
+    "value": "£190,000",
+    "stage": "Negotiation",
+    "close": "5 Nov 2026",
+    "owner": "Tom Becker"
+  },
+  "Birch Labs — pilot": {
+    "value": "£45,000",
+    "stage": "Pilot",
+    "close": "1 Nov 2026",
+    "owner": "Priya Shah"
+  },
+  "Ironclad — warehousing": {
+    "value": "£150,000",
+    "stage": "Closed won",
+    "close": "5 Oct 2026",
+    "owner": "Tom Becker"
+  },
+  "Brightwell — enterprise rollout": {
+    "value": "£1,860,000",
+    "stage": "Negotiation",
+    "close": "14 Nov 2026",
+    "owner": "Daniel Okafor"
+  },
+  "Fernhill — pilot": {
+    "value": "£96,000",
+    "stage": "Discovery",
+    "close": "12 Dec 2026",
+    "owner": "Priya Shah"
+  }
+}
+
+/** Who to talk to at each counterparty. */
+export const CONTACTS: Record<string, { name: string; role: string; email: string } | null> = {
+  "Northwind Ltd": {
+    "name": "Jamie Cole",
+    "role": "Head of Business Development",
+    "email": "jamie.cole@northwind.co.uk"
+  },
+  "Acme Corp": {
+    "name": "Laura Chen",
+    "role": "Procurement Lead",
+    "email": "laura.chen@acmecorp.com"
+  },
+  "Brightline Hosting Ltd": {
+    "name": "Ollie Grant",
+    "role": "Account Manager",
+    "email": "ollie.grant@brightline.io"
+  },
+  "Gulf Systems LLC": {
+    "name": "Omar Haddad",
+    "role": "Managing Director",
+    "email": "omar@gulfsystems.ae"
+  },
+  "Harbor Retail plc": {
+    "name": "Mara Lind",
+    "role": "Data Protection Officer",
+    "email": "dpo@harborretail.com"
+  },
+  "Trellis Health": {
+    "name": "Dr. Ian Shaw",
+    "role": "Chief Operating Officer",
+    "email": "ian.shaw@trellishealth.co.uk"
+  },
+  "Vantage GmbH": {
+    "name": "Katrin Vogel",
+    "role": "Head of Procurement",
+    "email": "k.vogel@vantage.de"
+  },
+  "Kestrel Freight": {
+    "name": "Rui Santos",
+    "role": "Commercial Manager",
+    "email": "rui.santos@kestrelfreight.com"
+  },
+  "Birch Labs": {
+    "name": "Hana Ito",
+    "role": "Partnerships",
+    "email": "hana@birchlabs.io"
+  },
+  "Ironclad Logistics": null,
+  "Brightwell Energy plc": null,
+  "Fernhill Robotics Ltd": {
+    "name": "Owen Price",
+    "role": "Head of Partnerships, Fernhill Robotics",
+    "email": "owen.price@fernhill.ai"
+  }
+}

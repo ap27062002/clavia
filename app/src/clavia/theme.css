@@ -1,40 +1,23 @@
-/* Clavia design tokens, ported from the reference app's styles.css.
+/* Clavia's app-only styles. The shared tokens (--cv-text, --cv-line, --cv-rail-bg, ...) are in
+   tokens.css, made from design/tokens.json at the repo root. Edit them there, then run
+   `node design/copy.mjs`.
    Single light theme — no dark mode. Imported by App.tsx (never index.css,
    which the engine owns). */
 
+@import './tokens.css';
+
+/* app-only tokens: the prototype has no match for these */
 :root {
-  --cv-rail-bg: #0d1f16;
-  --cv-rail-bg-active: #16301f;
-  --cv-rail-hover: rgba(227, 216, 194, 0.06);
-  --cv-rail-active: rgba(227, 216, 194, 0.11);
-  --cv-rail-line: rgba(227, 216, 194, 0.1);
-
-  --cv-gold: #847347;
-  --cv-gold-tint: #a19164;
-  --cv-sand: #e3d8c2;
-
-  --cv-rail-text: rgba(227, 216, 194, 0.92);
-  --cv-rail-text-soft: rgba(227, 216, 194, 0.68);
-  --cv-rail-text-faint: rgba(227, 216, 194, 0.4);
-
-  --cv-rail-w: 280px;
   --cv-rail-w-collapsed: 56px;
-
-  --cv-font: 'Geist', ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif;
-  --cv-serif: 'Spectral', ui-serif, Georgia, 'Times New Roman', serif;
   --cv-wordmark: 'Cormorant Garamond', serif;
-
-  --cv-ink: #16201a;
-  --cv-ink-soft: #52584f;
-  --cv-paper: #ffffff;
-  --cv-line: #e7e2d6;
   --cv-panel: #faf8f2;
 }
 
+
 .cv-app {
   font-family: var(--cv-font);
-  color: var(--cv-ink);
-  background: var(--cv-paper);
+  color: var(--cv-text);
+  background: var(--cv-bg);
 }
 
 .cv-serif {
