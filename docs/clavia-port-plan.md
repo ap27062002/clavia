@@ -25,9 +25,9 @@ every phase ships something that looks finished.
 
 | Phase | Scope | Reference sources | Status |
 |---|---|---|---|
-| 1 | Shell (rail, collapse, History, account), New Chat greeting, list pages for Playbooks, Templates, Contracts, Vault, Projects; real quill mark; data parity for playbooks, vaults, projects, contracts | `index.html`, `styles.css`, `app.js` (nav), `quill.js/.css`, `playbooks.js/.css` (list), `modules.js/.css` (lists), `*-data.js` | **This PR** |
-| 2 | Chat: composer (+ menu, @ / tokens, model picker), threads, trace, History in the rail, artifacts panel and split | `composer.js/.css`, `app.js` (thread/home), `trace.js`, `artifacts.js/.css` | Next |
-| 3 | Playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | |
+| 1 | Shell (rail, collapse, History, account), New Chat greeting, list pages for Playbooks, Templates, Contracts, Vault, Projects; real quill mark; data parity for playbooks, vaults, projects, contracts | `index.html`, `styles.css`, `app.js` (nav), `quill.js/.css`, `playbooks.js/.css` (list), `modules.js/.css` (lists), `*-data.js` | In review (PR #1) |
+| 2 | Chat: composer (+ menu with sources, apps and Skills / Agents / Projects cascades, Create modes, pills, @ and / tokens, model picker), threads (title menu, rename, cost, Share), the trace, cites, cards, suggestions, History in the rail; scripted legal sessions | `composer.js/.css`, `app.js` (thread/home), `trace.js`, `styles.css` | **This PR** |
+| 3 | Artifacts panel and split, and the playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `artifacts.js/.css`, `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | Next |
 | 4 | Contracts and Intake: contract page, first pass, activity; Intake inbox, portal, rules, AI triage, compare; Templates and Vault/Project detail pages | `modules-work.js`, `intake-*.js`, `modules.js/.css` | |
 | 5 | Review pane (redline against playbook), Agents (gallery, builder, chats, routing), Skills, Settings restyle | `review.js/.css`, `agents*.js/.css`, `skills*.js`, `settings*.js/.css` | |
 
@@ -44,3 +44,21 @@ motion studies and the design report — they are presentation material, not app
   them. Opening a vault or project shows a toast for the same reason.
 - `Clause.fallbacks` now carries every fallback for the DPA clauses that have more
   than one; `fallback` mirrors the first so the current playbook page keeps working.
+
+## Phase 2 notes
+
+- **Scripted, as the reference is.** There is no model behind chat yet. A live ask
+  is matched to a plan in `chat/planner.ts` (`planTurn` is the seam for a real
+  backend) and played out on the reference's pace: each step goes out, runs and
+  lands, then the answer arrives and the working folds away.
+- **Legal content.** The reference's sample conversations were inherited sales
+  content; the seeded sessions (`chat/sessions.ts`) and plans are rewritten around
+  legal-brain's own contracts, vaults and playbooks, so every trace row and cite
+  names something that exists in the app, and answer cards open the real
+  contract, template or playbook.
+- **Why not the SDK copilot.** `@unifyapps/app-builder-sdk/copilot` renders its own
+  message UI and exposes no message stream, so it cannot drive Clavia's thread,
+  trace and cites. Wiring a live model is its own phase once a headless API (or
+  an agent endpoint) is available.
+- The artifacts panel moved to phase 3, where its first real use — the playbook
+  as an artifact — lands with it.

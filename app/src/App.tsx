@@ -10,6 +10,7 @@ import RequestsScreen from '@/clavia/screens/RequestsScreen'
 import ReviewScreen from '@/clavia/screens/ReviewScreen'
 import SettingsScreen from '@/clavia/screens/SettingsScreen'
 import HomeScreen from '@/clavia/home/HomeScreen'
+import ThreadScreen from '@/clavia/chat/ThreadScreen'
 import VaultListScreen from '@/clavia/vault/VaultListScreen'
 import ProjectsListScreen from '@/clavia/projects/ProjectsListScreen'
 import PlannedPage from '@/clavia/shared/PlannedPage'
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route element={<Shell />}>
             <Route index element={<HomeScreen />} />
+            <Route path="/chat/:threadId" element={<ThreadScreen />} />
             <Route path="/playbooks/*" element={<PlaybooksScreen />} />
             <Route path="/templates/*" element={<TemplatesScreen />} />
             <Route

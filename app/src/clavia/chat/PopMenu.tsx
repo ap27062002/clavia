@@ -1,0 +1,94 @@
+// A small popover menu, anchored to whatever opened it (the reference's
+// app.js menu()): it flips up when there is no room below, keeps inside the
+// window, and closes on an outside click or Escape.
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+
+/** Line glyphs on a 24 grid, from the reference's GLYPHS. */
+export const GLYPHS = {
+  files: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>',
+  pin: '<path d="M9.5 4.5h5l-.8 5.2 3.3 2.8H7l3.3-2.8z"/><path d="M12 12.5v7"/>',
+  unread: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.6 6.5 12 13l8.4-6.5"/>',
+  rename: '<path d="M4.5 19.5h4L19 9a2.1 2.1 0 0 0-3-3L5.5 16.5z"/><path d="M14.5 7.5l2 2"/>',
+  archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1.5"/><path d="M5 8.5v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5"/><path d="M10 12.5h4"/>',
+  trash: '<path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-12"/>',
+  project: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/>',
+  copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5H5.5A2 2 0 0 0 3.5 7.5v10"/>',
+  retry: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>',
+  dots: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  lock: '<path d="M16 10V7a4 4 0 0 0-8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.4"/>',
+} as const
+export type GlyphKey = keyof typeof GLYPHS
+
+export const MI = ({ g }: { g: GlyphKey }) => (
+  <svg
+    className="ic"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    dangerouslySetInnerHTML={{ __html: GLYPHS[g] }}
+  />
+)
+
+export type MenuEntry =
+  | { rule: true }
+  | { label: string; icon?: GlyphKey; keyHint?: string; danger?: boolean; more?: boolean; run: () => void }
+
+export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElement; items: MenuEntry[]; onClose: () => void }) {
+  const el = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const m = el.current
+    if (!m) return
+    const r = anchor.getBoundingClientRect()
+    const flip = innerHeight - r.bottom < m.offsetHeight + 16
+    m.style.top = `${flip ? r.top - m.offsetHeight - 6 : r.bottom + 6}px`
+    m.style.left = `${Math.max(12, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12))}px`
+    m.classList.add('opening')
+  }, [anchor])
+
+  useEffect(() => {
+    const close = () => onClose()
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    // the click that opened it is still bubbling; listen from the next tick
+    const t = setTimeout(() => document.addEventListener('click', close))
+    document.addEventListener('keydown', esc)
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('click', close)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [onClose])
+
+  return createPortal(
+    <div className="cv-app menu" role="menu" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
+      {items.map((it, i) =>
+        'rule' in it ? (
+          <div key={i} className="menu-rule" />
+        ) : (
+          <button
+            key={it.label}
+            className={`menu-item${it.danger ? ' danger' : ''}`}
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onClose()
+              it.run()
+            }}
+          >
+            {it.icon && <MI g={it.icon} />}
+            <span className="menu-label">{it.label}</span>
+            {it.keyHint && <kbd className="menu-key">{it.keyHint}</kbd>}
+            {it.more && <span className="menu-more" aria-hidden="true" />}
+          </button>
+        ),
+      )}
+    </div>,
+    document.body,
+  )
+}
