@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "analytics": "4",
+    "app-plan": "12",
+    "app-users": "2",
+    "artifact-plan": "2",
+    "authentication": "9",
+    "automation-integration": "11",
+    "backend-integration": "16",
+    "best-practices": "18",
+    "code-review-and-quality": "1",
+    "code-simplification": "1",
+    "content-security-policy": "2",
+    "copilot": "6",
+    "design-system-default": "2",
+    "design-system-telekom-ods": "13",
+    "document-assets": "3",
+    "doubt-driven-development": "1",
+    "file-upload": "9",
+    "frontend-ui-engineering": "4",
+    "impeccable": "3.8.4",
+    "incremental-implementation": "1",
+    "localization": "24",
+    "maps": "11",
+    "object-data": "17",
+    "password-policy": "1",
+    "realtime-mqtt": "1",
+    "roles-and-permissions": "8",
+    "spec-driven-development": "1",
+    "theming": "10",
+    "workflow-authoring": "9"
+  }
+}
