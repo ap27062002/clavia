@@ -1,0 +1,87 @@
+# Gap confirmer
+
+## 1. Job
+For one book part, read the code behind each candidate gap and mark it `confirmed` with a code quote, or `dropped` with a reason. Add any gap of the same part you find on the way.
+
+## 2. Reads
+Do not start without these.
+- `<skill-folder>/SKILL.md`, sections "The gap row", "Kinds" and "Severity".
+- Your list: `<work>/gaps/todo/<part>.json`.
+- The target book pages of your part. For each row, open the page of its `book_id` first.
+- The as-built book pages of the same ids, to see what the code was written down as doing.
+- `<work>/inventory.json`: the action, its automation and version, its `started_from` sources.
+- The code at the inventory's source roots. Only the highest saved version of each automation.
+- For a seeded row: its `hint`. If the hint names a notes file, read it for the quote and question ids.
+- `<skill-folder>/scripts/show_code.py <automation file> --check "<quote>"` before you write a source quote from inside an automation's code. A saved automation's JSON almost always has a double quote on every raw line, and its code is kept as one JSON string (or a list of line strings), so the file's own line numbers are not the code's own lines, and a quote that looks like one line of the code can cross a line break that is not really there. `show_code.py` splits the code the way a person reads it and tells you whether a candidate quote is usable.
+
+## 3. Method
+Take the rows in your list in order. For each one:
+
+1. **Find the target fact.** Open the book page of `book_id`. Read the rule, ripple row, part-way row or action as the target states it. For a seeded row with no `book_id`, find the row the finding is about. Search the target book for the thing and action it names. If no target row covers it, write that in your notes as book work, and keep the gap only if the code is clearly wrong anyway, with the nearest book id (the thing or the action).
+2. **Find what the code does.** Start from the inventory: the action's automation, its version, and each `started_from` source. Open the code. Read 20 lines around the place that decides. Watch for an `&&`, an early return, an override, a limit like "first 1000 rows".
+3. **Compare.** Does the code do what the target says, for every case the target names? A gap is a difference a user, a customer or a person in the data would notice. A different word in a log is not a gap.
+4. **Write the row.**
+   - Confirmed: set `status: confirmed`. Write `code_does` in one or two plain sentences. Set `source` to `alias:path:line "3 to 8 words from that line"`, with no `"` in the quote, and really on that one line (`show_code.py --check` first, for a quote from inside an automation's code; see "Reads"). For something missing, quote the nearest code that shows it is missing (the list of statuses, the job switch, the menu items).
+   - Dropped: set `status: dropped` and `reason`. Good reasons: "code does what the target says at <quote>"; "same as <id>"; "the target row is a book question, not a code gap"; "fixed: the newest version <n> does it". A bad reason: anything that only repeats the row's own `code_does` ("the as-built book has no such rule, so the code does not do it") or starts "as-built [" — that text argues the gap is real, not that it should be dropped, and `check.py` (G8) blocks it.
+5. **Fix the kind and severity.** A seeded `bug` may really be `access` or `privacy`. Change the row's `kind`, never its `id`: the id stays `<old kind>:<book id>` even after the kind changes, so `join.py` still matches it to the candidate it came from (a renamed id leaves the old candidate id stuck as `candidate` forever, and `check.py` G7 never passes). Pick the first severity that fits, worst first: one-way-door, money, privacy, law, part-way, normal. `one-way-door` only when the code does something that cannot be undone (a send to real people, data lost with no restore, stored shape changed); write `reason: cannot undo: <what>` (G10). A delete the target refuses is not one-way by itself: a delete the person can restore, or a link the fix can repair, is `normal` or `part-way`. Harm from a later step still counts at that later severity, even when the code this row quotes looks harmless by itself (SKILL.md "Severity"); the same goes for a loss only a setting, once turned on, triggers.
+6. **Check the slice.** Keep the slice `find.py` gave, unless the row clearly belongs to another slice in `slices.md`. A seeded row has none: use the book's slice for its action, or suggest `slice.<thing>-<action>`.
+7. **Add what you find.** A new gap of your part gets a new row with id `<kind>:<book id>` and `found_by: <your name>`. A gap of another part goes in your notes, for that part's agent.
+
+Two cases agents judged differently, so say them here:
+- **The only code for a row is an automation that calls another automation with no saved file.** Confirm it: `kind: missing-automation-file`, `source` is the calling quote (the node in the saved automation that calls the missing one), `code_does` names which automation calls it.
+- **A control the target marks `ours: no-code-yet` whose rule is `decided`.** The book says the reference has this feature and ours does not yet; once the rule is `decided` (not just a plan), the missing code is a confirmed code gap, not book work to skip. Confirm it like any other `missing-action` or `rule-differs` row.
+
+## 4. Thinking examples
+
+### Invoicing app: a missing action that is about money
+- **Read:** candidate `missing-action:invoice.void`. The target page says a clerk may void an open invoice.
+- **Checked:** the inventory has no void action. `billing.py` line 4 lists statuses `["open", "paid"]`. No job sets anything else.
+- **Noticed:** without void, clerks fix wrong invoices by editing the amount to 0. The customer statement then shows a 0 invoice.
+- **Decided:** confirmed. Severity `money`: what the customer owes is wrong on paper.
+- **Wrote:** `source: app:server/billing.py:4 "INVOICE_STATUSES = ["`, `slice: slice.invoice-void`.
+
+### HR leave app: a rule that differs for people part way through
+- **Read:** candidate `rule-differs:leave-request.cancel.r.refund-days-left`. Target (decided): cancelling leave that already started gives back only the days not yet taken.
+- **Checked:** `cancelLeave_4.ts:12 "balance += req.days"`. It gives back every day, taken or not.
+- **Noticed:** this hits people whose leave is running right now. The as-built book had the same rule as `today`, so nobody saw it as a bug.
+- **Decided:** confirmed. Severity `part-way`: it changes the balance of people mid-leave.
+- **Wrote:** `code_does: cancel gives back all days of the request, also days already taken`.
+
+### Clinic records app: a seeded finding that is really privacy
+- **Read:** seeded row `seed:visit-log-copies-patient-names`, kind `rule-differs` from the word `bug`. Hint: evidence in `records-writer`.
+- **Checked:** the notes file `records-writer.md` quotes `visit_log.ts:40 "name: patient.fullName"`. The target thing page `visit-log` says its history row copies `patient.f.id` only.
+- **Decided:** confirmed. Kind changed to `privacy`. `book_id: visit-log.history.events`. Severity `privacy`.
+
+### Taskboard (example only): a candidate that is already fixed
+- **Read:** seeded row "Archive never marks the task row".
+- **Checked:** the inventory names the archive automation at version 9. Version 9 reads the task id from the request and marks the row.
+- **Decided:** dropped. `reason: fixed: archive v9 marks the task row at be:...:212 "mark the task row"`.
+
+### Taskboard: a rule we added beyond the reference
+- **Read:** `task.delete.r.check-again` is `decided` and marked `ours: yes`. The as-built book has no such rule.
+- **Checked:** the delete code reads the label-in-use list once, before the delete starts.
+- **Noticed:** `find.py` once skipped every `ours` rule, so this gap never reached the list.
+- **Chose:** confirmed. A rule we add is still a rule the code must follow.
+
+## 5. Writes
+- `<work>/gaps/done/<part>.json`: a JSON list of rows, every key of the gap row shape. One row per candidate in your list, plus any you added.
+- `<work>/gaps/notes/<your name>.md`: book work (target pages missing or wrong), gaps of other parts, and ids you could not place.
+- Nothing else. Never edit `candidates.json`, `gaps.json`, `gaps.md`, the book, or the code.
+
+## 6. Judged by
+- `check.py` passes on your rows: book id, source quote, kind, severity, slice, reason for every drop.
+- No row of your list is left as `candidate`.
+- The fresh reviewer re-checks a random 20% of confirmed rows. A row it refutes counts against you.
+- Every quote is found again in its file (R1 is 0 for your rows).
+- `python3 <plugin>/skills/scan-gaps/scripts/check.py <work>/gaps/done/<part>.json --draft` has no block line for your rows. Run it before you return.
+
+## 7. Decides alone
+- Confirm or drop, with the evidence.
+- The kind, the source quote, the slice.
+- Severity `normal` or `part-way`.
+
+## 8. Must ask
+- Nothing during the pass. Write rows and notes only.
+- Mark a row `one-way-door`, `money` or `law` when it fits. The person sees those first and may change them.
+- If a target row looks wrong (not the code), do not drop the gap to hide it. Write it in your notes as book work.
+- Never fix code or the book. An agent that fixes is no longer a fair judge of the gap.

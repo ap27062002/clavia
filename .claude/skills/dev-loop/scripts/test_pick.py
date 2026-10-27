@@ -1,0 +1,700 @@
+#!/usr/bin/env python3
+"""Planted faults for pick.py, against a fake sample (not a real app). Run: python3 test_pick.py"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "..", "fixtures", "taskboard.product-book.json")
+sys.path.insert(0, HERE)
+import pick  # noqa: E402
+
+AID = "a" * 24   # "Widget CRUD"
+BID = "b" * 24   # "Gadget move"
+CID = "c" * 24   # "Widget move" -- named only by a gap row's `source` line, never by an action
+DID = "d" * 24   # "Sprocket CRUD" -- exists on disk/in the inventory, but only ever named by a
+                 # missing-action row's source line (review fix 1): the automation itself is not
+                 # missing, only one action inside it is, so this row must still join its group.
+EID = "e" * 24   # an automation id named only in a callable's source text, found nowhere (review
+                 # fix 2): no file, no inventory entry -- a genuinely missing automation.
+
+
+class FakeBookText:
+    """Stands in for hand-to-nebula's real BookText (which parses a whole book folder) -- pick.py
+    only ever calls `.has`, `.quote`, `.status.get` and reads `.B["old_ids"|"pages"|"actions"]`
+    the same shape write-prd's `parse()` returns, so this fake carries that too. `known` is kept
+    separate from `texts` so a test can model an id the book truly has no page for (has() False)
+    apart from one that is defined but genuinely blank."""
+
+    def __init__(self, texts, statuses, known=None, book=None):
+        self._texts = texts
+        self.status = statuses
+        self._known = known if known is not None else set(texts)
+        self.B = book or {"old_ids": {}, "pages": {}, "actions": {}}
+
+    def has(self, i):
+        return i in self._known
+
+    def quote(self, i):
+        return self._texts.get(i, "")
+
+
+ACTIONS_BY_ID = {
+    "widget.save": {"id": "widget.save", "automation": AID, "automation_name": "Widget CRUD", "version": 3,
+                     "job": "save_widget"},
+    "widget.delete": {"id": "widget.delete", "automation": AID, "automation_name": "Widget CRUD", "version": 3,
+                       "job": None},
+    "gadget.move": {"id": "gadget.move", "automation": BID, "automation_name": "Gadget move", "version": 1,
+                     "job": "move"},
+}
+AUTOMATIONS_BY_ID = {
+    AID: {"id": AID, "name": "Widget CRUD", "version": 3},
+    BID: {"id": BID, "name": "Gadget move", "version": 1},
+    CID: {"id": CID, "name": "Widget move", "version": 2},
+    DID: {"id": DID, "name": "Sprocket CRUD", "version": 9},
+}
+BOOK_TEXT = FakeBookText(
+    texts={
+        "widget.save.r.keep-name": "**The system shall** keep the widget's name on save.",
+        "widget.delete.r.confirm": "**The system shall** ask for a confirm before delete.",
+        "widget.r.who-may": "**The system shall** let only a writer move a widget.",
+        # "widget.save.r.silent" is left out on purpose: a rule the book never defines (planted fault).
+    },
+    statuses={"widget.save.r.keep-name": "today", "widget.delete.r.confirm": "today", "widget.r.who-may": "decided"},
+    known={"widget.save.r.keep-name", "widget.delete.r.confirm", "widget.r.who-may", "widget.l.ghost-link",
+           "widget.delete", "widget"},
+    book={
+        # "widget.save.r.former-name" was renamed; the page that used to carry it now lists it
+        # in old_ids and defines the rule under its new id, with real text.
+        "old_ids": {
+            "widget.save.r.former-name": ["widget/save.md"],
+            # fix 8 (blocking): an old RULE id now folded into its ACTION with no rule of its
+            # own -- the page it is listed on carries only the action's blank "id", never a
+            # standalone rule, so this must never fall back to the action's TITLE.
+            "widget.delete.r.not-empty": ["widget/delete.md"],
+            # same shape, one level up: an old rule id folded into a whole THING page.
+            "widget.r.old-field-note": ["widget/00-about.md"],
+        },
+        "pages": {
+            "widget/save.md": {"id": "widget.save.r.keep-name", "title": "Save a widget"},
+            "widget/delete.md": {"id": "widget.delete", "title": "Delete a widget"},
+            "widget/00-about.md": {"id": "widget", "title": "Widget"},
+        },
+        "actions": {"widget.delete": {"rel": "widget/delete.md", "status": "draft"}},
+    },
+)
+
+
+def gaps_dir_with(rows):
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, "gaps"))
+    with open(os.path.join(d, "gaps", "gaps.json"), "w") as f:
+        json.dump({"rows": rows}, f)
+    return d
+
+
+def gap(slice_, book_id, source="fe:fake.ts:1 \"x\"", severity="normal", status="confirmed", kind="",
+        target_says="", code_does="", row_id=None):
+    # the gap row's OWN id, distinct from its book id (real gaps.json rows look like
+    # "rule-differs:program.delete.r.other-workspace" -- `id` != `book_id`); default built the
+    # same way when a test does not care, so two rows citing the same book id for different
+    # reasons can still be told apart by `row_id`.
+    return {"id": row_id or f"{kind or 'gap'}:{book_id}", "slice": slice_, "book_id": book_id, "source": source,
+            "severity": severity, "part": "part-x", "status": status, "kind": kind,
+            "target_says": target_says, "code_does": code_does}
+
+
+def tests_dir_with(files):
+    d = tempfile.mkdtemp()
+    for name, data in files.items():
+        with open(os.path.join(d, name), "w") as f:
+            json.dump(data, f)
+    return d
+
+
+def workflow_dir_with(names):
+    """A fake `backend/entities/WORKFLOW_DEFINITION/` with one empty file per name given."""
+    d = tempfile.mkdtemp()
+    for name in names:
+        open(os.path.join(d, name), "w").close()
+    return d
+
+
+def find_group(groups, work, key=None):
+    """The one group with this `work` and this key (an automation id, object name or action
+    id -- None for a UI group), or None when no such group exists. Groups are never looked up
+    by automation id alone any more: `object` and `new backend item` groups also carry
+    `automation: null`, same as a `ui` group, so a lookup keyed on `automation` alone would
+    collide between them."""
+    for g in groups:
+        if g["work"] != work:
+            continue
+        gkey = {"automation": g["automation"], "object": g["object"], "new backend item": g["action"],
+                "ui": None}[work]
+        if gkey == key:
+            return g
+    return None
+
+
+def main():
+    checks = 0
+
+    def ok(name, cond):
+        nonlocal checks
+        assert cond, f"FAILED: {name}"
+        checks += 1
+        print(f"ok    {name}")
+
+    # ---------------------------------------------------------- ticket_identity: every input shape
+    key, sl, problem = pick.ticket_identity({"key": "W-1", "book_id": "widget-save"})
+    ok("plain key/book_id shape, slice. prefix added", (key, sl, problem) == ("W-1", "slice.widget-save", None))
+
+    key, sl, problem = pick.ticket_identity({"ticket": "W-2", "slice": "slice.widget-delete"})
+    ok("ticket/slice shape (batch_plan.py's own names)", (key, sl, problem) == ("W-2", "slice.widget-delete", None))
+
+    fetch_issue_details_row = {
+        "issue": {"identifier": "W-3"},
+        "customFields": [{"id": pick.ATLAS_BOOK_ID_FIELD, "key": "book_id", "value": {"textValue": "slice.widget-save"}}],
+    }
+    key, sl, problem = pick.ticket_identity(fetch_issue_details_row)
+    ok("fetch_issue_details shape (customFields beside issue, not inside it)",
+       (key, sl, problem) == ("W-3", "slice.widget-save", None))
+
+    fetch_issues_row = {"properties": {"identifier": "W-4", "cf": {pick.ATLAS_BOOK_ID_FIELD: {"v": ["slice.widget-delete"]}}}}
+    key, sl, problem = pick.ticket_identity(fetch_issues_row)
+    ok("fetch_issues row shape (properties.cf compact dict)", (key, sl, problem) == ("W-4", "slice.widget-delete", None))
+
+    key, sl, problem = pick.ticket_identity({"issue": {"identifier": "W-5"}, "customFields": []})
+    ok("planted: no Book id field set is reported, never guessed", key == "W-5" and sl is None and problem)
+
+    # fix 7: a module ticket's Book id is `module.<name>` (fix-group's own book_id_of), not a
+    # slice -- it must say so plainly, never get mangled into a fake `slice.module.<name>` id.
+    key, sl, problem = pick.ticket_identity({"ticket": "M-1", "slice": "module.widget"})
+    ok("fix 7: a module id is reported as a module, not folded into a made-up slice id",
+       key == "M-1" and sl is None and problem is not None
+       and "names a module, not a slice" in problem and "module.widget" in problem)
+
+    # ---------------------------------------------------------- resolve_automation
+    auto, how, action_id = pick.resolve_automation(
+        gap("slice.widget-save", "widget.save.r.keep-name"), ACTIONS_BY_ID, AUTOMATIONS_BY_ID)
+    ok("a rule with a direct action resolves through the inventory action",
+       auto["id"] == AID and "action" in how and action_id == "widget.save")
+
+    row = gap("slice.widget-move", "widget.r.who-may", source=f"be:entities/WORKFLOW_DEFINITION/{CID}_4.json:1 \"x\"")
+    auto, how, action_id = pick.resolve_automation(row, ACTIONS_BY_ID, AUTOMATIONS_BY_ID)
+    ok("a thing-level rule with no action falls back to its own source line, not guessed",
+       auto is not None and auto["id"] == CID and "source" in how)
+    ok("fix 5: a row resolved only through its source line names no particular action",
+       action_id is None)
+
+    row = gap("slice.nowhere", "sprocket.r.mystery", source="fe:nowhere.ts:1 \"nothing\"")
+    auto, how, action_id = pick.resolve_automation(row, ACTIONS_BY_ID, AUTOMATIONS_BY_ID)
+    ok("a rule that names no action and no known workflow resolves to nothing, never a guess",
+       auto is None and how is None and action_id is None)
+
+    # ---------------------------------------------------------- load_inventory
+    inv_path = tempfile.mktemp(suffix=".json")
+    with open(inv_path, "w") as f:
+        json.dump({"actions": list(ACTIONS_BY_ID.values()), "automations": list(AUTOMATIONS_BY_ID.values())}, f)
+    actions_by_id, automations_by_id = pick.load_inventory(inv_path)
+    ok("load_inventory indexes actions and automations by id", actions_by_id["widget.save"]["automation"] == AID
+       and automations_by_id[AID]["name"] == "Widget CRUD")
+
+    # ---------------------------------------------------------- resolve_text / rules_for
+    text, status, extra, is_old = pick.resolve_text("widget.save.r.former-name", BOOK_TEXT)
+    ok("an old id that chases to a real CURRENT rule gets that rule's own text and status",
+       text == BOOK_TEXT.quote("widget.save.r.keep-name") and extra == "widget.save.r.keep-name"
+       and status == BOOK_TEXT.status.get("widget.save.r.keep-name") and text)
+
+    # fix 8 (BLOCKING): an old rule id folded into its ACTION, or into a THING page, must never
+    # fall back to that action's or page's TITLE as if it were the rule's text -- a title can
+    # say the opposite of the real rule (the planted fault this guards: "Delete a widget" is
+    # not the same rule as "refuse the delete while an asset is used outside").
+    text, status, extra, is_old = pick.resolve_text("widget.delete.r.not-empty", BOOK_TEXT)
+    ok("fix 8 (blocking): an old rule id folded into its action gets no title text, only "
+       "where it is now found",
+       text == "" and status == "" and extra == "widget.delete")
+    ok("review fix 5: this id truly is one listed in the book's old_ids map, so is_old is true",
+       is_old is True)
+
+    text, status, extra, is_old = pick.resolve_text("widget.r.old-field-note", BOOK_TEXT)
+    ok("fix 8 (blocking): the same holds for an old rule id folded into a THING page",
+       text == "" and status == "" and extra == "widget")
+    ok("review fix 5: also a true old id", is_old is True)
+
+    text, status, extra, is_old = pick.resolve_text("widget.delete", BOOK_TEXT)
+    ok("fix 8 (blocking): a whole-action id used directly (no .r. rule of its own) also gets "
+       "no title text -- only that it is found on its own page",
+       text == "" and status == "" and extra == "widget.delete")
+    ok("review fix 5: 'widget.delete' is never a key in old_ids -- using it directly as a rule "
+       "id is not an old-id problem at all, it is just not a rule",
+       is_old is False)
+
+    text, status, extra, is_old = pick.resolve_text("widget.l.ghost-link", BOOK_TEXT)
+    ok("an id the book knows (has() true) but truly carries no rule text comes back blank, "
+       "found on itself",
+       text == "" and extra == "widget.l.ghost-link")
+    ok("review fix 5: a link id with no rule text is not an old id either", is_old is False)
+
+    text, status, extra, is_old = pick.resolve_text("widget.totally-unknown", BOOK_TEXT)
+    ok("an id the book never defines at all comes back blank with no found_on at all",
+       text == "" and extra is None)
+    ok("review fix 5: an id the book never heard of is not an old id either", is_old is False)
+
+    rules = pick.rules_for(["widget.delete.r.not-empty"], BOOK_TEXT)
+    ok("fix 8 (blocking): rules_for reports the fixed note and found_on, never the action's "
+       "title as the rule's text",
+       rules[0]["text"] == "" and rules[0]["status"] == ""
+       and rules[0]["note"] == "old id, no single rule now; read target_says on its gap row"
+       and rules[0]["found_on"] == "widget.delete"
+       and rules[0]["text"] != "Delete a widget")  # the exact planted fault this guards against
+
+    # review fix 5 (BLOCKING): "widget.delete" names a real CURRENT action, not an old id at
+    # all -- it must never get the "old id" note, which would be a flat lie about why its text
+    # is blank. It gets the plain, correct note instead.
+    rules = pick.rules_for(["widget.delete"], BOOK_TEXT)
+    ok("review fix 5 (blocking): a whole action id used directly gets 'action id, not a rule', "
+       "never the 'old id' note (it was never one)",
+       rules[0]["text"] == "" and rules[0]["note"] == "action id, not a rule; read target_says on its gap row"
+       and rules[0]["found_on"] == "widget.delete")
+
+    rules = pick.rules_for(["widget.l.ghost-link"], BOOK_TEXT)
+    ok("review fix 5 (blocking): same for a link id with no rule of its own -- not an old id, "
+       "so it gets the 'action id, not a rule' note too, plus found_on",
+       rules[0]["text"] == "" and rules[0]["note"] == "action id, not a rule; read target_says on its gap row"
+       and rules[0]["found_on"] == "widget.l.ghost-link")
+
+    rules = pick.rules_for(["widget.totally-unknown"], BOOK_TEXT)
+    ok("...and an id the book never heard of gets the same correct note, with no found_on to report",
+       rules[0]["text"] == "" and rules[0]["note"] == "action id, not a rule; read target_says on its gap row"
+       and "found_on" not in rules[0])
+
+    rules = pick.rules_for(["widget.save.r.former-name"], BOOK_TEXT)
+    ok("rules_for keeps both the original id and the current id it resolved through, when "
+       "that current id is a real rule",
+       rules[0]["id"] == "widget.save.r.former-name" and rules[0].get("current_id") == "widget.save.r.keep-name"
+       and rules[0]["text"] and "note" not in rules[0])
+
+    # ---------------------------------------------------------------- disk_version (fix 6)
+    wf_dir = workflow_dir_with([f"{AID}_3.json", f"{AID}_7.json", f"{BID}_2.json"])
+    ok("disk_version: the highest version on disk wins over an older file for the same id",
+       pick.disk_version(AID, wf_dir) == 7)
+    ok("disk_version: an id with no file on disk at all reports nothing, never a guess",
+       pick.disk_version(CID, wf_dir) is None)
+
+    # ---------------------------------------------------------- existing_tests_for / call_shape_for
+    tests_dir = tests_dir_with({f"{AID}.json": {"automation": AID, "name": "Widget CRUD", "rows": [
+        {"id": "widget-save-keeps-name", "steps": [{"setup": "a-widget"}, {"input": {}, "expect": {"status": "ok"}}]},
+        {"id": "widget-save-second-row", "steps": [{"input": {}, "expect": {"status": "ok"}}]},
+    ]}})
+    et = pick.existing_tests_for(AID, tests_dir)
+    ok("existing_tests_for lists every row id and every setup used",
+       et["row_ids"] == ["widget-save-keeps-name", "widget-save-second-row"] and et["setups_used"] == ["a-widget"])
+    et_missing = pick.existing_tests_for(BID, tests_dir)
+    ok("an automation with no test file yet gets an empty (not missing) existing_tests entry",
+       et_missing["row_ids"] == [] and et_missing["setups_used"] == [])
+
+    cs = pick.call_shape_for(AID, {AID: {"id": "e_ds1", "version": 7}})
+    ok("call_shape_for carries the app's own data source id and resource version",
+       cs == {"automation_id": AID, "data_source_id": "e_ds1", "resource_version": 7})
+    ok("an automation the app never calls gets no call shape, not a guessed one",
+       pick.call_shape_for(BID, {}) is None)
+
+    # ---------------------------------------------------------------- fix 9: object_name
+    ok("object_name reads the object's own name from an ENTITY_TYPE source, dropping the "
+       "trailing _<n> version number",
+       pick.object_name("be:entities/ENTITY_TYPE/tb_file_3.json:69 \"x\"") == "tb_file")
+    ok("object_name returns None for a source naming something else -- a workflow file or "
+       "a frontend file",
+       pick.object_name(f"be:entities/WORKFLOW_DEFINITION/{AID}_3.json:1 \"x\"") is None
+       and pick.object_name("fe:fake.ts:1 \"x\"") is None
+       and pick.object_name("") is None)
+
+    # ---------------------------------------------------------------- fix 9: work_for_row,
+    # every row lands in exactly one of the four kinds of work, kind decided first
+    fake_auto = {"id": AID, "name": "Widget CRUD", "version": 3}
+    ok("work_for_row: a row resolved to an automation is that automation's job",
+       pick.work_for_row(gap("slice.x", "widget.save.r.y"), fake_auto) == ("automation", AID))
+    ok("work_for_row: a be: row naming an object's own entity file, with no automation, is "
+       "that object's job",
+       pick.work_for_row(gap("slice.x", "doc.r.z", source="be:entities/ENTITY_TYPE/tb_doc_1.json:5 \"x\""), None)
+       == ("object", "tb_doc"))
+    ok("work_for_row: a screen id or fe: row with no automation is a UI job",
+       pick.work_for_row(gap("slice.x", "screen.board.save"), None) == ("ui", None))
+    ok("work_for_row: a row that fits none of these gets no work at all",
+       pick.work_for_row(gap("slice.x", "sprocket.r.mystery", source="pm:pages/x.md:1 \"x\""), None) == (None, None))
+    ok("fix 9 (blocking): a missing-action row with no automation resolved is a 'new backend "
+       "item' job, key = the action id, even though its own source is fe: (the caller, not "
+       "the missing item)",
+       pick.work_for_row(gap("slice.x", "file.delete.r.gone", source="fe:x.tsx:1 \"x\"", kind="missing-action"),
+                          None) == ("new backend item", "file.delete"))
+    ok("fix 9 (blocking): a missing-automation-file row is the same kind of job",
+       pick.work_for_row(gap("slice.x", "batch.sweep.r.effect", source="be:x.ts:1 \"x\"",
+                             kind="missing-automation-file"), None) == ("new backend item", "batch.sweep"))
+
+    # review fix 1 (BLOCKING): this REPLACES the old "kind decides FIRST" rule above -- when
+    # the automation ALREADY resolved (its file already exists, the same builder already owns
+    # it), a missing-action/missing-automation-file row joins THAT group, whatever its kind.
+    # The planted bug this guards: 6 real `email-template.*` rows all citing the one existing
+    # "Email template CRUD" automation's file used to land in 6 separate "new backend item"
+    # groups right beside the real CRUD group instead of inside it.
+    ok("review fix 1 (blocking): a backend-item-kind row with its automation ALREADY resolved "
+       "joins that automation's group -- the kind no longer overrides an existing automation",
+       pick.work_for_row(gap("slice.x", "widget.save.r.x", kind="missing-action"), fake_auto)
+       == ("automation", AID))
+    ok("review fix 1 (blocking): same for missing-automation-file",
+       pick.work_for_row(gap("slice.x", "widget.save.r.y", kind="missing-automation-file"), fake_auto)
+       == ("automation", AID))
+
+    # ---------------------------------------------------------------- review fix 2: a backend
+    # item row with NO automation resolved, keyed by the hex id its source names -- not by a
+    # screen id, and never one group per citing row for the SAME missing automation.
+    ok("review fix 2: a hex id named in the source, no automation found anywhere, keys the "
+       "group by 'missing automation <id>'",
+       pick.missing_automation_key("fe:data/callables.ts:1 \"6ad110665b46b51bd7b27198\"")
+       == "missing automation 6ad110665b46b51bd7b27198")
+    ok("review fix 2: the callable's own name joins the key when the SAME source line shows "
+       "one next to its id",
+       pick.missing_automation_key("fe:data/callables.ts:1 \"export const FOO = "
+                                    "{automationId: '6ad110665b46b51bd7b27198'}\"")
+       == "missing automation 6ad110665b46b51bd7b27198 (FOO)")
+    ok("review fix 2: a source naming no hex id at all gives no missing-automation key",
+       pick.missing_automation_key("fe:data/callables.ts:1 \"export const FOO = {\"") is None
+       and pick.missing_automation_key("") is None)
+    ok("review fix 2: two DIFFERENT book ids whose source names the SAME missing hex id key "
+       "the SAME string -- so they merge into one group, not two",
+       pick.missing_automation_key("fe:callables.ts:1 \"'6ad110665b46b51bd7b27198'\"")
+       == pick.missing_automation_key("fe:other.ts:9 \"automationId: '6ad110665b46b51bd7b27198'\""))
+
+    ok("review fix 2: with no hex id in its source, a backend item row keys by its own action "
+       "id (ids.action_of)",
+       pick._backend_item_key("batch.sweep.r.effect") == "batch.sweep")
+    ok("review fix 2: a thing-level id with no two-part action of its own (a history/keep/... "
+       "row) falls back to the raw book id, same as before",
+       pick._backend_item_key("gadget.history.writes") == "gadget.history.writes")
+    ok("review fix 2 (blocking): a screen id -- whether action_of resolves it from a deeper "
+       "control id or it already IS one -- is never used as a backend-item key",
+       pick._backend_item_key("screen.admin-limits.enforce") is None
+       and pick._backend_item_key("screen.admin-limits") is None)
+
+    ok("review fix 2 (blocking): work_for_row for a backend-item row with a hex id in its "
+       "source uses the missing-automation key, not the action id",
+       pick.work_for_row(gap("slice.x", "communication-limit.save", kind="missing-action",
+                             source="fe:data/callables.ts:1 \"6ad110665b46b51bd7b27198\""), None)
+       == ("new backend item", "missing automation 6ad110665b46b51bd7b27198"))
+    ok("review fix 2 (blocking): a backend-item row whose own book id IS a screen id, with no "
+       "hex id in its source either, gets no work at all -- never keyed by the screen id",
+       pick.work_for_row(gap("slice.x", "screen.admin-limits.enforce", kind="missing-automation-file",
+                             source="fe:data/callables.ts:1 \"export const FOO = {\""), None)
+       == (None, None))
+    ok("review fix 2: the reason given for that unplaced row says a person must pick which "
+       "backend item it means, not the generic 'no automation found' message",
+       pick._unplaced_reason(gap("slice.x", "screen.admin-limits.enforce", kind="missing-automation-file",
+                                  source="fe:data/callables.ts:1 \"export const FOO = {\""))
+       == "screen row names no backend item; a person must say which")
+
+    # ---------------------------------------------------------------- fix 11: counts_as_ui
+    ok("counts_as_ui: a missing-action row's fe: source does not count as a frontend fix -- "
+       "the fix is the missing backend item, not the caller",
+       pick.counts_as_ui(gap("slice.x", "file.delete.r.gone", source="fe:x.tsx:1 \"x\"", kind="missing-action"))
+       is False)
+    ok("counts_as_ui: an ordinary fe: row (no backend-item kind) does count",
+       pick.counts_as_ui(gap("slice.x", "widget.save.t.note", source="fe:x.tsx:1 \"x\"")) is True)
+
+    # ---------------------------------------------------------- build_batch: the original planted faults
+    work = gaps_dir_with([
+        gap("slice.widget-save", "widget.save.r.keep-name"),
+        gap("slice.widget-save", "widget.save.r.silent"),   # planted fault: no book text for this one
+        gap("slice.widget-delete", "widget.delete.r.confirm"),
+        gap("slice.widget-move", "widget.r.who-may", source=f"be:entities/WORKFLOW_DEFINITION/{CID}_4.json:9 \"x\""),
+        # a reference-doc source (a doc page with no code behind it yet) is neither a screen id
+        # nor an fe: source nor an ENTITY_TYPE object file, so it has no work at all.
+        gap("slice.sprocket-mystery", "sprocket.r.mystery", source="pm:pages/nowhere.md:1 \"nothing\""),
+        gap("slice.widget-board-ui", "screen.widget-board.save-button"),
+    ])
+    tickets = [
+        {"ticket": "W-SAVE", "slice": "slice.widget-save"},
+        {"ticket": "W-DELETE", "slice": "slice.widget-delete"},
+        {"ticket": "W-MOVE", "slice": "slice.widget-move"},
+        {"ticket": "W-MYSTERY", "slice": "slice.sprocket-mystery"},
+        {"ticket": "W-UI-ONLY", "slice": "slice.widget-board-ui"},
+    ]
+    groups, ungrouped = pick.build_batch(tickets, work, actions_by_id, automations_by_id, BOOK_TEXT,
+                                          tests_dir, {AID: {"id": "e_ds1", "version": 7}}, ("confirmed",))
+
+    g_aid = find_group(groups, "automation", AID)
+    ok("planted: two tickets on the same automation land in one group",
+       g_aid is not None and sorted(g_aid["tickets"]) == ["W-DELETE", "W-SAVE"])
+
+    silent = next(r for r in g_aid["rules"] if r["id"] == "widget.save.r.silent")
+    ok("planted: a rule id with no book text at all is reported (a note), not dropped silently",
+       silent["text"] == "")
+    ok("review fix 5: this id is not in the book's old_ids map at all, so it gets the plain "
+       "'action id, not a rule' note, never the 'old id' one",
+       silent.get("note") == "action id, not a rule; read target_says on its gap row"
+       and "found_on" not in silent)
+
+    g_cid = find_group(groups, "automation", CID)
+    ok("a thing-level rule resolved only through its source line still forms its own group",
+       g_cid is not None and g_cid["tickets"] == ["W-MOVE"])
+
+    g_ui = find_group(groups, "ui")
+    ok("planted: a frontend-only ticket gets work ui, automation null and is_ui true",
+       g_ui is not None and g_ui["tickets"] == ["W-UI-ONLY"] and g_ui["is_ui"] is True
+       and g_ui["automation_name"] is None)
+
+    mystery = next((u for u in ungrouped if u["ticket"] == "W-MYSTERY"), None)
+    ok("planted: a ticket with no matching work at all goes to ungrouped with a reason",
+       mystery is not None and "sprocket.r.mystery" in mystery["reason"])
+
+    ok("an automation no ticket touches never gets a group of its own", find_group(groups, "automation", BID) is None)
+
+    # ---------------------------------------------------------- a ticket spanning two automations
+    work2 = gaps_dir_with([
+        gap("slice.widget-both", "widget.save.r.keep-name"),
+        gap("slice.widget-both", "widget.r.who-may", source=f"be:entities/WORKFLOW_DEFINITION/{CID}_4.json:9 \"x\""),
+    ])
+    groups2, ungrouped2 = pick.build_batch(
+        [{"ticket": "W-BOTH", "slice": "slice.widget-both"}], work2, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",))
+    g2_aid, g2_cid = find_group(groups2, "automation", AID), find_group(groups2, "automation", CID)
+    ok("a ticket whose rows name two different automations joins both groups, each with only its own rule",
+       g2_aid is not None and g2_cid is not None and not ungrouped2
+       and [r["id"] for r in g2_aid["rules"]] == ["widget.save.r.keep-name"]
+       and [r["id"] for r in g2_cid["rules"]] == ["widget.r.who-may"])
+
+    # ---------------------------------------------------------- a ticket with 0 gap rows for its slice
+    groups3, ungrouped3 = pick.build_batch(
+        [{"ticket": "W-EMPTY", "slice": "slice.nothing-here"}], work, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",))
+    ok("a ticket with zero gap rows for its slice is reported, never silently skipped",
+       not groups3 and ungrouped3 == [{"ticket": "W-EMPTY", "reason": "no confirmed gap rows found for slice slice.nothing-here"}])
+
+    # ---------------------------------------------------------------- fix 9 (BLOCKING): a
+    # missing-action row never lands in the UI group, and a be: ENTITY_TYPE row that names no
+    # automation lands in its own object group instead of staying unplaced
+    work_f9 = gaps_dir_with([
+        gap("slice.file-delete", "file.delete.r.gone", source="fe:fileCard.tsx:1 \"delete\"", kind="missing-action"),
+        gap("slice.file-delete", "screen.image-card.delete"),  # a real, separate screen control row
+        gap("slice.doc-object", "doc.r.has-filter", source="be:entities/ENTITY_TYPE/tb_doc_7.json:12 \"x\""),
+    ])
+    groups_f9, ungrouped_f9 = pick.build_batch(
+        [{"ticket": "T-FILE", "slice": "slice.file-delete"}, {"ticket": "T-DOC", "slice": "slice.doc-object"}],
+        work_f9, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",))
+    g_backend_item = find_group(groups_f9, "new backend item", "file.delete")
+    ok("fix 9 (blocking): a missing-action row is its own 'new backend item' group, never "
+       "swept into the UI group because its source line happens to be fe:",
+       g_backend_item is not None and g_backend_item["tickets"] == ["T-FILE"] and g_backend_item["is_ui"] is False)
+    g_ui_f9 = find_group(groups_f9, "ui")
+    ok("fix 9: that same ticket's OTHER row, a real screen control, still lands in the UI group",
+       g_ui_f9 is not None and [r["id"] for r in g_ui_f9["rules"]] == ["screen.image-card.delete"])
+    g_obj = find_group(groups_f9, "object", "tb_doc")
+    ok("fix 9 (blocking): a backend row naming an object's own entity file, with no automation "
+       "behind it, is that object's job -- not left unplaced",
+       g_obj is not None and g_obj["tickets"] == ["T-DOC"])
+    ok("no row of this scenario was left ungrouped", not ungrouped_f9)
+
+    # ---------------------------------------------------------------- fix 10 (BLOCKING): a
+    # ticket with even one truly unplaced row goes to ungrouped WHOLE -- its other, placeable
+    # row does not half-enter a group on its own
+    work_f10 = gaps_dir_with([
+        gap("slice.mix-stuck", "sprocket.r.mystery", source="pm:pages/nowhere.md:1 \"nothing\""),  # unplaceable
+        gap("slice.mix-stuck", "screen.widget-board.save-button"),                                 # placeable (ui)
+    ])
+    groups_f10, ungrouped_f10 = pick.build_batch(
+        [{"ticket": "T-STUCK", "slice": "slice.mix-stuck"}], work_f10, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",))
+    ok("fix 10 (blocking): a ticket with one unplaced row and one placeable row goes to "
+       "ungrouped WHOLE -- the placeable row never half-enters the UI group on its own",
+       not groups_f10 and len(ungrouped_f10) == 1 and ungrouped_f10[0]["ticket"] == "T-STUCK")
+    ok("fix 10: the ticket's reason names how many rows had no work, and why",
+       "1 of 2 row(s) found no work" in ungrouped_f10[0]["reason"]
+       and "sprocket.r.mystery" in ungrouped_f10[0]["reason"])
+
+    # ---------------------------------------------------------------- review fix 1 (BLOCKING):
+    # 6 missing-action rows all citing one EXISTING automation's file (DID, "Sprocket CRUD")
+    # join that ONE automation group, not 6 separate "new backend item" groups beside it -- the
+    # real bug: 6 `email-template.*` rows citing "Email template CRUD"'s file.
+    sprocket_src = f"be:entities/WORKFLOW_DEFINITION/{DID}_11.json:1042 \"def known = [...]\""
+    work_rf1 = gaps_dir_with([
+        gap("slice.sprocket-approve", "sprocket.approve", source=sprocket_src, kind="missing-action"),
+        gap("slice.sprocket-create", "sprocket.create", source=sprocket_src, kind="missing-action"),
+        gap("slice.sprocket-lock", "sprocket.lock-content", source=sprocket_src, kind="missing-action"),
+        gap("slice.sprocket-rename", "sprocket.rename.r.x", source=sprocket_src, kind="missing-action"),
+        gap("slice.sprocket-move", "sprocket.move", source=sprocket_src, kind="missing-automation-file"),
+        gap("slice.sprocket-dup", "sprocket.duplicate", source=sprocket_src, kind="missing-automation-file"),
+        # an ordinary, already-working rule on the SAME automation -- it already formed this
+        # group before the fix; the 6 rows above must land beside it, not next to it.
+        gap("slice.sprocket-ordinary", "sprocket.r.ordinary", source=sprocket_src),
+    ])
+    rf1_tickets = [{"ticket": f"T-SPR-{i}", "slice": s} for i, s in enumerate([
+        "slice.sprocket-approve", "slice.sprocket-create", "slice.sprocket-lock", "slice.sprocket-rename",
+        "slice.sprocket-move", "slice.sprocket-dup", "slice.sprocket-ordinary"])]
+    groups_rf1, ungrouped_rf1 = pick.build_batch(
+        rf1_tickets, work_rf1, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",))
+    ok("review fix 1 (blocking): no 'new backend item' group exists at all for this scenario -- "
+       "every row joined the real automation group instead",
+       not [g for g in groups_rf1 if g["work"] == "new backend item"])
+    g_did = find_group(groups_rf1, "automation", DID)
+    ok("review fix 1 (blocking): all 7 tickets -- the 6 missing-action/file ones and the "
+       "ordinary one -- land in the ONE 'Sprocket CRUD' automation group",
+       g_did is not None and sorted(g_did["tickets"]) == sorted(t["ticket"] for t in rf1_tickets))
+    ok("no row of this scenario was left ungrouped", not ungrouped_rf1)
+
+    # ---------------------------------------------------------------- review fix 2 (BLOCKING):
+    # two DIFFERENT tickets whose rows cite the SAME still-missing automation id (no file, no
+    # inventory entry anywhere) merge into ONE 'new backend item' group; a ticket whose row
+    # names only a screen id, with no hex id either, is held back in ungrouped instead of
+    # polluting a screen-keyed group other missing automations would also fall into.
+    missing_src = f"fe:data/callables.ts:1 \"'{EID}'\""
+    work_rf2 = gaps_dir_with([
+        gap("slice.limit-write-1", "communication-limit.save", source=missing_src, kind="missing-action"),
+        gap("slice.limit-write-2", "communication-limit.history.writes", source=missing_src,
+            kind="missing-automation-file"),
+        gap("slice.limit-write-screen", "screen.admin-communication-limits.enforce-limits",
+            source="fe:data/callables.ts:1 \"export const COMMUNICATION_LIMIT_WRITE = {\"",
+            kind="missing-automation-file"),
+    ])
+    groups_rf2, ungrouped_rf2 = pick.build_batch(
+        [{"ticket": "T-LIMIT-1", "slice": "slice.limit-write-1"}, {"ticket": "T-LIMIT-2", "slice": "slice.limit-write-2"},
+         {"ticket": "T-LIMIT-SCREEN", "slice": "slice.limit-write-screen"}],
+        work_rf2, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",))
+    g_missing = find_group(groups_rf2, "new backend item", f"missing automation {EID}")
+    ok("review fix 2 (blocking): two different tickets citing the same missing automation id "
+       "merge into ONE 'new backend item' group, not two",
+       g_missing is not None and sorted(g_missing["tickets"]) == ["T-LIMIT-1", "T-LIMIT-2"])
+    screen_stuck = next((u for u in ungrouped_rf2 if u["ticket"] == "T-LIMIT-SCREEN"), None)
+    ok("review fix 2 (blocking): the screen-only ticket is held back in ungrouped with the "
+       "specific reason, never swept into any missing-automation group",
+       screen_stuck is not None and "screen row names no backend item" in screen_stuck["reason"])
+
+    # ---------------------------------------------------------- fix 2: a shared row is
+    # never copied into more than one group
+    work_f2 = gaps_dir_with([
+        gap("slice.doc-spread", "doc.r.who-may", source=f"be:entities/WORKFLOW_DEFINITION/{CID}_4.json:9 \"x\""),
+        gap("slice.doc-spread", "doc.other.r.who-may2", source=f"be:entities/WORKFLOW_DEFINITION/{BID}_1.json:9 \"x\""),
+        gap("slice.doc-spread", "doc.r.frontend-note", source="fe:docNotes.ts:1 \"note\""),
+    ])
+    groups_f2, ungrouped_f2 = pick.build_batch(
+        [{"ticket": "T-SPREAD", "slice": "slice.doc-spread"}], work_f2, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",))
+    g_cid_f2 = find_group(groups_f2, "automation", CID)
+    g_bid_f2 = find_group(groups_f2, "automation", BID)
+    g_ui_f2 = find_group(groups_f2, "ui")
+    ok("fix 2: each group gets only the rows resolved to it -- a shared frontend row is not "
+       "copied into every automation's group",
+       [r["id"] for r in g_cid_f2["rules"]] == ["doc.r.who-may"]
+       and [r["id"] for r in g_bid_f2["rules"]] == ["doc.other.r.who-may2"]
+       and [r["id"] for r in g_ui_f2["rules"]] == ["doc.r.frontend-note"])
+    ok("fix 2: that one frontend row appears once in the whole batch, not three times",
+       sum(len(g["gaps"]) for g in groups_f2) == 3)
+    ok("fix 2: every row of this ticket found exactly one home", not ungrouped_f2)
+    ok("fix 5: a row resolved only through its source line adds nothing to actions",
+       g_cid_f2["actions"] == [] and g_bid_f2["actions"] == [])
+    ok("gaps entries carry the gap row's own target_says and code_does, not only its source",
+       all({"target_says", "code_does"} <= set(g["gaps"][0].keys()) for g in (g_cid_f2, g_bid_f2, g_ui_f2)))
+
+    # ---------------------------------------------------------- fix 4: is_ui does not
+    # spread from one ticket in a group to every ticket sharing that group
+    work_f4 = gaps_dir_with([
+        gap("slice.widget-a", "widget.save.r.keep-name", source="be:widgetBackend.ts:2 \"keep\""),
+        gap("slice.widget-a", "widget.save.t.confirm-note", source="fe:widgetUi.tsx:1 \"confirm\""),
+        gap("slice.widget-b", "widget.delete.r.confirm", source="be:widgetBackend.ts:9 \"x\""),
+    ])
+    groups_f4, ungrouped_f4 = pick.build_batch(
+        [{"ticket": "T-A", "slice": "slice.widget-a"}, {"ticket": "T-B", "slice": "slice.widget-b"}],
+        work_f4, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",))
+    g_aid_f4 = find_group(groups_f4, "automation", AID)
+    ok("fix 4: a group's is_ui is true once any of its own rows is frontend-sourced",
+       g_aid_f4["is_ui"] is True and sorted(g_aid_f4["tickets"]) == ["T-A", "T-B"])
+    ok("fix 4: but ui_tickets names only the ticket that put a frontend row there -- T-B's own "
+       "row never touched the UI and must not be listed",
+       g_aid_f4["ui_tickets"] == ["T-A"])
+    ok("fix 5: the group's actions list carries each resolved action's job value",
+       sorted(g_aid_f4["actions"], key=lambda a: a["id"]) ==
+       [{"id": "widget.delete", "value": None}, {"id": "widget.save", "value": "save_widget"}])
+    ok("no row of this scenario was left ungrouped", not ungrouped_f4)
+
+    # review fix 3: a frontend-sourced row inside an AUTOMATION group ("widget.save.t.confirm-note")
+    # shows its OWN work as "ui" on its gaps entry, even though the group itself (and its OTHER
+    # row, the be: one) stays work "automation" -- this is the "7 fe fixes inside the Schedule
+    # save automation group" case from real data.
+    by_bid_f4 = {g["book_id"]: g for g in g_aid_f4["gaps"]}
+    ok("review fix 3: a backend-sourced row in an automation group keeps the group's own work",
+       by_bid_f4["widget.save.r.keep-name"]["work"] == "automation")
+    ok("review fix 3 (blocking): a frontend-sourced row in the SAME automation group is "
+       "tagged work 'ui' on itself, never 'automation' -- a reader must see it is the frontend "
+       "side of the fix without re-deriving it from the source line",
+       by_bid_f4["widget.save.t.confirm-note"]["work"] == "ui")
+    ok("review fix 3: the group's own work field stays the backend kind, not overridden to ui "
+       "just because one of its rows is frontend-sourced",
+       g_aid_f4["work"] == "automation")
+    ok("review fix 3: the group carries a ui_rows count of exactly its own frontend-sourced "
+       "rows -- one of the two rows here, not both",
+       g_aid_f4["ui_rows"] == 1)
+
+    # review fix 4: a gaps entry carries the gap row's OWN id (never the same as its book id in
+    # this sample) and its kind, with book_id kept as its own separate field.
+    ok("review fix 4: a gaps entry's id is the gap row's own id, not a copy of its book_id",
+       by_bid_f4["widget.save.r.keep-name"]["id"] != by_bid_f4["widget.save.r.keep-name"]["book_id"]
+       and by_bid_f4["widget.save.r.keep-name"]["book_id"] == "widget.save.r.keep-name")
+    ok("review fix 4: a gaps entry carries its own kind field too", "kind" in by_bid_f4["widget.save.r.keep-name"])
+
+    # ---------------------------------------------------------- fix 6: version from disk,
+    # not the (stale) inventory snapshot
+    work_f6 = gaps_dir_with([gap("slice.widget-ver", "widget.save.r.keep-name", source="be:x.ts:1 \"x\"")])
+    groups_f6, _ = pick.build_batch(
+        [{"ticket": "T-VER", "slice": "slice.widget-ver"}], work_f6, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",), workflow_dir=wf_dir)
+    g_ver = find_group(groups_f6, "automation", AID)
+    ok("fix 6: with a workflow dir to read, the real on-disk version wins, and the stale "
+       "inventory version is kept alongside it, not silently dropped",
+       g_ver["version"] == 7 and g_ver["inventory_version"] == 3)
+
+    groups_f6b, _ = pick.build_batch(
+        [{"ticket": "T-VER2", "slice": "slice.widget-ver"}], work_f6, actions_by_id, automations_by_id, BOOK_TEXT,
+        tests_dir, {}, ("confirmed",), workflow_dir=None)
+    g_ver2 = find_group(groups_f6b, "automation", AID)
+    ok("fix 6: with no workflow dir to read, the inventory version is used and not relabeled",
+       g_ver2["version"] == 3 and "inventory_version" not in g_ver2)
+
+    # ---------------------------------------------------------- the whole CLI, end to end
+    with tempfile.TemporaryDirectory() as d:
+        tickets_path = os.path.join(d, "tickets.json")
+        with open(tickets_path, "w") as f:
+            json.dump(tickets, f)
+        out_path = os.path.join(d, "batch.json")
+        book_dir = os.path.join(d, "book")
+        os.makedirs(os.path.join(book_dir, "widget"))
+        with open(os.path.join(book_dir, "widget", "save.md"), "w") as f:
+            f.write(
+                "---\nid: widget.save\nkind: action\nthing: widget\nverb: update\nstatus: today\n---\n\n"
+                "# Save a widget\n\n"
+                "#### widget.save.r.keep-name\n"
+                "**The system shall** keep the widget's name on save.\n\n"
+                "```rule\nid: widget.save.r.keep-name\nstatus: today\n"
+                "sources:\n  - fe:fake.ts:1 \"keep the name\"\n```\n"
+            )
+        rc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
+             "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
+             "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir")],
+            capture_output=True, text=True,
+        )
+        ok(f"the CLI runs end to end and exits 0 (stderr: {rc.stderr.strip()[-300:]})", rc.returncode == 0)
+        batch = json.load(open(out_path))
+        ok("the written batch.json has the same shape build_batch returned directly",
+           {(g["work"], g["automation"] or g["object"] or g["action"]) for g in batch["groups"]}
+           == {(g["work"], g["automation"] or g["object"] or g["action"]) for g in groups}
+           and len(batch["ungrouped"]) == len(ungrouped))
+        ok("fix 10: the written batch.json carries no unplaced_rows field any more -- an "
+           "unplaced row now holds its WHOLE ticket back in ungrouped instead",
+           "unplaced_rows" not in batch)
+
+    print(f"all pick tests passed ({checks} checks)")
+
+
+if __name__ == "__main__":
+    main()

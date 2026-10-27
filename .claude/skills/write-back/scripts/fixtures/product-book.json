@@ -1,0 +1,5 @@
+{
+  "app": { "name": "Taskboard", "slug": "taskboard" },
+  "folders": { "book": "prd", "work": "prd-work", "frontend": "app", "backend": "backend", "reference_docs": null },
+  "reference": { "aliases": ["pm"], "name": "the PM team", "floor_decision": "pm-is-the-reference" }
+}

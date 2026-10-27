@@ -1,0 +1,35 @@
+{
+  "status": "SUCCESS",
+  "rows": [
+    {
+      "properties": {
+        "identifier": "FIX-1",
+        "title": "[slice.widget-delete] widget delete",
+        "createdTime": 1000,
+        "cf": {
+          "e_fake_field_book_id": {"v": "slice.widget-delete"},
+          "e_fake_field_severity": {"v": ["e_fake_severity_part_way"]}
+        }
+      }
+    },
+    {
+      "properties": {
+        "identifier": "FIX-2",
+        "title": "[slice.widget-privacy] widget privacy",
+        "createdTime": 2000,
+        "cf": {
+          "e_fake_field_book_id": {"v": "slice.widget-privacy"},
+          "e_fake_field_severity": {"v": ["e_fake_severity_privacy"]}
+        }
+      }
+    },
+    {
+      "properties": {
+        "identifier": "FIX-3",
+        "title": "a ticket made before the Book id field existed",
+        "createdTime": 3000,
+        "cf": {}
+      }
+    }
+  ]
+}

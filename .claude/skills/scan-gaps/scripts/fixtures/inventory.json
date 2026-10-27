@@ -1,0 +1,27 @@
+{
+  "stack": "sample",
+  "made_at": "2026-01-20T10:00:00Z",
+  "sources": [
+    {"root": "sample-src", "kind": "backend", "alias": "app"}
+  ],
+  "things": [
+    {"id": "customer", "table": "customers", "source": "app:server/billing.py:2 \"customers\""},
+    {"id": "invoice", "table": "invoices", "source": "app:server/billing.py:3 \"invoices\""}
+  ],
+  "actions": [
+    {"id": "customer.create", "thing": "customer", "verb": "create", "writes": ["customers"], "writes_through_calls": [],
+     "started_from": [{"kind": "screen", "ref": "screen.customer-list.new-customer", "source": "app:web/CustomerList.tsx:3 \"api.createCustomer(name, email)\""}],
+     "source": "app:server/billing.py:7 \"def create_customer(name, email):\""},
+    {"id": "invoice.create", "thing": "invoice", "verb": "create", "writes": ["invoices"], "writes_through_calls": [],
+     "started_from": [{"kind": "screen", "ref": "screen.invoice-list.new-invoice", "source": "app:web/InvoiceList.tsx:3 \"api.createInvoice(customer.id, amount)\""}],
+     "source": "app:server/billing.py:13 \"def create_invoice(customer_id, amount):\""}
+  ],
+  "screen_controls": [
+    {"id": "screen.customer-list.new-customer", "label": "New customer", "calls": "createCustomer", "source": "app:web/CustomerList.tsx:3 \"New customer\""},
+    {"id": "screen.invoice-list.new-invoice", "label": "New invoice", "calls": "createInvoice", "source": "app:web/InvoiceList.tsx:3 \"New invoice\""}
+  ],
+  "automations": [],
+  "kinds": [],
+  "json_id_paths": [],
+  "gaps": {"actions_with_no_start": [], "frontend_ids_with_no_automation": [], "controls_with_unmatched_job": []}
+}

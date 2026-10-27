@@ -1,0 +1,46 @@
+[
+ {
+  "case": "case.label-blue-north",
+  "question": "how many blue widgets are left in the north shop?",
+  "label": "All blue widgets in the north shop",
+  "source_calls": "read_trace(cs_5610): modelCalls[].toolCalls[].arguments",
+  "tool_calls": [
+   {
+    "tool": "count_widgets",
+    "at": "2026-01-12T10:57:12Z",
+    "args": {
+     "shop": "north",
+     "mode": "count",
+     "rule": {
+      "join": "and",
+      "children": [
+       {"field": "colour", "op": "is", "value": "blue"}
+      ]
+     }
+    }
+   }
+  ],
+  "constraints": {
+   "shop:north": {
+    "says": ["\\bnorth shop\\b", "\\bin the north\\b"],
+    "entailed_by": [{"arg": "shop", "equals": "north"}],
+    "discriminator": "Widgets in the north shop."
+   },
+   "shop:south": {
+    "says": ["\\bsouth shop\\b", "\\bin the south\\b"],
+    "entailed_by": [{"arg": "shop", "equals": "south"}],
+    "discriminator": "Widgets in the south shop."
+   },
+   "colour:blue": {
+    "says": ["\\bblue\\b"],
+    "entailed_by": [{"arg": "value", "equals": "blue"}, {"arg": "colour", "equals": "blue"}],
+    "discriminator": "Every blue one."
+   },
+   "filtered": {
+    "says": ["\\bmatching\\b", "\\bthat match\\b"],
+    "entailed_by": [{"arg": "rule.children", "nonempty": true}],
+    "discriminator": "The ones matching a rule."
+   }
+  }
+ }
+]

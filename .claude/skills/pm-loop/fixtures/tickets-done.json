@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "properties": {
+        "identifier": "FIX-10",
+        "title": "[slice.widget-delete] widget delete",
+        "cf": {"e_fake_field_book_id": {"v": "slice.widget-delete"}}
+      }
+    },
+    {
+      "properties": {
+        "identifier": "FIX-11",
+        "title": "[slice.widget-clone] widget clone",
+        "cf": {"e_fake_field_book_id": {"v": "slice.widget-clone"}}
+      }
+    },
+    {
+      "properties": {
+        "identifier": "FIX-12",
+        "title": "[slice.widget-privacy] widget privacy",
+        "cf": {"e_fake_field_book_id": {"v": "slice.widget-privacy"}}
+      }
+    }
+  ]
+}

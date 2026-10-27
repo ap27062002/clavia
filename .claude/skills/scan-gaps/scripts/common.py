@@ -1,0 +1,128 @@
+"""Shared by every scan-gaps script.
+
+It finds write-prd's book reader and uses it. It does not read books itself.
+It holds the gap kinds, the severities, and the shape of one gap row.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import settings  # noqa: E402  (the plugin's product-book.json reader)
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SKILL = os.path.dirname(HERE)
+# write-prd lives beside this skill. Its parse.py reads a book; we reuse it.
+BOOK_SCRIPTS = os.path.join(os.path.dirname(SKILL), "write-prd", "book", "scripts")
+if not os.path.isdir(BOOK_SCRIPTS):
+    sys.exit(f"write-prd not found at {BOOK_SCRIPTS}. scan-gaps needs it beside this skill.")
+sys.path.insert(0, BOOK_SCRIPTS)
+
+import md  # noqa: E402,F401  (write-prd)
+from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
+from parse import SRC, parse, sections  # noqa: E402,F401  (write-prd)
+
+KINDS = {
+    "missing-action": "the target has an action the code does not have, or a button asks for a job the code does not do",
+    "missing-screen-control": "the target has a screen control the code does not have",
+    "rule-differs": "the code follows a rule differently from the target",
+    "ripple-differs": "an action does something to a linked thing that the target does not say",
+    "part-way-differs": "people part way through get something the target does not say",
+    "privacy": "personal data is kept, copied or not erased against the target",
+    "access": "who may do it differs from the target, or a check is missing",
+    "stale-code": "code that nothing starts, or that the target does not want",
+    "missing-automation-file": "the frontend calls an automation that has no saved file",
+    "missing-catalogue-entry": "the code's own catalogue (a filter, trigger or step kind) names "
+                                "an entry the target has no row of its own for -- a mention "
+                                "inside another page's table cell does not count (#833)",
+    "sibling-differs": "two actions of the same verb on sibling things answer a cross-cutting "
+                        "concern differently: one page settles it and the other never mentions it",
+}
+# worst first; gaps.md lists rows in this order
+SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
+STATUSES = ["candidate", "confirmed", "dropped"]
+ROW_KEYS = ["id", "kind", "book_id", "part", "target_says", "code_does", "source", "severity",
+            "slice", "status", "reason", "found_by", "hint"]
+UNPLACED = "unplaced"
+
+
+def work_dir(book):
+    """The work folder: folders.work from product-book.json when `book` is the settings' book folder,
+    else <book>-work beside the book."""
+    here = os.path.abspath(book).rstrip(os.sep)
+    s = settings.load()
+    if s.folder("book") and str(s.folder("book")) == here and s.folder("work"):
+        return str(s.folder("work"))
+    return here + "-work"
+
+
+def row(kind, book_id, part, target_says, code_does, source="", severity="normal", slice_="",
+        status="candidate", reason="", found_by="find.py", hint="", rid=None):
+    return {"id": rid or f"{kind}:{book_id}", "kind": kind, "book_id": book_id, "part": part,
+            "target_says": target_says, "code_does": code_does, "source": source, "severity": severity,
+            "slice": slice_, "status": status, "reason": reason, "found_by": found_by, "hint": hint}
+
+
+def is_slice_id(v):
+    """slice.<thing>-<slug>, in the book's id grammar."""
+    return shape((v or "").strip()) == "slice"
+
+
+def load_json(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as fh:
+        json.dump(data, fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
+
+
+def inventory_ids(inv):
+    """Every id the inventory names: things, actions, controls, automations, missing automation ids."""
+    out = set()
+    for key in ("things", "actions", "screen_controls", "automations"):
+        out |= {r["id"] for r in inv.get(key, []) if r.get("id")}
+    for r in (inv.get("gaps") or {}).get("frontend_ids_with_no_automation", []):
+        out.add(r.get("automation_id", ""))
+    return out - {""}
+
+
+def aliases(inv, book_dirs, inv_dir="."):
+    """alias -> folder, from each book's README alias table and the inventory sources.
+    The inventory wins: it was read fresh for this run, in whatever checkout (or worktree)
+    the run is in, while a book's README alias table can be stale (todo.2).
+    A relative inventory root is read from the inventory file's folder."""
+    out = {}
+    for d in book_dirs:
+        if d and os.path.isdir(d):
+            out.update(parse(d)["aliases"])
+    for s in (inv or {}).get("sources", []):
+        if s.get("alias"):
+            out[s["alias"]] = os.path.join(inv_dir, os.path.expanduser(s["root"]))
+    return out
+
+
+def quote_found(source, alias_map):
+    """None when the quote is found in its file (near the line is fine), else why not."""
+    m = SRC.fullmatch((source or "").strip())
+    if not m:
+        return "not a source"
+    alias, path, _line, quote = m.groups()
+    base = alias_map.get(alias)
+    if not base:
+        return f"no alias {alias}"
+    full = os.path.join(base, path)
+    if not os.path.isfile(full):
+        return f"no file {alias}:{path}"
+    with open(full, errors="ignore") as fh:
+        return None if quote in fh.read() else f"quote not in {alias}:{path}"
+
+
+def cell(v):
+    """Text safe for one markdown table cell."""
+    return re.sub(r"\s+", " ", str(v or "")).replace("|", "\\|").strip() or "-"

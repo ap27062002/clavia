@@ -1,0 +1,6 @@
+{
+ "id": "send-reminders",
+ "version": 3,
+ "description": "Claims the task, then marks the reminder sent in the same write as the claim, then sends.",
+ "steps": ["find due tasks", "claim and mark sent", "send email"]
+}

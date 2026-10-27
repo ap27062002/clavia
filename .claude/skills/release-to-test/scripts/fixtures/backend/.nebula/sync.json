@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "startedAt": "2026-01-20T11:14:02.000Z",
+  "tenant": "test.tasks.example",
+  "endedAt": "2026-01-20T11:15:40.000Z",
+  "changed": 1,
+  "failed": 0
+}

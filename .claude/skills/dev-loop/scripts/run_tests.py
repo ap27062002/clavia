@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+"""Run the backend test rows for some automations, without an agent.
+
+Each automation has one test file, `tests/automations/<automation id>.json`. Each row says which book
+rule it checks, the calls to make, and what each answer must hold. The file only grows: a row written
+for one ticket stays, so every later change to that automation runs it again.
+
+Two ways to run:
+- draft:    the latest SAVED version, through Nebula's own script tool (`tool-calls.mjs`, run from
+            `<backend>/`). Use it in Dev Testing, before anything is deployed.
+- deployed: the DEPLOYED version, through the same endpoint the app calls, signed in with
+            `<frontend>/.env.local`'s TEST_SESSION_COOKIE, with each automation's own app data source
+            (read from `<frontend>/src/data/`). A setup automation the app never calls runs deployed
+            through Nebula instead.
+
+    python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --automation 6abd3f3718428644f7fef5d3
+    python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --rule form.create.r.starter-document
+    python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode deployed            (every test file)
+
+Prints one line per row and writes every call and answer to `<out>/results.json`, so an agent reads
+the table, never a raw run. Exit 0: every row passed. Exit 1: a row failed. Exit 2: nothing ran, or the
+setup is wrong (a run that checked 0 rows never passes).
+
+Row shape:
+  {"id": "...", "rule": "<book rule id>", "ticket": "TB-289",
+   "steps":   [{"call": "<automation id, default the file's own>", "input": {...},
+                "expect": {"<dotted path>": <value> | {"contains": "..."} | {"exists": true|false}
+                           | {"one_of": [...]} | {"length": n}},
+                "save": {"<name>": "<dotted path>"}}],
+   "cleanup": [<steps, run even when a step failed; checked exactly like a "steps" entry -- a
+               cleanup step with no "expect" asserts nothing, same as before, but one that does
+               name an "expect" fails the row when it is not met (a refused teardown used
+               to be reported as a pass, with whatever it failed to remove left on the tenant and
+               nothing naming it). End a row that creates something with a cleanup step reading
+               it back and expecting it gone, so a silent leak fails the row that caused it>],
+   "leaks": [<optional: free text naming a record this row creates that the harness has no way
+             to remove, and why -- never silent; every run's summary lists every declared leak>]}
+A step may read a stored row instead of calling an automation, for a rule about what is stored that
+no automation returns: {"read": {"object": "tb_email_template", "id": "${tid}"}, "expect": {...}}.
+No automation hands back that row's own id: {"read": {"object": "...", "filters": [{"field": "...",
+"op": "EQUAL", "values": ["${x}"]}]}, "expect": {...}} (the object tool's own filter list; the first
+matching row). The answer is that row's fields plus "id" (or {"missing": true}). It reads through
+Nebula in both modes.
+{"wait": <seconds>, "why": "..."} pauses the row, for a store whose search lags its writes.
+{"setup": "<name>", "with": {...}} runs a shared setup from `tests/automations/_setups.json`
+(for example "approved-email-template"): its steps run in place, their saved values join the
+row's, and its cleanup steps run after the row's own cleanup. Write a setup once, reuse it in
+every file, so no test writer has to learn again how to make the same test data.
+Inside any input or expected value, "${name}" is a saved value, a file or `_vars.json` value, or
+"${run}", a tag unique to this run (name test records "QA ${run} ..." so they can be found and removed),
+or "${row}", the row's id (rows run 4 at a time, so a shared setup names its records with it).
+"""
+import argparse
+import concurrent.futures
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+import settings  # noqa: E402
+
+_S = settings.load()
+ROOT = str(_S.repo_root)
+BACKEND = str(_S.folder("backend"))
+FRONTEND = str(_S.folder("frontend"))
+VAR = re.compile(r"\$\{([\w.]+)\}")
+MISSING = object()
+
+
+class StepError(Exception):
+    """The call itself failed (refused, timed out, the run crashed): not a wrong answer."""
+
+
+# ---------------------------------------------------------------- values and checks
+
+def fill(value, names):
+    """Put saved values into an input or expected value. An unknown name is an error, never ''."""
+    if isinstance(value, dict):
+        return {k: fill(v, names) for k, v in value.items()}
+    if isinstance(value, list):
+        return [fill(v, names) for v in value]
+    if not isinstance(value, str):
+        return value
+    whole = VAR.fullmatch(value)
+    if whole:
+        if whole.group(1) not in names:
+            raise KeyError(whole.group(1))
+        return names[whole.group(1)]
+    def one(m):
+        if m.group(1) not in names:
+            raise KeyError(m.group(1))
+        return str(names[m.group(1)])
+    return VAR.sub(one, value)
+
+
+def get_path(data, path):
+    for part in path.split("."):
+        if isinstance(data, list) and part.isdigit() and int(part) < len(data):
+            data = data[int(part)]
+        elif isinstance(data, dict) and part in data:
+            data = data[part]
+        else:
+            return MISSING
+    return data
+
+
+def check(answer, expect):
+    """Every way the answer breaks `expect`, in plain words. Empty means it passed."""
+    wrong = []
+    for path, want in expect.items():
+        got = get_path(answer, path)
+        shown = "missing" if got is MISSING else json.dumps(got)[:120]
+        if isinstance(want, dict) and len(want) == 1 and next(iter(want)) in ("contains", "exists", "one_of", "length"):
+            op, arg = next(iter(want.items()))
+            ok = {
+                "contains": lambda: got is not MISSING and str(arg).lower() in json.dumps(got).lower(),
+                "exists": lambda: (got is not MISSING and got is not None) == bool(arg),
+                "one_of": lambda: got is not MISSING and got in arg,
+                "length": lambda: isinstance(got, (list, str, dict)) and len(got) == arg,
+            }[op]()
+            if not ok:
+                wrong.append(f"{path}: expected {op} {json.dumps(arg)}, got {shown}")
+        elif got is MISSING or got != want:
+            wrong.append(f"{path}: expected {json.dumps(want)}, got {shown}")
+    return wrong
+
+
+# ---------------------------------------------------------------- the two ways to call
+
+def nebula_scripts():
+    """The folder with Nebula's `tool-calls.mjs`: $NEBULA_SCRIPTS, else the `nebula.scripts` setting."""
+    found = os.environ.get("NEBULA_SCRIPTS") or _S.get("nebula.scripts")
+    if not found:
+        raise SystemExit("run_tests: Nebula's tool-calls.mjs not found; set NEBULA_SCRIPTS "
+                         "or `nebula.scripts` in product-book.json to the folder that holds it")
+    return os.path.expanduser(found)
+
+
+def nebula_call(tool, args, backend=BACKEND, tries=2):
+    for attempt in range(1, tries + 1):
+        try:
+            return nebula_call_once(tool, args, backend)
+        except StepError as e:
+            # A dropped connection or a tenant timeout is retried once; any other refusal is the answer.
+            if attempt == tries or not any(w in str(e) for w in ("could not reach", "No Response received within")):
+                raise
+            time.sleep(3)
+
+
+def nebula_call_once(tool, args, backend):
+    res = subprocess.run(["node", os.path.join(nebula_scripts(), "tool-calls.mjs"), "automation-code", tool, json.dumps(args)],
+                         cwd=backend, capture_output=True, text=True, timeout=200)
+    try:
+        return json.loads(res.stdout)
+    except ValueError:
+        raise StepError(f"{tool}: {(res.stdout or res.stderr).strip()[:300]}")
+
+
+def call_nebula(automation, inputs, run_type):
+    """Run an automation through Nebula and return what its finishing step answered.
+    run_type `workflow_test` is the latest saved draft; `workflow` the deployed version. A
+    deployed API callable answers in `response`; any other run needs its finishing step read back."""
+    run = nebula_call("trigger_workflow_run", {"runType": run_type, "workflowId": automation, "triggerInput": inputs,
+                                               "fullValues": ["response", "nodeExecutions"]})
+    if "response" in run:
+        return run["response"]
+    if "runId" not in run:
+        raise StepError(f"no run started: {json.dumps(run)[:300]}")
+    steps = run.get("nodeExecutions") or []
+    for _ in range(30):
+        # A deployed run is started, not awaited (up to 60 s): it may not be readable, or not finished, yet.
+        if steps and run.get("status") not in ("RUNNING", "QUEUED", None):
+            break
+        time.sleep(2)
+        try:
+            # Nebula cuts a list past 10 items unless asked: a run with 11+ steps loses its finishing step.
+            run = {**run, **nebula_call("inspect_workflow_run", {"runType": run_type, "workflowId": automation,
+                                                                 "runId": run["runId"], "fullValues": ["nodeExecutions"]})}
+            steps = run.get("nodeExecutions") or []
+        except StepError as e:
+            if "No run with id" not in str(e):
+                raise
+    failed = [s for s in steps if s.get("status") == "FAILED"]
+    if failed or run.get("status") == "FAILED":
+        raise StepError(f"run {run['runId']} failed at {failed[0]['name'] if failed else 'an unknown step'}")
+    stops = [s["nodeId"] for s in steps if s.get("type") == "STOP"]
+    if not stops:
+        raise StepError(f"run {run['runId']} ended with no finishing step ({run.get('status')})")
+    seen = nebula_call("inspect_workflow_run", {"runType": run_type, "workflowId": automation,
+                                                "runId": run["runId"], "nodeIds": [stops[-1]]})
+    for node in seen.get("nodes") or []:
+        if node.get("id") == stops[-1]:
+            return (node.get("runDetails") or {}).get("output")
+    raise StepError(f"run {run['runId']}: finishing step {stops[-1]} has no output")
+
+
+SAME_AS_DEPLOYED = {}
+
+
+def draft_is_deployed(automation):
+    """True when the latest saved version is the deployed one, so a draft run runs the deployed
+    code. Asked once per automation per run (open_workflow writes the code to a file, not here)."""
+    if automation not in SAME_AS_DEPLOYED:
+        seen = nebula_call("open_workflow", {"workflowId": automation,
+                                             "outFile": os.path.join(tempfile.gettempdir(), f"run_tests-{automation}.ts")})
+        deployed = seen.get("deployment") or {}
+        SAME_AS_DEPLOYED[automation] = (deployed.get("status") == "DEPLOYED"
+                                        and deployed.get("definitionVersion") == seen.get("version"))
+    return SAME_AS_DEPLOYED[automation]
+
+
+def call_setup_deployed(automation, inputs):
+    """A setup automation the app never calls, in deployed mode. A deployed Nebula run is started,
+    not awaited, and can sit queued for over a minute ; a draft run answers in
+    seconds. When the saved version is the deployed one the code is the same, so run the draft."""
+    return call_nebula(automation, inputs, "workflow_test" if draft_is_deployed(automation) else "workflow")
+
+
+def call_draft(automation, inputs):
+    """Run the latest SAVED version and return what its finishing step answered."""
+    return call_nebula(automation, inputs, "workflow_test")
+
+
+def read_record(spec, backend=BACKEND):
+    """One stored row, by object and id (or, with no id to call for, by `filters`, the object
+    tool's own filter list), through Nebula's object tool. For checks on stored state."""
+    sync = os.path.join(backend, ".nebula", "sync.json")
+    tenant = json.load(open(sync, encoding="utf-8"))["tenant"] if os.path.exists(sync) else ""
+    if not tenant:
+        raise StepError("read: <backend>/.nebula/sync.json names no tenant")
+    if "id" in spec:
+        args = {"host": f"https://{tenant}", "objectId": spec["object"], "recordIds": [spec["id"]]}
+    else:
+        args = {"host": f"https://{tenant}", "objectId": spec["object"], "filters": spec["filters"], "limit": 1}
+    res = subprocess.run(["node", os.path.join(nebula_scripts(), "tool-calls.mjs"), "object", "get_records",
+                          json.dumps(args)], cwd=backend, capture_output=True, text=True, timeout=120)
+    try:
+        got = json.loads(res.stdout)
+    except ValueError:
+        raise StepError(f"read {spec['object']}: {(res.stdout or res.stderr).strip()[:300]}")
+    rows = got.get("records") or got.get("data") or []
+    if not rows:
+        return {"missing": True}
+    return {**(rows[0].get("properties") or {}), "id": rows[0].get("id")}
+
+
+def read_env(*files):
+    env = {}
+    for f in files:
+        if os.path.exists(f):
+            for line in open(f, encoding="utf-8"):
+                if "=" in line and not line.lstrip().startswith("#"):
+                    k, v = line.strip().split("=", 1)
+                    env[k] = v
+    return env
+
+
+def sign_in_roots():
+    """The main checkout first, then this one: a worktree never has its own copy of the gitignored
+    env files, and this checkout's own values win when it does."""
+    try:
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT,
+                                capture_output=True, text=True).stdout.strip()
+    except OSError:
+        common = ""
+    main = os.path.dirname(common) if common.endswith(".git") else ""
+    return [r for r in (main, ROOT) if r]
+
+
+def app_data_sources(app=os.path.join(FRONTEND, "src", "data")):
+    """Each automation's app data source, read from the app's own bindings: the generated
+    `callables.ts` blocks, then any file binding one automation by constants or an object literal.
+    The platform refuses a deployed call through another automation's data source."""
+    found = {}
+    gen = os.path.join(app, "callables.ts")
+    if os.path.exists(gen):
+        for m in re.finditer(r'id: "(e_[0-9a-f]{24})",\s*context: \{[^}]*"resourceVersion": (\d+)\},\s*automationId: "([0-9a-f]{24})"',
+                             open(gen, encoding="utf-8").read()):
+            found[m.group(3)] = {"id": m.group(1), "version": int(m.group(2))}
+    for path in glob.glob(os.path.join(app, "**", "*.ts"), recursive=True):
+        if path.endswith(".test.ts") or path == gen:
+            continue
+        text = open(path, encoding="utf-8").read()
+        consts = {k: int(v) for k, v in re.findall(r"const\s+(\w*RESOURCE_VERSION\w*)\s*=\s*(\d+)", text)}
+        for m in re.finditer(r"automationId:\s*'([0-9a-f]{24})'[^}]{0,300}?dataSourceId:\s*'(e_[0-9a-f]{24})'[^}]{0,200}?resourceVersion:\s*(\w+)", text, re.S):
+            version = int(m.group(3)) if m.group(3).isdigit() else consts.get(m.group(3))
+            if version:
+                found.setdefault(m.group(1), {"id": m.group(2), "version": version})
+        a = re.findall(r"const\s+\w*AUTOMATION_ID\w*\s*=\s*'([0-9a-f]{24})'", text)
+        d = re.findall(r"const\s+\w*DATA_SOURCE_ID\w*\s*=\s*'(e_[0-9a-f]{24})'", text)
+        if len(a) == 1 and len(d) == 1 and len(consts) == 1:
+            found.setdefault(a[0], {"id": d[0], "version": next(iter(consts.values()))})
+    return found
+
+
+def call_deployed(automation, inputs, data_source):
+    """Run the deployed version through the app's own endpoint, as the signed-in test user."""
+    if not data_source:
+        raise StepError(f"{automation}: no app data source binds it (<frontend>/src/data), so it cannot run deployed")
+    env = read_env(*[os.path.join(root, _S.get("folders.frontend"), name) for root in sign_in_roots() for name in (".env", ".env.local")])
+    host, cookie = env.get("TEST_SESSION_HOST", ""), env.get("TEST_SESSION_COOKIE", "")
+    if not host or not cookie:
+        raise SystemExit("run_tests: <frontend>/.env.local needs TEST_SESSION_HOST and TEST_SESSION_COOKIE (see <frontend>/.env.sample)")
+    if "uat" not in host and "qa" not in host and "orbit" not in host:
+        raise SystemExit(f"run_tests: {host} does not look like a test tenant; refusing")
+    app = env.get("VITE_APPLICATION_ID", "")
+    body = {"id": data_source["id"],
+            "context": {"appName": "callables", "resourceName": "callables_call_automation",
+                        "resourceVersion": data_source["version"]},
+            "inputs": {"automationId": automation, "version": "-1", "runtimeConnections": {}, "synchronous": True,
+                       "parameters": {"__internals__": {"m": "BUILDER", "s": f"e_global_{app}", "c": "PLATFORM", "p": "browser"},
+                                      **inputs}},
+            "options": {}}
+    req = urllib.request.Request(f"https://{host}/api/workflow/execute/node?name=run_tests", method="POST",
+                                 data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "Cookie": f"_at={cookie}", "x-ua-app": app,
+                                          "x-ua-app-auth-token": env.get("APP_AUTH_TOKEN", "")})
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                return json.loads(res.read()).get("response")
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                raise SystemExit("run_tests: the test sign-in expired (401); copy a fresh _at cookie into app/.env.local")
+            raise StepError(f"HTTP {e.code}: {e.read()[:300]!r}")
+        except (urllib.error.URLError, OSError) as e:
+            # A dropped connection is one row's error, never the whole run's; one retry, then report it.
+            if attempt == 2:
+                raise StepError(f"network: {e}")
+            time.sleep(2)
+
+
+# ---------------------------------------------------------------- rows
+
+def expand(steps, setups, depth=0):
+    """Replace each {"setup": name} step by that setup's steps; return (steps, its cleanup steps)."""
+    out, cleanup = [], []
+    for step in steps:
+        if "setup" not in step:
+            out.append(step)
+            continue
+        if depth > 3 or step["setup"] not in setups:
+            raise StepError(f"unknown setup {step['setup']!r}" if depth <= 3 else "setups nest too deep")
+        setup = setups[step["setup"]]
+        given = [{"let": step.get("with", {})}] if step.get("with") else []
+        inner, inner_cleanup = expand(setup.get("steps", []), setups, depth + 1)
+        out += given + inner
+        cleanup = list(setup.get("cleanup", [])) + inner_cleanup + cleanup
+    return out, cleanup
+
+
+def run_row(row, suite, call, names, read=read_record, setups=None):
+    """One row: every step in order, then every cleanup step. Returns the row's result."""
+    names = {**names, "row": row["id"]}  # a setup used by two rows at once needs names of its own
+    log, wrong = [], []
+
+    def do(step, is_cleanup):
+        if "let" in step:
+            names.update(fill(step["let"], names))
+            return
+        if "wait" in step:
+            # A store whose search lags its writes (a CONTAINS filter can miss a row for ~40 s)
+            # needs time before the next call; say why in the row, next to the wait.
+            time.sleep(float(step["wait"]))
+            log.append({"wait": step["wait"]})
+            return
+        target = "read" if "read" in step else (step.get("call") or suite["automation"])
+        try:
+            inputs = fill(step.get("read") or step.get("input", {}), names)
+            expect = fill(step.get("expect", {}), names)
+        except KeyError as e:
+            raise StepError(f"unknown value ${{{e.args[0]}}}")
+        source = suite.get("data_source") if target == suite["automation"] else None
+        answer = read(inputs) if "read" in step else call(target, inputs, source)
+        entry = {"call": target, "input": inputs, "answer": answer}
+        if is_cleanup:
+            entry["cleanup"] = True
+        # Logged before `expect`/`save` run, not after: a step whose `save` path is absent from
+        # the answer raises below, and the one row that proves that gap must still leave its own
+        # call and answer behind for a person to diagnose from.
+        log.append(entry)
+        entry["wrong"] = check(answer, expect)
+        wrong.extend(entry["wrong"])
+        for name, path in (step.get("save") or {}).items():
+            got = get_path(answer, path)
+            if got is MISSING:
+                raise StepError(f"save {name}: {path} is not in the answer")
+            names[name] = got
+
+    error = None
+    steps, setup_cleanup = row.get("steps") or [], []
+    try:
+        steps, setup_cleanup = expand(steps, setups or {})
+        for step in steps:
+            do(step, False)
+            if wrong:
+                break
+    except StepError as e:
+        error = str(e)
+    for step in (row.get("cleanup") or []) + setup_cleanup:
+        try:
+            do(step, True)
+        except StepError as e:
+            log.append({"cleanup_error": str(e)})
+    if not row.get("steps"):
+        error = "the row has no steps"
+    status = "error" if error else ("fail" if wrong else "pass")
+    return {"id": row["id"], "rule": row.get("rule", ""), "ticket": row.get("ticket", ""), "status": status,
+            "why": error or "; ".join(wrong), "calls": log, "leaks": row.get("leaks") or []}
+
+
+def load_suites(folder, automations):
+    suites = []
+    for path in sorted(glob.glob(os.path.join(folder, "*.json"))):
+        if os.path.basename(path).startswith("_"):
+            continue
+        suite = json.load(open(path, encoding="utf-8"))
+        suite.setdefault("automation", os.path.basename(path)[:-5])
+        if not automations or suite["automation"] in automations:
+            suites.append(suite)
+    return suites
+
+
+def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_record, setups=None):
+    tag = time.strftime("%m%d-%H%M%S")
+    jobs = []
+    for suite in suites:
+        names = {**shared_vars, **suite.get("vars", {}), "run": tag}
+        for row in suite.get("rows", []):
+            if rule and row.get("rule") != rule:
+                continue
+            if ticket and row.get("ticket") != ticket:
+                continue
+            jobs.append((row, suite, names))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(lambda j: run_row(j[0], j[1], call, j[2], read, setups), jobs))
+
+
+def main(argv=None, call=None, read=read_record):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--mode", choices=["draft", "deployed"], required=True)
+    ap.add_argument("--automation", action="append", default=[], help="an automation id; repeat for more; default all")
+    ap.add_argument("--rule", help="only rows for this book rule id")
+    ap.add_argument("--ticket", help="only rows for this ticket, e.g. TB-289")
+    ap.add_argument("--tests", default=os.path.join(ROOT, "tests", "automations"))
+    ap.add_argument("--out", default=os.path.join(str(_S.folder("work")), "test-runs", "latest"))
+    a = ap.parse_args(argv)
+
+    suites = load_suites(a.tests, set(a.automation))
+    missing = set(a.automation) - {s["automation"] for s in suites}
+    if missing:
+        print(f"run_tests: no test file for {', '.join(sorted(missing))} in {a.tests}", file=sys.stderr)
+        return 2
+    shared = os.path.join(a.tests, "_vars.json")
+    shared_vars = json.load(open(shared, encoding="utf-8")) if os.path.exists(shared) else {}
+    if call is None and a.mode == "draft":
+        call = lambda aid, inputs, ds: call_draft(aid, inputs)
+    elif call is None:
+        sources = app_data_sources()
+        call = lambda aid, inputs, ds: (call_deployed(aid, inputs, ds or sources[aid]) if (ds or aid in sources)
+                                        else call_setup_deployed(aid, inputs))
+    setups_file = os.path.join(a.tests, "_setups.json")
+    setups = json.load(open(setups_file, encoding="utf-8")) if os.path.exists(setups_file) else {}
+    results = run(suites, call, shared_vars, a.rule, a.ticket, read=read, setups=setups)
+
+    leaked = [{"row": r["id"], "ticket": r["ticket"], "leak": leak}
+              for r in results for leak in r["leaks"]]
+
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as fh:
+        json.dump({"mode": a.mode, "results": results, "leaked": leaked}, fh, indent=1)
+    for r in results:
+        print(f"{r['status'].upper():5}  {r['id']}  {r['rule']}" + (f"  -- {r['why'][:200]}" if r["why"] else ""))
+    counts = {s: sum(r["status"] == s for r in results) for s in ("pass", "fail", "error")}
+    print(f"{len(results)} rows: {counts['pass']} pass, {counts['fail']} fail, {counts['error']} error "
+          f"({a.mode}); every call is in {os.path.relpath(os.path.join(a.out, 'results.json'), ROOT)}")
+    if leaked:
+        # Never silent: a row that cannot remove what it made must say so, and the run must
+        # keep saying so until a person reads this and acts.
+        print(f"{len(leaked)} declared leak(s) this run left behind on purpose:")
+        for l in leaked:
+            print(f"  - {l['row']} ({l['ticket'] or 'no ticket'}): {l['leak']}")
+    if not results:
+        print("run_tests: 0 rows ran; a run that checks nothing never passes", file=sys.stderr)
+        return 2
+    return 0 if counts["pass"] == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

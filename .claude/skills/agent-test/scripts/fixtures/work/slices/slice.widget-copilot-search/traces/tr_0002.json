@@ -1,0 +1,16 @@
+{
+ "tools_offered": [
+  "search_widgets",
+  "get_order",
+  "get_stock"
+ ],
+ "tool_calls": [
+  {
+   "tool": "search_widgets",
+   "args": {
+    "q": "blue",
+    "shop": "north"
+   }
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "tools_offered": [
+  "search_widgets",
+  "get_order",
+  "get_stock"
+ ],
+ "tool_calls": [
+  {
+   "tool": "get_stock",
+   "args": {
+    "sku": "bolt-9"
+   }
+  }
+ ]
+}

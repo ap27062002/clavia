@@ -1,0 +1,9 @@
+{
+  "_about": "Settings for one app. Copy this file to <out-dir>/config.json, or pass it with --config. Keys that start with _ are notes and are skipped. Every key is optional.",
+
+  "file_key": {"my-export": "AbC123xyz"},
+  "_file_key": "The Figma file key, put in front of each node id in frames.md. A string sets it for every Figma file. A map gives it per json file name (without .json). Left out: the json file name is used.",
+
+  "frame_things": {"Delete campaign dialog": "campaign"},
+  "_frame_things": "Frame name (or its slug) -> the thing the frame is about. These are not guesses. A frame not named here gets a guessed thing from its name: 'Campaign list' -> campaign."
+}

@@ -1,0 +1,38 @@
+{
+ "read": {
+  "source": "get_agent(ag_0012): tools[]",
+  "at": "2026-01-12T10:40:00Z"
+ },
+ "tools": [
+  {
+   "tool": "search_widgets",
+   "description": "Find widgets by kind and colour. For how many of one widget are left, use `get_stock` with `sku`.",
+   "params": [
+    "kind",
+    "colour",
+    "shop"
+   ],
+   "enabled": true,
+   "source": "get_agent(ag_0012): tools[0].description"
+  },
+  {
+   "tool": "get_order",
+   "description": "One order by its number. For the widgets on it, call `get_stock` with `sku`.",
+   "params": [
+    "id"
+   ],
+   "enabled": true,
+   "source": "get_agent(ag_0012): tools[1].description"
+  },
+  {
+   "tool": "get_stock",
+   "description": "How many of one widget are left, by `sku`. Takes `sku` and `shop`.",
+   "params": [
+    "sku",
+    "shop"
+   ],
+   "enabled": true,
+   "source": "get_agent(ag_0012): tools[2].description"
+  }
+ ]
+}

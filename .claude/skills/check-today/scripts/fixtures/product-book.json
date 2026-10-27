@@ -1,0 +1,5 @@
+{
+  "app": { "name": "Taskboard", "slug": "taskboard" },
+  "folders": { "book": "taskboard-book", "work": "taskboard-work", "as_built": "taskboard-as-built", "frontend": "web", "backend": "server", "reference_docs": "docs" },
+  "reference": { "aliases": ["docs"], "name": "the Taskboard docs", "floor_decision": "reference-is-the-floor" }
+}

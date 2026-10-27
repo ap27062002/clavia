@@ -1,0 +1,100 @@
+---
+id: nebula-brief.<thing>-<slug>
+kind: nebula-brief
+slice: slice.<thing>-<slug>
+book: <book-dir>
+status: draft
+---
+<!-- TEMPLATE for <work>/slices/<slice-id>/nebula-brief.md.
+     draft.py writes the first draft of this file. Agents fill every "<fill: ...>" mark. check.py fails while one is left.
+     Do not retype a book text or a proof text. draft.py copies them, and check.py compares them word for word.
+     agent: one of nebula:fde-agent, nebula:automation-agent, nebula:agent-builder (backend);
+            nebula:code-app-agent, nebula:app-agent, nebula:page-reviewer (frontend);
+            nebula:test-author-agent or nebula:automation-agent (test): the agent the tasks.md row names.
+     questions: the q. ids of a person's answer the brief's tasks wait on (tasks.md "waits on"). Leave the key out when none.
+     nebula kind: what the agent builds (object, record, automation, automation-shell, code-app, page-layout, page-bind,
+            test-scenario, ...). Never deploy, publish or code-publish: release-to-test (S7) does those.
+     role: build (a row a task names) or keep (another ripple or part-way row of a touched action, which must still hold).
+     care: the 6 cares are needed in every brief: read-limit, paging, tree-read, lock, history-name, hidden-json-link.
+            Extra cares you may add: part-way, outside-send, version, mirror-file, permission, privacy, contract.
+            A care line that is not "n/a: <reason>" needs a source: a code quote (alias:path:line "quote") or "see <book id>".
+     read with: a read the brief's own agent has (check.py holds the list per agent).
+     Lines after an "EXAMPLE" note are made up (a billing app). Replace them. -->
+
+# Nebula briefs: slice.<thing>-<slug>
+
+One ## heading per Nebula agent call. Send them wave by wave. A brief waits for every brief it names.
+
+**Build order**
+
+<!-- EXAMPLE ROWS below. -->
+| wave | brief | agent | side | tasks | waits on |
+|---|---|---|---|---|---|
+| 1 | brief.1 | nebula:automation-agent | backend | task.1 | nothing |
+| 2 | brief.2 | nebula:code-app-agent | frontend | task.2 | brief.1 |
+
+**Every task and its brief**
+
+<!-- EXAMPLE ROWS below. Every task in tasks.md, once. -->
+| task | side | brief |
+|---|---|---|
+| task.1 | backend | brief.1 |
+| task.2 | frontend | brief.2 |
+
+<!-- EXAMPLE BRIEF below. One "## brief.<n> · <title>" heading per Nebula agent call, with these six ### sections in this order.
+     Every ## heading in this file is a brief: review-pack counts them as agent calls. -->
+## brief.1 · Invoice void refuses paid invoices and stops reminders
+
+```brief
+id: brief.1
+agent: nebula:automation-agent
+side: backend
+wave: 1
+tasks: [task.1]
+proofs: [proof.invoice-void-paid-refused]
+waits_on: []
+```
+
+### What to build
+
+| task | nebula kind | entity | done when |
+|---|---|---|---|
+| task.1 | automation | automation: Invoice void | a paid invoice answers already_paid; an open one is void and its waiting reminders are cancelled |
+
+### How to think about it
+
+| id | role | text in the book | what it means for this build |
+|---|---|---|---|
+| invoice.void.r.paid-refused | build | **If** the invoice is paid, **then the system shall** refuse with `already_paid` and change nothing. | check the status before any write |
+| invoice.void~payment.l.invoice | keep | block: a paid invoice is refused, so no payment points at a void invoice | keep as is |
+
+<3 to 6 sentences: the nested case this build must not miss, and why. Name the people part way through and what they get.>
+
+### What to take care of
+
+| care | for this build | source |
+|---|---|---|
+| read-limit | the reminder read stops at 100 rows; page through all of them | app:server/billing.py:26 "reminders.list(inv.id, limit=100)" |
+| paging | n/a: no list is shown | n/a |
+| tree-read | n/a: invoices are not a tree | n/a |
+| lock | a payment can land while the void runs; refuse if the status changed since the read | see invoice.void.k.same-time |
+| history-name | the voided event keeps the invoice number | see invoice.void.r.history-keeps-number |
+| hidden-json-link | n/a: no id inside JSON | n/a |
+
+### What not to touch
+
+- Releases: no deploy and no publish. release-to-test (S7) does them with the person's yes.
+- Old rows: no backfill and no data fix. release-to-test (S7) moves old data.
+- <the entities next to this build that it must leave as they are>
+
+### Proofs it must pass
+
+| proof | locked result |
+|---|---|
+| proof.invoice-void-paid-refused | voiding paid invoice I1 answers already_paid and I1 stays paid |
+
+### Read-back evidence to return
+
+| task | read with | the read-back must show |
+|---|---|---|
+| task.1 | inspect_workflow_run | the test run of I2 shows status void and 3 reminders cancelled |

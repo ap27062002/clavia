@@ -1,0 +1,29 @@
+{
+ "caller": "the widget store's shop console, which opens the copilot on every screen",
+ "captures": [
+  {
+   "entry_point": "item page",
+   "captured_by": "drove the shop console in a browser at /items/w-bolt-9 and read the bag the console put on the conversation before the turn ran",
+   "captured_at": "2026-01-12T10:52:00Z",
+   "context": {"tenant": "t_fixture", "screen": "item", "record_kind": "widget", "record_id": "w-bolt-9"}
+  },
+  {
+   "entry_point": "catalogue page",
+   "captured_by": "drove the shop console in a browser at /items and read the bag the console put on the conversation before the turn ran",
+   "captured_at": "2026-01-12T10:53:00Z",
+   "context": {"tenant": "t_fixture", "screen": "catalogue"}
+  }
+ ],
+ "cases": [
+  {
+   "id": "case.caller-context-item-page",
+   "entry_point": "item page",
+   "context": {"tenant": "t_fixture", "screen": "item", "record_kind": "widget", "record_id": "w-bolt-9"}
+  },
+  {
+   "id": "case.caller-context-catalogue",
+   "entry_point": "catalogue page",
+   "context": {"tenant": "t_fixture", "screen": "catalogue"}
+  }
+ ]
+}

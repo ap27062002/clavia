@@ -1,0 +1,74 @@
+{
+  "_about": "Settings for one app. Copy this file to <out-dir>/config.json and fill it in. Keys that start with _ are notes and are skipped. Every key is optional except the two roots.",
+
+  "backend_root": "~/my-app-backend",
+  "_backend_root": "The folder that holds entities/WORKFLOW_DEFINITION and entities/ENTITY_TYPE. The first argument of read.py wins over this. A relative path (no leading / or ~) resolves against the git repo this config file sits in, not the current folder: a config checked into the repo has one path for every checkout, and each git worktree's checkout sits at its own absolute path, so a relative path is the only one that is right in all of them.",
+  "frontend_root": "~/my-app/src",
+  "_frontend_root": "The React + TypeScript source folder. --frontend wins over this. Leave it out to read the backend only. Resolves the same way as backend_root when relative.",
+
+  "table_prefix": "acme_",
+  "_table_prefix": "Only objects whose name starts with this are things. Thing id = table name without it, _ turned to -.",
+
+  "automation_name_prefix": "^Acme \\| ",
+  "_automation_name_prefix": "A regex cut from each automation name before its action id is made: 'Acme | Order delete' -> order.delete.",
+
+  "skip_automation_names": ["\\| zz "],
+  "_skip_automation_names": "Regexes. Automations whose name matches are not read at all (probes, scratch work).",
+
+  "dispatch_inputs": ["action", "op", "operation", "mode"],
+  "_dispatch_inputs": "Input names that pick one job of a many-job automation (action = create | rename | delete). Each job becomes its own action.",
+
+  "json_things": {"order-line": "acme_order.lines"},
+  "_json_things": "Things kept as a JSON list inside another table's field. Each becomes a thing (stored_as json:table.field), and ids inside that field are listed on it.",
+
+  "outside_id_words": ["crm"],
+  "_outside_id_words": "First words of id names that live in another system (crmProjectId). Such ids are listed under gaps.json_ids_outside, not as links.",
+
+  "json_kind_maps": [
+    {"table": "acme_flow", "path": "steps[].choices[].value", "file": "lib/choiceSpec.ts", "export": "CHOICE_SPEC", "id_key": "key"},
+    {"inside": "constraints", "path": "{key}", "file": "lib/ruleConstraints.ts", "call": "spec", "target_call": "lookup",
+     "also_in": [{"table": "acme_report", "field": "dynamic_list", "paths": ["dynamic_list.children[]", "dynamic_list.children[].children[]"],
+                  "file": "lib/reportStore.ts", "quote": "export type ReportDynamicList = Group;", "why": "the report keeps the rule editor's groups as they are"}],
+     "moved_out": [{"list": "crm_project", "field": "crm_project_id", "tables": ["acme_dynamic_list"],
+                    "file": "lib/ruleTree.ts", "quote": "leaf.crm_project_id = ids;", "why": "the save turns this filter into its own leaf"}]}
+  ],
+  "_json_kind_maps": "Ids whose target depends on the item's kind. export: a frontend map from a kind to an object whose id_key names an id key; the value at path takes that key's target. call: calls like spec('K-42', ..., lookup('webhook')); in every table with a free object named inside, the ids at inside.<key> (in its values list) are of the table the list name names. path is '{key}' so the key is the last part, the part a book link row's stored at names. also_in: a free JSON field (no keys in its schema) that the code at file + quote says holds the same items; paths are where the items sit. moved_out: a named list whose ids the save moves out of inside into a field of their own, on the tables listed; the key no longer names that list there, and the field is listed under gaps.json_ids_outside when the ids are outside ones.",
+
+  "frontend": {
+    "pages_dir": "pages",
+    "_pages_dir": "Folder under frontend_root whose files are whole pages. A control there is named after the page file; elsewhere after its component.",
+    "exclude": "\\.(test|spec|stories)\\.|/__tests__/|\\.d\\.ts$|/mock/",
+    "_exclude": "Regex on '/'+path. Files never read (tests, mocks).",
+    "not_calls": "^data/cacheKeys\\.ts$",
+    "_not_calls": "Regex on path. Files that list automation ids for something other than a call (a cache refresh list). Their ids are ignored.",
+    "automation_id_pattern": "[0-9a-f]{24}",
+    "max_calls_per_function": 6,
+    "_max_calls_per_function": "Code that reaches more automations that write than this is shared request plumbing, not one control's work, and is dropped. Reads do not count.",
+    "rerun_members": ["refetch", "mutate", "mutateAsync"],
+    "_rerun_members": "Members that run a query or a write again when handed to a control (onClick={query.refetch}).",
+    "max_prop_hops": 1,
+    "_max_prop_hops": "How many times a handler is followed up into the parent that passed it as a prop.",
+    "max_prop_usages": 2,
+    "_max_prop_usages": "A prop is followed only when its component is used in at most this many places.",
+    "wrapper_calls": ["useCallback", "useMemo", "useEffectEvent", "useEvent", "memo", "forwardRef"],
+    "effect_calls": ["useEffect", "useLayoutEffect"],
+    "view_facts": [{"file": "pages/lists.tsx", "component": "DynamicListView", "facts": {"list.type": "Dynamic"}, "why": "ListRoute sends static rows to StaticListView"}],
+    "_view_facts": "Values a view's controls can rely on when its parent picks the view from row data. Code that tests them takes one side only. Say why.",
+    "load_calls": "^use\\w*Query$",
+    "_load_calls": "Calls that run an automation when a screen opens, with no click. Their writes become 'On load' controls."
+  },
+
+  "kinds": {
+    "lists": [
+      {"list": "order-step", "file": "components/flow/model.ts", "export": "StepKind"}
+    ],
+    "_lists": "Closed lists picked by hand: a string union, an enum, or an exported object whose keys are the members. File is relative to frontend_root.",
+    "auto_name_pattern": "(Kind|Type|TypeId|Op|Operator|Step|Trigger)$",
+    "_auto_name_pattern": "Also take every exported string union or enum whose name matches, with at least auto_min_members members, used in at least auto_min_refs other files. Leave it out to take only the hand-picked lists.",
+    "auto_min_members": 3,
+    "auto_min_refs": 2,
+    "auto_skip_files": "^lib/demoData\\.ts$",
+    "backend_field_pattern": "(^|_)(type|kind|op|operator|step|trigger|source)s?$",
+    "_backend_field_pattern": "Pick-list fields of saved objects whose name matches are kinds too. One-of shapes told apart by a const field are always read."
+  }
+}

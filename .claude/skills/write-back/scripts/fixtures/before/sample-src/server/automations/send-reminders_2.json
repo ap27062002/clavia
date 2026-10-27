@@ -1,0 +1,6 @@
+{
+ "id": "send-reminders",
+ "version": 2,
+ "description": "Sends the email first. It marks the reminder sent in the same write as before.",
+ "steps": ["find due tasks", "send email", "mark sent"]
+}

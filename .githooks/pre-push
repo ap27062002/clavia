@@ -29,6 +29,11 @@ if [ -f design/copy.mjs ] && ! "$runtime" design/copy.mjs --check; then
   exit 1
 fi
 
+# .claude/skills/ is a copy of unify-apps/product-book. Refuse a push while it was edited by hand.
+if [ -f .claude/scripts/copy_to_app.py ] && command -v python3 >/dev/null 2>&1; then
+  python3 .claude/scripts/copy_to_app.py --check || exit 1
+fi
+
 checker="app/scripts/check-core-stack.mjs"
 [ -f "$checker" ] || exit 0  # nothing to enforce (older app, or not the app repo)
 

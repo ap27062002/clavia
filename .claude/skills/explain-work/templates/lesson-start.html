@@ -1,0 +1,98 @@
+<title>Two to Four Words</title>
+<!-- Copy this file to <work>/explain/lesson.html. Keep every part's shape. Replace the words.
+     The shell (shell/page.css, shell/page.js) does all style and behaviour. Write no <script> but the glossary. -->
+
+<script type="application/json" id="glossary">
+{
+  "slice": "One trigger, by one actor, with one result you can see."
+}
+</script>
+
+<header class="top">
+  <p class="eyebrow">Project · dates</p>
+  <h1>Two to Four Words</h1>
+  <p class="lede">One or two sentences: what changed, and why the reader cares.</p>
+  <figure class="fig whole">
+    <div class="svg-scroll">
+    <svg viewBox="0 0 960 300" role="img" aria-label="Say in one sentence what the picture shows.">
+      <!-- The whole system on one picture. Reuse its shapes and colours in every later figure. -->
+      <rect class="box book" x="20" y="40" width="180" height="60" rx="8"/>
+      <text x="110" y="76" text-anchor="middle" class="label">A part</text>
+    </svg>
+    </div>
+    <figcaption><b>One claim, in one sentence.</b> Then what to look at.</figcaption>
+  </figure>
+  <p>In three sentences. First. Second. Third.</p>
+</header>
+
+<section class="chapter" id="first" data-short="1 · Short name">
+  <p class="eyebrow">Chapter 1 · when</p>
+  <h2>A heading that states the point, not the topic</h2>
+  <p class="lede">One sentence.</p>
+  <div class="simple"><p>The beginner's version: one teaching comparison, no ids.</p></div>
+  <p>Start from one real case. Name the people and records: Ana, E5. A <span class="term">slice</span> is a dotted word.</p>
+
+  <!-- A guess comes BEFORE the idea it tests. -->
+  <div class="quiz guess" data-quiz id="q-first-guess">
+    <p class="ask">What do you think happens?</p>
+    <div class="choices">
+      <button data-why="Why this is wrong, in one sentence.">A wrong answer people really give</button>
+      <button data-ok data-why="Why this is right, in one sentence.">The right answer</button>
+    </div>
+    <div class="answer">The full answer, with the real number or quote.</div>
+  </div>
+
+  <!-- A stepper: one change per step. data-s="n" appears at step n. data-on="n m" lights at those steps.
+       data-dim="n" fades at n. data-only="n m" shows only then. data-go="n" moves a token along its offset-path. -->
+  <figure class="stepper side" data-stepper id="st-first" aria-label="Step through: what happens">
+    <div class="svg-scroll">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Say in one sentence what the picture shows.">
+      <g data-on="1"><rect class="box" x="20" y="40" width="180" height="60" rx="8"/><text x="110" y="76" text-anchor="middle" class="label">Start</text></g>
+      <path class="edge" d="M200 70 H400" data-s="2"/>
+      <circle r="7" class="token" data-go="2" style="offset-path: path('M200 70 H400')"/>
+      <g data-s="2" data-on="2"><rect class="box ok" x="400" y="40" width="180" height="60" rx="8"/><text x="490" y="76" text-anchor="middle" class="label">Result</text></g>
+    </svg>
+    </div>
+    <ol class="captions">
+      <li>What is true at step 1.</li>
+      <li>What changed, and why. Name the real file or rule when you have it.</li>
+    </ol>
+  </figure>
+
+  <pre class="excerpt">a short real quote, copied exactly</pre>
+  <p class="excerpt-src">path/to/file.md, line 30</p>
+
+  <p>A number from a file: <span class="num" data-src="path/to/file.md">1,234</span>.</p>
+
+  <details class="why"><summary>Why?</summary><div><p>The reason, for readers who want it.</p></div></details>
+
+  <!-- A calculator: inputs with a name; outputs with a formula that uses only those names and Math. -->
+  <div class="calc" data-calc>
+    <div class="inputs">
+      <label for="c-rows">Rows <span class="v" data-value-of="rows"></span><input id="c-rows" type="range" name="rows" min="1" max="50" value="7"></label>
+    </div>
+    <div class="results"><div>Tasks<output data-formula="ceil(rows / 3)"></output></div></div>
+  </div>
+
+  <!-- A check comes AFTER the idea. It asks what you would do in a new case, never a definition. -->
+  <div class="quiz" data-quiz id="q-first-check">
+    <p class="ask">A new case. What do you do?</p>
+    <div class="choices">
+      <button data-why="Why not.">Option</button>
+      <button data-ok data-why="Why yes.">Option</button>
+      <button data-why="Why not.">Option</button>
+    </div>
+    <div class="answer">The answer, and the rule behind it.</div>
+  </div>
+
+  <aside class="recap"><h3>Remember</h3><ul>
+    <li>Three to five lines.</li>
+    <li>Each one idea.</li>
+    <li>Each one under 20 words.</li>
+  </ul></aside>
+</section>
+
+<section id="words" style="padding-block: 56px 24px; border-top: 1px solid var(--line); max-width: 860px;">
+  <h2>Every word on this page</h2>
+  <div data-glossary-list></div>
+</section>

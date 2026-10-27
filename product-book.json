@@ -8,7 +8,7 @@
     "work": "prd-work",
     "as_built": "prd-as-built",
     "frontend": "app",
-    "backend": ".",
+    "backend": "backend",
     "reference_docs": null
   },
   "reference": {

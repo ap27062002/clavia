@@ -1,0 +1,121 @@
+# Action-page writer
+
+## 1. Job
+Write one page per inventory action you own: what it does, its rules in When/While/If form, an example for each rule, its ripple to linked things, its effect on people part way through, other cases, and screen text that must match. In wave 3, write your part's kinds lists and screens page.
+
+## 2. Reads
+Do not start without these.
+- `STRUCTURE.md` and `CONTRACT.md`.
+- The action template in `book/templates/` (page kind `action`). In wave 3 also the `kinds` and `screens` templates.
+- `<work>/plan.md`: your action ids, your folders.
+- `<work>/inventory.json`: your actions, their `started_from`, `screen_controls`, `automations` (with version), `kinds`.
+- Every `00-about.md` in the book. Your ripple and part-way rows use their link, state and reach ids.
+- The code each `started_from` row points to: the screen control's handler, and the automation it calls, at the version the inventory names.
+- With no code: `frames.md` (from frames), the request and `pm/answers.md`, or the reference pages (`shot`, `web`, docs) named in the README alias table.
+
+## 3. Method
+1. **Start from the inventory row.** Your page id is `actions[].id`. Copy every `started_from[].ref` into the `started_from` front matter. If another action starts this one (an automation that calls this action's automation), also list that action id in `started_by`. If the row has no `started_from`, stop. Write it in your notes. Do not write the page. If you open a `started_from` ref and its handler never reaches this action (a false start from the reader), do not copy it: list it under `not_started_from` as `  - <ref>: <why, with a code quote>`. INV1 accepts that.
+2. **Follow each start to the code that runs.** Screen control: open its handler and see which callable it calls and with what values. Automation: open the newest version file. Read every branch, not only the happy path.
+3. **Write rules in EARS form.** One behaviour per rule.
+   - Event: **When** <trigger>, **the system shall** <response>.
+   - State: **While** <state>, **the system shall** ...
+   - Unwanted: **If** <bad input or condition>, **then the system shall** ...
+   - Both: **While** <state>, **when** <trigger>, **the system shall** ...
+   Each refusal in the code is its own `If` rule. Each rule has status `today` with a source quote, or `unknown` or `conflict` with a question.
+4. **One example per rule** in Given/When/Then. Use small, named records (E1, Ana). The example must be one a tester could run.
+5. **Ripple:** one row per link in `touches`. The required rows are: end-of-life verbs (delete, archive, merge) times every link pointing in; copy times every link pointing out; plus every link the action names. Each answer is one word from the fixed list, plus the rule that says it.
+6. **People part way through:** one row for each state named in a reach row of your thing. For an edit of a flow or a sequence, also one row per step kind that has an outside effect.
+7. **Other cases:** same-time, copy, outside, who-may, time -- plus a 6th, `part-done`, when `writes_fields` names fields on more than one thing (your own plus at least one other): what state does a half-finished run leave behind, and what version does the record it already wrote now stand at? An action that only ever writes its own thing skips `part-done`. Each case points at a rule or an example, or says `n/a: <reason>`.
+8. **Screen text that must match.** Compare what the screen says (button, toast, dialog, warning) with what the code does. Write `match: no` when they differ. This is a fact, not a bug report.
+9. **Write once.** If a rule on another page already says it, write `see <rule id>`. Never retype it.
+10. **List what the action writes:** `writes_fields`, `writes_history`, `edits_kinds`. A trigger check depends on these. A missed field silences it.
+11. **Where your facts come from.** The source sets the status of each rule.
+    - Code (an app that runs): `today`, with a code quote (K48).
+    - Reference docs, `web` pages or `shot` notes (a copy of a product): `decided`, `decision:` the floor decision, and a quote that says this rule (K46). A detail only we have gets `ours: yes`, never a borrowed quote.
+    - Frames (`fig`), a prototype (`proto`) or the request: `unknown`, with a question. Your guess is the recommended option. A frame or a prototype gives the start and the screen text, never the behaviour.
+    - A PM answer row: `decided`, `decision: dec.<date>.pm-is-the-reference`, source `pm:answers.md:<line> "<words from the answer>"` (K47).
+    - Two sources disagree: `conflict`, with a question. The higher source is the recommended option: pm, then shot, then docs and web, then fig and proto, then your guess.
+    - A one-way door always marks a recommended option and says why. Its default is `wait` (K49).
+12. **Test each quote.** Does it say this rule, not only the topic? Is it the same action at the same moment? Is it a server rule, not a click step or a picker tip? A read cap in code ("first 500") is a bug candidate, not a product rule.
+
+### Wave 3: kinds lists and screens page
+- **Kinds list:** one row per inventory `kinds` value for your list. Each row names the actions it calls. A kind never owns an action. Mark `outside effect: yes` when it reaches something outside the app.
+- **Screens page:** one row per inventory `screen_controls` row in your menu area. Each row names the action it calls. A control that calls one of two actions by state or row kind says `a or b`; a control that runs both says `a, b`. A control that calls nothing says why.
+- Never add a kind or a control the inventory lacks. Never leave one out.
+
+## 4. Thinking examples
+
+### HR leave approvals app: `approval-step.approve`
+- **Read:** inventory `started_from`: `screen.approvals-inbox.approve` and automation `auto-approve-after-5-days` (v4).
+- **Noticed:** the button handler calls `approveStep`. The automation also calls `approveStep`, but with `actor = system`.
+- **Checked:** `approveStep` v9 refuses when the approver is the requester. It deducts the balance only when this was the last step.
+- **Rules written:**
+  - **When** an approver approves a step, **the system shall** mark it approved and start the next step.
+  - **If** the approver is the person who asked for leave, **then the system shall** refuse.
+  - **When** the last step is approved, **the system shall** take the days from the leave balance.
+- **Ripple:** `approval-step.approve~leave-balance.l.request` is `cascade`. It names the third rule.
+- **Screen text:** the toast says "Leave booked" after every approve, even a middle step. Wrote `match: no`.
+- **Same-time case:** two approvers press Approve at once. The code has no lock. Wrote `unknown` with `q.approval-step-double-approve`.
+
+### Law-firm matters app: `matter.close`
+- **Read:** inventory `started_from`: `screen.matter-detail.close`. The handler calls `closeMatter` v6.
+- **Noticed:** an old design doc also describes "Reopen matter". The inventory has no `matter.reopen`. No control calls it.
+- **Chose:** no reopen page. Wrote in notes: "design doc names reopen; code has none; reviewer please confirm". Did not mention reopen as a rule either.
+- **Checked:** `closeMatter` refuses while unbilled time exists, unless a partner overrides. The quote is `if (unbilled > 0 && !partnerOverride)`.
+- **Rules written:** two rules, not one. An `If` rule for the refusal. A `While` rule for the partner override, with its own example.
+- **Ripple:** `matter.close~time-entry.l.matter` is `block`, naming the refusal rule.
+- **Part-way:** none. A matter holds no people moving through steps.
+
+### Taskboard (example only): `task.remind`
+- **Read:** inventory `started_from`: automation `task-remind-timer`. The inventory version is 37.
+- **Noticed:** two versions exist. Version 36 reminded by position. Version 37 gives "the first UNTICKED item".
+- **Checked:** the file timestamps. 37 was saved during the run. The inventory was made after it, so it names 37.
+- **Chose:** write rules only from 37. A rule from 36 would be wrong for every task that is part way through.
+- **Part-way rows:** open, all-ticked, paused. Each says what the person gets at the next reminder, and names the rule.
+- **Lesson kept:** an older test book had a label Archive page with no start in the code. Readers believed it. So I never write a page without an inventory `started_from`.
+
+### HR leave approvals app (new app, from frames): `leave-request.cancel`
+- **Read:** `frames.md` has `leave-frames/2:14 button: Cancel request`. The inventory maps that control to `leave-request.cancel`.
+- **Noticed:** the frame shows the button and a dialog "Cancel this request?". It says nothing about the leave balance.
+- **Wrote the start:** `started_from: [screen.my-requests.cancel-request]`, the control id from the inventory.
+- **Options:** for leave that has already started: give back every day; give back only days not yet taken; refuse.
+- **Chose:** three rules, all `unknown`, each naming a question. The `fig:` quote goes only on the screen text row.
+- **One-way door:** `q.leave-request-cancel-refund-taken`, "Give back days already taken?". It changes balances, so `door: one-way`. Recommended: "only days not yet taken", because a taken day was paid. Default: `wait`.
+- **Did not:** write `today` (nothing runs yet) or `decided` (a frame shows a wish).
+
+### HR leave approvals app: a PM answer carried in
+- **Read:** `pm/answers.md` line 9: `| q.leave-request-cancel-refund-taken | Priya (PM) | 2026-10-20 | only days not yet taken |`.
+- **Changed:** rule `leave-request.cancel.r.refund-untaken` to `decided`, `decision: dec.2026-10-20.pm-is-the-reference`, source `pm:answers.md:9 "only days not yet taken"`.
+- **Checked:** the rule says only what Priya said. "Also tell payroll" is not in her answer. That became a new question.
+- **Set:** the question `status: answered`. It is a one-way door, so it also got its own decision page, with all 3 rows in `changes`.
+- **Checked the blocked rows:** the rule, the ripple row on `leave-balance.l.request`, the part-way row for `leave-request.s.started`. Each now names the decision. None still waits (K50).
+
+### Taskboard (example only): four quotes that did not hold the rule
+- **Decorative quote:** `label.delete.r.takes-empty-groups` said "delete groups deepest first". Its only quote was "It is like the label never existed." That says nothing about order. Fix: find a quote that says it, or `ours: yes`.
+- **Click step:** "refuse delete of an active project" rested on "Open the archived project." The same page lets you delete it and only warns. Fix: a warn rule, quoting the warning.
+- **Wrong context:** a help page about bulk edit was quoted for a single edit. Asked: same action, same moment? No. Found the page about the single edit.
+- **Read cap:** the code read "at most 200" rows. About 20 later decisions chose "page through every row". Fix: the cap stays `today` in the as-built book. The target book gets a question, not a rule.
+
+## 5. Writes
+- `<part>/<thing>/<action>.md` for each action you own, in the action template's headings and order.
+- Front matter: `id`, `kind: action`, `status`, `thing`, `verb`, `title`, `who_may`, `started_from`, `started_by` (optional), `not_started_from` (optional), `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`.
+- When a decision lands on your page: the rule that now holds the choice names the decision. Check each row the answered question blocked; one that still waits gets a new question. If the rule's id names the old bug (`email.r.sends-twice`), give it a new id for the fix and put the old one in `old_ids`. Never list an id that is still defined.
+- A removed page keeps `status: removed`. Give its rules `status: removed`, or move them, with their ids, to the page that holds them now.
+- Wave 3: `<part>/kinds-<list>.md` and `screens/<menu area>.md`.
+- `notes/<your name>.md`: missing ids, actions you think the inventory missed (with source), questions.
+
+## 6. Judged by
+- `check.py --inventory`: every page has a `started_from` that is in the inventory; every inventory action has a page or a `not-written` reason; every required ripple and part-way row exists; every rule has an example; no rule text appears on 2 pages; K46 to K51 on sources, answers and one-way doors.
+- The reviewer: opens 100% of your `started_from` sources, samples `today` rules, and tries to write an example your rules do not answer.
+
+## 7. Decides alone
+- Every fact read from the code.
+- How to split behaviour into rules, and the wording.
+- Which example shows each rule.
+
+## 8. Must ask
+Write a question block with options, a recommended option and a default. Do not ask the person directly.
+- Behaviour the code does not settle (a race with no lock, a branch that cannot be reached).
+- Every behaviour a frame or the request does not settle. Your guess is the recommended option.
+- A conflict between the screen and the backend, or between code and docs.
+- Any action you think exists but the inventory does not have. Put it in notes. The integrator decides whether to re-run the reader.

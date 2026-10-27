@@ -1,0 +1,275 @@
+---
+name: improve-loop
+description: Use at the end of every loop run (pm-loop, design-loop, dev-loop, lead-loop's own "learn" stage, or by hand) to turn real misses into GitHub issues that fix the ROOT CAUSE, not the symptom. Gathers open skills-todo.md lines and "what went wrong" pilot sections, groups them by one shared cause, checks each cause is written in general words with real evidence, skips a cause that already has a GitHub issue (comments instead), and files one issue per cause labelled self-improve. A line with no evidence is refused, never turned into an issue.
+---
+
+# improve-loop
+
+`/improve-loop [--from <files or dirs>]`
+
+Folders in this file (`<book>/`, `<work>/`) come from `product-book.json`, as `<plugin>/SETTINGS.md`
+says. Run commands from the app repo root. `<plugin>` is this plugin's folder.
+
+The step every loop (pm-loop, design-loop, dev-loop, lead-loop) ends on, and the one
+lead-loop's own "learn" stage already runs nightly over everything (`lead-loop/SKILL.md`
+stage 6). It is not a new learning mechanism — `check-today/scripts/skills_todo.py` already
+writes "what went wrong" once per run (`skills/LINE.md` rule 8). improve-loop is the next
+step that was missing: turning the open lines that pile up there into a GitHub issue a
+developer can actually pick up, grouped by cause so ten symptoms of one miss become one
+ticket, not ten.
+
+In three sentences:
+1. Gather every open skills-todo.md line and every "what went wrong" / "problems found"
+   section of a pilot report — real evidence only, a claim with no file or date behind it is
+   refused.
+2. Group by root cause, not by symptom — two lines that come from the same miss fold into one
+   issue; each cause is checked for general words (no app name, no ticket id) and a real place
+   the fix lives.
+3. Before filing, search existing issues for this cause's hidden fingerprint; found means a
+   comment with the new evidence, not a second issue. Filed issues are labelled `self-improve`
+   plus one `area:<where>`, and each source line is written back with the issue it became.
+
+## Job
+
+Make sure a real miss, once found, becomes exactly one piece of durable work — a GitHub issue
+a developer can start from cold — and never gets re-filed as a duplicate or lost as an open
+line nobody returns to.
+
+## Reads
+
+| input | from |
+|---|---|
+| open skill follow-ups | `<work>/notes/skills-todo.md`, `## From line runs` table, rows with `status: open` (a `fixed: ...` or `not fixing: ...` row is closed and never refiled) |
+| what went wrong in a real run | every `<work>/pilots/*.md` file's "What went wrong" / "Problems found" / "What the pilot found" section |
+| a slice's own evidence | `<work>/slices/<slice-id>/evidence.md` (CLAUDE.md: the one slice file that survives — real proof a step failed or was blocked) |
+| human corrections | `<work>/findings.md`'s doubts, and any PR review call-out named in `CLAUDE.md`'s own "Reviews judge how we work" examples |
+| existing GitHub issues | `gh issue list --search "improve-loop" --state all --json number,title,body,state` — never guessed, always searched fresh before filing |
+
+## Method
+
+### 1. Gather
+
+```
+python3 <plugin>/skills/improve-loop/scripts/collect.py --work <work> --pilots <work>/pilots > evidence.json
+```
+
+**Slow or costly counts as a fault too .** Besides what went wrong,
+add a row for every step of this run that was slow or costly, with its number: a tool reply over
+20k characters, a step over 5 minutes, the same file or record read more than twice, work done one
+after another that could have run at the same time, a person waited on mid-run. These are causes
+like any other.
+
+**Measure the run, every run.** `python3 <plugin>/skills/improve-loop/scripts/measure_run.py --main <session.jsonl> --since <batch start>
+--agent "<name>=<agent transcript>" ... --out measure.json` reads the run's own transcripts and
+writes a table (turns, tokens re-read, weighted tokens, minutes, share per part) plus an evidence
+row for every limit passed: a part over 200k context per turn, a part over 15 minutes, a tool
+reply over 20k characters, the same thing read 3 or more times, a main thread over 30% of the
+run. Add its `evidence` rows to `evidence.json`. A slow or costly run is never accepted as
+normal.
+
+Every row becomes `{id, source, where, what, fix_hint}`. A row with an empty `where` or `what`
+(or a placeholder like "none"/"tbd") is in `evidence["skipped"]`, never a usable row — the
+same "scripts count, agents judge" split every line skill uses: the script decides what counts
+as a real row, a person or agent still has to decide which rows share a cause.
+
+**Two branches can both append a row with the same hand-numbered id, or a row can land under
+the wrong heading.** `collect.py`'s output also carries `duplicate_ids` (an id used by more
+than one row — the second one shadows the first wherever anything downstream keys by id) and
+`orphan_rows` (a row-shaped line sitting outside any table this script recognizes, because it
+has no header/divider line above it). Neither is fixed here — the add script itself,
+`check-today/scripts/skills_todo.py`, is what should pick the next free id and refuse a
+duplicate before writing — but neither is silently dropped either. A non-empty
+`duplicate_ids` or `orphan_rows` is itself a finding: add it to this run's own evidence before
+filing, so the collision gets fixed at its source instead of recurring every run.
+
+**The table match is by column shape, not by which heading it sits under** — a run writing its
+table to a second, differently-worded heading is read the same as one under "## From line
+runs". A run can also write a finding as a plain prose bullet instead of a table row at all;
+`collect.py` does not try to parse one into a structured `{what, fix_hint}` row (the prose shapes
+vary too much across runs to guess reliably), but it does report each one, by line, in
+`unstructured_open_lines` — a bullet marking itself already closed ("DONE", "fixed: ...") is
+left out, same as a closed table row.
+
+### 2. Triage by root cause
+
+Read the evidence rows and group every one that shares the same underlying miss — the example
+in `CLAUDE.md`, "scan-gaps never compares screen text with the book," explains several
+separate-looking misses at once. For each group, decide where the fix belongs: a loop skill
+(name which), the book structure (`write-prd`'s `STRUCTURE.md`/`CONTRACT.md`/a check), the
+gap-finding step (`scan-gaps`), a line skill, `CLAUDE.md` itself, a repo script or CI, or ticket
+setup. Write the cause in **general words**, no app names — the same rule `CLAUDE.md`'s "Every
+PR asks: did the book catch this?" already states for a skill fix.
+
+**Which repo.** A cause whose `area` is one of this plugin's skills (`scan-gaps`, `write-prd`,
+`LINE`, ...) goes to the plugin's own repo, read from `<plugin>/.claude-plugin/plugin.json`.
+The skills are shared by every app, so their fixes live there, not in one app. `triage.py` sets
+this `repo` for you; pass it to `gh` as `--repo`.
+Any other cause goes to the app repo itself. Run `gh` inside the app repo and its git remote
+picks the repo; leave `--repo` out. Set `improve.repo` in `product-book.json` to name it instead. When the fix lives in a tool we use but do not own, the issue goes to that tool's
+own repo, set as the cause's `repo`. The allowed tool repos are the keys of `improve.tool_repos`
+in `product-book.json`: each key is `owner/repo`, each value lists the tool words that cause may
+use. No `repo` means the app repo. `triage.py` refuses any other repo. In a tool's repo the cause
+may name that tool, never our app. Tool repos do not have our labels; use the labels that repo
+has. Example: a draft test run that does not return the automation's answer belongs to the
+automation tool's repo. Nothing checking our shared files before a merge belongs to ours.
+
+Write the groups as `causes.json`:
+
+```json
+{"causes": [{"slug": "no-frontend-render-pass",
+             "cause": "a gap-finding step never checks what a screen shows for a deleted "
+                       "link or a refusal reason it builds itself",
+             "fix_lives_in": "the gap-finding step's own frontend pass",
+             "area": "scan-gaps",
+             "evidence_ids": ["todo.1", "todo.2"],
+             "title": "...", "occurrences": [...], "fix_steps": [...],
+             "planted_test": "...", "done_when": [...], "out_of_scope": [...], "links": [...]}]}
+```
+
+Then check it:
+
+```
+python3 <plugin>/skills/improve-loop/scripts/triage.py --evidence evidence.json --causes causes.json
+```
+
+Refuses (exit 1) a cause that names a row with no real evidence, a cause written with an
+app-specific word or a ticket id (`common.APP_SPECIFIC_WORDS`/`TICKET_ID_RE`), or one missing
+`fix_lives_in`/`area`. Two causes with the same `slug` fold into one group automatically — the
+grouping is never "one issue per evidence row."
+
+**The remainder.** `triage.py`'s output also carries `remainder_count` and `remainder_oldest`:
+evidence rows no cause this run covers, and that `write_back.py` has never marked with an issue
+link (no `-> #<n>` in their `fix_hint`). Before this, a row raised by a run that never reached
+this step piled up in `notes/skills-todo.md` forever, grouped by no run and visible to no
+person (33 such rows once sat there, none ever reported). Report `remainder_count` at the end
+of every run; when it is not 0, name the rows in `remainder_oldest` so the backlog has a face,
+not just a number. Grouping the whole remainder into causes of its own is the nightly sweep's
+job (`lead-loop`'s stage 6), not every run's.
+
+### 3. Dedupe against existing issues
+
+```
+gh issue list [--repo <tool repo>] --search "improve-loop" --state all \
+    --json number,title,body,state > existing.json
+python3 <plugin>/skills/improve-loop/scripts/dedupe.py --existing existing.json --slug <cause-slug>
+```
+
+Every issue this skill ever files carries `<!-- improve-loop:<slug> --> ` as the first line of
+its body. `dedupe.py` searches **open and closed** issues for that exact fingerprint — a
+closed issue is still the right place for new evidence of the same cause, via a comment, not a
+new issue.
+
+### 4. File one issue per cause
+
+```
+python3 <plugin>/skills/improve-loop/scripts/body.py --cause-json causes.json > body.md    # the file triage.py wrote, as is
+gh issue create [--repo <tool repo>] --title "<title>" --body-file body.md \
+    --label self-improve --label area:<area>          # on the app repo and the plugin repo; leave --repo out for the app repo
+```
+
+`body.py` takes `triage.py`'s own output file directly — the `{"causes": [...], "problems":
+[...]}` shape printed above — with no reshaping into a one-cause file first (a bare cause is not required). With more than one cause in the file, pass `--slug <cause-slug>` to pick
+one. An occurrence missing its `symptom` or `file_line` refuses to render rather than printing
+a placeholder like `unknown date (n/a) n/a --` into "What happened" — fill it in, or
+drop the occurrence and let the evidence rows stand in for it instead.
+
+(create the label first if `gh label create area:<area> ...` has not run before — matching
+`pm-loop`'s own rule of re-reading real ids rather than trusting a cached list). On a
+`dedupe.py` "comment" result, post the new evidence as a comment on that issue number instead
+(`gh issue comment <n> --body "..."`), never a new issue.
+
+The issue body's fixed shape (built by `body.py`): fingerprint line, Summary, What happened
+(each occurrence with date, ticket/slice, file:line, the exact symptom, and a cost as a
+number), Root cause (general words), Where the fix lives (exact file paths, current behaviour
+quoted), The fix (steps), Planted test to add, Done when (checks and commands), Out of scope,
+Links, ending with the Claude Code attribution line.
+
+### 5. Write back
+
+```
+python3 <plugin>/skills/improve-loop/scripts/write_back.py --work <work> --todo todo.1 --issue 123 [--comment]
+```
+
+Appends `-> #<n>` to the matching skills-todo.md row's "smallest fix" cell — never deletes a
+line (`LINE.md` rule 9 still owns closing it with `fixed: <fault>` once the fix lands).
+
+### 6. Wire-in (done once, not per run)
+
+Each of `pm-loop`, `design-loop`, `dev-loop` ends its last stage with a call to
+`/improve-loop --from <this run's own files>` — the slice's `went-wrong.md`/`evidence.md`,
+or the pilot report just written. `lead-loop`'s stage 6 ("learn") already runs this over
+`notes/skills-todo.md` as a whole, nightly.
+
+## Thinking examples
+
+- **Two symptoms, one cause.** `todo.1` ("a deleted link shows a blank cell") and `todo.2`
+  ("a rename screen's own refusal text drifted from the book's wording, caught only by a
+  browser check") look like two different bugs in two different skills' output. Both trace to
+  the same missing check: the gap-finding step never compares what a screen actually renders
+  — for a deleted link, or for text the screen builds itself — against the book. One cause,
+  one issue, two occurrences listed under "What happened."
+- **A cause written in app words gets refused.** "Taskboard's label screen for ticket TB-12
+  shows the wrong text" names the product, a feature by its Taskboard name, and a ticket id.
+  `triage.py`'s app-word check flags the name and the id; the general version is "a screen
+  that builds its own copy of a message, instead of passing the backend's text through
+  unchanged, can drift from the book with nothing catching it" — true of any app, any screen.
+- **An existing issue is the right place, not a new one.** A second pilot run turns up a third
+  occurrence of the same missing frontend pass, three weeks later, in a different module.
+  `dedupe.py` finds the fingerprint on the already-filed (and possibly already-closed-as-wont-
+  fix-for-now) issue; the new evidence becomes a comment with the date and file, not a
+  fourth-looking "new" bug report that makes the backlog look bigger than it is.
+- **A line with nothing behind it is refused, not guessed at.** A skills-todo row whose `what`
+  cell is empty (a placeholder a run left mid-write) never becomes a GitHub issue — `collect.py`
+  drops it into `skipped`, and a person has to go back and either fill it in or close it,
+  rather than the loop inventing a plausible-sounding cause for an empty claim.
+
+## Writes
+
+| file | made by |
+|---|---|
+| a GitHub issue, labelled `self-improve` + `area:<where>` | stage 4, by `gh issue create` |
+| a comment on an existing issue | stage 4, when `dedupe.py` found a fingerprint match |
+| `notes/skills-todo.md`'s matching row, `-> #<n>` appended | stage 5, `write_back.py` (never deletes a line) |
+| `<work>/pilots/improve-loop.md` | the first real run, once: every issue filed, its number, title, root cause, area, and which skills-todo/pilot lines it covers |
+
+## Judged by
+
+A script, never this skill's own word: `scripts/test_improve_loop.py` plants the four faults
+named in the brief — two lines with one cause folding into one issue; an existing fingerprint
+producing a comment, never a duplicate; a line with no evidence being refused; a cause written
+in app-specific words being flagged — plus the real passing shapes (a clean cause, a
+fresh cause with no matching fingerprint) each check must not block. It also plants: two rows
+sharing a hand-numbered id reported as a duplicate, not shadowed; a row outside its
+table reported, not invisible; a row no cause covers and no issue links showing up in
+the remainder, and a linked or covered row never double-counted in it; the renderer
+accepting `triage.py`'s own wrapper file unreshaped, refusing to guess among several causes
+with no `--slug`, and refusing an occurrence with no symptom or file reference instead of
+rendering a placeholder.
+
+## Decides alone
+
+Which evidence rows share one root cause (an agent's judgment, per `CLAUDE.md`'s "scripts
+count, agents judge" — `triage.py` only checks the shape of the agent's answer, never makes
+the grouping call itself); the exact wording of a cause in general terms, so long as
+`triage.py`'s app-word check passes; which existing issue, if any, a cause's fingerprint
+matches.
+
+## Must ask
+
+Nothing of its own — a cause whose fix is a one-way door (CLAUDE.md's list: stored data shape,
+a send to real people, a change for someone already enrolled, permissions, lost history, a
+data move) still goes through the normal line's `book-error`/`make-decisions` path before any
+code changes; improve-loop only ever files the issue that says so, it never makes that call.
+
+## What is in this folder
+
+| path | what it is |
+|---|---|
+| `scripts/common.py` | fingerprint shape, the app-specific-word list, the evidence-shape check — shared by every script below |
+| `scripts/collect.py` | stage 1: reads `notes/skills-todo.md`'s open rows and every pilot's "what went wrong" section into one flat evidence list |
+| `scripts/triage.py` | stage 2: checks an agent's cause groups against the shape rules (real evidence, general words, a named fix location); never does the grouping itself |
+| `scripts/dedupe.py` | stage 3: fingerprint search over existing issues — comment vs. create |
+| `scripts/body.py` | stage 4: builds the fixed-shape issue body from a checked cause |
+| `scripts/write_back.py` | stage 5: appends the issue link to the matching skills-todo.md row, idempotently, never deleting it |
+| `scripts/test_improve_loop.py` | the four planted-fault tests plus the real passing shapes; it sets `PRODUCT_BOOK_SETTINGS` to `fixtures/taskboard.product-book.json` |
+| `fixtures/skills-todo.md`, `fixtures/pilots/widget-loop.md` | a tiny, app-agnostic sample (a "widget" loop, not a real app) with two rows sharing one cause, one row with no evidence, and one already-fixed row |

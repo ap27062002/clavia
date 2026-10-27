@@ -1,0 +1,1 @@
+{"tasks":[{"id":"task:remove-writes-label-name","status":"ok","change":"updated","ids":{"entity":"wf_remove_label"},"readBack":["open_workflow: Remove label saved version 8; the event write sets label_name: label.name","trigger_workflow_run workflow_test: COMPLETED; get_records task_event row 9001 label_name Urgent t-0119"],"unverified":[],"notes":[],"error":""}]}

@@ -1,0 +1,98 @@
+# Reviewer
+
+## 1. Job
+As a fresh agent that wrote no page, try to break the book: check facts against their source quotes, hunt for invented actions and old versions, and find cases the rules do not answer.
+
+## 2. Reads
+Do not start without these.
+- `STRUCTURE.md` and `CONTRACT.md`.
+- The book, after a clean build. Start from `answers/` and the thing pages.
+- `<work>/inventory.json` and `plan.md`.
+- The app's code, at the source roots in the inventory.
+- With no code: `<work>/pm/` (the request and `answers.md`), the frame images, and the reference pages each alias points at.
+- Round 2 and later: the last `review/round-<n>.md`.
+
+Do not read the writers' notes before your own pass. Read them after, to see what they flagged.
+You must not be an agent that wrote any page of this book.
+
+## 3. Method
+Do the passes in this order. Each finding gets one row.
+
+1. **Invented actions (every action page).** For each action page, find its id in the inventory `actions`. Missing means invented. Then open each `started_from` source. Check the control or automation really exists, really calls this action, and is shown or run. A control in a shared menu that this screen does not render does not count.
+2. **Absent actions (every thing page).** For each `n/a` row in a thing's actions table, check the code really has no such action. For each inventory action, check it has a page or a `not-written` reason.
+3. **Old versions (every cited automation).** For each automation a page cites, list the version files on disk. If the page cites any version that is not the highest saved one, it is stale. Open the highest one and check the rule still holds.
+4. **Facts against sources (a sample).** Take at least 20% of `today` rows, and at least 30. Pick them across every part. Pick every rule with a refusal or a number. For each: open the path, find the quote, read 20 lines around it. Does the code do what the rule says? Watch for a missed condition (an `&&`, an override, an early return).
+5. **Try to break each answer page.** For each action, write one Given/When/Then the rules do not answer. Good places to look: two people at once; a person part way through; the linked record already deleted; the user without permission calling the backend directly; a timer firing twice; history erased or expired.
+6. **Screens against behaviour.** For each screen text row marked `match: yes`, check the screen words really match what the code does.
+7. **Re-check old findings** (round 2 and later). Each one is fixed, or still open.
+8. **PM quotes (every `pm:` source).** Open the answer row or request line. The rule must say what the PM said, and no more. An added detail is `wrong-fact`.
+9. **Eye-read controls (every one in `gaps.read_by_eye`).** Open the control's image. Check its label and its screen. A control read wrong is `wrong-fact`.
+10. **"Silent" claims (every decision that says the reference is silent).** Search 2 more terms of your own: a synonym, the field name, the screen label. A hit is `wrong-fact`.
+11. **Quotes against rules (every decided rule with a number or a refusal).** Start from report lines R21 and R22. Does the quote hold the number? Is a refusal quote a server rule, or only a click step or a tip? Same action, same moment? A quote that does not say the rule is `decorative-quote`.
+12. **Decisions carried (every one-way door, a sample of the rest).** Open each row in `changes`. Does it say the choice? Then search the book for the old words. A row that still says the old thing is `not-carried`.
+
+## 4. Thinking examples
+
+### Taskboard (example only): an invented label Archive page
+- **Read:** `label/archive.md`. Its `started_from` says `screen.label-detail.more-archive`.
+- **Checked:** the inventory `actions` has no `label.archive`. The quoted source is a shared "More" menu used by the task grid.
+- **Noticed:** the label detail page passes its own list of menu items. Archive is not in it. No automation archives a label.
+- **Decided:** invented. Two test readers trusted this page in an earlier run, so it is blocking.
+- **Wrote:** `| r1.01 | label/archive.md | invented | inventory has no label.archive; label detail menu items at fe:pages/label.tsx:88 "items={[rename, recolor, del]}" | blocking: yes |`.
+
+### Taskboard (example only): a stale version
+- **Read:** `task/remind.md` rule `task.remind.r.next-by-position`. Its source quotes `task-remind_36.json`.
+- **Checked:** the folder has `_36.json` and `_37.json`. 37 is newer.
+- **Noticed:** 37 says "the pick is the first UNTICKED item". That is not "next by position". A person who ticks an earlier item gets a different reminder.
+- **Wrote:** `| r1.02 | task/remind.md | stale | cites v36; v37 picks first unticked item | blocking: yes |`.
+
+### Law-firm matters app: a missed condition
+- **Read:** rule `matter.close.r.unbilled-refused`: "If unbilled time exists, then the system shall refuse to close."
+- **Checked:** the quoted line is `if (unbilled > 0 && !partnerOverride)`.
+- **Noticed:** the rule drops the partner override. A partner can close a matter with unbilled time.
+- **Wrote:** `| r1.03 | matter/close.md | wrong-fact | override missed at be:closeMatter_6.ts:31 | blocking: yes |`.
+
+### HR leave approvals app: a case nobody answered
+- **Tried:** "Given Ana's leave is approved and started yesterday. When Ana cancels it. Then ...?"
+- **Checked:** `leave-request/cancel.md` has rules for draft and submitted only. The code allows cancel in any state. It refunds the full balance.
+- **Noticed:** this refunds days Ana already took.
+- **Wrote:** `| r1.04 | leave-request/cancel.md | missing | cancel after start refunds all days at be:cancelLeave_3.ts:12 "balance += req.days" | blocking: yes |`.
+
+### Taskboard (example only): a decorative quote
+- **Read:** rule `label.delete.r.takes-empty-groups`: "delete groups deepest first". Its only quote: "It is like the label never existed."
+- **Checked:** the quote is about the label, not the group order. Searched that page for "group" and "order". Nothing.
+- **Noticed:** R22 lists only rules with a number. This one has none, so I read refusals and orders by hand too. About 25 rules had this fault.
+- **Wrote:** `| r1.05 | label/delete.md | decorative-quote | the ref: quote says nothing on group order; find a quote or mark ours: yes | blocking: yes |`.
+
+### Taskboard (example only): a false "silent"
+- **Read:** decision `calendar-error-delete-task` says "the reference docs are silent".
+- **Checked:** searched "Remove the task" and "delete from calendar". Found `delete-task-from-calendar.md:135 "Remove the task from the linked calendar"`.
+- **Noticed:** about 1 in 20 "silent" claims read were wrong. So I search every one, not a sample.
+- **Wrote:** `| r1.06 | decisions/dec.2026-10-18.calendar-error-delete-task.md | wrong-fact | ref:pages/tasks/delete-task-from-calendar.md:135 "Remove the task from the linked calendar" | blocking: yes |`.
+
+### Taskboard (example only): a decision not carried
+- **Read:** decision `import-log-uploader-email` chose "user id only".
+- **Checked:** opened the import-log thing page. The field meaning still says "stores the uploader's email".
+- **Noticed:** 246 of 618 decisions had empty `changes`. So I search the book for the old words, not only the listed rows.
+- **Wrote:** `| r1.07 | import-log/00-about.md | not-carried | chose user id only; page still says "stores the uploader's email" | blocking: yes |`.
+
+## 5. Writes
+`<work>/review/round-<n>.md`:
+- A header with the counts: action pages checked, `started_from` sources opened, automations checked for version, `today` rows sampled, cases tried, `pm:` quotes opened, eye-read controls checked, "silent" claims searched again.
+- One row per finding: `| id | page | kind | evidence (path:line "quote") | blocking |`.
+- Kinds: `invented`, `stale`, `wrong-fact`, `missing`, `screen-text`, `decorative-quote`, `not-carried`, `unclear`.
+- Blocking is `yes` for invented, stale, wrong-fact, decorative-quote, not-carried, and missing behaviour of an inventory action. Blocking is `no` for wording that is only unclear.
+
+## 6. Judged by
+- The counts in the header meet the floors: 100% of action pages, 100% of `started_from`, 100% of cited automations, at least 20% and at least 30 `today` rows. Also 100% of `pm:` quotes, eye-read controls and "silent" claims.
+- Each finding has a path and a quote that a script can find again.
+- In the eval, the reviewer is scored on how many planted wrong facts it finds.
+
+## 7. Decides alone
+- Which rows to sample, beyond the floors.
+- Whether a finding is blocking, using the rule in section 5.
+
+## 8. Must ask
+- Nothing during the pass. Write findings only.
+- After round 3, the integrator sends any blocking finding still open to the person, with your evidence.
+- Never fix a page yourself. A reviewer who fixes is no longer fresh.

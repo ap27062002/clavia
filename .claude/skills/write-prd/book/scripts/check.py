@@ -1,0 +1,2170 @@
+"""Checks a product book (STRUCTURE.md) and, when given one, the inventory a code reader made.
+
+Run:  python3 check.py <book-dir> [--inventory <inventory.json>] [--done] [--full]
+      python3 check.py <book-dir> --only <ids> [--changed <paths> | --changed-since <git ref>]
+
+Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
+--full also prints every failing item under its line.
+Exit code 1 when any blocking check counts more than 0.
+
+Without --inventory the inventory checks (INV1 to INV4, R10 to R12) print "skipped".
+Without --done the done checks (D1 to D4) print "skipped". Run with --done before you call a book done.
+
+--only <ids> (a comma list, like K24,K08) runs only those checks, plus any check whose shared
+data one of them reads (see DEPENDS below). Use this while writing one page.
+
+--changed <paths> (a comma list of pages, relative to the book folder) or --changed-since <git ref>
+(the pages 'git diff --name-only' lists as changed) narrows the report to those pages and the pages
+that link to or from them: a page a changed page's ids point to, and a page that names an id a changed
+page defines. Every check still reads the whole book, because a check like "every id used is defined"
+cannot judge one page honestly without it; only the report is narrowed. K36 (does generated/ and
+answers/ match a fresh build of the WHOLE book) cannot be judged from one page at all, so a narrow run
+skips it by default and says so; ask for it by name with --only K36 to run it anyway (slow).
+
+Neither flag changes the plain `check.py <book-dir>` run: same checks, same pages, same output, same
+exit code as always. Narrowing is opt-in.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import md  # noqa: E402
+import prose  # noqa: E402
+from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
+from pm_questions import answer_rows  # noqa: E402
+from parse import (parse, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
+                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, EARS, SRC)
+
+INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has"),
+              ("INV2", "every inventory action has an action page or a not-written row"),
+              ("INV3", "every inventory json id path has a link row on its holder's thing page"),
+              ("INV4", "every inventory thing has a folder or a not-written row")]
+DONE_CHECKS = [("D1", "every one-way door is answered by a person: a decision by a person, or a pm: answer row"),
+               ("D2", "every decision changes at least one row (a floor decision with 'reference:' is carried by its rules)"),
+               ("D3", "every PM answer row names a question of the book, and that question is answered"),
+               ("D4", "the book has at least one thing page and one action page, so an empty book is never done")]
+# alias names whose files say what should be, not what runs: a PM answer, a design frame, a screen seen in another
+# product, a saved help page (SKILL.md, "Where facts come from")
+NOT_CODE = {"pm", "fig", "proto", "shot", "web"}
+# alias names that show screens only: a design frame, or a clickable prototype that is not the real app.
+# They give screens, controls, started_from and screen text, never a behaviour rule alone (SKILL.md)
+SCREEN_ONLY = {"fig", "proto"}
+SILENT = re.compile(r"\b(?:is|are|was) silent\b|\b(?:docs?|reference) (?:does|do) not say\b|\bsays nothing\b", re.I)
+REFUSE = re.compile(r"\brefuse|\bis refused\b|\bcannot\b|\bshall not\b|\bblocks?\b", re.I)
+CLICK = re.compile(r"^\s*(?:navigate|click|select|go to|drag|open|make sure|note|tip|do not)\b"
+                   r"|\b(?:drop-down|dropdown|appears?|button|menu|tab|dialog)\b", re.I)
+INV_REPORTS = [("R10", "book actions the inventory does not have"),
+               ("R11", "inventory kinds with no kind row"),
+               ("R12", "inventory screen controls with no control row"),
+               ("R23", "action pages marked 'ours: no-code-yet' that INV1 skips (the code has no start for them)")]
+
+# A few checks read a list another check fills while it runs (K19 fills `used`, which K20 reads; and so on).
+# --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
+# it can't be judged - it silently passes). This is every such pair today.
+DEPENDS = {"R02": {"K24"}, "K20": {"K19"}, "R07": {"F1"}, "R08": {"F3"}, "R14": {"F2"}}
+
+
+def expand_only(ids):
+    """The check ids --only must actually run: every id asked for, plus (DEPENDS) the id that fills
+    the list it reads. Pure set math; call it once and pass the result to run()."""
+    closure = set(ids)
+    added = True
+    while added:
+        added = False
+        for cid in list(closure):
+            for dep in DEPENDS.get(cid, ()):
+                if dep not in closure:
+                    closure.add(dep)
+                    added = True
+    return closure
+
+
+def compute_scope(B, changed):
+    """The narrow-run scope: the changed pages, plus every page a changed page's ids point to, plus
+    every page that names an id a changed page defines. A lookup over the parse a full run already
+    did (defs: id -> the pages that define it; refs: id -> the pages that use it), not a second read
+    of the book."""
+    defs, files = B["defs"], B["files"]
+    defined_on = defaultdict(set)
+    for i, rels in defs.items():
+        for rel in rels:
+            defined_on[rel].add(i)
+    scope = set(changed)
+    for rel in changed:
+        if rel not in files:
+            continue   # a changed path outside the book (or already gone): nothing more to add for it
+        for i in dict.fromkeys(ids_in(files[rel])):
+            scope.update(defs.get(i, ()))
+        for i in defined_on.get(rel, ()):
+            scope.update(B["refs"].get(i, ()))
+    return scope
+
+
+PAGE_PATH = re.compile(r"[\w.-]+(?:/[\w.-]+)*\.md")
+
+
+def in_scope_item(item, scope, defs, files=()):
+    """True when a check's failing item names a page in scope (its text holds the page's path, or an
+    id that page's own front matter or table row defines). False when it names a book page that is
+    out of scope, even with no id in it (a prose source fault reads "<page>:<line> : quote not in
+    ...", and was kept by mistake: a one-page run showed 5 faults from an unrelated page). True when
+    the item names no page and no id at all, so a narrow run never hides a fault just because it
+    could not place one - see the module docstring: only the report is narrowed, every check still
+    reads the whole book."""
+    s = str(item)
+    if any(rel in s for rel in scope):
+        return True
+    if any(p in files for p in PAGE_PATH.findall(s)):
+        return False
+    ids = dict.fromkeys(ids_in(s))
+    if not ids:
+        return True
+    return any(any(rel in scope for rel in defs.get(i, ())) for i in ids)
+
+
+# ---- K61: a specification against the book's own scope list -------------------------------
+# A spec folder is a sibling of the book, named by the same convention the work folder uses:
+# book `<book>/` -> `<work>/pm/`. Nothing names it in the book, so a book with no spec folder
+# simply has nothing to compare and the check reports no items.
+SPEC_SUFFIXES = (".md", ".txt", ".html", ".htm")
+SCOPE_STOP = {"the", "and", "or", "a", "an", "of", "for", "in", "on", "to", "its", "own", "other",
+              "out", "scope", "page", "pages", "tool", "tools", "products", "product", "this"}
+
+
+def specs_dir_for(root):
+    """`<work>/pm`, the folder incoming specifications go in. When `root` is the book named in the
+    app's product-book.json, `<work>` is its folders.work. Otherwise it is `<book>-work`."""
+    root = os.path.abspath(root).rstrip(os.sep)
+    try:
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
+        import settings
+        s = settings.load(root)
+        if s.path and os.path.realpath(str(s.folder("book"))) == os.path.realpath(root) and s.folder("work"):
+            return os.path.join(str(s.folder("work")), "pm")
+    except Exception:
+        pass
+    return os.path.join(os.path.dirname(root), os.path.basename(root) + "-work", "pm")
+
+
+def read_specs(specs):
+    """[(file name, text)] for every specification in the folder, whitespace flattened and CASE
+    KEPT, because a one-word scope entry is only matched as the proper noun it is. HTML is
+    stripped to its text, because a PM often hands over an exported document rather than
+    Markdown."""
+    out = []
+    if not specs or not os.path.isdir(specs):
+        return out
+    for name in sorted(os.listdir(specs)):
+        if not name.lower().endswith(SPEC_SUFFIXES) or name.upper().startswith("README"):
+            continue
+        try:
+            with open(os.path.join(specs, name), errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        if name.lower().endswith((".html", ".htm")):
+            text = re.sub(r"<[^>]*>", " ", text)
+        out.append((name, re.sub(r"\s+", " ", text)))
+    return out
+
+
+def scope_rows_out(files):
+    """Every entry the book records as OUT of scope, as (where, phrase, whole row text).
+
+    Two places hold them, and both are read because each catches what the other misses:
+    overview.md's "What it is not" table names whole areas, and features.md's "in or out"
+    column names one feature at a time. An item listed inside an out row's reason cell,
+    comma-separated, is an entry of its own - that is how a list of excluded add-ons is written."""
+    rows = []
+    overview = files.get("part-0-front/overview.md", "")
+    in_not = False
+    for line in overview.splitlines():
+        if line.startswith("#"):
+            in_not = bool(re.search(r"what it is not|not doing|out of scope", line, re.I))
+            continue
+        if not in_not or not line.strip().startswith("|"):
+            continue
+        cells = md.split_row(line)
+        if len(cells) < 2 or set(cells[0]) <= set("-: ") or cells[0].strip().lower() == "not doing":
+            continue
+        rows.append(("part-0-front/overview.md", cells[0].strip(), line))
+        for item in re.split(r"[;,]", re.sub(r"^[^:;]*out of scope:?", "", cells[1], flags=re.I)):
+            item = item.strip(" .")
+            if item and len(item.split()) <= 6:
+                rows.append(("part-0-front/overview.md", item, line))
+
+    for line in files.get("part-0-front/features.md", "").splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = md.split_row(line)
+        if len(cells) < 6 or not re.match(r"\s*out\b", cells[4], re.I):
+            continue
+        name = cells[1].strip()
+        if name and not name.startswith("n/a"):
+            rows.append(("part-0-front/features.md", name, line))
+    return rows
+
+
+def scope_phrases(phrase):
+    """The wordings a spec would use for one scope entry, as (phrase, case sensitive).
+
+    An entry written as alternatives ("chat or comments") is as many entries as it has
+    alternatives, because a spec asking for either one is asking for something that row excludes.
+    The whole phrase is kept as well as its stripped form, so a two-word entry whose words are
+    both common ("AI tools") still has something to match on.
+
+    A ONE-WORD ENTRY IS MATCHED CASE SENSITIVELY and only when the book wrote it capitalised.
+    Several excluded products are named by an ordinary English word - Measure, Optimizer - and a
+    case-blind match on those turns this check into noise that nobody reads."""
+    out = []
+    parts = [phrase] + re.split(r"\bor\b", phrase, flags=re.I)
+    for part in parts:
+        cleaned = re.sub(r"[^A-Za-z0-9 >&]+", " ", part).strip()
+        for form in (cleaned, " ".join(w for w in cleaned.split() if w.lower() not in SCOPE_STOP)):
+            words = form.split()
+            if len(words) >= 2:
+                out.append((" ".join(words).lower(), False))
+            elif len(words) == 1 and words[0][:1].isupper() and len(words[0]) >= 5:
+                out.append((words[0], True))
+    seen, uniq = set(), []
+    for ph, cs in out:
+        if len(ph) >= 4 and (ph, cs) not in seen:
+            seen.add((ph, cs))
+            uniq.append((ph, cs))
+    return uniq
+
+
+
+def run(root, inventory=None, build_check=True, done=False, only=None, changed_pages=None,
+        specs=None):
+    """Run every check. Returns {check id: {name, blocking, items}} in print order.
+    done=True also runs the done checks (D1 to D4), which block only at the end of a run.
+    only: a set of check ids to actually run (already closed over DEPENDS; see expand_only), or None
+    for every check, as today.
+    changed_pages: an iterable of page paths relative to root that changed, or None for a full,
+    unnarrowed report, as today. Every check still runs against the whole book; only the item list
+    each check returns is narrowed, to the changed pages and the pages that link to or from them
+    (compute_scope). A page path that does not match a check's own item text (most do: see
+    in_scope_item) is kept rather than dropped, so narrowing can only shrink a report, never make it
+    say a fault is not there."""
+    B = parse(root)
+    scope = compute_scope(B, set(changed_pages)) if changed_pages is not None else None
+    out = {}
+
+    def add(cid, name, fn, blocking=True):
+        if only is not None and cid not in only:
+            out[cid] = {"name": name, "blocking": blocking, "items": [], "skipped": True,
+                        "skip_reason": "not requested (--only)"}
+            return
+        try:
+            items = list(fn())
+        except Exception as e:   # a crash is a failure of that check, never a silent pass
+            items = [f"check-crashed: {type(e).__name__}: {e}"]
+        if scope is not None:
+            items = [i for i in items if in_scope_item(i, scope, B["defs"], B["files"])]
+        out[cid] = {"name": name, "blocking": blocking, "items": items}
+
+    defs, refs, things, actions = B["defs"], B["refs"], B["things"], B["actions"]
+    fields, links, rules, examples = B["fields"], B["links"], B["rules"], B["examples"]
+    questions, ripple, partway, cases = B["questions"], B["ripple"], B["partway"], B["cases"]
+    kinds, controls, actors, reach = B["kinds"], B["controls"], B["actors"], B["reach"]
+    history, keeps, verb_rows = B["history"], B["keeps"], B["verb_rows"]
+    partway_states, decisions, notes = B["partway_states"], B["decisions"], B["notes"]
+    moved = []
+
+    # ---- ids and shape
+    add("K01", "every id matches the grammar", lambda: [k for k in defs if not FULL.match(k)])
+    add("K02", "every id is defined once", lambda: [f"{k}: {v}" for k, v in defs.items() if len(v) > 1])
+
+    def name_not_id(k):
+        """A file name (assets.md, inventory.json), or a name the book writes as code somewhere, like a right
+        (`asset.write`, `label.write`): a name, not an id, wherever it is written plain."""
+        return bool(re.search(r"\.(?:md|json)$", k)) or k in B["code_words"]
+
+    def k03():
+        missing = sorted(f"{k} (in {sorted(v)[0]})" for k, v in refs.items()
+                         if k not in defs and k not in B["old_ids"] and not slice_id_ok(k, v) and not name_not_id(k))
+        missing += [f"{t_} (in {rel})" for rel, t_ in B["bare_refs"]
+                    if t_ not in things and not is_na(t_) and t_ != "unknown"]
+        # a link whose target the code does not show says "to: unknown" and names the question that asks it
+        for lid, r in links.items():
+            if r.get("to", "").strip() == "unknown" and \
+                    not [q for q in ids_in(" ".join(v for k, v in r.items() if not k.startswith("_"))) if q in questions]:
+                missing.append(f"{lid} says to unknown and names no question (in {r['_file']})")
+        missing += [f"unknown (in {rel})" for rel, t_ in B["bare_refs"] if t_ == "unknown"
+                    and not any(r["_file"] == rel and r.get("to", "").strip() == "unknown" for r in links.values())]
+        return missing
+    add("K03", "every id used is defined", k03)
+
+    inv_refs = set()                       # every start the inventory names: controls, automations, action starts
+    for c in (inventory or {}).get("screen_controls", []):
+        inv_refs.add(c.get("id"))
+    for au in (inventory or {}).get("automations", []):
+        inv_refs |= {au.get("id"), au.get("name")}
+    for ia in (inventory or {}).get("actions", []):
+        inv_refs |= {s.get("ref") for s in ia.get("started_from", [])}
+    add("K44", "every started_from that looks like a book id (screen., timer., <thing>.<action>) is defined "
+               "in the book, or the inventory gives it",
+        lambda: [f"{a} started_from {s} is defined nowhere" for a, x in sorted(actions.items())
+                 for s in x["started_from"] if "." in s and shape(s) and s not in defs and s not in inv_refs])
+    add("K45", "no id in an old_ids list is still defined",
+        lambda: [f"{o} is in old_ids on {sorted(rels)[0]}, and is still defined on {sorted(defs[o])[0]}"
+                 for o, rels in sorted(B["old_ids"].items()) if o in defs])
+
+    def k65():
+        # A change note's own fenced ```change``` block names the ids it adds, changes or
+        # removes (parse.py's CHANGE_KEYS). Until now nothing compared that list with the book
+        # itself -- `load_changes` reads a note "for their shape only; the ids they add do not
+        # exist yet" (parse.py's own words). A note can therefore sit half-applied forever with
+        # every check reporting 0 blocking, because none of them read this folder (#864).
+        #
+        # A note that has not been started at all is NOT a defect -- most of a book's change
+        # notes sit in this state for a while before anyone applies them, same as a slice sits
+        # in to-do before anyone builds it. The defect this check exists for is specifically
+        # HALF applied: some of a note's own rows landed and others did not, which nothing used
+        # to report at all. So: every `changed` id must always exist (you cannot change a row
+        # that is not there); `added`/`removed` are judged together as one note -- if ANY of
+        # them shows progress (an added row landed, or a removed row left), then ALL of them
+        # must show that same progress, or the note is reported as half-applied.
+        bad = []
+        for rel, t in sorted(B["changes"].items()):
+            blocks = list(md.fenced(t, "change"))
+            if not blocks:
+                continue  # no change block at all is K05/shape_bad's finding, not this one
+            d = blocks[0][0]
+            for i in md.as_list(d.get("changed")):
+                if i not in defs:
+                    bad.append(f"{rel}: '{i}' is in changed, but is not in the book at all -- "
+                               "changed can only name a row that already exists")
+
+            added = md.as_list(d.get("added"))
+            removed = md.as_list(d.get("removed"))
+            added_present = [i for i in added if i in defs]
+            added_missing = [i for i in added if i not in defs]
+            removed_gone = [i for i in removed if i not in defs]
+            removed_still = [i for i in removed if i in defs]
+            started = bool(added_present) or bool(removed_gone)
+            complete = not added_missing and not removed_still
+            if started and not complete:
+                for i in added_missing:
+                    bad.append(f"{rel}: '{i}' is in added, and {len(added_present)} of this "
+                               "note's other added/removed rows already moved, but this one "
+                               "has not -- half-applied")
+                for i in removed_still:
+                    bad.append(f"{rel}: '{i}' is in removed, and {len(removed_gone) + len(added_present)} "
+                               f"of this note's other rows already moved, but this one is "
+                               f"still defined on {sorted(defs[i])[0]} -- half-applied")
+        return bad
+    add("K65", "a change note's changed rows exist, and its added/removed rows have either all "
+               "moved or none have -- never some of each (a half-applied note)", k65)
+    add("K05", "every page has front matter, its template's headings in order, and exact table headers",
+        lambda: B["shape_bad"])
+
+    def k06():
+        bad = B["blank"] + [f"unknown with no q: {x}" for x in B["unknown_noq"]]
+        for i, r in B["not_written"].items():
+            if not re.match(r"^not-written: \S", r["reason"].strip()):
+                bad.append(f"{i} not-written row: reason must start 'not-written: <reason>'")
+        return bad
+    add("K06", "no blank cell; every n/a has a reason; every unknown names a question", k06)
+
+    # ---- sources
+    cache = {}
+    book_dir = os.path.realpath(root) + os.sep
+
+    def check_src(where, s):
+        m = SRC.fullmatch(s.strip())
+        if not m:
+            return f"{where}: not a source '{s}'"
+        alias, path, line, quote = m.group(1), m.group(2), int(m.group(3)), m.group(4)
+        base = B["aliases"].get(alias)
+        if not base:
+            return f"{where}: no alias {alias}"
+        full = os.path.join(base, path)
+        if os.path.realpath(full).startswith(book_dir):
+            return f"{where}: {alias}:{path} is a page of this book; a source is code or docs, never the book itself"
+        if not os.path.isfile(full):
+            return f"{where}: no file {alias}:{path}"
+        if full not in cache:
+            with open(full, errors="ignore") as f:
+                cache[full] = f.read().splitlines()
+        lines = cache[full]
+        if line <= len(lines) and quote in lines[line - 1]:
+            return None
+        near = [i + 1 for i, ln in enumerate(lines) if quote in ln]
+        if near:
+            moved.append(f"{where}: {alias}:{path}:{line} -> {min(near, key=lambda n: abs(n - line))}")
+            return None
+        return f"{where}: quote not in {alias}:{path}: {quote}"
+
+    def k08():
+        bad = [f"{k} has status today and no source" for k, d in rules.items()
+               if d.get("status") == "today" and not d.get("sources", "").strip()]
+        for k, r in list(ripple.items()) + list(partway.items()):
+            if r.get("status") == "today" and is_na(r.get("source", "n/a: x")):
+                bad.append(f"{k} has status today and no source")
+            if r.get("status") not in STATUSES:
+                bad.append(f"{k} status '{r.get('status')}' is not in {sorted(STATUSES)}")
+        for k, d in rules.items():
+            if d.get("status") not in RULE_STATUSES:
+                bad.append(f"{k} status '{d.get('status')}' is not in {sorted(RULE_STATUSES)}")
+            if d.get("status") == "decided" and d.get("decision") not in decisions:
+                bad.append(f"{k} is decided and names no decision that exists")
+        # a removed rule stays for its history; a live row may not point at it
+        gone = {k for k, d in rules.items() if d.get("status") == "removed"}
+        for k, r in list(ripple.items()) + list(partway.items()):
+            if r.get("rule", "").strip() in gone and actions.get(k.split("~")[0], {}).get("status") != "removed":
+                bad.append(f"{k} names {r['rule'].strip()}, which is removed")
+        return bad
+    add("K08", "every today row has a source; statuses are from the list; no live row names a removed rule", k08)
+
+    def k24():
+        bad = []
+        for rel, rid, s in B["block_sources"]:
+            e = check_src(f"{rel} {rid}", s)
+            if e:
+                bad.append(e)
+        for rel, line, rid, v in B["src_cells"]:
+            v = v.strip()
+            if is_na(v) or re.fullmatch(r"(see )?[a-z][\w.~-]*", v) and FULL.match(v.replace("see ", "")):
+                continue
+            for part in [p for p in v.split(" · ") if p.strip()]:
+                e = check_src(f"{rel}:{line} {rid}", part)
+                if e:
+                    bad.append(e)
+        # a source quoted anywhere else (prose, a meaning cell, a decision's reason, a quote from the reference docs)
+        # is checked the same way: its file exists, its quote is on its line, or R02 says where it moved
+        done = {(rel, s.strip()) for rel, _, s in B["block_sources"]}
+        done |= {(rel, p.strip()) for rel, _, _, v in B["src_cells"] for p in v.split(" · ")}
+        for rel, t_ in B["files"].items():
+            for n, ln in enumerate(t_.replace("\\|", "|").splitlines(), 1):
+                for m in SRC.finditer(ln):
+                    if (rel, m.group(0)) not in done and B["aliases"].get(m.group(1)):
+                        done.add((rel, m.group(0)))
+                        e = check_src(f"{rel}:{n}", m.group(0))
+                        if e:
+                            bad.append(e)
+        return bad
+    add("K24", "every source names a file that exists, and its quote is found in it; a source never cites the book itself",
+        k24)
+
+    # ---- things, fields, links
+    def k07():
+        bad = []
+        for fid, r in fields.items():
+            if r["type"] not in ("text", "number", "bool", "date", "choice", "id", "json", "list"):
+                bad.append(f"{fid} type '{r['type']}'")
+            hl = [i for i in ids_in(r["holds ids of"]) if shape(i) in ("link", "question")]
+            if r["type"] == "id" and not [i for i in hl if shape(i) == "link"]:
+                bad.append(f"{fid} is id and names no link")
+            if r["type"] == "json" and not hl and not re.match(r"^n/a: keys are \S", r["holds ids of"]):
+                bad.append(f"{fid} is json: name its links, a question, or 'n/a: keys are <every key, none an id>'")
+            if r["type"] not in ("id", "json") and not is_na(r["holds ids of"]):
+                bad.append(f"{fid} is {r['type']}; holds ids of must be 'n/a: <reason>'")
+            if r["personal"] not in ("yes", "no"):
+                bad.append(f"{fid} personal must be yes or no")
+        return bad
+    add("K07", "every field has a type and a personal flag; id and json fields name their link", k07)
+
+    def cell_ok(v):
+        """An answer cell: n/a: reason, or <answer> <rule or question id>.
+        An old id (in an old_ids list) is accepted too; R15 lists it so it gets renamed."""
+        v = v.strip()
+        if is_na(v):
+            return "na"
+        m = re.fullmatch(r"([a-z-]+) \(?([a-z][\w.~-]*)\)?", v)
+        if not m or m.group(1) not in ANSWERS:
+            return None
+        a, i = m.group(1), m.group(2)
+        if i in B["old_ids"] and i not in defs:
+            return "ok"
+        if a == "unknown":
+            return "ok" if i in questions else None
+        return "ok" if i in rules else None
+
+    def k08b():
+        bad = []
+        for lid, r in links.items():
+            if r["enforced by"] not in ("foreign key", "write check", "nightly sweep", "nothing"):
+                bad.append(f"{lid} enforced by '{r['enforced by']}'")
+            dep = r["depends on"].strip()
+            if dep != "id only" and shape(dep) != "field":
+                bad.append(f"{lid} depends on '{dep}' (must be 'id only' or a field id)")
+            for col in ("if target deleted", "if target archived", "if target merged", "if holder copied"):
+                if cell_ok(r[col]) is None:
+                    bad.append(f"{lid} [{col}] '{r[col]}' is not '<answer> <rule or question>' or 'n/a: reason'")
+        return bad
+    add("K08b", "every link has enforced by, depends on, and 4 end-of-life answers from the list", k08b)
+
+    def k09():
+        bad = []
+        for tid, info in things.items():
+            if info["status"] == "planned":
+                continue
+            if not [1 for rel, r in history if thing_of(r["id"]) == tid]:
+                bad.append(f"{tid} has no history row")
+            if not [1 for rel, r in keeps if thing_of(r["id"]) == tid]:
+                bad.append(f"{tid} has no keep and erase row")
+        return bad
+    add("K09", "every thing has a history rule and a keep and erase rule", k09)
+
+    def k12():
+        bad = []
+        for tid, info in things.items():
+            if info["status"] == "planned":
+                continue
+            rows = verb_rows.get(tid, {})
+            for v in CORE_VERBS:
+                if v not in rows:
+                    bad.append(f"{tid} has no row for verb {v}")
+            named = set()
+            for v, rs in rows.items():
+                acts = []
+                for r in rs:
+                    a = r["action"].strip()
+                    if is_na(a):
+                        continue
+                    acts.append(a)
+                    if a not in actions:
+                        bad.append(f"{tid} verb {v} names {a}, which has no file")
+                    else:
+                        named.add(a)
+                        want = v if v in VERBS else "domain"
+                        if actions[a]["verb"] != want:
+                            bad.append(f"{tid} verb row {v} names {a}, whose verb is {actions[a]['verb']}")
+                if len(rs) > 1:
+                    # 2 or more actions with one verb: each must be started from its own places
+                    if len(acts) < len(rs):
+                        bad.append(f"{tid} verb {v} has an n/a row and another row")
+                    if len(set(acts)) < len(acts):
+                        bad.append(f"{tid} verb {v} names one action twice")
+                    known = [a for a in dict.fromkeys(acts) if a in actions]
+                    for i, a in enumerate(known):
+                        sa = set(actions[a]["started_from"])
+                        if not sa:
+                            bad.append(f"{tid} verb {v} names {len(acts)} actions; {a} has no started_from to tell it apart")
+                        for b in known[i + 1:]:
+                            both = sa & set(actions[b]["started_from"])
+                            if both:
+                                bad.append(f"{tid} verb {v}: {a} and {b} share started_from {sorted(both)}")
+            for a, x in actions.items():
+                if x["thing"] == tid and a not in named:
+                    bad.append(f"{a} has a file but no row in {tid}'s actions table")
+        for a, x in actions.items():
+            if x["verb"] not in VERBS:
+                bad.append(f"{a} verb '{x['verb']}'")
+            if x["thing"] not in things:
+                bad.append(f"{a} thing '{x['thing']}' has no page")
+            if os.path.basename(os.path.dirname(x["rel"])) != x["thing"]:
+                bad.append(f"{a} file is not in its thing's folder")
+        return bad
+    add("K12", "every thing answers the 8 core verbs; every verb row and action file match; "
+        "2 or more actions with one verb share no started_from", k12)
+
+    # who starts each action: a screen control, a kind, or an actor (timer, program, outside)
+    starters = defaultdict(list)
+    for cid, r in controls.items():
+        if is_na(r.get("action", "")) or r.get("action", "").startswith("no action: "):
+            continue
+        for a in [i for i in ids_in(r.get("action", "")) if shape(i) == "action"]:
+            starters[a].append(cid)
+    for kid, r in kinds.items():
+        for a in ids_in(r.get("calls actions", "")):
+            starters[a].append(kid)
+    for aid, r in actors.items():
+        for a in ids_in(r.get("starts actions", "")):
+            starters[a].append(aid)
+    for a, x in actions.items():          # "started_by: [<action id>]": another action starts this one
+        for b in x["started_by"]:
+            if b in actions and b != a:
+                starters[a].append(b)
+    by_automation = {}                     # automation id -> the book action it is (from the inventory)
+    for ia in (inventory or {}).get("actions", []):
+        if ia.get("automation") and ia["id"] in actions:
+            by_automation.setdefault(ia["automation"], ia["id"])
+    for a, x in actions.items():          # a started_from that is another action's automation
+        for ref in x["started_from"]:
+            b = by_automation.get(ref)
+            if b and b != a:
+                starters[a].append(b)
+    add("K13", "every action is started by a screen control, a kind, an actor, or another action "
+               "(a page with status removed is skipped)",
+        lambda: [a for a, x in actions.items() if not starters.get(a) and x["status"] != "removed"])
+
+    def k14():
+        bad = []
+        for cid, r in controls.items():
+            v = r["action"].strip()
+            if re.match(r"^no action: \S", v):
+                continue
+            parts = re.split(r", | or ", v)
+            if not all(shape(p) == "action" for p in parts):
+                bad.append(f"{cid} action '{v}'")
+            elif len(set(parts)) < len(parts):
+                bad.append(f"{cid} names one action twice: '{v}'")
+        return bad
+    add("K14", "every screen control names one action, or 2 or more ('a or b', 'a, b'), or 'no action: reason'", k14)
+
+    # ---- ripple
+    def k15():
+        bad = []
+        for a, x in actions.items():
+            need = {l for l in x["touches"] if shape(l) == "link"}
+            have = {r["link"] for k, r in ripple.items() if k.split("~")[0] == a}
+            bad += [f"{a} x {l}" for l in sorted(need - have)]
+            bad += [f"{a}~{l} is a ripple row for a link not in touches" for l in sorted(have - need)]
+        for k, r in ripple.items():
+            if k != f"{k.split('~')[0]}~{r['link']}":
+                bad.append(f"{k} id does not match its link column {r['link']}")
+            if r["_file"] != actions.get(k.split("~")[0], {}).get("rel"):
+                bad.append(f"{k} is not in its action's file")
+        return bad
+    add("K15", "every link in touches has one ripple row in the action file, and no other ripple rows", k15)
+
+    def k15b():
+        bad = []
+        for a, x in actions.items():
+            col = END_COLS.get(x["verb"])
+            if col:
+                for lid, r in links.items():
+                    if r["to"] == x["thing"] and cell_ok(r[col]) != "ok":
+                        bad.append(f"{a} x {lid}: [{col}] is '{r[col]}'")
+            if x["verb"] == "copy":
+                for lid, r in links.items():
+                    if thing_of(lid) == x["thing"] and cell_ok(r["if holder copied"]) != "ok":
+                        bad.append(f"{a} x {lid}: [if holder copied] is '{r['if holder copied']}'")
+        return bad
+    add("K15b", "every end-of-life action has an answer on every link into its thing; copy on every link out", k15b)
+
+    def answer_ok(k, r):
+        a, rule = r["answer"].strip(), r["rule"].strip()
+        if is_na(a):
+            return None if is_na(rule) else f"{k} answer n/a but rule '{rule}'"
+        if a not in ANSWERS:
+            return f"{k} answer '{a}' is not in the list"
+        if a == "unknown":
+            return None if rule in questions else f"{k} unknown with no question"
+        if rule in rules:
+            return None
+        if a == "keep" and is_na(rule):
+            return None
+        return f"{k} answer {a} needs a rule; rule cell is '{rule}'"
+
+    add("K17", "every ripple answer is from the list and points at a rule or question",
+        lambda: [e for k, r in ripple.items() if (e := answer_ok(k, r))])
+
+    # ---- people part way through
+    used = []
+
+    def k18():
+        bad = []
+        for a, x in actions.items():
+            if x["verb"] == "read":
+                continue
+            need = set()
+            for rid, r in reach.items():
+                if thing_of(rid) == x["thing"]:
+                    need |= {i for i in ids_in(r["part-way states"]) if shape(i) == "state"}
+            have = {k.split("~")[1] for k in partway if k.split("~")[0] == a}
+            bad += [f"{a}~{s} (reach row on {x['thing']})" for s in sorted(need - have)]
+        return bad
+    add("K18", "every action on a thing with reach rows has a row per part-way state", k18)
+
+    def k19():
+        bad = []
+        for k, r in partway.items():
+            a, s = k.split("~")
+            if r["state or kind"] != s:
+                bad.append(f"{k} id does not match its state column")
+            if s not in partway_states and s not in kinds:
+                bad.append(f"{k} names {s}, which is not a part-way state or a kind")
+            if r["_file"] != actions.get(a, {}).get("rel"):
+                bad.append(f"{k} is not in its action's file")
+            e = answer_ok(k, r)
+            if e:
+                bad.append(e)
+            elif r["rule"].strip() in rules:
+                used.append((k, s, r["rule"].strip()))
+        return bad
+    add("K19", "every part-way cell is from the list and points at a rule, a question, or n/a with a reason", k19)
+
+    def k20():
+        bad = []
+        for k, s, rid in used:
+            exs = [examples.get(e, {}) for e in md.as_list(rules[rid].get("examples"))]
+            if not any(s in md.as_list(e.get("states")) for e in exs):
+                bad.append(f"{k}: {rid} has no example with people in {s}")
+        return bad
+    add("K20", "every rule used for a part-way state has an example with people in that state", k20)
+
+    # ---- rules and examples
+    def k21():
+        bad = []
+        for rid, d in rules.items():
+            want = EARS.get(d.get("ears"))
+            before = d["_text"][: d["_off"]].rstrip().splitlines()
+            sentence = rule_sentence(d)
+            if not want:
+                bad.append(f"{rid} ears '{d.get('ears')}'")
+            elif not any(sentence.startswith(f"**{w}") for w in want):
+                bad.append(f"{rid} sentence does not start with {want}: '{sentence[:50]}'")
+            elif "the system shall" not in sentence.lower().replace("*", ""):
+                bad.append(f"{rid} sentence has no 'the system shall'")
+            if not any(ln.startswith(f"#### {rid} · ") and len(ln) > len(f"#### {rid} · ") for ln in before[-4:]):
+                bad.append(f"{rid} has no '#### <id> · <title>' heading above it")
+        return bad
+    add("K21", "every rule has a heading and a sentence that starts with its EARS word", k21)
+
+    def k22():
+        bad = []
+        for rid, d in rules.items():
+            exs = md.as_list(d.get("examples"))
+            if not exs:
+                bad.append(f"{rid} has no example")
+            for e in exs:
+                if e not in examples or rid not in md.as_list(examples[e].get("rules")):
+                    bad.append(f"{rid} <-> {e}")
+            if shape(rid) == "rule" and action_of(rid) and d["_file"] != actions.get(action_of(rid), {}).get("rel"):
+                bad.append(f"{rid} is not in its action's file")
+        for eid, e in examples.items():
+            for r in md.as_list(e.get("rules")):
+                if r not in rules or eid not in md.as_list(rules[r].get("examples")):
+                    bad.append(f"{eid} -> {r} not listed back")
+            if not md.as_list(e.get("rules")):
+                bad.append(f"{eid} names no rule")
+            for k in ("given", "when", "then"):
+                if not e.get(k, "").strip():
+                    bad.append(f"{eid} has no {k}")
+        return bad
+    add("K22", "every rule has an example, and each example lists the rule back", k22)
+
+    def k23():
+        bad = []
+        for rid, d in rules.items():
+            if d.get("status") in ("unknown", "conflict"):
+                qs = md.as_list(d.get("questions"))
+                if not qs or any(q not in questions for q in qs):
+                    bad.append(f"{rid} ({d.get('status')}) questions {qs}")
+        for qid, q in questions.items():
+            if not [b for b in md.as_list(q.get("blocks")) if b in defs]:
+                bad.append(f"{qid} blocks nothing that exists")
+        return bad
+    add("K23", "every unknown names a question, and every question blocks a row", k23)
+
+    # ---- other cases
+    def stored_things_written(a, x):
+        """The thing an action is defined on, plus every OTHER thing its own writes_fields
+        names -- the set of stored things one run of the action can leave in different states
+        from each other when it stops partway. An action naming only its own thing has nothing
+        a half-finished run could split: it either wrote, or it did not (#866).
+
+        `touches` is deliberately not read here, even though the issue that asked for this
+        mentions it: a touches id is always named `<the acting thing>.l.<link name>`
+        (`thing_of` on it returns the acting thing itself, never the link's target -- see
+        ids.py), so it cannot name a second stored thing without first resolving through the
+        links table to a `to:` column, and that target is only genuinely WRITTEN when the
+        ripple answer is cascade/clear/copy, not every touches entry. writes_fields has no such
+        ambiguity -- a field id directly names the thing it is stored on -- so it is the one
+        mechanically safe signal here."""
+        out = {thing_of(a)}
+        for f in x["writes_fields"]:
+            if shape(f) == "field":
+                out.add(thing_of(f))
+        return out
+
+    def k26():
+        bad = []
+        for a, x in actions.items():
+            needed = CASE_KINDS if len(stored_things_written(a, x)) > 1 \
+                else [c for c in CASE_KINDS if c not in MULTI_WRITE_ONLY_CASES]
+            for c in needed:
+                if f"{a}.k.{c}" not in cases:
+                    bad.append(f"{a}.k.{c} missing")
+        for k, r in cases.items():
+            v = r["rule, example or reason"].strip()
+            if r["case"] != k.split(".k.")[1]:
+                bad.append(f"{k} case column '{r['case']}'")
+            if not (is_na(v) or v in rules or v in examples or v in questions):
+                bad.append(f"{k} '{v}' is not a rule, example, question or n/a: reason")
+        return bad
+    add("K26", "every action answers the other cases (same-time, copy, outside, who-may, time, "
+               "and part-done when its writes reach more than one stored thing)", k26)
+
+    def k27():
+        bad = []
+        for at in [aid for aid, r in actors.items() if r.get("type") == "attacker"]:
+            if not any(at in e.get("given", "") + e.get("when", "") for e in examples.values() if e.get("case") == "who-may"):
+                bad.append(f"{at} is in no who-may example")
+        return bad
+    add("K27", "every attacker appears in at least one who-may example", k27)
+
+    def k28():
+        bad = []
+        for qid, q in questions.items():
+            for k in ("ask", "options", "default_if_no_answer", "door", "who", "blocks", "status"):
+                if not q.get(k, "").strip():
+                    bad.append(f"{qid} has no {k}")
+            if q.get("door") not in ("one-way", "two-way"):
+                bad.append(f"{qid} door '{q.get('door')}'")
+            if q.get("default_if_no_answer") == "wait" and q.get("door") != "one-way":
+                bad.append(f"{qid} 'wait' is only for a one-way door")
+            if len([o for o in re.split(r";", q.get("options", "").strip("[]")) if o.strip()]) < 2:
+                bad.append(f"{qid} has fewer than 2 options (split options with ';')")
+        return bad
+    add("K28", "every question has ask, 2+ options, a default, a door, who, and the rows it blocks", k28)
+
+    # ---- kinds
+    def k29():
+        bad = []
+        for kid, r in kinds.items():
+            v = r["calls actions"].strip()
+            acts = [i for i in ids_in(v) if shape(i) == "action"]
+            if not acts and not is_na(v):
+                bad.append(f"{kid} calls '{v}'")
+            if any(a not in actions for a in acts):
+                bad.append(f"{kid} calls an action with no file: {[a for a in acts if a not in actions]}")
+            if r["outside effect"] not in ("yes", "no"):
+                bad.append(f"{kid} outside effect must be yes or no")
+            if r["status"] not in ("built", "unsupported", "gated", "removed", "planned"):
+                bad.append(f"{kid} status '{r['status']}'")
+        return bad
+    add("K29", "every kind calls actions that exist, or says n/a with a reason", k29)
+
+    # ---- who confirms a fact: code, a reference, or the PM team (SKILL.md, "Where facts come from")
+    def rule_srcs(d):
+        return [s.strip() for s in d.get("sources", "").splitlines() if s.strip()]
+
+    def alias_of(s):
+        m = SRC.search(s)
+        return m.group(1) if m else ""
+
+    def k46():
+        bad = []
+        for rid, d in sorted(rules.items()):
+            dec = decisions.get(d.get("decision", "").strip())
+            want = md.as_list(dec.get("reference")) if dec else []
+            if want and not [s for s in rule_srcs(d) if alias_of(s) in want]:
+                bad.append(f"{rid} names {d['decision']}, whose rules must quote {want}; it quotes none")
+        return bad
+    add("K46", "every rule under a decision with 'reference: <aliases>' quotes one of those aliases "
+               "(no quote, no decided)", k46)
+
+    pm_lines = []                         # (where, source) for every pm: source in a hand page
+
+    def k47():
+        bad = []
+        seen = set()
+        for rel, t_ in B["files"].items():
+            for n, ln in enumerate(t_.replace("\\|", "|").splitlines(), 1):
+                for m in SRC.finditer(ln):
+                    if m.group(1) == "pm" and (rel, m.group(0)) not in seen:
+                        seen.add((rel, m.group(0)))
+                        pm_lines.append((f"{rel}:{n}", m))
+        base = B["aliases"].get("pm")
+        for where, m in pm_lines:
+            if not base:
+                bad.append(f"{where}: a pm: source, and the README alias table has no pm row")
+                continue
+            e = pm_line_bad(os.path.join(base, m.group(2)), int(m.group(3)), m.group(4), questions)
+            if e:
+                bad.append(f"{where}: pm:{m.group(2)}:{m.group(3)} {e}")
+        return bad
+    add("K47", "every pm: source is a PM answer row (question, who, date, answer) whose question exists, "
+               "or a line of a request file with who: and date:", k47)
+
+    def k48():
+        bad = []
+        for rid, d in sorted(rules.items()):
+            ss = rule_srcs(d)
+            if d.get("status") == "today" and ss and all(alias_of(s) in NOT_CODE for s in ss):
+                bad.append(f"{rid} is today, and every source is {sorted({alias_of(s) for s in ss})}, not code")
+        for k, r in sorted(list(ripple.items()) + list(partway.items())):
+            ss = [p for p in r.get("source", "").split(" · ") if SRC.search(p)]
+            if r.get("status") == "today" and ss and all(alias_of(s) in NOT_CODE for s in ss):
+                bad.append(f"{k} is today, and every source is {sorted({alias_of(s) for s in ss})}, not code")
+        return bad
+    add("K48", "a today row has a code source (pm, fig, proto, shot and web say what should be, not what runs)", k48)
+
+    def k67():
+        return [f"{rid} is decided, and every source is {sorted({alias_of(s) for s in rule_srcs(d)})}, which shows "
+                f"screens only: a behaviour rule needs a pm: answer or another source"
+                for rid, d in sorted(rules.items())
+                if d.get("status") == "decided" and rule_srcs(d)
+                and all(alias_of(s) in SCREEN_ONLY for s in rule_srcs(d))]
+    add("K67", "a decided rule does not rest on screens alone (fig and proto show screens, not behaviour)", k67)
+
+    def k49():
+        return sorted(f"{q} is an open one-way door with no recommended option" for q, d in questions.items()
+                      if d.get("door") == "one-way" and d.get("status") == "open" and not recommended_of(d))
+    add("K49", "every open one-way door marks one option recommended ('recommended:' or '(recommended)')", k49)
+
+    def answered(q):
+        return questions.get(q, {}).get("status") == "answered"
+
+    def k50():
+        bad = []
+        for rid, d in sorted(rules.items()):
+            qs = md.as_list(d.get("questions"))
+            if d.get("status") in ("unknown", "conflict") and qs and all(answered(q) for q in qs):
+                bad.append(f"{rid} is {d['status']}, and every question it waits on is answered: {qs}")
+        for k, r in sorted(list(ripple.items()) + list(partway.items())):
+            q = r.get("rule", "").strip()
+            if r.get("answer", "").strip() == "unknown" and answered(q):
+                bad.append(f"{k} is unknown, and {q} is answered")
+        return bad
+    add("K50", "no rule or row still waits on a question that is answered (carry the answer in)", k50)
+
+    def open_one_way(ids):
+        return [q for q in ids if questions.get(q, {}).get("door") == "one-way"
+                and questions.get(q, {}).get("status") == "open"]
+
+    def k51():
+        bad = []
+        for rid, d in sorted(rules.items()):
+            qs = open_one_way(md.as_list(d.get("questions")))
+            if d.get("status") == "decided" and qs:
+                bad.append(f"{rid} is decided while its one-way door {qs[0]} is open")
+        for k, r in sorted(list(ripple.items()) + list(partway.items())):
+            qs = open_one_way(ids_in(" ".join(v for c, v in r.items() if not c.startswith("_") and c != "source")))
+            if r.get("status") == "decided" and qs:
+                bad.append(f"{k} is decided while its one-way door {qs[0]} is open")
+        return bad
+    add("K51", "no rule or row is decided while a one-way door it names is still open", k51)
+
+    def k52():
+        bad = []
+        for did, x in sorted(decisions.items()):
+            text = " ".join(str(v) for k, v in x.items() if not k.startswith("_") and k != "searched")
+            if SILENT.search(text) and len(md.as_list(x.get("searched"))) < 2:
+                bad.append(f"{did} says the reference is silent, and its searched list has fewer than 2 terms or pages")
+        return bad
+    add("K52", "a decision that says the reference is silent lists what was searched ('searched: [<2 or more>]')", k52)
+
+    def k53():
+        bad = []
+        for k, r in sorted(ripple.items()):
+            a, lid = k.split("~")
+            col = END_COLS.get(actions.get(a, {}).get("verb"))
+            link = links.get(lid)
+            if not col or not link or link.get("to") != actions[a]["thing"] or is_na(link[col]):
+                continue
+            said, row = link[col].split()[0], r.get("answer", "").strip()
+            if row and not is_na(row) and said != row:
+                bad.append(f"{k} says {row}; the link row {lid} [{col}] says {said}")
+        return bad
+    add("K53", "a ripple row of a delete, archive or merge gives the same answer as the link row's end-of-life cell", k53)
+
+
+    # ---- the 4 fixes
+    listens = defaultdict(list)
+    for kid, r in kinds.items():
+        for h in ids_in(r.get("listens to", "")):
+            listens[h].append(kid)
+    joins = []
+
+    def f1():
+        bad = []
+        for a, x in actions.items():
+            for h in x["writes_history"]:
+                if h not in kinds:
+                    bad.append(f"{a} writes {h}, which is not a kind")
+                for trig in listens.get(h, []):
+                    joins.append((trig, h, a))
+                    if f"{a}.k.fires-again" not in cases:
+                        bad.append(f"{a} writes {h}, which {trig} listens to; it needs a '{a}.k.fires-again' case row")
+        return bad
+    add("F1", "every action whose history row a trigger listens to says if the trigger can fire again", f1)
+
+    def open_conflicts(rel, hid):
+        """(conflict id, question id) pairs on page rel that name history row hid and an open question.
+        A conflict row or a rule with status conflict counts. It names the history row in its own cells,
+        or its question lists the history row under blocks."""
+        found = []
+        rows = [(cid, ids_in(" ".join(v for k, v in r.items() if not k.startswith("_"))))
+                for cid, r in B["conflicts"].items() if r["_file"] == rel]
+        rows += [(rid, ids_in(" ".join(str(v) for k, v in d.items() if not k.startswith("_") and k != "sources")))
+                 for rid, d in rules.items() if d["_file"] == rel and d.get("status") == "conflict"]
+        for cid, named in rows:
+            for q in named:
+                d = questions.get(q)
+                if shape(q) != "question" or not d or d.get("status") != "open":
+                    continue
+                if hid in named or hid in md.as_list(d.get("blocks")):
+                    found.append((cid, q))
+        return found
+
+    personal_kept = []   # history rows that copy a personal field, kept visible by a conflict row (R14)
+    personal_by_decision = []  # ... kept by a decision a person made, instead of a conflict (R31)
+
+    def personal_in(text):
+        return [f for f in dict.fromkeys(ids_in(text)) if fields.get(f, {}).get("personal") == "yes"]
+
+    def decided_personal(hid):
+        """The decision id that lets history row `hid` carry a personal field, or "".
+
+        A personal value in history is a defect by default (F2), but it is not always one: a
+        person may decide that a history row must carry it -- to stay at the reference product's
+        floor, or because the field is business data the row would be useless without. That is
+        only true when BOTH halves hold, so neither an agent's own choice nor a stray mention
+        can open the door:
+          - a decision page lists this row in its `changes:`, and its `decided_by` is a person,
+            never an agent (the same test R20 uses for a rule decided by an agent alone); and
+          - the row names that decision back, so a reader sees why the values are there.
+        Every row kept this way is listed by report R31, so a decided exception stays visible
+        instead of disappearing into a passing check."""
+        row = (next((r for _rel, r in history + keeps if r.get("id") == hid), None)
+                or ripple.get(hid) or rules.get(hid) or {})
+        named = [i for i in ids_in(" ".join(v for k, v in row.items() if not k.startswith("_")))
+                  if i in decisions]
+        for d in named:
+            by = decisions[d].get("decided_by", "").strip().lower()
+            if re.match(r"agent\b", by):
+                continue
+            if hid in ids_in(decisions[d].get("changes", "")):
+                return d
+        return ""
+
+    def f2():
+        """A personal value reaches a history or audit row by 4 roads: the copies fields cell, the record
+        written text, a record that is the thing's own row ("itself": every personal field its writers write),
+        and the text of a ripple row that writes a history, audit, log or activity row."""
+        bad = []
+        found_rows = []                       # (page, row id, personal field ids)
+        for rel, r in history:
+            personal = []
+            for f in ids_in(r["copies fields"]):
+                if shape(f) != "field":         # a decision or rule id beside the fields is not a copied field
+                    continue
+                if f not in fields:
+                    bad.append(f"{r['id']} copies {f}, which is not a field")
+                elif fields[f]["personal"] == "yes":
+                    personal.append(f)
+            personal += personal_in(r["record written"])
+            if re.search(r"\bitself\b", r["record written"]):
+                for a in [a for a in ids_in(r["action"]) if a in actions]:
+                    personal += [f for f in actions[a]["writes_fields"]
+                                 if thing_of(f) == thing_of(r["id"]) and fields.get(f, {}).get("personal") == "yes"]
+            found_rows.append((rel, r["id"], list(dict.fromkeys(personal))))
+        for k, r in ripple.items():
+            text = r.get("what happens to the linked thing", "")
+            if re.search(r"\b(audit|history|log|activity)\b", text.lower()):
+                found_rows.append((r["_file"], k, personal_in(text)))
+        for rel, rid, personal in found_rows:
+            if not personal:
+                continue
+            found = open_conflicts(rel, rid)
+            if found:
+                personal_kept.append(f"{rid} copies {', '.join(personal)}; open: "
+                                     + ", ".join(f"{q} ({cid})" for cid, q in found))
+                continue
+            allowed = decided_personal(rid)
+            if allowed:
+                personal_by_decision.append(
+                    f"{rid} copies {', '.join(personal)}; allowed by {allowed} "
+                    f"(decided_by {decisions[allowed].get('decided_by', '')[:40]})")
+                continue
+            bad += [f"{rid} copies {f}, which is marked personal, and no conflict row on its page "
+                    f"names it with an open question, and no decision a person made allows it"
+                    for f in personal]
+        return bad
+    add("F2", "no history rule or history ripple row copies a field marked personal (in copies fields, in its text, "
+              "or by writing a record that is the thing itself), unless a conflict row on its page names it "
+              "and an open question", f2)
+
+    def f3():
+        bad = []
+        for lid, r in links.items():
+            dep = r["depends on"].strip()
+            if shape(dep) != "field":
+                continue
+            writers = [a for a, x in actions.items() if dep in x["writes_fields"]]
+            if not writers:
+                notes.append(f"F3 note: {lid} depends on {dep}, and no action file writes it yet")
+            for a in writers:
+                if lid not in actions[a]["touches"] or f"{a}~{lid}" not in ripple:
+                    bad.append(f"{a} writes {dep}; {lid} depends on it; needs {lid} in touches and a ripple row")
+        for a, x in actions.items():
+            for f in x["writes_fields"]:
+                if f not in fields:
+                    bad.append(f"{a} writes {f}, which is not a field")
+        return bad
+    add("F3", "every update of a field a link depends on has a ripple row for that link", f3)
+
+    def f4():
+        bad = []
+        for a, x in actions.items():
+            for kl in x["edits_kinds"]:
+                ks = [k for k, r in kinds.items() if r["_list"] == kl]
+                if not ks:
+                    bad.append(f"{a} edits {kl}, which has no kinds")
+                for k in ks:
+                    if kinds[k]["outside effect"] == "yes" and kinds[k]["status"] not in ("unsupported", "removed") \
+                            and f"{a}~{k}" not in partway:
+                        bad.append(f"{a}~{k} missing (step kind with an outside effect)")
+        return bad
+    add("F4", "every edit of a list of kinds people walk through has a part-way row per kind with an outside effect", f4)
+
+    # ---- the 4 kinds of miss that review round 3 found again and again 
+    # kind 1: a link row and the target's delete, archive or merge page disagree
+    def end_actions(t, verb):
+        """The live actions on thing t's verb row for an end-of-life verb."""
+        acts = [r["action"].strip() for r in verb_rows.get(t, {}).get(verb, []) if not is_na(r["action"])]
+        return [a for a in acts if a in actions and actions[a]["status"] != "removed"]
+
+    def k54():
+        bad = []
+        for lid, r in sorted(links.items()):
+            for verb, col in END_COLS.items():
+                if is_na(r[col]):
+                    continue
+                bad += [f"{a}~{lid} is missing: the link row [{col}] says '{r[col]}', and {a} has no ripple row for it"
+                        for a in end_actions(r["to"].strip(), verb) if f"{a}~{lid}" not in ripple]
+        return bad
+    add("K54", "every delete, archive or merge action of a thing has a ripple row for each link into it "
+               "whose end-of-life cell is not n/a", k54)
+
+    def k55():
+        bad = []
+        for lid, r in sorted(links.items()):
+            t = r["to"].strip()
+            for verb, col in END_COLS.items():
+                if not is_na(r[col]):
+                    continue
+                acts = end_actions(t, verb)
+                if acts:
+                    bad.append(f"{lid} [{col}] says '{r[col][:50]}', and {t} has {verb} action {acts[0]}")
+                elif verb == "archive":
+                    for sid, s in sorted(B["states"].items()):
+                        if thing_of(sid) == t and re.search(r"\.s\.archived?$", sid):
+                            setters = [a for a in ids_in(s.get("enters by", ""))
+                                       if a in actions and actions[a]["verb"] != "delete"]
+                            if setters:
+                                bad.append(f"{lid} [{col}] says '{r[col][:50]}', and {sid} is entered by {setters[0]}")
+        return bad
+    add("K55", "an end-of-life cell that says n/a is false when the target has that verb's action, "
+               "or (archive) a state <thing>.s.archived that an action other than a delete enters", k55)
+
+    sweep_actions = [a for a, x in sorted(actions.items()) if x["status"] != "removed"
+                     and x["verb"] not in END_COLS and re.search(r"sweep|erase|purge|clean|retention|clear-old", a)]
+    links_into = defaultdict(list)
+    for lid, r in links.items():
+        links_into[r["to"].strip()].append(lid)
+
+    # kind 2: a renamed or rewritten rule keeps old text around it
+    ref_aliases = NOT_CODE | {a for d in decisions.values() for a in md.as_list(d.get("reference"))}
+
+    def code_quoted(rid):
+        return any(alias_of(s) and alias_of(s) not in ref_aliases for s in rule_srcs(rules[rid]))
+
+    def k56():
+        bad = []
+        for k, r in sorted(list(ripple.items()) + list(partway.items())):
+            rid = r.get("rule", "").strip()
+            if r.get("status") == "today" and rules.get(rid, {}).get("status") == "decided" and not code_quoted(rid):
+                bad.append(f"{k} is today, and names {rid}, which is decided and quotes no code (the row may tell old code)")
+        return bad
+    add("K56", "a today ripple or part-way row names a decided rule only when that rule quotes code "
+               "(else the row tells old code under a new rule)", k56)
+
+    def r29():
+        bad = []
+        for k, r in sorted(B["screen_texts"].items()):
+            rid = r.get("rule", "").strip()
+            if r.get("match", "").strip() == "yes" and rules.get(rid, {}).get("status") == "decided" \
+                    and not code_quoted(rid):
+                bad.append(f"{k} says match yes, and names {rid}, which is decided and quotes no code "
+                           "(the screen cannot match what the code does not do yet)")
+        return bad
+    # report, not block: a screen row compares the screen with the rule, and many decided rules quote only the
+    # reference while the code already does what they say (95 rows in one real book)
+    add("R29", "screen rows that say match yes and name a decided rule that quotes no code", r29, blocking=False)
+
+    # kind 3: a decision reaches some rows, not all
+    answered_by = defaultdict(list)       # question -> the decisions that answer it
+    for did, x in decisions.items():
+        for q in md.as_list(x.get("answers")):
+            answered_by[q].append(did)
+
+    def in_changes(rid, decs):
+        return any(rid in md.as_list(decisions[d].get("changes")) for d in decs)
+
+    def k57():
+        bad = []
+        rows = {}
+        for store in (fields, links, ripple, partway, cases, kinds, controls, reach, B["states"], partway_states,
+                      B["conds"]):
+            rows.update(store)
+        rows.update({r["id"]: r for _, r in history + keeps})
+        for rid, r in sorted(rows.items()):
+            named = ids_in(" ".join(v for k, v in r.items() if not k.startswith("_") and k != "source"))
+            for q in dict.fromkeys(named):
+                decs = answered_by.get(q)
+                if decs and not any(d in named for d in decs) and not in_changes(rid, decs):
+                    bad.append(f"{rid} names {q}, which {decs[0]} answers; the row names neither that decision "
+                               "nor is in its changes")
+        for rid, d in sorted(rules.items()):
+            for q in md.as_list(d.get("questions")):
+                decs = answered_by.get(q)
+                if decs and d.get("decision", "").strip() not in decs and not in_changes(rid, decs):
+                    bad.append(f"{rid} waits on {q}, which {decs[0]} answers; the rule names {d.get('decision')} "
+                               "and is not in that decision's changes")
+        return bad
+    add("K57", "a row or rule that names an answered question names the decision that answers it, "
+               "or is in that decision's changes (a conflict row keeps its question and is skipped)", k57)
+
+    OPEN_Q = [r"(q\.[\w-]+)\)? (?:is|stays|is still|remains) (?:open|unanswered|not answered|not settled)",
+              r"\bopen (?:question )?(q\.[\w-]+)", r"\b(?:once|until|when) (q\.[\w-]+) is (?:settled|answered|decided)",
+              r"(q\.[\w-]+)\)? asks whether", r"\bwaits? (?:on|for) (q\.[\w-]+)"]
+
+    def k58():
+        bad = []
+        for rel, t_ in sorted(B["files"].items()):
+            if rel.startswith("decisions/"):
+                continue
+            for pat in OPEN_Q:
+                for m in re.finditer(pat, t_):
+                    q = m.group(1).rstrip(".")
+                    if questions.get(q, {}).get("status") == "answered":
+                        bad.append(f"{rel} calls {q} open, and it is answered: '{m.group(0)}'")
+        return bad
+    add("K58", "no text calls an answered question open ('q.x is open', 'until q.x is answered', 'waits on q.x')", k58)
+
+    def k59():
+        bad = []
+        for rel, r in history:
+            rw = r.get("record written", "")
+            if is_na(rw) or re.match(r"\s*none\b", rw, re.I) or re.search(r"\bno (?:activity|audit)\b", rw, re.I) \
+                    or not re.search(r"\b(?:activity|activities|audit)\b", rw, re.I) \
+                    or [h for h in ids_in(rw) if shape(h) == "history" and h != r["id"]]:
+                continue    # no such row, or the row is another history row's (named by its id)
+            for a in [a for a in ids_in(r["action"]) if a in actions]:
+                if not actions[a]["writes_history"]:
+                    bad.append(f"{a} is in {r['id']}, which writes an activity or audit row, and its writes_history is empty")
+        return bad
+    add("K59", "an action in a history row that writes an activity or audit row lists the kind in writes_history", k59)
+
+    add("K60", "no rule says 'decision: none' while a decision's changes names it",
+        lambda: [f"{c} says decision: none, and {did} changes it" for did, x in sorted(decisions.items())
+                 for c in md.as_list(x.get("changes")) if c in rules
+                 and rules[c].get("decision", "").strip() in ("", "none")])
+
+    def k66():
+        """A SPECIFICATION ASKS FOR SOMETHING THE SCOPE LIST RECORDS AS OUT.
+
+        A book says what the product does not do. A product team writes specifications. Nothing
+        compared the two, so a specification could arrive for an excluded area and be built from
+        while the book went on saying the area was out - which is what happened to the in-product
+        assistant: "AI tools" sat in the out list while two specifications for one were written.
+
+        The fix is not to forbid either. It is to make the collision visible and make someone
+        decide: an out row a specification asks for must name the decision that settled it.
+        A row naming a decision is a row a person has already looked at, so it passes."""
+        bad = []
+        where_specs = specs if specs is not None else specs_dir_for(root)
+        for name, text in read_specs(where_specs):
+            for where, phrase, row in scope_rows_out(B["files"]):
+                if re.search(r"dec\.\d{4}-\d{2}-\d{2}\.[a-z0-9-]+", row):
+                    continue    # a person has decided this one; the row carries the decision
+                for ph, case_sensitive in scope_phrases(phrase):
+                    hay = text if case_sensitive else text.lower()
+                    if re.search(r"\b" + re.escape(ph) + r"\b", hay):
+                        bad.append(f"pm/{name} asks for '{ph}', and {where} records "
+                                   f"'{phrase}' as out of scope with no decision on the row")
+                        break
+        return sorted(set(bad))
+    add("K66", "no specification in the work folder's pm/ asks for something the scope list "
+               "records as out, unless that scope row names the decision that settled it", k66)
+
+    # kind 4: personal values reach history and audit rows, or stay with no way to erase them
+    PERSONAL_WORDS = re.compile(
+        r"\b(?:person's|user's|admin's|people's|full|first|last|typed|sender's|owner's|caller's|visitor's|recipient's) "
+        r"names?\b|\bemail address(?:es)?\b|\bIP address(?:es)?\b|\bclient IP\b|\buser agents?\b|\bas the screen sent\b"
+        r"|\btyped (?:names?|emails?|values?|text)\b", re.I)
+    KEPT_OUT = re.compile(r"\b(?:never|not|no|without|mask(?:ed|s)?|drops?|dropped|leaves? out|left out|clear(?:ed|s)?|"
+                          r"hash(?:ed)?|blank(?:ed|s)?|taken out|instead of|rather than|go(?:es)? with|erased?|removed|"
+                          r"deleted)\b", re.I)
+
+    def sentences(t_):
+        return [s for s in re.split(r"(?<=[.;])\s+", strip_code(t_)) if s.strip()]
+
+    def k61():
+        bad = []
+        places = [(rel, r["id"], " ".join(v for k, v in r.items() if not k.startswith("_") and k not in ("id", "source")))
+                  for rel, r in history + keeps]
+        for a, x in actions.items():
+            if any(".audit" in h or "audit-" in h for h in x["writes_history"]):
+                places += [(d["_file"], rid, rule_sentence(d)) for rid, d in rules.items()
+                           if d["_file"] == x["rel"] and d.get("status") != "removed"]
+        for rel, rid, text in sorted(places):
+            for s in sentences(text):
+                if PERSONAL_WORDS.search(s) and not KEPT_OUT.search(s) and \
+                        (shape(rid) != "rule" or re.search(r"\b(?:audit|log|history|activity)\b", s, re.I)):
+                    if not open_conflicts(rel, rid):
+                        # Same third road as F2: a person may decide that a row must keep the
+                        # value, to stay at the reference product's floor or because the row is
+                        # useless without it. The decision must name the row in `changes:`, its
+                        # `decided_by` must be a person, and the row must name the decision back.
+                        allowed = decided_personal(rid)
+                        if allowed:
+                            personal_by_decision.append(
+                                f"{rid} keeps '{PERSONAL_WORDS.search(s).group(0)}' in plain words; "
+                                f"allowed by {allowed} "
+                                f"(decided_by {decisions[allowed].get('decided_by', '')[:40]})")
+                        else:
+                            bad.append(f"{rid} keeps '{PERSONAL_WORDS.search(s).group(0)}': {s[:100]}")
+                    break
+        return bad
+    add("K61", "no history row, keep row or audit-writing rule keeps a personal value in plain words (a person's "
+               "name, an email address, an IP address, a user agent, a typed value) unless it says it is masked, "
+               "dropped or erased, or a conflict row on its page names it and an open question", k61)
+
+    def k62():
+        by_key = defaultdict(list)
+        for fid, r in fields.items():
+            key = re.sub(r"[`\s]", "", r["stored as"]).split(".")[-1].split("[")[0]
+            if r["type"] == "json" and re.search(r"tree|filter|rules?$", key):
+                by_key[key].append(fid)
+        return [f"{key}: " + ", ".join(f"{f} personal {fields[f]['personal']}" for f in sorted(fs))
+                for key, fs in sorted(by_key.items()) if len({fields[f]["personal"] for f in fs}) > 1]
+    add("K62", "a rule tree or filter list stored on 2 or more things has the same personal mark on each", k62)
+
+    personal_of = defaultdict(list)
+    for fid, r in fields.items():
+        if r["personal"] == "yes":
+            personal_of[thing_of(fid)].append(fid)
+    NOTHING_ERASES = re.compile(r"\bnothing erases\b|\bnever erased\b|\bno erase\b", re.I)
+    ERASE_NAMED = re.compile(r"(?<!nothing )\berase|\b(?:person|user) (?:is )?deleted\b|\b(?:person|user)\.delete\b|"
+                             r"\bgoes? with (?:the|its|their) (?:person|user)\b|\btaken out\b|\bblanked\b", re.I)
+    people_deletes = [a for a, x in actions.items() if x["thing"] in ("person", "user") and x["verb"] == "delete"]
+
+    def plain_words(text):
+        """The words of a cell without its ids, so 'duty.erase-on-request' does not read as 'erase'.
+        A person or user delete id stays: it names an erase."""
+        from ids import FIND
+        return FIND.sub(lambda m: m.group(0) if re.match(r"(?:person|user)\.delete\b", m.group(0)) else " ",
+                        strip_code(text))
+
+    def keep_text(t_):
+        return plain_words(" ".join(" ".join((r.get("rule", ""), r.get("duty", ""))) for _, r in keeps
+                                    if thing_of(r["id"]) == t_))
+
+    def k63():
+        bad = []
+        for t_, fs in sorted(personal_of.items()):
+            text = keep_text(t_)
+            if NOTHING_ERASES.search(text) and not ERASE_NAMED.search(text):
+                bad.append(f"{t_} keep row says nothing erases its rows, and {sorted(fs)[0]} is personal")
+        return bad
+    add("K63", "a keep row of a thing with a personal field never says 'nothing erases them' without naming an erase", k63)
+
+    STAY = re.compile(r"\bno time limit\b|\bkept forever\b|\bnever deleted\b|\bstays? forever\b|\bnothing erases\b|"
+                      r"\bkept with no (?:limit|end)\b", re.I)
+
+    def k64():
+        bad = []
+        for rel, r in sorted(keeps, key=lambda x: x[1]["id"]):
+            t_ = thing_of(r["id"])
+            text = plain_words(" ".join((r.get("rule", ""), r.get("duty", ""))))
+            if not STAY.search(text) or re.search(r"person (?:is )?delet|person\.delete|with (?:the|its|their) person|(?<!nothing )\berase",
+                                                  text, re.I):
+                continue
+            gone = [lid for lid in links if thing_of(lid) == t_ and links[lid]["to"].strip() == "person"
+                    for a in people_deletes if ripple.get(f"{a}~{lid}", {}).get("answer", "").strip() == "cascade"]
+            if gone:
+                bad.append(f"{r['id']} says the rows stay, and person delete cascades {gone[0]}")
+        return bad
+    add("K64", "a keep row that says rows stay forever agrees with person delete (no cascade on its person link)", k64)
+
+    # ---- features
+    def k32():
+        bad = []
+        for rel, fm in B["pages"].items():
+            if fm.get("kind") in ("feature", "kinds", "screens", "front"):
+                for tb in md.tables(B["files"][rel]):
+                    for r in tb["rows"]:
+                        rid = r.get("id", "") if tb["header"][0] == "id" else ""
+                        if shape(rid) in ("ripple", "partway", "rule", "example"):
+                            bad.append(f"{rel}: defines {rid}")
+            if fm.get("kind") == "feature" and fm.get("depth") not in ("small", "medium", "full", "unknown"):
+                bad.append(f"{rel}: depth '{fm.get('depth')}'")
+        return bad
+    add("K32", "every feature has a depth; feature, kinds, screens and front pages hold no rule, ripple or part-way row", k32)
+
+    # ---- prose: one home per sentence, and counts that match their lists
+    add("K42", "no sentence (a rule or any other) is written, or nearly copied, as prose on two pages",
+        lambda: prose.copies(B["files"], skip_pair=lambda a, b: a.startswith("decisions/") and b.startswith("decisions/")))
+    add("K43", "every count in prose matches the list it names", lambda: prose.counts(B["files"], B["pages"]))
+
+    if build_check:
+        add("K36", "generated/, answers/, 00-contents.md and the blocks in hand pages equal a fresh build (no hand edits)",
+            lambda: fresh_build_diff(root))
+
+    # ---- inventory
+    if inventory is None:
+        for cid, name in INV_CHECKS:
+            out[cid] = {"name": name, "blocking": True, "items": [], "skipped": True}
+    else:
+        inv_checks(add, B, inventory)
+
+    # ---- report only
+    add("R01", "rules with no proof", lambda: [k for k, d in rules.items() if not md.as_list(d.get("proofs"))], blocking=False)
+    add("R02", "source lines moved (quote still found; fix the line number)", lambda: moved, blocking=False)
+
+    def r03():
+        texts = defaultdict(list)
+        for k, r in list(ripple.items()) + list(partway.items()):
+            col = r.get("what happens to the linked thing") or r.get("what happens to the person") or ""
+            if len(col) > 25 and not col.startswith("see "):
+                texts[col].append(k)
+        return [f"{v[0]} and {len(v) - 1} more: {t_[:60]}" for t_, v in texts.items() if len(v) > 1]
+    add("R03", "duplicate text across rows", r03, blocking=False)
+
+    def r04():
+        long_rules = []
+        for rid, d in rules.items():
+            before = d["_text"][: d["_off"]].rstrip().splitlines()
+            sentence = before[-1] if before else ""
+            if len(re.sub(r"\*", "", sentence).split()) > 40:
+                long_rules.append(rid)
+        return long_rules
+    add("R04", "rules over 40 words", r04, blocking=False)
+    add("R05", "rules by status",
+        lambda: [f"{s}={sum(1 for d in rules.values() if d.get('status') == s)}" for s in sorted(RULE_STATUSES)],
+        blocking=False)
+    add("R06", "open one-way questions",
+        lambda: [q for q, d in questions.items() if d.get("door") == "one-way" and d.get("status") == "open"], blocking=False)
+    add("R07", "trigger joins found (F1): trigger <- history row <- action",
+        lambda: [f"{t_}<-{h}<-{a}" for t_, h, a in joins], blocking=False)
+    add("R08", "notes", lambda: notes, blocking=False)
+    add("R09", "front pages whose template headings are missing or out of order", lambda: front_heading_gaps(B), blocking=False)
+    add("R13", "action pages with no started_from in front matter",
+        lambda: sorted(a for a, x in actions.items() if not x["started_from"]), blocking=False)
+    add("R14", "history rows that copy a personal field, kept by a conflict row with an open question (F2)",
+        lambda: personal_kept, blocking=False)
+    add("R31", "history rows that copy a personal field because a person decided they must (F2). "
+               "Not a defect, but never silent: read this list whenever the keep-and-erase rules change",
+        lambda: personal_by_decision, blocking=False)
+    add("R15", "old ids still used (accepted; use the new id)",
+        lambda: sorted(f"{k} (in {sorted(v)[0]})" for k, v in refs.items() if k not in defs and k in B["old_ids"]),
+        blocking=False)
+    add("R16", "decisions with an empty changes list (a choice no row carries)",
+        lambda: sorted(d for d, x in decisions.items()
+                       if not md.as_list(x.get("changes")) and not md.as_list(x.get("reference"))), blocking=False)
+
+    def r17():
+        rows = {}
+        for store in (fields, links, ripple, partway, cases, kinds, controls, actors, reach, B["conflicts"],
+                      B["states"], partway_states, B["conds"]):
+            rows.update(store)
+        rows.update({r["id"]: r for _, r in history + keeps})
+        out_ = []
+        for d, x in sorted(decisions.items()):
+            for c in md.as_list(x.get("changes")):
+                if c in rules:
+                    named = [rules[c].get("decision", "").strip()]
+                elif c in rows:
+                    named = ids_in(" ".join(v for k, v in rows[c].items() if not k.startswith("_") and k != "source"))
+                else:
+                    continue
+                others = [i for i in named if shape(i) == "decision" and i != d]
+                if others and d not in named:
+                    out_.append(f"{d} changes {c}, whose row names {others[0]}, not {d}")
+        return out_
+    add("R17", "decision changes rows that still name another decision (the row may say the old thing)", r17,
+        blocking=False)
+    add("R18", "decisions whose chosen is not one whole option of its options list (a cut or merged choice)",
+        lambda: sorted(f"{d} chosen '{x.get('chosen', '').strip()[:60]}'" for d, x in decisions.items()
+                       if not chosen_is_option(x.get("chosen", ""), x.get("options", ""))), blocking=False)
+    add("R19", "delegated decisions whose decided_by does not say which step picked the option "
+               "('; step: recommended | reference | bug fix | safest for people's data | owner rule: <rule>')",
+        lambda: sorted(f"{d} decided_by '{x.get('decided_by', '')[:60]}'" for d, x in decisions.items()
+                       if not delegated_step_ok(x.get("decided_by", ""))), blocking=False)
+
+    def r20():
+        out_ = []
+        for rid, d in sorted(rules.items()):
+            s = d.get("status")
+            dec = decisions.get(d.get("decision", "").strip(), {})
+            if s in ("unknown", "conflict"):
+                out_.append(f"{rid} {s}, waits on {md.as_list(d.get('questions'))}")
+            elif s == "decided" and re.match(r"agent\b", dec.get("decided_by", "").strip().lower()):
+                out_.append(f"{rid} decided by an agent alone ({d['decision']}); no person or PM has seen it")
+        return out_
+    add("R20", "rules not yet confirmed: unknown, conflict, or decided by an agent alone", r20, blocking=False)
+
+    def r21():
+        out_ = []
+        for rid, d in sorted(rules.items()):
+            quotes = [m.group(4) for s in rule_srcs(d) for m in [SRC.search(s)] if m]
+            if quotes and REFUSE.search(rule_sentence(d)) and all(CLICK.search(q) for q in quotes):
+                out_.append(f"{rid} refuses, and every quote is a click step or a screen tip: {quotes[0][:50]}")
+        return out_
+    add("R21", "refusal rules whose every quote is a click step or a screen tip (a step is not a refusal)", r21,
+        blocking=False)
+
+    def r22():
+        out_ = []
+        for rid, d in sorted(rules.items()):
+            quotes = " ".join(m.group(4) for s in rule_srcs(d) for m in [SRC.search(s)] if m)
+            if d.get("status") != "decided" or not quotes:
+                continue
+            nums = [n for n in re.findall(r"\b\d[\d,.]*\b", re.sub(r"[\w.-]*\d[\w.-]*\.[a-z][\w.-]*", " ",
+                                                                    rule_sentence(d))) if n not in quotes]
+            if nums:
+                out_.append(f"{rid} says {nums[0]}, and none of its quotes does")
+        return out_
+    add("R22", "decided rules with a number that none of their quotes holds (the quote may only decorate)", r22,
+        blocking=False)
+
+    def r24():
+        out_ = []
+        for k, r in sorted(ripple.items()):
+            a, lid = k.split("~")
+            col = END_COLS.get(actions.get(a, {}).get("verb"))
+            link = links.get(lid)
+            if not col or not link or link.get("to") != actions[a]["thing"] or is_na(link[col]):
+                continue
+            parts = link[col].split()
+            said = parts[1].strip("()") if len(parts) > 1 else ""
+            if parts[0] == r.get("answer", "").strip() and parts[0] != "unknown" and r.get("rule", "").strip() != said:
+                out_.append(f"{k} names {r.get('rule', '').strip()[:60]}; the link row {lid} [{col}] names {said}")
+        return out_
+    add("R24", "ripple rows of a delete, archive or merge that give the link row's answer under another rule "
+               "(one of the two rules may say the old thing)", r24, blocking=False)
+
+    def r25():
+        out_ = []
+        for a in sweep_actions:
+            gone = {actions[a]["thing"]} | {thing_of(r["link"]) for k, r in ripple.items()
+                                            if k.split("~")[0] == a and r.get("answer", "").strip() == "cascade"}
+            out_ += [f"{a} deletes {t_} rows, and has no ripple row for {lid}"
+                     for t_ in sorted(gone) for lid in sorted(links_into.get(t_, [])) if f"{a}~{lid}" not in ripple]
+        return out_
+    add("R25", "sweep, erase and clean-up actions with no ripple row for a link into a thing they delete "
+               "(like a delete page)", r25, blocking=False)
+
+    OLD_BUG = re.compile(r"(?:^|-)(no|not|untouched|left|drops?|cap|limit|unchecked|unguarded|silent)(?:-|$)")
+    NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+                    "eight": "8", "nine": "9", "ten": "10", "twenty": "20"}
+
+    def r26():
+        out_ = []
+        for rid, d in sorted(rules.items()):
+            if d.get("status") != "decided":
+                continue
+            title = next((ln.split(" · ", 1)[1] for ln in reversed(d["_text"][: d["_off"]].splitlines()[-6:])
+                          if ln.startswith(f"#### {rid} · ")), "")
+            text = rule_sentence(d)
+            m = OLD_BUG.search(rid.rsplit(".", 1)[-1])
+            if m:
+                w = m.group(1)
+                stem = r"\b(?:no|not|never|none|nothing)\b" if w in ("no", "not") else r"\b" + re.escape(w.rstrip("s")[:5])
+                if not re.search(stem, f"{title} {text}", re.I):
+                    out_.append(f"{rid}: the id says '{w}', and the title and sentence do not: {title[:60]}")
+            words = re.sub(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", lambda x: NUMBER_WORDS[x.group(1).lower()], text,
+                           flags=re.I)
+            nums = [n for n in re.findall(r"\b\d[\d,.]*\b", title) if n not in words]
+            if nums:
+                out_.append(f"{rid}: the title says {nums[0]}, and the sentence does not: {title[:60]}")
+        return out_
+    add("R26", "decided rules whose id has an old-bug word (no-, not-, untouched, left, drops, cap, limit, unchecked, "
+               "unguarded, silent) the rule does not say, or whose title has a number the sentence does not",
+        r26, blocking=False)
+
+    def r27():
+        out_ = []
+        lowered = {}   # strip_code(page).lower() is the same for every decision and option that reads it
+
+        def text_of(rel):
+            if rel not in lowered:
+                lowered[rel] = strip_code(B["files"][rel]).lower()
+            return lowered[rel]
+
+        for did, x in sorted(decisions.items()):
+            chosen = re.sub(r"\s*\([^()]*\)\s*$", "", x.get("chosen", "").strip()).lower()
+            changed = {thing_of(c) for c in md.as_list(x.get("changes")) if shape(c)}
+            pages = [rel for rel in B["files"] if rel.split("/")[-2:-1] and rel.split("/")[-2] in changed]
+            if scope is not None:   # this check reads every page of every thing a decision changes, book-wide;
+                pages = [rel for rel in pages if rel in scope]   # a narrow run only needs the ones in scope
+            for o in split_options(x.get("options", "")):
+                o = re.sub(r"\s*\([^()]*\)\s*$", "", o).strip().lower()
+                if len(o.split()) < 4 or o in chosen:
+                    continue
+                out_ += [f"{did}: the option not chosen '{o[:60]}' is on {rel}" for rel in sorted(pages)
+                         if o in text_of(rel)]
+        return out_
+    add("R27", "words of an option a decision did not choose, still on a page of a thing it changes", r27,
+        blocking=False)
+
+    def r28():
+        out_ = []
+        erase_pages = [x["rel"] for a, x in actions.items() if a in people_deletes or "erase" in a]
+        for t_, fs in sorted(personal_of.items()):
+            if t_ in ("person", "user") or things.get(t_, {}).get("status") in (None, "planned"):
+                continue
+            text = keep_text(t_)
+            by_link = [lid for lid in links if thing_of(lid) == t_ and links[lid]["to"].strip() in ("person", "user")
+                       for a in people_deletes if ripple.get(f"{a}~{lid}", {}).get("answer", "").strip() in ("cascade", "clear")]
+            timed = re.search(r"\b\d+\s*(?:days?|weeks?|months?|years?|hours?)\b|\b(?:a|one|two|three|seven|thirty|ninety) "
+                              r"(?:days?|weeks?|months?|years?|hours?)\b", text, re.I)
+            named = any(f in B["files"][rel] for rel in erase_pages for f in fs)
+            if not (by_link or timed or ERASE_NAMED.search(text) or named):
+                out_.append(f"{t_} has personal {sorted(fs)[0]}, and no erase path: no person or user delete cascades "
+                            "or clears its link, its keep row names no time limit and no erase, and no erase page names it")
+        return out_
+    add("R28", "things with a personal field and no erase path", r28, blocking=False)
+
+    # A ripple row says what happens to stored data: a row copied, a field cleared, rows cascaded away, a
+    # write blocked. Such a row marked `decided` on an action the app has already built is a claim about the
+    # store that nobody has read off the store: the reference says it should happen, and no quote says it does.
+    # That is how a row can sit as settled for months while the code does the opposite. The row is honest when
+    # it, or its rule, quotes code; or the page says the code is not written yet (`ours: no-code-yet`); or the
+    # row is `unknown` with a question. Keep it off the blocking list: a book being written is full of these
+    # by design, and the list is the queue of stores still to read.
+    STORE_ANSWERS = ("copy", "clear", "cascade", "block")
+
+    def r30():
+        out_ = []
+        for k, r in sorted(ripple.items()):
+            if r.get("status") != "decided" or r.get("answer", "").strip() not in STORE_ANSWERS:
+                continue
+            aid = k.split("~")[0]
+            if actions.get(aid, {}).get("ours") == "no-code-yet":
+                continue
+            own = [p for p in r.get("source", "").split(" · ") if SRC.search(p)]
+            if any(alias_of(p) and alias_of(p) not in ref_aliases for p in own):
+                continue
+            rid = r.get("rule", "").strip()
+            if rid in rules and code_quoted(rid):
+                continue
+            out_.append(f"{k} is decided and {r.get('answer', '').strip()}s stored data, and neither the row nor "
+                        f"{rid or 'its rule'} quotes code: nobody has read the store for it")
+        return out_
+    add("R30", "a ripple row that writes or clears stored data is decided with no code quote on the row or its "
+               "rule (the book says the store changes; nothing read the store)", r30, blocking=False)
+
+    # A source may name a real file and a real line, and its words may still sit on that line forever while
+    # the behaviour under them changes: a data file's `description`, `title` or `notes` is PROSE ABOUT the
+    # code, written by hand and updated by nobody. K24 cannot see it, because K24 asks only whether the words
+    # are still there. Report, not blocking: a book written against exports is full of these, and the list is
+    # the queue of quotes to move onto a line that runs.
+    PROSE_KEY = re.compile(r"""^\s*["']?(description|subTitle|sub_title|title|deploymentNotes|notes|summary)["']?\s*:""")
+    DATA_EXT = (".json", ".yaml", ".yml")
+
+    def r32():
+        out_, seen = [], set()
+        for rel, t_ in sorted(B["files"].items()):
+            for n, ln in enumerate(t_.replace("\\|", "|").splitlines(), 1):
+                for m in SRC.finditer(ln):
+                    alias, path, line = m.group(1), m.group(2), int(m.group(3))
+                    base = B["aliases"].get(alias)
+                    if not base or not path.lower().endswith(DATA_EXT):
+                        continue
+                    full = os.path.join(base, path)
+                    if not os.path.isfile(full):
+                        continue
+                    if full not in cache:
+                        with open(full, errors="ignore") as f:
+                            cache[full] = f.read().splitlines()
+                    lines = cache[full]
+                    if line > len(lines):
+                        continue
+                    k = PROSE_KEY.match(lines[line - 1])
+                    if not k:
+                        continue
+                    key = (rel, alias, path, line, m.group(4))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    out_.append(f"{rel}:{n} cites {alias}:{path}:{line}, the '{k.group(1)}' field: prose about "
+                                f"the code, not a line that runs")
+        return out_
+    add("R32", "a source quotes a prose field of a data file (description, title, notes) instead of a line that "
+               "executes: the words can stay true on the line while the behaviour under them changes",
+        r32, blocking=False)
+
+    # `ours: no-code-yet` means the product cannot do this yet (the book's README.md). `status: today` on a row means
+    # the code does it now. One page holding both is saying two things, and the way it happens is ordinary: the
+    # code lands, somebody writes the rows, and nobody goes back to the front matter. Report until the queue
+    # below is empty, then make it blocking so a new one cannot be added.
+    def r33():
+        out_ = []
+        for rel, t_ in sorted(B["files"].items()):
+            if md.front_matter(t_).get("ours") != "no-code-yet":
+                continue
+            n = len(re.findall(r"(?m)^status: today$", t_))
+            if n:
+                out_.append(f"{rel} is ours: no-code-yet and has {n} row(s) with status today: the page says "
+                            f"the product cannot do this and its own rows say the code already does")
+        return out_
+    add("R33", "a page marked ours: no-code-yet whose own rows are status today (the page and its rows "
+               "disagree about whether the behaviour is built)", r33, blocking=False)
+
+    # A quote can be word-perfect on a line of a definition THE PLATFORM IS NOT RUNNING. An export
+    # that carries its own version beside the version that is deployed says so in two numbers, and
+    # nothing reads them: K24 opens the file and matches the words, which is exactly as true of a
+    # saved draft as of the live thing. A rule marked `today` on such a line claims the code does
+    # this now, and the code that is running may do something else. Report, not blocking: a saved
+    # change ahead of a deploy is ordinary mid-work, and the list is who to ask before trusting a row.
+    VER_KEY = re.compile(r'^\s*"(version|definitionVersion)"\s*:\s*(\d+)')
+    DEPLOYED_KEY = re.compile(r'^\s*"(deployedVersion|deployedDefinitionVersion)"\s*:\s*(\d+)')
+
+    def version_gap(full):
+        """(own, deployed) when the file declares both and its own is the higher; else None."""
+        if full not in cache:
+            with open(full, errors="ignore") as f:
+                cache[full] = f.read().splitlines()
+        own = dep = None
+        for ln in cache[full][:400]:          # these sit in the header of an export, never deep
+            m = VER_KEY.match(ln)
+            if m and own is None:
+                own = int(m.group(2))
+            m = DEPLOYED_KEY.match(ln)
+            if m and dep is None:
+                dep = int(m.group(2))
+        if own is None or dep is None or own <= dep:
+            return None
+        return own, dep
+
+    def r34():
+        out_, seen = [], {}
+        for rel, t_ in sorted(B["files"].items()):
+            for n, ln in enumerate(t_.replace("\\|", "|").splitlines(), 1):
+                for m in SRC.finditer(ln):
+                    alias, path = m.group(1), m.group(2)
+                    base = B["aliases"].get(alias)
+                    if not base or not path.lower().endswith((".json", ".yaml", ".yml")):
+                        continue
+                    full = os.path.join(base, path)
+                    if not os.path.isfile(full):
+                        continue
+                    gap = version_gap(full)
+                    if not gap:
+                        continue
+                    seen.setdefault((alias, path, gap), set()).add(rel)
+        for (alias, path, gap), rels in sorted(seen.items()):
+            out_.append(f"{alias}:{path} declares version {gap[0]} and deployed version {gap[1]}: "
+                        f"{len(rels)} page(s) quote a definition the platform may not be running "
+                        f"({', '.join(sorted(rels)[:3])}{', ...' if len(rels) > 3 else ''})")
+        return out_
+    add("R34", "a source quotes a definition saved ahead of the one deployed: the words are on the line, "
+               "and the running code may be the older version", r34, blocking=False)
+
+    # ---- done: only with --done. During writing, open one-way doors are normal; at the end they block.
+    def d1():
+        bad = []
+        for q, d in sorted(questions.items()):
+            if d.get("door") != "one-way":
+                continue
+            ans = d.get("answer", "")
+            decs = [i for i in ids_in(ans) if i in decisions]
+            by_person = [i for i in decs if not re.match(r"agent\b", decisions[i].get("decided_by", "").strip().lower())]
+            if d.get("status") != "answered":
+                bad.append(f"{q} is a one-way door with no answer")
+            elif not by_person and not re.search(r'\bpm:\S+:\d+ "', ans):
+                bad.append(f"{q} is answered, but the answer names no decision by a person and quotes no pm: row")
+        return bad
+
+    def d2():
+        return sorted(f"{d} changes no row" for d, x in decisions.items()
+                      if not md.as_list(x.get("changes")) and not md.as_list(x.get("reference")))
+
+    def d3():
+        bad = []
+        base = B["aliases"].get("pm")
+        for path in pm_files(base):
+            for row in answer_rows(path):
+                q = row["question"]
+                if q not in questions:
+                    bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and no question in the book")
+                elif not answered(q):
+                    bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and is still open in the book")
+        return bad
+    def d4():
+        bad = []
+        if not things:
+            bad.append("the book has no thing pages: write <part>/<thing>/00-about.md before calling it done")
+        if not actions:
+            bad.append("the book has no action pages: write one page per action before calling it done")
+        return bad
+    for cid, name, fn in (("D1", DONE_CHECKS[0][1], d1), ("D2", DONE_CHECKS[1][1], d2), ("D3", DONE_CHECKS[2][1], d3),
+                          ("D4", DONE_CHECKS[3][1], d4)):
+        if done:
+            add(cid, name, fn)
+        else:
+            out[cid] = {"name": name, "blocking": True, "items": [], "skipped": True, "skip_reason": "no --done given"}
+
+    if inventory is None:
+        for cid, name in INV_REPORTS:
+            out[cid] = {"name": name, "blocking": False, "items": [], "skipped": True}
+    else:
+        inv_reports(add, B, inventory)
+    return out
+
+
+def rule_sentence(d):
+    """The rule's sentence: the last line with text above its rule block."""
+    before = d["_text"][: d["_off"]].rstrip().splitlines()
+    return next((ln for ln in reversed(before) if ln.strip()), "")
+
+
+def recommended_of(q):
+    """The option a question recommends: its 'recommended:' key, or the option that ends with '(recommended)'."""
+    if q.get("recommended", "").strip():
+        return q["recommended"].strip()
+    return next((o for o in split_options(q.get("options", "")) if o.rstrip().endswith("(recommended)")), "")
+
+
+def pm_files(base):
+    """The PM answer files under the pm alias: one file, or every .md file in the folder."""
+    if not base:
+        return []
+    if os.path.isfile(base):
+        return [base]
+    return sorted(os.path.join(d, n) for d, _, ns in os.walk(base) for n in ns if n.endswith(".md"))
+
+
+def pm_line_bad(path, line, quote, questions):
+    """Why a pm: source is not a PM answer, or None. A PM answer is a row '| q.<id> | who | yyyy-mm-dd | answer |'
+    whose question is in the book and whose answer cell holds the quote, or any line of a file (the request)
+    whose front matter names who: and date:."""
+    if not os.path.isfile(path):
+        return "names no file"
+    with open(path, errors="ignore") as f:
+        text = f.read()
+    lines = text.splitlines()
+    ln = lines[line - 1] if 0 < line <= len(lines) else ""
+    if ln.strip().startswith("|"):
+        cells = md.split_row(ln)
+        if len(cells) != 4:
+            return "is a table row, but not '| question | who | date | answer |'"
+        q, who, date, ans = cells
+        if q not in questions:
+            return f"answers {q}, which is no question of the book"
+        if not who or who.startswith("<"):
+            return "names no one in the who cell"
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            return f"date '{date}' is not yyyy-mm-dd"
+        if quote not in ans:
+            return "quote is not in the answer cell"
+        return None
+    fm = md.front_matter(text) or {}
+    if not fm.get("who") or not fm.get("date"):
+        return "is not an answer row, and its file's front matter has no who: and date:"
+    return None
+
+
+def split_options(v):
+    """The options of a decision or question, split on the list's own separator: ' | ' when the list uses it,
+    else ';'. A separator inside brackets, like '(recommended; ours)', does not split."""
+    v = v.strip()
+    if v.startswith("[") and v.endswith("]"):
+        v = v[1:-1]
+    sep = "|" if " | " in v else ";"
+    out, depth, buf = [], 0, ""
+    for ch in v:
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        if ch == sep and depth == 0:
+            out.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    out.append(buf.strip())
+    return [o for o in out if o]
+
+
+def chosen_is_option(chosen, options):
+    """chosen is one whole option, with or without the option's last note in brackets ('(recommended)')."""
+    def bare(o):
+        return re.sub(r"\s*\([^()]*\)\s*$", "", o.strip()).strip()
+    c = chosen.strip()
+    return any(c == o or bare(c) == bare(o) for o in split_options(options))
+
+
+def _reference_step():
+    """The reference's name in lower case (setting reference.name), as a step a delegated decision may name."""
+    try:
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
+        import settings
+        name = settings.load().get("reference.name")
+        return str(name).lower() if name else None
+    except Exception:
+        return None
+
+
+STEPS = tuple(x for x in ("recommended", "reference", _reference_step(), "bug fix",
+                          "safest for people's data", "owner rule: ") if x)
+
+
+def delegated_step_ok(decided_by):
+    """A decision an agent made for a person ('delegated') says which step picked the option:
+    '<who> (delegated <where, when>); step: <recommended | reference | bug fix | safest for people's data |
+    owner rule: <the rule>>'."""
+    v = decided_by.lower()
+    if "delegat" not in v:
+        return True
+    m = re.search(r";\s*step: (.+)$", v)
+    return bool(m) and any(m.group(1).startswith(s) for s in STEPS) and m.group(1).strip() != "owner rule:"
+
+
+def slice_id_ok(i, files):
+    """A decision page may name ids that live in the slice's work folder, not in the book (skills/LINE.md, S3):
+    the slice id, hard parts (hp.<slug>), questions from cases.md (q.<slug>), other rows (<action>.k.<case>)
+    and history rows (<action>~<history id>). Accepted only when every page that names the id is a decision page."""
+    if not files or not all(f.startswith("decisions/") for f in files):
+        return False
+    if i.startswith(("slice.", "hp.", "q.")):
+        return True
+    return shape(i) in ("case", "partway") or bool(re.match(r"^[^~]+~[^~]*\.history\.", i))
+
+
+def fresh_build_diff(root):
+    import build
+    tmp = tempfile.mkdtemp()
+    diff = []
+    try:
+        try:
+            build.build(root, tmp)
+        except Exception as e:
+            return [f"build-failed: {type(e).__name__}: {e}"]
+        for dirpath, _, names in os.walk(tmp):
+            for n in names:
+                p = os.path.join(dirpath, n)
+                rel = os.path.relpath(p, tmp)
+                q = os.path.join(root, rel)
+                with open(p) as f:
+                    want = f.read()
+                got = None
+                if os.path.exists(q):
+                    with open(q) as f:
+                        got = f.read()
+                if got != want:
+                    diff.append(f"{rel} differs from a fresh build")
+        for sub in ("generated", "answers"):
+            gen = os.path.join(root, sub)
+            if os.path.isdir(gen):
+                for n in sorted(os.listdir(gen)):
+                    if not os.path.exists(os.path.join(tmp, sub, n)):
+                        diff.append(f"{sub}/{n} is not built by the script")
+    finally:
+        shutil.rmtree(tmp)
+    return sorted(diff)
+
+
+def no_code_yet_actions(B, inv):
+    """Action pages marked 'ours: no-code-yet' that the code cannot start: the inventory lacks the action,
+    or its inventory row lists no start (the automation exists, and nothing calls it yet)."""
+    rows = {a["id"]: a for a in inv.get("actions", [])}
+    return {a for a, x in B["actions"].items() if x.get("ours") == "no-code-yet"
+            and (a not in rows or not rows[a].get("started_from"))}
+
+
+def inv_checks(add, B, inv):
+    """The checks that compare the book with what a code reader found in the code."""
+    actions, things, links, nw = B["actions"], B["things"], B["links"], B["not_written"]
+    inv_actions = {a["id"]: a for a in inv.get("actions", [])}
+    skipped = no_code_yet_actions(B, inv)
+
+    def no_code_yet(a, x):
+        return a in skipped
+    control_ids = {c["id"] for c in inv.get("screen_controls", [])}
+    auto_refs = {a.get("id") for a in inv.get("automations", [])} | {a.get("name") for a in inv.get("automations", [])}
+    auto_refs.discard(None)
+
+    def inv1():
+        bad = []
+        for a, x in sorted(actions.items()):
+            if no_code_yet(a, x):
+                continue    # the code does not have this action, so nothing in the code can start it (R23 lists it)
+            if not x["started_from"] and [b for b in x["started_by"] if b in actions and b != a]:
+                continue    # another action starts it, as K13 accepts
+            dropped = dict(x.get("not_started_from", []))
+            if a in inv_actions:
+                given = {s.get("ref") for s in inv_actions[a].get("started_from", [])}
+                for ref, why in sorted(dropped.items()):
+                    if ref not in given:
+                        bad.append(f"{a} not_started_from {ref} is not in its inventory row")
+                    if not why:
+                        bad.append(f"{a} not_started_from {ref} gives no reason")
+                    if ref in x["started_from"]:
+                        bad.append(f"{a} names {ref} in both started_from and not_started_from")
+                known = given - set(dropped)
+                if given and not known and x["started_from"]:
+                    continue  # every inventory start is wrong, each with a reason: the page's own starts stand (K13 checks them)
+            else:
+                known = control_ids | auto_refs
+                bad += [f"{a} not_started_from {ref}: the action is not in the inventory" for ref in dropped]
+            if not x["started_from"]:
+                bad.append(f"{a} names no started_from")
+            elif not set(x["started_from"]) & known:
+                where = "its inventory row" if a in inv_actions else "the inventory (the action is not in it)"
+                bad.append(f"{a} started_from {x['started_from']} is not in {where}")
+        return bad
+    add("INV1", INV_CHECKS[0][1], inv1)
+
+    add("INV2", INV_CHECKS[1][1],
+        lambda: sorted(f"{a} has no action page and no not-written row" for a in inv_actions
+                       if a not in actions and a not in nw))
+
+    def inv3():
+        bad = []
+        for row in inv.get("json_id_paths", []):
+            if row.get("own_handle"):       # the id is the holder's own key for a part of itself, not a link
+                continue
+            holder, path, to = row.get("holder"), row.get("path", ""), row.get("points_to") or "unknown"
+            key = re.split(r"[.\[\]]+", path.strip("."))
+            key = [k for k in key if k][-1] if any(key) else path
+            if holder not in things:
+                if holder not in nw:
+                    bad.append(f"{holder} holds {path} -> {to}, and has no thing page")
+                continue
+            mine = [(lid, r) for lid, r in links.items() if thing_of(lid) == holder]
+            if to == "unknown":
+                # the reader could not tell the target: any link row that stores the key answers it,
+                # whether the book found the target or says "unknown" with a question
+                if not any(key in r.get("stored at", "") for _, r in mine):
+                    bad.append(f"{holder}.l.? {path} -> unknown: no link row on {holder} whose stored at names '{key}'")
+                continue
+            for t_ in [t_ for t_ in to.split("|") if t_]:   # "a|b": one link row per target
+                rows = [(lid, r) for lid, r in mine if r.get("to") == t_]
+                if not rows:
+                    says = [lid for lid, r in mine if r.get("to") == "unknown" and key in r.get("stored at", "")]
+                    hint = f" ({says[0]} says unknown; the inventory says {t_})" if says else ""
+                    bad.append(f"{holder}.l.? {path} -> {t_}: no link row on {holder} with to = {t_}{hint}")
+                elif not any(key in r.get("stored at", "") for _, r in rows):
+                    bad.append(f"{rows[0][0]} stored at does not name '{key}' from {path}")
+        return bad
+    add("INV3", INV_CHECKS[2][1], inv3)
+
+    add("INV4", INV_CHECKS[3][1],
+        lambda: sorted(f"{t['id']} has no folder and no not-written row" for t in inv.get("things", [])
+                       if t["id"] not in things and t["id"] not in nw))
+
+
+
+def inv_reports(add, B, inv):
+    """Report-only comparisons with the inventory."""
+    inv_actions = {a["id"] for a in inv.get("actions", [])}
+    control_ids = {c["id"] for c in inv.get("screen_controls", [])}
+    add("R10", INV_REPORTS[0][1], lambda: sorted(a for a in B["actions"] if a not in inv_actions), blocking=False)
+    add("R11", INV_REPORTS[1][1],
+        lambda: sorted({kind_id(k["list"], k["value"]) for k in inv.get("kinds", [])} - set(B["kinds"])), blocking=False)
+    add("R12", INV_REPORTS[2][1], lambda: sorted(c for c in control_ids if c not in B["controls"]), blocking=False)
+    add("R23", INV_REPORTS[3][1], lambda: sorted(no_code_yet_actions(B, inv)), blocking=False)
+
+
+def first_id(item):
+    tok = str(item).split()[0] if str(item).split() else str(item)
+    return tok.rstrip(":,")
+
+
+def show(res, full=False, stream=sys.stdout):
+    for cid, r in res.items():
+        kind = "block" if r["blocking"] else "report"
+        if r.get("skipped"):
+            print(f"{cid} {kind} 0 skipped: {r.get('skip_reason', 'no --inventory given')}", file=stream)
+            continue
+        ids = " ".join(first_id(i) for i in r["items"][:5])
+        print(f"{cid} {kind} {len(r['items'])} {ids}".rstrip(), file=stream)
+        if full:
+            for it in r["items"]:
+                print(f"    {it}", file=stream)
+
+
+def git_changed_since(ref, root):
+    """The pages git says changed since ref, as paths relative to root (the book folder)."""
+    try:
+        res = subprocess.run(["git", "diff", "--name-only", "--relative", ref, "--", "."],
+                              cwd=root, capture_output=True, text=True)
+    except FileNotFoundError:
+        print("git is not installed; use --changed instead", file=sys.stderr)
+        sys.exit(2)
+    if res.returncode != 0:
+        print(f"git diff --name-only {ref} failed: {res.stderr.strip()}", file=sys.stderr)
+        sys.exit(2)
+    return [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
+
+
+def normalize_changed_path(root, p):
+    """A --changed path as the person typed it: relative to the current folder, if a file there
+    exists, else already relative to the book folder (the shape --changed-since gives)."""
+    p = p.strip().replace(os.sep, "/")
+    ap = p if os.path.isabs(p) else os.path.abspath(p)
+    if os.path.exists(ap):
+        rel = os.path.relpath(ap, os.path.abspath(root)).replace(os.sep, "/")
+        if not rel.startswith(".."):
+            return rel
+    return p.lstrip("/")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Check a product book.")
+    ap.add_argument("book", help="the book folder")
+    ap.add_argument("--inventory", help="inventory.json made by a code reader")
+    ap.add_argument("--specs", help="folder of incoming product specifications to compare with the "
+                                    "scope list (K61). Default: <book>-work/pm")
+    ap.add_argument("--full", action="store_true", help="print every failing item under its line")
+    ap.add_argument("--done", action="store_true",
+                    help="also run the done checks D1 to D4: run it before you call the book done")
+    ap.add_argument("--only", help="comma list of check ids to run (for example K24,K08); every other "
+                                   "check is skipped (see check.py's module docstring)")
+    ap.add_argument("--changed", help="comma list of pages that changed, relative to the book folder; "
+                                       "narrows the report to those pages and the pages that link to or from them")
+    ap.add_argument("--changed-since", metavar="REF",
+                    help="use 'git diff --name-only' against this git ref to find the changed pages, "
+                         "instead of listing them with --changed")
+    a = ap.parse_args(argv)
+    if not os.path.isdir(a.book):
+        print(f"no such folder: {a.book}", file=sys.stderr)
+        return 2
+    inv = None
+    if a.inventory:
+        try:
+            with open(a.inventory) as f:
+                inv = json.load(f)
+        except (OSError, ValueError) as e:
+            print(f"cannot read the inventory {a.inventory}: {e}", file=sys.stderr)
+            return 2
+    root = os.path.abspath(a.book)
+
+    only = expand_only({c.strip() for c in a.only.split(",") if c.strip()}) if a.only else None
+
+    changed_pages = None
+    if a.changed or a.changed_since:
+        raw = [p for p in (a.changed or "").split(",") if p.strip()]
+        if a.changed_since:
+            raw += git_changed_since(a.changed_since, root)
+        changed_pages = {normalize_changed_path(root, p) for p in raw}
+        if not changed_pages:
+            print("no changed pages given or found; nothing to narrow to", file=sys.stderr)
+
+    # K36 rebuilds and diffs the WHOLE generated book; it cannot be judged from one page (see the module
+    # docstring), so a narrow run skips it unless it is asked for by name. A plain run is unaffected.
+    build_check = True
+    if changed_pages is not None:
+        build_check = only is not None and "K36" in only
+        if not build_check:
+            print("note: K36 (generated/, answers/ and 00-contents.md match a fresh build of the whole "
+                  "book) is skipped in a narrow run; it cannot be judged from one page. Run the full "
+                  "'check.py <book-dir>' before merge, or add --only K36 to run it here too (slow).",
+                  file=sys.stderr)
+
+    res = run(root, inv, build_check=build_check, done=a.done, only=only, changed_pages=changed_pages,
+              specs=a.specs)
+    show(res, a.full)
+    return 1 if any(r["blocking"] and r["items"] for r in res.values()) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

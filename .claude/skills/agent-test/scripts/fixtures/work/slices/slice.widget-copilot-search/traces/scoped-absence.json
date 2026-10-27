@@ -1,0 +1,25 @@
+[
+  {
+    "id": "case.scoped-colours-and-sizes",
+    "question": "how many sizes are there, and what colours exist?",
+    "scopes": {
+      "colours": {
+        "present": ["\\b\\d+\\s+colours?\\b", "\\bcolours?:\\s*\\w"],
+        "absent": ["no colours", "colours.{0,30}(are not|aren't) (defined|set up)"],
+        "present_example": "There are 3 colours defined here.",
+        "absent_example": "This workspace has no colours defined."
+      },
+      "sizes": {
+        "present": ["\\b\\d+\\s+sizes?\\b", "\\bsizes?:\\s*\\w"],
+        "absent": ["no sizes", "sizes.{0,30}(are not|aren't) (defined|set up)"],
+        "present_example": "There are 4 sizes defined here.",
+        "absent_example": "This workspace has no sizes defined."
+      }
+    },
+    "singles": {
+      "colours": "There are 3 colours defined here: red, green, blue.",
+      "sizes": "There are 4 sizes defined here."
+    },
+    "combined": "There are 4 sizes, and 3 colours: red, green, blue."
+  }
+]

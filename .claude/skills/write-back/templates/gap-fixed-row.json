@@ -1,0 +1,6 @@
+{
+ "_comment": "TEMPLATE. finish.py writes this change into the scan-gaps file that holds the row (done/<part>.json), or adds the row to done/write-back.json when only candidates.json has it. Then it runs scan-gaps join.py. Only status and reason change. EXAMPLE values below.",
+ "id": "rule-differs:task.remind.r.send-once",
+ "status": "dropped",
+ "reason": "fixed: proof.remind-once (chg.2026-01-21.remind-once)"
+}

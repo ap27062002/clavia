@@ -1,0 +1,98 @@
+"""Small markdown reader shared by every script.
+
+It knows four things only: front matter, headings, pipe tables, fenced blocks.
+"""
+import os
+import re
+
+
+def walk(root, skip=("templates",)):
+    for d, subdirs, names in os.walk(root):
+        subdirs[:] = sorted(s for s in subdirs if s not in skip and not s.startswith("."))
+        for n in sorted(names):
+            if n.endswith(".md"):
+                yield os.path.join(d, n)
+
+
+def front_matter(text):
+    """Flat YAML-ish front matter. Lists as [a, b]. Indented lines are joined to the key above."""
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    out = {}
+    if not m:
+        return out
+    key = None
+    for line in m.group(1).splitlines():
+        if re.match(r"^[A-Za-z_][\w-]*:", line):
+            k, v = line.split(":", 1)
+            key = k.strip()
+            v = v.split(" #")[0].strip()
+            out[key] = v
+        elif key and line.startswith("  "):
+            out[key] = (out[key] + "\n" + line.strip()).strip()
+    return out
+
+
+def as_list(v):
+    v = (v or "").strip()
+    if v.startswith("[") and v.endswith("]"):
+        return [x.strip().strip('"\'') for x in v[1:-1].split(",") if x.strip()]
+    return [v] if v and v != "none" else []
+
+
+def split_row(line):
+    # honour \| as an escaped pipe inside a cell
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    cells = re.split(r"(?<!\\)\|", line)
+    return [c.strip().replace("\\|", "|") for c in cells]
+
+
+def tables(text):
+    """Yield dicts: {heading, header, rows[list of dict], bad[list of (line, raw)], line}.
+    heading = the chain of #..#### headings above the table."""
+    lines = text.splitlines()
+    cur = {}
+    in_fence = False
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("```"):
+            in_fence = not in_fence
+        if not in_fence:
+            hm = re.match(r"^(#{1,4}) (.*)", ln)
+            if hm:
+                lvl = len(hm.group(1))
+                cur = {k: v for k, v in cur.items() if k < lvl}
+                cur[lvl] = hm.group(2).strip()
+        if not in_fence and ln.startswith("|") and i + 1 < len(lines) and re.match(r"^\|\s*:?-{2,}", lines[i + 1]):
+            header = [h.strip().lower() for h in split_row(ln)]
+            start = i
+            i += 2
+            rows, bad = [], []
+            while i < len(lines) and lines[i].startswith("|"):
+                cells = split_row(lines[i])
+                if len(cells) != len(header):
+                    bad.append((i + 1, lines[i]))
+                    cells = (cells + [""] * len(header))[: len(header)]
+                rows.append(dict(zip(header, cells), _line=i + 1))
+                i += 1
+            yield {"heading": dict(cur), "header": header, "rows": rows, "bad": bad, "line": start + 1}
+            continue
+        i += 1
+
+
+def fenced(text, kind):
+    """Yield (dict, offset) for ```kind blocks with key: value lines and '- ' list items."""
+    for m in re.finditer(r"```" + re.escape(kind) + r"\n(.*?)```", text, re.S):
+        d, key = {}, None
+        for line in m.group(1).splitlines():
+            km = re.match(r"^([a-z_]+):\s?(.*)$", line)
+            if km:
+                key = km.group(1)
+                d[key] = km.group(2).split(" #")[0].strip()
+            elif key and line.strip().startswith("- "):
+                d[key] = (d[key] + "\n" + line.strip()[2:]).strip()
+        yield d, m.start()

@@ -1,0 +1,117 @@
+# write-prd: the contract between its parts
+
+Four people build this skill at the same time. Each owns one folder. These are the only shapes they share. Do not change a shape here without saying so in your summary.
+
+## Folders and owners
+| Folder | Owner | What it holds |
+|---|---|---|
+| `book/templates/` | book builder | one template per page type |
+| `book/scripts/` | book builder | `check.py`, `build.py`, shared parsing, tests |
+| `readers/` | reader builder | code readers, once per tech stack |
+| `SKILL.md`, `agents/` | skill writer | the skill's steps, agent cards, thinking examples |
+| `eval/` | eval builder | blind eval: tasks, keys, prompts, scoring |
+| `STRUCTURE.md` | nobody edits | the agreed structure |
+
+## Reference material (read, do not copy blindly)
+- The sample book in `book/scripts/fixtures/sample-book/` passes every check. Copy its shapes.
+- The skill must work for ANY enterprise app. No real app names in templates, scripts, or prompts. Examples use the sample app Taskboard.
+
+## Commands (exact)
+- `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>` writes `answers/`, `generated/`, `00-contents.md`, and the built blocks inside pages. Never touches hand-written text.
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> [--inventory <inventory.json>] [--done]` prints one line per check: `<CHECK-ID> <block|report> <count> <first 5 failing ids>`. Exit code 1 if any blocking count is above 0.
+- While writing one page: `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --changed <path>` (or `--changed-since <git ref>`) narrows the report to the changed pages and the pages that link to or from them, in seconds instead of minutes. `--only <ids>` runs only those checks (plus any check whose shared data they read). Neither flag changes the plain command above; run that one, with no flags, before you call the book done or merge.
+- `python3 <plugin>/skills/write-prd/book/scripts/test_checks.py` plants one fault per blocking check in a temp copy of `book/scripts/fixtures/sample-book/` and fails unless every check fires.
+- `python3 <plugin>/skills/write-prd/readers/<stack>/read.py <source-root> --out <dir>` writes `<dir>/inventory.json`.
+
+## inventory.json (made by readers, read by check.py and by the writing agents)
+```json
+{
+  "stack": "unifyapps",
+  "made_at": "2026-10-18T10:00:00Z",
+  "sources": [{"root": "<backend>", "kind": "backend"}, {"root": "<frontend>/src", "kind": "frontend"}],
+  "things": [
+    {"id": "task-label", "table": "tb_task_label", "source": "path:line \"short quote\""}
+  ],
+  "actions": [
+    {"id": "task-label.add", "thing": "task-label", "verb": "create",
+     "started_from": [{"kind": "screen", "ref": "screen.task-editor.add-content", "source": "path:line \"quote\""},
+                      {"kind": "automation", "ref": "<automation name or id>", "source": "path:line \"quote\""}]}
+  ],
+  "screen_controls": [
+    {"id": "screen.task-editor.add-content", "label": "Add Label", "calls": "<callable or automation>", "source": "path:line \"quote\""}
+  ],
+  "automations": [
+    {"id": "<id>", "name": "<name>", "version": 37, "writes": ["tb_task_label"], "reads": ["..."], "source": "path"}
+  ],
+  "kinds": [
+    {"list": "flow-step", "value": "send-email", "source": "path:line \"quote\""}
+  ],
+  "json_id_paths": [
+    {"holder": "rule-tree", "path": "leaves[].label_type_id", "points_to": "label-type", "source": "path:line \"quote\""}
+  ]
+}
+```
+Rules: ids use the scheme in STRUCTURE.md. For each automation, only the highest saved version counts. Every row has a source with a short exact quote.
+
+## What check.py must enforce with an inventory (new, on top of the pilot's checks)
+- Every action page names at least one `started_from` that exists in the inventory. An action with none fails (the pilot invented a label Archive action).
+- Every inventory action has an action page, or a row in `generated/coverage.md` marked `not-written: <reason>`.
+- Every inventory `json_id_paths` row has a link row on its holder's thing page.
+- Every inventory thing has a folder or a `not-written` reason.
+
+## Page front matter (shared by templates, scripts, and agents)
+Every page starts with YAML front matter: `id`, `kind` (front | feature | thing | action | kinds | screens | decision | slices | proofs | change), `status` (draft | agreed | removed), plus kind-specific keys as in the pilot (`thing`, `verb`, `title`, `who_may`, `started_from`, `started_by`, `not_started_from`, `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`).
+
+## Work folder (added by the skill writer)
+Each run keeps its working files next to the book, in `<work>/`: `inventory.json`, the plan, notes, check output and review findings. Nothing in it is part of the book. Scripts never read it unless given a path.
+
+## Shapes added by the book builder
+- A not-written row lives in a "Not written" table on `part-0-front/features.md`: `inventory id | what | reason`. The build copies it into `generated/coverage.md`.
+- `started_from` values on an action page are the inventory's `ref` strings.
+- `started_by` on an action page lists the action ids that start it (one automation calling another). K13 counts it as a start. With `--inventory`, a `started_from` automation that is the `automation` of another action with a page counts too.
+- A screen control's action cell is one action id, `<a> or <b>` (it calls one of them, by state or row kind), `<a>, <b>` (it runs both), or `no action: <reason>`.
+- A thing's actions table may give one verb 2 or more rows, one action each, when those actions share no `started_from`.
+- `not_started_from` on an action page drops an inventory start the code does not really make, one indented line each: `  - <ref>: <reason, with the code that shows it>`. INV1 then ignores that ref. Each ref must be in the action's inventory row and have a reason, and may not also be in `started_from`. When every inventory start is dropped, the page's own `started_from` stands (K13 still needs a control, kind, actor or action that starts it).
+- A link row may say `to: unknown` when the code does not show the target; the row must name a question. INV3 accepts it only when the inventory's `points_to` is also `unknown`.
+- inventory `json_id_paths`: `points_to` may be `a|b` (the book writes one link row per target), and a row with `own_handle: true` is the holder's own key, not a link; INV3 skips it.
+- A thing with no links may write `None: <reason>` under "6. Links it stores".
+- `proofs.md` has `kind: proofs` and one table `id | proves | setup | action | oracle | status | last run | source` (template `book/templates/proofs.md`, the same as `skills/write-proofs/templates/book-proofs.md`). The column is `proves`, never `proves (row ids)`. Only scripts write its rows (write-proofs `lock.py`, prove).
+- A decision page may name ids that live in the slice work folder, not in the book: the slice id, `hp.<slug>` hard parts, `q.<slug>` questions from `cases.md`, other rows `<action>.k.<case>` and history rows `<action>~<history id>`. K03 accepts them when only decision pages name them. K42 allows a sentence repeated across decision pages (each one stands alone), but not between a decision page and another page.
+- Built blocks are marked `made by build.py`.
+- Check ids: blocking K01-K65, F1-F4, INV1-INV4, D1-D3; report-only R01-R29. Without `--inventory`, INV checks print `skipped`. Without `--done`, D checks print `skipped`.
+- F2 blocks a history row that copies a field marked personal, unless a conflict row (or a rule with status `conflict`) on the same page names that history row and an open question. The question names it when its `blocks` lists the history row. Then F2 passes and R14 lists the row, the fields and the question, so the finding shows in every check output. F2 reads 4 places: field ids in `copies fields` (other ids there, like a decision id, are skipped); field ids in `record written`; when `record written` says `itself` (the record is the thing's own row), every personal field of that thing in the `writes_fields` of the actions in its `action` cell; and field ids in the text of a ripple row that speaks of an audit, history, log or activity row.
+- A rule block may have `status: removed` (kept for its history). K08 blocks a ripple or part-way row on a live page that names a removed rule.
+- K13 skips an action page with `status: removed`.
+- K44: a `started_from` value shaped like a book id (`screen.`, `timer.`, `<thing>.<action>`) must be defined in the book, or named by the inventory (a control id, an automation id or name, an action's `started_from` ref).
+- K45: an `old_ids` value may never be an id that is still defined. An old id used in a link's end-of-life cell (K08b, K15b) or anywhere else (K03) passes; R15 lists it.
+- K26's 6th other case, `part-done`, is required only of an action whose `writes_fields` names fields on more than one thing (its own, plus at least one other) -- an action that only ever writes its own thing has nothing a half-finished run could split. `touches` is not read for this: a touches id always names the *acting* thing (`<thing>.l.<name>`), never the link's target.
+- K65: a change note's `changed` ids must already be defined (you cannot change a row that does not exist). Its `added`/`removed` ids are judged together, as one note: if any of them shows progress (an added id now defined, or a removed id now gone), every one of them must, or the note is a half-applied note and blocks. A note with no progress at all -- nothing added yet, nothing removed yet -- is a normal not-started state, not a defect.
+- R19 (report): a decision whose `decided_by` says `delegat...` ends with `; step: <recommended | reference | bug fix | safest for people's data | owner rule: <rule>>`.
+- K24: a source that resolves inside the book folder fails (`repo:<book>/...`). Every `<alias>:<path>:<line> "<quote>"` anywhere in a hand page (prose, meaning cells, decision text, `mk:` quotes) is checked like a source cell; a quote on another line goes to R02.
+- K03 skips email addresses (`ann@acme.com`) and `.md` file names in text.
+- Decision `options` split on ` | ` when the list holds it, else on `;`; a separator inside brackets does not split. R18 lists a `chosen` that is not one whole option (a trailing note in brackets may be left off).
+- R16 lists decisions with `changes: []`. R17 lists a `changes` row that names another decision and not this one.
+
+## Shapes added by the reader builder
+- inventory `kinds`: a row may carry `code`, the number a code table maps the value to (`"trigger:fills_out_form": 2` gives `code: 2`). A row whose `from` starts with `code list` was read from a list in automation code that holds the known list plus this value.
+- inventory `json_id_paths`: a row with `points_to: a|b` also carries `points_to_list: ["a", "b"]`, the same targets as a list.
+- inventory `json_id_paths`: a field that holds free JSON (no keys declared, like `flow.steps`) gets rows from the code that uses it: `from_code: true`, `kinds: [<item kinds>]`, for example `steps[].config.webhookId` with `kinds: [callWebhook]`.
+- inventory `screen_controls`: `event: auto` is a start no person clicks: a hook runs it (autosave, a keyboard shortcut). Its label is `<hook words>: <key>`, like `Autosave: save`. An effect started by a timer or a key listener is labelled `Autosave`, `Timer` or `Keyboard save` (with `: <hook words>` when a hook holds it).
+- `read.py --previous <inventory.json>`: a control id from that inventory is never given to a different control. A control whose id changed carries `old_ids: [<earlier ids>]`, the same key action pages use. `gaps.control_ids_kept_apart` lists controls that took the next free number for this reason.
+
+## Shapes added for books with no reference docs (2026-10-19)
+- Commands: `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --out <work>/pm` writes `questions.md` (rewritten each run) and starts `answers.md` (never overwritten). `python3 <plugin>/skills/write-prd/readers/frames/read.py <frames-dir> --out <dir> [--config <file>]` writes `<dir>/inventory.json` and `<dir>/frames.md`.
+- Alias names with a fixed meaning: `pm` (PM answer files), `fig` (`frames.md`), `proto` (a clickable prototype's folder; screens only, like `fig`), `shot` (notes of what was seen in the real product), `web` (saved help pages, URL on line 1). Any other alias is code or reference docs. A `today` row whose sources are all `pm`, `fig`, `proto`, `shot` or `web` fails K48. A `decided` rule whose sources are all `fig` or `proto` fails K67.
+- `pm/answers.md` table header: `question | who | date | answer`. One row per answer: a question id of the book, a name, `yyyy-mm-dd`, the answer in plain words. A `pm:` source points at such a row, with its quote inside the answer cell, or at any line of a file whose front matter has `who:` and `date:` (the request). K47 checks both.
+- Decision block, optional keys: `reference: [<aliases>]` marks a floor decision (`[mk]`, `[shot, web]`, `[pm]`). Every rule that names it must quote one of those aliases (K46). It needs no `changes`: R16 and D2 skip it. `searched: [<terms or pages>]` lists what was searched when the decision says the reference is silent; K52 wants 2 or more.
+- Question block, optional key: `recommended: <one whole option>`. An option that ends with `(recommended)` counts the same. K49 blocks an open one-way door with neither.
+- K50 blocks a rule (`unknown` or `conflict`) or a ripple or part-way row (`unknown`) whose questions are all answered. K51 blocks a rule or row that is `decided` while a one-way door it names is open. K53 blocks a ripple row of a delete, archive or merge action whose answer word differs from the first word of the link row's end-of-life cell (an `n/a` cell is skipped).
+- `--done` adds D1 (every one-way door is answered, and its `answer` names a decision whose `decided_by` is not `agent ...`, or quotes a `pm:` row), D2 (no decision with empty `changes`, except a `reference:` decision) and D3 (every row in the `pm` alias's answer files names a question that is answered in the book).
+- Report lines: R20 rules not yet confirmed (`unknown`, `conflict`, or `decided` under a decision whose `decided_by` starts with `agent`); R21 refusal rules whose every quote is a click step or a screen tip; R22 `decided` rules with a number that none of their quotes holds.
+- Action front matter, optional key `ours: no-code-yet`: the code does not have this action yet. INV1 skips such a page when the inventory lacks the action, or its inventory row lists no start. R23 lists every page it skips. A page the inventory gives a start is still checked.
+- INV1 also passes an action page with no `started_from` whose `started_by` names another action page (as K13 does).
+- From review round 3 (2026-10-19), the 4 kinds of miss: K54 every delete, archive or merge action has a ripple row for each link into its thing whose cell is not `n/a`; K55 an `n/a` end-of-life cell is false when the target has that verb's action, or an archived state that a non-delete action enters; K56 a `today` ripple or part-way row names a `decided` rule only when that rule quotes code (an alias that is not `pm`, `fig`, `shot`, `web` or a `reference:` alias); K57 a row or rule that names an answered question names the decision that answers it or is in its `changes` (conflict rows skipped); K58 no text calls an answered question open; K59 an action in a history row that writes an activity or audit row lists the kind in `writes_history`; K60 no rule says `decision: none` while a decision's `changes` names it; K61 no history row, keep row or audit-writing rule keeps a personal value in plain words (a person's name, an email address, an IP address, a user agent, a typed value) unless it says it is masked, dropped or erased, or an open conflict names it; K62 a rule tree or filter list stored on 2 or more things has one personal mark; K63 a keep row never says "nothing erases them" for a thing with a personal field without naming an erase; K64 a keep row that says rows stay forever does not meet a person-delete cascade on its person link. Reports: R24 same answer, other rule; R25 sweep and erase actions with no ripple row for a link into a thing they delete; R26 old-bug words in a decided rule's id, or a title number the sentence lacks; R27 words of an option a decision did not choose, on a page of a thing it changes; R28 things with a personal field and no erase path; R29 screen rows that say match yes on a decided rule that quotes no code; R30 a ripple row whose answer is copy, clear, cascade or block is `decided` with no code quote on the row or its rule, on a page not marked `ours: no-code-yet` (the book said the store changed and nothing had read the store).
+- K03 skips `.md` and `.json` file names, and any dotted name the book writes as code somewhere (a right like `asset.write`).
+- A decision page's front matter `reference:` counts like the block key (K46 read only the block before).
+- Change block, optional key `bug: bug.<slug>`: the line's book bug this change fixes. Any other shape fails K05.
+- Frames inventory (`stack: "frames"`): `sources[].alias` is `fig`, rooted at the out folder; `inputs` lists each input file with `read_by: figma | eye`; extra sections `screens` and `screen_texts`; controls carry `type`, `screen`, `frame`, `node`, `read_by`, and `calls` is an action id, `opens screen.<id>`, `no action: closes or leaves the screen`, or `unknown`; things carry `guessed`; `gaps` has `controls_no_action`, `things_guessed`, `frames_no_thing`, `read_by_eye`, `files_skipped`. `automations`, `kinds` and `json_id_paths` are empty lists.

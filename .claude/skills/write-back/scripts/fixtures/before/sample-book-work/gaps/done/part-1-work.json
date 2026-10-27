@@ -1,0 +1,6 @@
+{
+ "rows": [
+  {"id": "rule-differs:task.remind.r.send-once", "kind": "rule-differs", "book_id": "task.remind.r.send-once", "part": "part-1-work", "target_says": "one reminder per task", "code_does": "a retry sends a second reminder", "source": "app:server/reminders.py:10 \"mail.send(task.assignee_email\"", "severity": "normal", "slice": "slice.add-and-remind", "status": "confirmed", "reason": "", "found_by": "gap-confirmer-part-1", "hint": ""},
+  {"id": "missing-action:task.edit", "kind": "missing-action", "book_id": "task.complete", "part": "part-1-work", "target_says": "members edit a task", "code_does": "no edit", "source": "app:server/tasks.py:1 \"def\"", "severity": "normal", "slice": "slice.add-and-remind", "status": "confirmed", "reason": "", "found_by": "gap-confirmer-part-1", "hint": ""}
+ ]
+}

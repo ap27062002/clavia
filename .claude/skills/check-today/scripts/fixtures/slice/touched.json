@@ -1,0 +1,138 @@
+{
+ "slice": "slice.task-reopen",
+ "book": "scripts/fixtures/sample-book",
+ "inventory": "scripts/fixtures/inventory.json",
+ "made_at": "2026-10-18T05:39:33Z",
+ "seeds": [
+  "task.complete"
+ ],
+ "rows": [
+  {
+   "id": "project.l.pinned-task",
+   "kind": "link",
+   "page": "part-1-work/project/00-about.md",
+   "why": [
+    "points at task"
+   ]
+  },
+  {
+   "id": "task",
+   "kind": "thing",
+   "page": "part-1-work/task/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "task.complete",
+   "kind": "action",
+   "page": "part-1-work/task/complete.md",
+   "why": [
+    "seed",
+    "seed action",
+    "changes a link to task"
+   ]
+  },
+  {
+   "id": "task.complete.k.same-time",
+   "kind": "case",
+   "page": "part-1-work/task/complete.md",
+   "why": [
+    "row of task.complete"
+   ]
+  },
+  {
+   "id": "task.complete.r.cancel-reminder",
+   "kind": "rule",
+   "page": "part-1-work/task/complete.md",
+   "why": [
+    "row of task.complete"
+   ]
+  },
+  {
+   "id": "task.complete~project.l.pinned-task",
+   "kind": "ripple",
+   "page": "part-1-work/task/complete.md",
+   "why": [
+    "row of task.complete",
+    "ripple on a link to task"
+   ]
+  },
+  {
+   "id": "task.complete~task.s.reminder-due",
+   "kind": "partway",
+   "page": "part-1-work/task/complete.md",
+   "why": [
+    "row of task.complete"
+   ]
+  },
+  {
+   "id": "task.history.done",
+   "kind": "history",
+   "page": "part-1-work/task/00-about.md",
+   "why": [
+    "history row written by task.complete",
+    "history rule of task"
+   ]
+  },
+  {
+   "id": "task.keep.forever",
+   "kind": "keep",
+   "page": "part-1-work/task/00-about.md",
+   "why": [
+    "keep rule of task"
+   ]
+  },
+  {
+   "id": "task.s.done",
+   "kind": "state",
+   "page": "part-1-work/task/00-about.md",
+   "why": [
+    "row of task"
+   ]
+  },
+  {
+   "id": "task.s.open",
+   "kind": "state",
+   "page": "part-1-work/task/00-about.md",
+   "why": [
+    "row of task"
+   ]
+  },
+  {
+   "id": "task.s.reminder-due",
+   "kind": "state",
+   "page": "part-1-work/task/00-about.md",
+   "why": [
+    "row of task"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "app:server/tasks.py",
+   "why": [
+    "runs task.complete (inventory version None)",
+    "names table tasks"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "app:web/TaskBoard.tsx",
+   "why": [
+    "starts task.complete"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "project",
+   "path": "pinned.task_ids[]",
+   "points_to": "task",
+   "source": "app:server/tasks.py:3 \"pinned.task_ids\""
+  }
+ ]
+}

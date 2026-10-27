@@ -1,0 +1,252 @@
+"""Shared by every fix-group script.
+
+fix-group never reads the book or the gaps file a second way: it imports write-prd's book
+reader the same as every other line skill, and it reads `<work>/gaps/gaps.json` the same
+shape `scan-gaps` writes.
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+SKILL = os.path.dirname(HERE)
+SKILLS = os.path.dirname(SKILL)
+BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
+if os.path.isdir(BOOK_SCRIPTS) and BOOK_SCRIPTS not in sys.path:
+    sys.path.insert(0, BOOK_SCRIPTS)
+
+try:
+    from ids import shape as _id_shape  # noqa: E402  (write-prd's id grammar)
+except ImportError:  # pragma: no cover -- write-prd not beside this skill
+    _id_shape = None
+
+DOOR_SEVERITIES = {"law", "one-way-door", "privacy", "part-way"}
+NORMAL_SEVERITY = "normal"
+# shapes (write-prd's ids.py) that name a screen control or a screen-text rule directly --
+# a gap row with a book id of either shape is a gap a person SEES, not only a backend change.
+SCREEN_ID_SHAPES = {"control", "screen-text"}
+
+# Atlas facts. They come from the app's product-book.json (`atlas.*`, see SETTINGS.md), never
+# from this file, and are never guessed. An id there is only a copy of a live lookup: read it
+# again with fetch_teams / fetch_statuses / fetch_custom_fields before you trust it.
+# The names below (ATLAS_TEAM_ID, ATLAS_STATUS, ...) are read when first used, so a missing
+# key stops with a plain message at the place it is needed.
+# statuses sync_atlas.py set automatically and may therefore move again automatically; any
+# other status (In Dev, Dev Review, Done, Dev Blocked) means a person already picked up the
+# ticket, and an automatic sync must never move it back.
+AUTO_SET_STATUSES = {"dev-todo", "design-todo", "awaiting-pm"}
+
+_PLUGIN_SCRIPTS = os.path.join(os.path.dirname(SKILLS), "scripts")
+if os.path.isdir(_PLUGIN_SCRIPTS) and _PLUGIN_SCRIPTS not in sys.path:
+    sys.path.insert(0, _PLUGIN_SCRIPTS)
+import settings as _settings  # noqa: E402  (the plugin's product-book.json reader)
+
+_FIND_TEAM = "run fetch_teams"
+_FIND_STATUS = "run fetch_statuses with the team id"
+_FIND_FIELD = "run fetch_custom_fields with the team id"
+_FIND_PROJECT = "run fetch_projects"
+
+# constant name -> (settings key, how to find the value, what it holds)
+_ATLAS_KEYS = {
+    "ATLAS_TEAM_ID": ("atlas.team_id", _FIND_TEAM, "value"),
+    "ATLAS_TEAM_PREFIX": ("atlas.ticket_prefix", _FIND_TEAM, "value"),
+    "PM_LOOP_PROJECT_ID": ("atlas.project_id", _FIND_PROJECT, "value"),
+    "ATLAS_STATUS": ("atlas.statuses", _FIND_STATUS, "map"),
+    "ATLAS_BOOK_ID_FIELD": ("atlas.fields.book_id", _FIND_FIELD, "value"),
+    "ATLAS_SEVERITY_FIELD": ("atlas.fields.severity", _FIND_FIELD, "value"),
+    "ATLAS_AREA_FIELD": ("atlas.fields.area", _FIND_FIELD, "value"),
+    "ATLAS_DEV_CATEGORY_FIELD": ("atlas.fields.dev_category", _FIND_FIELD, "value"),
+    "ATLAS_CATEGORY_FIELD": ("atlas.fields.category", _FIND_FIELD, "value"),
+    "ATLAS_SEVERITY_OPTION": ("atlas.options.severity", _FIND_FIELD, "map"),
+    "ATLAS_DEV_CATEGORY_OPTION": ("atlas.options.dev_category", _FIND_FIELD, "map"),
+    "ATLAS_CATEGORY_OPTION": ("atlas.options.category", _FIND_FIELD, "map"),
+    "ATLAS_AREA_OPTION_BY_PART": ("atlas.options.area_by_part", _FIND_FIELD, "optional map"),
+}
+
+
+class AtlasKeyMissing(SystemExit):
+    """Stops the run with a plain message that names the missing settings key."""
+
+
+def missing_message(key, how):
+    return ("Atlas setting '%s' is not set in product-book.json. Add it, then run again. "
+            "To find the value, %s in Atlas. SETTINGS.md says what the key means." % (key, how))
+
+
+class _AtlasMap(dict):
+    """A map from product-book.json. A name that is not in it stops with a plain message."""
+
+    def __init__(self, data, key, how):
+        super().__init__(data)
+        self._key, self._how = key, how
+
+    def __missing__(self, name):
+        raise AtlasKeyMissing(missing_message("%s.%s" % (self._key, name), self._how))
+
+
+def atlas_setting(constant):
+    """The value of one ATLAS_* constant, read from product-book.json each time."""
+    key, how, kind = _ATLAS_KEYS[constant]
+    s = _settings.load()
+    if kind == "optional map":
+        return _AtlasMap(s.get(key) or {}, key, how)
+    value = s.get(key)
+    if value in (None, "", {}, []):
+        raise AtlasKeyMissing(missing_message(key, how))
+    return _AtlasMap(value, key, how) if kind == "map" else value
+
+
+def __getattr__(name):  # module-level, read when first used (PEP 562)
+    if name in _ATLAS_KEYS:
+        return atlas_setting(name)
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
+
+
+def work_folder_name():
+    """The work folder's name from product-book.json (`folders.work`), for messages."""
+    return _settings.load().get("folders.work") or "prd-work"
+
+
+def area_option_for(gap_rows):
+    """The Area dropdown option id for a slice, from its gaps' own book `part`.
+
+    A slice's gaps all come from `scan-gaps`, which already stamps each row with the book
+    part it was found in; fix-group never re-derives the part from the module name, because
+    two modules can share a part and one module's slices are not guaranteed to agree if a
+    row's part were guessed instead of read.
+    """
+    parts = {r.get("part") for r in gap_rows if r.get("part")}
+    if len(parts) != 1:
+        return None  # mixed or unknown part: leave Area unset rather than guess
+    return atlas_setting("ATLAS_AREA_OPTION_BY_PART").get(parts.pop())
+
+
+def book_id_of(kind, ident):
+    """The value the `book_id` custom field holds for a given fact.
+
+    kind is "module", "slice" or "question"; ident is the module name, the slice id
+    (with or without its `slice.` prefix) or the question id (with or without `q.`).
+    """
+    if kind == "module":
+        return f"module.{ident}"
+    if kind == "slice":
+        return ident if ident.startswith("slice.") else f"slice.{ident}"
+    if kind == "question":
+        return ident if ident.startswith("q.") else f"q.{ident}"
+    raise ValueError(f"unknown book_id kind {kind!r}")
+
+SEVERITY_PRIORITY = {
+    "law": "high",
+    "one-way-door": "high",
+    "privacy": "medium",
+    "part-way": "medium",
+    "normal": "low",
+}
+
+
+def read_json(p):
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def gaps_rows(work, statuses=("confirmed",)):
+    """All rows of <work>/gaps/gaps.json, filtered to the statuses given."""
+    p = os.path.join(work, "gaps", "gaps.json")
+    data = read_json(p)
+    return [r for r in data["rows"] if r.get("status") in statuses]
+
+
+def module_of(book_id):
+    """The module (thing) name is the first dotted segment of a book id."""
+    return book_id.split(".")[0]
+
+
+def slices_in_module(work, module, statuses=("confirmed",)):
+    """Group this module's confirmed gap rows by slice id.
+
+    Returns {slice_id: [gap_row, ...]}, in the order the rows are first seen, each row's
+    `book_id` starting with `<module>.` or equal to `<module>` so a thing-level rule counts
+    but a different thing with the same prefix text does not.
+    """
+    out = {}
+    for r in gaps_rows(work, statuses):
+        bid = r.get("book_id", "")
+        if module_of(bid) != module:
+            continue
+        out.setdefault(r["slice"], []).append(r)
+    return out
+
+
+def slice_needs_pm(gap_rows):
+    """A slice needs a PM answer when any of its gaps has a door severity."""
+    return any(r.get("severity") in DOOR_SEVERITIES for r in gap_rows)
+
+
+def slice_severity(gap_rows):
+    """The slice's own severity: the worst (first found) among its gaps' severities."""
+    order = ["law", "one-way-door", "privacy", "part-way", "normal"]
+    sevs = {r.get("severity") for r in gap_rows}
+    for s in order:
+        if s in sevs:
+            return s
+    return "normal"
+
+
+def slice_title(slice_id):
+    """`slice.task-list-create` -> `task-list create` (plain words for the issue title)."""
+    body = slice_id[len("slice."):] if slice_id.startswith("slice.") else slice_id
+    return body.replace("-", " ")
+
+
+def module_title(module):
+    """`task-list` -> `Task list` (plain words for the parent issue title, id last)."""
+    return module.replace("-", " ").replace("_", " ").strip().capitalize()
+
+
+def touches_screen(gap_rows):
+    """True when any of this slice's gap rows names a screen control or a screen-text rule
+    directly (its `book_id` has the `control` or `screen-text` shape, write-prd's `ids.shape`).
+
+    This is read off the gap row's own book id -- never guessed from the slice name or the
+    module -- because a slice can hold only backend rows (`task.save.r.unique-name`) or only
+    screen rows (`screen.task-editor.save-button`), and the two must not be told apart by a
+    human-sounding slice slug.
+    """
+    if _id_shape is None:
+        return False
+    for r in gap_rows:
+        bid = r.get("book_id", "")
+        if bid and _id_shape(bid) in SCREEN_ID_SHAPES:
+            return True
+    return False
+
+
+def status_for_slice(needs_pm, is_screen_change):
+    """The one status rule every ticket loader must agree on: a PM question always wins over
+    a screen change (a door the PM has not opened yet is not ready for a designer either)."""
+    if needs_pm:
+        return "awaiting-pm"
+    if is_screen_change:
+        return "design-todo"
+    return "dev-todo"
+
+
+def who_starts_for(needs_pm, is_screen_change):
+    if needs_pm:
+        return "PM"
+    if is_screen_change:
+        return "Designer"
+    return "Dev"
+
+
+def book_path_for_row(r):
+    """The action page path a gap row's own fields point at, e.g. `part-2-tasks/task/clone.md`
+    for book id `task.clone.r.name-unique` found in `part-2-tasks` -- "unknown" when the row
+    carries no part, so a ticket never claims a path nobody checked."""
+    part = r.get("part") or "unknown"
+    bid = r.get("book_id", "")
+    segs = bid.split(".")
+    if part == "unknown" or len(segs) < 2:
+        return "unknown"
+    thing, verb = segs[0], segs[1]
+    return f"{part}/{thing}/{verb}.md"

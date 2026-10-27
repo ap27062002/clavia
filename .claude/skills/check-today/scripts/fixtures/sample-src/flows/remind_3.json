@@ -1,0 +1,5 @@
+{
+  "name": "remind",
+  "version": 3,
+  "code": "for each task where reminder_at has passed: send the reminder email"
+}

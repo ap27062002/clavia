@@ -1,0 +1,134 @@
+---
+id: <thing>.<action>
+kind: action
+thing: <thing>
+verb: domain
+title: <What a reader would search for, in plain words>
+who_may: [actor.<who>]
+started_from: [<screen control id or automation id from inventory.json>]
+started_by: []
+touches: [<link ids this action changes>]
+writes_fields: [<field ids it writes>]
+writes_history: [<kind ids of the history rows it writes>]
+edits_kinds: [<kind list ids people walk through that it edits>]
+status: draft
+old_ids: []
+---
+<!-- TEMPLATE for part-<n>-<menu area>/<thing>/<action>.md. The file name is the action; the id is <thing>.<action>.
+     verb: create, update, delete, archive, restore, move, copy, merge, read, or domain.
+     started_from: where the code starts this action, as a screen control id or an automation id
+     that the inventory lists. An action nobody starts must not be written (check INV1).
+     started_by: action ids of other actions that start this one (an automation that calls another
+     automation), e.g. [task.complete]. Leave it [] when a screen control, a kind or an actor starts it.
+     With --inventory, a started_from automation that is another action's automation counts too (check K13).
+     A started_from that looks like a book id (screen.<..>, timer.<..>, <thing>.<action>) must be defined
+     in the book or given by the inventory (check K44).
+     status: draft, agreed, or removed. A removed page needs no start (K13 skips it). Give its rules
+     status: removed, or move them to the page that holds them now.
+     old_ids: ids this page or its rows had before a rename. Never an id that is still defined (check K45).
+     Rows elsewhere that still name an old id pass; report R15 lists them for renaming.
+     not_started_from (optional): an inventory start the code does not really make, one indented line each:
+       not_started_from:
+         - <ref>: <why, with a code quote>
+     INV1 then ignores that ref.
+     Ripple and part-way answers come from one list: block, cascade, clear, keep, copy, old-for-started, new-for-all, unknown.
+     Each row names the rule (or question) that says it. status: today, decided, unknown, conflict
+     (a rule block may also be removed; no live row may name a removed rule, check K08).
+     A ripple row that writes an audit, history, log or activity row may not name a personal field id (check F2).
+     A "today" row needs a source, or "see <rule id>".
+     Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
+
+# <Title>
+
+## 1. What it does
+<One to three plain sentences: who does it, from where, and what changes.>
+
+## 2. Rules
+<!-- EXAMPLE rule below. See the thing template for the rule block keys. -->
+
+#### project.archive.r.stop-reminders · Archiving cancels waiting reminders
+**When** a project is archived, **the system shall** cancel the reminder of every task in it that still waits for one, so no reminder email goes out.
+
+```rule
+id: project.archive.r.stop-reminders
+ears: event
+uses: [task.f.reminder-state]
+cases: [in-progress, outside]
+states: [task.s.reminder-due]
+status: today
+decision: none
+questions: []
+examples: [project.archive.x.reminder-cancelled]
+proofs: []
+sources:
+  - app:server/projects.py:18 "cancelled"
+```
+
+## 3. Examples
+<!-- EXAMPLE below. A rule used by a part-way row needs an example whose states name that state (check K20). -->
+
+```example
+id: project.archive.x.reminder-cancelled
+rules: [project.archive.r.stop-reminders]
+case: in-progress
+states: [task.s.reminder-due]
+given:
+  - task T1 in project P1 is due tomorrow and waits for its reminder
+when: a member archives P1 today
+then:
+  - the reminder of T1 is cancelled
+  - Ana, who owns T1, gets no email tomorrow
+proof: none
+```
+
+## 4. Ripple
+<!-- One row per link in "touches", and no other rows. EXAMPLE ROW below. -->
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| project.archive~task.l.project | task.l.project | keep | each task keeps its project; the board shows the project as archived | project.archive.r.tasks-stay | today | see project.archive.r.tasks-stay |
+
+## 5. People part way through
+<!-- One row per part-way state named in a reach row of this thing, and per step kind with an outside
+     effect when this action edits a kind list. EXAMPLE ROW below. -->
+| id | state or kind | answer | what happens to the person | rule | status | source |
+|---|---|---|---|---|---|---|
+| project.archive~task.s.reminder-due | task.s.reminder-due | clear | the reminder is cancelled; no email goes | project.archive.r.stop-reminders | today | see project.archive.r.stop-reminders |
+
+## 6. Other cases
+<!-- Five cases, always: same-time, copy, outside, who-may, time. A 6th, part-done, is also
+     required when writes_fields names fields on more than one thing (this one, plus at least one
+     other): what state a half-finished run leaves, and what version the record it already wrote
+     now stands at (check K26). Each names a rule, an example, a question, or "n/a: <reason>". Add
+     "<action>.k.fires-again" when a trigger listens to a history row this action writes (check
+     F1). EXAMPLE ROWS below. -->
+| id | case | rule, example or reason |
+|---|---|---|
+| project.archive.k.same-time | same-time | q.archive-while-sending |
+| project.archive.k.copy | copy | n/a: projects cannot be copied |
+| project.archive.k.outside | outside | project.archive.x.reminder-cancelled |
+| project.archive.k.who-may | who-may | project.r.who-may |
+| project.archive.k.time | time | n/a: the archive takes effect at once |
+
+## 7. Screen text that must match
+<!-- Every place the screen says something about this action. match: yes or no. EXAMPLE ROW below. -->
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| project.archive.t.confirm | screen.project-list.archive | Archive this project? | waiting reminders are cancelled too, and the dialog does not say so | project.archive.r.stop-reminders | no |
+
+## 8. Open questions
+
+<!-- EXAMPLE question below. Mark your best guess as recommended (a one-way door must: check K49).
+     Default: the guess for a two-way door; "wait" for a one-way door.
+     When the PM answers: status answered, and answer quotes the row, like
+     answer: yes, one email may still go (pm:answers.md:7 "yes, one email may still go") -->
+```question
+id: q.archive-while-sending
+blocks: [project.archive.r.stop-reminders]
+ask: If the reminder job is sending for a task at the moment its project is archived, may that one email still go?
+options: [yes, one email may still go (recommended); no, the job checks the project again just before it sends]
+default_if_no_answer: yes, one email may still go
+door: two-way
+who: product owner
+status: open
+answer: none
+```

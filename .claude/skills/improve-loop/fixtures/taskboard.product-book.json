@@ -1,0 +1,9 @@
+{
+  "app": { "name": "Taskboard", "slug": "taskboard" },
+  "folders": { "book": "book", "work": "work", "backend": "backend", "frontend": "app" },
+  "atlas": { "ticket_prefix": "TB" },
+  "improve": {
+    "repo": "acme/taskboard",
+    "tool_repos": { "acme/nebula-plugin": ["nebula", "unifyapps", "unify-apps"] }
+  }
+}

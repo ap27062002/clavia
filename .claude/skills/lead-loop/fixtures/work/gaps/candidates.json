@@ -1,0 +1,8 @@
+{
+  "made_at": "2026-10-19T00:00:00Z",
+  "book": "fixtures/book",
+  "as_built": "fixtures/book-as-built",
+  "inventory": "fixtures/inventory.json",
+  "seed": "fixtures",
+  "rows": []
+}

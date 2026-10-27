@@ -1,0 +1,14 @@
+{
+ "source_enabled": "the agent record's tools[] with enabled true",
+ "enabled_tools": ["list_widgets", "retire_widget"],
+ "cases": [
+  {"case": "case.tool-usage-widgets", "prompt": "how many widgets in the north shop?",
+   "trace": "tu-count.json", "required": ["list_widgets"],
+   "forbidden": ["describe_widget_fields"],
+   "forbidden_why": {"describe_widget_fields": "the widget fields are frozen into the instructions"},
+   "max_calls": 2, "max_per_tool": 1,
+   "args_must": {"list_widgets": {"shop": "north"}}},
+  {"case": "case.tool-usage-retire", "prompt": "retire widget w-bolt-9 (apply turn)",
+   "trace": "tu-retire.json", "required": ["retire_widget"], "max_calls": 2}
+ ]
+}

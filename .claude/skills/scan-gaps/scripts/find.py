@@ -1,0 +1,683 @@
+#!/usr/bin/env python3
+"""Step 1: list candidate gaps.
+
+    python3 scripts/find.py <target-book> --inventory <inventory.json>
+                            [--as-built <book>-as-built] [--seed <findings.md>] [--out <dir>]
+                            [--only <id prefix>]...
+
+Joins the target book's ids with the code reader's inventory and the as-built book.
+Writes, in <out> (default <target-book>-work/gaps/):
+  candidates.json    every candidate gap, status "candidate"
+  todo/<part>.json   the candidates of one book part, for its confirm agent
+  gaps.json, gaps.md made by join.py from the candidates and any done/<part>.json
+
+A candidate is only a lead. A confirm agent reads the code and confirms or drops it.
+Python 3 standard library only. Reads files; starts nothing.
+"""
+import argparse
+import datetime
+import os
+import re
+import sys
+from collections import Counter
+
+from common import (SEVERITIES, UNPLACED, action_of, aliases, is_slice_id, kind_id, load_json, md, parse,
+                    quote_found, row, save_json, sections, thing_of, work_dir)
+import join
+import seed
+
+
+# Phrases a screen's own copy uses to claim WHEN its effect happens -- the exact words
+# #832's own "the fix" step 1 names. A string naming neither, or naming words from both
+# sides, makes no claim this function can judge; that is left to a person, never guessed.
+_DEFERRED_WORDS = ("applies after", "takes effect after", "until you", "not until", "after you",
+                    "once you")
+_IMMEDIATE_WORDS = ("right away", "immediately", "takes effect immediately", "takes effect now",
+                     "still the one", "as soon as you")
+
+
+def _timing_claim(text):
+    """'deferred', 'immediate', or None -- which way a piece of text claims an effect
+    happens in time. Used to compare a screen's own copy against the rule it cites
+    (#832), without relying on a person having already set `match: no`."""
+    low = (text or "").lower()
+    deferred = any(w in low for w in _DEFERRED_WORDS)
+    immediate = any(w in low for w in _IMMEDIATE_WORDS)
+    if deferred and not immediate:
+        return "deferred"
+    if immediate and not deferred:
+        return "immediate"
+    return None
+
+
+# Cross-cutting concerns: the ones a page is expected to settle, and whose SILENCE on one
+# member of a sibling group is a defect by default. Each is a concern any app has, named in
+# words any app uses -- never a word of one product's domain. The test is deliberately crude
+# (does the page mention it at all), because the finding both real instances shared was not
+# "these two pages answer it differently" but "one page answers it and the other has never
+# heard of it", and that is what a per-page grid can never see.
+#
+# Why these five and not every tail two siblings happen not to share: two create actions on
+# different things SHOULD have different rules (an invoice is due in 30 days; a customer needs
+# an email). Diffing rule-id tails reports every one of those as a gap and buries the real
+# ones. A concern is on this list only when a sibling's silence is a defect whatever the two
+# things are.
+SIBLING_CONCERNS = {
+    "rollback": ("roll back", "rolled back", "rollback", "rolls back", "half-written",
+                 "half written", "half-finished", "half finished", "half-created",
+                 "half created", "part way through the write", "leaves nothing behind"),
+    "duplicate": ("duplicate", "idempot", "sent twice", "pressed twice", "a repeat",
+                  "repeated create", "unique key", "already exists", "the same call twice"),
+    "scope": ("another workspace", "other workspace", "another tenant", "other tenant",
+              "another partition", "outside its workspace", "cross-workspace"),
+    "allowed-list": ("allowed list", "allow list", "allowlist", "allowed address",
+                     "allowed recipient"),
+    "injection": ("token", "escaped", "sanitis", "sanitiz", "script tag", "raw html"),
+}
+
+
+class Finder:
+    def __init__(self, book, inv, as_built=None, alias_map=None):
+        self.book = os.path.abspath(book)
+        self.T = parse(book)
+        self.A = parse(as_built) if as_built else None
+        self.inv = inv
+        self.inv_actions = {a["id"]: a for a in inv.get("actions", [])}
+        self.inv_controls = {c["id"]: c for c in inv.get("screen_controls", [])}
+        self.inv_autos = {a["id"]: a for a in inv.get("automations", [])}
+        self.thing_tables = {t["id"]: t.get("table") for t in inv.get("things", [])}
+        self.alias_map = alias_map or {}
+        self.slices = self.read_slices()
+        live = {k: v for k, v in self.T["actions"].items()
+                if self.T["pages"].get(v["rel"], {}).get("status") != "removed"}
+        self.target_actions = live
+        self.missing = sorted(a for a in live if a not in self.inv_actions)
+        self.rows = {}
+
+    # ------------------------------------------------------------ helpers
+
+    def add(self, r):
+        if r["id"] in self.rows:            # one gap row per id; join the evidence
+            old = self.rows[r["id"]]
+            old["code_does"] = f"{old['code_does']}; {r['code_does']}"
+            # when two causes merge into one row, the worse severity wins, never
+            # whichever happened to be added first (todo.20)
+            if SEVERITIES.index(r["severity"]) < SEVERITIES.index(old["severity"]):
+                old["severity"] = r["severity"]
+            return
+        self.rows[r["id"]] = r
+
+    def read_slices(self):
+        out = []
+        text = self.T["files"].get("slices.md", "")
+        for tb in md.tables(text):
+            for r in tb["rows"]:
+                if r.get("id", "").startswith("slice."):
+                    ids = set(re.findall(r"[a-z][\w.~-]*[a-z0-9]", r.get("rows", "")))
+                    out.append((r["id"], r.get("trigger", "").strip(), ids))
+        return out
+
+    def slice_of(self, bid, kind):
+        """The book's slice that holds this row. If none does, a suggested id: slice.<thing>-<slug>."""
+        act = self.action_for(bid)
+        for sid, trigger, ids in self.slices:
+            if bid in ids or (act and (act == trigger or act in {action_of(i) for i in ids})):
+                return sid
+        if act:                                   # task.complete -> slice.task-complete
+            sid = "slice." + act.replace(".", "-")
+        elif bid.startswith("screen."):           # a control with no known action
+            sid = "slice." + "-".join(bid.split(".")[1:])
+        else:                                     # a thing-level rule with no action: task.r.x -> slice.task-rules
+            # (not slice.<thing>-<kind>: the gap kind is not a slug a person would pick; todo.15)
+            sid = f"slice.{thing_of(bid)}-rules"
+        if not is_slice_id(sid):
+            sid = "slice." + re.sub(r"[^a-z0-9]+", "-", bid.lower()).strip("-")
+        return sid
+
+    def action_for(self, bid):
+        """The action a row belongs to: itself, the action of a rule or ripple id, or what a control calls."""
+        if bid in self.target_actions or bid in self.inv_actions:
+            return bid
+        a = action_of(bid)
+        if a and (a in self.target_actions or a in self.inv_actions):
+            return a
+        c = self.T["controls"].get(bid) or {}
+        acts = re.findall(r"[a-z][\w-]*\.[\w-]+", c.get("action", "")) or (self.inv_controls.get(bid) or {}).get("actions", [])
+        return acts[0] if acts else None
+
+    def part_of(self, bid):
+        act = self.action_for(bid)
+        if act and act != bid:                    # a rule, ripple row or control goes where its action is
+            p = self.part_of(act)
+            if p != UNPLACED:
+                return p
+        for B in (self.T, self.A):
+            if not B:
+                continue
+            rel = (B["actions"].get(bid) or {}).get("rel") or (B["defs"].get(bid) or [None])[0]
+            thing = (self.inv_actions.get(bid) or {}).get("thing") or thing_of(bid)
+            rel = rel or (B["things"].get(thing) or {}).get("rel")
+            if rel:
+                return rel.split(os.sep)[0]
+        return UNPLACED
+
+    def action_says(self, aid):
+        a = self.target_actions[aid]
+        text = self.T["files"][a["rel"]]
+        title = self.T["pages"][a["rel"]].get("title", aid)
+        body = dict(sections(text)).get("1. What it does", "").strip()
+        first = re.sub(r"\s+", " ", body.split("\n\n")[0]) if body else ""
+        return f"{title}. {first}".strip()
+
+    @staticmethod
+    def rule_says(d):
+        before = d["_text"][: d["_off"]]
+        chunk = before[before.rfind("\n#### ") + 1:]
+        head, _, rest = chunk.partition("\n")
+        title = head.split("·", 1)[-1].strip()
+        sentence = re.sub(r"\s+", " ", rest.replace("**", "")).strip()
+        # the full sentence, not cut short: a confirmer kept reopening the page to see
+        # the part that was cut at the old 300 characters (todo.13)
+        return f"{title}: {sentence}"[:1000] if sentence else title
+
+    def guess_severity(self, kind, bid):
+        if kind == "privacy":
+            return "privacy"
+        if kind == "part-way-differs":
+            return "part-way"
+        # part-way only for a thing whose own page says people run through it
+        # over time (front matter runs: yes); not every decided rule (todo.5)
+        if self.T["things"].get(thing_of(bid), {}).get("runs"):
+            return "part-way"
+        return "normal"
+
+    def new(self, kind, bid, target_says, code_does, source="", d=None, rid=None):
+        self.add(row(kind, bid, self.part_of(bid), target_says, code_does, source=source,
+                     severity=self.guess_severity(kind, bid), slice_=self.slice_of(bid, kind), rid=rid))
+
+    def new_or_fold(self, kind, bid, target_says, code_does, source="", cited_rule=None, rid=None):
+        """Like new(), but when this row's own `rule` cell names a rule that already
+        has its own candidate row, fold the evidence into that row instead of adding
+        a second one: one code cause (the rule) should give one row, not one row per
+        linked thing or door or step kind it also touches (todo.7)."""
+        cited_rule = (cited_rule or "").strip()
+        cited_id = f"rule-differs:{cited_rule}" if cited_rule and not cited_rule.startswith("n/a") else None
+        if cited_id and cited_id in self.rows:
+            old = self.rows[cited_id]
+            old["code_does"] = f"{old['code_does']}; also {kind} {bid}: {code_does}"
+            return
+        self.new(kind, bid, target_says, code_does, source=source, rid=rid)
+
+    # ------------------------------------------------------------ the joins
+
+    def missing_actions(self):
+        for aid in self.missing:
+            fm = self.T["pages"][self.target_actions[aid]["rel"]]
+            start = ", ".join(self.target_actions[aid]["started_from"]) or "nothing named"
+            note = " The book marks it no-code-yet." if "no-code-yet" in fm.get("ours", "") else ""
+            self.new("missing-action", aid, f"{self.action_says(aid)} Started from: {start}.",
+                     f"the inventory has no action {aid}.{note}")
+
+    def not_built_pages(self):
+        """A page's own `ours: no-code-yet` is the book's authoritative word that the
+        action has no code. `missing_actions()` above only emits a row when the id is
+        ALSO absent from `inv_actions` -- a derived guess, not the book's own stated
+        fact. If the inventory ever holds an entry under that exact id for something
+        else (a different action re-using the id, or a same-named screen control the
+        reader folded in as if it were an action), that absence check alone would call
+        the not-built page covered and emit nothing (#833). Reading the page's own
+        declared status directly, independent of what the inventory happens to hold
+        under that name, closes that gap."""
+        for aid, a in self.target_actions.items():
+            if "no-code-yet" in a.get("ours", "") and aid in self.inv_actions:
+                start = ", ".join(a["started_from"]) or "nothing named"
+                self.new("missing-action", aid, f"{self.action_says(aid)} Started from: {start}.",
+                         f"the book marks it no-code-yet, but the inventory has an entry named "
+                         f"{aid} -- that is a different thing, not this action's own code")
+
+    def catalogue_gaps(self):
+        """A code catalogue entry (a filter, trigger or step kind the inventory lists)
+        with no book row OF ITS OWN is still missing book coverage, even when its name
+        happens to be quoted inside some OTHER page's table cell -- a mention is not a
+        page, and must not count as coverage (#833). `kind_id` is the one place that
+        builds a kind id from an inventory row's (list, value); write-prd's own check.py
+        R11 already compares the same two sets this way, but only as a non-blocking
+        report line nothing turns into tracked work -- this makes it a real gap row,
+        the one actionable copy of the fact (CLAUDE.md "one fact, one home")."""
+        for entry in self.inv.get("kinds") or []:
+            kid = kind_id(entry.get("list", ""), entry.get("value", ""))
+            if kid in self.T.get("kinds", {}):
+                continue
+            self.new("missing-catalogue-entry", kid,
+                     f"{entry.get('value', kid)} (inventory list: {entry.get('list', '?')})",
+                     f"the inventory lists {kid} with no book row of its own")
+
+    def missing_controls(self):
+        for cid, c in self.T["controls"].items():
+            if cid in self.inv_controls:
+                continue
+            acts = re.findall(r"[a-z][\w-]*\.[\w-]+", c.get("action", ""))
+            if acts and all(a in self.missing for a in acts):
+                continue                    # the missing-action row covers its button
+            # the control's own quote may still be in its file, under a shifted
+            # inventory id (-2 vs -5) or in a file the reader misses; that is not a
+            # missing control, only an id mismatch (todo.10)
+            if quote_found(c.get("source", ""), self.alias_map) is None:
+                continue
+            self.new("missing-screen-control", cid,
+                     f"control \"{c.get('control (words shown)', '')}\" on {c.get('where', '')} calls {c.get('action', '')}",
+                     f"the inventory has no screen control {cid}")
+
+    def stale_actions(self):
+        not_written = set(self.T["not_written"])
+        for aid, a in sorted(self.inv_actions.items()):
+            if aid in self.target_actions or aid in not_written:
+                continue
+            was = " The as-built book has it, so the target dropped it." if self.A and aid in self.A["actions"] else ""
+            auto = f" ({a['automation_name']} v{a.get('version')})" if a.get("automation_name") else ""
+            self.new("stale-code", aid, f"the target book has no page for {aid}.{was}",
+                     f"the code has action {aid}, verb {a.get('verb')}{auto}", source=a.get("source", ""))
+        for aid in (self.inv.get("gaps") or {}).get("actions_with_no_start", []):
+            if aid in self.target_actions and aid not in not_written:
+                a = self.inv_actions.get(aid, {})
+                self.new("stale-code", aid, f"{self.action_says(aid)}",
+                         "nothing in the code starts this action", source=a.get("source", ""))
+
+    def reader_gaps(self):
+        g = self.inv.get("gaps") or {}
+        for line in g.get("controls_with_unmatched_job", []):
+            cid, _, why = line.partition(": ")
+            c = self.inv_controls.get(cid, {})
+            # "job not known" means the control sends its job as a variable (action: op):
+            # the reader cannot say which job runs, so this is unknown, not missing. And
+            # a control already joined to a real action (for another job it does send
+            # literally) plainly has code; it is not a missing action either (todo.11)
+            if "job not known" in why or c.get("actions"):
+                continue
+            self.new("missing-action", cid, f"the button \"{c.get('label', cid)}\" does what the target page of its action says",
+                     f"the button asks for a job the automation does not do: {why}", source=c.get("source", ""))
+        for r in g.get("frontend_ids_with_no_automation", []):
+            aid = r.get("automation_id", "")
+            bid = (r.get("controls") or [aid])[0]
+            who = ", ".join(r.get("controls") or []) or "no control found"
+            self.new("missing-automation-file", bid, f"the controls that call it work: {who}",
+                     f"the frontend or an automation calls automation {aid} ({r.get('binding', '')}) and no saved file exists",
+                     source=r.get("source", ""), rid=f"missing-automation-file:{aid}")
+        # an automation called only by another automation (never the frontend) can be
+        # just as unsaved, and gaps.frontend_ids_with_no_automation never lists it
+        # because it only follows what the frontend calls (todo.12)
+        known_autos = set(self.inv_autos)
+        called_by = {}
+        for aid, a in sorted(self.inv_autos.items()):
+            for callee in a.get("calls", []):
+                if callee not in known_autos:
+                    called_by.setdefault(callee, []).append(a.get("name") or aid)
+        for aid, callers in sorted(called_by.items()):
+            rid = f"missing-automation-file:{aid}"
+            if rid in self.rows:
+                continue                    # already found through the frontend
+            who = ", ".join(sorted(set(callers)))
+            self.new("missing-automation-file", aid, f"the automations that call it work: {who}",
+                     f"the frontend or an automation calls automation {aid} and no saved file exists",
+                     rid=rid)
+
+    def question_default(self, rid, text=""):
+        """(question id, default) for an unknown row whose open question has a default_if_no_answer.
+        The default is the target until someone answers. None when no such question."""
+        named = set(re.findall(r"(?<![\w.])q\.[a-z][\w-]*", text or ""))
+        for qid, q in self.T.get("questions", {}).items():
+            default = (q.get("default_if_no_answer") or "").strip()
+            if not default or default.lower().startswith(("none", "n/a")):
+                continue
+            if rid in md.as_list(q.get("blocks")) or qid in named:
+                return qid, default
+        return None
+
+    def thing_has_no_code(self, rid):
+        """True for a thing-level rule (no action of its own, e.g. <thing>.r.x) whose
+        thing has not one action in the inventory: the whole feature is missing, and
+        missing_actions() already made a row for each of its missing actions. Without
+        this, a thing with no code at all got a separate rule-differs row for every
+        one of its thing-level rules on top (todo.9)."""
+        if action_of(rid):
+            return False                    # an action-level rule: the self.missing check covers it
+        thing = thing_of(rid)
+        return thing not in {thing_of(a) for a in self.inv_actions}
+
+    def rules(self):
+        T, A = self.T, self.A
+        for rid, d in T["rules"].items():
+            if self.thing_has_no_code(rid):
+                continue
+            st = d.get("status")
+            if st == "unknown" and d.get("ours") != "yes" and action_of(rid) not in self.missing:
+                qd = self.question_default(rid, str(d.get("questions", "")))
+                if qd:                      # an unknown rule with a default: the default is the target
+                    a = A["rules"].get(rid)
+                    does = (f"as-built [{a.get('status')}] {self.rule_says(a)}" if a is not None
+                            else "the as-built book has no such rule")
+                    self.new("rule-differs", rid, f"[unknown, default of {qd[0]}] {qd[1]}", does,
+                             source=self.first_source(a) if a is not None else "")
+                continue
+            # a rule we add beyond the reference (ours: yes) is still a gap when the code lacks it;
+            # only unknown and conflict rules have no target to compare
+            if st in ("unknown", "conflict") or action_of(rid) in self.missing:
+                continue
+            a = A["rules"].get(rid)
+            if a is None and st == "decided":
+                self.new("rule-differs", rid, f"[{st}] {self.rule_says(d)}",
+                         "the as-built book has no such rule, so the code does not do it")
+            elif a is not None and a.get("status") != st and (d.get("ours") == "yes" or self.rule_says(d) != self.rule_says(a)):
+                # when only the status word differs and the rule's own sentence is the
+                # same word for word, it is not a gap worth a confirmer's time (todo.4).
+                # A rule marked ours: yes is still listed either way: it is a rule we
+                # add beyond the reference, so its status (decided or not) is the point.
+                self.new("rule-differs", rid, f"[{st}] {self.rule_says(d)}",
+                         f"as-built [{a.get('status')}] {self.rule_says(a)}", source=self.first_source(a))
+        for rid, a in A["rules"].items():
+            act = action_of(rid)
+            if rid in T["rules"] or rid in T["old_ids"] or a.get("status") != "today":
+                continue
+            if act and act not in self.target_actions:
+                continue                    # the whole action is gone; stale_actions covers it
+            self.new("rule-differs", rid, "the target book has no such rule",
+                     f"as-built [today] {self.rule_says(a)}", source=self.first_source(a))
+
+    @staticmethod
+    def first_source(d):
+        for s in d.get("sources", "").splitlines():
+            if s.strip():
+                return s.strip()
+        return ""
+
+    def writes_linked(self, key, rid, r):
+        """True when the action of this ripple/part-way row's inventory entry writes
+        (directly or through calls) the table of its linked thing or state. False only
+        when both the link (or state) and the action are known and neither matches:
+        then a 'keep' row the as-built book lacks is not a gap, since the code was
+        never going to touch that table anyway (todo.8)."""
+        act = action_of(rid) or rid.split("~", 1)[0]
+        a = self.inv_actions.get(act)
+        if not a:
+            return True                     # the action itself is unknown here; do not guess
+        to = ""
+        if key == "ripple":
+            link_id = rid.split("~", 1)[1] if "~" in rid else ""
+            to = (self.T["links"].get(link_id) or {}).get("to", "")
+        if not to:
+            return True                     # no linked thing to check against (or a part-way row)
+        table = self.thing_tables.get(to)
+        if not table:
+            return True                     # the thing's storage table is not known; do not guess
+        return table in set(a.get("writes") or []) | set(a.get("writes_through_calls") or [])
+
+    def table_rows(self, key, kind):
+        T, A = self.T, self.A
+        for rid, r in T[key].items():
+            if action_of(rid) in self.missing:
+                continue
+            a = A[key].get(rid)
+            if r.get("status") == "unknown" or (r.get("answer") or "").strip().startswith("unknown"):
+                qd = self.question_default(rid, " ".join(v for k, v in r.items() if k != "_line"))
+                if qd:                      # an unknown row with a default: the default is the target
+                    does = (f"as-built [{a.get('status')}] {a.get('answer')}" if a is not None
+                            else "the as-built book has no such row")
+                    src = (a or {}).get("source", "")
+                    self.new_or_fold(kind, rid, f"[unknown, default of {qd[0]}] {qd[1]}", does,
+                                     source="" if src.startswith("see ") else src, cited_rule=r.get("rule"))
+                continue
+            if r.get("status") == "conflict":
+                continue
+            says = f"[{r.get('status')}] {r.get('answer')}: {r.get('what happens to the linked thing') or r.get('what happens to the person', '')}"
+            if a is None and r.get("status") == "decided":
+                if kind == "ripple-differs" and (r.get("answer") or "").strip() == "keep" and not self.writes_linked(key, rid, r):
+                    continue                # the code never touches that table; "keep" already holds (todo.8)
+                self.new_or_fold(kind, rid, says, "the as-built book has no such row, so the code does not do it",
+                                 cited_rule=r.get("rule"))
+            elif a is not None and (a.get("answer") != r.get("answer") or (
+                    r.get("status") == "decided" and case_text(a) and case_text(r) != case_text(a))):
+                # the same answer word can hide a different case (the second run missed the A/B test row):
+                # a decided row whose case text differs is a candidate too; the confirmer drops wording-only ones
+                does = f"as-built [{a.get('status')}] {a.get('answer')}: {a.get('what happens to the linked thing') or a.get('what happens to the person', '')}"
+                src = a.get("source", "")
+                self.new_or_fold(kind, rid, says, does, source="" if src.startswith("see ") else src,
+                                 cited_rule=r.get("rule"))
+
+    def access(self):
+        for aid, t in self.target_actions.items():
+            a = self.A["actions"].get(aid)
+            if a and set(t["who_may"]) != set(a["who_may"]):
+                self.new("access", aid, f"who may: {', '.join(sorted(t['who_may'])) or 'nobody named'}",
+                         f"as-built who may: {', '.join(sorted(a['who_may'])) or 'nobody named'}")
+
+    def privacy(self):
+        T, A = self.T, self.A
+        personal = {f for f, r in A["fields"].items() if r.get("personal", "").lower().startswith("yes")}
+        personal_things = {thing_of(f) for f in personal}
+        t_hist = {r.get("id"): r for _rel, r in T["history"]}
+        for _rel, r in A["history"]:
+            target = t_hist.get(r.get("id"), {})
+            allowed = set(re.findall(r"[a-z][\w-]*\.f\.[\w-]+", target.get("copies fields", "")))
+            copied = set(re.findall(r"[a-z][\w-]*\.f\.[\w-]+", r.get("copies fields", "")))
+            bad = sorted((copied & personal) - allowed)
+            if bad:
+                self.new("privacy", r["id"], f"the history row copies: {target.get('copies fields', 'no such row')}",
+                         f"as-built history row copies personal fields {', '.join(bad)}", source=r.get("source", "").split(" · ")[0])
+        t_keep = {r.get("id"): r for _rel, r in T["keeps"]}
+        for _rel, r in A["keeps"]:
+            t = t_keep.get(r.get("id"))
+            # a keep row of a thing with no personal field is not a privacy gap even
+            # when its wording differs: there is nothing personal to keep or erase
+            # wrongly there (todo.6)
+            if t and t.get("rule") != r.get("rule") and thing_of(r.get("id", "")) in personal_things:
+                cited = re.search(r"\(([a-z][\w-]*\.r\.[\w-]+)\)", t.get("rule") or "")
+                self.new_or_fold("privacy", r["id"], f"keep and erase: {t.get('rule')}", f"as-built: {r.get('rule')}",
+                                 source=r.get("source", "").split(" · ")[0],
+                                 cited_rule=cited.group(1) if cited else None)
+
+    def screen_text_mismatches(self):
+        """A target `.t.` row says its own screen text does not match what the action
+        really does (`match: no`). That is a known rule-differs gap by itself, found
+        from the target book alone; it needs no as-built book (todo.14).
+
+        `match: no` only catches a mismatch once a person has already noticed it and
+        written that word -- for a timing claim specifically (when a screen's own copy
+        says its effect applies now, later, or after some step), nobody had, and wrong
+        copy stood for 9 days before a person caught it by hand (#832). For that one
+        class of claim, this now derives the comparison itself: a row whose text names a
+        timing claim is checked against its own cited rule's words, independent of
+        `match`; a row with a timing claim and no cited rule at all is reported too,
+        since there's nothing to check the claim against."""
+        for rid, r in self.T.get("screen_texts", {}).items():
+            if action_of(rid) in self.missing:
+                continue
+            text_shown = r.get("text shown", "")
+            claim = _timing_claim(text_shown)
+            if claim:
+                cited_rule = (r.get("rule") or "").strip()
+                if not cited_rule or cited_rule.startswith("n/a"):
+                    self.new_or_fold("rule-differs", rid,
+                                     f"screen text: \"{text_shown}\" claims when its own effect happens",
+                                     "this row names no rule to check that timing claim against",
+                                     source=r.get("source", ""))
+                    continue
+                rule = self.T["rules"].get(cited_rule)
+                if rule is not None:
+                    rule_claim = _timing_claim(self.rule_says(rule))
+                    if rule_claim and rule_claim != claim:
+                        self.new_or_fold("rule-differs", rid,
+                                         f"screen text: \"{text_shown}\" (claims {claim})",
+                                         f"the rule it cites says: {self.rule_says(rule)} (claims {rule_claim})",
+                                         source=r.get("source", ""), cited_rule=cited_rule)
+                        continue
+            if (r.get("match") or "").strip().lower() != "no":
+                continue
+            self.new_or_fold("rule-differs", rid,
+                             f"screen text: \"{r.get('text shown', '')}\". Real effect: {r.get('what really happens', '')}",
+                             "the screen's own text does not match what the action really does (match: no)",
+                             source=r.get("source", ""), cited_rule=r.get("rule"))
+
+    def page_text(self, aid):
+        """The whole hand-written text of an action's page, lower case. `files` holds it
+        with the script-written blocks already stripped, so a generated answer page's copy
+        of a sibling's words can never make this page look as though it said them."""
+        rel = (self.target_actions.get(aid) or {}).get("rel")
+        return (self.T["files"].get(rel) or "").lower() if rel else ""
+
+    def sibling_concerns(self):
+        """A concern settled on one action and never mentioned by its sibling of the same verb.
+
+        Two real misses in one day, on the same pair of create paths, were invisible to every
+        other pass here: the book's rules, ripple rows and part-way rows are all written PER
+        ACTION, so nothing ever put two actions of the same verb side by side. One create
+        rolled its row back when the second write failed and the other left it behind; one
+        narrowed its template read to the caller's workspace and the other did not. Each page
+        was self-consistent, and the difference only showed when a person held both at once.
+
+        Written generally: where a book deliberately holds parallel things with parallel
+        actions, a cross-cutting concern answered on one and silent on the other is a defect
+        by default, and only the page itself can say the silence was deliberate -- so a single
+        mention anywhere in the silent page's own text (a rule, an n/a ripple row, or a line
+        of prose saying why it does not apply) is enough to clear it.
+        """
+        by_verb = {}
+        for aid, a in self.target_actions.items():
+            verb = (a.get("verb") or "").strip()
+            if verb:
+                by_verb.setdefault(verb, []).append(aid)
+        for verb, aids in sorted(by_verb.items()):
+            if len(aids) < 2:
+                continue
+            text = {aid: self.page_text(aid) for aid in aids}
+            for concern, words in sorted(SIBLING_CONCERNS.items()):
+                says = sorted(aid for aid in aids if any(w in text[aid] for w in words))
+                if not says:
+                    continue
+                for aid in sorted(set(aids) - set(says)):
+                    named = ", ".join(says[:3]) + (" and others" if len(says) > 3 else "")
+                    verbs = "settles" if len(says) == 1 else "settle"
+                    self.new("sibling-differs", aid,
+                             f"{named} {verbs} {concern} on a {verb}; this page never mentions it",
+                             f"nothing on {aid}'s page answers {concern}, and no row or line says "
+                             f"why it does not apply here -- so either it behaves differently from "
+                             f"its sibling and nobody wrote that down, or the rule is missing",
+                             rid=f"sibling-differs:{aid}.{concern}")
+
+    def run(self):
+        self.missing_actions()
+        self.not_built_pages()
+        self.missing_controls()
+        self.stale_actions()
+        self.reader_gaps()
+        self.catalogue_gaps()
+        self.screen_text_mismatches()
+        self.sibling_concerns()
+        if self.A:
+            self.rules()
+            self.table_rows("ripple", "ripple-differs")
+            self.table_rows("partway", "part-way-differs")
+            self.access()
+            self.privacy()
+        return sorted(self.rows.values(), key=lambda r: (r["part"], r["kind"], r["id"]))
+
+    def pointer_ids(self):
+        """Question and decision ids whose own row already has a candidate (in
+        self.rows, after run()): a seed bullet naming only the question or the
+        decision, not the rule or row itself, is still a duplicate (todo.16)."""
+        covered = {r["book_id"] for r in self.rows.values() if r.get("book_id")}
+        out = set()
+        for qid, q in self.T.get("questions", {}).items():
+            if any(b in covered for b in md.as_list(q.get("blocks"))):
+                out.add(qid)
+        for rid, d in self.T.get("rules", {}).items():
+            dec = (d.get("decision") or "").strip()
+            if rid in covered and dec and dec.lower() != "none":
+                out.add(dec)
+        return out
+
+
+def case_text(r):
+    """The case words of a ripple or part-way row, lower case, with no punctuation, for comparing two books."""
+    v = r.get("what happens to the linked thing") or r.get("what happens to the person") or ""
+    return " ".join(re.findall(r"[a-z0-9]+", v.lower()))
+
+
+def in_scope(r, prefixes):
+    """A row is in scope when its book id, id or slice starts with a prefix.
+    A seeded row has no book id yet: it is kept when its text names a prefix."""
+    for p in prefixes:
+        if any((r.get(k) or "").startswith(p) for k in ("book_id", "slice")) or r["id"].split(":", 1)[-1].startswith(p):
+            return True
+        if not r.get("book_id") and any(p in (r.get(k) or "") for k in ("target_says", "code_does", "hint")):
+            return True
+    return False
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("book")
+    ap.add_argument("--inventory", required=True)
+    ap.add_argument("--as-built")
+    ap.add_argument("--seed", help="a findings file; each finding becomes a candidate row")
+    ap.add_argument("--out")
+    ap.add_argument("--only", action="append", default=[],
+                    help="keep only rows whose book id, id or slice starts with this (repeat for more); "
+                         "use it for a scoped run, never edit candidates.json by hand")
+    args = ap.parse_args()
+    book = os.path.abspath(args.book)
+    as_built = os.path.abspath(args.as_built) if args.as_built else None
+    if as_built and not os.path.isdir(as_built):
+        sys.exit(f"no as-built book at {as_built}")
+    out = os.path.abspath(args.out) if args.out else os.path.join(work_dir(book), "gaps")
+    if not os.path.isfile(args.inventory):
+        sys.exit(f"No inventory at {args.inventory}. If the app has no code yet, there is nothing to compare: "
+                 "every row of the target book is a gap. Otherwise run the code reader first.")
+    inv = load_json(args.inventory)
+    inv_dir = os.path.dirname(os.path.abspath(args.inventory))
+    alias_map = aliases(inv, [book, as_built], inv_dir)
+
+    finder = Finder(book, inv, as_built, alias_map)
+    rows = finder.run()
+    known_ids = {r["book_id"] for r in rows if r.get("book_id")} | finder.pointer_ids()
+    seeded = seed.rows(args.seed, known_ids) if args.seed else []
+    rows += seeded
+    dropped_seeded = 0
+    if args.only:
+        keep = [r for r in rows if in_scope(r, args.only)]
+        kept_ids = {id(r) for r in keep}
+        dropped_seeded = sum(1 for r in seeded if id(r) not in kept_ids)
+        rows = keep
+    head = {"made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "book": book, "as_built": as_built, "inventory": os.path.abspath(args.inventory),
+            "seed": os.path.abspath(args.seed) if args.seed else None}
+    save_json(os.path.join(out, "candidates.json"), dict(head, rows=rows))
+
+    todo = os.path.join(out, "todo")
+    os.makedirs(todo, exist_ok=True)
+    for f in os.listdir(todo):
+        if f.endswith(".json"):
+            os.remove(os.path.join(todo, f))
+    by_part = {}
+    for r in rows:
+        by_part.setdefault(r["part"], []).append(r)
+    for part, rs in by_part.items():
+        save_json(os.path.join(todo, f"{part}.json"), rs)
+
+    problems = join.join(out)
+    print(f"candidates: {len(rows)}" + (f"  (only {', '.join(args.only)})" if args.only else "") + ("" if as_built else "  (no --as-built: rule, ripple, part-way, access and privacy joins skipped)"))
+    for k, n in sorted(Counter(r["kind"] for r in rows).items()):
+        print(f"  kind {k}: {n}")
+    for p, rs in sorted(by_part.items()):
+        print(f"  part {p}: {len(rs)}  -> todo/{p}.json")
+    print(f"wrote {out}/candidates.json, gaps.json, gaps.md")
+    if args.only and args.seed:
+        # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped
+        # 692 with no word)
+        print(f"--only dropped {dropped_seeded} of {len(seeded)} seeded findings rows (they name no --only prefix)")
+    for p in problems:
+        print("problem:", p)
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

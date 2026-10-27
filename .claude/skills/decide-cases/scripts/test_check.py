@@ -1,0 +1,278 @@
+"""Test decide-cases' scripts on a tiny fixture.
+
+Run:  python3 test_check.py
+
+1. The good fixture passes check.py.
+2. list_rows.py on a copy keeps every answer, and the copy still passes.
+3. list_rows.py on a fresh slice lists the 7 required rows of the fixture change, one of each kind.
+4. Each planted fault makes its check fail. The test fails if any fault is missed.
+"""
+import io
+import os
+import shutil
+import sys
+import tempfile
+from contextlib import redirect_stdout
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # the Taskboard sample
+sys.path.insert(0, HERE)
+import check  # noqa: E402
+import list_rows  # noqa: E402
+
+FX = os.path.join(HERE, "fixtures")
+BOOK = os.path.join(FX, "book")
+SLICE = "slice.label-untag-all"
+FINDINGS = os.path.join(FX, "work", "findings.md")
+ALIAS = [f"docs={os.path.join(FX, 'ref')}"]
+
+
+def list_rows_read(d):
+    from common import read_change
+    return read_change(os.path.join(d, "chg.md"))
+
+
+def run_check(slice_dir):
+    return check.run(BOOK, slice_dir, FINDINGS, ALIAS)
+
+
+def failing(res):
+    return {cid for cid, r in res.items() if r["blocking"] and r["items"]}
+
+
+def copy_slice(tmp, name):
+    d = os.path.join(tmp, name, SLICE)
+    shutil.copytree(os.path.join(FX, SLICE), d)
+    return d
+
+
+def edit(path, old, new):
+    t = open(path).read()
+    assert old in t, f"fixture text not found in {path}: {old!r}"
+    open(path, "w").write(t.replace(old, new, 1))
+
+
+KIND_ROW = "| a kind change keeps the label on its tasks | none | two-way |"
+
+
+def door_row(words):
+    """The label.update row changes what the book says; its reason now names a door (the second run's 4 misses)."""
+    return lambda d: edit(f"{d}/cases.md", KIND_ROW, f"| a kind change keeps the label on its tasks; {words} | none | two-way |")
+
+
+# each fault: (name, the check that must fail, a function that plants it in a slice folder)
+FAULTS = [
+    # e2e2.36 and e2e2.28: door words in a changed row's reason make it one-way
+    ("a changed row rewrites stored data (a data move) but is two-way", "C09",
+     door_row("a data move rewrites the stored label ids on old tasks")),
+    ("a changed row makes a privacy call but is two-way", "C09",
+     door_row("the label name is not personal, so history may copy it")),
+    ("a changed row changes who may act but is two-way", "C09",
+     door_row("only people with write rights on the label may change its kind")),
+    ("a changed row loses history but is two-way", "C09",
+     door_row("the label's change history is lost")),
+    # e2e2.28: sends that leave the app are one-way too
+    ("a changed row makes the reminder send the email again to people part way through, but is two-way", "C09",
+     door_row("the task reminder sends the email again to people part way through")),
+    ("a changed row writes to the CRM but is two-way", "C09",
+     door_row("the label sync writes the new kind to the CRM")),
+    ("a changed row's test run emails real leads but is two-way", "C09",
+     door_row("its proof emails the real leads on the list")),
+    ("two rows share a question but not a door", "C09",
+     lambda d: edit(f"{d}/cases.md", KIND_ROW, "| a kind change keeps the label on its tasks | q.project-steps-for-started | two-way |")),
+    # e2e2.26: a row whose answer changes the book cites its own id; a reason names a made-up id
+    ("a changed row's source is 'see' its own id", "C10",
+     lambda d: edit(f"{d}/cases.md", "| task.l.project | keep | keep | completing a task does not change its project |",
+                    "| task.l.project | keep | clear | completing a task clears its project |")),
+    ("a reason names a rule the book does not have", "C10",
+     lambda d: edit(f"{d}/cases.md", "| a kind change keeps the label on its tasks |",
+                    "| a kind change keeps the label on its tasks, as label.update.r.made-up says |")),
+    ("an open one-way question marks no recommended option", "C07",
+     lambda d: edit(f"{d}/cases.md", "recommended: keep the old steps for people who started\n", "")),
+    ("S2 starts before S1 gave a bug its class", "C13",
+     lambda d: edit(f"{d}/bugs.md", "| code | book is right", "| todo | book is right")),
+    ("S2 starts on a slice that does not say bug or feature", "C13",
+     lambda d: edit(f"{d}/today.md", "slice_kind: bug\n", "")),
+    ("a required ripple row is missing", "C03",
+     lambda d: edit(f"{d}/cases.md", "| label.delete~task.l.labels | ripple | task.l.labels | clear | clear | every task loses the label, with paging past 500 | none | two-way | app:server.py:3 \"limit=500\" |\n", "")),
+    ("an answer is still todo", "C05",
+     lambda d: edit(f"{d}/cases.md", "| keep | completing a task", "| todo | completing a task")),
+    ("a row has no reason and no question", "C06",
+     lambda d: edit(f"{d}/cases.md", "| keep | completing a task does not change its project |", "| keep | todo |")),
+    ("an unknown row names no question", "C06",
+     lambda d: edit(f"{d}/cases.md", "| unknown | an added email step may email people who already passed its place | q.project-steps-for-started | one-way |",
+                    "| unknown | an added email step may email people who already passed its place | none | two-way |")),
+    ("'book says' does not match the book", "C08",
+     lambda d: edit(f"{d}/cases.md", "| task.l.project | keep | keep |", "| task.l.project | cascade | keep |")),
+    ("a change for people part way through is called two-way", "C09",
+     lambda d: edit(f"{d}/cases.md", "| q.project-steps-for-started | one-way | see project.edit-steps.r.live |\n\n## 5",
+                    "| none | two-way | see project.edit-steps.r.live |\n\n## 5")),
+    ("a touched action is missing from the table", "C02",
+     lambda d: edit(f"{d}/cases.md", "| label.update | label | update | writes label.f.kind | yes |\n", "")),
+    ("a row source is neither a quote nor a known id", "C10",
+     lambda d: edit(f"{d}/cases.md", "| two-way | see task.complete~task.l.project |", "| two-way | trust me |")),
+    ("a finder row is in no hard part", "H02",
+     lambda d: (edit(f"{d}/finders/scale.md", "| scale.2 |",
+                     "| scale.3 | the task list reads 1000 rows | a list read in the same file | app:server.py:3 \"limit=500\" |\n| scale.2 |"),
+                edit(f"{d}/hard-parts.md", "| finders/scale.md | 2 |", "| finders/scale.md | 3 |"))),
+    ("a finder file's row count is wrong", "H01",
+     lambda d: edit(f"{d}/hard-parts.md", "| finders/code.md | 1 |", "| finders/code.md | 4 |")),
+    ("a findings quote is not in the findings file", "H03",
+     lambda d: edit(f"{d}/finders/findings.md", "\"Done history rows copy the assignee email\"", "\"Done rows copy every phone number\"")),
+    ("a kept hard part is only a prompt word", "H04",
+     lambda d: edit(f"{d}/hard-parts.md", "| hp.kind-change-filters | a label kind change changes what task filters find |",
+                    "| hp.kind-change-filters | Links to other things |")),
+    ("a kept hard part becomes nothing", "H05",
+     lambda d: edit(f"{d}/hard-parts.md", "| label.update~task.l.labels | kept |", "| we will see | kept |")),
+    # e2e2.34: a cell may hold more than one target; each one must stand
+    ("a kept hard part's second target is not a row, a question or a proof", "H05",
+     lambda d: edit(f"{d}/hard-parts.md", "| label.delete~task.l.labels | kept |",
+                    "| label.delete~task.l.labels; we will see | kept |")),
+    ("a row names two questions and the second is not a question", "C07",
+     lambda d: edit(f"{d}/cases.md", "| an added email step may email people who already passed its place | q.project-steps-for-started |",
+                    "| an added email step may email people who already passed its place | q.project-steps-for-started; q.made-up |")),
+    ("an out-of-slice hard part names no slice id", "H05",
+     lambda d: edit(f"{d}/hard-parts.md", "| label.update~task.l.labels | kept |", "| out of slice: a later ticket | kept |")),
+    ("a finder file names another slice", "H01",
+     lambda d: edit(f"{d}/finders/book.md", "slice: slice.label-untag-all", "slice: slice.other")),
+    ("a one-way open point of today.md is not a one-way row", "C12",
+     lambda d: edit(f"{d}/today.md", "| o.02 | Should a label delete untag more than 500 tasks? | no |",
+                    "| o.02 | Should a label delete untag more than 500 tasks? | yes |")),
+    ("a one-way open point is called two-way with no reason", "C12",
+     lambda d: (edit(f"{d}/today.md", "| o.02 | Should a label delete untag more than 500 tasks? | no |",
+                     "| o.02 | Should a label delete untag more than 500 tasks? | yes |"),
+                edit(f"{d}/cases.md", "## 2. Actions", "o.02 is two-way: yes\n\n## 2. Actions"))),
+    ("a finder quotes the reference docs with alias ref, not docs", "H03",
+     lambda d: edit(f"{d}/finders/reference.md", "docs:delete-a-label.md", "ref:delete-a-label.md")),
+    ("a prompt is left unanswered", "H06",
+     lambda d: edit(f"{d}/hard-parts.md", "| Abuse | does not apply: no outside caller can reach label delete in this app |", "| Abuse | todo |")),
+]
+
+
+def main():
+    fails = []
+    good = run_check(os.path.join(FX, SLICE))
+    if failing(good):
+        fails.append(f"good fixture fails: {sorted(failing(good))}")
+        check.show(good)
+    with tempfile.TemporaryDirectory() as tmp:
+        # list_rows keeps answers
+        d = copy_slice(tmp, "rerun")
+        with redirect_stdout(io.StringIO()):
+            list_rows.main([BOOK, d])
+        if failing(run_check(d)):
+            fails.append(f"list_rows lost answers: {sorted(failing(run_check(d)))}")
+        # list_rows on a fresh slice lists every required row
+        d = os.path.join(tmp, "fresh", SLICE)
+        os.makedirs(d)
+        shutil.copy(os.path.join(FX, SLICE, "chg.md"), d)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            list_rows.main([BOOK, d])
+        want = "required rows: 7"
+        if want not in buf.getvalue():
+            fails.append(f"fresh list_rows: wanted '{want}', got: {buf.getvalue()}")
+        res = run_check(d)
+        if not {"C05", "H01", "H06"} <= failing(res):
+            fails.append(f"a fresh, unfilled slice should fail C05, H01, H06; failed {sorted(failing(res))}")
+        # a one-way open point with a written reason passes C12
+        d = copy_slice(tmp, "twoway")
+        edit(f"{d}/today.md", "| o.02 | Should a label delete untag more than 500 tasks? | no |",
+             "| o.02 | Should a label delete untag more than 500 tasks? | yes |")
+        edit(f"{d}/cases.md", "## 2. Actions", "o.02 is two-way: the count is a read limit, no data or person changes\n\n## 2. Actions")
+        if "C12" in failing(run_check(d)):
+            fails.append("C12 fires although cases.md says why o.02 is two-way")
+        # e2e2.34: a row may wait on two questions, and a hard part may become a row and a proof
+        d = copy_slice(tmp, "two-targets")
+        edit(f"{d}/cases.md", "| an added email step may email people who already passed its place | q.project-steps-for-started |",
+             "| an added email step may email people who already passed its place | q.project-steps-for-started; q.email-step-for-passed |")
+        edit(f"{d}/cases.md", "answer: none\n```", "answer: none\n```\n\n```question\nid: q.email-step-for-passed\n"
+             "blocks: [project.edit-steps~kind.reminder-step.email]\nask: Does a person past the new email step get it?\n"
+             "options: [skip it for people past its place; send it to everyone]\nrecommended: skip it for people past its place\n"
+             "default_if_no_answer: skip it for people past its place\ndoor: one-way\nwho: product owner\nstatus: open\n"
+             "answer: none\n```")
+        edit(f"{d}/hard-parts.md", "| label.delete~task.l.labels | kept |",
+             "| label.delete~task.l.labels; proof: a label on task 501 is gone after the delete | kept |")
+        got = failing(run_check(d)) & {"C06", "C07", "C09", "H05"}
+        if got:
+            fails.append(f"a row with two questions, or a hard part with a row and a proof, fails {sorted(got)}")
+        else:
+            print("ok      a row may name two questions; a hard part may become a row and a proof")
+        # a changed link row touches only the actions of the columns that change
+        B = check.parse(BOOK)
+        from common import touched_from_change
+        row = "| task.l.project | project | `project_id` | one | foreign key | id only | {} | n/a: no archive | n/a: no merge | n/a: no copy | app:server.py:11 \"project.steps = steps\" |"
+        head = "| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
+        for name, cells, want in (("end-of-life column", ("block project.delete.r.x", "one"), False),
+                                  ("how many column", ("n/a: projects are never deleted", "many"), True)):
+            d = os.path.join(tmp, "link-" + name.replace(" ", "-"), SLICE)
+            os.makedirs(d)
+            text = open(os.path.join(FX, SLICE, "chg.md")).read()
+            text = text.replace("changed: [label.delete.r.untag, task.complete.r.notify, project.edit-steps.r.live, label.f.kind]",
+                                "changed: [task.l.project]")
+            text += "\n" + head + row.format(cells[0]).replace("| one |", f"| {cells[1]} |") + "\n"
+            open(os.path.join(d, "chg.md"), "w").write(text)
+            got = "task.complete" in touched_from_change(B, list_rows_read(d))
+            if got != want:
+                fails.append(f"changed link row, {name}: task.complete (it saves the link) touched={got}, want {want}")
+        # find_limits reads the files of today.md section 3 too
+        import find_limits
+        d = copy_slice(tmp, "limits")
+        with redirect_stdout(io.StringIO()):
+            find_limits.main([BOOK, d])
+        if "app:server.py" not in open(os.path.join(d, "limits.md")).read() or \
+                not find_limits.today_files(d, dict(check.parse(BOOK)["aliases"])):
+            fails.append("find_limits.py did not read the files in today.md section 3")
+        # e2e2.34: each limit row says which touched action runs it (label.delete's page cites server.py:3)
+        lim = open(os.path.join(d, "limits.md")).read()
+        if "| touched action runs it |" not in lim or "| yes: label.delete" not in lim:
+            fails.append("find_limits.py did not say that label.delete runs the limit at server.py:3")
+        elif find_limits.runs_for("x.py", 3, {}) != "not shown" or \
+                find_limits.runs_for("/a.py", 300, {"/a.py": {"a.b": [3]}}) != "same file: a.b":
+            fails.append("find_limits.runs_for: a far or uncited line must not say yes")
+        else:
+            print("ok      limits.md says which touched action runs each limit")
+        # e2e2.27: an id kept inside JSON (a saved view's filter) points at the touched thing: a row is required
+        import json
+        inv = os.path.join(tmp, "inventory.json")
+        json.dump({"json_id_paths": [{"holder": "saved-view", "field": "filter", "path": "filter.label_ids[]",
+                                      "points_to": "label"}]}, open(inv, "w"))
+        d = copy_slice(tmp, "json")
+        res = check.run(BOOK, d, FINDINGS, ALIAS, inv)
+        if not any("json-saved-view-filter" in x for x in res["C03"]["items"]):
+            fails.append(f"C03 missed the JSON id row: {res['C03']['items'][:3]}")
+        else:
+            print("caught  C03  an id kept inside JSON has no row (the grid missed filters' rule trees)")
+        with redirect_stdout(io.StringIO()):
+            list_rows.main([BOOK, d, "--inventory", inv])
+        if "| label.delete.k.json-saved-view-filter | json-id |" not in open(os.path.join(d, "cases.md")).read():
+            fails.append("list_rows.py did not list the JSON id row")
+        # e2e2.30: the judge's new rows may wait in --judge, and block without it
+        d = copy_slice(tmp, "judge")
+        edit(f"{d}/cases.md", "| label.delete.k.same-time | other | label.delete | none | block | a task tagged during",
+             "| label.delete.k.same-time | other | label.delete | none | todo | a task tagged during")
+        if "C05" in failing(check.run(BOOK, d, FINDINGS, ALIAS, None, True)):
+            fails.append("--judge: a judge-added row with todo still blocks C05")
+        elif "C05" not in failing(run_check(d)):
+            fails.append("without --judge, a todo row must block C05")
+        else:
+            print("ok      --judge lets the judge's new rows wait; without it they block")
+        # planted faults
+        for i, (name, cid, plant) in enumerate(FAULTS):
+            d = copy_slice(tmp, f"fault{i}")
+            plant(d)
+            got = failing(run_check(d))
+            mark = "caught" if cid in got else "MISSED"
+            print(f"{mark:7} {cid}  {name}")
+            if cid not in got:
+                fails.append(f"missed: {name} ({cid}); failing: {sorted(got)}")
+    if fails:
+        print("\nFAIL")
+        for f in fails:
+            print(" -", f)
+        sys.exit(1)
+    print(f"\nok: good fixture passes, list_rows keeps answers, {len(FAULTS)} of {len(FAULTS)} planted faults caught")
+
+
+if __name__ == "__main__":
+    main()

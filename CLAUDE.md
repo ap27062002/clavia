@@ -3,20 +3,15 @@
 Legal Brain is a new app. It is built from a product book (PRD). The PM team decides what the
 app does. Agents write the book with them, plan the work from it, and build and prove it.
 
-The skills for this come from the `product-book` plugin (`unify-apps/product-book`). This
-repo's settings for those skills are in `product-book.json`.
+The skills for this come from `unify-apps/product-book`. A copy lives in `.claude/skills/`, so
+they load with no install step, on a laptop and in cloud sessions. This repo's settings for those
+skills are in `product-book.json`.
 
-## First time on a laptop
-
-Install the plugin once, in an interactive `claude` terminal:
-
-```
-/plugin marketplace add unify-apps/product-book
-/plugin install product-book@product-book
-```
-
-Then restart Claude Code. The skills show up as `product-book:write-prd`, `product-book:pm-loop`
-and so on.
+- **Never edit `.claude/skills/` or `.claude/scripts/`.** Change the skill in
+  `unify-apps/product-book`. Its GitHub Action then opens a PR here with the new copy.
+  `git push` refuses a copy edited by hand.
+- In a skill's commands, `<plugin>` means this repo's `.claude/` folder.
+- Do not also install the `product-book` plugin here, or each skill shows up twice.
 
 ## All work comes from the book
 
@@ -45,7 +40,7 @@ owns it. Everything else is built from it.
 3. **The PM answers the questions.** `pm_questions.py` writes them to `prd-work/pm/questions.md`.
    The PM answers in `prd-work/pm/answers.md`, or through `pm-loop` from Atlas.
 4. **The book is ready** when `check.py prd --done` exits 0 (see "Ready" below).
-5. **The work is planned.** The line skills (`skills/LINE.md` in the plugin) cut the book into
+5. **The work is planned.** The line skills (`.claude/skills/LINE.md`) cut the book into
    slices. `plan-tasks` turns each slice into sized developer tasks. Each task names its book rows
    and proofs.
 6. **Tasks go to Atlas.** Team "Legal BRAIN", ticket prefix `LB`.
@@ -112,11 +107,10 @@ Area option and a new row there.
 `part-0-front` · `part-1-chat` · `part-2-playbooks` · `part-3-templates` · `part-4-requests` ·
 `part-5-agents` · `part-6-vault` · `part-7-contracts` · `part-8-projects` · `part-9-settings`
 
-**Check before you finish a book change.** From the repo root, with `<plugin>` the
-`product-book` plugin folder:
+**Check before you finish a book change.** From the repo root:
 
-- `python3 <plugin>/skills/write-prd/book/scripts/build.py prd`
-- `python3 <plugin>/skills/write-prd/book/scripts/check.py prd`
+- `python3 .claude/skills/write-prd/book/scripts/build.py prd`
+- `python3 .claude/skills/write-prd/book/scripts/check.py prd`
 
 Every blocking count must be 0. Never edit `prd/00-contents.md`, `prd/answers/` or
 `prd/generated/` by hand; the build makes them.
@@ -134,7 +128,7 @@ Every blocking count must be 0. Never edit `prd/00-contents.md`, `prd/answers/` 
 
 ## When a skill gets something wrong
 
-The skills live in the `product-book` plugin, not in this repo. They are shared with other apps.
+The skills' home is `unify-apps/product-book`, not this repo. They are shared with other apps.
 
 - Fix them in `unify-apps/product-book`, in general words, never Legal Brain words.
 - Anything app-specific goes in `product-book.json`, never in a skill.

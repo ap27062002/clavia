@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Stage 4 of lead-loop: close-done. For every Atlas sub-issue that is in Done, marks the
+matching gap rows fixed in `<work>/gaps/gaps.json`, with the ticket key and the date, so
+Atlas reaching Done is what finally closes the gap that ticket was opened for — nothing else
+in the line does this today (the book rules' "one fact, one home": this is the one place a ticket
+status is ever allowed to change a gap row).
+
+It never hand-edits `gaps.json`: like every other scan-gaps write, it changes the row in the
+`done/<part>.json` file that holds it, then runs scan-gaps' own `join.py` to rebuild
+`gaps.json`/`gaps.md` from `done/`.
+
+    python3 close_done.py --work <work> --atlas-issues issues.json --date 2026-10-19
+
+issues.json: the same shape `reconcile.py` reads (a list of issues with a `key` and a
+`book_id`, from a `fetch_issues` read, plus whatever status field — `statusKey` or
+`statusId` — the caller has).
+
+Rules, each with its own planted-fault test in `test_lead_loop.py`:
+- **Never closes a row whose ticket is not Done.** An issue whose status is anything else is
+  skipped and listed in `skipped_not_done`, not an error.
+- **Idempotent.** A row already dropped with `fixed: <this ticket>` in its reason is left
+  alone and listed in `already_closed`, not re-closed and not an error. A double run changes
+  nothing the second time.
+- **A Done ticket with no gap row at all** (not even a dropped one — a ticket closed by hand,
+  with no code change behind it) is never silently treated as closed: it is listed in
+  `no_gap_rows`, the exact drift case lead-loop.md's stage 4 was built for.
+
+Prints one JSON report: `{closed: [...], already_closed: [...], skipped_not_done: [...],
+no_gap_rows: [...]}`. Exit 0 always — a locked-out slice is a report, never a crash.
+"""
+import argparse
+import glob
+import importlib.util
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+
+def _load_common():
+    # See reconcile.py's own copy of this loader for why: three skills each have a file
+    # named common.py, and a plain `import common` would make whichever one wins hide the
+    # other two. Loading this one under a name nothing else uses keeps `from common import
+    # ...` (scan-gaps' own join.py, imported below) resolving to scan-gaps' common.py.
+    spec = importlib.util.spec_from_file_location("lead_loop_common", os.path.join(HERE, "common.py"))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["lead_loop_common"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+common = _load_common()
+
+SCAN_GAPS_SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "scan-gaps", "scripts")
+if SCAN_GAPS_SCRIPTS not in sys.path:
+    sys.path.insert(0, SCAN_GAPS_SCRIPTS)
+import join as scan_gaps_join  # noqa: E402  (scan-gaps)
+
+
+def fixed_reason(ticket_key, date):
+    return f"fixed: {ticket_key} ({date})"
+
+
+def find_owning_done_file(gaps_dir, row_id):
+    """The `done/<part>.json` file that holds this row id, or None. lead-loop never guesses
+    which file owns a row -- it scans, the same way scan-gaps' own join.py does, because a
+    row can move between chunk files across scan-gaps runs (fix-group's own join.py comment,
+    todo.19)."""
+    for path in sorted(glob.glob(os.path.join(gaps_dir, "done", "*.json"))):
+        data = common.read_json(path)
+        rows = data.get("rows", data) if isinstance(data, dict) else data
+        for r in rows:
+            if r.get("id") == row_id:
+                return path
+    return None
+
+
+def close_rows(gaps_dir, row_ids, ticket_key, date):
+    """Sets status=dropped, reason='fixed: <ticket> (<date>)' on each row, in the done/
+    file that owns it. Returns the row ids actually changed (skips a row with no owning
+    file, reporting it rather than crashing -- a row in gaps.json with no done/ file behind
+    it is itself a book-keeping bug worth seeing, not something to paper over)."""
+    changed = []
+    missing_owner = []
+    by_file = {}
+    for rid in row_ids:
+        path = find_owning_done_file(gaps_dir, rid)
+        if not path:
+            missing_owner.append(rid)
+            continue
+        by_file.setdefault(path, []).append(rid)
+
+    for path, ids in by_file.items():
+        data = common.read_json(path)
+        is_dict = isinstance(data, dict)
+        rows = data["rows"] if is_dict else data
+        for r in rows:
+            if r.get("id") in ids:
+                r["status"] = "dropped"
+                r["reason"] = fixed_reason(ticket_key, date)
+                changed.append(r["id"])
+        common.write_json(path, data)
+    return changed, missing_owner
+
+
+def already_closed_by(row, ticket_key):
+    return row.get("status") == "dropped" and row.get("reason", "").startswith(f"fixed: {ticket_key} ")
+
+
+def run(work, atlas_issues, date):
+    gaps_dir = os.path.join(work, "gaps")
+    all_rows = common.all_gaps_rows(work)
+    gaps_by_slice = common.rows_by_slice(all_rows)
+
+    closed, already_closed, skipped_not_done, no_gap_rows = [], [], [], []
+    missing_owner_report = []
+
+    for issue in atlas_issues:
+        bid = common.atlas_book_id(issue)
+        sid = common.slice_of_book_id(bid)
+        if not sid:
+            continue
+        key = issue.get("key")
+        status = common.atlas_status_key(issue)
+
+        if status != "done":
+            skipped_not_done.append(key)
+            continue
+
+        rows = gaps_by_slice.get(sid, [])
+        if not rows:
+            no_gap_rows.append(key)
+            continue
+
+        to_close = []
+        for r in rows:
+            if r.get("status") == "confirmed":
+                to_close.append(r["id"])
+            elif already_closed_by(r, key):
+                already_closed.append({"slice": sid, "key": key, "row": r["id"]})
+            # a row dropped for any other reason (confirmed-but-dropped by scan-gaps itself,
+            # or fixed by an earlier, different ticket) is never reopened or reclaimed here --
+            # close-done only ever adds "fixed", it never removes one.
+
+        if to_close:
+            changed, missing_owner = close_rows(gaps_dir, to_close, key, date)
+            closed.extend({"slice": sid, "key": key, "row": rid} for rid in changed)
+            missing_owner_report.extend({"slice": sid, "key": key, "row": rid} for rid in missing_owner)
+
+    if closed:
+        scan_gaps_join.join(gaps_dir)
+
+    return {
+        "closed": closed,
+        "already_closed": already_closed,
+        "skipped_not_done": skipped_not_done,
+        "no_gap_rows": no_gap_rows,
+        "missing_owner": missing_owner_report,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--atlas-issues", required=True)
+    ap.add_argument("--date", required=True)
+    args = ap.parse_args()
+
+    atlas_issues = common.read_json(args.atlas_issues)
+    report = run(args.work, atlas_issues, args.date)
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
