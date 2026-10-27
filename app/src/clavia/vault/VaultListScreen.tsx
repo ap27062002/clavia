@@ -9,10 +9,10 @@ import { CURRENT_USER } from '@/clavia/shared/Face'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { NameCell, OwnerCell, fmtDay } from '@/clavia/shared/cells'
 import { ClipGlyph } from '@/clavia/icons'
-import imanage from '@/assets/clavia/brand/imanage.svg'
-import sharepoint from '@/assets/clavia/brand/sharepoint.svg'
-import box from '@/assets/clavia/brand/box.svg'
-import drive from '@/assets/clavia/brand/drive.svg'
+import imanage from '@/clavia/icons/brand/imanage.svg'
+import sharepoint from '@/clavia/icons/brand/sharepoint.svg'
+import box from '@/clavia/icons/brand/box.svg'
+import drive from '@/clavia/icons/brand/drive.svg'
 
 export const SOURCE: Record<VaultSource, { name: string; logo?: string }> = {
   upload: { name: 'Uploaded' },

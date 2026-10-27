@@ -1,0 +1,140 @@
+# Legal Brain
+
+Legal Brain is a new app. It is built from a product book (PRD). The PM team decides what the
+app does. Agents write the book with them, plan the work from it, and build and prove it.
+
+The skills for this come from the `product-book` plugin (`unify-apps/product-book`). This
+repo's settings for those skills are in `product-book.json`.
+
+## First time on a laptop
+
+Install the plugin once, in an interactive `claude` terminal:
+
+```
+/plugin marketplace add unify-apps/product-book
+/plugin install product-book@product-book
+```
+
+Then restart Claude Code. The skills show up as `product-book:write-prd`, `product-book:pm-loop`
+and so on.
+
+## All work comes from the book
+
+The product book (`prd/`) is where people and agents agree on what Legal Brain does. The PM team
+owns it. Everything else is built from it.
+
+- **Agents build from the book, never from a guess.** Every design, plan, piece of code and test
+  starts from the book pages for the things it touches. If the book does not say it, the agent
+  does not invent it. It asks, or writes a question in the book.
+- **The PM team is the reference.** Legal Brain copies no other product. A rule becomes `decided`
+  only when a PM answer confirms it. PM answers live in `prd-work/pm/answers.md` and are quoted as
+  `pm:answers.md:<line> "<words>"`.
+- **Every rule gets a plain-words test and a proof.** `write-proofs` writes the expected result
+  before anything is built. `prove` runs it and saves the evidence. A rule with no proof is not done.
+- **What we lack is written down.** Not built yet: `ours: no-code-yet`. Open: `unknown` with a
+  question. Doubts: `prd-work/findings.md`. Nothing lives only in someone's head, a chat or a ticket.
+- **Every ticket, task and PR names the book ids it serves.** Work that changes behaviour with no
+  book id is not started.
+
+## How a PM idea becomes developer tasks
+
+1. **The PM writes the idea.** Run `write-prd` with the idea in plain words. It saves the request
+   word for word in `prd-work/pm/request-<date>.md`.
+2. **Agents write the book pages.** Things, actions, rules, links, screens. Every fact they are
+   not sure of becomes a question.
+3. **The PM answers the questions.** `pm_questions.py` writes them to `prd-work/pm/questions.md`.
+   The PM answers in `prd-work/pm/answers.md`, or through `pm-loop` from Atlas.
+4. **The book is ready** when `check.py prd --done` exits 0 (see "Ready" below).
+5. **The work is planned.** The line skills (`skills/LINE.md` in the plugin) cut the book into
+   slices. `plan-tasks` turns each slice into sized developer tasks. Each task names its book rows
+   and proofs.
+6. **Tasks go to Atlas.** Team "Legal BRAIN", ticket prefix `LB`.
+
+## The prototype shows screens. The PM decides behaviour.
+
+`prototype/` is where the team tries ideas fast and shares them on Vercel. The book reads it as
+a **screens source**, quoted as `proto:<path>:<line> "<words>"`.
+
+- **What a quote from the prototype can say:** which screens exist, their buttons and controls,
+  what starts an action, and the text on the screen.
+- **What it never says on its own:** how anything behaves. What a button does, what is saved,
+  who can see it. Each of these becomes a question for the PM, with the prototype's way as the
+  recommended option. The `check.py` check K67 blocks a decided rule that quotes only the prototype.
+- **Sample data is never a rule.** The people, contracts and numbers in the prototype are made up.
+- **The prototype keeps changing.** When a quoted line moves, `check.py` shows it, and the book
+  page is updated.
+
+Run it locally with `node dev-server.mjs` in `prototype/` (port 4325). `node build.mjs` builds
+`prototype/dist/`, which is what Vercel serves. See `prototype/README.md`.
+
+## Nothing is built until the book is ready
+
+No feature, change or fix starts until its book pages are **ready**. Agents may write pages and
+questions, but a person on the PM team decides every one-way door.
+
+**Ready means, for every action the work touches:**
+
+1. **Who and where.** Who may do it (`who_may`), and which screen control or trigger starts it.
+2. **Every case has a rule.** The happy path, plus each case that applies: not allowed, not found,
+   bad input, empty input, too many, two people at the same time, a step that fails half way, the
+   linked thing is gone.
+3. **Every link has a ripple row.** For each link it touches, what happens to the other thing:
+   block, clear, keep, cascade, or n/a with a reason. Links hidden inside stored data count.
+4. **People part way through.** For anything with members, runs or queues, what happens to people
+   already inside.
+5. **History and privacy.** What history row it writes, what it keeps, what a delete erases.
+6. **What the screen shows.** The normal state, the empty state, the error state with the reason,
+   and a deleted linked item.
+7. **No open doors.** No `unknown` rule and no open question on these pages. Every one-way door
+   is decided by a person (`decided_by` names them).
+8. **A plain-words test and a proof for every rule.** Written before the build.
+9. **The check passes.** `check.py` on the book is 0 blocking.
+
+**One-way doors** are decided by a person, never an agent: stored data shape, messages sent to
+real people, changes for people part way through, deleting data, money, law, privacy,
+permissions. For a legal app, law and privacy doors come up often. Expect many PM questions there.
+
+## The folders
+
+| folder | what it is | who edits it |
+|---|---|---|
+| `prd/` | **The book.** What Legal Brain must do. | Only through `write-prd` and its scripts. |
+| `prd-work/` | **The work folder.** PM requests and answers, findings, decisions, the gap list, slices. | Agents and people. |
+| `prd-as-built/` | **What the code does today**, read from the code. Appears once there is code. | Nobody by hand. |
+| `prototype/` | **The clickable prototype**, Clavia. Plain JavaScript, sample data, no real backend. Deployed to Vercel. | The team, freely. |
+| `design/` | **The one true copy of the tokens and icons.** `node design/copy.mjs` copies them into `prototype/` and `app/`. See `design/README.md`. | Anyone. Never edit a copy. |
+| `app/` | The React app. | Through the line skills. |
+
+**The book's parts are fixed.** One part per main menu item, in menu order. Use these folder
+names. Each one maps to an Atlas Area option in `product-book.json`, so a new name needs a new
+Area option and a new row there.
+
+`part-0-front` · `part-1-chat` · `part-2-playbooks` · `part-3-templates` · `part-4-requests` ·
+`part-5-agents` · `part-6-vault` · `part-7-contracts` · `part-8-projects` · `part-9-settings`
+
+**Check before you finish a book change.** From the repo root, with `<plugin>` the
+`product-book` plugin folder:
+
+- `python3 <plugin>/skills/write-prd/book/scripts/build.py prd`
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py prd`
+
+Every blocking count must be 0. Never edit `prd/00-contents.md`, `prd/answers/` or
+`prd/generated/` by hand; the build makes them.
+
+## How bugs and features go through the book
+
+- **Every feature goes through the book first.** Then the line runs S1 to S10.
+- **No bug fix before we know why the book missed it.** `check-today` gives every bug a class:
+  - code error: the book is right and the code is wrong. Fix the code.
+  - book error: the book is wrong or says nothing. Fix the book first through `write-prd`.
+    Write which step should have caught it.
+- **A book error has brothers. Hunt them.** Look for the same kind of miss elsewhere in the book.
+- **Every PR says where its work came from:** the book ids it serves, and whether the book found
+  this work or missed it. A miss also fixes the book and the skill that should have caught it.
+
+## When a skill gets something wrong
+
+The skills live in the `product-book` plugin, not in this repo. They are shared with other apps.
+
+- Fix them in `unify-apps/product-book`, in general words, never Legal Brain words.
+- Anything app-specific goes in `product-book.json`, never in a skill.

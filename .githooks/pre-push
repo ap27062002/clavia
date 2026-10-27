@@ -23,6 +23,12 @@ if [ -z "$runtime" ]; then
   exit 0
 fi
 
+# design/ holds the one true copy of the tokens and icons. Refuse a push while a copy in
+# prototype/ or app/ does not match it. This reads the working tree, not each commit.
+if [ -f design/copy.mjs ] && ! "$runtime" design/copy.mjs --check; then
+  exit 1
+fi
+
 checker="app/scripts/check-core-stack.mjs"
 [ -f "$checker" ] || exit 0  # nothing to enforce (older app, or not the app repo)
 

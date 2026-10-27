@@ -16,7 +16,7 @@ import { BackLink } from '@/clavia/shared/DetailPage'
 import PickDialog from '@/clavia/shared/PickDialog'
 import { DocStatus } from '@/clavia/shared/cells'
 import { readDeal } from '@/clavia/templates/readDeal'
-import word from '@/assets/clavia/brand/word.svg'
+import word from '@/clavia/icons/brand/word.svg'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 const textOf = (b: TemplateBlock) => ('h' in b ? b.h : b.p)

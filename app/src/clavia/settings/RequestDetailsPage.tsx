@@ -16,8 +16,8 @@ export default function RequestDetailsPage() {
           {Object.entries(details).map(([type, fields]) => (
             <div key={type} className="flex items-center justify-between px-4 py-3">
               <div>
-                <div className="text-[13.5px] font-medium text-[var(--cv-ink)]">{type}</div>
-                <div className="text-xs text-[var(--cv-ink-soft)]">{fields.join(' · ')}</div>
+                <div className="text-[13.5px] font-medium text-[var(--cv-text)]">{type}</div>
+                <div className="text-xs text-[var(--cv-text-soft)]">{fields.join(' · ')}</div>
               </div>
               <button type="button" className="text-xs text-[var(--cv-gold)] underline">
                 Edit

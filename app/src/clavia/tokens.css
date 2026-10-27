@@ -1,0 +1,42 @@
+/* Made by design/copy.mjs from design/tokens.json. Do not edit here: edit design/tokens.json, then run `node design/copy.mjs`. */
+:root {
+  --cv-bg: #FFFFFF;
+  --cv-bg-grad: #FFFFFF;
+  --cv-bg-sunk: #F4F2EF;
+  --cv-surface: #FFFFFF;
+  --cv-line: #E8E4DF;
+  --cv-line-strong: #D8D3CC;
+  --cv-line-soft: #F0EDE7;
+  --cv-tint: #F4F2EF;
+  --cv-text: #1A1A18;
+  --cv-text-soft: #6B6862;
+  --cv-text-faint: #9A968E;
+  --cv-rail-bg: #0D1F16;
+  --cv-rail-bg-active-solid: #16301F;
+  --cv-rail-hover: rgba(227, 216, 194, 0.06);
+  --cv-rail-active: rgba(227, 216, 194, 0.11);
+  --cv-rail-line: rgba(227, 216, 194, 0.10);
+  --cv-gold: #847347;
+  --cv-gold-tint: #A19164;
+  --cv-sand: #E3D8C2;
+  --cv-cream: #E3D8C2;
+  --cv-rail-text: rgba(227, 216, 194, 0.92);
+  --cv-rail-text-soft: rgba(227, 216, 194, 0.68);
+  --cv-rail-text-faint: rgba(227, 216, 194, 0.40);
+  --cv-agent-purple: #8D75A8;
+  --cv-agent-blue: #6879A0;
+  --cv-agent-orange: #C0624A;
+  --cv-radius: 8px;
+  --cv-radius-lg: 12px;
+  --cv-rail-w: 280px;
+  --cv-rail-pad: 12px;
+  --cv-item-pad: 8px;
+  --cv-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cv-fast: 120ms;
+  --cv-base: 220ms;
+  --cv-slow: 340ms;
+  --cv-font: "Geist", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --cv-serif: "Spectral", ui-serif, Georgia, "Times New Roman", serif;
+  --cv-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}

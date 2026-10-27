@@ -66,6 +66,10 @@ export interface ListTableProps<T> {
   cols?: string
   emptyLabel: string
   bodyTabs?: ListBodyTab[]
+  /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
+  toolbar?: ReactNode
+  /** Narrows the rows before the tab and search do. */
+  where?: (row: T) => boolean
 }
 
 interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
@@ -162,6 +166,8 @@ export function ListTable<T>({
   label,
   allLabel = 'All',
   bodyTabs = [],
+  toolbar,
+  where,
   items,
   getId,
   columns,
@@ -184,7 +190,7 @@ export function ListTable<T>({
   const rows = useMemo(() => {
     const t = allTabs.find((x) => x.key === tab) ?? allTabs[0]!
     const q = query.trim().toLowerCase()
-    const list = items.filter((r) => t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
+    const list = items.filter((r) => (!where || where(r)) && t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
     const col = sort && columns.find((c) => c.key === sort.key)
     if (col?.sortValue) {
       const sv = col.sortValue
@@ -195,7 +201,7 @@ export function ListTable<T>({
       })
     }
     return list
-  }, [allTabs, tab, query, items, searchText, sort, columns])
+  }, [allTabs, tab, query, items, searchText, sort, columns, where])
 
   const tableRef = useRef<HTMLDivElement>(null)
   useFitColumns(tableRef, [rows, columns])
@@ -215,8 +221,9 @@ export function ListTable<T>({
 
   return (
       <div className="pb-card">
-        <div className="pb-bar-list">
-          <div className="pb-tabs" role="tablist" ref={tabsRef}>
+        <div className={`pb-bar-list${toolbar ? ' has-drops' : ''}`}>
+          {toolbar}
+          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar}>
             {allTabs.map((t) => (
               <button
                 key={t.key}
