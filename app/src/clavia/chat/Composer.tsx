@@ -1,0 +1,563 @@
+// The composer, ported from the reference's composer.js: the ask box with its
+// + menu (sources that stay ticked, apps, Skills / Agents / Projects that
+// cascade into a searchable panel, and things it can make), pills that ride in
+// the box, @ for an agent and / for a skill, and the model picker. Home uses
+// the full box; a thread uses the one-line `mini` box docked under it.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { SendArrow } from '@/clavia/icons'
+import { SEED_PROJECTS } from '@/clavia/data/projects'
+
+/* icons in the house style — 24 grid, 1.7 stroke, round caps */
+const PI = {
+  upload: '<path d="M12 15.5V3.5M8 7.5l4-4 4 4"/><path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5"/>',
+  skills: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9.5h8M8 13.5h5"/>',
+  web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.7 2.4 14.3 0 17M12 3.5c-2.4 2.7-2.4 14.3 0 17"/>',
+  deep: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.5 11.5l1.8 1.8 3.2-3.6"/>',
+  doc: '<path d="M6 3.5h8l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3.5z"/><path d="M13.5 3.5V9h5"/>',
+  deck: '<rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M12 17.5V21M8 21h8"/>',
+  sheet: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10M15 9.5v10"/>',
+  artifact:
+    '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  agents: '<path d="M12 4.5c.57 4.2 3.28 6.93 7.5 7.5-4.22.57-6.93 3.28-7.5 7.5-.57-4.2-3.28-6.93-7.5-7.5 4.22-.57 6.93-3.28 7.5-7.5z"/>',
+  project:
+    '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/>',
+  routine: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.1V12l3.3 2"/>',
+} as const
+type IconKey = keyof typeof PI
+
+const Ic = ({ k, on }: { k: IconKey; on?: boolean }) => (
+  <svg
+    className={`ic${on ? ' on' : ''}`}
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    dangerouslySetInnerHTML={{ __html: PI[k] }}
+  />
+)
+const Arw = () => (
+  <svg className="arw" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+)
+const Tick = ({ size = 14, w = 2.2 }: { size?: number; w?: number }) => (
+  <svg className="tick" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12.5l4.5 4.5L19 7" />
+  </svg>
+)
+const Find = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </svg>
+)
+const Off = () => (
+  <svg className="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+  </svg>
+)
+/** The agent mark (sprite i-agent), in the agent's tint. */
+const AgentMark = ({ tint }: { tint: string }) => (
+  <svg className="av2" viewBox="0 0 20 20" style={{ color: `var(--agent-${tint})` }} aria-hidden="true">
+    <path d="M0 6C0 2.68629 2.68629 0 6 0H14C17.3137 0 20 2.68629 20 6V14C20 17.3137 17.3137 20 14 20H6C2.68629 20 0 17.3137 0 14V6Z" fill="currentColor" />
+    <path d="M10 4.5c.5 3.5 2.5 5.5 6 6-3.5.5-5.5 2.5-6 6-.5-3.5-2.5-5.5-6-6 3.5-.5 5.5-2.5 6-6z" fill="#FEFDFB" />
+  </svg>
+)
+
+const SKILLS = ['Contract review', 'Redline to playbook', 'Negotiation reply', 'Board summary', 'Notice of Non-renewal', 'Template fill']
+const TINTS = ['purple', 'blue', 'orange']
+const AGENTS = ['NDA Reviewer', 'Contract Redliner', 'Clause Finder', 'Obligation Tracker', 'Due Diligence', 'Privacy Reviewer', 'Legal Research'].map(
+  (label, i) => ({ label, tint: TINTS[i % 3]! }),
+)
+const PROJECTS = SEED_PROJECTS.map((p) => p.name)
+const APPS = [
+  { id: 'imanage', name: 'iManage', on: true },
+  { id: 'sharepoint', name: 'SharePoint', on: true },
+  { id: 'box', name: 'Box', on: true },
+  { id: 'drive', name: 'Google Drive', on: false },
+  { id: 'outlook', name: 'Outlook', on: true },
+]
+
+const MODELS = [
+  { id: 'auto', n: 'Auto', d: 'Picks the right one for each request' },
+  { id: 'fable', n: 'Claude Fable 5', d: 'For your hardest thinking' },
+  { id: 'sonnet', n: 'Claude Sonnet 5', d: 'Best balance for everyday work' },
+  { id: 'gpt', n: 'GPT-5', d: 'Strong all-rounder, widely trusted' },
+  { id: 'qwen', n: 'Qwen 3', d: 'Stays inside your own network' },
+  { id: 'luna', n: 'Luna', d: 'Fastest and cheapest at high volume' },
+]
+
+const CREATE: { c: string; i: IconKey; hint: string }[] = [
+  { c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },
+  { c: 'Presentation', i: 'deck', hint: 'A deck about what? Say the subject and who is in the room.' },
+  { c: 'Sheet', i: 'sheet', hint: 'A sheet of what? Say the numbers and the period they cover.' },
+  { c: 'App', i: 'artifact', hint: 'An app that does what? Say who uses it and what they need from it.' },
+  { c: 'Routine', i: 'routine', hint: 'What should it watch or write, and when should it run?' },
+]
+
+type PillKind = 'what' | 'who' | 'skill' | 'where' | 'src'
+interface Pill {
+  kind: PillKind
+  label: string
+  icon?: IconKey
+  tint?: string
+  hint?: string
+  key?: 'web' | 'deep'
+}
+/* a fixed reading order, so the row does not reshuffle as you pick things */
+const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }
+const HINTS = { skill: 'On what? Attach the document, or describe it.', where: 'What about it?', who: 'What do you need from them?' }
+const SRC_LABEL = { web: 'Web search', deep: 'Deep research' } as const
+
+type Cascade = 'apps' | 'skills' | 'agents' | 'projects'
+
+export default function Composer({
+  mini = false,
+  noModel = false,
+  className = '',
+  rows,
+  placeholder,
+  ariaLabel,
+  onSend,
+}: {
+  mini?: boolean
+  /** One thing is answering here (a project's ask box), so there is no model to pick. */
+  noModel?: boolean
+  className?: string
+  /** The box's starting height; defaults to one line in a thread, two on Home. */
+  rows?: number
+  placeholder: string
+  ariaLabel: string
+  /** Return false to keep what was typed (the message was not taken). */
+  onSend: (text: string) => boolean | void
+}) {
+  const [text, setText] = useState('')
+  const [pills, setPills] = useState<Pill[]>([])
+  const [srcs, setSrcs] = useState({ web: false, deep: false })
+  const [apps, setApps] = useState(APPS)
+  const [plusOpen, setPlusOpen] = useState(false)
+  const [casc, setCasc] = useState<Cascade | null>(null)
+  const [cascQuery, setCascQuery] = useState('')
+  const [model, setModel] = useState('auto')
+  const [mdlOpen, setMdlOpen] = useState(false)
+  const [tok, setTok] = useState<{ kind: 'who' | 'skill'; from: number; q: string; act: number } | null>(null)
+
+  const box = useRef<HTMLTextAreaElement>(null)
+  const plusWrap = useRef<HTMLSpanElement>(null)
+  const plusBtn = useRef<HTMLButtonElement>(null)
+  const menuEl = useRef<HTMLDivElement>(null)
+  const mdlBtn = useRef<HTMLButtonElement>(null)
+  const mdlMenu = useRef<HTMLDivElement>(null)
+  const cascTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const sorted = [...pills, ...(['web', 'deep'] as const).filter((k) => srcs[k]).map((k): Pill => ({ kind: 'src', key: k, icon: k, label: SRC_LABEL[k] }))].sort(
+    (a, b) => ORDER[a.kind] - ORDER[b.kind],
+  )
+  const hinted = [...sorted].reverse().find((p) => p.hint)
+  const canSend = !!text.trim() || sorted.length > 0
+
+  // the field is one line until it is not — grow it to fit, up to the stylesheet's cap
+  useLayoutEffect(() => {
+    if (!mini || !box.current) return
+    box.current.style.height = 'auto'
+    box.current.style.height = `${box.current.scrollHeight}px`
+  }, [text, mini])
+
+  // outside clicks and Escape close whatever is open
+  useEffect(() => {
+    const close = () => {
+      setPlusOpen(false)
+      setMdlOpen(false)
+      setCasc(null)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    document.addEventListener('click', close)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('click', close)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [])
+
+  // the + menu hangs below, and flips up (pinned to fit) when the window runs out
+  useLayoutEffect(() => {
+    const m = menuEl.current
+    if (!plusOpen || !m || !plusBtn.current || !plusWrap.current) return
+    m.classList.remove('opening', 'up')
+    m.style.top = m.style.bottom = ''
+    void m.offsetWidth
+    const r = plusBtn.current.getBoundingClientRect()
+    const h = m.offsetHeight
+    if (innerHeight - r.bottom < h + 20) m.classList.add('up')
+    const want = m.classList.contains('up') ? r.top - 8 - h : r.bottom + 8
+    const fit = Math.max(12, Math.min(want, innerHeight - 12 - h))
+    m.style.bottom = 'auto'
+    m.style.top = `${Math.round(fit - plusWrap.current.getBoundingClientRect().top)}px`
+    m.classList.add('opening')
+  }, [plusOpen])
+
+  useLayoutEffect(() => {
+    const m = mdlMenu.current
+    if (!mdlOpen || !m || !mdlBtn.current) return
+    m.classList.remove('opening', 'up')
+    void m.offsetWidth
+    if (innerHeight - mdlBtn.current.getBoundingClientRect().bottom < m.offsetHeight + 20) m.classList.add('up')
+    m.classList.add('opening')
+  }, [mdlOpen])
+
+  const focusEnd = () =>
+    requestAnimationFrame(() => {
+      const b = box.current
+      if (!b) return
+      b.focus()
+      b.setSelectionRange(b.value.length, b.value.length)
+    })
+
+  /* several colleagues or skills stack; only one thing can be under construction */
+  const addPill = (p: Pill) => {
+    setPills((ps) => ps.filter((x) => !(x.kind === p.kind && (p.kind === 'what' || x.label === p.label))).concat(p))
+    focusEnd()
+  }
+  const removePill = (p: Pill) => {
+    if (p.kind === 'src' && p.key) setSrcs((s) => ({ ...s, [p.key!]: false }))
+    else setPills((ps) => ps.filter((x) => x !== p))
+    box.current?.focus()
+  }
+  const pick = (kind: Cascade | 'who', name: string) => {
+    if (kind === 'skills') addPill({ kind: 'skill', icon: 'skills', label: name, hint: HINTS.skill })
+    else if (kind === 'projects') addPill({ kind: 'where', icon: 'project', label: name, hint: HINTS.where })
+    else addPill({ kind: 'who', label: name, hint: HINTS.who, tint: AGENTS.find((a) => a.label === name)?.tint })
+  }
+
+  const submit = () => {
+    const t = text.trim()
+    if (!t && !sorted.length) return
+    const m = sorted.length ? sorted.map((p) => p.label).join(' · ') : null
+    if (onSend(m ? `${m} — ${t}` : t) === false) return
+    setText('')
+    setPills([])
+    setSrcs({ web: false, deep: false })
+    setTok(null)
+  }
+
+  /* @ for an agent, / for a skill: the trigger only counts at the start of a word */
+  const tokItems = (kind: 'who' | 'skill', q: string) => {
+    const all =
+      kind === 'who'
+        ? [{ n: 'Assistant', bot: true }, ...AGENTS.map((a) => ({ n: a.label, tint: a.tint }))]
+        : SKILLS.map((n) => ({ n }))
+    const s = q.trim().toLowerCase()
+    return all.filter((x) => !s || x.n.toLowerCase().includes(s)) as { n: string; bot?: boolean; tint?: string }[]
+  }
+  const scan = (value: string, caret: number) => {
+    const m = /(^|\s)([@/])([^@/\s]{0,24})$/.exec(value.slice(0, caret))
+    if (!m) return setTok(null)
+    setTok({ kind: m[2] === '@' ? 'who' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]!, act: 0 })
+  }
+  const tokChoose = (name: string) => {
+    if (!tok || !box.current) return
+    setText(text.slice(0, tok.from) + text.slice(box.current.selectionStart))
+    if (name !== 'Assistant') pick(tok.kind === 'who' ? 'agents' : 'skills', name)
+    setTok(null)
+    focusEnd()
+  }
+  const tokList = tok ? tokItems(tok.kind, tok.q) : []
+
+  const row = (
+    icon: IconKey,
+    label: string,
+    right: ReactNode,
+    { key, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { key?: string; 'data-casc'?: string },
+  ) => (
+    <button key={key} type="button" {...props}>
+      <Ic k={icon} />
+      <span className="lbl">
+        <span className="nmm">{label}</span>
+      </span>
+      {right}
+    </button>
+  )
+
+  const cascadeWrap = (kind: Cascade, icon: IconKey, label: string, right: ReactNode) => {
+    const open = casc === kind
+    const items =
+      kind === 'skills'
+        ? SKILLS.map((n) => ({ n, mark: null as ReactNode }))
+        : kind === 'projects'
+          ? PROJECTS.map((n) => ({ n, mark: <Ic k="project" /> }))
+          : AGENTS.map((a) => ({ n: a.label, mark: <AgentMark tint={a.tint} /> }))
+    const q = cascQuery.trim().toLowerCase()
+    const shown = items.filter((it) => !q || it.n.toLowerCase().includes(q))
+    return (
+      <span
+        className="cascwrap"
+        onMouseEnter={() => {
+          clearTimeout(cascTimer.current)
+          if (casc !== kind) {
+            setCasc(kind)
+            setCascQuery('')
+          }
+        }}
+        onMouseLeave={() => {
+          cascTimer.current = setTimeout(() => setCasc((c) => (c === kind ? null : c)), 260)
+        }}
+      >
+        {row(icon, label, right, {
+          'data-casc': kind,
+          onClick: (e) => {
+            e.stopPropagation()
+            setCasc(open ? null : kind)
+            setCascQuery('')
+          },
+        })}
+        {kind === 'apps' ? (
+          <div className="pmc pmc-apps opening" hidden={!open} onClick={(e) => e.stopPropagation()}>
+            <div className="pmc-list">
+              {apps.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={`approw${a.on ? ' on' : ''}`}
+                  title={`${a.on ? 'Disconnect' : 'Connect'} ${a.name}`}
+                  onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}
+                >
+                  <span className="lbl">
+                    <span className="nmm">{a.name}</span>
+                  </span>
+                  {a.on ? <Tick /> : <span className="appstate">Connect</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="pmc opening" hidden={!open} onClick={(e) => e.stopPropagation()}>
+            <div className="pmc-find">
+              <Find />
+              <input
+                type="text"
+                placeholder={`Search ${kind}…`}
+                spellCheck={false}
+                value={open ? cascQuery : ''}
+                onChange={(e) => setCascQuery(e.target.value)}
+              />
+            </div>
+            <div className="pmc-list">
+              {shown.map((it) => (
+                <button
+                  key={it.n}
+                  type="button"
+                  onClick={() => {
+                    setPlusOpen(false)
+                    setCasc(null)
+                    pick(kind, it.n)
+                  }}
+                >
+                  {it.mark}
+                  <span className="lbl">
+                    <span className="nmm">{it.n}</span>
+                  </span>
+                </button>
+              ))}
+              {!shown.length && <div className="none">Nothing matches.</div>}
+            </div>
+          </div>
+        )}
+      </span>
+    )
+  }
+
+  const appCount = apps.filter((a) => a.on).length
+
+  return (
+    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${className ? ` ${className}` : ''}`}>
+      <div className="modebar" hidden={!sorted.length}>
+        {sorted.map((p) => (
+          <span key={`${p.kind}:${p.label}`} className="modechip" title={`Remove ${p.label}`} onClick={() => removePill(p)}>
+            <span className="sw">
+              {p.kind === 'who' ? <AgentMark tint={p.tint ?? 'purple'} /> : <Ic k={p.icon ?? 'skills'} on />}
+              <Off />
+            </span>
+            {p.label}
+          </span>
+        ))}
+      </div>
+      <textarea
+        ref={box}
+        rows={rows ?? (mini ? 1 : 2)}
+        aria-label={ariaLabel}
+        placeholder={hinted?.hint ?? placeholder}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value)
+          scan(e.target.value, e.target.selectionStart)
+        }}
+        onBlur={() => setTimeout(() => setTok(null), 120)}
+        onKeyDown={(e) => {
+          if (tok && tokList.length) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault()
+              const n = tokList.length
+              setTok({ ...tok, act: (tok.act + (e.key === 'ArrowDown' ? 1 : n - 1)) % n })
+              return
+            }
+            if (e.key === 'Enter' || e.key === 'Tab') {
+              e.preventDefault()
+              tokChoose(tokList[tok.act]!.n)
+              return
+            }
+          }
+          if (tok && e.key === 'Escape') {
+            e.stopPropagation()
+            setTok(null)
+            return
+          }
+          /* backspace at the very start eats the last pill */
+          if (e.key === 'Backspace' && sorted.length && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
+            e.preventDefault()
+            removePill(sorted[sorted.length - 1]!)
+            return
+          }
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            submit()
+          }
+        }}
+      />
+      <div className="askbar">
+        <span className="plus" ref={plusWrap}>
+          <button
+            ref={plusBtn}
+            className={`iconbtn${plusOpen ? ' on' : ''}`}
+            type="button"
+            aria-label="Add"
+            onClick={(e) => {
+              e.stopPropagation()
+              setMdlOpen(false)
+              setCasc(null)
+              setPlusOpen((o) => !o)
+            }}
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+          <div className="plusmenu" ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()}>
+            {row('upload', 'Upload file', null, {
+              onClick: () => {
+                setPlusOpen(false)
+                toast('File upload comes with the Vault, in a later phase.')
+              },
+            })}
+            {(['web', 'deep'] as const).map((k) =>
+              row(k, SRC_LABEL[k], <Tick />, {
+                key: k,
+                className: srcs[k] ? 'on' : '',
+                onClick: () => setSrcs((s) => ({ ...s, [k]: !s[k] })),
+              }),
+            )}
+            {cascadeWrap('apps', 'artifact', 'Apps', (
+              <>
+                <span className="cnt">{appCount ? `${appCount} connected` : ''}</span>
+                <Arw />
+              </>
+            ))}
+            <div className="sec">Use</div>
+            {cascadeWrap('skills', 'skills', 'Skills', <Arw />)}
+            {cascadeWrap('agents', 'agents', 'Agents', <Arw />)}
+            {cascadeWrap('projects', 'project', 'Projects', <Arw />)}
+            <div className="sec">Create</div>
+            {CREATE.map((c) =>
+              row(c.i, c.c, null, {
+                key: c.c,
+                onClick: () => {
+                  setPlusOpen(false)
+                  addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })
+                },
+              }),
+            )}
+          </div>
+        </span>
+        <span className="srcchips" />
+        {!noModel && <div className="mdl">
+          <button
+            ref={mdlBtn}
+            className={`mdlbtn${mdlOpen ? ' on' : ''}`}
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={mdlOpen}
+            onClick={(e) => {
+              e.stopPropagation()
+              setPlusOpen(false)
+              setMdlOpen((o) => !o)
+            }}
+          >
+            <span className="mdlname">{MODELS.find((m) => m.id === model)!.n}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div className="mdlmenu" role="menu" ref={mdlMenu} hidden={!mdlOpen} onClick={(e) => e.stopPropagation()}>
+            {MODELS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={model === m.id}
+                className={model === m.id ? 'on' : ''}
+                onClick={() => {
+                  setModel(m.id)
+                  setMdlOpen(false)
+                }}
+              >
+                <span>
+                  <span className="nmm">{m.n}</span>
+                  <span className="dsc">{m.d}</span>
+                </span>
+                <Tick size={19} w={2.6} />
+              </button>
+            ))}
+          </div>
+        </div>}
+        <button className="send" type="button" aria-label="Send" disabled={!canSend} onClick={submit}>
+          <SendArrow />
+        </button>
+      </div>
+      <div className="tokmenu opening" hidden={!tok}>
+        {tok?.kind === 'skill' && <div className="hd">Skills</div>}
+        {tokList.length ? (
+          tokList.map((x, i) => (
+            <button
+              key={x.n}
+              type="button"
+              className={i === tok!.act ? 'act' : ''}
+              onMouseDown={(e) => {
+                e.preventDefault()
+                tokChoose(x.n)
+              }}
+            >
+              {x.bot ? (
+                <span className="tokface tokbot">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 4.5c.57 4.2 3.28 6.93 7.5 7.5-4.22.57-6.93 3.28-7.5 7.5-.57-4.2-3.28-6.93-7.5-7.5 4.22-.57 6.93-3.28 7.5-7.5z" />
+                  </svg>
+                </span>
+              ) : x.tint ? (
+                <AgentMark tint={x.tint} />
+              ) : null}
+              <span className="lbl">
+                <span className="nmm">{x.n}</span>
+              </span>
+            </button>
+          ))
+        ) : (
+          <div className="none">Nothing matches.</div>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,97 +1,142 @@
+// The Clavia shell, ported from the reference's index.html + app.js (mountNav,
+// navItem) + styles.css (the rail): a dark rail that collapses to 56px without
+// moving its icons, the primary nav, History, and the signed-in person at the
+// foot. The DOM and class names follow the reference so clavia.css applies.
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
-import {
-  BookMarked,
-  FileText,
-  Inbox,
-  ScanSearch,
-  Settings,
-  ChevronsLeft,
-  ChevronsRight,
-} from 'lucide-react'
+import { NavIcon, type NavIconName } from '@/clavia/icons'
+import { CURRENT_USER, Face } from '@/clavia/shared/Face'
+import { useChatStore } from '@/clavia/chat/chatStore'
+import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 
-const NAV = [
-  { to: '/playbooks', label: 'Playbooks', icon: BookMarked },
-  { to: '/templates', label: 'Templates', icon: FileText },
-  { to: '/requests', label: 'Requests', icon: Inbox },
-  { to: '/review', label: 'Review', icon: ScanSearch },
-  { to: '/settings', label: 'Settings', icon: Settings },
+interface NavItem {
+  to: string
+  label: string
+  icon: NavIconName
+  primary?: boolean
+}
+
+// The reference's NAV (app.js). Contracts is the module once called Requests;
+// its route keeps the old name, as it does in the reference.
+const NAV: NavItem[] = [
+  { to: '/', label: 'New Chat', icon: 'plus', primary: true },
+  { to: '/playbooks', label: 'Playbooks', icon: 'playbooks' },
+  { to: '/templates', label: 'Templates', icon: 'templates' },
+  { to: '/intake', label: 'Intake', icon: 'intake' },
+  { to: '/agents', label: 'Agents', icon: 'agents' },
+  { to: '/vault', label: 'Vault', icon: 'vault' },
+  { to: '/requests', label: 'Contracts', icon: 'requests' },
+  { to: '/projects', label: 'Projects', icon: 'projects' },
 ]
+
+const isCurrent = (to: string, path: string) => (to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`))
 
 export default function Shell() {
   const [collapsed, setCollapsed] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const threads = useChatStore((s) => s.threads)
+  const artifact = useArtifactStore((s) => s.open)
+  const expanded = useArtifactStore((s) => s.expanded)
+  const artifactW = useArtifactStore((s) => s.width)
 
   return (
-    <div className="cv-app flex h-screen w-full overflow-hidden">
-      <nav
-        className="flex flex-none flex-col overflow-hidden transition-[width] duration-150"
-        style={{
-          width: collapsed ? 'var(--cv-rail-w-collapsed)' : 'var(--cv-rail-w)',
-          background: 'var(--cv-rail-bg)',
-          color: 'var(--cv-rail-text)',
-        }}
-        aria-label="Main"
-      >
-        <div
-          className="flex h-14 flex-none items-center justify-between px-3"
-          style={{ borderBottom: '1px solid var(--cv-rail-line)' }}
-        >
-          <div className="flex items-center gap-2 overflow-hidden">
-            <ClaviaQuill tone="rail" size={22} className="flex-none" />
-            {!collapsed && (
-              <span
-                className="truncate text-[21px] leading-none font-semibold"
-                style={{ fontFamily: 'var(--cv-wordmark)', color: 'var(--cv-sand)' }}
-              >
+    <div className="cv-app app" data-rail={collapsed ? 'collapsed' : undefined}>
+      <nav className="rail" aria-label="Main">
+        <div className="rail-head">
+          <Link className="brand" to="/" aria-label="Clavia home">
+            <ClaviaQuill tone="rail" className="brand-symbol" state="greet" then="static" />
+            {/* the wordmark from the Clavia identity study: Cormorant Garamond, semibold */}
+            <svg className="brand-word" viewBox="0 0 86 28" aria-hidden="true">
+              <text x="1" y="20.5" fontFamily="'Cormorant Garamond', serif" fontSize="25" fontWeight="600" fill="currentColor">
                 Clavia
-              </span>
-            )}
-          </div>
-          {!collapsed && (
-            <button
-              type="button"
-              aria-label="Collapse sidebar"
-              onClick={() => setCollapsed(true)}
-              className="flex h-7 w-7 flex-none items-center justify-center rounded-md hover:bg-[var(--cv-rail-hover)]"
-            >
-              <ChevronsLeft size={16} />
-            </button>
-          )}
-        </div>
-
-        {collapsed && (
+              </text>
+            </svg>
+          </Link>
           <button
+            className="icon-btn"
             type="button"
-            aria-label="Expand sidebar"
-            onClick={() => setCollapsed(false)}
-            className="mx-auto mt-2 flex h-7 w-7 flex-none items-center justify-center rounded-md hover:bg-[var(--cv-rail-hover)]"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => setCollapsed((c) => !c)}
           >
-            <ChevronsRight size={16} />
+            <NavIcon name="collapse" className="ico ico-20" />
           </button>
-        )}
-
-        <div className="flex flex-col gap-0.5 p-2">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-md px-2.5 py-2 text-[13.5px] font-medium transition-colors ${
-                  isActive ? 'bg-[var(--cv-rail-active)] text-[var(--cv-sand)]' : 'text-[var(--cv-rail-text-soft)] hover:bg-[var(--cv-rail-hover)] hover:text-[var(--cv-rail-text)]'
-                }`
-              }
-              title={collapsed ? item.label : undefined}
-            >
-              <item.icon size={17} className="flex-none" aria-hidden="true" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </NavLink>
-          ))}
         </div>
+
+        <div className="rail-scroll">
+          <div className="rail-group">
+            {NAV.map((item) => (
+              <button
+                key={item.to}
+                className={`rail-item${item.primary ? ' rail-item-new' : ''}`}
+                type="button"
+                aria-current={String(isCurrent(item.to, pathname)) as 'true' | 'false'}
+                title={collapsed ? item.label : undefined}
+                onClick={() => navigate(item.to)}
+              >
+                <NavIcon name={item.icon} />
+                <span className="rail-item-label">{item.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <section className="rail-section rail-section-history">
+            <header className="rail-section-head">
+              <button className="sec-toggle" type="button" aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}>
+                History
+              </button>
+              <span className="rail-section-tools">
+                <button className="link-btn" type="button">
+                  See All
+                </button>
+                <button
+                  className="icon-btn icon-btn-sm chev"
+                  type="button"
+                  aria-expanded={historyOpen}
+                  aria-label={historyOpen ? 'Collapse history' : 'Expand history'}
+                  onClick={() => setHistoryOpen((o) => !o)}
+                />
+              </span>
+            </header>
+            {/* conversations, newest first; the one open is marked like a nav item */}
+            <div className="rail-group rail-fold" data-folded={!historyOpen}>
+              {threads.map((t) => (
+                <button
+                  key={t.id}
+                  className="rail-item"
+                  type="button"
+                  aria-current={String(pathname === `/chat/${t.id}`) as 'true' | 'false'}
+                  onClick={() => navigate(`/chat/${t.id}`)}
+                >
+                  <span className="rail-item-label">{t.title}</span>
+                  <span className="rail-item-meta">{t.meta}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <button className="rail-user" type="button" onClick={() => navigate('/settings')} title="Settings">
+          <Face name={CURRENT_USER} className="rail-user-avatar" />
+          <span className="rail-user-text">
+            <span className="rail-user-name">{CURRENT_USER}</span>
+          </span>
+        </button>
       </nav>
 
-      <main className="min-w-0 flex-1 overflow-auto bg-white">
-        <Outlet />
+      <main
+        className="main"
+        data-artifact={artifact ? 'open' : 'closed'}
+        data-expanded={String(!!artifact && expanded)}
+        style={artifactW ? ({ '--artifact-w': `${artifactW}px` } as React.CSSProperties) : undefined}
+      >
+        <section className="view">
+          <Outlet />
+        </section>
+        <ArtifactPanel />
       </main>
     </div>
   )

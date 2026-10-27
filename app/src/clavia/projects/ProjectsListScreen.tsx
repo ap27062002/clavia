@@ -1,0 +1,99 @@
+// Projects: a project gathers what already lives elsewhere in the app — vaults,
+// playbooks, contracts — and the chats held about them. ProjectPage is one.
+import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import type { Project, ProjectStatus } from '@/clavia/data/projects'
+import { useProjectStore } from '@/clavia/data/projectStore'
+import { pbUid } from '@/clavia/data/playbookStore'
+import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
+import { ModuleStatus, NameCell, OwnerCell, fmtDay } from '@/clavia/shared/cells'
+import { CURRENT_USER } from '@/clavia/shared/Face'
+import type { StatusMark } from '@/clavia/icons'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+
+export const PROJECT_STATUS: Record<ProjectStatus, { label: string; color: string; mark: StatusMark }> = {
+  active: { label: 'Active', color: '#3A8457', mark: 'half' },
+  hold: { label: 'On Hold', color: '#7C8AA0', mark: 'paused' },
+  closed: { label: 'Closed', color: '#B5B0A7', mark: 'done' },
+}
+
+/** The status, as a button that changes it (the reference's mxStatusBtn). */
+export function StatusMenu({ p }: { p: Project }) {
+  const update = useProjectStore((s) => s.update)
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="contents" aria-label="Change Status" onClick={(e) => e.stopPropagation()}>
+          <ModuleStatus {...PROJECT_STATUS[p.status]} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
+        {(Object.keys(PROJECT_STATUS) as ProjectStatus[]).map((k) => (
+          <DropdownMenuItem key={k} onSelect={() => update(p.id, (x) => void (x.status = k))}>
+            {PROJECT_STATUS[k].label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+const count = (p: Project) => p.vaults.length + p.playbooks.length + p.requests.length + p.chats.length
+
+const columns: ListColumn<Project>[] = [
+  { key: 'name', label: 'Name', cellClass: 'pb-td-name', render: (p) => <NameCell name={p.name || 'Untitled project'} tile="proj" />, sortValue: (p) => p.name.toLowerCase() },
+  { key: 'kind', label: 'Type', render: (p) => p.kind, sortValue: (p) => p.kind },
+  { key: 'status', label: 'Status', render: (p) => <StatusMenu p={p} />, sortValue: (p) => p.status },
+  { key: 'items', label: 'Items', num: true, render: count, sortValue: count },
+  { key: 'lead', label: 'Lead', cellClass: 'pb-td-owner', render: (p) => <OwnerCell name={p.lead} />, sortValue: (p) => p.lead },
+  { key: 'updated', label: 'Last updated', cellClass: 'pb-td-when', render: (p) => fmtDay(p.updated), sortValue: (p) => p.updated },
+]
+
+const tabs: ListTab<Project>[] = (Object.keys(PROJECT_STATUS) as ProjectStatus[]).map((k) => ({
+  key: k,
+  label: PROJECT_STATUS[k].label,
+  match: (p) => p.status === k,
+}))
+
+export default function ProjectsListScreen() {
+  const projects = useProjectStore((s) => s.projects)
+  const add = useProjectStore((s) => s.add)
+  const remove = useProjectStore((s) => s.remove)
+  const navigate = useNavigate()
+  // a new project is a page with its name waiting to be typed, not a form
+  const create = () => {
+    const id = pbUid('proj')
+    add({ id, name: '', kind: 'Matter', status: 'active', lead: CURRENT_USER, updated: new Date().toISOString(), description: '', vaults: [], playbooks: [], requests: [], chats: [] })
+    navigate(`/projects/${id}`)
+  }
+  return (
+    <ListPage
+      module
+      title="Projects"
+      newLabel="New Project"
+      onNew={create}
+      items={projects}
+      getId={(p) => p.id}
+      columns={columns}
+      tabs={tabs}
+      cols="minmax(190px, 2.2fr) minmax(88px, 1fr) minmax(96px, 1fr) minmax(48px, 1fr) minmax(132px, 1fr) minmax(112px, 1fr) 32px"
+      searchPlaceholder="Search projects"
+      searchText={(p) => [p.name, p.kind, p.lead, p.description].join(' ')}
+      defaultSort={{ key: 'updated', dir: -1 }}
+      rowHref={(p) => `/projects/${p.id}`}
+      emptyLabel="No projects yet."
+      rowMenu={() => [
+        { label: 'Open', onSelect: (p) => navigate(`/projects/${p.id}`) },
+        {
+          label: 'Delete',
+          danger: true,
+          separator: true,
+          onSelect: (p) => {
+            remove(p.id)
+            toast(`Deleted “${p.name || 'Untitled project'}”`, { action: { label: 'Undo', onClick: () => add(p) } })
+          },
+        },
+      ]}
+    />
+  )
+}
