@@ -11,6 +11,8 @@ import { useIntakeStore } from '@/clavia/data/intakeStore'
 import { NavIcon } from '@/clavia/icons'
 import { CURRENT_USER } from '@/clavia/shared/Face'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
+import { useChatStore } from '@/clavia/chat/chatStore'
+import RequestForm from '@/clavia/intake/RequestForm'
 import { AssigneeButton, Due, Person, Source, StatusButton, daysFrom, isOpen, sourceName } from '@/clavia/intake/common'
 
 const VIEWS: { k: string; label: string; in: (r: IntakeRequest) => boolean }[] = [
@@ -45,7 +47,7 @@ const Tick = () => (
 )
 
 /** A dropdown of choices that stays open while you tick (the reference's mxFilterPop / mxViewPop). */
-function Pop({ anchor, onClose, children }: { anchor: HTMLElement; onClose: () => void; children: React.ReactNode }) {
+function Pop({ anchor, onClose, children, right }: { anchor: HTMLElement; onClose: () => void; children: React.ReactNode; right?: boolean }) {
   const r = anchor.getBoundingClientRect()
   useEffect(() => {
     const close = () => onClose()
@@ -59,7 +61,7 @@ function Pop({ anchor, onClose, children }: { anchor: HTMLElement; onClose: () =
     }
   }, [onClose])
   return createPortal(
-    <div className="cv-app menu opening" role="menu" style={{ position: 'fixed', top: r.bottom + 6, left: r.left, minWidth: 200 }} onClick={(e) => e.stopPropagation()}>
+    <div className="cv-app menu opening" role="menu" style={{ position: 'fixed', top: r.bottom + 6, ...(right ? { right: innerWidth - r.right, width: 300 } : { left: r.left, minWidth: 200 }) }} onClick={(e) => e.stopPropagation()}>
       {children}
     </div>,
     document.body,
@@ -78,37 +80,8 @@ export default function IntakeListScreen() {
   const [pop, setPop] = useState<{ key: string; anchor: HTMLElement } | null>(null)
   const closePop = () => setPop(null)
 
-  // a new request is its page, with the title waiting to be typed
-  const create = () => {
-    const n = Math.max(1037, ...requests.map((r) => Number(r.id.split('-')[1]) || 0)) + 1
-    const now = new Date()
-    const due = new Date(now.getTime() + 5 * 864e5)
-    due.setHours(17, 0, 0, 0)
-    const id = `RQ-${n}`
-    add({
-      id,
-      title: 'Untitled request',
-      deal: null,
-      counterparty: null,
-      type: 'Advice',
-      team: '',
-      attorney: null,
-      status: 'new',
-      due: due.toISOString(),
-      urgent: false,
-      updated: now.toISOString(),
-      created: now.toISOString(),
-      submitter: CURRENT_USER,
-      detail: '',
-      source: null,
-      documents: [],
-      activity: [{ who: CURRENT_USER, ev: 'submit', what: 'submitted the request', when: now.toISOString() }],
-      stages: ['Intake', 'Research', 'Answered'],
-      stage: 0,
-      comments: [],
-    })
-    navigate(`/intake/${id}`)
-  }
+  const requestThread = useChatStore((s) => s.requestThread)
+  const [form, setForm] = useState(false)
 
   const v = VIEWS.find((x) => x.k === view)!
   const where = useMemo(
@@ -166,6 +139,24 @@ export default function IntakeListScreen() {
 
   const filterPop = (() => {
     if (!pop) return null
+    if (pop.key === 'new')
+      return (
+        <Pop anchor={pop.anchor} onClose={closePop} right>
+          {[
+            { k: 'ai', n: 'Submit with AI', d: 'Say what you need in your own words, and Clavia fills in the request.', run: () => navigate(`/chat/${requestThread()}`) },
+            { k: 'form', n: 'Fill in a form', d: 'Answer a few short questions about the work and the deal.', run: () => setForm(true) },
+          ].map((w) => (
+            <button key={w.k} className="menu-item pb-way" type="button" onClick={() => (closePop(), w.run())}>
+              <span className="menu-label">
+                <b>{w.n}</b>
+                <span className="pb-way-d" style={{ display: 'block', fontSize: 12, color: 'var(--text-faint)', whiteSpace: 'normal' }}>
+                  {w.d}
+                </span>
+              </span>
+            </button>
+          ))}
+        </Pop>
+      )
     if (pop.key === 'view')
       return (
         <Pop anchor={pop.anchor} onClose={closePop}>
@@ -231,7 +222,7 @@ export default function IntakeListScreen() {
               <circle cx="9" cy="16" r="2.2" />
             </svg>
           </button>
-          <button className="btn btn--primary pb-new" type="button" onClick={create}>
+          <button className="btn btn--primary pb-new" type="button" aria-haspopup="menu" aria-expanded={pop?.key === 'new'} onClick={(e) => (e.stopPropagation(), setPop({ key: 'new', anchor: e.currentTarget }))}>
             <NavIcon name="plus" className="ico ico-14" />
             New Request
           </button>
@@ -268,6 +259,7 @@ export default function IntakeListScreen() {
         ]}
       />
       {filterPop}
+      {form && <RequestForm onClose={() => setForm(false)} />}
     </div>
   )
 }

@@ -49,6 +49,8 @@ export const SOURCES: Record<SourceKey, Source> = {
     icon: '<path d="M12 6.3C10.2 4.5 7.5 3.9 3 4.2V18.9C7.5 18.6 10.2 19.2 12 21C13.8 19.2 16.5 18.6 21 18.9V4.2C16.5 3.9 13.8 4.5 12 6.3Z"/><path d="M12 6.3V21"/>',
   },
   project: { label: 'the project', verb: 'Read', icon: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>' },
+  registry: { label: 'the company register', verb: 'Looked up', icon: '<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10M3.5 10h17L12 3.5z"/>' },
+  request: { label: 'the request', verb: 'Read', icon: '<path d="M4 13.5 6 5h12l2 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>' },
   template: {
     label: 'the template',
     verb: 'Used',
@@ -77,6 +79,7 @@ export const SOURCES: Record<SourceKey, Source> = {
 export const DOING: Record<string, string> = {
   Searched: 'Searching',
   Used: 'Using',
+  'Looked up': 'Looking up',
   Read: 'Reading',
   Applied: 'Applying',
   Checked: 'Checking',

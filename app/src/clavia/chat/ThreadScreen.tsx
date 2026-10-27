@@ -94,9 +94,12 @@ function useOpenArtifact() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const openPlaybook = useArtifactStore((s) => s.openPlaybook)
+  const openRequest = useArtifactStore((s) => s.openRequest)
   return (a: ChatArtifact) => {
     const pb = a.kind === 'playbook' ? /^\/playbooks\/(.+)$/.exec(a.href)?.[1] : null
+    const rq = a.kind === 'request' ? /^\/chat\/rq-ses-(.+)$/.exec(a.href)?.[1] : null
     if (pb) openPlaybook(pb, { route: pathname })
+    else if (rq) openRequest(rq, pathname)
     else navigate(a.href)
   }
 }
@@ -106,7 +109,16 @@ function ArtifactCard({ a }: { a: ChatArtifact }) {
   return (
     <button className="artifact" type="button" onClick={() => openArtifact(a)}>
       <span className="artifact-ico">
-        {a.kind === 'playbook' ? <PlaybookMark /> : <img src={word} alt="" aria-hidden="true" />}
+        {a.kind === 'playbook' ? (
+          <PlaybookMark />
+        ) : a.kind === 'request' ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6" fill="#FCFCFB" stroke="#D8D3CC" strokeWidth="1" />
+            <path d="M3.6 13.2h4.6l1.2 2.2h5.2l1.2-2.2h4.6" fill="none" stroke="#C9C3B9" strokeWidth="1" />
+          </svg>
+        ) : (
+          <img src={word} alt="" aria-hidden="true" />
+        )}
       </span>
       <span className="artifact-text">
         <span className="artifact-name">{a.name}</span>
@@ -298,6 +310,19 @@ export default function ThreadScreen() {
   const scroller = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const openRequest = useArtifactStore((s) => s.openRequest)
+  // a request being put together sits beside its conversation from the start
+  useEffect(() => {
+    const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null
+    if (draft) openRequest(draft, pathname)
+  }, [threadId, pathname, openRequest])
+  const onAsk = (t: string) => {
+    const open = /^open (rq-\d+)$/i.exec(t.trim())
+    if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)
+    if (thread) ask(thread.id, t)
+  }
   const closeMenu = useCallback(() => setMenu(null), [])
 
   // follow the conversation as it grows
@@ -375,7 +400,7 @@ export default function ThreadScreen() {
         <div className="thread-inner">
           {thread.messages.map((m, i) => (
             <Fragment key={i}>
-              <Turn m={m} onAsk={(t) => ask(thread.id, t)} openMenu={openMenu} />
+              <Turn m={m} onAsk={onAsk} openMenu={openMenu} />
             </Fragment>
           ))}
         </div>

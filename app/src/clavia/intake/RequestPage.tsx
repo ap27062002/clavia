@@ -3,7 +3,7 @@
 // latest activity), Documents, Comments, Details, Deal Team and Activity —
 // with a box to ask about it; on the right the document being worked on, at
 // any of its versions, with its comments, download and Open in Word.
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -16,6 +16,8 @@ import { useTemplateStore } from '@/clavia/data/templateStore'
 import { CURRENT_USER, Face } from '@/clavia/shared/Face'
 import { Tile } from '@/clavia/shared/cells'
 import { AssigneeButton, Due, LEGAL, StatusButton, daysFrom } from '@/clavia/intake/common'
+import CompareDialog, { type Side } from '@/clavia/intake/CompareDialog'
+import { compare, type Comparison } from '@/clavia/intake/compare'
 import word from '@/assets/clavia/brand/word.svg'
 import outlook from '@/assets/clavia/brand/outlook.svg'
 
@@ -191,9 +193,10 @@ function DocRow({ d, cpName, on, comments, onOpen, onMenu }: { d: IntakeDocument
 }
 
 /* ── a Word comment, as a card ── */
-function CommentCard({ c, onOpen }: { c: WordComment; onOpen: () => void }) {
+function CommentCard({ c, open, onOpen, onReply, onStatus }: { c: WordComment; open: boolean; onOpen: () => void; onReply: (t: string) => void; onStatus: (s: WordComment['status']) => void }) {
+  const [reply, setReply] = useState('')
   return (
-    <div className={`wd-card is-${c.status}`} data-cid={c.id} onClick={onOpen}>
+    <div className={`wd-card is-${c.status}${open ? ' is-open' : ''}`} data-cid={c.id} onClick={onOpen}>
       <div className="wd-top">
         <Face name={c.by} className="mx-ini pb-av wd-av" />
         <div className="wd-mh">
@@ -205,7 +208,52 @@ function CommentCard({ c, onOpen }: { c: WordComment; onOpen: () => void }) {
       <div className="wd-t">
         <span className="wd-at">@{c.to === CURRENT_USER ? 'You' : c.to}</span> {c.text}
       </div>
-      {c.thread.length > 0 && <div className="wd-ctx">{plural(c.thread.length, 'reply')}</div>}
+      {!open && c.thread.length > 0 && <div className="wd-ctx">{plural(c.thread.length, 'reply')}</div>}
+      {open && (
+        <div className="wd-thread" onClick={(e) => e.stopPropagation()}>
+          <div className="wd-ctx">
+            {c.clause} · “{c.quote}”
+          </div>
+          {c.thread.map((t, i) => (
+            <div key={i} className="wd-top" style={{ marginTop: 10 }}>
+              <Face name={t.who} className="mx-ini pb-av wd-av" />
+              <div className="wd-mh">
+                <b>{t.who === CURRENT_USER ? 'You' : t.who}</b>
+                <span className="wd-when">{pbWhen(t.when)}</span>
+                <div className="wd-t" style={{ marginTop: 2 }}>
+                  {t.text}
+                </div>
+              </div>
+            </div>
+          ))}
+          <div className="rqx-c-row" style={{ marginTop: 10 }}>
+            <textarea
+              className="mx-reply-in"
+              rows={1}
+              placeholder="Reply"
+              value={reply}
+              onChange={(e) => setReply(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && reply.trim()) {
+                  e.preventDefault()
+                  onReply(reply.trim())
+                  setReply('')
+                }
+              }}
+            />
+            <button className="mx-rq-send" type="button" disabled={!reply.trim()} aria-label="Reply" onClick={() => (onReply(reply.trim()), setReply(''))}>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
+              </svg>
+            </button>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+            <button className="mx-link" type="button" onClick={() => onStatus(c.status === 'closed' ? 'open' : 'closed')}>
+              {c.status === 'closed' ? 'Reopen' : 'Resolve'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -227,6 +275,10 @@ export default function RequestPage() {
   const [note, setNote] = useState('')
   const [ask, setAsk] = useState('')
   const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'row' | 'dots' | 'cfilter'; doc?: string } | null>(null)
+  const [comparing, setComparing] = useState(false)
+  const [openCmt, setOpenCmt] = useState<string | null>(null)
+  const [cmpAt, setCmpAt] = useState(0)
+  const scrollEl = useRef<HTMLDivElement>(null)
 
   if (!r) return <Navigate to="/intake" replace />
 
@@ -242,9 +294,49 @@ export default function RequestPage() {
     setDocId(id)
     setVi(v != null ? v - 1 : null)
     setDocHidden(false)
+    setCmpAt(0)
+  }
+  const cpName = r.counterparty
+  /* the comparison kept: a new document, or the document's next version */
+  const runCompare = (A: Side, B: Side, asVersion: boolean, name: string) => {
+    const da = docs[A.di]!
+    const db = docs[B.di]!
+    const res = compare(da.versions[A.k]!, A.k + 1, db.versions[B.k]!, B.k + 1)
+    if (!res) return toast('Compare works on Word documents and text. One of these could not be read as text.')
+    const now = new Date().toISOString()
+    if (asVersion && da.id === db.id) {
+      const n = db.versions.length + 1
+      update(r.id, (x) => {
+        x.documents.find((d) => d.id === db.id)!.versions.push({ name, by: CURRENT_USER, when: now, file: `${titleOf(db)} v${n}.docx`, blocks: res.blocks, cmp: { ...res.cmp, asVersion: true } })
+      })
+      log(r.id, { ev: 'version', what: `compared v${A.k + 1} and v${B.k + 1} of ${titleOf(db)} and saved the redline as v${n}`, ref: { doc: db.id, v: n } })
+      openDoc(db.id)
+      toast(`Saved as v${n} of ${shortTitle(db, cpName)}`)
+      return
+    }
+    const id = `d${Math.max(0, ...r.documents.map((d) => Number(d.id.slice(1)) || 0)) + 1}`
+    update(r.id, (x) =>
+      x.documents.push({
+        id,
+        title: `${name}.docx`,
+        versions: [{ name: 'Comparison', by: 'Clavia', when: now, file: `${name}.docx`, note: `What changed from v${A.k + 1} (${da.versions[A.k]!.name}) to v${B.k + 1} (${db.versions[B.k]!.name})`, blocks: res.blocks, cmp: res.cmp }],
+      }),
+    )
+    log(r.id, { ev: 'version', what: da.id === db.id ? `compared v${A.k + 1} and v${B.k + 1} of ${titleOf(db)}` : `compared ${titleOf(da)} v${A.k + 1} with ${titleOf(db)} v${B.k + 1}`, ref: { doc: id, v: 1 } })
+    openDoc(id)
+    toast(res.cmp.changes ? `${plural(res.cmp.changes, 'change')} found · kept for reference` : 'No changes between them · kept for reference')
+  }
+  /* stepping through a redline's changes */
+  const goChange = (n: number) => {
+    setCmpAt(n)
+    const page = scrollEl.current
+    if (!page) return
+    page.querySelectorAll('.is-at').forEach((x) => x.classList.remove('is-at'))
+    const hit = [...page.querySelectorAll(`[data-c="${n}"]`)]
+    hit.forEach((x) => x.classList.add('is-at'))
+    hit[0]?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
   const summary = summaryOf(r)
-  const cpName = r.counterparty
   const cp = r.counterparty ? { ...(COUNTERPARTIES[r.counterparty] ?? { legal: r.counterparty }) } : null
   const tpl = r.template ? templates.find((t) => t.id === r.template) : null
   const team = (r.people?.filter((p) => p.side !== 'counterparty') ?? [])
@@ -456,7 +548,20 @@ export default function RequestPage() {
         </div>
         <div className="rqp-cp-list">
           {shownComments.map((c) => (
-            <CommentCard key={c.id} c={c} onOpen={() => openDoc(c.doc, c.v)} />
+            <CommentCard
+              key={c.id}
+              c={c}
+              open={openCmt === c.id}
+              onOpen={() => (setOpenCmt(openCmt === c.id ? null : c.id), openDoc(c.doc, c.v))}
+              onReply={(t) =>
+                update(r.id, (x) => {
+                  const y = x.comments.find((z) => z.id === c.id)!
+                  y.thread.push({ who: CURRENT_USER, text: t, when: new Date().toISOString() })
+                  if (y.status === 'open') y.status = 'replied'
+                })
+              }
+              onStatus={(st) => update(r.id, (x) => void (x.comments.find((z) => z.id === c.id)!.status = st))}
+            />
           ))}
           {!shownComments.length && <p className="pb-empty">No comments on this document yet.</p>}
         </div>
@@ -635,7 +740,38 @@ export default function RequestPage() {
               </div>
             </header>
             <div className="rqp-docbody">
-              <div className="rqp-scroll">
+              <div className="rqp-scroll" ref={scrollEl}>
+                {ver.cmp ? (
+                  <div className="rqp-cmp">
+                    <div className="rqp-cmp-l">
+                      <span className="rqp-cmp-k">Redline</span>
+                      <span className="rqp-cmp-v is-old" title={`Original: v${(ver.cmp as Comparison).from.v} ${(ver.cmp as Comparison).from.name}`}>
+                        v{(ver.cmp as Comparison).from.v}
+                      </span>
+                      <span className="rqp-cmp-ar">
+                        <S d='<path d="M3 8h10M9 4l4 4-4 4"/>' size={13} />
+                      </span>
+                      <span className="rqp-cmp-v is-new" title={`Compared against: v${(ver.cmp as Comparison).to.v} ${(ver.cmp as Comparison).to.name}`}>
+                        v{(ver.cmp as Comparison).to.v}
+                      </span>
+                    </div>
+                    <div className="rqp-cmp-r">
+                      <span className="rqp-cmp-n">
+                        {(ver.cmp as Comparison).changes ? (cmpAt ? `${cmpAt} of ${(ver.cmp as Comparison).changes}` : plural((ver.cmp as Comparison).changes, 'change')) : 'No changes'}
+                      </span>
+                      {(ver.cmp as Comparison).changes > 0 && (
+                        <>
+                          <button className="rqp-cmp-b" type="button" aria-label="Previous change" title="Previous Change" onClick={() => { const c = (ver.cmp as Comparison).changes; goChange(((cmpAt - 2 + c) % c) + 1) }}>
+                            <S d='<path d="M10 3.5 5.5 8l4.5 4.5"/>' size={14} />
+                          </button>
+                          <button className="rqp-cmp-b" type="button" aria-label="Next change" title="Next Change" onClick={() => goChange((cmpAt % (ver.cmp as Comparison).changes) + 1)}>
+                            <S d={CHEV_R} size={14} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
                 {at !== latestI && (
                   <div className="rqp-old">
                     <span>
@@ -646,16 +782,16 @@ export default function RequestPage() {
                     </button>
                   </div>
                 )}
-                <div className="doc-page rqp-page">
+                <div className={`doc-page rqp-page${ver.cmp ? ' rqp-rl-page' : ''}`}>
                   {(ver.blocks ?? []).map((b, i) =>
                     b.t === 'h1' ? (
-                      <h1 key={i} className="doc-h1" dangerouslySetInnerHTML={{ __html: b.v }} />
+                      <h1 key={i} className={`doc-h1${ver.cmp ? ' rqp-rl' : ''}`} dangerouslySetInnerHTML={{ __html: b.v }} />
                     ) : b.t === 'h2' ? (
-                      <h2 key={i} className="doc-h2" dangerouslySetInnerHTML={{ __html: b.v }} />
+                      <h2 key={i} className={`doc-h2${ver.cmp ? ' rqp-rl' : ''}`} dangerouslySetInnerHTML={{ __html: b.v }} />
                     ) : b.t === 'meta' ? (
                       <p key={i} className="doc-meta rqp-meta-line" dangerouslySetInnerHTML={{ __html: b.v }} />
                     ) : (
-                      <p key={i} className="doc-p" dangerouslySetInnerHTML={{ __html: b.v }} />
+                      <p key={i} className={`doc-p${ver.cmp ? ' rqp-rl' : ''}`} dangerouslySetInnerHTML={{ __html: b.v }} />
                     ),
                   )}
                   {!ver.blocks?.length && <p className="doc-p">{ver.note ?? 'This version has no text to show.'}</p>}
@@ -666,6 +802,9 @@ export default function RequestPage() {
         )}
       </div>
 
+      {comparing && doc && (
+        <CompareDialog docs={docs} start={{ di: docs.indexOf(doc), k: at }} short={(d) => shortTitle(d, cpName)} onRun={runCompare} onClose={() => setComparing(false)} />
+      )}
       {menu?.kind === 'doc' && (
         <PopMenu anchor={menu.anchor} onClose={() => setMenu(null)} items={docs.map((d) => ({ label: `${shortTitle(d, cpName)} · v${d.versions.length}`, run: () => openDoc(d.id) }))} />
       )}
@@ -673,9 +812,11 @@ export default function RequestPage() {
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
-          items={doc.versions
-            .map((v, i) => ({ label: `v${i + 1} · ${v.name} · ${v.by}, ${pbWhen(v.when)}`, run: () => setVi(i === latestI ? null : i) }))
-            .reverse()}
+          items={[
+            ...doc.versions.map((v, i) => ({ label: `v${i + 1} · ${v.name} · ${v.by}, ${pbWhen(v.when)}`, run: () => setVi(i === latestI ? null : i) })).reverse(),
+            { rule: true as const },
+            { label: 'Compare…', run: () => setComparing(true) },
+          ]}
         />
       )}
       {menu?.kind === 'row' && menu.doc && (
@@ -714,6 +855,8 @@ export default function RequestPage() {
                 log(r.id, { ev: 'status', what: 'moved this to Completed' })
               },
             },
+            ...(docs.length ? [{ label: 'Compare versions…', run: () => setComparing(true) }] : []),
+            { label: 'Open requester view', run: () => navigate(`/intake/${r.id}/requester`) },
             { label: 'Copy link', run: () => navigator.clipboard?.writeText(location.href).then(() => toast('Link copied.')) },
           ]}
         />
