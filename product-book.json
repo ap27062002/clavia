@@ -1,0 +1,59 @@
+{
+  "app": {
+    "name": "Legal Brain",
+    "slug": "legal-brain"
+  },
+  "folders": {
+    "book": "prd",
+    "work": "prd-work",
+    "as_built": "prd-as-built",
+    "frontend": "app",
+    "backend": ".",
+    "reference_docs": null
+  },
+  "reference": {
+    "aliases": [
+      "pm"
+    ],
+    "name": "the Legal Brain PM team",
+    "floor_decision": "pm-is-the-reference"
+  },
+  "code_reader": "unifyapps",
+  "atlas": {
+    "team_id": "8646676203",
+    "team_name": "Legal BRAIN",
+    "ticket_prefix": "LB",
+    "project_id": null,
+    "project_name": null,
+    "statuses": {
+      "dev-todo": "e_6ae09dc20852195826308c8d",
+      "design-todo": "e_6ae09dc20852195826308c85",
+      "in-dev": "e_6ae09dc25415356ac6e46eb9",
+      "dev-blocked": "e_6ae09dc20852195826308c9b",
+      "dev-review": "e_6ae09dc20852195826308c9a",
+      "done": "e_6ae09dc30852195826308c9f",
+      "awaiting-pm": "e_6ae09dc35415356ac6e46ec1"
+    },
+    "fields": {
+      "book_id": null,
+      "severity": null,
+      "area": null,
+      "dev_category": "e_75f04c909919f9d70af3e50d",
+      "category": "e_f15bd1be633fc74e8194fe3d"
+    },
+    "options": {
+      "dev_category": {
+        "UI": "e_67bbbf4d8a30491460ce98d5",
+        "BE": "e_4b70001e6e5e679dd55240f3",
+        "UI+BE": "e_6f2b3865d64afedcff6ba220",
+        "Product": "e_b9053034eac409bb1210452b"
+      },
+      "category": {
+        "Bug": "e_d51dc5283d6365c312c865cf",
+        "Feature": "e_1ba00243fb3725d59cae62a3"
+      },
+      "severity": {},
+      "area_by_part": {}
+    }
+  }
+}
