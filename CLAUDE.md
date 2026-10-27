@@ -86,6 +86,13 @@ permissions. For a legal app, law and privacy doors come up often. Expect many P
 | `prd-as-built/` | **What the code does today**, read from the code. Appears once there is code. | Nobody by hand. |
 | `app/` | The React app. | Through the line skills. |
 
+**The book's parts are fixed.** One part per main menu item, in menu order. Use these folder
+names. Each one maps to an Atlas Area option in `product-book.json`, so a new name needs a new
+Area option and a new row there.
+
+`part-0-front` · `part-1-chat` · `part-2-playbooks` · `part-3-templates` · `part-4-requests` ·
+`part-5-agents` · `part-6-vault` · `part-7-contracts` · `part-8-projects` · `part-9-settings`
+
 **Check before you finish a book change.** From the repo root, with `<plugin>` the
 `product-book` plugin folder:
 

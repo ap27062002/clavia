@@ -52,8 +52,24 @@
         "Bug": "e_d51dc5283d6365c312c865cf",
         "Feature": "e_1ba00243fb3725d59cae62a3"
       },
-      "severity": {},
-      "area_by_part": {}
+      "severity": {
+        "law": "e_9fbec2cb086bd6940429f850",
+        "one-way-door": "e_d260ed2ab4d3c877d614c0e2",
+        "privacy": "e_98bb347b656df3c81f137c89",
+        "part-way": "e_6bec4472d37d0a6619167dde",
+        "normal": "e_a34f5cc7cae00f67256ec082"
+      },
+      "area_by_part": {
+        "part-1-chat": "e_4e975362997ddaab56f39882",
+        "part-2-playbooks": "e_2ea42c210e7d5be80f60ce43",
+        "part-3-templates": "e_a49d4e53ecfeac99a4fc6ca8",
+        "part-4-requests": "e_b9041a6b47ee68fcc53c1f40",
+        "part-5-agents": "e_4b8a557776d016bf1f9b60d9",
+        "part-6-vault": "e_f3c6489ebcbb973e1461a279",
+        "part-7-contracts": "e_6f8b147eaee282e3f4e4e75d",
+        "part-8-projects": "e_6632126c018883ffab27c779",
+        "part-9-settings": "e_9c889bd30a57e11b96bb489a"
+      }
     }
   }
 }
