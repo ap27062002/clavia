@@ -23,8 +23,8 @@
     "team_id": "8646676203",
     "team_name": "Legal BRAIN",
     "ticket_prefix": "LB",
-    "project_id": null,
-    "project_name": null,
+    "project_id": "3549480788",
+    "project_name": "Clavia",
     "statuses": {
       "dev-todo": "e_6ae09dc20852195826308c8d",
       "design-todo": "e_6ae09dc20852195826308c85",
@@ -35,9 +35,9 @@
       "awaiting-pm": "e_6ae09dc35415356ac6e46ec1"
     },
     "fields": {
-      "book_id": null,
-      "severity": null,
-      "area": null,
+      "book_id": "e_634fd6f1c8f462fead867796",
+      "severity": "e_aff256273579136e650061ad",
+      "area": "e_efbd3b24e892bff303a11697",
       "dev_category": "e_75f04c909919f9d70af3e50d",
       "category": "e_f15bd1be633fc74e8194fe3d"
     },
