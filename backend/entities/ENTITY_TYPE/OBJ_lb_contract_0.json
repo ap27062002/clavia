@@ -1,0 +1,723 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_contract",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_contract",
+  "version": 0,
+  "cachedAt": "2026-10-27T15:57:05.215Z",
+  "source": "build",
+  "ref": {
+    "kind": "object",
+    "id": "OBJ_lb_contract"
+  },
+  "entity": {
+    "columnCounts": 26,
+    "createdTime": 1793116516242,
+    "deleted": false,
+    "description": "A contract request (REQ-nnn) on the Contracts page: the ask, its status, first pass, linked review and activity. Copied from OBJ_clavia_contract (schema only).",
+    "id": "OBJ_lb_contract",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "contract_key",
+          "title",
+          "type",
+          "requester",
+          "team",
+          "status",
+          "due",
+          "created_at",
+          "updated_at",
+          "completed_at",
+          "cancelled_at",
+          "counterparty",
+          "request",
+          "playbook",
+          "playbook_key",
+          "template_key",
+          "review_key",
+          "review_name",
+          "review_playbook_key",
+          "review_playbook_version",
+          "review_mode",
+          "review_counts",
+          "detail",
+          "first_pass_summary",
+          "first_pass_flags",
+          "work"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "contract_key": {
+            "type": "string",
+            "title": "Contract key",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "type": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Type",
+            "sortable": true,
+            "oneOf": [
+              {
+                "const": "contract_review",
+                "title": "Contract review"
+              },
+              {
+                "const": "new_contract",
+                "title": "New contract"
+              },
+              {
+                "const": "legal_question",
+                "title": "Legal question"
+              },
+              {
+                "const": "signature",
+                "title": "Signature"
+              }
+            ]
+          },
+          "requester": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Requester",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "team": {
+            "type": "string",
+            "title": "Team",
+            "searchable": true
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "sortable": true,
+            "oneOf": [
+              {
+                "const": "new",
+                "title": "New"
+              },
+              {
+                "const": "progress",
+                "title": "In Progress"
+              },
+              {
+                "const": "waiting",
+                "title": "Waiting"
+              },
+              {
+                "const": "done",
+                "title": "Done"
+              },
+              {
+                "const": "cancelled",
+                "title": "Cancelled"
+              }
+            ]
+          },
+          "due": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Due",
+            "sortable": true
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Created",
+            "sortable": true
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated",
+            "sortable": true
+          },
+          "counterparty": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Counterparty",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_counterparty"
+            }
+          },
+          "playbook_key": {
+            "type": "string",
+            "title": "Playbook key",
+            "help": "legacy, use playbook"
+          },
+          "template_key": {
+            "type": "string",
+            "title": "Template key"
+          },
+          "review_key": {
+            "type": "string",
+            "title": "Review key"
+          },
+          "review_name": {
+            "type": "string",
+            "title": "Review name",
+            "help": "The document name shown on the paper"
+          },
+          "review_playbook_key": {
+            "type": "string",
+            "title": "Review playbook key"
+          },
+          "review_mode": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Review mode",
+            "oneOf": [
+              {
+                "const": "redline",
+                "title": "Redline"
+              },
+              {
+                "const": "new",
+                "title": "Their paper"
+              }
+            ]
+          },
+          "review_counts": {
+            "type": "object",
+            "title": "Review counts",
+            "properties": {
+              "walkaway": {
+                "type": "integer"
+              },
+              "fallback": {
+                "type": "integer"
+              },
+              "preferred": {
+                "type": "integer"
+              },
+              "missing": {
+                "type": "integer"
+              },
+              "not_in_playbook": {
+                "type": "integer"
+              }
+            }
+          },
+          "detail": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Detail",
+            "searchable": true
+          },
+          "first_pass_summary": {
+            "type": "string",
+            "format": "textarea",
+            "title": "First pass summary"
+          },
+          "first_pass_flags": {
+            "type": "array",
+            "title": "First pass flags",
+            "items": {
+              "type": "object",
+              "properties": {
+                "k": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "work": {
+            "type": "object",
+            "title": "Review work",
+            "help": "applied, mode, notes, edits saved by the review workspace"
+          },
+          "request": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Request",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_request"
+            }
+          },
+          "playbook": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Playbook",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            }
+          },
+          "review_playbook_version": {
+            "type": "integer",
+            "title": "Review playbook version",
+            "help": "the published_version the current review was graded against"
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Completed"
+          },
+          "cancelled_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Cancelled"
+          }
+        },
+        "required": [
+          "contract_key",
+          "title",
+          "type",
+          "requester",
+          "status",
+          "created_at"
+        ]
+      }
+    },
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793116516419,
+    "lcName": "lb contract",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.status",
+              "type": 1
+            },
+            {
+              "field": "properties.updated_at",
+              "type": -1
+            }
+          ],
+          "name": "status_updated",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.request",
+              "type": 1
+            }
+          ],
+          "name": "request",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.playbook",
+              "type": 1
+            },
+            {
+              "field": "properties.status",
+              "type": 1
+            }
+          ],
+          "name": "playbook_status",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "cancelled_at",
+        "completed_at",
+        "updated_at",
+        "due",
+        "created_at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "contract_key",
+        "title",
+        "type",
+        "requester",
+        "team",
+        "status",
+        "due",
+        "created_at",
+        "updated_at",
+        "counterparty",
+        "playbook_key",
+        "template_key",
+        "review_key",
+        "review_name",
+        "review_playbook_key",
+        "review_mode",
+        "review_counts",
+        "review_counts.walkaway",
+        "review_counts.missing",
+        "review_counts.not_in_playbook",
+        "review_counts.fallback",
+        "review_counts.preferred",
+        "detail",
+        "first_pass_summary",
+        "first_pass_flags",
+        "first_pass_flags.topic",
+        "first_pass_flags.k",
+        "first_pass_flags.text",
+        "work",
+        "request",
+        "playbook",
+        "review_playbook_version",
+        "completed_at",
+        "cancelled_at"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "title",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "contract_key",
+      "referenceKeys": [
+        {
+          "key": "properties.requester",
+          "referenceType": "OBJ_lb_member"
+        },
+        {
+          "key": "properties.counterparty",
+          "referenceType": "OBJ_lb_counterparty"
+        },
+        {
+          "key": "properties.request",
+          "referenceType": "OBJ_lb_request"
+        },
+        {
+          "key": "properties.playbook",
+          "referenceType": "OBJ_lb_playbook"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "contract_key",
+        "title",
+        "title",
+        "team",
+        "detail"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1793116516419,
+    "name": "LB Contract",
+    "ownerUserId": 109625,
+    "packaged": false,
+    "pluralName": "LB Contracts",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "contract_key": {
+            "type": "string",
+            "title": "Contract key",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "type": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Type",
+            "sortable": true,
+            "oneOf": [
+              {
+                "const": "contract_review",
+                "title": "Contract review"
+              },
+              {
+                "const": "new_contract",
+                "title": "New contract"
+              },
+              {
+                "const": "legal_question",
+                "title": "Legal question"
+              },
+              {
+                "const": "signature",
+                "title": "Signature"
+              }
+            ]
+          },
+          "requester": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Requester",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "team": {
+            "type": "string",
+            "title": "Team",
+            "searchable": true
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "sortable": true,
+            "oneOf": [
+              {
+                "const": "new",
+                "title": "New"
+              },
+              {
+                "const": "progress",
+                "title": "In Progress"
+              },
+              {
+                "const": "waiting",
+                "title": "Waiting"
+              },
+              {
+                "const": "done",
+                "title": "Done"
+              },
+              {
+                "const": "cancelled",
+                "title": "Cancelled"
+              }
+            ]
+          },
+          "due": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Due",
+            "sortable": true
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Created",
+            "sortable": true
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated",
+            "sortable": true
+          },
+          "counterparty": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Counterparty",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_counterparty"
+            }
+          },
+          "playbook_key": {
+            "type": "string",
+            "title": "Playbook key",
+            "help": "legacy, use playbook"
+          },
+          "template_key": {
+            "type": "string",
+            "title": "Template key"
+          },
+          "review_key": {
+            "type": "string",
+            "title": "Review key"
+          },
+          "review_name": {
+            "type": "string",
+            "title": "Review name",
+            "help": "The document name shown on the paper"
+          },
+          "review_playbook_key": {
+            "type": "string",
+            "title": "Review playbook key"
+          },
+          "review_mode": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Review mode",
+            "oneOf": [
+              {
+                "const": "redline",
+                "title": "Redline"
+              },
+              {
+                "const": "new",
+                "title": "Their paper"
+              }
+            ]
+          },
+          "review_counts": {
+            "type": "object",
+            "title": "Review counts",
+            "properties": {
+              "walkaway": {
+                "type": "integer"
+              },
+              "fallback": {
+                "type": "integer"
+              },
+              "preferred": {
+                "type": "integer"
+              },
+              "missing": {
+                "type": "integer"
+              },
+              "not_in_playbook": {
+                "type": "integer"
+              }
+            }
+          },
+          "detail": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Detail",
+            "searchable": true
+          },
+          "first_pass_summary": {
+            "type": "string",
+            "format": "textarea",
+            "title": "First pass summary"
+          },
+          "first_pass_flags": {
+            "type": "array",
+            "title": "First pass flags",
+            "items": {
+              "type": "object",
+              "properties": {
+                "k": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "work": {
+            "type": "object",
+            "title": "Review work",
+            "help": "applied, mode, notes, edits saved by the review workspace"
+          },
+          "request": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Request",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_request"
+            }
+          },
+          "playbook": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Playbook",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            }
+          },
+          "review_playbook_version": {
+            "type": "integer",
+            "title": "Review playbook version",
+            "help": "the published_version the current review was graded against"
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Completed"
+          },
+          "cancelled_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Cancelled"
+          }
+        },
+        "required": [
+          "contract_key",
+          "title",
+          "type",
+          "requester",
+          "status",
+          "created_at"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula"
+    ],
+    "version": 0,
+    "entityType": "ENTITY_TYPE"
+  }
+}

@@ -55,10 +55,10 @@ export default function MembersPage() {
                   type="button"
                   onClick={() => setTab(t.key)}
                   className={`rounded-md px-3 py-1.5 text-[13px] ${
-                    tab === t.key ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-ink)]' : 'text-[var(--cv-ink-soft)] hover:bg-[var(--cv-panel)]'
+                    tab === t.key ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)] hover:bg-[var(--cv-panel)]'
                   }`}
                 >
-                  {t.label} <span className="text-[var(--cv-ink-soft)]">{count}</span>
+                  {t.label} <span className="text-[var(--cv-text-soft)]">{count}</span>
                 </button>
               )
             })}
@@ -68,7 +68,7 @@ export default function MembersPage() {
 
         <div className="divide-y divide-[var(--cv-line)] rounded-lg border border-[var(--cv-line)]">
           {list.length === 0 && (
-            <p className="p-4 text-sm text-[var(--cv-ink-soft)]">No one matches.</p>
+            <p className="p-4 text-sm text-[var(--cv-text-soft)]">No one matches.</p>
           )}
           {list.map((m) => (
             <div key={m.email} className="flex items-center gap-3 px-4 py-3">
@@ -76,13 +76,13 @@ export default function MembersPage() {
                 <AvatarFallback>{(m.name ?? m.email)[0]?.toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium text-[var(--cv-ink)]">{m.name ?? m.email}</div>
-                <div className="truncate text-xs text-[var(--cv-ink-soft)]">
+                <div className="text-[13.5px] font-medium text-[var(--cv-text)]">{m.name ?? m.email}</div>
+                <div className="truncate text-xs text-[var(--cv-text-soft)]">
                   {m.invited ? `Invited by ${m.by}` : m.email}
                 </div>
               </div>
               {m.invited ? (
-                <span className="text-xs text-[var(--cv-ink-soft)]">{ST_ROLES[m.role].label}</span>
+                <span className="text-xs text-[var(--cv-text-soft)]">{ST_ROLES[m.role].label}</span>
               ) : (
                 <Select value={m.role} onValueChange={(v) => setRole(m.email, v as MemberRole)}>
                   <SelectTrigger className="w-36">

@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "product-book": {
+      "source": { "source": "github", "repo": "unify-apps/product-book" }
+    }
+  },
+  "enabledPlugins": {
+    "product-book@product-book": true
+  }
+}

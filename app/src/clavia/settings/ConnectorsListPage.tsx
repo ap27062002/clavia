@@ -17,7 +17,7 @@ function StatusBadge({ st }: { st: string }) {
       <AlertTriangle size={12} /> Reconnect
     </Badge>
   )
-  return <span className="text-xs text-[var(--cv-ink-soft)]">Set up</span>
+  return <span className="text-xs text-[var(--cv-text-soft)]">Set up</span>
 }
 
 export default function ConnectorsListPage() {
@@ -55,8 +55,8 @@ export default function ConnectorsListPage() {
           return (
             <section key={g.k} className="mb-8">
               <div className="mb-2">
-                <h3 className="text-sm font-semibold text-[var(--cv-ink)]">{g.label}</h3>
-                <p className="text-xs text-[var(--cv-ink-soft)]">{g.say}</p>
+                <h3 className="text-sm font-semibold text-[var(--cv-text)]">{g.label}</h3>
+                <p className="text-xs text-[var(--cv-text-soft)]">{g.say}</p>
               </div>
               <div className="divide-y divide-[var(--cv-line)] rounded-lg border border-[var(--cv-line)]">
                 {items.map((c) => {
@@ -67,14 +67,14 @@ export default function ConnectorsListPage() {
                       to={`/settings/connectors/${c.id}`}
                       className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--cv-panel)]"
                     >
-                      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-[var(--cv-panel)] text-[var(--cv-ink-soft)]">
+                      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-[var(--cv-panel)] text-[var(--cv-text-soft)]">
                         <PlugZap size={15} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13.5px] font-medium text-[var(--cv-ink)]">{c.name}</span>
-                        <span className="block truncate text-xs text-[var(--cv-ink-soft)]">{c.tagline}</span>
+                        <span className="block text-[13.5px] font-medium text-[var(--cv-text)]">{c.name}</span>
+                        <span className="block truncate text-xs text-[var(--cv-text-soft)]">{c.tagline}</span>
                       </span>
-                      <span className="flex-none text-xs text-[var(--cv-ink-soft)]">{c.uses.join(' · ')}</span>
+                      <span className="flex-none text-xs text-[var(--cv-text-soft)]">{c.uses.join(' · ')}</span>
                       <span className="w-32 flex-none text-right">
                         <StatusBadge st={x?.st ?? 'off'} />
                       </span>

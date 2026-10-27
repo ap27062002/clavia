@@ -39,12 +39,18 @@ export interface ListMenuItem<T> {
   separator?: boolean
 }
 
-interface ListPageProps<T> {
-  title: string
-  newLabel: string
-  onNew?: () => void
-  /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
-  module?: boolean
+/** A tab that shows something other than the table (a vault's Review). */
+export interface ListBodyTab {
+  key: string
+  label: string
+  body: (query: string) => ReactNode
+}
+
+export interface ListTableProps<T> {
+  /** The table's accessible name. */
+  label: string
+  /** The first tab's name; "All" on a list page, "Files" in a vault. */
+  allLabel?: string
   items: T[]
   getId: (row: T) => string
   columns: ListColumn<T>[]
@@ -53,10 +59,25 @@ interface ListPageProps<T> {
   searchText: (row: T) => string
   defaultSort?: { key: string; dir: 1 | -1 }
   rowHref?: (row: T) => string
+  /** Opens a row in place (a dialog), when it has no page of its own. */
+  onOpen?: (row: T) => void
   rowMenu?: (row: T) => ListMenuItem<T>[]
   /** Grid columns before the fit pass runs (the reference's --pb-cols). */
   cols?: string
   emptyLabel: string
+  bodyTabs?: ListBodyTab[]
+  /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
+  toolbar?: ReactNode
+  /** Narrows the rows before the tab and search do. */
+  where?: (row: T) => boolean
+}
+
+interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
+  title: string
+  newLabel: string
+  onNew?: () => void
+  /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
+  module?: boolean
   children?: ReactNode
 }
 
@@ -124,11 +145,29 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
   }, deps)
 }
 
-export default function ListPage<T>({
-  title,
-  newLabel,
-  onNew,
-  module = false,
+export default function ListPage<T>({ title, newLabel, onNew, module = false, children, ...table }: ListPageProps<T>) {
+  return (
+    <div className={`pb${module ? ' mx' : ''} is-list`}>
+      <header className="lib-head pb-head">
+        <h1 className="view-title">{title}</h1>
+        <button className="btn btn--primary pb-new" type="button" onClick={onNew}>
+          <NavIcon name="plus" className="ico ico-14" />
+          {newLabel}
+        </button>
+      </header>
+      <ListTable label={title} {...table} />
+      {children}
+    </div>
+  )
+}
+
+/** The card: tabs with counts, search, and the table that fits its columns. */
+export function ListTable<T>({
+  label,
+  allLabel = 'All',
+  bodyTabs = [],
+  toolbar,
+  where,
   items,
   getId,
   columns,
@@ -137,13 +176,13 @@ export default function ListPage<T>({
   searchText,
   defaultSort,
   rowHref,
+  onOpen,
   rowMenu,
   cols,
   emptyLabel,
-  children,
-}: ListPageProps<T>) {
+}: ListTableProps<T>) {
   const navigate = useNavigate()
-  const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: 'All', match: () => true }, ...tabs], [tabs])
+  const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
   const [tab, setTab] = useState('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
@@ -151,7 +190,7 @@ export default function ListPage<T>({
   const rows = useMemo(() => {
     const t = allTabs.find((x) => x.key === tab) ?? allTabs[0]!
     const q = query.trim().toLowerCase()
-    const list = items.filter((r) => t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
+    const list = items.filter((r) => (!where || where(r)) && t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
     const col = sort && columns.find((c) => c.key === sort.key)
     if (col?.sortValue) {
       const sv = col.sortValue
@@ -162,7 +201,7 @@ export default function ListPage<T>({
       })
     }
     return list
-  }, [allTabs, tab, query, items, searchText, sort, columns])
+  }, [allTabs, tab, query, items, searchText, sort, columns, where])
 
   const tableRef = useRef<HTMLDivElement>(null)
   useFitColumns(tableRef, [rows, columns])
@@ -178,19 +217,13 @@ export default function ListPage<T>({
   const clickSort = (key: string) =>
     setSort((s) => (s?.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }))
 
-  return (
-    <div className={`pb${module ? ' mx' : ''} is-list`}>
-      <header className="lib-head pb-head">
-        <h1 className="view-title">{title}</h1>
-        <button className="btn btn--primary pb-new" type="button" onClick={onNew}>
-          <NavIcon name="plus" className="ico ico-14" />
-          {newLabel}
-        </button>
-      </header>
+  const bodyTab = bodyTabs.find((b) => b.key === tab)
 
+  return (
       <div className="pb-card">
-        <div className="pb-bar-list">
-          <div className="pb-tabs" role="tablist" ref={tabsRef}>
+        <div className={`pb-bar-list${toolbar ? ' has-drops' : ''}`}>
+          {toolbar}
+          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar}>
             {allTabs.map((t) => (
               <button
                 key={t.key}
@@ -202,6 +235,11 @@ export default function ListPage<T>({
               >
                 {t.label}
                 <span className="pb-tab-n">{items.filter(t.match).length}</span>
+              </button>
+            ))}
+            {bodyTabs.map((b) => (
+              <button key={b.key} className="pb-tab" type="button" role="tab" aria-selected={tab === b.key} onClick={() => setTab(b.key)}>
+                {b.label}
               </button>
             ))}
             <span
@@ -227,9 +265,9 @@ export default function ListPage<T>({
         <div
           className="pb-table"
           role="table"
-          aria-label={title}
+          aria-label={label}
           ref={tableRef}
-          hidden={rows.length === 0}
+          hidden={rows.length === 0 || !!bodyTab}
           style={cols ? ({ '--pb-cols': cols } as CSSProperties) : undefined}
         >
           <div className="pb-tr pb-thead" role="row">
@@ -261,7 +299,7 @@ export default function ListPage<T>({
           <div className="pb-tbody" role="rowgroup">
             {rows.map((r) => {
               const href = rowHref?.(r)
-              const open = () => href && navigate(href)
+              const open = () => (onOpen ? onOpen(r) : href && navigate(href))
               const menu = rowMenu?.(r)
               return (
                 <div
@@ -312,9 +350,9 @@ export default function ListPage<T>({
             })}
           </div>
         </div>
-        {rows.length === 0 && <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>}
+        {bodyTab ? bodyTab.body(query.trim().toLowerCase()) : rows.length === 0 && emptyLabel !== '' && (
+          <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
+        )}
       </div>
-      {children}
-    </div>
   )
 }

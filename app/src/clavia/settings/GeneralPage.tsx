@@ -23,9 +23,9 @@ export default function GeneralPage() {
         <div className="flex flex-col gap-4">
           {FIELDS.map(([key, label, hint]) => (
             <div key={key}>
-              <Label className="mb-1.5 text-xs font-medium text-[var(--cv-ink-soft)]">{label}</Label>
+              <Label className="mb-1.5 text-xs font-medium text-[var(--cv-text-soft)]">{label}</Label>
               <Input value={ws[key]} onChange={(e) => setWs((w) => ({ ...w, [key]: e.target.value }))} />
-              <p className="mt-1 text-xs text-[var(--cv-ink-soft)]">{hint}</p>
+              <p className="mt-1 text-xs text-[var(--cv-text-soft)]">{hint}</p>
             </div>
           ))}
         </div>
