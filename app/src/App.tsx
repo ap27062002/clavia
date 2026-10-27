@@ -9,7 +9,12 @@ import TemplatesScreen from '@/clavia/screens/TemplatesScreen'
 import RequestsScreen from '@/clavia/screens/RequestsScreen'
 import ReviewScreen from '@/clavia/screens/ReviewScreen'
 import SettingsScreen from '@/clavia/screens/SettingsScreen'
+import HomeScreen from '@/clavia/home/HomeScreen'
+import VaultListScreen from '@/clavia/vault/VaultListScreen'
+import ProjectsListScreen from '@/clavia/projects/ProjectsListScreen'
+import PlannedPage from '@/clavia/shared/PlannedPage'
 import '@/clavia/theme.css'
+import '@/clavia/clavia.css'
 
 // BrowserRouter (clean URLs, no #). The mount path is never hardcoded here — the engine
 // bakes it in as Vite's `base` (VITE_APP_BASE, see vite.config.ts) and the app reads it
@@ -34,13 +39,24 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route element={<Shell />}>
-            <Route index element={<Navigate to="/playbooks" replace />} />
+            <Route index element={<HomeScreen />} />
             <Route path="/playbooks/*" element={<PlaybooksScreen />} />
             <Route path="/templates/*" element={<TemplatesScreen />} />
+            <Route
+              path="/intake/*"
+              element={<PlannedPage title="Intake" phase={4} what="What the business asks legal for, triaged as it comes in." />}
+            />
+            <Route
+              path="/agents/*"
+              element={<PlannedPage title="Agents" phase={5} what="Agents that review, redline and research on legal's behalf." />}
+            />
+            <Route path="/vault/*" element={<VaultListScreen />} />
+            {/* Contracts: the module the reference once called Requests keeps its route */}
             <Route path="/requests/*" element={<RequestsScreen />} />
+            <Route path="/projects/*" element={<ProjectsListScreen />} />
             <Route path="/review/*" element={<ReviewScreen />} />
             <Route path="/settings/*" element={<SettingsScreen />} />
-            <Route path="*" element={<Navigate to="/playbooks" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1,114 +1,98 @@
-import { useMemo, useState } from 'react'
+// Contracts: the module the reference once called Requests (its ids and routes
+// keep the old name). What the business has asked legal for, one row each.
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useRequestStore } from '@/clavia/data/requestStore'
 import { STATUS_LABEL, type Request, type RequestStatus } from '@/clavia/data/requests'
-import SharedTable, { type TableColumn } from '@/clavia/shared/SharedTable'
+import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
+import { ModuleStatus, OwnerCell, fmtDay } from '@/clavia/shared/cells'
+import type { StatusMark } from '@/clavia/icons'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
-const ME = 'Roger Bennett'
-
-const STATUS_VARIANT: Record<RequestStatus, 'secondary' | 'default' | 'warning' | 'success'> = {
-  new: 'secondary',
-  progress: 'default',
-  waiting: 'warning',
-  done: 'success',
+const STATUS_LOOK: Record<RequestStatus, { color: string; mark: StatusMark }> = {
+  new: { color: '#9A968E', mark: 'ring' },
+  progress: { color: '#C28A1E', mark: 'half' },
+  waiting: { color: '#7C8AA0', mark: 'paused' },
+  done: { color: '#3A8457', mark: 'done' },
+  cancelled: { color: '#B5B0A7', mark: 'dash' },
 }
 
-function StatusSelect({ request }: { request: Request }) {
+const STATUSES = Object.keys(STATUS_LABEL) as RequestStatus[]
+
+/** REQ-149: the reference's number for a contract (the store keeps RQ-149). */
+const reqNo = (r: Request) => r.id.replace(/^RQ-/, 'REQ-')
+
+const isLate = (r: Request) => r.status !== 'done' && r.status !== 'cancelled' && new Date(r.due) < new Date()
+
+function StatusMenu({ request }: { request: Request }) {
   const setStatus = useRequestStore((s) => s.setStatus)
+  const look = STATUS_LOOK[request.status]
   return (
-    <Select value={request.status} onValueChange={(v) => setStatus(request.id, v as RequestStatus)}>
-      <SelectTrigger
-        size="sm"
-        className="h-7 border-none bg-transparent px-1.5 shadow-none"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Badge variant={STATUS_VARIANT[request.status]}>{STATUS_LABEL[request.status]}</Badge>
-      </SelectTrigger>
-      <SelectContent onClick={(e) => e.stopPropagation()}>
-        {Object.entries(STATUS_LABEL).map(([k, label]) => (
-          <SelectItem key={k} value={k}>
-            {label}
-          </SelectItem>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="contents" aria-label="Change Status" onClick={(e) => e.stopPropagation()}>
+          <ModuleStatus label={STATUS_LABEL[request.status]} color={look.color} mark={look.mark} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
+        {STATUSES.map((k) => (
+          <DropdownMenuItem key={k} onSelect={() => setStatus(request.id, k)}>
+            {STATUS_LABEL[k]}
+          </DropdownMenuItem>
         ))}
-      </SelectContent>
-    </Select>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
+
+const columns: ListColumn<Request>[] = [
+  {
+    key: 'title',
+    label: 'Contract',
+    cellClass: 'pb-td-name',
+    render: (r) => (
+      <>
+        <span className="mx-req-id">{reqNo(r)}</span>
+        <span className="pb-row-name">{r.title}</span>
+      </>
+    ),
+  },
+  { key: 'type', label: 'Type', render: (r) => r.type },
+  { key: 'requester', label: 'Requester', cellClass: 'pb-td-owner', render: (r) => <OwnerCell name={r.requester} /> },
+  { key: 'status', label: 'Status', render: (r) => <StatusMenu request={r} /> },
+  { key: 'due', label: 'Due', render: (r) => <span className={`mx-due${isLate(r) ? ' is-late' : ''}`}>{fmtDay(r.due)}</span> },
+]
+
+const statusTab = (k: RequestStatus): ListTab<Request> => ({ key: k, label: STATUS_LABEL[k], match: (r) => r.status === k })
+const tabs = STATUSES.map(statusTab)
 
 export default function RequestsListScreen() {
   const requests = useRequestStore((s) => s.requests)
   const navigate = useNavigate()
-  const [tab, setTab] = useState<'open' | 'unassigned' | 'mine'>('open')
-
-  const filtered = useMemo(() => {
-    if (tab === 'open') return requests.filter((r) => r.status !== 'done')
-    if (tab === 'unassigned') return requests.filter((r) => !r.attorney && r.status !== 'done')
-    return requests.filter((r) => r.attorney === ME)
-  }, [requests, tab])
-
-  const columns: TableColumn<Request>[] = [
-    { key: 'id', label: 'Request #', render: (r) => <span className="font-mono text-xs text-[var(--cv-ink-soft)]">{r.id}</span>, sortValue: (r) => r.id },
-    { key: 'title', label: 'Request', render: (r) => <span className="font-medium">{r.title}</span>, sortValue: (r) => r.title },
-    { key: 'counterparty', label: 'Counterparty/Requester', render: (r) => r.counterparty ?? r.requester, sortValue: (r) => r.counterparty ?? r.requester },
-    { key: 'type', label: 'Type', render: (r) => r.type, sortValue: (r) => r.type },
-    { key: 'requester', label: 'Submitter', render: (r) => r.requester, sortValue: (r) => r.requester },
-    { key: 'attorney', label: 'Attorney', render: (r) => r.attorney ?? <span className="text-[var(--cv-ink-soft)]">Unassigned</span>, sortValue: (r) => r.attorney ?? '' },
-    { key: 'status', label: 'Status', render: (r) => <StatusSelect request={r} /> },
-    {
-      key: 'due',
-      label: 'Due',
-      render: (r) => new Date(r.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-      sortValue: (r) => r.due,
-    },
-  ]
+  // most recently touched first, as the reference lists them (no column is marked)
+  const byUpdated = useMemo(() => [...requests].sort((a, b) => b.updated.localeCompare(a.updated)), [requests])
 
   return (
-    <div className="px-8 py-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="cv-serif text-xl text-[var(--cv-ink)]">Requests</h1>
-        <Button onClick={() => navigate('/requests/new')}>
-          <Plus size={14} /> New Request
-        </Button>
-      </div>
-
-      <div className="mb-3 flex gap-1">
-        {([
-          ['open', 'Open'],
-          ['unassigned', 'Unassigned'],
-          ['mine', 'Assigned to Me'],
-        ] as const).map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setTab(k)}
-            className={`rounded-md px-3 py-1.5 text-[13px] ${
-              tab === k ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-ink)]' : 'text-[var(--cv-ink-soft)] hover:bg-[var(--cv-panel)]'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <SharedTable
-        items={filtered}
-        columns={columns}
-        getId={(r) => r.id}
-        rowHref={(r) => `/requests/${r.id}`}
-        searchText={(r) => [r.title, r.counterparty, r.requester, r.type].filter(Boolean).join(' ') as string}
-        defaultSort="due"
-        emptyLabel="No requests here."
-      />
-    </div>
+    <ListPage
+      module
+      title="Contracts"
+      newLabel="New Contract"
+      onNew={() => navigate('/requests/new')}
+      items={byUpdated}
+      getId={(r) => r.id}
+      columns={columns}
+      tabs={tabs}
+      cols="minmax(240px, 2.2fr) minmax(104px, 1fr) minmax(140px, 1fr) minmax(112px, 1fr) minmax(76px, 1fr) 32px"
+      searchPlaceholder="Search contracts"
+      searchText={(r) => [reqNo(r), r.title, r.counterparty, r.requester, r.type].filter(Boolean).join(' ')}
+      rowHref={(r) => `/requests/${r.id}`}
+      emptyLabel="No contracts here."
+      rowMenu={() => [{ label: 'Open', onSelect: (row) => navigate(`/requests/${row.id}`) }]}
+    />
   )
 }

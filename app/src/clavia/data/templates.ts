@@ -139,14 +139,14 @@ export const SEED_TEMPLATES: Template[] = [
     ],
   },
   {
-    id: 'non-renewal', name: 'Notice of Non-renewal', kind: 'Letter', status: 'live', owner: 'Marcus Lee', updated: '2026-08-14', used: 9, version: 1,
+    id: 'non-renewal', name: 'Notice of Non-renewal', kind: 'Letter', status: 'live', owner: 'Matt Rivera', updated: '2026-08-14', used: 9, version: 1,
     description: 'Stops a supplier contract renewing automatically.',
     fields: [
       fld('counterparty', 'Supplier', 'Brightline Hosting Ltd'),
       fld('agreement_name', 'Agreement', 'Master Agreement dated 14 January 2024'),
       fld('notice_clause', 'Notice clause', 'clause 12.2'),
       fld('end_date', 'Last day of term', '14 January 2027'),
-      fld('signatory', 'Signed by', 'Marcus Lee, Head of Legal Ops'),
+      fld('signatory', 'Signed by', 'Matt Rivera, Head of Legal Ops'),
     ],
     body: [
       { p: 'To {{counterparty}}' },
@@ -158,7 +158,7 @@ export const SEED_TEMPLATES: Template[] = [
     ],
   },
   {
-    id: 'reseller', name: 'Reseller Agreement', kind: 'Agreement', status: 'draft', owner: 'Marcus Lee', updated: '2026-09-27', used: 0, version: 1,
+    id: 'reseller', name: 'Reseller Agreement', kind: 'Agreement', status: 'draft', owner: 'Matt Rivera', updated: '2026-09-27', used: 0, version: 1,
     description: 'In progress: our paper for channel partners in new regions.',
     fields: [
       fld('counterparty', 'Reseller', 'Gulf Systems LLC'),
