@@ -34,7 +34,7 @@ export default function PlaybookReadingPane({
       {sorted.map((c) => (
         <div key={c.clauseId} className="rounded-lg border border-[var(--cv-line)] p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h4 className="text-sm font-medium text-[var(--cv-ink)]">{c.topic}</h4>
+            <h4 className="text-sm font-medium text-[var(--cv-text)]">{c.topic}</h4>
             <button
               type="button"
               className="text-xs text-[var(--cv-gold)] underline"
@@ -53,14 +53,14 @@ export default function PlaybookReadingPane({
               />
             ))}
           </div>
-          <div className="mb-2 text-xs font-medium text-[var(--cv-ink-soft)]">{LABEL[c.position]}</div>
+          <div className="mb-2 text-xs font-medium text-[var(--cv-text-soft)]">{LABEL[c.position]}</div>
 
-          <p className="mb-1 text-sm text-[var(--cv-ink)]">{c.ask}</p>
-          <p className="mb-2 text-xs text-[var(--cv-ink-soft)]">
+          <p className="mb-1 text-sm text-[var(--cv-text)]">{c.ask}</p>
+          <p className="mb-2 text-xs text-[var(--cv-text-soft)]">
             {c.reasoning} <span className="text-[var(--cv-gold)]">[{c.citation}]</span>
           </p>
-          {c.benchmark && <p className="mb-2 text-xs text-[var(--cv-ink-soft)] italic">{c.benchmark}</p>}
-          <p className="mb-3 rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-ink)]">{c.comment}</p>
+          {c.benchmark && <p className="mb-2 text-xs text-[var(--cv-text-soft)] italic">{c.benchmark}</p>}
+          <p className="mb-3 rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-text)]">{c.comment}</p>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

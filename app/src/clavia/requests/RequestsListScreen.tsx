@@ -57,12 +57,12 @@ export default function RequestsListScreen() {
   }, [requests, tab])
 
   const columns: TableColumn<Request>[] = [
-    { key: 'id', label: 'Request #', render: (r) => <span className="font-mono text-xs text-[var(--cv-ink-soft)]">{r.id}</span>, sortValue: (r) => r.id },
+    { key: 'id', label: 'Request #', render: (r) => <span className="font-mono text-xs text-[var(--cv-text-soft)]">{r.id}</span>, sortValue: (r) => r.id },
     { key: 'title', label: 'Request', render: (r) => <span className="font-medium">{r.title}</span>, sortValue: (r) => r.title },
     { key: 'counterparty', label: 'Counterparty/Requester', render: (r) => r.counterparty ?? r.requester, sortValue: (r) => r.counterparty ?? r.requester },
     { key: 'type', label: 'Type', render: (r) => r.type, sortValue: (r) => r.type },
     { key: 'requester', label: 'Submitter', render: (r) => r.requester, sortValue: (r) => r.requester },
-    { key: 'attorney', label: 'Attorney', render: (r) => r.attorney ?? <span className="text-[var(--cv-ink-soft)]">Unassigned</span>, sortValue: (r) => r.attorney ?? '' },
+    { key: 'attorney', label: 'Attorney', render: (r) => r.attorney ?? <span className="text-[var(--cv-text-soft)]">Unassigned</span>, sortValue: (r) => r.attorney ?? '' },
     { key: 'status', label: 'Status', render: (r) => <StatusSelect request={r} /> },
     {
       key: 'due',
@@ -75,7 +75,7 @@ export default function RequestsListScreen() {
   return (
     <div className="px-8 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="cv-serif text-xl text-[var(--cv-ink)]">Requests</h1>
+        <h1 className="cv-serif text-xl text-[var(--cv-text)]">Requests</h1>
         <Button onClick={() => navigate('/requests/new')}>
           <Plus size={14} /> New Request
         </Button>
@@ -92,7 +92,7 @@ export default function RequestsListScreen() {
             type="button"
             onClick={() => setTab(k)}
             className={`rounded-md px-3 py-1.5 text-[13px] ${
-              tab === k ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-ink)]' : 'text-[var(--cv-ink-soft)] hover:bg-[var(--cv-panel)]'
+              tab === k ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)] hover:bg-[var(--cv-panel)]'
             }`}
           >
             {label}

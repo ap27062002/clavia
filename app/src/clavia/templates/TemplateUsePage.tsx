@@ -60,11 +60,11 @@ export default function TemplateUsePage() {
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-4 border-b border-[var(--cv-line)] px-6 py-3">
         <div className="flex items-center gap-3">
-          <Link to="/templates" className="text-[var(--cv-ink-soft)] hover:text-[var(--cv-ink)]">
+          <Link to="/templates" className="text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]">
             <ArrowLeft size={16} />
           </Link>
-          <span className="text-base font-medium text-[var(--cv-ink)]">{template.name}</span>
-          <span className="text-xs text-[var(--cv-ink-soft)]">
+          <span className="text-base font-medium text-[var(--cv-text)]">{template.name}</span>
+          <span className="text-xs text-[var(--cv-text-soft)]">
             {template.fields.length ? `${filled} of ${template.fields.length} filled` : ''} · Use
           </span>
         </div>
@@ -79,7 +79,7 @@ export default function TemplateUsePage() {
           <TemplateDocument template={template} values={values} />
         </div>
         <aside className="w-80 flex-none overflow-y-auto border-l border-[var(--cv-line)] bg-[var(--cv-panel)] p-4">
-          <h3 className="mb-2 text-xs font-semibold tracking-wide text-[var(--cv-ink-soft)] uppercase">
+          <h3 className="mb-2 text-xs font-semibold tracking-wide text-[var(--cv-text-soft)] uppercase">
             Describe the deal
           </h3>
           <Textarea
@@ -92,18 +92,18 @@ export default function TemplateUsePage() {
             Fill fields
           </Button>
 
-          <div className="mt-5 flex items-center gap-2 text-xs text-[var(--cv-ink-soft)]">
+          <div className="mt-5 flex items-center gap-2 text-xs text-[var(--cv-text-soft)]">
             <FileUp size={13} /> Or pick a document to fill from, Vault-style
           </div>
           <Button variant="outline" size="sm" className="mt-2 w-full">
             Choose a document…
           </Button>
 
-          <h3 className="mt-6 mb-2 text-xs font-semibold tracking-wide text-[var(--cv-ink-soft)] uppercase">Fields</h3>
+          <h3 className="mt-6 mb-2 text-xs font-semibold tracking-wide text-[var(--cv-text-soft)] uppercase">Fields</h3>
           <div className="flex flex-col gap-2">
             {template.fields.map((f) => (
               <label key={f.key} className="block">
-                <span className="mb-1 block text-xs font-medium text-[var(--cv-ink-soft)]">{f.label}</span>
+                <span className="mb-1 block text-xs font-medium text-[var(--cv-text-soft)]">{f.label}</span>
                 <input
                   className="w-full rounded-md border border-[var(--cv-line)] bg-white px-2 py-1.5 text-[13px]"
                   placeholder={f.hint}

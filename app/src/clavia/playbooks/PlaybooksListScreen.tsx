@@ -40,7 +40,7 @@ export default function PlaybooksListScreen() {
   return (
     <div className="px-8 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="cv-serif text-xl text-[var(--cv-ink)]">Playbooks</h1>
+        <h1 className="cv-serif text-xl text-[var(--cv-text)]">Playbooks</h1>
         <Button onClick={() => setNewOpen(true)}>
           <Plus size={14} /> New Playbook
         </Button>

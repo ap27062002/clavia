@@ -94,7 +94,7 @@ export default function SharedTable<T>({
               type="button"
               onClick={() => setTab('all')}
               className={`rounded-md px-3 py-1.5 text-[13px] ${
-                tab === 'all' ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-ink)]' : 'text-[var(--cv-ink-soft)] hover:bg-[var(--cv-panel)]'
+                tab === 'all' ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)] hover:bg-[var(--cv-panel)]'
               }`}
             >
               All
@@ -105,7 +105,7 @@ export default function SharedTable<T>({
                 type="button"
                 onClick={() => setTab(t.key)}
                 className={`rounded-md px-3 py-1.5 text-[13px] ${
-                  tab === t.key ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-ink)]' : 'text-[var(--cv-ink-soft)] hover:bg-[var(--cv-panel)]'
+                  tab === t.key ? 'bg-[var(--cv-panel)] font-medium text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)] hover:bg-[var(--cv-panel)]'
                 }`}
               >
                 {t.label}
@@ -116,14 +116,14 @@ export default function SharedTable<T>({
           <div />
         )}
         <div className="relative w-56">
-          <Search size={14} className="absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--cv-ink-soft)]" />
+          <Search size={14} className="absolute top-1/2 left-2.5 -translate-y-1/2 text-[var(--cv-text-soft)]" />
           <Input placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} className="pl-8" />
         </div>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-[var(--cv-line)]">
         <div
-          className="grid border-b border-[var(--cv-line)] bg-[var(--cv-panel)] text-xs font-medium text-[var(--cv-ink-soft)]"
+          className="grid border-b border-[var(--cv-line)] bg-[var(--cv-panel)] text-xs font-medium text-[var(--cv-text-soft)]"
           style={{ gridTemplateColumns: `${columns.map(() => '1fr').join(' ')} 32px` }}
         >
           {columns.map((c) => (
@@ -131,7 +131,7 @@ export default function SharedTable<T>({
               key={c.key}
               type="button"
               onClick={() => c.sortValue && toggleSort(c.key)}
-              className={`flex items-center gap-1 px-3 py-2 text-left ${c.sortValue ? 'cursor-pointer hover:text-[var(--cv-ink)]' : ''} ${c.className ?? ''}`}
+              className={`flex items-center gap-1 px-3 py-2 text-left ${c.sortValue ? 'cursor-pointer hover:text-[var(--cv-text)]' : ''} ${c.className ?? ''}`}
             >
               {c.label}
               {sort.key === c.key && (sort.dir === 1 ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}
@@ -141,7 +141,7 @@ export default function SharedTable<T>({
         </div>
 
         {filtered.length === 0 && (
-          <p className="px-3 py-6 text-center text-sm text-[var(--cv-ink-soft)]">{emptyLabel}</p>
+          <p className="px-3 py-6 text-center text-sm text-[var(--cv-text-soft)]">{emptyLabel}</p>
         )}
 
         {filtered.map((row) => {
@@ -149,7 +149,7 @@ export default function SharedTable<T>({
           const content = (
             <>
               {columns.map((c) => (
-                <span key={c.key} className={`flex items-center px-3 py-2.5 text-[13px] text-[var(--cv-ink)] ${c.className ?? ''}`}>
+                <span key={c.key} className={`flex items-center px-3 py-2.5 text-[13px] text-[var(--cv-text)] ${c.className ?? ''}`}>
                   {c.render(row)}
                 </span>
               ))}

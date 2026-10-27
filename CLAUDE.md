@@ -102,6 +102,7 @@ permissions. For a legal app, law and privacy doors come up often. Expect many P
 | `prd-work/` | **The work folder.** PM requests and answers, findings, decisions, the gap list, slices. | Agents and people. |
 | `prd-as-built/` | **What the code does today**, read from the code. Appears once there is code. | Nobody by hand. |
 | `prototype/` | **The clickable prototype**, Clavia. Plain JavaScript, sample data, no real backend. Deployed to Vercel. | The team, freely. |
+| `design/` | **The one true copy of the tokens and icons.** `node design/copy.mjs` copies them into `prototype/` and `app/`. See `design/README.md`. | Anyone. Never edit a copy. |
 | `app/` | The React app. | Through the line skills. |
 
 **The book's parts are fixed.** One part per main menu item, in menu order. Use these folder

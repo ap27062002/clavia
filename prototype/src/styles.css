@@ -1,62 +1,9 @@
 /* ================================================================
    Tokens — single light canvas, dark rail. Committed, no dark mode.
 ================================================================ */
-:root {
-  --bg: #FFFFFF;
-  /* pure white, top to bottom (15 Oct: "I want the background to be pure white no gradient"); was a sand fade at the foot */
-  --bg-grad: #FFFFFF;
-  --bg-sunk: #F4F2EF;
-  --surface: #FFFFFF;
-  --line: #E8E4DF;
-  --line-strong: #D8D3CC;
-  --line-soft: #F0EDE7;
-  --tint: #F4F2EF;
-  --text: #1A1A18;
-  --text-soft: #6B6862;
-  --text-faint: #9A968E;
+/* The tokens (colours, rail, radius, motion, fonts) are in tokens.css, made from
+   design/tokens.json at the repo root. Edit them there, then run `node design/copy.mjs`. */
 
-  /* rail — dark green, cream type */
-  --rail-bg: #0D1F16;
-  /* the pressed/hovered rail green. Referenced since the first pass and
-     never defined, so every `background: var(--rail-bg-active-solid)`
-     resolved to transparent — which is why the primary button vanished
-     the moment you hovered it. */
-  --rail-bg-active-solid: #16301F;
-  --rail-hover: rgba(227, 216, 194, 0.06);
-  --rail-active: rgba(227, 216, 194, 0.11);
-  --rail-line: rgba(227, 216, 194, 0.10);
-  /* official brand values — UnifyAssets/Color-Specifications */
-  --gold: #847347;
-  --gold-tint: #A19164;
-  --sand: #E3D8C2;
-  --cream: #E3D8C2;
-  --rail-text: rgba(227, 216, 194, 0.92);
-  --rail-text-soft: rgba(227, 216, 194, 0.68);
-  --rail-text-faint: rgba(227, 216, 194, 0.40);
-
-  --agent-purple: #8D75A8;
-  --agent-blue: #6879A0;
-  --agent-orange: #C0624A;
-
-  --radius: 8px;
-  --radius-lg: 12px;
-
-  /* rail geometry — chosen so icons and the logo do not move on collapse */
-  --rail-w: 280px;
-  --rail-pad: 12px;
-  --item-pad: 8px;
-
-  /* motion */
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --fast: 120ms;
-  --base: 220ms;
-  --slow: 340ms;
-
-  --font: "Geist", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
-  --serif: "Spectral", ui-serif, Georgia, "Times New Roman", serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
-}
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }

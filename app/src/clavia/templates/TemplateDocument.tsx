@@ -18,11 +18,11 @@ export default function TemplateDocument({
   onChipClick?: (key: string) => void
 }) {
   return (
-    <div className="cv-serif mx-auto max-w-2xl px-10 py-10 text-[15px] leading-7 text-[var(--cv-ink)]">
+    <div className="cv-serif mx-auto max-w-2xl px-10 py-10 text-[15px] leading-7 text-[var(--cv-text)]">
       {template.body.map((block, i) => {
         if ('h' in block) {
           return (
-            <h3 key={i} className="mt-6 mb-2 text-base font-semibold text-[var(--cv-ink)]">
+            <h3 key={i} className="mt-6 mb-2 text-base font-semibold text-[var(--cv-text)]">
               {block.h}
             </h3>
           )

@@ -50,10 +50,10 @@ export default function NewPlaybookDialog({
               onClick={w.run}
               className="flex items-start gap-3 rounded-lg border border-[var(--cv-line)] p-3 text-left hover:bg-[var(--cv-panel)]"
             >
-              <span className="mt-0.5 flex-none text-[var(--cv-ink-soft)]">{w.icon}</span>
+              <span className="mt-0.5 flex-none text-[var(--cv-text-soft)]">{w.icon}</span>
               <span>
-                <span className="block text-sm font-medium text-[var(--cv-ink)]">{w.name}</span>
-                <span className="block text-xs text-[var(--cv-ink-soft)]">{w.desc}</span>
+                <span className="block text-sm font-medium text-[var(--cv-text)]">{w.name}</span>
+                <span className="block text-xs text-[var(--cv-text-soft)]">{w.desc}</span>
               </span>
             </button>
           ))}

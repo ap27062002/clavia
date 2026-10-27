@@ -122,11 +122,11 @@ export default function PlaybookPage() {
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-4 border-b border-[var(--cv-line)] px-6 py-3">
         <div className="flex items-center gap-3">
-          <Link to="/playbooks" className="text-[var(--cv-ink-soft)] hover:text-[var(--cv-ink)]">
+          <Link to="/playbooks" className="text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]">
             <ArrowLeft size={16} />
           </Link>
-          <span className="text-base font-medium text-[var(--cv-ink)]">{playbook.name}</span>
-          <span className="text-xs text-[var(--cv-ink-soft)]">v{playbook.version}</span>
+          <span className="text-base font-medium text-[var(--cv-text)]">{playbook.name}</span>
+          <span className="text-xs text-[var(--cv-text-soft)]">v{playbook.version}</span>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => setVersionsOpen(true)}>
@@ -146,7 +146,7 @@ export default function PlaybookPage() {
           <div className="flex items-center gap-2 border-b border-[var(--cv-line)] px-3 py-2">
             {searchOpen ? (
               <>
-                <Search size={14} className="flex-none text-[var(--cv-ink-soft)]" />
+                <Search size={14} className="flex-none text-[var(--cv-text-soft)]" />
                 <Input
                   autoFocus
                   value={query}
@@ -154,14 +154,14 @@ export default function PlaybookPage() {
                   className="h-7 flex-1 border-none bg-transparent px-0 shadow-none focus-visible:ring-0"
                   placeholder="Search clauses"
                 />
-                <span className="flex-none text-xs text-[var(--cv-ink-soft)]">{matches ? matches.size : ''}</span>
+                <span className="flex-none text-xs text-[var(--cv-text-soft)]">{matches ? matches.size : ''}</span>
                 <button
                   type="button"
                   onClick={() => {
                     setQuery('')
                     setSearchOpen(false)
                   }}
-                  className="flex-none text-[var(--cv-ink-soft)] hover:text-[var(--cv-ink)]"
+                  className="flex-none text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]"
                 >
                   <X size={14} />
                 </button>
@@ -170,7 +170,7 @@ export default function PlaybookPage() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2 text-xs text-[var(--cv-ink-soft)] hover:text-[var(--cv-ink)]"
+                className="flex items-center gap-2 text-xs text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]"
               >
                 <Search size={14} /> Search
               </button>
@@ -185,7 +185,7 @@ export default function PlaybookPage() {
                   <button
                     type="button"
                     onClick={() => toggleFold(sec.name)}
-                    className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-semibold tracking-wide text-[var(--cv-ink-soft)] uppercase hover:bg-black/5"
+                    className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-semibold tracking-wide text-[var(--cv-text-soft)] uppercase hover:bg-black/5"
                   >
                     <ChevronDown size={12} className={folded ? '-rotate-90' : ''} />
                     {sec.number}. {sec.name}
@@ -202,10 +202,10 @@ export default function PlaybookPage() {
                           onDrop={() => onDrop(c.id)}
                           onClick={() => setSelected(c.id)}
                           className={`flex items-center gap-1.5 rounded-md px-2 py-1.5 pl-6 text-[13px] ${
-                            selected === c.id ? 'bg-[var(--cv-gold)]/15 font-medium text-[var(--cv-ink)]' : 'text-[var(--cv-ink)] hover:bg-black/5'
+                            selected === c.id ? 'bg-[var(--cv-gold)]/15 font-medium text-[var(--cv-text)]' : 'text-[var(--cv-text)] hover:bg-black/5'
                           } ${dim ? 'opacity-35' : ''}`}
                         >
-                          <GripVertical size={12} className="flex-none cursor-grab text-[var(--cv-ink-soft)]" />
+                          <GripVertical size={12} className="flex-none cursor-grab text-[var(--cv-text-soft)]" />
                           <span className="truncate">
                             {sec.number}.{i + 1} {c.topic}
                           </span>
@@ -220,21 +220,21 @@ export default function PlaybookPage() {
 
         <div className="min-w-0 flex-1 overflow-y-auto p-6">
           {!clause ? (
-            <p className="text-sm text-[var(--cv-ink-soft)]">No clauses yet. Add one to get started.</p>
+            <p className="text-sm text-[var(--cv-text-soft)]">No clauses yet. Add one to get started.</p>
           ) : (
             <div className="mx-auto max-w-2xl">
-              <h2 className="cv-serif mb-1 text-lg text-[var(--cv-ink)]">{clause.topic}</h2>
-              <p className="mb-4 text-sm text-[var(--cv-ink-soft)]">{clause.covers}</p>
+              <h2 className="cv-serif mb-1 text-lg text-[var(--cv-text)]">{clause.topic}</h2>
+              <p className="mb-4 text-sm text-[var(--cv-text-soft)]">{clause.covers}</p>
 
               {(['preferred', 'fallback', 'walkaway'] as const).map((pos) => (
                 <div key={pos} className={`mb-3 rounded-lg border p-3 ${POSITION_STYLE[pos]}`}>
-                  <div className="mb-1 text-xs font-semibold tracking-wide text-[var(--cv-ink-soft)] uppercase">
+                  <div className="mb-1 text-xs font-semibold tracking-wide text-[var(--cv-text-soft)] uppercase">
                     {POSITION_LABEL[pos]}
                   </div>
                   <EditableText
                     value={clause[pos]}
                     onSave={(v) => updateClause(playbook.id, clause.id, { [pos]: v })}
-                    className="text-sm text-[var(--cv-ink)]"
+                    className="text-sm text-[var(--cv-text)]"
                   />
                 </div>
               ))}
@@ -269,7 +269,7 @@ export default function PlaybookPage() {
             {Array.from({ length: playbook.version }, (_, i) => playbook.version - i).map((v) => (
               <div key={v} className="flex items-center justify-between rounded-md border border-[var(--cv-line)] px-3 py-2 text-sm">
                 <span>
-                  v{v} {v === playbook.version && <span className="text-[var(--cv-ink-soft)]">(current)</span>}
+                  v{v} {v === playbook.version && <span className="text-[var(--cv-text-soft)]">(current)</span>}
                 </span>
                 {v !== playbook.version && (
                   <Button variant="outline" size="sm" onClick={() => toast(`Restored v${v}`)}>

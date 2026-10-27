@@ -41,7 +41,7 @@ export default function TemplatesListScreen() {
   return (
     <div className="px-8 py-6">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="cv-serif text-xl text-[var(--cv-ink)]">Templates</h1>
+        <h1 className="cv-serif text-xl text-[var(--cv-text)]">Templates</h1>
         <Button onClick={() => setNewOpen(true)}>
           <Plus size={14} /> New Template
         </Button>
