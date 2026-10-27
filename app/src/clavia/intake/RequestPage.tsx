@@ -18,8 +18,8 @@ import { Tile } from '@/clavia/shared/cells'
 import { AssigneeButton, Due, LEGAL, StatusButton, daysFrom } from '@/clavia/intake/common'
 import CompareDialog, { type Side } from '@/clavia/intake/CompareDialog'
 import { compare, type Comparison } from '@/clavia/intake/compare'
-import word from '@/assets/clavia/brand/word.svg'
-import outlook from '@/assets/clavia/brand/outlook.svg'
+import word from '@/clavia/icons/brand/word.svg'
+import outlook from '@/clavia/icons/brand/outlook.svg'
 
 type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
 const TABS: [Tab, string][] = [

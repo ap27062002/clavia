@@ -7,57 +7,46 @@
 
 /* ---- styles.css ---- */
 .cv-app {
-  --bg: #FFFFFF;
-  
-  --bg-grad: #FFFFFF;
-  --bg-sunk: #F4F2EF;
-  --surface: #FFFFFF;
-  --line: #E8E4DF;
-  --line-strong: #D8D3CC;
-  --line-soft: #F0EDE7;
-  --tint: #F4F2EF;
-  --text: #1A1A18;
-  --text-soft: #6B6862;
-  --text-faint: #9A968E;
-
-  
-  --rail-bg: #0D1F16;
-  
-  --rail-bg-active-solid: #16301F;
-  --rail-hover: rgba(227, 216, 194, 0.06);
-  --rail-active: rgba(227, 216, 194, 0.11);
-  --rail-line: rgba(227, 216, 194, 0.10);
-  
-  --gold: #847347;
-  --gold-tint: #A19164;
-  --sand: #E3D8C2;
-  --cream: #E3D8C2;
-  --rail-text: rgba(227, 216, 194, 0.92);
-  --rail-text-soft: rgba(227, 216, 194, 0.68);
-  --rail-text-faint: rgba(227, 216, 194, 0.40);
-
-  --agent-purple: #8D75A8;
-  --agent-blue: #6879A0;
-  --agent-orange: #C0624A;
-
-  --radius: 8px;
-  --radius-lg: 12px;
-
-  
-  --rail-w: 280px;
-  --rail-pad: 12px;
-  --item-pad: 8px;
-
-  
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --fast: 120ms;
-  --base: 220ms;
-  --slow: 340ms;
-
-  --font: "Geist", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
-  --serif: "Spectral", ui-serif, Georgia, "Times New Roman", serif;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  /* the prototype's names, read from tokens.css (made from design/tokens.json) */
+  --bg: var(--cv-bg);
+  --bg-grad: var(--cv-bg-grad);
+  --bg-sunk: var(--cv-bg-sunk);
+  --surface: var(--cv-surface);
+  --line: var(--cv-line);
+  --line-strong: var(--cv-line-strong);
+  --line-soft: var(--cv-line-soft);
+  --tint: var(--cv-tint);
+  --text: var(--cv-text);
+  --text-soft: var(--cv-text-soft);
+  --text-faint: var(--cv-text-faint);
+  --rail-bg: var(--cv-rail-bg);
+  --rail-bg-active-solid: var(--cv-rail-bg-active-solid);
+  --rail-hover: var(--cv-rail-hover);
+  --rail-active: var(--cv-rail-active);
+  --rail-line: var(--cv-rail-line);
+  --gold: var(--cv-gold);
+  --gold-tint: var(--cv-gold-tint);
+  --sand: var(--cv-sand);
+  --cream: var(--cv-cream);
+  --rail-text: var(--cv-rail-text);
+  --rail-text-soft: var(--cv-rail-text-soft);
+  --rail-text-faint: var(--cv-rail-text-faint);
+  --agent-purple: var(--cv-agent-purple);
+  --agent-blue: var(--cv-agent-blue);
+  --agent-orange: var(--cv-agent-orange);
+  --radius: var(--cv-radius);
+  --radius-lg: var(--cv-radius-lg);
+  --rail-w: var(--cv-rail-w);
+  --rail-pad: var(--cv-rail-pad);
+  --item-pad: var(--cv-item-pad);
+  --ease: var(--cv-ease);
+  --ease-out: var(--cv-ease-out);
+  --fast: var(--cv-fast);
+  --base: var(--cv-base);
+  --slow: var(--cv-slow);
+  --font: var(--cv-font);
+  --serif: var(--cv-serif);
+  --mono: var(--cv-mono);
 }
 /* the frame (styles.css: body, .app, .main) — body's type settings live on .cv-app */
 .cv-app {

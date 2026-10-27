@@ -1,0 +1,22 @@
+{
+  "createdTime": 1792543210699,
+  "deleted": false,
+  "entityType": "e_solution",
+  "id": "e_6ad809ea14919005cd488483",
+  "lastModifiedBy": 60340,
+  "lastPlatformUpdateBy": 60340,
+  "lastPlatformUpdateOn": 1792543661633,
+  "modifiedTime": 1792543661633,
+  "ownerUserId": 60340,
+  "properties": {
+    "memory": "# Memory\n## Decisions\n## Corrections\n## Errors\n## Notes\n",
+    "name": "Legal Brain",
+    "description": "A new Code Builder app in the \"Legal Brain\" solution that reproduces, in idiomatic React, the Playbooks, Templates, Requests, Review and Settings areas of the Clavia legal product (currently a plain HTML/CSS/JS app at /Users/saumyapandey/Downloads/clavia). A legal team member opens the app, works a playbook, template, request or contract review exactly as they do in Clavia today, and the shared shell (rail nav, design tokens, branding) matches Clavia's look.",
+    "planId": "e_6ad80bac14919005cd488e23"
+  },
+  "standard": false,
+  "tags": [
+    "Nebula"
+  ],
+  "version": 2
+}

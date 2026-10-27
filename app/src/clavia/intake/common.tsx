@@ -6,11 +6,11 @@ import { INTAKE_STATUS, type IntakeRequest, type IntakeStatus } from '@/clavia/d
 import { useIntakeStore } from '@/clavia/data/intakeStore'
 import { Face } from '@/clavia/shared/Face'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import outlook from '@/assets/clavia/brand/outlook.svg'
-import teams from '@/assets/clavia/brand/teams.svg'
-import slack from '@/assets/clavia/brand/slack.svg'
-import salesforce from '@/assets/clavia/brand/salesforce.svg'
-import gmail from '@/assets/clavia/brand/gmail.svg'
+import outlook from '@/clavia/icons/brand/outlook.svg'
+import teams from '@/clavia/icons/brand/teams.svg'
+import slack from '@/clavia/icons/brand/slack.svg'
+import salesforce from '@/clavia/icons/brand/salesforce.svg'
+import gmail from '@/clavia/icons/brand/gmail.svg'
 
 export const LEGAL = [
   { name: 'Roger Bennett', role: 'General Counsel' },

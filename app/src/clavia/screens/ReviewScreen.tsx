@@ -32,7 +32,7 @@ export default function ReviewScreen() {
   if (!review) {
     return (
       <div className="flex h-full items-center justify-center p-10 text-center">
-        <p className="text-sm text-[var(--cv-ink-soft)]">No contract is open for review. Open “Review with Clavia” from a request.</p>
+        <p className="text-sm text-[var(--cv-text-soft)]">No contract is open for review. Open “Review with Clavia” from a request.</p>
       </div>
     )
   }
@@ -54,8 +54,8 @@ export default function ReviewScreen() {
   return (
     <div className="flex h-full flex-col">
       <header className="border-b border-[var(--cv-line)] px-6 py-3">
-        <h1 className="text-base font-medium text-[var(--cv-ink)]">{review.contractName}</h1>
-        <p className="mt-0.5 text-xs text-[var(--cv-ink-soft)]">{review.counterpartyLine}</p>
+        <h1 className="text-base font-medium text-[var(--cv-text)]">{review.contractName}</h1>
+        <p className="mt-0.5 text-xs text-[var(--cv-text-soft)]">{review.counterpartyLine}</p>
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -65,7 +65,7 @@ export default function ReviewScreen() {
 
         <div className="flex w-[420px] flex-none flex-col bg-[var(--cv-panel)]">
           <div className="border-b border-[var(--cv-line)] px-4 py-3">
-            <p className="text-xs text-[var(--cv-ink-soft)]">{review.exposureLine}</p>
+            <p className="text-xs text-[var(--cv-text-soft)]">{review.exposureLine}</p>
           </div>
 
           <div className="flex border-b border-[var(--cv-line)]">
@@ -75,7 +75,7 @@ export default function ReviewScreen() {
                 type="button"
                 onClick={() => setTab(k)}
                 className={`flex-1 px-3 py-2 text-sm font-medium ${
-                  tab === k ? 'border-b-2 border-[var(--cv-gold)] text-[var(--cv-ink)]' : 'text-[var(--cv-ink-soft)]'
+                  tab === k ? 'border-b-2 border-[var(--cv-gold)] text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)]'
                 }`}
               >
                 {k === 'playbook' ? 'Playbook' : 'Ask'}

@@ -8,7 +8,7 @@ import { useDraftStore } from '@/clavia/intake/draftStore'
 import { WHAT, needsDoc, ready } from '@/clavia/intake/requestDraft'
 import { CURRENT_USER, Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
-import salesforce from '@/assets/clavia/brand/salesforce.svg'
+import salesforce from '@/clavia/icons/brand/salesforce.svg'
 
 const REG_IC = '<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10M3.5 10h17L12 3.5z"/>'
 const Ic = ({ d, size = 16 }: { d: string; size?: number }) => (

@@ -14,7 +14,7 @@ import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
-import word from '@/assets/clavia/brand/word.svg'
+import word from '@/clavia/icons/brand/word.svg'
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 function CostRing({ total }: { total: number }) {

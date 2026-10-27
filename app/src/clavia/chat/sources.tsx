@@ -4,16 +4,16 @@
 // logo; web and the reasoning steps have no product behind them and keep a
 // line glyph. Adding a connector is one entry here.
 import type { SourceKey } from '@/clavia/chat/types'
-import box from '@/assets/clavia/brand/box.svg'
-import drive from '@/assets/clavia/brand/drive.svg'
-import gmail from '@/assets/clavia/brand/gmail.svg'
-import imanage from '@/assets/clavia/brand/imanage.svg'
-import outlook from '@/assets/clavia/brand/outlook.svg'
-import salesforce from '@/assets/clavia/brand/salesforce.svg'
-import sharepoint from '@/assets/clavia/brand/sharepoint.svg'
-import slack from '@/assets/clavia/brand/slack.svg'
-import teams from '@/assets/clavia/brand/teams.svg'
-import word from '@/assets/clavia/brand/word.svg'
+import box from '@/clavia/icons/brand/box.svg'
+import drive from '@/clavia/icons/brand/drive.svg'
+import gmail from '@/clavia/icons/brand/gmail.svg'
+import imanage from '@/clavia/icons/brand/imanage.svg'
+import outlook from '@/clavia/icons/brand/outlook.svg'
+import salesforce from '@/clavia/icons/brand/salesforce.svg'
+import sharepoint from '@/clavia/icons/brand/sharepoint.svg'
+import slack from '@/clavia/icons/brand/slack.svg'
+import teams from '@/clavia/icons/brand/teams.svg'
+import word from '@/clavia/icons/brand/word.svg'
 
 interface Source {
   label: string
