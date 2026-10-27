@@ -45,3 +45,74 @@ I re-counted `OBJ_clavia_*` after the build. The counts are identical to before:
 - **captureReporting is off on all 15 copies.** The sources have it on. With it off, Analytics/SQL can't see LB rows, and only rows saved after it is switched on reach Analytics. So decide **before** seeding.
 - **Routing-rule "value" conditions are strings** (`values: string[]`, kept as the source shape), so a number like 50000 is stored as "50000". Changing it to a number means changing the schema.
 - **Some rules can't be enforced by storage:** "exactly one of request or contract" on activity and document rows, and first_pass_flags being bounded by the clause count. An automation has to enforce them.
+
+---
+
+## Seed (config and playbooks), 2026-10-27
+
+Scope: picked by Sujal ("Config + playbooks") and confirmed in chat. Requests and contracts stay empty. Rohan's `OBJ_clavia_*` rows were only read.
+
+**Analytics reporting (captureReporting):** ON for all 15 LB objects, confirmed by a read of the settings. It was switched on before any row was written, so every seeded row reaches Analytics.
+
+### Rows per object
+
+| Object | Expected | Actual | Field-by-field match with source |
+|---|---|---|---|
+| OBJ_lb_member | 20 | 20 | yes (0 differences) |
+| OBJ_lb_counterparty | 12 | 12 | yes |
+| OBJ_lb_deal | 12 | 12 | yes |
+| OBJ_lb_workspace | 1 (`main`) | 1 | yes |
+| OBJ_lb_connector | 22 | 22 | yes |
+| OBJ_lb_routing_rule | 8 | 8 | yes, apart from the planned code change |
+| OBJ_lb_playbook | 5 | 5 | yes, plus the planned `applies_to` |
+| OBJ_lb_playbook_clause | 58 | 58 | yes |
+| OBJ_lb_playbook_version | 14 | 14 | yes (snapshots identical) |
+| OBJ_lb_request, _request_activity, _request_document, _document_version, _contract, _contract_review_clause | 0 (held) | 0 | — |
+
+All records keep their source key as the record id. `app_json` and `app_order` were left out.
+
+Members went in over two passes so that `invited_by` always points at a member already written: liam.oconnor → marcus-lee, ana.ruiz → roger-bennett.
+
+### Routing rules: before → after
+
+Every label had a matching code, so no rule was refused.
+
+| Rule | Change |
+|---|---|
+| nda-ours | type NDA → nda; paper ours unchanged |
+| large | type Contract review, Privacy → contract_review, privacy; value "250000" unchanged (string) |
+| privacy | type Privacy → privacy |
+| orders | type Drafting → drafting; mentions "order form" unchanged |
+| privacy-chan | source Slack → slack; where #ask-legal-privacy unchanged |
+| deal-desk | source Salesforce → salesforce; type Drafting → drafting |
+| marketing | team Marketing → marketing |
+| people | no change (mentions only; `on` stays false, as in the source) |
+
+### Playbook applies_to
+
+saas → [contract_review]; nda → [nda]; dpa → [privacy, contract_review]; services → [contract_review, drafting]; supplier → [contract_review]. `source_eb_*` is left empty on all 5.
+
+### Spot checks (all pass)
+
+- **Members:** liam.oconnor has invited_by marcus-lee; ana.ruiz has invited_by roger-bennett.
+- **Deal:** acme-corp-platform-expansion → counterparty acme-corp, owner daniel-okafor (both exist).
+- **Workspace:** `main` = "Lumen Legal", lumen.io, legal@lumen.io.
+- **Rule nda-ours:** type [nda], paper [ours].
+- **Rule deal-desk:** source [salesforce], type [drafting].
+- **Playbook saas:** applies_to [contract_review], published_version 4, status live.
+- **Clauses:** saas-liability ("Risk allocation", order 1) and saas-sla ("Service commitments", order 7).
+- **Version saas-v4:** number 4; its snapshot parses and holds 10 clauses.
+- **Lookups:** every lookup on a seeded row points at an existing LB row (93 checked by script, plus deal, rule, member and playbook owners). None points at an `OBJ_clavia_` row.
+
+### Rohan's objects unchanged
+
+Re-counted after the seed: 20, 12, 12, 1, 22, 5, 58, 14, 8, 14, 119, 16, 27, 12, 46, the same as before.
+
+### Failed rows
+
+None.
+
+### Notes
+
+- **Bulk upload input:** the bulk-upload input named in the brief (`records_file`) doesn't work on this tenant's record tool, so rows went inline in chunks.
+- **Analytics:** not yet confirmed that the new rows show up there; an Analytics count on LB Playbook Clause would confirm it.
