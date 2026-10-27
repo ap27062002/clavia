@@ -1,0 +1,290 @@
+{
+  "records": {
+    "e_6ae0c904b373722e3c1a7902": {
+      "createdTime": 1793116420810,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c904b373722e3c1a7902",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116420810,
+      "modifiedTime": 1793116420810,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_member",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c905b373722e3c1a790a": {
+      "createdTime": 1793116421048,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c905b373722e3c1a790a",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116421048,
+      "modifiedTime": 1793116421048,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_counterparty",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c905b373722e3c1a790f": {
+      "createdTime": 1793116421215,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c905b373722e3c1a790f",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116421215,
+      "modifiedTime": 1793116421215,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_workspace",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c905b373722e3c1a7914": {
+      "createdTime": 1793116421370,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c905b373722e3c1a7914",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116421370,
+      "modifiedTime": 1793116421370,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_connector",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c91eb373722e3c1a7b0d": {
+      "createdTime": 1793116446290,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c91eb373722e3c1a7b0d",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116446290,
+      "modifiedTime": 1793116446290,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_deal",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c91eb373722e3c1a7b16": {
+      "createdTime": 1793116446533,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c91eb373722e3c1a7b16",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116446533,
+      "modifiedTime": 1793116446533,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_playbook",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c91e33138b70eded7e8a": {
+      "createdTime": 1793116446718,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c91e33138b70eded7e8a",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116446718,
+      "modifiedTime": 1793116446718,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_routing_rule",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c94c33138b70eded818a": {
+      "createdTime": 1793116492034,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c94c33138b70eded818a",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116492034,
+      "modifiedTime": 1793116492034,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_playbook_clause",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c94cfe800f2db8a95823": {
+      "createdTime": 1793116492210,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c94cfe800f2db8a95823",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116492210,
+      "modifiedTime": 1793116492210,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_playbook_version",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c94c33138b70eded8193": {
+      "createdTime": 1793116492391,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c94c33138b70eded8193",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116492391,
+      "modifiedTime": 1793116492391,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_request",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c965b373722e3c1a87c4": {
+      "createdTime": 1793116517039,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c965b373722e3c1a87c4",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116517039,
+      "modifiedTime": 1793116517039,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_contract",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c965b373722e3c1a87c9": {
+      "createdTime": 1793116517274,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c965b373722e3c1a87c9",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116517274,
+      "modifiedTime": 1793116517274,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_request_document",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c987b373722e3c1a89f6": {
+      "createdTime": 1793116551283,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c987b373722e3c1a89f6",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116551283,
+      "modifiedTime": 1793116551283,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_document_version",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c98733138b70eded8577": {
+      "createdTime": 1793116551477,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c98733138b70eded8577",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116551477,
+      "modifiedTime": 1793116551477,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_contract_review_clause",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae0c98733138b70eded857b": {
+      "createdTime": 1793116551783,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae0c98733138b70eded857b",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793116551783,
+      "modifiedTime": 1793116551783,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "OBJ_lb_request_activity",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    }
+  },
+  "counters": {}
+}

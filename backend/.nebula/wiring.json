@@ -1,0 +1,111 @@
+{
+  "entities": [
+    {
+      "kind": "object",
+      "id": "OBJ_lb_member",
+      "name": "LB Member",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_counterparty",
+      "name": "LB Counterparty",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_workspace",
+      "name": "LB Workspace",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_connector",
+      "name": "LB Connector",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_routing_rule",
+      "name": "LB Routing Rule",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_deal",
+      "name": "LB Deal",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_playbook",
+      "name": "LB Playbook",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_playbook_clause",
+      "name": "LB Playbook Clause",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_request",
+      "name": "LB Request",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_playbook_version",
+      "name": "LB Playbook Version",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_contract",
+      "name": "LB Contract",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_request_document",
+      "name": "LB Request Document",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_contract_review_clause",
+      "name": "LB Contract Review Clause",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_request_activity",
+      "name": "LB Request Activity",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "OBJ_lb_document_version",
+      "name": "LB Document Version",
+      "version": 0,
+      "stale": false
+    }
+  ],
+  "edges": [],
+  "unknown": []
+}
