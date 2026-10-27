@@ -7,6 +7,9 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { NavIcon, type NavIconName } from '@/clavia/icons'
 import { CURRENT_USER, Face } from '@/clavia/shared/Face'
+import { useChatStore } from '@/clavia/chat/chatStore'
+import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 
 interface NavItem {
   to: string
@@ -35,6 +38,10 @@ export default function Shell() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const threads = useChatStore((s) => s.threads)
+  const artifact = useArtifactStore((s) => s.open)
+  const expanded = useArtifactStore((s) => s.expanded)
+  const artifactW = useArtifactStore((s) => s.width)
 
   return (
     <div className="cv-app app" data-rail={collapsed ? 'collapsed' : undefined}>
@@ -94,8 +101,21 @@ export default function Shell() {
                 />
               </span>
             </header>
-            {/* conversations land here once chat is ported (phase 2) */}
-            <div className="rail-group rail-fold" data-folded={!historyOpen} />
+            {/* conversations, newest first; the one open is marked like a nav item */}
+            <div className="rail-group rail-fold" data-folded={!historyOpen}>
+              {threads.map((t) => (
+                <button
+                  key={t.id}
+                  className="rail-item"
+                  type="button"
+                  aria-current={String(pathname === `/chat/${t.id}`) as 'true' | 'false'}
+                  onClick={() => navigate(`/chat/${t.id}`)}
+                >
+                  <span className="rail-item-label">{t.title}</span>
+                  <span className="rail-item-meta">{t.meta}</span>
+                </button>
+              ))}
+            </div>
           </section>
         </div>
 
@@ -107,10 +127,16 @@ export default function Shell() {
         </button>
       </nav>
 
-      <main className="main">
+      <main
+        className="main"
+        data-artifact={artifact ? 'open' : 'closed'}
+        data-expanded={String(!!artifact && expanded)}
+        style={artifactW ? ({ '--artifact-w': `${artifactW}px` } as React.CSSProperties) : undefined}
+      >
         <section className="view">
           <Outlet />
         </section>
+        <ArtifactPanel />
       </main>
     </div>
   )

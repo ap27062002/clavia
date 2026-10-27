@@ -31,14 +31,14 @@ function renderRedline(text: string) {
 
 export default function ContractPane({ review, marginNotes }: { review: ReviewRun; marginNotes: Record<string, string> }) {
   return (
-    <div className="cv-serif mx-auto max-w-xl px-8 py-8 text-[14.5px] leading-7 text-[var(--cv-ink)]">
+    <div className="cv-serif mx-auto max-w-xl px-8 py-8 text-[14.5px] leading-7 text-[var(--cv-text)]">
       <h2 className="mb-6 text-base font-semibold">{review.contractName}</h2>
       {review.contract.map((block) => (
         <div key={block.heading} className="relative mb-6">
           <h3 className="mb-1 text-[15px] font-semibold">{block.heading}</h3>
           <p>{renderRedline(block.redline)}</p>
           {marginNotes[block.heading] && (
-            <div className="mt-1 rounded-md border border-[var(--cv-gold)]/40 bg-[var(--cv-gold)]/10 px-2 py-1 text-xs text-[var(--cv-ink)]">
+            <div className="mt-1 rounded-md border border-[var(--cv-gold)]/40 bg-[var(--cv-gold)]/10 px-2 py-1 text-xs text-[var(--cv-text)]">
               <b>Margin note:</b> {marginNotes[block.heading]}
             </div>
           )}

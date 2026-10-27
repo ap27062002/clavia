@@ -1,16 +1,20 @@
 // Vault: sets of files kept together — uploaded here, or connected from a
-// document system. The list page; a vault's own page comes in a later phase.
+// document system. The list page; VaultPage is a vault's own.
 import { toast } from 'sonner'
-import { SEED_VAULTS, type Vault, type VaultSource } from '@/clavia/data/vaults'
+import { useNavigate } from 'react-router-dom'
+import type { Vault, VaultSource } from '@/clavia/data/vaults'
+import { useVaultStore } from '@/clavia/data/vaultStore'
+import { pbUid } from '@/clavia/data/playbookStore'
+import { CURRENT_USER } from '@/clavia/shared/Face'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { NameCell, OwnerCell, fmtDay } from '@/clavia/shared/cells'
 import { ClipGlyph } from '@/clavia/icons'
-import imanage from '@/assets/clavia/brand/imanage.svg'
-import sharepoint from '@/assets/clavia/brand/sharepoint.svg'
-import box from '@/assets/clavia/brand/box.svg'
-import drive from '@/assets/clavia/brand/drive.svg'
+import imanage from '@/clavia/icons/brand/imanage.svg'
+import sharepoint from '@/clavia/icons/brand/sharepoint.svg'
+import box from '@/clavia/icons/brand/box.svg'
+import drive from '@/clavia/icons/brand/drive.svg'
 
-const SOURCE: Record<VaultSource, { name: string; logo?: string }> = {
+export const SOURCE: Record<VaultSource, { name: string; logo?: string }> = {
   upload: { name: 'Uploaded' },
   imanage: { name: 'iManage', logo: imanage },
   sharepoint: { name: 'SharePoint', logo: sharepoint },
@@ -19,7 +23,7 @@ const SOURCE: Record<VaultSource, { name: string; logo?: string }> = {
 }
 
 const columns: ListColumn<Vault>[] = [
-  { key: 'name', label: 'Name', cellClass: 'pb-td-name', render: (v) => <NameCell name={v.name} tile="vault" />, sortValue: (v) => v.name.toLowerCase() },
+  { key: 'name', label: 'Name', cellClass: 'pb-td-name', render: (v) => <NameCell name={v.name || 'Untitled vault'} tile="vault" />, sortValue: (v) => v.name.toLowerCase() },
   {
     key: 'source',
     label: 'Source',
@@ -41,16 +45,24 @@ const tabs: ListTab<Vault>[] = [
   { key: 'linked', label: 'Connected', match: (v) => v.source !== 'upload' },
 ]
 
-const soon = () => toast('Opening a vault arrives in the next phase of the Clavia port.')
-
 export default function VaultListScreen() {
+  const vaults = useVaultStore((s) => s.vaults)
+  const add = useVaultStore((s) => s.add)
+  const remove = useVaultStore((s) => s.remove)
+  const navigate = useNavigate()
+  // a new vault is a page with its name waiting to be typed, not a form
+  const create = () => {
+    const id = pbUid('vault')
+    add({ id, name: '', source: 'upload', owner: CURRENT_USER, updated: new Date().toISOString(), description: '', files: [] })
+    navigate(`/vault/${id}`)
+  }
   return (
     <ListPage
       module
       title="Vault"
       newLabel="New Vault"
-      onNew={soon}
-      items={SEED_VAULTS}
+      onNew={create}
+      items={vaults}
       getId={(v) => v.id}
       columns={columns}
       tabs={tabs}
@@ -59,7 +71,19 @@ export default function VaultListScreen() {
       searchText={(v) => [v.name, v.description, v.owner, SOURCE[v.source].name].join(' ')}
       defaultSort={{ key: 'updated', dir: -1 }}
       emptyLabel="No vaults yet."
-      rowMenu={() => [{ label: 'Open', onSelect: soon }]}
+      rowHref={(v) => `/vault/${v.id}`}
+      rowMenu={() => [
+        { label: 'Open', onSelect: (v) => navigate(`/vault/${v.id}`) },
+        {
+          label: 'Delete',
+          danger: true,
+          separator: true,
+          onSelect: (v) => {
+            remove(v.id)
+            toast(`Deleted “${v.name || 'Untitled vault'}”`, { action: { label: 'Undo', onClick: () => add(v) } })
+          },
+        },
+      ]}
     />
   )
 }

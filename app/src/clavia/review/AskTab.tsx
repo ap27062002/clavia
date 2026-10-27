@@ -37,7 +37,7 @@ export default function AskTab({
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto p-4">
         {!staged && (
-          <div className="flex items-start gap-2 text-sm text-[var(--cv-ink)]">
+          <div className="flex items-start gap-2 text-sm text-[var(--cv-text)]">
             <ClaviaQuill tone="paper" size={16} className="mt-0.5 flex-none" />
             <p>
               Ask me to “flag the issues” or “redraft” a clause, and I’ll stage a suggestion card for each one.
@@ -48,7 +48,7 @@ export default function AskTab({
         {staged && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-[var(--cv-ink)]">
+              <p className="text-sm font-medium text-[var(--cv-text)]">
                 {redraftTarget ? 'Redraft suggestion' : `${staged.length} clause${staged.length === 1 ? '' : 's'} off position`}
               </p>
               {staged.length > 1 && (
@@ -66,7 +66,7 @@ export default function AskTab({
             {staged.map((c) => (
               <div key={c.clauseId} className="group rounded-lg border border-[var(--cv-line)] p-3">
                 <div className="mb-1 flex items-center justify-between">
-                  <h4 className="text-sm font-medium text-[var(--cv-ink)]">{c.topic}</h4>
+                  <h4 className="text-sm font-medium text-[var(--cv-text)]">{c.topic}</h4>
                   <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                     <button
                       type="button"
@@ -87,8 +87,8 @@ export default function AskTab({
                     </button>
                   </div>
                 </div>
-                <p className="mb-1 text-xs text-[var(--cv-ink-soft)]">{c.reasoning}</p>
-                <p className="rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-ink)]">{c.comment}</p>
+                <p className="mb-1 text-xs text-[var(--cv-text-soft)]">{c.reasoning}</p>
+                <p className="rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-text)]">{c.comment}</p>
               </div>
             ))}
           </div>

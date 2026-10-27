@@ -23,9 +23,9 @@ export default function RoutingRulesPage() {
                 onCheckedChange={(v) => setRules((all) => all.map((x) => (x.id === r.id ? { ...x, on: v } : x)))}
               />
               <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium text-[var(--cv-ink)]">{r.name}</div>
-                <div className="text-xs text-[var(--cv-ink-soft)]">{r.when}</div>
-                <div className="mt-0.5 text-xs text-[var(--cv-ink-soft)]">
+                <div className="text-[13.5px] font-medium text-[var(--cv-text)]">{r.name}</div>
+                <div className="text-xs text-[var(--cv-text-soft)]">{r.when}</div>
+                <div className="mt-0.5 text-xs text-[var(--cv-text-soft)]">
                   {r.assign ? `${r.assign} has it · ` : ''}
                   {HANDLE_LABEL[r.handle]} · due in {r.dueIn} working day{r.dueIn === 1 ? '' : 's'}
                 </div>
