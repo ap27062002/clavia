@@ -12,6 +12,8 @@ export type SourceKey =
   | 'doc'
   | 'edit'
   | 'playbook'
+  | 'project'
+  | 'template'
   | 'imanage'
   | 'sharepoint'
   | 'box'

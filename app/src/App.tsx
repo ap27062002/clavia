@@ -13,6 +13,8 @@ import HomeScreen from '@/clavia/home/HomeScreen'
 import ThreadScreen from '@/clavia/chat/ThreadScreen'
 import VaultListScreen from '@/clavia/vault/VaultListScreen'
 import ProjectsListScreen from '@/clavia/projects/ProjectsListScreen'
+import ProjectPage from '@/clavia/projects/ProjectPage'
+import VaultPage from '@/clavia/vault/VaultPage'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import '@/clavia/theme.css'
 import '@/clavia/clavia.css'
@@ -52,10 +54,12 @@ export default function App() {
               path="/agents/*"
               element={<PlannedPage title="Agents" phase={5} what="Agents that review, redline and research on legal's behalf." />}
             />
-            <Route path="/vault/*" element={<VaultListScreen />} />
+            <Route path="/vault" element={<VaultListScreen />} />
+            <Route path="/vault/:vaultId" element={<VaultPage />} />
             {/* Contracts: the module the reference once called Requests keeps its route */}
             <Route path="/requests/*" element={<RequestsScreen />} />
-            <Route path="/projects/*" element={<ProjectsListScreen />} />
+            <Route path="/projects" element={<ProjectsListScreen />} />
+            <Route path="/projects/:projectId" element={<ProjectPage />} />
             <Route path="/review/*" element={<ReviewScreen />} />
             <Route path="/settings/*" element={<SettingsScreen />} />
             <Route path="*" element={<Navigate to="/" replace />} />

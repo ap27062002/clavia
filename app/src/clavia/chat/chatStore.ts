@@ -25,6 +25,8 @@ interface ChatStore {
   start: (text: string) => string
   /** Adds the person's message to a thread and runs the assistant's turn. */
   ask: (threadId: string, text: string) => void
+  /** Adds a conversation made elsewhere (a project's chat, a draft from a template) unless it is there; returns its id. */
+  seed: (thread: Thread) => string
   /** The conversation a playbook is edited in, made the first time it is asked for; returns its id. */
   playbookThread: (pbId: string) => string | null
   rename: (threadId: string, title: string) => void
@@ -121,6 +123,10 @@ export const useChatStore = create<ChatStore>((set, get) => {
     ask: (threadId, text) => {
       append(threadId, { role: 'user', text })
       run(threadId, text)
+    },
+    seed: (thread) => {
+      if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))
+      return thread.id
     },
     playbookThread: (pbId) => {
       const id = pbThreadId(pbId)

@@ -118,11 +118,19 @@ type Cascade = 'apps' | 'skills' | 'agents' | 'projects'
 
 export default function Composer({
   mini = false,
+  noModel = false,
+  className = '',
+  rows,
   placeholder,
   ariaLabel,
   onSend,
 }: {
   mini?: boolean
+  /** One thing is answering here (a project's ask box), so there is no model to pick. */
+  noModel?: boolean
+  className?: string
+  /** The box's starting height; defaults to one line in a thread, two on Home. */
+  rows?: number
   placeholder: string
   ariaLabel: string
   /** Return false to keep what was typed (the message was not taken). */
@@ -366,7 +374,7 @@ export default function Composer({
   const appCount = apps.filter((a) => a.on).length
 
   return (
-    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}`}>
+    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${className ? ` ${className}` : ''}`}>
       <div className="modebar" hidden={!sorted.length}>
         {sorted.map((p) => (
           <span key={`${p.kind}:${p.label}`} className="modechip" title={`Remove ${p.label}`} onClick={() => removePill(p)}>
@@ -380,7 +388,7 @@ export default function Composer({
       </div>
       <textarea
         ref={box}
-        rows={mini ? 1 : 2}
+        rows={rows ?? (mini ? 1 : 2)}
         aria-label={ariaLabel}
         placeholder={hinted?.hint ?? placeholder}
         value={text}
@@ -475,7 +483,7 @@ export default function Composer({
           </div>
         </span>
         <span className="srcchips" />
-        <div className="mdl">
+        {!noModel && <div className="mdl">
           <button
             ref={mdlBtn}
             className={`mdlbtn${mdlOpen ? ' on' : ''}`}
@@ -514,7 +522,7 @@ export default function Composer({
               </button>
             ))}
           </div>
-        </div>
+        </div>}
         <button className="send" type="button" aria-label="Send" disabled={!canSend} onClick={submit}>
           <SendArrow />
         </button>

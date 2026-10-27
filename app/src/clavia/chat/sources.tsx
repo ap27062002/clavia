@@ -48,6 +48,12 @@ export const SOURCES: Record<SourceKey, Source> = {
     verb: 'Checked',
     icon: '<path d="M12 6.3C10.2 4.5 7.5 3.9 3 4.2V18.9C7.5 18.6 10.2 19.2 12 21C13.8 19.2 16.5 18.6 21 18.9V4.2C16.5 3.9 13.8 4.5 12 6.3Z"/><path d="M12 6.3V21"/>',
   },
+  project: { label: 'the project', verb: 'Read', icon: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>' },
+  template: {
+    label: 'the template',
+    verb: 'Used',
+    icon: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h3.5M14 12h1.5M8.5 16h2M12.5 16h3"/>',
+  },
   doc: { label: 'a document', verb: 'Wrote', icon: PEN_IC },
   edit: { label: 'the text', verb: 'Edited', icon: PEN_IC },
   imanage: { label: 'iManage', verb: 'Searched', brand: imanage, icon: DOC_IC },
@@ -70,6 +76,7 @@ export const SOURCES: Record<SourceKey, Source> = {
 /** While a step is in flight the summary is in the tense it is in. */
 export const DOING: Record<string, string> = {
   Searched: 'Searching',
+  Used: 'Using',
   Read: 'Reading',
   Applied: 'Applying',
   Checked: 'Checking',

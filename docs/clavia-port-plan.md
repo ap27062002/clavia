@@ -27,9 +27,10 @@ every phase ships something that looks finished.
 |---|---|---|---|
 | 1 | Shell (rail, collapse, History, account), New Chat greeting, list pages for Playbooks, Templates, Contracts, Vault, Projects; real quill mark; data parity for playbooks, vaults, projects, contracts | `index.html`, `styles.css`, `app.js` (nav), `quill.js/.css`, `playbooks.js/.css` (list), `modules.js/.css` (lists), `*-data.js` | In review (PR #1) |
 | 2 | Chat: composer (+ menu with sources, apps and Skills / Agents / Projects cascades, Create modes, pills, @ and / tokens, model picker), threads (title menu, rename, cost, Share), the trace, cites, cards, suggestions, History in the rail; scripted legal sessions | `composer.js/.css`, `app.js` (thread/home), `trace.js`, `styles.css` | In review (PR #2) |
-| 3 | Artifacts panel and split, and the playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `artifacts.js/.css`, `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | **This PR** |
-| 4 | Contracts and Intake: contract page, first pass, activity; Intake inbox, portal, rules, AI triage, compare; Templates and Vault/Project detail pages | `modules-work.js`, `intake-*.js`, `modules.js/.css` | Next |
-| 5 | Review pane (redline against playbook), Agents (gallery, builder, chats, routing), Skills, Settings restyle | `review.js/.css`, `agents*.js/.css`, `skills*.js`, `settings*.js/.css` | |
+| 3 | Artifacts panel and split, and the playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `artifacts.js/.css`, `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | In review (PR #3) |
+| 4a | Detail pages: Vault (files, Review table, Quick Look, add/remove), Project (ask box, items, add from), Template (kept and used: fields, blanks, fill from a sentence or a document, Create Draft, Open in Word) | `modules.js/.css`, `modules-work.js` (projects) | **This PR** |
+| 4b | Intake: inbox, portal, rules, AI triage, compare | `intake-*.js`, `modules-work.js` (intake), `settings-intake.js` | Next |
+| 5 | Contract page = the review pane (the document with its redline, checked against the playbook; first pass, rounds, activity), Agents (gallery, builder, chats, routing), Skills, Settings restyle | `review.js/.css`, `agents*.js/.css`, `skills*.js`, `settings*.js/.css` | |
 
 Out of scope for every phase: `_deck.html`, `_film.html`, `demo.html`, the brand
 motion studies and the design report — they are presentation material, not app.
@@ -83,3 +84,17 @@ motion studies and the design report — they are presentation material, not app
 - Not yet ported from the page: selecting text to ask for a change, dragging on
   the sheet itself and by section in the index, the resizable index edge, search
   hit highlighting, and proposals from reviews. They come with phase 5's review.
+
+## Phase 4a notes
+
+- The reference's contract page *is* its review pane (the document beside the
+  playbook check), so the contract page moves to phase 5 with Review; phase 4 is
+  split into 4a (the detail pages here) and 4b (Intake).
+- `ListPage` is now `ListPage` + `ListTable`: detail pages use the same table,
+  and a tab can show something other than rows (a vault's Review).
+- Vaults, projects and templates have stores; the template seed is regenerated
+  from the reference (its fuller bodies), keeping each template's version.
+- A project's chats and a template's Create Draft open as conversations (the
+  draft in the answer itself, since documents have no canvas yet).
+- `/vault/:id`, `/projects/:id`, `/templates/:id` and `/templates/:id/use`;
+  the old template pages are removed.
