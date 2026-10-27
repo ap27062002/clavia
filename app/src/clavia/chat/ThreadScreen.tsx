@@ -3,7 +3,7 @@
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import { costBand, costOf, threadCost, usd } from '@/clavia/chat/cost'
@@ -12,8 +12,9 @@ import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Glyph } from '@/clavia/chat/sources'
 import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread } from '@/clavia/chat/types'
-import { NavIcon } from '@/clavia/icons'
-import word from '@/assets/clavia/brand/word.svg'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
+import word from '@/clavia/icons/brand/word.svg'
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 function CostRing({ total }: { total: number }) {
@@ -88,12 +89,36 @@ function Prose({ text, cites, onCite }: { text: string; cites?: Cite[]; onCite: 
   )
 }
 
-function ArtifactCard({ a }: { a: ChatArtifact }) {
+/* a playbook opens beside the conversation; anything else goes to its page */
+function useOpenArtifact() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
+  const openRequest = useArtifactStore((s) => s.openRequest)
+  return (a: ChatArtifact) => {
+    const pb = a.kind === 'playbook' ? /^\/playbooks\/(.+)$/.exec(a.href)?.[1] : null
+    const rq = a.kind === 'request' ? /^\/chat\/rq-ses-(.+)$/.exec(a.href)?.[1] : null
+    if (pb) openPlaybook(pb, { route: pathname })
+    else if (rq) openRequest(rq, pathname)
+    else navigate(a.href)
+  }
+}
+
+function ArtifactCard({ a }: { a: ChatArtifact }) {
+  const openArtifact = useOpenArtifact()
   return (
-    <button className="artifact" type="button" onClick={() => navigate(a.href)}>
+    <button className="artifact" type="button" onClick={() => openArtifact(a)}>
       <span className="artifact-ico">
-        {a.kind === 'playbook' ? <NavIcon name="playbooks" className="ico" /> : <img src={word} alt="" aria-hidden="true" />}
+        {a.kind === 'playbook' ? (
+          <PlaybookMark />
+        ) : a.kind === 'request' ? (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6" fill="#FCFCFB" stroke="#D8D3CC" strokeWidth="1" />
+            <path d="M3.6 13.2h4.6l1.2 2.2h5.2l1.2-2.2h4.6" fill="none" stroke="#C9C3B9" strokeWidth="1" />
+          </svg>
+        ) : (
+          <img src={word} alt="" aria-hidden="true" />
+        )}
       </span>
       <span className="artifact-text">
         <span className="artifact-name">{a.name}</span>
@@ -285,6 +310,19 @@ export default function ThreadScreen() {
   const scroller = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const openRequest = useArtifactStore((s) => s.openRequest)
+  // a request being put together sits beside its conversation from the start
+  useEffect(() => {
+    const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null
+    if (draft) openRequest(draft, pathname)
+  }, [threadId, pathname, openRequest])
+  const onAsk = (t: string) => {
+    const open = /^open (rq-\d+)$/i.exec(t.trim())
+    if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)
+    if (thread) ask(thread.id, t)
+  }
   const closeMenu = useCallback(() => setMenu(null), [])
 
   // follow the conversation as it grows
@@ -362,7 +400,7 @@ export default function ThreadScreen() {
         <div className="thread-inner">
           {thread.messages.map((m, i) => (
             <Fragment key={i}>
-              <Turn m={m} onAsk={(t) => ask(thread.id, t)} openMenu={openMenu} />
+              <Turn m={m} onAsk={onAsk} openMenu={openMenu} />
             </Fragment>
           ))}
         </div>
@@ -393,9 +431,9 @@ export default function ThreadScreen() {
 
 /** The header's shortcut to the last thing this chat produced or pointed at. */
 function ArtifactShortcut({ a }: { a: ChatArtifact }) {
-  const navigate = useNavigate()
+  const openArtifact = useOpenArtifact()
   return (
-    <button className="icon-btn icon-btn-canvas" type="button" aria-label={`Open ${a.name}`} title={a.name} onClick={() => navigate(a.href)}>
+    <button className="icon-btn icon-btn-canvas" type="button" aria-label={`Open ${a.name}`} title={a.name} onClick={() => openArtifact(a)}>
       <MI g="files" />
     </button>
   )

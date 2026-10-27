@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { usePlaybookStore } from '@/clavia/data/playbookStore'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ClaviaQuill } from '@/clavia/Quill'
+import { CURRENT_USER } from '@/clavia/shared/Face'
 import { Copy, PenLine } from 'lucide-react'
 
 export default function NewPlaybookDialog({
@@ -20,7 +21,7 @@ export default function NewPlaybookDialog({
       id,
       name: 'Untitled playbook',
       status: 'draft',
-      owner: 'You',
+      owner: CURRENT_USER,
       updated: new Date().toISOString(),
       version: 1,
       description: '',
@@ -50,10 +51,10 @@ export default function NewPlaybookDialog({
               onClick={w.run}
               className="flex items-start gap-3 rounded-lg border border-[var(--cv-line)] p-3 text-left hover:bg-[var(--cv-panel)]"
             >
-              <span className="mt-0.5 flex-none text-[var(--cv-ink-soft)]">{w.icon}</span>
+              <span className="mt-0.5 flex-none text-[var(--cv-text-soft)]">{w.icon}</span>
               <span>
-                <span className="block text-sm font-medium text-[var(--cv-ink)]">{w.name}</span>
-                <span className="block text-xs text-[var(--cv-ink-soft)]">{w.desc}</span>
+                <span className="block text-sm font-medium text-[var(--cv-text)]">{w.name}</span>
+                <span className="block text-xs text-[var(--cv-text-soft)]">{w.desc}</span>
               </span>
             </button>
           ))}

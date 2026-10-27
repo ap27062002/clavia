@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "Legal Brain",
+    "slug": "legal-brain"
+  },
+  "folders": {
+    "book": "prd",
+    "work": "prd-work",
+    "as_built": "prd-as-built",
+    "frontend": "app",
+    "backend": ".",
+    "reference_docs": null
+  },
+  "reference": {
+    "aliases": [
+      "pm"
+    ],
+    "name": "the Legal Brain PM team",
+    "floor_decision": "pm-is-the-reference"
+  },
+  "code_reader": "unifyapps",
+  "atlas": {
+    "team_id": "8646676203",
+    "team_name": "Legal BRAIN",
+    "ticket_prefix": "LB",
+    "project_id": "3549480788",
+    "project_name": "Clavia",
+    "statuses": {
+      "dev-todo": "e_6ae09dc20852195826308c8d",
+      "design-todo": "e_6ae09dc20852195826308c85",
+      "in-dev": "e_6ae09dc25415356ac6e46eb9",
+      "dev-blocked": "e_6ae09dc20852195826308c9b",
+      "dev-review": "e_6ae09dc20852195826308c9a",
+      "done": "e_6ae09dc30852195826308c9f",
+      "awaiting-pm": "e_6ae09dc35415356ac6e46ec1"
+    },
+    "fields": {
+      "book_id": "e_634fd6f1c8f462fead867796",
+      "severity": "e_aff256273579136e650061ad",
+      "area": "e_efbd3b24e892bff303a11697",
+      "dev_category": "e_75f04c909919f9d70af3e50d",
+      "category": "e_f15bd1be633fc74e8194fe3d"
+    },
+    "options": {
+      "dev_category": {
+        "UI": "e_67bbbf4d8a30491460ce98d5",
+        "BE": "e_4b70001e6e5e679dd55240f3",
+        "UI+BE": "e_6f2b3865d64afedcff6ba220",
+        "Product": "e_b9053034eac409bb1210452b"
+      },
+      "category": {
+        "Bug": "e_d51dc5283d6365c312c865cf",
+        "Feature": "e_1ba00243fb3725d59cae62a3"
+      },
+      "severity": {
+        "law": "e_9fbec2cb086bd6940429f850",
+        "one-way-door": "e_d260ed2ab4d3c877d614c0e2",
+        "privacy": "e_98bb347b656df3c81f137c89",
+        "part-way": "e_6bec4472d37d0a6619167dde",
+        "normal": "e_a34f5cc7cae00f67256ec082"
+      },
+      "area_by_part": {
+        "part-1-chat": "e_4e975362997ddaab56f39882",
+        "part-2-playbooks": "e_2ea42c210e7d5be80f60ce43",
+        "part-3-templates": "e_a49d4e53ecfeac99a4fc6ca8",
+        "part-4-requests": "e_b9041a6b47ee68fcc53c1f40",
+        "part-5-agents": "e_4b8a557776d016bf1f9b60d9",
+        "part-6-vault": "e_f3c6489ebcbb973e1461a279",
+        "part-7-contracts": "e_6f8b147eaee282e3f4e4e75d",
+        "part-8-projects": "e_6632126c018883ffab27c779",
+        "part-9-settings": "e_9c889bd30a57e11b96bb489a"
+      }
+    }
+  }
+}
