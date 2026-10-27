@@ -15,6 +15,8 @@ import VaultListScreen from '@/clavia/vault/VaultListScreen'
 import ProjectsListScreen from '@/clavia/projects/ProjectsListScreen'
 import ProjectPage from '@/clavia/projects/ProjectPage'
 import VaultPage from '@/clavia/vault/VaultPage'
+import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
+import RequestPage from '@/clavia/intake/RequestPage'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import '@/clavia/theme.css'
 import '@/clavia/clavia.css'
@@ -46,10 +48,8 @@ export default function App() {
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
             <Route path="/playbooks/*" element={<PlaybooksScreen />} />
             <Route path="/templates/*" element={<TemplatesScreen />} />
-            <Route
-              path="/intake/*"
-              element={<PlannedPage title="Intake" phase={4} what="What the business asks legal for, triaged as it comes in." />}
-            />
+            <Route path="/intake" element={<IntakeListScreen />} />
+            <Route path="/intake/:requestId" element={<RequestPage />} />
             <Route
               path="/agents/*"
               element={<PlannedPage title="Agents" phase={5} what="Agents that review, redline and research on legal's behalf." />}

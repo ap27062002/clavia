@@ -28,8 +28,9 @@ every phase ships something that looks finished.
 | 1 | Shell (rail, collapse, History, account), New Chat greeting, list pages for Playbooks, Templates, Contracts, Vault, Projects; real quill mark; data parity for playbooks, vaults, projects, contracts | `index.html`, `styles.css`, `app.js` (nav), `quill.js/.css`, `playbooks.js/.css` (list), `modules.js/.css` (lists), `*-data.js` | In review (PR #1) |
 | 2 | Chat: composer (+ menu with sources, apps and Skills / Agents / Projects cascades, Create modes, pills, @ and / tokens, model picker), threads (title menu, rename, cost, Share), the trace, cites, cards, suggestions, History in the rail; scripted legal sessions | `composer.js/.css`, `app.js` (thread/home), `trace.js`, `styles.css` | In review (PR #2) |
 | 3 | Artifacts panel and split, and the playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `artifacts.js/.css`, `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | In review (PR #3) |
-| 4a | Detail pages: Vault (files, Review table, Quick Look, add/remove), Project (ask box, items, add from), Template (kept and used: fields, blanks, fill from a sentence or a document, Create Draft, Open in Word) | `modules.js/.css`, `modules-work.js` (projects) | **This PR** |
-| 4b | Intake: inbox, portal, rules, AI triage, compare | `intake-*.js`, `modules-work.js` (intake), `settings-intake.js` | Next |
+| 4a | Detail pages: Vault (files, Review table, Quick Look, add/remove), Project (ask box, items, add from), Template (kept and used: fields, blanks, fill from a sentence or a document, Create Draft, Open in Word) | `modules.js/.css`, `modules-work.js` (projects) | In review (PR #4) |
+| 4b | Intake: the list (views, filters, status and assignee in place) and the request page (overview with Clavia's summary, documents, Word comments, details, deal team, activity, ask box; the document beside it at any version) | `modules-work.js` (intakeView, intakePage), `intake-docs.js`, `intake-demo.js` | **This PR** |
+| 4c | Intake, the rest: Submit with Clavia (the chat that builds a request), the requester's portal, Compare between versions, rounds against the playbook, comment threads on the document | `intake-ai.js`, `intake-portal.js`, `intake-compare.js`, `modules-work.js` (rounds) | Next |
 | 5 | Contract page = the review pane (the document with its redline, checked against the playbook; first pass, rounds, activity), Agents (gallery, builder, chats, routing), Skills, Settings restyle | `review.js/.css`, `agents*.js/.css`, `skills*.js`, `settings*.js/.css` | |
 
 Out of scope for every phase: `_deck.html`, `_film.html`, `demo.html`, the brand
@@ -98,3 +99,16 @@ motion studies and the design report — they are presentation material, not app
   draft in the answer itself, since documents have no canvas yet).
 - `/vault/:id`, `/projects/:id`, `/templates/:id` and `/templates/:id/use`;
   the old template pages are removed.
+
+## Phase 4b notes
+
+- **The seed is the reference's own.** Intake data is built at runtime in the
+  reference by many functions (seeds, stories, splits, channels, rules). Rather
+  than port them, the reference's scripts were evaluated once in Node — with a
+  stub for the DOM — and `mxIntake()`'s result written to `data/intake.ts`:
+  14 requests with their documents (every version's text), activity, people,
+  Word comments, pipelines and counterparty facts. Dates are as of 27 Oct 2026.
+- New Request opens a blank request to fill in; the reference's Submit with
+  Clavia chat comes in 4c, as do Compare, rounds and threaded comments.
+- The Contracts module's own pages (contract detail, Review) stay as they are
+  until phase 5.
