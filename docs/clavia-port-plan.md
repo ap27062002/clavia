@@ -26,9 +26,9 @@ every phase ships something that looks finished.
 | Phase | Scope | Reference sources | Status |
 |---|---|---|---|
 | 1 | Shell (rail, collapse, History, account), New Chat greeting, list pages for Playbooks, Templates, Contracts, Vault, Projects; real quill mark; data parity for playbooks, vaults, projects, contracts | `index.html`, `styles.css`, `app.js` (nav), `quill.js/.css`, `playbooks.js/.css` (list), `modules.js/.css` (lists), `*-data.js` | In review (PR #1) |
-| 2 | Chat: composer (+ menu with sources, apps and Skills / Agents / Projects cascades, Create modes, pills, @ and / tokens, model picker), threads (title menu, rename, cost, Share), the trace, cites, cards, suggestions, History in the rail; scripted legal sessions | `composer.js/.css`, `app.js` (thread/home), `trace.js`, `styles.css` | **This PR** |
-| 3 | Artifacts panel and split, and the playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `artifacts.js/.css`, `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | Next |
-| 4 | Contracts and Intake: contract page, first pass, activity; Intake inbox, portal, rules, AI triage, compare; Templates and Vault/Project detail pages | `modules-work.js`, `intake-*.js`, `modules.js/.css` | |
+| 2 | Chat: composer (+ menu with sources, apps and Skills / Agents / Projects cascades, Create modes, pills, @ and / tokens, model picker), threads (title menu, rename, cost, Share), the trace, cites, cards, suggestions, History in the rail; scripted legal sessions | `composer.js/.css`, `app.js` (thread/home), `trace.js`, `styles.css` | In review (PR #2) |
+| 3 | Artifacts panel and split, and the playbook as an artifact: clause index with sections and drag, the sheet (Starting Position / Not acceptable / Fallback 2…), versions, Edit with Chat, Publish | `artifacts.js/.css`, `playbook-view.js`, `playbooks.css`, `playbook-demo.js` | **This PR** |
+| 4 | Contracts and Intake: contract page, first pass, activity; Intake inbox, portal, rules, AI triage, compare; Templates and Vault/Project detail pages | `modules-work.js`, `intake-*.js`, `modules.js/.css` | Next |
 | 5 | Review pane (redline against playbook), Agents (gallery, builder, chats, routing), Skills, Settings restyle | `review.js/.css`, `agents*.js/.css`, `skills*.js`, `settings*.js/.css` | |
 
 Out of scope for every phase: `_deck.html`, `_film.html`, `demo.html`, the brand
@@ -62,3 +62,24 @@ motion studies and the design report — they are presentation material, not app
   an agent endpoint) is available.
 - The artifacts panel moved to phase 3, where its first real use — the playbook
   as an artifact — lands with it.
+
+## Phase 3 notes
+
+- **The canvas column.** `#main` is the reference's grid again — view, split,
+  panel — and `artifact/artifactStore.ts` says what it shows. An artifact belongs
+  to the route it was opened for; moving to another page closes it, as the
+  reference's `go()` does. The split drags the panel's width.
+- **A playbook is an artifact.** `/playbooks/:id` opens it full screen over the
+  list (name menu, Edit with Chat, Publish). Edit with Chat opens its own
+  conversation (`/chat/pb-ses-<id>`) with the playbook docked beside it (version
+  menu, Publish, full screen, close); answer cards for a playbook open it there.
+- **Versions** live on the playbook (`versions`, `published`), seeded with a past
+  the way the reference seeds one. Typing changes the latest version; a change
+  asked for in chat (`playbooks/playbookChat.ts` — hard line, a shorter term,
+  another fallback, a new clause) makes a new one and marks the clause; an older
+  version reads only, with Back to latest and Restore.
+- **Data.** Clauses carry `fallbacks[]` (the reference's shape) in place of the
+  single `fallback`; the old playbook page is gone.
+- Not yet ported from the page: selecting text to ask for a change, dragging on
+  the sheet itself and by section in the index, the resizable index edge, search
+  hit highlighting, and proposals from reviews. They come with phase 5's review.

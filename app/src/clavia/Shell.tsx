@@ -8,6 +8,8 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import { NavIcon, type NavIconName } from '@/clavia/icons'
 import { CURRENT_USER, Face } from '@/clavia/shared/Face'
 import { useChatStore } from '@/clavia/chat/chatStore'
+import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 
 interface NavItem {
   to: string
@@ -37,6 +39,9 @@ export default function Shell() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const threads = useChatStore((s) => s.threads)
+  const artifact = useArtifactStore((s) => s.open)
+  const expanded = useArtifactStore((s) => s.expanded)
+  const artifactW = useArtifactStore((s) => s.width)
 
   return (
     <div className="cv-app app" data-rail={collapsed ? 'collapsed' : undefined}>
@@ -122,10 +127,16 @@ export default function Shell() {
         </button>
       </nav>
 
-      <main className="main">
+      <main
+        className="main"
+        data-artifact={artifact ? 'open' : 'closed'}
+        data-expanded={String(!!artifact && expanded)}
+        style={artifactW ? ({ '--artifact-w': `${artifactW}px` } as React.CSSProperties) : undefined}
+      >
         <section className="view">
           <Outlet />
         </section>
+        <ArtifactPanel />
       </main>
     </div>
   )

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { usePlaybookStore } from '@/clavia/data/playbookStore'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ClaviaQuill } from '@/clavia/Quill'
+import { CURRENT_USER } from '@/clavia/shared/Face'
 import { Copy, PenLine } from 'lucide-react'
 
 export default function NewPlaybookDialog({
@@ -20,7 +21,7 @@ export default function NewPlaybookDialog({
       id,
       name: 'Untitled playbook',
       status: 'draft',
-      owner: 'You',
+      owner: CURRENT_USER,
       updated: new Date().toISOString(),
       version: 1,
       description: '',
