@@ -4703,3 +4703,18 @@ body[data-bare] .br-pane { display: none; }
 .mx-rqf textarea.mx-rqf-in, textarea.mx-rqf-in.mx-rqf-ta { padding: 12px 16px; line-height: 1.5; resize: none; }
 @keyframes rqb-new { 0%, 30% { background: #FBF3DF; } 100% { background: transparent; } }
 @keyframes rqb-dot { 0%, 80%, 100% { opacity: .35; transform: none; } 40% { opacity: 1; transform: translateY(-2px); } }
+
+/* ---- the agent's draft canvas (DraftCanvas, /assistant/draft/:requestId) ---- */
+/* The request panel in a 400–600px iframe: the desktop padding of .rqart + .rqb-page eats
+   96px of a 400px frame, and the details grid's 130px label column leaves the value
+   nothing. The media query reads the IFRAME's width, which is the width that matters. */
+.rqcv { padding: 18px 16px 28px; }
+.rqcv .rqb-page { padding: 20px 20px 26px; border-radius: 12px; }
+.rqcv .rqb-title { font-size: 21px; }
+.rqcv .rqv + .rqv { margin-top: 20px; }
+/* A quiet aside under a section. NOT .rqv-faint: that carries a '·' separator meant for a
+   run of facts on one line, and on its own paragraph it reads as a stray bullet. */
+.rqcv-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-faint); }
+@media (max-width: 560px) {
+  .rqcv .rqv .rqd-c { grid-template-columns: 1fr; align-items: start; gap: 1px; padding: 6px 0; }
+}

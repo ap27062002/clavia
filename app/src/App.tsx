@@ -19,6 +19,7 @@ import VaultPage from '@/clavia/vault/VaultPage'
 import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
 import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
+import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import '@/clavia/theme.css'
 import '@/clavia/clavia.css'
@@ -54,6 +55,14 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           {/* the requester's own view of a request: no rail, nothing internal */}
           <Route path="/intake/:requestId/requester" element={<RequesterPortal />} />
+          {/* The Clavia Intake agent's CANVAS TARGET: `Legal Intake | Update Draft` pushes
+              `{ type: 'iframe', src: '/assistant/draft/<legal_request row id>' }`, so this
+              renders inside the copilot's canvas, beside the thread. Outside <Shell> for
+              the same reason the requester portal is — the rail would be a second app
+              shell inside a 400–600px panel, and its links lead out of the iframe. Not
+              lazy: the screen is one component and a read, and the `/assistant` route
+              above states what makes lazy worth it there. */}
+          <Route path="/assistant/draft/:requestId" element={<DraftCanvas />} />
           <Route element={<Shell />}>
             <Route index element={<HomeScreen />} />
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
