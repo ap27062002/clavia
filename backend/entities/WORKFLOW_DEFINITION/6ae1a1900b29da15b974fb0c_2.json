@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae1a1900b29da15b974fb0c",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a1900b29da15b974fb0c",
-  "version": 1,
-  "cachedAt": "2026-10-28T13:24:29.413Z",
+  "version": 2,
+  "cachedAt": "2026-10-28T14:00:12.524Z",
   "source": "solution-refresh",
   "ref": {
     "id": "6ae1a1900b29da15b974fb0c",
@@ -15,17 +15,17 @@
     "appsUsed": [],
     "createdTime": 1793171856372,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793193418893,
+      "deployedAt": 1793195545166,
       "deployedBy": 109625,
-      "deployedDefinitionId": "6ae1f5ca75c9f42185404714",
-      "deploymentNotes": "LB-73: open a contract from legal_request (input request_id; request_key kept as alias on number) instead of OBJ_lb_request; refuses when legal_request.contractId is set; requester/counterparty matched case-insensitively (left out when no match); writes legalRequestId (not request), writes contractId back to the request, logs one legal_activity row, passes request_id to match_contract. [nebula task t_23c51c530462]",
+      "deployedDefinitionId": "6ae1fe18aa744f619903d9d0",
+      "deploymentNotes": "LB-73: open_from_request now copies the request's legal_document rows into OBJ_lb_request_document / OBJ_lb_document_version (keys <contract>-d<k>, -v<n>, existing keys skipped) before match_contract, and adds \"Copied d document(s), v version(s).\" to the success message. Inputs/outputs unchanged. [nebula task t_ad927bb95eb5]",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 1
+      "version": 3,
+      "workflowVersion": 2
     },
-    "description": "Opens a contract from an intake request (legal_request, by request_id or by its number as request_key): refuses an unknown request or one whose contractId is already set, maps the request type to a contract type, creates contract REQ-nnn (next free number) linked by legalRequestId, writes the key back to the request's contractId, logs one legal_activity row, then calls LB | playbook.match_contract and returns that result.",
+    "description": "Opens a contract from an intake request (legal_request, by request_id or by its number as request_key): refuses an unknown request or one whose contractId is already set, maps the request type to a contract type, creates contract REQ-nnn (next free number) linked by legalRequestId, writes the key back to the request's contractId, logs one legal_activity row, copies the request's legal_document rows into OBJ_lb_request_document / OBJ_lb_document_version (keys <contract>-d<k>, -v<n>; existing keys skipped), then calls LB | playbook.match_contract and returns that result.",
     "edges": [
       {
         "fromNodeId": "n_gdhaw",
@@ -191,7 +191,79 @@
         "fromNodeId": "n_kpxia",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_k7p9d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k7p9d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5hv3d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5hv3d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_h2vsd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_h2vsd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_abp2q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_abp2q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xeqpc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xeqpc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9vmnm",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_xeqpc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_88sdb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9vmnm",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xeqpc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_88sdb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w9w7v",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_88sdb",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_tj363",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w9w7v",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_88sdb",
         "type": "next"
       },
       {
@@ -205,9 +277,9 @@
     "id": "6ae1a1900b29da15b974fb0c",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793193418894,
+    "lastPlatformUpdateOn": 1793195545167,
     "lcName": "lb | contract.open_from_request",
-    "modifiedTime": 1793193418894,
+    "modifiedTime": 1793195545167,
     "name": "LB | contract.open_from_request",
     "nodes": [
       {
@@ -466,7 +538,8 @@
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -506,7 +579,8 @@
           "fields": [
             "properties.member_key",
             "properties.email"
-          ]
+          ],
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -546,7 +620,8 @@
           "fields": [
             "properties.counterparty_key",
             "properties.name"
-          ]
+          ],
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -597,7 +672,8 @@
           "readThroughSessionVariables": false,
           "fields": [
             "properties.contract_key"
-          ]
+          ],
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -1049,7 +1125,8 @@
           "readThroughSessionVariables": false,
           "fields": [
             "properties.contract_key"
-          ]
+          ],
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -1294,6 +1371,491 @@
       },
       {
         "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_k7p9d",
+        "index": 21,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_uawhn.outputs.result.request_id }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 200,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the request's documents",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_5hv3d",
+        "index": 22,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_contract",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_b92d8.outputs.contract_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_request_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1000,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.document_key"
+          ],
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the contract's document rows that already exist",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_h2vsd",
+        "index": 23,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_version_key",
+                "filter": {
+                  "operator": "STARTS_WITH",
+                  "value": "{{ n_b92d8.outputs.contract_key }}-d"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_document_version",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1000,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.version_key"
+          ],
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the contract's version rows that already exist",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_abp2q",
+        "index": 24,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "docs": {
+                "type": "array",
+                "title": "Docs",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "document_key": {
+                      "type": "string",
+                      "title": "Document key"
+                    },
+                    "contract": {
+                      "type": "string",
+                      "title": "Contract"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "side": {
+                      "type": "string",
+                      "title": "Side"
+                    },
+                    "current_version": {
+                      "type": "integer",
+                      "title": "Current version"
+                    },
+                    "doc_order": {
+                      "type": "integer",
+                      "title": "Order"
+                    }
+                  }
+                }
+              },
+              "versions": {
+                "type": "array",
+                "title": "Versions",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "version_key": {
+                      "type": "string",
+                      "title": "Version key"
+                    },
+                    "document": {
+                      "type": "string",
+                      "title": "Document"
+                    },
+                    "number": {
+                      "type": "integer",
+                      "title": "Number"
+                    },
+                    "name": {
+                      "type": "string",
+                      "title": "Name"
+                    },
+                    "side": {
+                      "type": "string",
+                      "title": "Side"
+                    },
+                    "by_label": {
+                      "type": "string",
+                      "title": "By label"
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "title": "Created at"
+                    },
+                    "file_name": {
+                      "type": "string",
+                      "title": "File name"
+                    },
+                    "is_redline": {
+                      "type": "boolean",
+                      "title": "Is redline"
+                    },
+                    "note": {
+                      "type": "string",
+                      "title": "Note"
+                    }
+                  }
+                }
+              },
+              "doc_count": {
+                "type": "integer",
+                "title": "Doc count"
+              },
+              "version_count": {
+                "type": "integer",
+                "title": "Version count"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              }
+            },
+            "required": [
+              "docs",
+              "versions",
+              "doc_count",
+              "version_count",
+              "message"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "contract_key": {
+                "type": "string",
+                "title": "Contract key"
+              },
+              "base_message": {
+                "type": "string",
+                "title": "Base message"
+              },
+              "documents": {
+                "type": "array",
+                "title": "Documents",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "requests": {
+                "type": "array",
+                "title": "Requests",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "existing_docs": {
+                "type": "array",
+                "title": "Existing docs",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "existing_versions": {
+                "type": "array",
+                "title": "Existing versions",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef toLong = { v -> (v instanceof Number) ? (v as Number).longValue() : (txt(v).isLong() ? (txt(v) as Long) : null) }\ndef now = System.currentTimeMillis()\ndef ck = txt(val('contract_key'))\ndef baseMsg = txt(val('base_message'))\ndef rows = (val('documents') ?: []) as List\ndef reqs = (val('requests') ?: []) as List\ndef cpName = reqs.isEmpty() ? '' : txt(props(reqs[0])['counterpartyName'])\ndef haveDocs = (((val('existing_docs') ?: []) as List).collect { txt(props(it)['document_key']) }) as Set\ndef haveVers = (((val('existing_versions') ?: []) as List).collect { txt(props(it)['version_key']) }) as Set\ndef live = rows.findAll { it instanceof Map && props(it)['removed'] != true && txt(props(it)['removed']).toLowerCase() != 'true' }\nlive = live.sort { a, b ->\n  def ca = toLong(a['cTm'] ?: props(a)['cTm']) ?: 0L\n  def cb = toLong(b['cTm'] ?: props(b)['cTm']) ?: 0L\n  ca <=> cb ?: txt(a['id']) <=> txt(b['id'])\n}\ndef docs = []\ndef vers = []\ndef k = 0\nlive.each { row ->\n  k++\n  def p = props(row)\n  def dk = ck + '-d' + k\n  def vs = ((p['versions'] instanceof List) ? p['versions'] : []).findAll { it instanceof Map }\n  def maxN = 0L\n  def latest = null\n  def i = 0\n  def planned = []\n  vs.each { v ->\n    i++\n    def n = toLong(v['n']) ?: (i as Long)\n    if (n >= maxN) { maxN = n; latest = v }\n    planned << [v: v, n: n]\n  }\n  def lw = latest == null ? '' : txt(latest['whose']).toLowerCase()\n  def cur = toLong(p['currentVersion']) ?: maxN\n  def title = txt(p['title'])\n  if (title.isEmpty()) title = 'Document ' + k\n  if (!haveDocs.contains(dk)) {\n    docs << [document_key: dk, contract: ck, title: title, side: ((lw == 'ours' || lw == 'theirs') ? lw : ''),\n      current_version: cur, doc_order: k]\n  }\n  def artifact = txt(p['artifactId'])\n  def docId = txt(row['id'])\n  planned.each { pv ->\n    def v = pv.v\n    def n = pv.n\n    def vk = dk + '-v' + n\n    if (haveVers.contains(vk)) return\n    def whose = txt(v['whose']).toLowerCase()\n    def by = (v['by'] instanceof Map) ? v['by'] : [:]\n    def byLabel = txt(by['name'])\n    if (byLabel.isEmpty()) byLabel = (whose == 'clavia') ? 'Clavia' : (cpName.isEmpty() ? 'Counterparty' : cpName)\n    def file = (v['file'] instanceof Map) ? v['file'] : [:]\n    def red = (v['redline'] instanceof List && !(v['redline'] as List).isEmpty()) || (v['changes'] instanceof List && !(v['changes'] as List).isEmpty())\n    def name = txt(v['name'])\n    if (name.isEmpty()) name = 'Version ' + n\n    vers << [version_key: vk, document: dk, number: n, name: name,\n      side: ((whose == 'ours' || whose == 'theirs') ? whose : ''), by_label: byLabel,\n      created_at: (toLong(v['at']) ?: now), file_name: txt(file['name']), is_redline: red,\n      note: 'Text lives in the editable doc artifact ' + (artifact.isEmpty() ? '(none)' : artifact) + ' (legal_document ' + docId + ' v' + n + '); read it via Doc API once LB-76 is unblocked.']\n  }\n}\ndef msg = baseMsg\nif (!live.isEmpty()) msg = msg + ' Copied ' + docs.size() + ' document(s), ' + vers.size() + ' version(s).'\nresult = [docs: docs, versions: vers, doc_count: docs.size(), version_count: vers.size(), message: msg]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "contract_key": "{{ n_b92d8.outputs.contract_key }}",
+            "base_message": "{{ n_b92d8.outputs.message }}",
+            "documents": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_k7p9d.outputs.objects }}",
+              "items": "{{ n_k7p9d.outputs.objects[0] }}"
+            },
+            "requests": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_xwu4z.outputs.objects }}",
+              "items": "{{ n_xwu4z.outputs.objects[0] }}"
+            },
+            "existing_docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_5hv3d.outputs.objects }}",
+              "items": "{{ n_5hv3d.outputs.objects[0] }}"
+            },
+            "existing_versions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_h2vsd.outputs.objects }}",
+              "items": "{{ n_h2vsd.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Plan the document and version rows to copy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_xeqpc",
+        "index": 25,
+        "inputs": {
+          "listSource": "{{ n_abp2q.outputs.result.docs }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Copy each document row",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xeqpc@c3i0u-1@l",
+        "id": "n_9vmnm",
+        "index": 26,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request_document",
+          "skipIfBlank": true,
+          "inlineRefresh": false,
+          "record": {
+            "document_key": "{{ n_xeqpc.outputs.item.document_key }}",
+            "contract": "{{ n_xeqpc.outputs.item.contract }}",
+            "title": "{{ n_xeqpc.outputs.item.title }}",
+            "side": "{{ n_xeqpc.outputs.item.side }}",
+            "current_version": "{{ n_xeqpc.outputs.item.current_version }}",
+            "doc_order": "{{ n_xeqpc.outputs.item.doc_order }}"
+          },
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the contract's document row",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_88sdb",
+        "index": 27,
+        "inputs": {
+          "listSource": "{{ n_abp2q.outputs.result.versions }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Copy each version row",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_88sdb@c3i0u-1@l",
+        "id": "n_w9w7v",
+        "index": 28,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_document_version",
+          "skipIfBlank": true,
+          "inlineRefresh": false,
+          "record": {
+            "version_key": "{{ n_88sdb.outputs.item.version_key }}",
+            "document": "{{ n_88sdb.outputs.item.document }}",
+            "number": "{{ n_88sdb.outputs.item.number }}",
+            "name": "{{ n_88sdb.outputs.item.name }}",
+            "side": "{{ n_88sdb.outputs.item.side }}",
+            "by_label": "{{ n_88sdb.outputs.item.by_label }}",
+            "created_at": "{{ n_88sdb.outputs.item.created_at }}",
+            "file_name": "{{ n_88sdb.outputs.item.file_name }}",
+            "is_redline": "{{ n_88sdb.outputs.item.is_redline }}",
+            "note": "{{ n_88sdb.outputs.item.note }}"
+          },
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the document's version row",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_call_automation",
           "type": "APPLICATION"
@@ -1303,7 +1865,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_tj363",
-        "index": 21,
+        "index": 29,
         "inputs": {
           "automationId": "6ae1a13d557e6b6abcc046bf",
           "synchronous": true,
@@ -1336,11 +1898,11 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_dteoj",
-        "index": 22,
+        "index": 30,
         "inputs": {
           "result": {
             "success": true,
-            "message": "{{ n_b92d8.outputs.message }} {{ n_tj363.outputs.message }}",
+            "message": "{{ n_abp2q.outputs.result.message }} {{ n_tj363.outputs.message }}",
             "contract_key": "{{ n_b92d8.outputs.contract_key }}",
             "playbook_key": "{{ n_tj363.outputs.playbook_key }}",
             "candidates": {
@@ -1376,7 +1938,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
