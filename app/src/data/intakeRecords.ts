@@ -2,18 +2,27 @@
 // shows each as a named function (a `useData` call inside a component surfaces only as an
 // anonymous entry, and a read that goes around `useData` is invisible there).
 //
-// Three things about this data decide how the screens are written:
+// LB-72: requests, their activity and their documents are read from the agent team's
+// `legal_request` / `legal_activity` / `legal_document` objects, and the intake settings
+// from `legal_intake_settings`. Routing rules, members, connectors, counterparties and
+// deals stay on our OBJ_lb_* objects. The screens were written against our row shapes, so
+// this file is an ADAPTER: it reads the legal rows and hands the screens `RequestRow`,
+// `RequestActivityRow`, `RequestDocumentRow` and `DocumentVersionRow` as before. Every
+// mapping between the two vocabularies is declared ONCE, below, in both directions.
 //
-//   1. CODES ARE STORED, LABELS ARE SHOWN. Every single-select field holds a short code
-//      (`nda`, `ours`, `slack`, `marketing`) and the label is the object's own title for
-//      it. The maps below are the one place those labels are declared, so a label never
-//      drifts between screens — and nothing ever writes a label back.
-//   2. LOOKUPS HOLD RECORD IDS, not names. `submitter`, `assignee` and `assign_to` carry
-//      an `OBJ_lb_member` row id, so a screen resolves them through `useMemberIndex()`
-//      rather than printing the raw key.
-//   3. FILTERS AND SORTS USE THE WIRE PATH (`properties.status`) while the record that
-//      comes back is FLAT (`row.status`). The filter runs on the backend against the
-//      stored shape; the flattening happens after the response arrives.
+// Four things about this data decide how the screens are written:
+//
+//   1. CODES ARE SHOWN THROUGH LABELS. Our UI keeps its codes (`nda`, `progress`, `first`);
+//      the legal object stores its own (`NDA`, `drafting`, `ai_then_lawyer`). The maps
+//      below translate both ways, and a value with no entry renders as itself.
+//   2. PEOPLE ARE EMBEDDED, NOT LOOKED UP. A legal request holds `submitter: {userId, name,
+//      email, team}`, `assignee` (a platform USER id) and `assigneeName`. The adapter
+//      matches each to an OBJ_lb_member row (by platform_user_id, then email, then name)
+//      so the screens can still resolve them through `useMemberIndex()`, and keeps the
+//      name from the legal row for a person with no member row.
+//   3. COUNTERPARTY AND DEAL ARE EMBEDDED objects on the request, not lookups.
+//   4. FILTERS AND SORTS USE THE WIRE PATH (`properties.status`) while the record that
+//      comes back is FLAT (`row.status`).
 //
 // Timestamps are epoch milliseconds throughout. `toIso` is what the Clavia screens, which
 // were written against ISO strings, read them through.
@@ -26,30 +35,176 @@ import type { LeafFilter } from './bindings'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { UseDataResult } from '@/lib/data'
 
-// ─── Rows, as they come back flattened ───────────────────────────────────────
+// ─── The legal rows, as they come back flattened ─────────────────────────────
+
+/** A person as the legal objects embed one. */
+export interface LegalPerson {
+  userId?: string
+  name?: string
+  email?: string
+  team?: string
+  /** Clavia acting on someone's behalf */
+  agent?: boolean
+  onBehalfOf?: LegalPerson
+}
+
+export interface LegalFileRef {
+  name?: string
+  source?: string
+  sourceType?: string
+  fileType?: string
+  mimeType?: string
+  size?: number
+  url?: string
+}
+
+export interface LegalRequestRow {
+  id: string
+  createdTime?: number
+  number?: string
+  title?: string
+  /** a LABEL: NDA | Contract review | … */
+  type?: string
+  pipe?: string
+  /** an index into the pipe's stages */
+  stage?: number
+  status?: string
+  urgent?: boolean
+  due?: number
+  received?: number
+  source?: string
+  where?: string
+  thread?: Record<string, unknown>
+  submitter?: LegalPerson
+  /** a platform USER id */
+  assignee?: string
+  assigneeName?: string
+  handling?: string
+  ruleName?: string
+  waitingOn?: string
+  followers?: string[]
+  dealTeam?: (LegalPerson & { title?: string; side?: string })[]
+  detail?: string
+  counterparty?: {
+    name?: string
+    legalName?: string
+    kind?: string
+    registeredIn?: string
+    number?: string
+    address?: string
+  }
+  counterpartyName?: string
+  governingLaw?: string
+  proposedIn?: string
+  deal?: { name?: string; value?: number; currency?: string; stage?: string }
+  dealName?: string
+  paper?: string
+  templateIds?: string[]
+  summary?: Record<string, unknown>
+  purpose?: string
+  missing?: string[]
+  submittedAt?: number
+  lastActivityAt?: number
+  removed?: boolean
+  triaged?: boolean
+  dueSource?: string
+  contractId?: string
+}
+
+export interface LegalActivityRow {
+  id: string
+  requestId?: string
+  who?: LegalPerson
+  ev?: string
+  what?: string
+  internal?: boolean
+  via?: string
+  to?: string
+  ref?: { docId?: string; v?: number }
+  msg?: { subject?: string; body?: string }
+  rule?: string
+  attachments?: LegalFileRef[]
+  at?: number
+}
+
+export interface LegalDocumentVersion {
+  n?: number
+  name?: string
+  whose?: string
+  by?: LegalPerson
+  file?: LegalFileRef
+  note?: string
+  redline?: unknown[]
+  at?: number
+}
+
+export interface LegalDocumentRow {
+  id: string
+  createdTime?: number
+  requestId?: string
+  title?: string
+  kind?: string
+  /** whose it is: ours | theirs | clavia */
+  source?: string
+  shared?: boolean
+  currentVersion?: number
+  removed?: boolean
+  versions?: LegalDocumentVersion[]
+}
+
+export interface LegalIntakeSettingsRow {
+  id: string
+  key?: string
+  ack?: boolean
+  ackText?: string
+  split?: boolean
+  ignore?: boolean
+  ask?: boolean
+  updates?: { picked?: boolean; waiting?: boolean; done?: boolean }
+  whoMayAsk?: string
+  cutoff?: string
+  timezone?: string
+  workingDays?: string[]
+  holidays?: string[]
+  currency?: string
+  defaultDueIn?: number
+  detailsByType?: { type?: string; fields?: string[] }[]
+  channels?: Record<string, unknown>
+  company?: unknown
+}
+
+// ─── Rows, as the screens read them ──────────────────────────────────────────
 
 export interface RequestRow {
   id: string
+  /** the human key, `RQ-<n>` — legal_request.number */
   request_key: string
   title?: string
+  /** our CODE (`nda`), mapped from the legal LABEL */
   type?: string
   pipeline?: string
+  /** the stage's NAME on the request's path ("Negotiation") */
   stage?: string
   stage_index?: number
+  /** our UI status — see `fromLegalStatus` */
   status?: string
-  /** an OBJ_lb_counterparty row id */
-  counterparty?: string
-  /** an OBJ_lb_deal row id */
-  deal?: string
+  /** the legal status as stored (`negotiation`, `signature`, `cancelled`, …) */
+  legal_status?: string
   address?: string
   team?: string
-  /** an OBJ_lb_member row id */
+  /** the submitter's OBJ_lb_member row id, when one matches */
   submitter?: string
-  /** an OBJ_lb_member row id */
+  submitter_name?: string
+  submitter_email?: string
+  submitter_user_id?: string
+  /** the assignee's OBJ_lb_member row id, when one matches */
   assignee?: string
+  assignee_name?: string
+  /** the platform USER id the legal row holds */
+  assignee_user_id?: string
   /** epoch ms */
   due?: number
-  /** `requester` | `rule` | `default` — ABSENT on older requests, which means unknown */
+  /** rule | type_default | manual | agent — ABSENT means unknown */
   due_source?: string
   /** epoch ms */
   created_at?: number
@@ -59,20 +214,29 @@ export interface RequestRow {
   detail?: string
   source?: string
   source_where?: string
-  template_key?: string
   paper?: string
   purpose?: string
   governing_law?: string
-  followed?: boolean
   waiting_on?: string
+  /** our CODE: clavia | first | lawyer */
   handling?: string
-  /** an OBJ_lb_routing_rule row id */
-  rule?: string
+  rule_name?: string
   triaged?: boolean
-  /** workspace LABELS, verbatim — render as given, never re-case or map them */
+  /** settings LABELS, verbatim — render as given, never re-case or map them */
   missing_details?: string[]
-  /** epoch ms */
-  completed_at?: number
+  counterparty_info?: {
+    name?: string
+    legal_name?: string
+    company_type?: string
+    registered_in?: string
+    registration_no?: string
+    registered_office?: string
+  }
+  deal_info?: { name?: string; value_text?: string }
+  /** platform USER ids */
+  followers?: string[]
+  deal_team?: { name: string; role?: string }[]
+  removed?: boolean
   ai_summary_intro?: string
   ai_summary_points?: { lead?: string; text?: string }[]
   thread_ref?: Record<string, unknown>
@@ -81,18 +245,20 @@ export interface RequestRow {
 export interface RequestActivityRow {
   id: string
   activity_key: string
-  /** an OBJ_lb_request row id */
+  /** the legal_request row id */
   request?: string
-  seq?: number
-  /** an OBJ_lb_member row id */
+  /** the OBJ_lb_member row id of who did it, when one matches */
   who?: string
-  /** who it was, when it was not a member — "Clavia", a counterparty's name */
+  /** who it was, as the legal row names them — "Clavia", a counterparty's name */
   who_label?: string
+  who_user_id?: string
+  who_email?: string
   what?: string
+  /** our kind — see `ACTIVITY_KIND_OF` */
   kind?: string
+  /** the legal `ev` as stored */
+  ev?: string
   via?: string
-  /** an OBJ_lb_document_version row id */
-  version_ref?: string
   /** epoch ms */
   at?: number
   to_name?: string
@@ -100,48 +266,51 @@ export interface RequestActivityRow {
   message_body?: string
   rule_text?: string
   links?: string[]
-  /** true when the requester can see it */
+  /** true when the requester can see it: the row is marked `internal: false` */
   portal?: boolean
-  first_pass?: boolean
 }
 
 export interface RequestDocumentRow {
   id: string
   document_key: string
-  /** an OBJ_lb_request row id */
+  /** the legal_request row id */
   request?: string
   title?: string
   tag?: string
+  /** whose it is: ours | theirs | clavia */
   side?: string
   source_template?: string
   /** epoch ms */
   created_at?: number
   current_version?: number
   doc_order?: number
+  /** shared with the requester */
+  shared?: boolean
+  /** the versions as the legal row keeps them — read through `documentVersionsOf` */
+  versions?: LegalDocumentVersion[]
 }
 
 export interface DocumentVersionRow {
   id: string
   version_key: string
-  /** an OBJ_lb_request_document row id */
+  /** the legal_document row id */
   document?: string
   number?: number
   name?: string
-  /** an OBJ_lb_member row id */
+  /** an OBJ_lb_member row id, when one matches */
   by?: string
-  /** who made it, when it was not a member — "Clavia", the counterparty */
+  /** who made it, as the legal row names them — "Clavia", the counterparty */
   by_label?: string
   side?: string
   /** epoch ms */
   created_at?: number
   note?: string
   file_name?: string
+  file_url?: string
+  /** the legal object keeps no text on the version; the text lives in its doc */
   content?: string
   is_redline?: boolean
-  compared_from?: number
-  compared_to?: number
 }
-
 
 export interface CounterpartyRow {
   id: string
@@ -244,9 +413,11 @@ export const REQUEST_STATUS_LABEL = {
   progress: 'In progress',
   waiting: 'Waiting',
   done: 'Done',
+  cancelled: 'Cancelled',
+  draft: 'Draft',
 } as const satisfies Record<string, string>
 
-/** The statuses a request is still live in — what "Open" means on the list. */
+/** The UI statuses a request is still live in. The list's server filter uses LEGAL_OPEN_STATUSES. */
 export const OPEN_STATUSES = ['new', 'progress', 'waiting'] as const
 
 export const REQUEST_STAGE_LABEL = {
@@ -280,7 +451,9 @@ export const SOURCE_LABEL = {
   jira: 'Jira',
   servicenow: 'ServiceNow',
   salesforce: 'Salesforce',
+  form: 'Form',
   manual: 'Manual',
+  chat: 'Chat',
 } as const satisfies Record<string, string>
 
 export const PAPER_LABEL = {
@@ -290,6 +463,7 @@ export const PAPER_LABEL = {
 
 export const WAITING_ON_LABEL = {
   requester: 'the requester',
+  counterparty: 'the counterparty',
   legal: 'legal',
 } as const satisfies Record<string, string>
 
@@ -366,19 +540,22 @@ const MEMBER_LIMIT = 200
  * sort and limit.
  */
 function useMemberRows() {
-  return useData<MemberRow[]>('members', 'storage', {
+  return useData<IntakeMember[]>('members', 'storage', {
     object: ENTITY.member,
     sort: [{ field: 'properties.full_name', order: 'ASC' }],
     limit: MEMBER_LIMIT,
   })
 }
 
+/** A member row with the platform user id Legal's people are matched on, when it has one. */
+export type IntakeMember = MemberRow & { platform_user_id?: string }
+
 export interface MemberIndex {
-  byId: Map<string, MemberRow>
-  byKey: Map<string, MemberRow>
+  byId: Map<string, IntakeMember>
+  byKey: Map<string, IntakeMember>
   /** the signed-in person's member row, when the workspace marks one */
-  current?: MemberRow
-  members: MemberRow[]
+  current?: IntakeMember
+  members: IntakeMember[]
   loading: boolean
   error: unknown
 }
@@ -410,6 +587,324 @@ export function memberName(index: MemberIndex, ref: string | undefined | null) {
   return row?.full_name ?? ref
 }
 
+// ─── Our vocabulary ⇄ the legal objects', declared once, both ways ───────────
+
+/**
+ * legal_request.status → our UI status. drafting, negotiation and signature are all work
+ * in progress; `cancelled` keeps its own status (never Open); `draft` is an unsubmitted
+ * request the list never shows.
+ */
+const LEGAL_TO_UI_STATUS: Record<string, string> = {
+  draft: 'draft',
+  new: 'new',
+  drafting: 'progress',
+  negotiation: 'progress',
+  signature: 'progress',
+  waiting: 'waiting',
+  done: 'done',
+  cancelled: 'cancelled',
+}
+
+/** our UI status → the legal status Update Field is sent. `progress` starts as drafting. */
+const UI_TO_LEGAL_STATUS: Record<string, string> = {
+  new: 'new',
+  progress: 'drafting',
+  waiting: 'waiting',
+  done: 'done',
+  cancelled: 'cancelled',
+}
+
+export const fromLegalStatus = (status: string | undefined) =>
+  status ? (LEGAL_TO_UI_STATUS[status] ?? status) : undefined
+export const toLegalStatus = (status: string) => UI_TO_LEGAL_STATUS[status] ?? status
+
+/** The legal statuses a request is still live in — what "Open" means on the list. */
+export const LEGAL_OPEN_STATUSES = ['new', 'drafting', 'negotiation', 'waiting', 'signature']
+
+/** the legal statuses each UI status covers, for the list's filters */
+export const legalStatusesFor = (ui: string) =>
+  Object.entries(LEGAL_TO_UI_STATUS)
+    .filter(([, mine]) => mine === ui)
+    .map(([legal]) => legal)
+
+/** The type: legal stores the LABEL, our UI and routing rules use the CODE. */
+export const toLegalType = (code: string | undefined) =>
+  code ? (REQUEST_TYPE_LABEL[code as keyof typeof REQUEST_TYPE_LABEL] ?? code) : undefined
+export const fromLegalType = (label: string | undefined) => {
+  if (!label) return undefined
+  const found = Object.entries(REQUEST_TYPE_LABEL).find(
+    ([, l]) => l.toLowerCase() === label.toLowerCase(),
+  )
+  return found?.[0] ?? label
+}
+
+/** Handling: legal ai · ai_then_lawyer · lawyer ⇄ ours clavia · first · lawyer. */
+const LEGAL_TO_UI_HANDLING: Record<string, string> = {
+  ai: 'clavia',
+  ai_then_lawyer: 'first',
+  lawyer: 'lawyer',
+}
+export const fromLegalHandling = (h: string | undefined) =>
+  h ? (LEGAL_TO_UI_HANDLING[h] ?? h) : undefined
+export const toLegalHandling = (h: string | undefined): 'ai' | 'ai_then_lawyer' | 'lawyer' =>
+  h === 'clavia' ? 'ai' : h === 'first' ? 'ai_then_lawyer' : 'lawyer'
+
+/** legal_activity.ev → the kind our Activity list draws. */
+export const ACTIVITY_KIND_OF: Record<string, string> = {
+  submit: 'event',
+  clavia: 'clavia',
+  assign: 'assign',
+  version: 'version',
+  status: 'status',
+  email: 'email',
+  team: 'event',
+  event: 'event',
+  reply: 'reply',
+  note: 'note',
+  field: 'event',
+}
+
+/** Each path's stages, as Legal Intake | Update Field names them. `stage` indexes these. */
+const PIPE_STAGES: Record<string, string[]> = {
+  draft: ['Intake', 'Drafting', 'Negotiation', 'Signing', 'Signed'],
+  review: ['Intake', 'Review', 'Negotiation', 'Signing', 'Signed'],
+  advice: ['Intake', 'Research', 'Answered'],
+  notice: ['Intake', 'Drafting', 'Notice Sent'],
+  sign: ['Intake', 'Signing', 'Signed'],
+}
+const stageName = (pipe: string | undefined, index: number | undefined) =>
+  typeof index === 'number' ? (PIPE_STAGES[pipe ?? 'draft'] ?? PIPE_STAGES.draft!)[index] : undefined
+
+// ─── People, matched to member rows ──────────────────────────────────────────
+
+const lc = (s: string | undefined) => (s ?? '').trim().toLowerCase()
+
+/**
+ * The OBJ_lb_member row a legal person is, if any: by platform user id, then email, then
+ * full name. Most member rows carry no `platform_user_id` yet, which is why the name the
+ * legal row holds is always kept beside the match.
+ */
+export function memberFor(
+  index: Pick<MemberIndex, 'members'>,
+  person: { userId?: string; email?: string; name?: string } | undefined,
+): IntakeMember | undefined {
+  if (!person) return undefined
+  const { members } = index
+  if (person.userId) {
+    const m = members.find((x) => x.platform_user_id && x.platform_user_id === person.userId)
+    if (m) return m
+  }
+  if (person.email) {
+    const m = members.find((x) => lc(x.email) === lc(person.email))
+    if (m) return m
+  }
+  if (person.name) {
+    const m = members.find((x) => lc(x.full_name) === lc(person.name))
+    if (m) return m
+  }
+  return undefined
+}
+
+/** A legal person who is Clavia (or Clavia acting for someone) reads as Clavia. */
+const personLabel = (p: LegalPerson | undefined) =>
+  p?.agent ? 'Clavia' : (p?.name ?? undefined)
+
+/** Whether two people are the same: by user id, else by email. */
+export function samePerson(
+  a: { userId?: string; email?: string },
+  b: { userId?: string; email?: string },
+) {
+  if (a.userId && b.userId) return a.userId === b.userId
+  if (a.email && b.email) return lc(a.email) === lc(b.email)
+  return false
+}
+
+// ─── The adapter ─────────────────────────────────────────────────────────────
+
+const valueText = (deal: LegalRequestRow['deal']) => {
+  if (!deal || typeof deal.value !== 'number') return undefined
+  try {
+    return new Intl.NumberFormat('en-GB', {
+      style: 'currency',
+      currency: deal.currency || 'GBP',
+      maximumFractionDigits: 0,
+    }).format(deal.value)
+  } catch {
+    return `${deal.currency ?? ''} ${deal.value}`.trim()
+  }
+}
+
+function summaryOf(summary: Record<string, unknown> | undefined): Pick<
+  RequestRow,
+  'ai_summary_intro' | 'ai_summary_points'
+> {
+  if (!summary) return {}
+  const intro = [summary.intro, summary.text, summary.summary].find(
+    (v): v is string => typeof v === 'string' && v.trim() !== '',
+  )
+  const points = Array.isArray(summary.points)
+    ? summary.points.flatMap((p: unknown): { lead?: string; text?: string }[] =>
+        typeof p === 'string'
+          ? [{ text: p }]
+          : p && typeof p === 'object'
+            ? [{ lead: (p as { lead?: string }).lead, text: (p as { text?: string }).text }]
+            : [],
+      )
+    : undefined
+  return { ai_summary_intro: intro, ai_summary_points: points }
+}
+
+export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'members'>): RequestRow {
+  const sub = row.submitter
+  const subMember = memberFor(index, sub)
+  const asgMember = memberFor(index, { userId: row.assignee, name: row.assigneeName })
+  const cp = row.counterparty
+  const cpName = row.counterpartyName || cp?.name
+  const dealName = row.dealName || row.deal?.name
+  return {
+    id: row.id,
+    request_key: row.number ?? row.id,
+    title: row.title,
+    type: fromLegalType(row.type),
+    pipeline: row.pipe,
+    stage: stageName(row.pipe, row.stage),
+    stage_index: row.stage,
+    status: fromLegalStatus(row.status),
+    legal_status: row.status,
+    address: cp?.address,
+    team: sub?.team,
+    submitter: subMember?.id,
+    submitter_name: sub?.name ?? subMember?.full_name,
+    submitter_email: sub?.email,
+    submitter_user_id: sub?.userId,
+    assignee: asgMember?.id,
+    assignee_name: row.assigneeName ?? asgMember?.full_name,
+    assignee_user_id: row.assignee,
+    due: row.due,
+    due_source: row.dueSource,
+    created_at: row.submittedAt ?? row.received ?? row.createdTime,
+    updated_at: row.lastActivityAt,
+    urgent: row.urgent,
+    detail: row.detail,
+    source: row.source,
+    source_where: row.where,
+    paper: row.paper,
+    purpose: row.purpose,
+    governing_law: row.governingLaw,
+    waiting_on: row.waitingOn,
+    handling: fromLegalHandling(row.handling),
+    rule_name: row.ruleName,
+    triaged: row.triaged,
+    missing_details: row.missing,
+    counterparty_info:
+      cpName || cp
+        ? {
+            name: cpName,
+            legal_name: cp?.legalName,
+            company_type: cp?.kind,
+            registered_in: cp?.registeredIn,
+            registration_no: cp?.number,
+            registered_office: cp?.address,
+          }
+        : undefined,
+    deal_info: dealName || row.deal ? { name: dealName, value_text: valueText(row.deal) } : undefined,
+    followers: row.followers,
+    deal_team: (row.dealTeam ?? []).flatMap((p) =>
+      p?.name ? [{ name: p.name, role: p.title ?? p.side }] : [],
+    ),
+    removed: row.removed,
+    thread_ref: row.thread,
+    ...summaryOf(row.summary),
+  }
+}
+
+export function adaptActivity(
+  row: LegalActivityRow,
+  index: Pick<MemberIndex, 'members'>,
+): RequestActivityRow {
+  const ev = row.ev ?? 'event'
+  const said = ev === 'reply' || ev === 'note'
+  const member = row.who?.agent ? undefined : memberFor(index, row.who)
+  return {
+    id: row.id,
+    activity_key: row.id,
+    request: row.requestId,
+    who: member?.id,
+    who_label: personLabel(row.who) ?? (ev === 'clavia' ? 'Clavia' : undefined),
+    who_user_id: row.who?.userId,
+    who_email: row.who?.email,
+    // what was done; for a reply or note, Add Note keeps the TEXT in `what`
+    what: said ? '' : (row.what ?? ''),
+    kind: ACTIVITY_KIND_OF[ev] ?? 'event',
+    ev,
+    via: row.via,
+    at: row.at,
+    to_name: row.to,
+    message_subject: row.msg?.subject,
+    message_body: said ? row.what : row.msg?.body,
+    rule_text: row.rule,
+    links: (row.attachments ?? []).flatMap((a) => (a?.name ? [a.name] : [])),
+    // Only a row marked `internal: false` reaches the requester. A row that says nothing
+    // (the automations' own status, assign and submit lines) stays inside legal.
+    portal: row.internal === false,
+  }
+}
+
+export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
+  return {
+    id: row.id,
+    document_key: row.id,
+    request: row.requestId,
+    title: row.title,
+    side: row.source,
+    created_at: row.createdTime,
+    current_version: row.currentVersion,
+    shared: row.shared,
+    versions: row.versions,
+  }
+}
+
+/** Every version of the given documents, from each document's own `versions` list. */
+export function documentVersionsOf(
+  docs: RequestDocumentRow[],
+  index: Pick<MemberIndex, 'members'>,
+): DocumentVersionRow[] {
+  return docs.flatMap((d) =>
+    (d.versions ?? [])
+      .map((v, i) => {
+        const n = typeof v.n === 'number' ? v.n : i + 1
+        const member = v.by?.agent ? undefined : memberFor(index, v.by)
+        return {
+          id: `${d.id}:v${n}`,
+          version_key: `${d.id}:v${n}`,
+          document: d.id,
+          number: n,
+          name: v.name,
+          by: member?.id,
+          by_label: personLabel(v.by),
+          side: v.whose,
+          created_at: v.at,
+          note: v.note,
+          file_name: v.file?.name,
+          file_url: v.file?.url,
+          is_redline: Array.isArray(v.redline) && v.redline.length > 0,
+        } satisfies DocumentVersionRow
+      })
+      .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),
+  )
+}
+
+/**
+ * A read whose rows go through the adapter, with the states passed through. The adapted
+ * rows are kept for as long as the rows read (and the member index) are the same.
+ */
+function useMapped<R, T>(result: UseDataResult<R[]>, fn: (rows: R[]) => T[], deps: unknown[]): UseDataResult<T[]> {
+  const rows = result.data
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const data = useMemo(() => (rows ? fn(rows) : undefined), [rows, ...deps])
+  return { ...result, data }
+}
+
 // ─── Requests ────────────────────────────────────────────────────────────────
 
 export const REQUESTS_PAGE_SIZE = 25
@@ -419,7 +914,7 @@ export type RequestView = 'open' | 'unassigned' | 'mine' | 'following' | 'all'
 
 export interface RequestFilters {
   view: RequestView
-  /** request type codes */
+  /** request type CODES */
   types?: string[]
   /** source codes */
   sources?: string[]
@@ -427,50 +922,66 @@ export interface RequestFilters {
   assignees?: string[]
   /** OBJ_lb_member row ids */
   submitters?: string[]
-  /** the signed-in member's row id, for the "mine" view */
+  /** the signed-in member's row id, for the "mine" and "following" views */
   meId?: string
 }
 
-/** The filter leaves one view and its narrowing come to. */
-function requestWhere(filters: RequestFilters): LeafFilter[] {
-  const where: LeafFilter[] = []
+/**
+ * The filter leaves one view and its narrowing come to.
+ *
+ * People are filtered by NAME (`assigneeName`) and EMAIL (`submitter.email`): both
+ * automations always write `assigneeName` beside `assignee`, while most member rows carry
+ * no platform user id to compare `assignee` with.
+ */
+function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[] {
+  // never a deleted request, never an unsubmitted draft
+  const where: LeafFilter[] = [
+    { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+  ]
   const open: LeafFilter = {
     property: 'properties.status',
-    filter: { operator: 'IN', value: [...OPEN_STATUSES] },
+    filter: { operator: 'IN', value: LEGAL_OPEN_STATUSES },
   }
-  if (filters.view === 'open' || filters.view === 'unassigned') where.push(open)
+  const me = filters.meId ? index.byId.get(filters.meId) : undefined
+  if (filters.view === 'open' || filters.view === 'unassigned' || filters.view === 'mine') {
+    where.push(open)
+  } else {
+    where.push({ property: 'properties.status', filter: { operator: 'NOT_EQUAL', value: 'draft' } })
+  }
   if (filters.view === 'unassigned') {
-    where.push({ property: 'properties.assignee', filter: { operator: 'MISSING', value: true } })
+    where.push({ property: 'properties.assigneeName', filter: { operator: 'MISSING', value: true } })
   }
   if (filters.view === 'mine') {
-    where.push(open)
     // No signed-in member row means nothing can be "mine" — filter to nothing rather
     // than quietly widening the view to everyone's.
     where.push({
-      property: 'properties.assignee',
-      filter: { operator: 'EQUAL', value: filters.meId ?? '' },
+      property: 'properties.assigneeName',
+      filter: { operator: 'EQUAL', value: me?.full_name ?? '' },
     })
   }
   if (filters.view === 'following') {
-    where.push({ property: 'properties.followed', filter: { operator: 'EQUAL', value: true } })
+    // followers holds platform USER ids; a member with none follows nothing
+    where.push({
+      property: 'properties.followers',
+      filter: { operator: 'IN', value: [me?.platform_user_id ?? ''] },
+    })
   }
   if (filters.types?.length) {
-    where.push({ property: 'properties.type', filter: { operator: 'IN', value: filters.types } })
+    where.push({
+      property: 'properties.type',
+      filter: { operator: 'IN', value: filters.types.map((t) => toLegalType(t) ?? t) },
+    })
   }
   if (filters.sources?.length) {
     where.push({ property: 'properties.source', filter: { operator: 'IN', value: filters.sources } })
   }
   if (filters.assignees?.length) {
-    where.push({
-      property: 'properties.assignee',
-      filter: { operator: 'IN', value: filters.assignees },
-    })
+    const names = filters.assignees.flatMap((id) => index.byId.get(id)?.full_name ?? [])
+    where.push({ property: 'properties.assigneeName', filter: { operator: 'IN', value: names } })
   }
   if (filters.submitters?.length) {
-    where.push({
-      property: 'properties.submitter',
-      filter: { operator: 'IN', value: filters.submitters },
-    })
+    const emails = filters.submitters.flatMap((id) => index.byId.get(id)?.email ?? [])
+    where.push({ property: 'properties.submitter.email', filter: { operator: 'IN', value: emails } })
   }
   return where
 }
@@ -479,9 +990,7 @@ function requestWhere(filters: RequestFilters): LeafFilter[] {
  * One page of intake, by (status, due) as the object's `status_due` index orders it, with
  * `id` last so a tie never repeats or skips a row across pages.
  *
- * The search box is a SERVER search over title, key and detail — one `ICONTAINS` leaf
- * would search one column, and filtering the page in the browser would only ever search
- * the 25 rows already on screen.
+ * The search box is a SERVER search over title, number and detail.
  */
 export function useRequestsPage(args: {
   filters: RequestFilters
@@ -489,13 +998,14 @@ export function useRequestsPage(args: {
   query?: string
 }): UseDataResult<RequestRow[]> {
   const { filters, page, query } = args
-  const where = useMemo(() => requestWhere(filters), [filters])
-  return useData<RequestRow[]>('intake-requests', 'storage', {
-    object: ENTITY.request,
+  const index = useMemberIndex()
+  const where = useMemo(() => requestWhere(filters, index), [filters, index])
+  const result = useData<LegalRequestRow[]>('intake-requests', 'storage', {
+    object: ENTITY.legalRequest,
     where,
     search: query?.trim()
       ? {
-          fields: ['properties.title', 'properties.request_key', 'properties.detail'],
+          fields: ['properties.title', 'properties.number', 'properties.detail'],
           expression: query.trim(),
         }
       : undefined,
@@ -507,77 +1017,160 @@ export function useRequestsPage(args: {
     limit: REQUESTS_PAGE_SIZE,
     offset: page * REQUESTS_PAGE_SIZE,
   })
+  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
 }
 
-/** One request, by the key its page is routed on. */
-export function useRequest(requestKey: string | undefined) {
-  return useData<RequestRow[]>('intake-request', 'storage', {
-    object: requestKey ? ENTITY.request : '',
+/** One request, by the number its page is routed on (`RQ-1107`). */
+export function useRequest(requestKey: string | undefined): UseDataResult<RequestRow[]> {
+  const index = useMemberIndex()
+  const result = useData<LegalRequestRow[]>('intake-request', 'storage', {
+    object: requestKey ? ENTITY.legalRequest : '',
     where: [
-      { property: 'properties.request_key', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
+      { property: 'properties.number', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
     ],
     limit: 1,
   })
+  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
 }
 
 const ACTIVITY_LIMIT = 200
 
-/**
- * A request's activity, oldest first, by `seq` with `at` as the tiebreak.
- *
- * `seq` is max+1 from a read, so two simultaneous writes can land on the same number
- * (LB-52 covers the index that closes it). Sorting on `at` second is what keeps the
- * order stable when they do.
- */
-export function useRequestActivity(requestRowId: string | undefined) {
-  return useData<RequestActivityRow[]>('intake-request-activity', 'storage', {
-    object: requestRowId ? ENTITY.requestActivity : '',
+/** A request's activity, oldest first, by `at` (the `request_at` index), `id` the tiebreak. */
+export function useRequestActivity(requestRowId: string | undefined): UseDataResult<RequestActivityRow[]> {
+  const index = useMemberIndex()
+  const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
+    object: requestRowId ? ENTITY.legalActivity : '',
     where: [
-      { property: 'properties.request', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
+      { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
     ],
     sort: [
-      { field: 'properties.seq', order: 'ASC' },
       { field: 'properties.at', order: 'ASC' },
       { field: 'id', order: 'ASC' },
     ],
     limit: ACTIVITY_LIMIT,
   })
+  return useMapped(result, (rows) => rows.map((r) => adaptActivity(r, index)), [index])
 }
 
 const DOCUMENT_LIMIT = 50
 
-/** A request's documents, in the order the request keeps them. */
-export function useRequestDocuments(requestRowId: string | undefined) {
-  return useData<RequestDocumentRow[]>('intake-request-documents', 'storage', {
-    object: requestRowId ? ENTITY.requestDocument : '',
+/** A request's documents (not deleted ones), oldest first. Their versions ride along. */
+export function useRequestDocuments(requestRowId: string | undefined): UseDataResult<RequestDocumentRow[]> {
+  const result = useData<LegalDocumentRow[]>('intake-request-documents', 'storage', {
+    object: requestRowId ? ENTITY.legalDocument : '',
     where: [
-      { property: 'properties.request', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
+      { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
     ],
-    sort: [
-      { field: 'properties.doc_order', order: 'ASC' },
-      { field: 'id', order: 'ASC' },
-    ],
+    sort: [{ field: 'id', order: 'ASC' }],
     limit: DOCUMENT_LIMIT,
   })
+  return useMapped(result, (rows) => rows.map(adaptDocument), [])
 }
 
-const VERSION_LIMIT = 200
+/**
+ * Every version of the given documents. The legal object keeps versions INSIDE each
+ * document (`versions[]`), so this reads nothing: it unpacks the rows already loaded.
+ */
+export function useDocumentVersions(docs: RequestDocumentRow[] | undefined) {
+  const index = useMemberIndex()
+  const data = useMemo(() => documentVersionsOf(docs ?? [], index), [docs, index])
+  return { data }
+}
+
+// ─── Routing — Settings › Routing rules, evaluated by the screen ─────────────
+
+/** What a rule's conditions read about a new request. Codes, as the rules store them. */
+export interface RouteFacts {
+  type?: string
+  team?: string
+  paper?: string
+  source?: string
+  where?: string
+  title?: string
+  detail?: string
+  dealValue?: number
+}
 
 /**
- * Every version of the given documents, in one read. One request per document would be a
- * read per row, and the request page draws them all together anyway.
+ * The first rule that is on and whose every condition fits decides who has the request,
+ * how it is handled and in how many working days it is due — the same reading as our
+ * `intake.route_request`, plus the `on` switch Settings shows. Nothing fits: nobody has
+ * it, a lawyer handles it, and the settings' default due days apply.
+ *
+ * The answer goes to Legal Intake | Create Request as its `route`, in the legal words.
  */
-export function useDocumentVersions(documentRowIds: string[]) {
-  const ids = useMemo(() => [...documentRowIds].sort(), [documentRowIds])
-  return useData<DocumentVersionRow[]>('intake-document-versions', 'storage', {
-    object: ids.length ? ENTITY.documentVersion : '',
-    where: [{ property: 'properties.document', filter: { operator: 'IN', value: ids } }],
-    sort: [
-      { field: 'properties.document', order: 'ASC' },
-      { field: 'properties.number', order: 'ASC' },
-    ],
-    limit: VERSION_LIMIT,
-  })
+export function routeByRules(
+  rules: RoutingRuleRow[],
+  index: MemberIndex,
+  facts: RouteFacts,
+): {
+  rule: string
+  assigneeName?: string
+  handling: 'ai' | 'ai_then_lawyer' | 'lawyer'
+  dueIn?: number
+  say: string
+  fell: boolean
+} {
+  const has = (v: string | undefined, vals: string[]) => !!v && vals.some((x) => lc(x) === lc(v))
+  const words = lc(`${facts.title ?? ''} ${facts.detail ?? ''}`)
+  const holds = (c: RoutingRuleCondition) => {
+    const vals = (c.values ?? []).map((v) => String(v).trim()).filter(Boolean)
+    switch (lc(c.field)) {
+      case 'type':
+        return has(facts.type, vals)
+      case 'team':
+        return has(facts.team, vals)
+      case 'paper':
+        return has(facts.paper, vals)
+      case 'source':
+        return has(facts.source, vals)
+      case 'where':
+        return has(facts.where, vals)
+      case 'mentions':
+        return words !== '' && vals.some((v) => words.includes(lc(v)))
+      case 'value': {
+        const threshold = Number(vals[0])
+        return typeof facts.dealValue === 'number' && Number.isFinite(threshold) && facts.dealValue >= threshold
+      }
+      default:
+        return false
+    }
+  }
+  const hit = [...rules]
+    .filter((r) => r.on !== false)
+    .sort((a, b) => (a.rule_order ?? 0) - (b.rule_order ?? 0))
+    .find((r) => (r.conditions ?? []).every(holds))
+  if (!hit) {
+    return {
+      rule: 'No routing rule fits',
+      handling: 'lawyer',
+      say: 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.',
+      fell: true,
+    }
+  }
+  const assignee = hit.assign_to
+    ? (index.byId.get(hit.assign_to) ?? index.byKey.get(hit.assign_to))
+    : undefined
+  const assigneeName = assignee?.full_name ?? undefined
+  const dueIn = typeof hit.due_days === 'number' && hit.due_days > 0 ? hit.due_days : undefined
+  const name = hit.name ?? hit.rule_key
+  const said = [
+    `Routed by the “${name}” rule`,
+    assigneeName ? `assigned to ${assigneeName}` : 'left unassigned',
+    HANDLING_LABEL[hit.handling as keyof typeof HANDLING_LABEL]?.toLowerCase(),
+    dueIn ? `due in ${dueIn} working day${dueIn === 1 ? '' : 's'}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(', ')
+  return {
+    rule: name,
+    assigneeName,
+    handling: toLegalHandling(hit.handling),
+    dueIn,
+    say: said,
+    fell: false,
+  }
 }
 
 /** The parties, for a request's Counterparty block and the list's search. */
@@ -599,6 +1192,23 @@ export function useDeals() {
 }
 
 // ─── Settings › Intake ───────────────────────────────────────────────────────
+
+/**
+ * The intake settings — legal_intake_settings, the one row keyed `default`. Channels and
+ * Request details read it directly.
+ *
+ * They are READ-ONLY for now (LB-72): Legal Intake | Settings saves a part into
+ * `design.<part>` on this row, while Create Request reads `ack`, `ackText`, `updates` and
+ * `detailsByType` from the row's own top-level fields — so a save through it would not
+ * change what intake does. Writing those fields directly is not ours to do.
+ */
+export function useIntakeSettings(): UseDataResult<LegalIntakeSettingsRow[]> {
+  return useData<LegalIntakeSettingsRow[]>('intake-settings', 'storage', {
+    object: ENTITY.legalIntakeSettings,
+    where: [{ property: 'properties.key', filter: { operator: 'EQUAL', value: 'default' } }],
+    limit: 1,
+  })
+}
 
 /** The workspace — one row, `main`. Its JSON columns are TEXT; parse them to read. */
 export function useWorkspace() {
