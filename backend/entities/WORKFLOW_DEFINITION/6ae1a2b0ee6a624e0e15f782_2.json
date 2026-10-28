@@ -3,26 +3,27 @@
   "key": "WORKFLOW_DEFINITION:6ae1a2b0ee6a624e0e15f782",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a2b0ee6a624e0e15f782",
-  "version": 1,
-  "cachedAt": "2026-10-28T08:53:32.182Z",
-  "source": "build",
+  "version": 2,
+  "cachedAt": "2026-10-28T13:24:29.394Z",
+  "source": "solution-refresh",
   "ref": {
-    "kind": "automation",
-    "id": "6ae1a2b0ee6a624e0e15f782"
+    "id": "6ae1a2b0ee6a624e0e15f782",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793172144893,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1793172366983,
+      "deployedAt": 1793193114209,
       "deployedBy": 109625,
-      "deployedDefinitionId": "6ae1a38eee6a624e0e162f4b",
-      "deploymentNotes": "LB-37 review.complete: refuses while clauses are unscored, then writes first_pass_flags and first_pass_summary and logs a first-pass activity [nebula task t_7b7b3d80e3a5]",
+      "deployedDefinitionId": "6ae1f499f9f5db29b6ae453a",
+      "deploymentNotes": "LB-73: first-pass activity row now written to legal_activity (ev clavia; first_pass marker dropped, contract first_pass_summary carries it) instead of OBJ_lb_request_activity; seq allocation and duplicate retry removed. Inputs/outputs unchanged. [nebula task t_23c51c530462]",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 1
+      "version": 2,
+      "workflowVersion": 2
     },
     "description": "Completes the first pass of a contract review: refuses while any review clause is unscored, then writes first_pass_flags from the non-preferred clauses and a first_pass_summary from the counts, and logs a first-pass activity row.",
     "edges": [
@@ -153,62 +154,11 @@
         "fromNodeId": "n_s8dm7",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_wkpvo",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_wkpvo",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_39cko",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_39cko",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_ps1qi",
         "type": "next"
       },
       {
         "fromNodeId": "n_ps1qi",
-        "name": "success",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_1lt9u",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_ps1qi",
-        "name": "error",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_62x7b",
-        "type": "error"
-      },
-      {
-        "fromNodeId": "n_62x7b",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_7fbfl",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_7fbfl",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_n48d3",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_n48d3",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_stk53",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_stk53",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_1lt9u",
@@ -218,9 +168,9 @@
     "id": "6ae1a2b0ee6a624e0e15f782",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793172366984,
+    "lastPlatformUpdateOn": 1793193114211,
     "lcName": "lb | review.complete",
-    "modifiedTime": 1793172366984,
+    "modifiedTime": 1793193114211,
     "name": "LB | review.complete",
     "nodes": [
       {
@@ -716,7 +666,8 @@
           "readThroughSessionVariables": false,
           "fields": [
             "properties.member_key",
-            "properties.full_name"
+            "properties.full_name",
+            "properties.email"
           ],
           "includeTotalCount": false
         },
@@ -1125,34 +1076,21 @@
         "index": 15,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "OR",
+            "operator": "AND",
             "filters": [
               {
-                "property": "properties_contract",
+                "property": "properties_contractId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_huxrw.outputs.result.contract_key }}"
-                }
-              },
-              {
-                "property": "properties_request",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_yzty7.outputs.result.request_key }}"
                 }
               }
             ]
           },
           "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_request_activity",
+          "object_type": "legal_request",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
-          "sortBy": [
-            {
-              "field": "properties_seq",
-              "order": "DESC"
-            }
-          ],
           "translationsOption": "DEFAULT",
           "page": {
             "paginateBy": "OFFSET",
@@ -1162,8 +1100,7 @@
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false,
           "fields": [
-            "properties.activity_key",
-            "properties.seq"
+            "properties.contractId"
           ],
           "includeTotalCount": false
         },
@@ -1173,7 +1110,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Read the highest activity seq for this contract or its request",
+        "subTitle": "Find the legal request on this contract",
         "title": "Fetch records",
         "type": "ACTION"
       },
@@ -1193,46 +1130,78 @@
           "output": {
             "type": "object",
             "properties": {
-              "seq": {
-                "type": "integer",
-                "title": "Seq"
-              },
-              "activity_key": {
+              "request_id": {
                 "type": "string",
-                "title": "Activity key"
+                "title": "Request id"
+              },
+              "who_name": {
+                "type": "string",
+                "title": "Who name"
+              },
+              "who_email": {
+                "type": "string",
+                "title": "Who email"
+              },
+              "what": {
+                "type": "string",
+                "title": "What"
+              },
+              "now": {
+                "type": "integer",
+                "title": "Now"
               }
             },
             "required": [
-              "seq",
-              "activity_key"
+              "request_id",
+              "who_name",
+              "who_email",
+              "what",
+              "now"
             ]
           },
           "input": {
             "type": "object",
             "properties": {
-              "contract_key": {
-                "type": "string",
-                "title": "Contract key"
-              },
-              "rows": {
+              "requests": {
                 "type": "array",
-                "title": "Rows",
+                "title": "Requests",
                 "items": {
                   "type": "object"
                 }
+              },
+              "members": {
+                "type": "array",
+                "title": "Members",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "member_key": {
+                "type": "string",
+                "title": "Member key"
+              },
+              "what": {
+                "type": "string",
+                "title": "What"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef ck = txt(val('contract_key'))\ndef rows = list('rows')\ndef maxS = 0L\nrows.each { r ->\n  def s = num(props(r)['seq'])\n  if (s != null && s > maxS) maxS = s\n}\ndef next = maxS + 1L\nresult = [seq: next, activity_key: (ck + '-act-' + next).toString()]\n",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef reqs = list('requests')\ndef members = list('members')\ndef wanted = txt(val('member_key'))\ndef what = txt(val('what'))\ndef note = txt(val('note'))\nif (!note.isEmpty()) what = what + (what.isEmpty() ? '' : ' ') + 'Note: ' + note\ndef requestId = (!reqs.isEmpty() && reqs[0] instanceof Map) ? txt(reqs[0]['id']) : ''\ndef name = 'Clavia'\ndef email = ''\nif (!wanted.isEmpty() && !members.isEmpty()) {\n  def m = props(members[0])\n  if (txt(m['member_key']) == wanted) {\n    def n = txt(m['full_name'])\n    name = n.isEmpty() ? wanted : n\n    email = txt(m['email'])\n  }\n}\nresult = [request_id: requestId.toString(), who_name: name.toString(), who_email: email.toString(),\n  what: what.toString(), now: System.currentTimeMillis()]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "contract_key": "{{ n_huxrw.outputs.result.contract_key }}",
-            "rows": {
+            "requests": {
               "ua:type": "mappedArray",
               "source": "{{ n_1tken.outputs.objects }}",
               "items": "{{ n_1tken.outputs.objects[0] }}"
-            }
+            },
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_vdwcv.outputs.objects }}",
+              "items": "{{ n_vdwcv.outputs.objects[0] }}"
+            },
+            "member_key": "{{ n_huxrw.outputs.result.by_member_key }}",
+            "what": "{{ n_yzty7.outputs.result.what }}"
           }
         },
         "options": {
@@ -1241,117 +1210,8 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Pick the next activity seq",
+        "subTitle": "Build the activity row",
         "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceName": "variable_by_unifyapps_create_variables",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "so9lb-1",
-        "id": "n_wkpvo",
-        "index": 17,
-        "inputSchema": {
-          "type": "SCHEMA_AND_LAYOUT",
-          "dynamic": false,
-          "layout": {},
-          "schema": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "activity_seq": {
-                "type": "integer",
-                "default": 0,
-                "title": "Activity seq"
-              },
-              "activity_key": {
-                "type": "string",
-                "default": "",
-                "title": "Activity key"
-              }
-            },
-            "required": [
-              "activity_seq",
-              "activity_key"
-            ]
-          }
-        },
-        "inputs": {
-          "activity_seq": 0,
-          "activity_key": "=\"\""
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "outputSchema": {
-          "type": "SCHEMA",
-          "dynamic": false,
-          "schema": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "activity_seq": {
-                "type": "integer",
-                "default": 0,
-                "title": "Activity seq"
-              },
-              "activity_key": {
-                "type": "string",
-                "default": "",
-                "title": "Activity key"
-              }
-            },
-            "required": [
-              "activity_seq",
-              "activity_key"
-            ]
-          }
-        },
-        "skip": false,
-        "subTitle": "Hold the activity seq this run writes",
-        "title": "Create variables",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceName": "variable_by_unifyapps_update_variables",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "so9lb-1",
-        "id": "n_39cko",
-        "index": 18,
-        "inputs": {
-          "variables": [
-            {
-              "source": "{{ n_wkpvo.outputs.activity_seq }}",
-              "value": "{{ n_s8dm7.outputs.result.seq }}"
-            },
-            {
-              "source": "{{ n_wkpvo.outputs.activity_key }}",
-              "value": "{{ n_s8dm7.outputs.result.activity_key }}"
-            }
-          ]
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Set the planned activity seq",
-        "title": "Update variables",
         "type": "ACTION"
       },
       {
@@ -1362,26 +1222,26 @@
         },
         "debug": false,
         "dirty": false,
-        "fallbackMode": "MANUAL",
+        "fallbackMode": "STOP",
         "groupId": "so9lb-1",
         "id": "n_ps1qi",
-        "index": 19,
+        "index": 17,
         "inputs": {
           "useRawPayload": false,
           "writeThroughSessionVariables": false,
-          "object_type": "OBJ_lb_request_activity",
+          "object_type": "legal_activity",
           "skipIfBlank": true,
           "inlineRefresh": false,
           "record": {
-            "activity_key": "{{ n_wkpvo.outputs.activity_key }}",
-            "contract": "{{ n_huxrw.outputs.result.contract_key }}",
-            "seq": "{{ n_wkpvo.outputs.activity_seq }}",
-            "who": "{{ n_ayz9n.outputs.result.by_key }}",
-            "who_label": "{{ n_ayz9n.outputs.result.by_label }}",
-            "what": "{{ n_yzty7.outputs.result.what }}",
-            "kind": "event",
-            "first_pass": true,
-            "at": "{{ n_yzty7.outputs.result.now }}"
+            "contractId": "{{ n_huxrw.outputs.result.contract_key }}",
+            "requestId": "{{ n_s8dm7.outputs.result.request_id }}",
+            "ev": "clavia",
+            "what": "{{ n_s8dm7.outputs.result.what }}",
+            "who": {
+              "name": "{{ n_s8dm7.outputs.result.who_name }}",
+              "email": "{{ n_s8dm7.outputs.result.who_email }}"
+            },
+            "at": "{{ n_s8dm7.outputs.result.now }}"
           },
           "useUuid": false,
           "batching": false
@@ -1389,220 +1249,10 @@
         "options": {
           "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "MANUAL"
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Log the activity",
-        "title": "Create record",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ps1qi@so9lb-1@error",
-        "id": "n_62x7b",
-        "index": 20,
-        "inputs": {
-          "triggerInputCondition": {
-            "operator": "OR",
-            "filters": [
-              {
-                "property": "properties_contract",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_huxrw.outputs.result.contract_key }}"
-                }
-              },
-              {
-                "property": "properties_request",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_yzty7.outputs.result.request_key }}"
-                }
-              }
-            ]
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_request_activity",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "sortBy": [
-            {
-              "field": "properties_seq",
-              "order": "DESC"
-            }
-          ],
-          "translationsOption": "DEFAULT",
-          "page": {
-            "paginateBy": "OFFSET",
-            "limit": 1,
-            "offset": 0
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false,
-          "fields": [
-            "properties.activity_key",
-            "properties.seq"
-          ],
-          "includeTotalCount": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Read the highest activity seq again",
-        "title": "Fetch records",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ps1qi@so9lb-1@error",
-        "id": "n_7fbfl",
-        "index": 21,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "properties": {
-              "seq": {
-                "type": "integer",
-                "title": "Seq"
-              },
-              "activity_key": {
-                "type": "string",
-                "title": "Activity key"
-              }
-            },
-            "required": [
-              "seq",
-              "activity_key"
-            ]
-          },
-          "input": {
-            "type": "object",
-            "properties": {
-              "contract_key": {
-                "type": "string",
-                "title": "Contract key"
-              },
-              "rows": {
-                "type": "array",
-                "title": "Rows",
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef ck = txt(val('contract_key'))\ndef rows = list('rows')\ndef maxS = 0L\nrows.each { r ->\n  def s = num(props(r)['seq'])\n  if (s != null && s > maxS) maxS = s\n}\ndef next = maxS + 1L\nresult = [seq: next, activity_key: (ck + '-act-' + next).toString()]\n",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "contract_key": "{{ n_huxrw.outputs.result.contract_key }}",
-            "rows": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_62x7b.outputs.objects }}",
-              "items": "{{ n_62x7b.outputs.objects[0] }}"
-            }
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Pick the next free activity seq",
-        "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceName": "variable_by_unifyapps_update_variables",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ps1qi@so9lb-1@error",
-        "id": "n_n48d3",
-        "index": 22,
-        "inputs": {
-          "variables": [
-            {
-              "source": "{{ n_wkpvo.outputs.activity_seq }}",
-              "value": "{{ n_7fbfl.outputs.result.seq }}"
-            },
-            {
-              "source": "{{ n_wkpvo.outputs.activity_key }}",
-              "value": "{{ n_7fbfl.outputs.result.activity_key }}"
-            }
-          ]
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Carry the fresh seq forward",
-        "title": "Update variables",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_create_record",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ps1qi@so9lb-1@error",
-        "id": "n_stk53",
-        "index": 23,
-        "inputs": {
-          "useRawPayload": false,
-          "writeThroughSessionVariables": false,
-          "object_type": "OBJ_lb_request_activity",
-          "skipIfBlank": true,
-          "inlineRefresh": false,
-          "record": {
-            "activity_key": "{{ n_wkpvo.outputs.activity_key }}",
-            "contract": "{{ n_huxrw.outputs.result.contract_key }}",
-            "seq": "{{ n_wkpvo.outputs.activity_seq }}",
-            "who": "{{ n_ayz9n.outputs.result.by_key }}",
-            "who_label": "{{ n_ayz9n.outputs.result.by_label }}",
-            "what": "{{ n_yzty7.outputs.result.what }}",
-            "kind": "event",
-            "first_pass": true,
-            "at": "{{ n_yzty7.outputs.result.now }}"
-          },
-          "useUuid": false,
-          "batching": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Log the activity again",
         "title": "Create record",
         "type": "ACTION"
       },
@@ -1617,7 +1267,7 @@
         "fallbackMode": "STOP",
         "groupId": "so9lb-1",
         "id": "n_1lt9u",
-        "index": 24,
+        "index": 18,
         "inputs": {
           "result": {
             "success": true,
@@ -1657,7 +1307,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
