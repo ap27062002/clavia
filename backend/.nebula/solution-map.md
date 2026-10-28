@@ -12,7 +12,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `LB \| playbook.duplicate` | 6ae185aef0959a6e5a716110 | 0 | no |
 | automation | `LB \| playbook.on_clause_change` | 6ae1882cc683b83e439326f7 | 1 | no |
 | automation | `LB \| playbook.match_contract` | 6ae1a13d557e6b6abcc046bf | 1 | no |
-| automation |  | 6ae1a1900b29da15b974fb0c |  | yes |
+| automation | `LB \| contract.open_from_request` | 6ae1a1900b29da15b974fb0c | 2 | no |
 | automation | `LB \| review.start` | 6ae1a21ce88be842a131aa2f | 1 | no |
 | automation | `LB \| review.decide_clause` | 6ae1a26a0b29da15b9799184 | 1 | no |
 | automation | `LB \| review.complete` | 6ae1a2b0ee6a624e0e15f782 | 2 | no |
@@ -109,6 +109,21 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| playbook.match_contract` | `node Read the contract's request` | object `Legal \| Request` | storage read |  |
 | automation `LB \| playbook.match_contract` | `node Read the live playbooks` | object `LB Playbook` | storage read |  |
 | automation `LB \| playbook.match_contract` | `node Set the contract's playbook` | object `LB Contract` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Read the request` | object `Legal \| Request` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the members, to match the submitter by email` | object `LB Member` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the counterparties, to match by name` | object `LB Counterparty` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the REQ- contract keys, to find the highest number` | object `LB Contract` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Create the contract` | object `LB Contract` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Read the REQ- keys again` | object `LB Contract` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Create the contract again` | object `LB Contract` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Write the contract key back to the request` | object `Legal \| Request` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Log the opening on the request's activity` | object `Legal \| Activity` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Read the request's documents` | object `Legal \| Document` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the contract's document rows that already exist` | object `LB Request Document` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the contract's version rows that already exist` | object `LB Document Version` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Create the contract's document row` | object `LB Request Document` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Create the document's version row` | object `LB Document Version` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Match a playbook for the new contract` | automation `LB \| playbook.match_contract` | call node | `candidates`, `message`, `playbook_key` |
 | automation `LB \| review.start` | `node Read the contract` | object `LB Contract` | storage read |  |
 | automation `LB \| review.start` | `node Read the playbook` | object `LB Playbook` | storage read |  |
 | automation `LB \| review.start` | `node Read the contract's documents, by contract or by its request` | object `LB Request Document` | storage read |  |
@@ -318,4 +333,4 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 
 ## Not checked
 
-- automation `6ae1a1900b29da15b974fb0c` (6ae1a1900b29da15b974fb0c): entity-write
+- none

@@ -45,9 +45,9 @@
     {
       "kind": "automation",
       "id": "6ae1a1900b29da15b974fb0c",
-      "name": null,
-      "version": null,
-      "stale": true
+      "name": "LB | contract.open_from_request",
+      "version": 2,
+      "stale": false
     },
     {
       "kind": "automation",
@@ -1007,6 +1007,235 @@
       },
       "via": "storage write",
       "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the members, to match the submitter by email"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the counterparties, to match by name"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_counterparty",
+        "name": "LB Counterparty"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the REQ- contract keys, to find the highest number"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the REQ- keys again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the contract again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Write the contract key back to the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Log the opening on the request's activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the request's documents"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the contract's document rows that already exist"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the contract's version rows that already exist"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_document_version",
+        "name": "LB Document Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the contract's document row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the document's version row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_document_version",
+        "name": "LB Document Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Match a playbook for the new contract"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract"
+      },
+      "via": "call node",
+      "fields": [
+        "candidates",
+        "message",
+        "playbook_key"
+      ]
     },
     {
       "from": {
@@ -4156,12 +4385,5 @@
       "fields": []
     }
   ],
-  "unknown": [
-    {
-      "kind": "automation",
-      "id": "6ae1a1900b29da15b974fb0c",
-      "name": null,
-      "reason": "entity-write"
-    }
-  ]
+  "unknown": []
 }
