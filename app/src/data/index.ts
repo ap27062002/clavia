@@ -43,6 +43,9 @@ export * from './bindings'
 // outcome and throws on `success: false`, so the line after a component's `await` can be
 // trusted — a refused publish or a downgraded delete comes back as a 200 otherwise.
 export * from './playbookActions'
+// The review and contract automations (start, decide, complete, match, open from a
+// request), one wrapper each, deciding their outcome the same way.
+export * from './reviewActions'
 export {
   useData,
   useRefresh,
