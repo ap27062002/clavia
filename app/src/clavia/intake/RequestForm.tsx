@@ -5,12 +5,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useIntakeStore } from '@/clavia/data/intakeStore'
+import {
+  ENTITY,
+  failureMessage,
+  useCounterparties,
+  useCreateRequest,
+  useRefresh,
+  type NewRequestDocument,
+} from '@/data'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
-import { CURRENT_USER } from '@/clavia/shared/Face'
-import { draftBlocks, nextId, stagesFor } from '@/clavia/intake/requestDraft'
 
 const PLUS = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -91,8 +96,9 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
 export default function RequestForm({ onClose }: { onClose: () => void }) {
   const all = useTemplateStore((s) => s.templates)
   const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
-  const requests = useIntakeStore((s) => s.requests)
-  const add = useIntakeStore((s) => s.add)
+  const { createRequest, isPending } = useCreateRequest()
+  const { data: counterparties } = useCounterparties()
+  const refresh = useRefresh()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [tpls, setTpls] = useState<string[]>([])
@@ -103,49 +109,69 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const fileIn = useRef<HTMLInputElement>(null)
   const can = !!title.trim() && (tpls.length > 0 || files.length > 0)
 
-  const submit = (close: () => void) => {
-    if (!can) return
+  /**
+   * Submit the request through `create_request`, which is what decides its key, its
+   * pipeline, its routing and its due date — so none of that is made up here.
+   *
+   * The counterparty goes as a KEY, and only when the typed name matches a party on
+   * record: the foreign key is not enforced, so a key composed from what someone typed
+   * would be accepted and then join to nothing. An unmatched name is kept in `detail`,
+   * where a person reads it.
+   */
+  const submit = async (close: () => void) => {
+    if (!can || isPending) return
     const chosen = tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean)
-    const type = !chosen.length ? 'Contract review' : chosen.every((t) => /nda|non-?disclosure/i.test(`${t.id} ${t.name}`)) && !files.length ? 'NDA' : 'Drafting'
-    const due = new Date(Date.now() + 5 * 864e5)
-    due.setHours(17, 0, 0, 0)
-    const now = new Date().toISOString()
-    const id = nextId(requests.map((r) => r.id))
-    add({
-      id,
-      title: title.trim(),
-      type,
-      counterparty: cp.trim() || null,
-      address: address.trim() || null,
-      deal: null,
-      team: '',
-      submitter: CURRENT_USER,
-      urgent: false,
-      due: due.toISOString(),
-      attorney: null,
-      status: 'new',
-      template: chosen[0]?.id,
-      detail: '',
-      updated: now,
-      created: now,
-      // their documents as uploaded, and each of our templates as a first draft, filled where the form says
-      documents: [
-        ...files.map((f, i) => ({ id: `d${i + 1}`, title: f, versions: [{ name: 'Uploaded', by: CURRENT_USER, when: now, file: f, note: `${f}, as uploaded. The text of an uploaded file is read in a later phase.` }] })),
-        ...chosen.map((t, i) => ({
-          id: `d${files.length + i + 1}`,
-          title: `${cp.trim() || 'Draft'} — ${t.name}.docx`,
-          source: t.id,
-          versions: [{ name: 'First draft', by: 'Clavia', when: now, file: `${cp.trim() || 'Draft'} — ${t.name}.docx`, blocks: draftBlocks(t, { counterparty: cp.trim(), counterparty_address: address.trim() }) }],
-        })),
-      ],
-      activity: [{ who: CURRENT_USER, ev: 'submit', what: 'submitted the request', when: now }],
-      stages: stagesFor(type, files.length > 0),
-      stage: 0,
-      comments: [],
-    })
-    close()
-    navigate(`/intake/${id}`)
-    toast(`${id} is submitted`)
+    // the object's own type CODES, never a label
+    const type = !chosen.length
+      ? 'contract_review'
+      : chosen.every((t) => /nda|non-?disclosure/i.test(`${t.id} ${t.name}`)) && !files.length
+        ? 'nda'
+        : 'drafting'
+    const typed = cp.trim()
+    const party = typed
+      ? (counterparties ?? []).find(
+          (x) =>
+            x.name?.toLowerCase() === typed.toLowerCase() ||
+            x.legal_name?.toLowerCase() === typed.toLowerCase(),
+        )
+      : undefined
+    const unknownParty = typed && !party ? `Counterparty as given: ${typed}.` : ''
+    const unknownAddress = address.trim() ? `Address as given: ${address.trim()}.` : ''
+    const documents: NewRequestDocument[] = [
+      ...files.map((f) => ({
+        title: f,
+        side: 'theirs' as const,
+        file_name: f,
+      })),
+      ...chosen.map((t) => ({
+        title: `${typed || 'Draft'} — ${t.name}.docx`,
+        side: 'ours' as const,
+        file_name: `${typed || 'Draft'} — ${t.name}.docx`,
+        tag: t.id,
+      })),
+    ]
+    try {
+      const result = await createRequest({
+        title: title.trim(),
+        type,
+        source: 'manual',
+        paper: files.length ? 'theirs' : 'ours',
+        counterpartyKey: party?.counterparty_key,
+        detail: [unknownParty, unknownAddress].filter(Boolean).join(' ') || undefined,
+        documents,
+      })
+      refresh(ENTITY.request, ENTITY.requestDocument, ENTITY.requestActivity)
+      close()
+      if (result.request_key) navigate(`/intake/${result.request_key}`)
+      toast.success(result.message || `${result.request_key ?? 'The request'} is submitted`, {
+        description: result.missing_details?.length
+          ? // the workspace's own labels, verbatim
+            `Still needed: ${result.missing_details.join(', ')}`
+          : undefined,
+      })
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'This request could not be submitted.'))
+    }
   }
 
   const items = [
@@ -236,8 +262,8 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
             <button className="pb-btn" type="button" onClick={close}>
               Cancel
             </button>
-            <button className="pb-btn pb-btn--primary" type="button" disabled={!can} onClick={() => submit(close)}>
-              Submit Request
+            <button className="pb-btn pb-btn--primary" type="button" disabled={!can || isPending} onClick={() => void submit(close)}>
+              {isPending ? 'Submitting…' : 'Submit Request'}
             </button>
           </footer>
           {picker && <TemplatePicker anchor={picker} chosen={tpls} onToggle={(id) => setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))} onClose={() => setPicker(null)} />}

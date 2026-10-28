@@ -72,6 +72,7 @@ export function useMemberNames() {
   return { names, members, currentMember, loading, error }
 }
 
-/** The name for one stored key, falling back to the key so a bad link stays visible. */
-export const memberName = (names: Map<string, string>, key: string | undefined) =>
-  (key && names.get(key)) || key || ''
+// A name for one stored key used to live here as `memberName(names, key)`. It was
+// never called — the playbook screens read the `names` map directly — and it collided
+// with intakeRecords' `memberName(index, ref)`, which resolves a row id OR a member key
+// and is used by eleven call sites. One of the two had to go; this was the unused one.
