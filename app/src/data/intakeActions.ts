@@ -51,7 +51,13 @@ import {
 
 // This app's own global page — the page the dataSources are anchored to. Derived, never
 // hardcoded: a literal slug names whichever app it was copied from.
-const PAGE_SLUG = `global-page-of-${import.meta.env.VITE_APPLICATION_ID}`
+// The page every one of this app's callable dataSources is anchored to. Read off
+// the dataSource itself (`interfacePageId: e_global_app-7d0745e1e831`), NOT from
+// the automation-integration skill, whose example spells it `global-page-of-<id>`
+// — that form is wrong for this app, and the platform's own answer is the one
+// that has to match. Derived from the app id rather than pasted: a literal slug
+// names whichever app it was copied from.
+const PAGE_SLUG = `e_global_${import.meta.env.VITE_APPLICATION_ID}`
 
 const internals = () =>
   ({ m: 'BUILDER', s: PAGE_SLUG, c: 'PLATFORM', p: 'browser' }) as const
