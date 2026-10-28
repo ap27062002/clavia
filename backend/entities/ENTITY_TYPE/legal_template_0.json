@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_template",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_template",
+  "version": 0,
+  "cachedAt": "2026-10-28T12:13:21.560Z",
+  "source": "build",
+  "ref": {
+    "kind": "object",
+    "id": "legal_template"
+  },
+  "entity": {
+    "columnCounts": 9,
+    "createdTime": 1793182180097,
+    "deleted": false,
+    "description": "An approved template a request's first draft is filled from: its paragraphs with {{fields}}.",
+    "id": "legal_template",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "key",
+          "title",
+          "kind",
+          "requestType",
+          "version",
+          "live",
+          "description",
+          "blocks",
+          "fieldList"
+        ]
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "uniqueKey": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "agreement",
+                "title": "Agreement"
+              },
+              {
+                "const": "addendum",
+                "title": "Addendum"
+              },
+              {
+                "const": "order_form",
+                "title": "Order form"
+              },
+              {
+                "const": "letter",
+                "title": "Letter"
+              }
+            ]
+          },
+          "requestType": {
+            "type": "string",
+            "title": "Request type",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "NDA",
+                "title": "NDA"
+              },
+              {
+                "const": "Contract review",
+                "title": "Contract review"
+              },
+              {
+                "const": "Drafting",
+                "title": "Drafting"
+              },
+              {
+                "const": "Advice",
+                "title": "Advice"
+              },
+              {
+                "const": "Termination",
+                "title": "Termination"
+              },
+              {
+                "const": "Privacy",
+                "title": "Privacy"
+              },
+              {
+                "const": "Signature",
+                "title": "Signature"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "filterable": true,
+            "sortable": true
+          },
+          "live": {
+            "type": "boolean",
+            "title": "Live",
+            "filterable": true,
+            "sortable": true
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "format": "textarea",
+            "searchable": true
+          },
+          "blocks": {
+            "type": "array",
+            "title": "Paragraphs",
+            "items": {
+              "type": "object",
+              "title": "Paragraph",
+              "additionalProperties": true,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "t": {
+                  "type": "string"
+                },
+                "v": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "fieldList": {
+            "type": "array",
+            "title": "Fields",
+            "items": {
+              "type": "object",
+              "title": "Field",
+              "additionalProperties": true,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793182180097,
+    "lcName": "legal | template",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": true,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "dateFields": [],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "key",
+        "title",
+        "kind",
+        "requestType",
+        "version",
+        "live",
+        "description",
+        "blocks",
+        "blocks.t",
+        "blocks.v",
+        "blocks.id",
+        "fieldList",
+        "fieldList.from",
+        "fieldList.label",
+        "fieldList.key"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "key",
+        "title",
+        "kind",
+        "requestType",
+        "description"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [
+        "key"
+      ],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1793182180097,
+    "name": "Legal | Template",
+    "ownerUserId": 86073,
+    "packaged": false,
+    "pluralName": "Legal | Templates",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "uniqueKey": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "agreement",
+                "title": "Agreement"
+              },
+              {
+                "const": "addendum",
+                "title": "Addendum"
+              },
+              {
+                "const": "order_form",
+                "title": "Order form"
+              },
+              {
+                "const": "letter",
+                "title": "Letter"
+              }
+            ]
+          },
+          "requestType": {
+            "type": "string",
+            "title": "Request type",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "NDA",
+                "title": "NDA"
+              },
+              {
+                "const": "Contract review",
+                "title": "Contract review"
+              },
+              {
+                "const": "Drafting",
+                "title": "Drafting"
+              },
+              {
+                "const": "Advice",
+                "title": "Advice"
+              },
+              {
+                "const": "Termination",
+                "title": "Termination"
+              },
+              {
+                "const": "Privacy",
+                "title": "Privacy"
+              },
+              {
+                "const": "Signature",
+                "title": "Signature"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "filterable": true,
+            "sortable": true
+          },
+          "live": {
+            "type": "boolean",
+            "title": "Live",
+            "filterable": true,
+            "sortable": true
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "format": "textarea",
+            "searchable": true
+          },
+          "blocks": {
+            "type": "array",
+            "title": "Paragraphs",
+            "items": {
+              "type": "object",
+              "title": "Paragraph",
+              "additionalProperties": true,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "t": {
+                  "type": "string"
+                },
+                "v": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "fieldList": {
+            "type": "array",
+            "title": "Fields",
+            "items": {
+              "type": "object",
+              "title": "Field",
+              "additionalProperties": true,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "intake"
+    ],
+    "version": 0,
+    "entityType": "ENTITY_TYPE"
+  }
+}
