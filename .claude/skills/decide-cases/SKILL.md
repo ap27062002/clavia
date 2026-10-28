@@ -53,7 +53,7 @@ New things, and why the old ones did not fit:
 | the book | `<book>/` (the target book) | yes |
 | change note | `<work>/slices/<slice-id>/chg.md`, from check-today (S1) | yes |
 | today file | `<work>/slices/<slice-id>/today.md`, from check-today (S1) | yes for the decider |
-| findings file | `<work>/findings.md` | for the findings finder |
+| findings folder | `<work>/findings/` | for the findings finder |
 | reference docs | `<reference-docs>/`, if the app has any | for the reference finder |
 
 ### What chg.md must hold
@@ -130,7 +130,7 @@ Then run `list_rows.py` once more and start the decider's **second pass**, after
 ## Step 4. Check
 
 ```
-python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --findings <work>/findings.md --alias <reference alias>=<reference docs>
+python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --findings <work>/findings/ --alias <reference alias>=<reference docs>
 ```
 
 | Check | Blocks | What it asks |

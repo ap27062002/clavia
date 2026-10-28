@@ -677,7 +677,7 @@ def test_more_fixes():
     # todo.16a: a bullet naming 2 distinct ids holds 2 gaps, and seed.py splits it
     tmp = tempfile.mkdtemp(prefix="scan-gaps-seed-test-")
     try:
-        findings = os.path.join(tmp, "findings.md")
+        findings = os.path.join(tmp, "unsorted.md")
         with open(findings, "w") as fh:
             fh.write("# Findings\n\n## Section\n"
                      "- **bug** q.invoice-due-days and q.invoice-currency both need review.\n")
@@ -687,6 +687,28 @@ def test_more_fixes():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # a findings folder: open part files only, F- ids in the hint, never in the row id
+    folder = os.path.join(FIX, "findings-sample")
+    code, out = run("seed.py", folder)
+    expect(code == 0 and "3 findings would be seeded" in out,
+           f"a findings folder seeds its 3 open findings only (got {out.strip()!r})", out)
+    sys.path.insert(0, HERE)
+    import seed as seed_mod
+    got = seed_mod.rows(folder)
+    expect(all("#F-2026-02-01-" in r["hint"] for r in got),
+           f"a folder finding's hint names its F- id (got {[r['hint'] for r in got]})", "")
+    expect(not any("f-2026" in r["id"] for r in got),
+           f"the F- id is not in the row id (got {[r['id'] for r in got]})", "")
+
+    # log and code-quality bullets are not gaps; bug and book-error bullets are
+    skip_folder = os.path.join(FIX, "findings-skip")
+    code, out = run("seed.py", skip_folder)
+    expect(code == 0 and "2 findings would be seeded" in out,
+           f"log and code-quality bullets are not seeded (got {out.strip()!r})", out)
+    got = seed_mod.rows(skip_folder)
+    expect(sorted(r["hint"].split("word: ")[1].split(" ")[0] for r in got) == ["book-error", "bug"],
+           f"only the bug and book-error bullets are seeded (got {[r['hint'] for r in got]})", "")
+
     # todo.16b: a bullet naming a rule find.py already made a candidate for is not
     # seeded again
     tmp, book, built, inv, gaps, find = fresh_book()
@@ -694,7 +716,7 @@ def test_more_fixes():
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")
         edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
         edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
-        findings = os.path.join(tmp, "findings.md")
+        findings = os.path.join(tmp, "unsorted.md")
         with open(findings, "w") as fh:
             fh.write("# Findings\n\n## Section\n"
                      "- **bug** invoice.create.r.due-in-30 fires the wrong number of days. (someone)\n")

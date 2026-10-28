@@ -9,21 +9,21 @@ If the team already wrote bugs down (for example while writing the book), seed `
 Do not start from nothing and do not copy the bugs by hand.
 
 ```
-python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings.md>                 # shows how many findings will be seeded
+python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings folder>                 # shows how many findings will be seeded
 python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> \
-    --inventory <work>/inventory.json --seed <findings.md>
+    --inventory <work>/inventory.json --seed <findings folder>
 ```
 
 Each bullet that starts with a bold word (`- **bug** ...`, `- **privacy** ...`) becomes one candidate row in `gaps.json`.
 The confirm agents then give each one a book id and a code quote, or drop it with a reason.
 `check.py` fails while any seeded row is still a candidate, so none is forgotten.
 
-The file is usually `<work>/findings.md`. Every finding in it must seed: none may be left out.
+The folder is usually `<work>/findings/`. Every finding in it must seed: none may be left out.
 
 ## Commands
 
 ```
-python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --inventory <inv> [--as-built <dir>] [--seed <findings.md>]   # step 1
+python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --inventory <inv> [--as-built <dir>] [--seed <findings folder>]   # step 1
 python3 <plugin>/skills/scan-gaps/scripts/join.py <work>/gaps                                                       # after agents write done/
 python3 <plugin>/skills/scan-gaps/scripts/check.py <work>/gaps [--draft]                                            # must exit 0 at the end
 python3 <plugin>/skills/scan-gaps/scripts/pick_sample.py <work>/gaps --round 1                                      # 20% for the reviewer

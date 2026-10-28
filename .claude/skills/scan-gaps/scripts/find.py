@@ -2,7 +2,7 @@
 """Step 1: list candidate gaps.
 
     python3 scripts/find.py <target-book> --inventory <inventory.json>
-                            [--as-built <book>-as-built] [--seed <findings.md>] [--out <dir>]
+                            [--as-built <book>-as-built] [--seed <findings folder>] [--out <dir>]
                             [--only <id prefix>]...
 
 Joins the target book's ids with the code reader's inventory and the as-built book.

@@ -33,7 +33,7 @@ For each sampled claim:
 
 ### Taskboard: a quote found, a claim too strong
 - **Read:** a claim "a project that holds tasks can never be deleted", quoting Project delete "A PROJECT THAT STILL HOLDS TASKS CANNOT BE DELETED".
-- **Checked:** the quote is in the highest version. But `<work>/findings.md` says the delete check reads only 500 task rows.
+- **Checked:** the quote is in the highest version. But `<work>/findings/` says the delete check reads only 500 task rows.
 - **Noticed:** in a project with more than 500 tasks, a project that still holds tasks can be deleted.
 - **Wrote:** `holds: no`, with the line of the read and its limit. The claim must name the limit.
 
