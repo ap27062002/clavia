@@ -7,7 +7,7 @@ Several fact finders run at once, each on its own sources. None of them writes p
 ## 2. Reads
 Only the sources named in your brief. Typical sets:
 - **Skills:** each `SKILL.md`, its `agents/`, `scripts/` (what each check counts), `fixtures/`, and `LINE.md`.
-- **Story:** the project `CLAUDE.md`, the thinking folder (`decisions.md`, `pain-points.md`, `rough/`), handoffs, the work folder (`STATUS.md`, `findings.md`, reviews, run folders), and `git log`.
+- **Story:** the project `CLAUDE.md`, the thinking folder (`decisions.md`, `pain-points.md`, `rough/`), handoffs, the work folder (`STATUS.md`, `findings/`, reviews, run folders), and `git log`.
 - **Output:** the books or reports the work made. Count their pages by kind.
 
 ## 3. Method
@@ -27,7 +27,7 @@ Only the sources named in your brief. Typical sets:
 
 ### Taskboard: a note that is out of date
 - **Read:** the project notes say "a reminder set before a task's due date is never sent".
-- **Checked:** `findings.md` and the reminder job, version 37, saved 2026-10-18: "first reminder not yet sent".
+- **Checked:** `findings/` and the reminder job, version 37, saved 2026-10-18: "first reminder not yet sent".
 - **Noticed:** the note was true for version 36 only.
 - **Wrote:** both facts, with dates, and "the note is out of date". This became a guess question in the lesson.
 

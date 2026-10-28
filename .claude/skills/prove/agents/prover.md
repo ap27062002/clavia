@@ -51,7 +51,7 @@ You must not have written any Nebula brief, task or build of this slice. If you 
 - **Read:** `proof.reminder-add-lands-off` proves `reminder.add.r.lands-off`. Oracle `stored, run`. Expected: R3 is reminder 3 and switched off; at the next job Ana gets R2, not R3.
 - **Tempted:** the Test Studio case shows the toast "Added 1 reminder". That is the screen, not the oracle.
 - **Checked:** `get_records` on the project row: reminder 3 has `enabled: false` and a new id. Then I waited for the next job, read its run with `inspect_workflow_run`, and read Ana's send rows with `get_records` on the send log.
-- **Noticed:** the reminder write puts the whole project row back. A job that finishes in the same second can lose its next send time (a finding in `<work>/findings.md`). So the first job after my add was late.
+- **Noticed:** the reminder write puts the whole project row back. A job that finishes in the same second can lose its next send time (a finding in `<work>/findings/`). So the first job after my add was late.
 - **Decided:** I wrote the job run as `run` evidence only after it was `COMPLETED`, and Ana's send row for R2 as `stored` evidence. `pass`. I did not call it a pass while the job was still queued.
 
 ### Taskboard: a proof changed after the lock
@@ -68,7 +68,7 @@ You must not have written any Nebula brief, task or build of this slice. If you 
 - **Decided:** `pass`, with both rows written in the evidence. Had the task entry been gone, it is a `fail` on `saved-view.r.records-used-items`, kind `ripple`, and the change broke an old thing.
 
 ### Taskboard: a proof that would send to a real inbox
-- **Read:** a proof expects the Unsubscribe header on a reminder email (a gap in `findings.md`). Oracle `run`, plus reading the header in a received email.
+- **Read:** a proof expects the Unsubscribe header on a reminder email (a gap in `<work>/findings/`). Oracle `run`, plus reading the header in a received email.
 - **Checked:** `release.md` names no test inbox. The only mail sender on the test tenant sends to real addresses.
 - **Decided:** `not-run: needs a send to a real inbox; the person must name a test inbox or say yes`. Sends to real people are a one-way door. I did not send.
 

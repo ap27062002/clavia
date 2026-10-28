@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Taskboard",
+    "slug": "taskboard"
+  },
+  "folders": {
+    "book": "prd",
+    "work": "prd-work",
+    "as_built": "prd-as-built",
+    "frontend": "app",
+    "backend": "backend"
+  },
+  "reference": {
+    "aliases": [
+      "pm"
+    ],
+    "name": "the PM team",
+    "floor_decision": "pm-is-the-reference"
+  },
+  "atlas": {
+    "team_id": "fake-team-1",
+    "team_name": "TASKBOARD",
+    "ticket_prefix": "TB",
+    "project_id": "fake-project-1",
+    "project_name": "Taskboard book gaps",
+    "statuses": {
+      "dev-todo": "e_fake_status_dev_todo",
+      "design-todo": "e_fake_status_design_todo",
+      "in-dev": "e_fake_status_in_dev",
+      "dev-blocked": "e_fake_status_dev_blocked",
+      "dev-review": "e_fake_status_dev_review",
+      "done": "e_fake_status_done",
+      "awaiting-pm": "e_fake_status_awaiting_pm"
+    },
+    "fields": {
+      "book_id": "e_fake_field_book_id",
+      "severity": "e_fake_field_severity",
+      "area": "e_fake_field_area",
+      "dev_category": "e_fake_field_dev_category",
+      "category": "e_fake_field_category"
+    },
+    "options": {
+      "severity": {
+        "law": "e_fake_severity_law",
+        "one-way-door": "e_fake_severity_one_way_door",
+        "privacy": "e_fake_severity_privacy",
+        "part-way": "e_fake_severity_part_way",
+        "normal": "e_fake_severity_normal"
+      },
+      "dev_category": {
+        "UI": "e_fake_devcat_UI",
+        "BE": "e_fake_devcat_BE",
+        "UI+BE": "e_fake_devcat_UI_BE",
+        "Product": "e_fake_devcat_Product"
+      },
+      "category": {
+        "Bug": "e_fake_category_bug",
+        "Feature": "e_fake_category_feature"
+      },
+      "area_by_part": {
+        "part-1-projects": "e_fake_area_projects",
+        "part-2-tasks": "e_fake_area_tasks",
+        "part-3-people": "e_fake_area_people",
+        "part-4-labels": "e_fake_area_labels"
+      }
+    }
+  }
+}

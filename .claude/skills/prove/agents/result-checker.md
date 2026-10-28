@@ -28,7 +28,7 @@ For each proof on the list:
 ### Taskboard: a pass on screen words that the engine does not keep (P11)
 - **Read:** `proof.rename-reaches-open-tasks` proves `project.rename.r.live-tasks`. Oracle `screen, run`. Expected: Ana, who already has task T1 open, sees the new project name after she reloads.
 - **Evidence:** one Test Studio execution, `PASSED`. No run evidence.
-- **Checked:** `get_test_case` on that case. Its last step asserts the project page text "Edits reach only new tasks". That text is a known mismatch: the engine changes the name for tasks already assigned (`<work>/findings.md`).
+- **Checked:** `get_test_case` on that case. Its last step asserts the project page text "Edits reach only new tasks". That text is a known mismatch: the engine changes the name for tasks already assigned (`<work>/findings/`).
 - **Noticed:** the case tests the screen words, not what Ana sees. The `run` oracle has no evidence at all.
 - **Wrote:** `| proof.rename-reaches-open-tasks | disagree | get_test_case tc_311: last step asserts page text only; no rename run read | the run oracle needs Ana's reload read with inspect_workflow_run; redo as round 2 |`.
 

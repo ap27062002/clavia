@@ -12,7 +12,7 @@ Do not start without these.
 - `<slice>/similar/<bug id>/similar-misses.md` for each book bug: the places where the same miss can hide.
 - The book pages the bug touches, and `<book>/proofs.md`.
 - The skill whose step should have caught it: its `SKILL.md`, `scripts/check.py` and its test.
-- `<work>/findings.md`: the bug may be written there already.
+- `<work>/findings/`: the bug may be written there already.
 
 ## 3. Method
 **First, read the bug's class.** No bug is turned into anything before we know why the book missed it.
@@ -37,7 +37,7 @@ Then:
 4. **A check in a skill this run may not edit.** In the second run 9 checks were meant for skills the run could not change, and WB03 could never pass. Write the row with `becomes` `check`, `new id` the check id you propose, and `where` and `test` both `proposed: <skill>` (a folder under `skills/`). WB03 accepts it; R2 lists it for that skill's owner, and review-pack shows it. Pick a proof instead when a proof can catch the same bug.
 5. **One bug, one row.** A failed proof's bug lives in `bugs.md` and in its `proof-results.md` `bug` cell under the same `bug.` id. start.py lists it once, as `fail:<proof id>`. If one bug teaches two things, make both, but write the strongest in section 2 and the other in your notes.
 5. **A failed proof is still a bug.** The proof caught it, so do not answer "proof" with the same proof id. Ask why the build or the setup was wrong. That cause is the bug.
-6. **Add it to findings.md** if it is a bug in the app, not in a skill, and it is not there yet.
+6. **Add it to `<work>/findings/<part>.md`**, the file for the book part it belongs to, as one bullet with a new `F-<date>-<n>` id (shape in `<work>/findings/README.md`). Do this if it is a bug in the app, not in a skill, and it is not there yet.
 7. **Add new ids to the change note**: a row in its rows table, and the id under `added` in its change block.
 
 ## 4. Thinking examples
@@ -79,7 +79,7 @@ Then:
 - `<slice>/write-back-parts/2-bugs.md`: section 2 rows with `becomes`, `new id`, `where`, `test` (one table with section 2's header). Never write `write-back.md` itself; `merge_parts.py` joins your file.
 - New proof rows in `<book>/proofs.md`; new rules and questions on their pages; new ids in the change note.
 - New checks and planted faults in the owning skill's `scripts/`.
-- New rows in `<work>/findings.md`.
+- New bullets in `<work>/findings/`.
 - A `bugs.md` row (step `S8`) for each failed proof's bug that has none.
 - `<work>/notes/bug-converter.md`: second lessons, and the test output of each new check.
 

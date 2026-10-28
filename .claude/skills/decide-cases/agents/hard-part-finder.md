@@ -16,7 +16,7 @@ Do not start without these.
 | `book` | the book pages of the touched actions and things, and of every thing that points at them ("Points at me", `generated/grid.md`, `generated/questions.md`) |
 | `code` | the code behind every rule source of the touched actions, at the highest saved version, read from top to bottom, every branch |
 | `reference` | the reference product docs for this feature (the folder `folders.reference_docs` names; grep the feature words) |
-| `findings` | the findings file (`<book>-work/findings.md`): every line about the touched things and the things linked to them |
+| `findings` | the findings folder (`<book>-work/findings/`): every line about the touched things and the things linked to them |
 | `scale` | `<slice-dir>/limits.md` (from `find_limits.py`), then the code around each number. Start with rows whose `touched action runs it` says `yes`; a `not shown` row counts only when you can trace a call from a touched action to it |
 
 ## 3. Method
@@ -46,7 +46,7 @@ Do not start without these.
 ### Source findings, Taskboard webhook delete
 - **Read:** findings line "Webhook delete never finds an automation that calls it: automation save and edge rebuild never write a webhook used-by entry".
 - **Noticed:** the link from an automation step to a webhook lives inside the step JSON. No used-by edge is written. So a delete check that reads edges will never see it.
-- **Wrote:** `findings.1`: "a webhook called from a live automation step can be deleted, because the id sits only in the step JSON", evidence `findings:findings.md:<line> "Webhook delete never finds an automation"`.
+- **Wrote:** `findings.1`: "a webhook called from a live automation step can be deleted, because the id sits only in the step JSON", evidence `findings:<file>.md:<line> "Webhook delete never finds an automation"`.
 
 ### Source code, Taskboard reorder tasks in an active project
 - **Read:** the reminder job v37: "the first UNSENT enabled reminder". The field help says the job moves forward from the stored place.

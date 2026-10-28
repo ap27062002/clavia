@@ -5,7 +5,7 @@ description: "Use to keep the book, <work>/gaps/gaps.json and Atlas all saying t
 
 # lead-loop
 
-`/lead-loop [--module <name>] [--mode now|nightly]`
+`/lead-loop [--module <name>] [--mode now|nightly] [--part <part>]`
 
 Folder names like `<book>/` and `<work>/` come from `product-book.json` (`folders.*`). Atlas ids come
 from its `atlas.*` keys; a missing key stops the script and names the key. `<plugin>` is the folder
@@ -124,6 +124,40 @@ This is the one place `improve-loop` runs over the **whole** `notes/skills-todo.
 just one slice's own new lines, so it is where a cause that only has two occurrences two
 weeks apart (one from a `dev-loop` ticket, one from a `pm-loop` run) actually gets noticed and
 filed — a single loop's own run never sees both.
+
+## Nightly mode
+
+`--mode nightly` is for a cloud schedule with no person there. It writes files and opens one PR.
+It **never writes to Atlas**, never files GitHub issues, never calls the live backend, and never
+changes the app's code. The stages that talk to other systems (2 sync, 3 reconcile,
+4 close-done, 5 dispatch, and improve-loop) run in the morning, with `--mode now`, after a
+person merges the night's PR.
+
+All scratch files go in `<work>/nightly/<date>/`, which is never committed.
+
+| # | Step | What runs |
+|---|---|---|
+| N0 | pick the part | `python3 <plugin>/skills/lead-loop/scripts/pick_part.py --book <book> --date <today> --report <work>/nightly/<date>/report.json` (add `--part <part>` when `--part` is given). It prints the part, or `cleanup-only`, and creates `report.json` with `date`, `part` and empty `counts`, `failures` and `not_written`. An existing report keeps its counts. `cleanup-only` skips N1-N3 |
+| N1 | rescan | stage 1 above, narrowed to the part, into a scratch folder. First `python3 <plugin>/skills/lead-loop/scripts/new_candidates.py only --book <book> --part <part>`: it prints `--only <thing> ...`, one per thing folder under `<book>/<part>/` (a folder name is the thing's id, the prefix of every id on its pages). Then `python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --inventory <inventory.json> --as-built <as-built book> --out <work>/nightly/<date>/gaps --seed <work>/findings <the --only list>`. Then `new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --report <report.json>`: it sets `counts.new_candidates`, the candidates whose id is not in `gaps.json`. N1 never writes `<work>/gaps/`; a person confirms new candidates with a full scan-gaps run |
+| N2 | code review | 3 agents with `agents/code-finder.md`, one per job (`edge-cases`, `mirrors`, `repeated-code`), started in one message. Then 1 fresh agent with `agents/code-judge.md`; it runs `code_findings.py --work <work> --part <part> --date <date> --judged <judged.json> --report <report.json>`. A re-run for the same night adds nothing ("already written"), and adds 0 to `counts.gap_rows`. One bad finding (even one with no `id`) is refused and listed; the rest are written. Then scan-gaps' `join.py` |
+| N3 | book review | 1 fresh agent with write-prd's `agents/reviewer.md`, passes 1-6 and 11, on `<book>/<part>/` only. A fact it can quote becomes a rule; anything else becomes a `q.<slug>` question with the rule `unknown`. A one-way door is always a question. Then `build.py <book>` |
+| N4 | checks | `check.py <book>` with no flags (0 blocking, or the PR is a draft); `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --repoint` when the app has a backend |
+| N5 | cleanup | See below. Each one is its own commit |
+| N6 | learn | `python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --slice gaps --skill lead-loop --step <N-step> --what "..." --fix "..."` for each step that hit a problem; one line per book error from N2, naming its `missed_by` step |
+| N7 | PR | `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, then `draft` or `ready`, then the body. A report missing date, part or counts is a draft. A `cleanup-only` night is titled "Nightly review: cleanup only, <date>". Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
+
+N5, in order:
+1. `python3 <plugin>/skills/lead-loop/scripts/close_findings.py --findings <work>/findings --date <date> --close <id>=<commit or ticket> --report <report.json>`.
+   1 agent matches open findings to commits from the last 7 days, at most 50. It exits 1 on any refusal.
+   An open finding is a bullet whose first line starts with its id: `- <id> · ...` or `- **<words>** <id> · ...`.
+2. `python3 <plugin>/skills/lead-loop/scripts/root_notes.py list`, then `root_notes.py move <NOTE.md> --to <notes dir>` for each.
+   The agent writes the notes README row. `move` exits 1 when a pointer it cannot rewrite is left
+   (it never rewrites `./NAME` or `../NAME` pointers). The agent then leaves that note at the root
+   and lists it in `report.json` failures.
+3. `python3 <plugin>/skills/lead-loop/scripts/slice_scratch.py --work <work> --remove`.
+
+Each step adds its counts and failures to `report.json`. A failed step is written there, and
+the run goes on. A crash before N7 opens no PR.
 
 ## Report
 

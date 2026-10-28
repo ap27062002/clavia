@@ -1,0 +1,16 @@
+[
+  {"id": "n1", "verdict": "kept", "route": "gap", "kind": "rule-differs",
+   "book_id": "task.task-delete.r.confirm", "slice": "slice.task-delete-confirm",
+   "target_says": "Delete asks to confirm.", "code_does": "Delete runs on the first click.",
+   "severity": "normal", "source": "fe:pages/tasks.tsx:2 \"deleteTask(task.id)\"", "why": "no confirm step"},
+  {"id": "n2", "verdict": "kept", "route": "book-error", "kind": "edge-case",
+   "code_does": "A project row's Delete button deletes a task with the project's id.",
+   "source": "fe:pages/tasks.tsx:5 \"deleteTask(project.id)\"", "why": "wrong call", "missed_by": "write-prd reviewer pass 1"},
+  {"id": "n3", "verdict": "kept", "route": "code-quality",
+   "code_does": "Two row components copy the same Delete button.",
+   "source": "fe:pages/tasks.tsx:2 \"<button onClick\"", "why": "repeated markup"},
+  {"id": "n4", "verdict": "dropped", "why": "already handled"},
+  {"id": "n5", "verdict": "kept", "route": "gap", "kind": "rule-differs",
+   "book_id": "task.task-edit.r.x", "slice": "slice.task-edit-x", "target_says": "a", "code_does": "b",
+   "severity": "normal", "source": "fe:pages/tasks.tsx:2 \"words that are not there\"", "why": "planted"}
+]

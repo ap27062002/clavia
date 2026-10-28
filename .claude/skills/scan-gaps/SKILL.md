@@ -147,12 +147,12 @@ A seeded row has no book id and no source yet. Its part is `unplaced`. The confi
 
 A bullet that names a rule, ripple, part-way, question or decision id `find.py` already made a candidate for (directly, or through a question's `blocks` or a rule's `decision`) is not seeded again. A bullet naming 2 or more such ids holds more than one gap; it is split into one row per id, so a confirmer does not have to untangle several gaps hiding in one bullet.
 
-Check how many will be seeded first: `python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings.md>`.
+Check how many will be seeded first: `python3 <plugin>/skills/scan-gaps/scripts/seed.py <findings folder>`.
 
 ## Step 1. List candidates
 
 ```
-python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> --inventory <work>/inventory.json [--seed <findings.md>] [--only <id prefix>]
+python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> --inventory <work>/inventory.json [--seed <findings folder>] [--only <id prefix>]
 ```
 
 For a scoped run (one bug, one slice), pass `--only` with a book id prefix or a slice id, once or more: `--only task.task-delete --only flow.l.step-remind`. Never hand-filter `candidates.json`.

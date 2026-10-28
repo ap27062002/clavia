@@ -9,7 +9,7 @@ Do not start without these.
 - `<slice-dir>/cases.md`, `chg.md`, `proofs.md`, `limits.md`.
 - The book pages of the touched actions, and `<book>/part-0-front/features.md`.
 - The code at the sources the rows and items cite, at the highest saved version.
-- `<work>/findings.md` or the app's findings file, if there is one.
+- `<work>/findings/` or the app's findings folder, if there is one.
 
 You must not be the planner. Do not read the planner's notes before your own pass.
 
