@@ -264,7 +264,12 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     if (!current) return
     const next = structuredClone(current)
     fn(next)
-    next.updated = new Date().toISOString()
+    // both forms of the same instant, so the chrome's "has unpublished changes"
+    // test reads true from the keystroke rather than from the save that follows
+    // — `persistOnce` writes this same `updated_at` to the row a moment later
+    const now = Date.now()
+    next.updated = new Date(now).toISOString()
+    next.updatedAt = now
     // set the ref first, so two edits in one tick compose instead of racing
     draftRef.current = next
     dirtyRef.current = true

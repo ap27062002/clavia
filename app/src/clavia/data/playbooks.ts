@@ -49,6 +49,13 @@ export interface PlaybookVersion {
    * would restore the wrong version.
    */
   number?: number
+  /**
+   * When this version was taken — `OBJ_lb_playbook_version.created_at`, in epoch
+   * milliseconds. `when` is the same instant written for a person to read, which
+   * cannot be compared, so the comparable number is carried too: it is what
+   * `hasUnpublishedChanges` measures the playbook's `updatedAt` against.
+   */
+  createdAt?: number
 }
 
 export interface Playbook {
@@ -58,6 +65,12 @@ export interface Playbook {
   status: PlaybookStatus
   owner: string
   updated: string
+  /**
+   * The same instant as `updated`, in epoch milliseconds — `OBJ_lb_playbook.updated_at`
+   * as it is stored, before it is written out as ISO text. Comparable, which `updated`
+   * is not, and the left-hand side of `hasUnpublishedChanges`.
+   */
+  updatedAt?: number
   /** The number of the latest version (versions.length once the store has made them). */
   version: number
   clauses: Clause[]
