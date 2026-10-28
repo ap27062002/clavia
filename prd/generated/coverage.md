@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 2. Actions: 9. Rules: 80 (conflict 1, decided 25, today 48, unknown 6). Ripple rows: 13. Part-way rows: 2. Questions: 47.
+Things: 2. Actions: 9. Rules: 80 (conflict 1, decided 25, today 48, unknown 6). Ripple rows: 13. Part-way rows: 2. Questions: 49.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 5 |
-| part-4-requests | 80 | 7 | 42 |
+| part-4-requests | 80 | 7 | 44 |
 
 ## Per page
 
@@ -25,7 +25,7 @@ Things: 2. Actions: 9. Rules: 80 (conflict 1, decided 25, today 48, unknown 6). 
 | part-0-front/features.md | 0 | 0 | 3 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
-| part-4-requests/obj-lb-request/00-about.md | 3 | 0 | 6 |
+| part-4-requests/obj-lb-request/00-about.md | 3 | 0 | 8 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
 | part-4-requests/obj-lb-request/assign.md | 3 | 3 | 2 |
 | part-4-requests/obj-lb-request/delete.md | 4 | 1 | 2 |

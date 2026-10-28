@@ -503,6 +503,101 @@ option is a second field holding the date actually asked for, and if that lands 
 describes closes and the entry gets shorter. No duty row of mine reads differently either way, so it
 is named once, here, and nowhere else on my pages.
 
+## q.intake-keep-years answered: for ever, and only Delete erases (2026-10-29)
+
+The last one-way door. I read `answers.md:26` rather than the summary, which my own notes already
+said was the only reading that has held this run.
+
+What the row says: a request and its thread are kept **for ever** and nothing sweeps them away; what
+is masked once the request is done is the **free text only**, the words a requester typed and the
+bodies of messages; **a member's name stays**, because a member is staff acting in their job, so the
+name a status row holds and the name composed into the routing sentence both stay for ever. It
+supersedes `dec.2026-10-28.history-keeps-a-name-until-erasure`.
+
+### The question
+`status: answered`, with the `answer` quoting the row twice — once for "kept for ever" and once for
+"the name of a member stays" — and recording that it is **none of the four options as written**,
+because every option I had offered made something expire. The `ask`'s sentence about names being
+erased at the end of a period was the thing the answer overturned, so it is reworded to the neutral
+form it should have had: the period decides "whether people's names are ever erased at all". The
+per-customer mechanism recorded earlier still holds and is untouched; this is the default a customer
+who sets nothing gets. `D1 block 0`, `R06 0`.
+
+### What the duty now says the period is
+**For ever, with nothing sweeping.** The duty reads "Keep a request and its activity thread for ever,
+mask the free text once the request is done, and accept that Delete is the only thing that ever
+removes one", and its rule sentence spells out the three parts: everything stays readable for ever;
+free text is masked at completion; a member's name is not free text, stays on both the status row and
+inside the routing sentence, and **has no erasure path at all**.
+
+The "link to rule text" cell was `unknown (q.intake-keep-years)` with the question now closed behind
+it, which K50 exists to catch. It is now `n/a:` with the real reason — the answer names no outside
+rule, keeping for ever is the customer's own choice, and the period is a per-customer setting of
+which this is the shipped default.
+
+### The tension re-worded, because it was not a tension any more
+It was "A known tension: Delete ends a record before the keeping period does", written when a period
+was expected to expire. There is no expiry, so the two were never rivals. It is now **"Two recorded
+choices: nothing expires, and only Delete erases"**:
+
+1. Retention never removes anything, so there is exactly one route by which a request, its thread,
+   its documents and their versions ever leave the store, and it is a person pressing Delete. The
+   paragraph says in so many words that Delete is not beating retention, it is **standing in for
+   it**, and that a legal admin's hand is the whole of the erasure story.
+2. A member's name is kept for ever with nothing able to erase it — "a former employee's name sits in
+   every request they ever touched, and there is no operation in the book or the code that takes it
+   out". Stated as the PM's express choice of 2026-10-29, not as an oversight, and it records that
+   the rows carrying it are left to **fail** the checks that look for an erase path rather than
+   worded until the checks pass.
+
+The closing logic is kept and sharpened: the period no longer says when things go, it says they do
+not, so a records rule demanding destruction at a date or removal of a name on request cannot be met
+by setting a period — there is nothing to set. Delete would have to change or a new erase be built,
+and either is a fresh decision.
+
+### Swept for the superseded promise
+Nothing of mine still says names are erased when a period ends. The only two places that said it were
+the duty's rule sentence and the question's `ask`, both rewritten. `word.due-source` was already
+clean, and no other glossary entry speaks about keeping. `cost.intake-person-per-request` gained one
+clause: since nothing expires, a hard delete is now **the only way the count ever falls**.
+
+### Both hanging items closed (2026-10-29)
+- `dec.2026-10-29.kept-for-ever-and-only-free-text-masked` exists, so it is named in the duty's
+  "rows that follow it" cell beside `dec.2026-10-28.delete-is-a-hard-delete`, as "the whole of it was
+  settled by". `pm:answers.md:26` stays in the source cell: the decision and the PM's own row are
+  both worth having, and the row is the thing a reader can check.
+- `obj-lb-request.keep.until-the-period-ends` is now `obj-lb-request.keep.for-ever`. I had the id in
+  two places, not the one R15 named: the duty's rows cell **and** the question's `blocks` list.
+  Both swapped. `R15` is down from 2 to 1, and the one left is request-writer's.
+
+### Correcting my own wording about K63 and K64
+I had written, in both the duty's rows cell and the tension subsection, that the rows carrying the
+name exposure "are left to fail the checks that look for an erase path rather than worded until the
+checks pass". That was my inference from how the fix was being planned, and it is wrong: the checks
+**pass**. K63 is satisfied because the keep row names a real erase, `obj-lb-request.delete`, which is
+literally what it asks for; K64 never gates at all, because its trigger looks for "kept forever" as
+one word while the row says "kept for ever", and this book has no `person` thing for its cascade test.
+
+So both sentences are rewritten to say what is true: no check will raise this, the keep row satisfies
+the erase-path check by naming a real erase, and destroying an entire business record is not something
+a person asking to be forgotten can be offered — so the check passing says nothing about the
+obligation. **This duty and its subsection are the only record of the exposure in the repo.** That is
+now stated on the page rather than implied, which is the point of it being there.
+
+It is the same mistake in miniature as the three due-date rounds: I wrote a claim about the checks
+from how the work was described to me instead of from the checks' own behaviour. The difference this
+time is that it was caught before anyone relied on it.
+
+### The two new questions are named
+Both touch the duty, so both are in it:
+- `q.obj-lb-request-member-name-erasure` — how a member's name leaves the record when that member must
+  be erased. Named in the rows cell and in the subsection, because the duty asserts there is no path.
+- `q.obj-lb-request-what-else-is-masked-at-completion` — the duty says the masking covers typed words
+  and message bodies; that question asks whether it reaches the four other personal values,
+  `source_json` among them. The duty's own claim about what is masked turns on it, so it is named
+  beside it.
+Neither is a one-way door, so `D1` stays 0.
+
 ## Still open for other agents
 - `K03` is 0. Every `screen.*` and action id my pages name is now defined.
 - `INV1` fails on 3 actions. Not mine: it is a defect in the check itself, logged as skills-todo

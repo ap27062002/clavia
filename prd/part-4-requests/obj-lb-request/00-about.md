@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: yes
 status: draft
-old_ids: []
+old_ids: [obj-lb-request.r.history-keeps-a-name-until-erasure, obj-lb-request.x.names-erased-at-the-end, obj-lb-request.keep.until-the-period-ends]
 ---
 
 # Request
@@ -37,7 +37,7 @@ One ask from the business to legal, stored as a row with a number people say out
 | obj-lb-request.f.created-at | created on | `created_at` | date | yes | no | n/a: not an id | when the row was made | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:306 "created_at" |
 | obj-lb-request.f.updated-at | updated | `updated_at` | date | no | no | n/a: not an id | when an automation last wrote to the row | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:313 "updated_at" |
 | obj-lb-request.f.urgent | urgent | `urgent` | bool | no | no | n/a: not an id | true shows the priority as Urgent and shortens the first due date to one working day | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:320 "urgent" |
-| obj-lb-request.f.detail | what was asked | `detail` | text | no | yes | n/a: not an id | the words the person who asked wrote, kept as free text | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:325 "detail" |
+| obj-lb-request.f.detail | what was asked | `detail` | text | no | yes | n/a: not an id | the words the person who asked wrote, kept as free text and masked once the request is done, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:325 "detail" |
 | obj-lb-request.f.source | source | `source` | choice | no | no | n/a: not an id | which channel the ask arrived on; the closed list is on [kinds-request-source.md](../kinds-request-source.md) | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:331 "source" |
 | obj-lb-request.f.source-where | channel or mailbox | `source_where` | text | no | no | n/a: not an id | the one channel, mailbox or deal inside that source | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:370 "source_where" |
 | obj-lb-request.f.template-key | template | `template_key` | text | no | no | n/a: a template key, and Templates has no thing page in this book yet | the template the first draft comes from | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:375 "template_key" |
@@ -216,36 +216,38 @@ then:
 proof: none
 ```
 
-#### obj-lb-request.r.history-keeps-a-name-until-erasure · A history row keeps its names until the keeping period ends, and then they go
-**While** a history row is still kept, **the system shall** keep every name that row holds, and **when** the keeping period ends **it shall** erase those names and the routing sentence that has one composed into it, leaving the rest of each row readable.
+#### obj-lb-request.r.history-keeps-its-names-and-masks-free-text · A history row keeps every name for ever, and masks its free text once the request is done
+**While** a history row exists, **the system shall** keep every name that row holds, including the one composed into the routing sentence, and **when** the request is done **it shall** mask the free text on the row — the words the person who asked typed, and the bodies of the messages — and nothing else.
 
 ```rule
-id: obj-lb-request.r.history-keeps-a-name-until-erasure
+id: obj-lb-request.r.history-keeps-its-names-and-masks-free-text
 ears: complex
-uses: [obj-lb-request.f.submitter]
+uses: [obj-lb-request.f.submitter, obj-lb-request.f.detail]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-28.history-keeps-a-name-until-erasure
-questions: []
-examples: [obj-lb-request.x.names-erased-at-the-end]
+decision: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
+questions: [q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion]
+examples: [obj-lb-request.x.free-text-masked-names-stay]
 proofs: []
 sources:
-  - pm:answers.md:7 "keep every name until the keeping period ends"
+  - pm:answers.md:26 "what is masked once the request is done is the free text only, the words a requester typed and the bodies of messages"
+  - pm:answers.md:26 "the name of a member stays, because a member is staff acting in their job"
 ```
 
 ```example
-id: obj-lb-request.x.names-erased-at-the-end
-rules: [obj-lb-request.r.history-keeps-a-name-until-erasure]
+id: obj-lb-request.x.free-text-masked-names-stay
+rules: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text]
 case: time
 states: []
 given:
-  - RQ-1052 is done, and its thread holds a submitted row, two status rows naming Tom and an assign row whose routing sentence reads "assigned to Priya Shah"
-when: the keeping period for RQ-1052 ends
+  - RQ-1052 holds the words Ana typed about why she needed the NDA, two status rows naming Tom, and an assign row whose routing sentence reads "assigned to Priya Shah"
+when: RQ-1052 is marked done
 then:
-  - the submitter key, Tom's name on both status rows and Priya's name inside the routing sentence are all erased
-  - every other word of all four rows is still readable, so the thread still says what happened and when
-  - until that moment all of those names are still stored, Priya's inside a sentence where nothing marks it as a name
+  - the words Ana typed are masked, and so are the bodies of the messages on the thread
+  - Tom's name on both status rows and Priya's name inside the routing sentence are untouched, and stay for ever
+  - nothing sweeps the request or the thread away at any later date, so those names are still there years afterwards
+  - the only thing that would remove them is a legal admin deleting the request outright
 proof: none
 ```
 
@@ -304,19 +306,19 @@ Every live intake write puts one row on the request's activity thread, which is 
 
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.history.submitted | obj-lb-request.lb-intake-create-request | one activity row of kind.obj-lb-request-activity-kind.event, with the words "submitted this request" | obj-lb-request.f.request-key · obj-lb-request.f.submitter | yes, until the end: the row keeps the submitter key it copied, so the thread still names who asked after the member row has gone, and dec.2026-10-28.history-keeps-a-name-until-erasure has it erased when the keeping period ends | unknown (q.intake-keep-years) | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1848 "submitted this request" |
-| obj-lb-request.history.status-moves | obj-lb-request.lb-intake-change-status | one activity row of kind.obj-lb-request-activity-kind.status, with the move in words, the note the caller typed, and the acting member's own full name | obj-lb-request.f.request-key · obj-lb-request-activity.f.message-body · obj-lb-request-activity.f.who-label | yes, until the end: the row keeps the words and the name it copied, so the thread reads the same afterwards, and dec.2026-10-28.history-keeps-a-name-until-erasure has the name erased when the keeping period ends | unknown (q.intake-keep-years) | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1454 "n_bnjq2.outputs.result.note" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1456 "n_2pkm0.outputs.result.who_label" |
-| obj-lb-request.history.routed | obj-lb-request.lb-intake-route-request | one activity row of kind.obj-lb-request-activity-kind.assign, with the rule that fitted and, when the rule named an owner, that owner's full name in the rule text | obj-lb-request.f.request-key · obj-lb-request-activity.f.rule-text | yes, until the end: the row keeps the rule text it copied, with the owner's name composed into the middle of it, where no field marks it and no masking can find it; dec.2026-10-28.history-keeps-a-name-until-erasure settles that it stays there until the keeping period ends and is then erased with the sentence, and settles nothing about composing it in the first place | unknown (q.intake-keep-years) | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "assigned to ' + nameOf(assignee)" |
+| obj-lb-request.history.submitted | obj-lb-request.lb-intake-create-request | one activity row of kind.obj-lb-request-activity-kind.event, with the words "submitted this request" | obj-lb-request.f.request-key · obj-lb-request.f.submitter | yes, for ever: the row keeps the submitter key it copied, so the thread still names who asked after the member row has gone, and dec.2026-10-29.kept-for-ever-and-only-free-text-masked keeps it there with nothing to erase it | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1848 "submitted this request" |
+| obj-lb-request.history.status-moves | obj-lb-request.lb-intake-change-status | one activity row of kind.obj-lb-request-activity-kind.status, with the move in words, the note the caller typed, and the acting member's own full name | obj-lb-request.f.request-key · obj-lb-request-activity.f.message-body · obj-lb-request-activity.f.who-label | yes, for ever: the row keeps the name it copied, so the thread reads the same afterwards; under dec.2026-10-29.kept-for-ever-and-only-free-text-masked the name stays and only the typed note on the row is masked once the request is done | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1454 "n_bnjq2.outputs.result.note" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1456 "n_2pkm0.outputs.result.who_label" |
+| obj-lb-request.history.routed | obj-lb-request.lb-intake-route-request | one activity row of kind.obj-lb-request-activity-kind.assign, with the rule that fitted and, when the rule named an owner, that owner's full name in the rule text | obj-lb-request.f.request-key · obj-lb-request-activity.f.rule-text | yes, for ever: the row keeps the rule text it copied, with the owner's name composed into the middle of it, where no field marks it and no masking can find it; dec.2026-10-29.kept-for-ever-and-only-free-text-masked settles that it stays there for ever, because a member's name is not free text, and settles nothing about composing it in the first place | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "assigned to ' + nameOf(assignee)" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-request.keep.until-the-period-ends | A request and its activity thread stay readable for the whole keeping period, which nobody has set yet. At the end of it both are erased, and the personal values on the request are erased with them: the typed address, the words the person who asked wrote, the submitter and assignee keys, the AI summary and the seeded source state. How long that period is, is q.intake-keep-years. | duty.intake-keep-request | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:556 "completed_at" |
+| obj-lb-request.keep.for-ever | A request and its activity thread are kept for ever, and nothing sweeps either away on a timer. Once the request is done the free text is masked: the words the person who asked typed, and the bodies of the messages on the thread. A member's name is not free text and is not masked, so the name a status row holds and the name composed into the routing sentence stay for as long as the row does, and no erase of its own reaches either one — q.obj-lb-request-member-name-erasure asks how a member who must be erased leaves these rows. The one erasure that does exist is obj-lb-request.delete, which takes the request, its thread, its documents and their versions at once: with nothing expiring, a legal admin's hand is the whole of it. Which of the request's own other personal values the masking reaches is q.obj-lb-request-what-else-is-masked-at-completion, and this row names dec.2026-10-29.kept-for-ever-and-only-free-text-masked, which settled all of it. | duty.intake-keep-request | pm:answers.md:26 "a request and its activity thread are kept for ever and nothing sweeps them away" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| obj-lb-request.conflict.history-personal | the create automation copies the submitter key onto the activity row it writes, and the status and routing automations copy a person's full name into the words on theirs, so the thread carries personal values the request itself holds | the book's own rule is that history never copies a personal field, and nothing said these three rows were the exception until dec.2026-10-28.history-keeps-a-name-until-erasure made them one: the names stay for the life of the row and are erased at the end of the keeping period | q.obj-lb-request-history-personal | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1847 "n_sauu2.outputs.result.submitter" |
+| obj-lb-request.conflict.history-personal | the create automation copies the submitter key onto the activity row it writes, and the status and routing automations copy a person's full name into the words on theirs, so the thread carries personal values the request itself holds | the book's own rule is that history never copies a personal field, and nothing said these three rows were the exception until dec.2026-10-28.history-keeps-a-name-until-erasure made them one. dec.2026-10-29.kept-for-ever-and-only-free-text-masked then took the erasure away: the names stay for the life of the row, the row lasts for ever, and only the free text on it is masked | q.obj-lb-request-history-personal | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1847 "n_sauu2.outputs.result.submitter" |
 | obj-lb-request.conflict.counterparty-foreign-key | the object declares the counterparty, deal, submitter, assignee and rule columns as foreign keys | the form that fills them says the foreign key is not enforced, which is why it only sends a counterparty key when the typed name matches a party on record. q.obj-lb-request-counterparty-enforced settled it: a key that is stored must point at a row that exists, and all five may be left empty, which obj-lb-request.r.ids-are-checked-at-the-write carries. The `enforced by` cells below still read nothing, because that is what the store does today | q.obj-lb-request-counterparty-enforced | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:230 "foreignKey" · fe:clavia/intake/RequestForm.tsx:159 "counterpartyKey: party?.counterparty_key" · fe:clavia/intake/RequestForm.tsx:117 "the foreign key is not enforced" |
 
 ## 14. Open questions
@@ -332,6 +334,32 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: no: Done is the end, and Reopen is taken off the row menu (pm:answers.md:12 "Done is the end, and Reopen is taken off the row menu")
+```
+
+```question
+id: q.obj-lb-request-member-name-erasure
+blocks: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.keep.for-ever, obj-lb-request.history.status-moves, obj-lb-request.history.routed]
+ask: A member's name is kept for ever and nothing erases it. The name a status row holds sits in a field of its own, and the name composed into the routing sentence sits inside free words where no field marks it, so a former employee's name is in every request they ever touched and no operation in the book or the code takes it out. Staff have erasure rights of their own, and the only erasure that exists is a legal admin deleting the whole request. How does a member's name leave the record when that member must be erased?
+options: [an erase of its own: given a member, the system finds every row holding their name and blanks the name while leaving the rest of the row, including the name inside a routing sentence; stop storing the name and build it at read time from the member record, so erasing the member erases the name everywhere at once; nothing is built: a member who must be erased is met by deleting every request they touched, which takes those requests away from everybody else too]
+recommended: stop storing the name and build it at read time from the member record, so erasing the member erases the name everywhere at once
+default_if_no_answer: an erase of its own: given a member, the system finds every row holding their name and blanks the name while leaving the rest of the row, including the name inside a routing sentence
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns records in legal
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-what-else-is-masked-at-completion
+blocks: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.keep.for-ever, obj-lb-request.f.source-json, obj-lb-request.f.ai-summary-intro, obj-lb-request.f.address]
+ask: The masking is the free text only, named as the words a requester typed and the bodies of messages. The request carries four more personal values the answer does not reach: the address typed over the counterparty's own, the AI summary and its bullets, which name the people the request is about in Clavia's words rather than the requester's, the people copied on a signature request, and the seeded source state, which holds a whole request's people and activity verbatim. Which of those does the masking reach?
+options: [all of them: anything personal on the request is masked once it is done, and the named two were examples rather than the list; the typed address and the seeded source state as well, because both hold words a person typed, and not the AI summary, which is the record of what Clavia decided; only the two named, and the other four stay for ever like a member's name]
+recommended: all of them: anything personal on the request is masked once it is done, and the named two were examples rather than the list
+default_if_no_answer: only the two named, and the other four stay for ever like a member's name
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```
 
 ```question

@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.x.names-are-kept-then-erased]
 ---
 
 # Request activity
@@ -34,16 +34,16 @@ does not write.
 | obj-lb-request-activity.f.request | request | `request` | id | no | no | obj-lb-request-activity.l.request | the request the row sits on; exactly one of request or contract is set | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:63 "exactly one of request or contract is set" |
 | obj-lb-request-activity.f.seq | order | `seq` | number | yes | no | n/a: not an id | where the row sits in the timeline; the writer reads the highest number on the request and adds one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:65 "seq" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L" |
 | obj-lb-request-activity.f.who | who | `who` | id | no | no | obj-lb-request-activity.l.who | the member the row is recorded as, resolved from the signed-in user | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:75 "ENTITY_ID:OBJ_lb_member" |
-| obj-lb-request-activity.f.who-label | who, in words | `who_label` | text | no | yes | n/a: not an id | the member's own full name, copied into the row, or `Clavia`, or an outside person as they are known; this is a person's name held as text, which is why it is marked personal. Under dec.2026-10-28.history-keeps-a-name-until-erasure it stays stored as it is and is erased when the keeping period ends; see obj-lb-request-activity.r.names-are-kept-then-erased | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:78 "who_label" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "if (!actorName.isEmpty()) whoLabel = actorName" |
+| obj-lb-request-activity.f.who-label | who, in words | `who_label` | text | no | yes | n/a: not an id | the member's own full name, copied into the row, or `Clavia`, or an outside person as they are known; this is a person's name held as text, which is why it is marked personal. Under dec.2026-10-29.kept-for-ever-and-only-free-text-masked it stays stored as it is and is never erased, because a member is staff acting in their job; nothing reaches it but deleting the whole request, which q.obj-lb-request-member-name-erasure is open on. See obj-lb-request-activity.r.names-stay-and-free-text-is-masked | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:78 "who_label" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "if (!actorName.isEmpty()) whoLabel = actorName" |
 | obj-lb-request-activity.f.what | what | `what` | text | yes | no | n/a: not an id | the one line the timeline shows. Every writer picks it from a fixed set of sentences, never from typed words | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "what = 'routed this request'" |
 | obj-lb-request-activity.f.kind | kind | `kind` | choice | yes | no | n/a: not an id | which of the nine kinds the row is; the closed list is kind.obj-lb-request-activity-kind | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:88 "kind" |
 | obj-lb-request-activity.f.via | via | `via` | choice | no | no | n/a: not an id | the channel the message came in on: teams, slack, outlook, gmail, jira, servicenow or salesforce. The composer's automation does write it, from whatever the caller passes, and refuses a value outside the seven; what no screen does is pass one, so no row written from inside the app carries a channel | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:131 "via" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:912 "n_ql5ty.outputs.result.via" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_VIA = ['teams', 'slack'" |
 | obj-lb-request-activity.f.version-ref | about version | `version_ref` | id | no | no | obj-lb-request-activity.l.version-ref | the document version the row is about | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:171 "ENTITY_ID:OBJ_lb_document_version" |
 | obj-lb-request-activity.f.at | when | `at` | date | yes | no | n/a: not an id | the moment the row was written, in epoch milliseconds, taken from the server's own clock | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:174 "at" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "def now = System.currentTimeMillis()" |
-| obj-lb-request-activity.f.to-name | to | `to_name` | text | no | yes | n/a: not an id | the first name a reply is addressed to, as the caller passed it | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:181 "to_name" |
-| obj-lb-request-activity.f.message-subject | message subject | `message_subject` | text | no | yes | n/a: not an id | the subject line of the message, in the words whoever wrote it used | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:186 "message_subject" |
-| obj-lb-request-activity.f.message-body | message | `message_body` | text | no | yes | n/a: not an id | the message itself, free text exactly as it was typed, on both sides of the legal and requester line | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:190 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" |
-| obj-lb-request-activity.f.rule-text | rule | `rule_text` | text | no | yes | n/a: not an id | the routing rule sentence that decided the assignment the row records. It is built by joining words, and when the rule names an owner the sentence ends with that person's own full name, read off their member row — which is why it is marked personal. Under dec.2026-10-28.history-keeps-a-name-until-erasure the name stays composed into the sentence and the sentence is erased with it at the end of the keeping period, rather than the name being built at read time; see obj-lb-request-activity.r.names-are-kept-then-erased | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:195 "rule_text" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1471 "rule_text" |
+| obj-lb-request-activity.f.to-name | to | `to_name` | text | no | yes | n/a: not an id | the first name a reply is addressed to, as the caller passed it. It is a name in a field rather than a typed message, so the masking named in dec.2026-10-29.kept-for-ever-and-only-free-text-masked may not reach it either; q.obj-lb-request-what-else-is-masked-at-completion asks whether it should | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:181 "to_name" |
+| obj-lb-request-activity.f.message-subject | message subject | `message_subject` | text | no | yes | n/a: not an id | the subject line of the message, in the words whoever wrote it used. A subject is not a message body, so the masking named in dec.2026-10-29.kept-for-ever-and-only-free-text-masked may not reach it; q.obj-lb-request-what-else-is-masked-at-completion asks whether it should | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:186 "message_subject" |
+| obj-lb-request-activity.f.message-body | message | `message_body` | text | no | yes | n/a: not an id | the message itself, free text exactly as it was typed, on both sides of the legal and requester line. It is the one field on this thing the masking plainly reaches: under dec.2026-10-29.kept-for-ever-and-only-free-text-masked it is masked once the request is done (see obj-lb-request-activity.r.names-stay-and-free-text-is-masked) | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:190 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" |
+| obj-lb-request-activity.f.rule-text | rule | `rule_text` | text | no | yes | n/a: not an id | the routing rule sentence that decided the assignment the row records. It is built by joining words, and when the rule names an owner the sentence ends with that person's own full name, read off their member row — which is why it is marked personal. Under dec.2026-10-29.kept-for-ever-and-only-free-text-masked the name stays composed into the sentence and neither is ever erased; of all the places a name sits this is the hardest to reach, because it is words and not a field, which is why q.obj-lb-request-member-name-erasure's recommended option is to compose the sentence from the member's key instead. See obj-lb-request-activity.r.names-stay-and-free-text-is-masked | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:195 "rule_text" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1471 "rule_text" |
 | obj-lb-request-activity.f.links | linked requests | `links` | json | no | no | obj-lb-request-activity.l.links | other requests this row names, kept as a list of strings and never joined into one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:200 "links" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:202 "Linked requests" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "if (!s.isEmpty()) links << s.toString()" |
 | obj-lb-request-activity.f.portal | requester link sent | `portal` | bool | no | no | n/a: not an id | true when the requester view shows the row, and the whole of the line between what legal says to itself and what the requester reads. The composer sets it from the kind; the status-move automation does not read a kind at all and writes it true on every row it logs, so a status move crosses to the requester too — and under the PM's answer a move that stops a request waiting logs **two** such rows, not one, so the requester sees both — see q.obj-lb-request-activity-status-rows-reach-the-requester | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:207 "portal" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1458 "portal" · pm:answers.md:24 "say both, as two entries" |
 | obj-lb-request-activity.f.first-pass | first pass ready | `first_pass` | bool | no | no | n/a: not an id | true on the row that records a contract review's first pass; only the Contracts part writes it | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:211 "first_pass" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_1.json:27 "logs a first-pass activity row" |
@@ -165,37 +165,48 @@ sources:
   - fe:data/intakeRecords.ts:541 "{ field: 'id', order: 'ASC' }"
 ```
 
-#### obj-lb-request-activity.r.names-are-kept-then-erased · A name stays as it was stored, and goes at the end of the keeping period
-**The system shall** keep every person's name an activity row holds exactly as it is stored today, and **shall**, when the keeping period of the request ends, erase those names and the routing sentence the owner's name is composed into, leaving the rest of each row readable.
+#### obj-lb-request-activity.r.names-stay-and-free-text-is-masked · A member's name stays for ever; the free text is masked once the request is done
+**The system shall** keep every activity row for as long as its request, which is for ever, and **shall** mask the free text in it once the request is done — the words a person typed and the body of a message — while leaving a member's own name, in the field that holds it and inside the routing sentence it is composed into, readable for as long as the row exists.
 
 ```rule
-id: obj-lb-request-activity.r.names-are-kept-then-erased
+id: obj-lb-request-activity.r.names-stay-and-free-text-is-masked
 ears: ubiquitous
-uses: [obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.rule-text, obj-lb-request-activity.f.to-name]
+uses: [obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.rule-text, obj-lb-request-activity.f.message-body]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-28.history-keeps-a-name-until-erasure
-questions: []
-examples: [obj-lb-request-activity.x.names-are-kept-then-erased]
+decision: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
+questions: [q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion]
+examples: [obj-lb-request-activity.x.names-stay-and-free-text-is-masked]
 proofs: []
 sources:
-  - pm:answers.md:7 "keep every name until the keeping period ends"
-  - pm:answers.md:7 "then erase the names and the composed routing sentence"
+  - pm:answers.md:26 "kept for ever and nothing sweeps them away"
+  - pm:answers.md:26 "the words a requester typed and the bodies of messages"
+  - pm:answers.md:26 "the name of a member stays, because a member is staff"
 ```
 
-The choice is the PM's, recorded on dec.2026-10-28.history-keeps-a-name-until-erasure under dec.2026-10-27.pm-is-the-reference. This rule settles **what** happens to a name, and nothing about today. Nothing in the store changes
-under it: `obj-lb-request-activity.f.who-label` still holds a person's full name in a field of its
-own, `obj-lb-request-activity.f.rule-text` still has the owner's name composed into a sentence where
-it is words and not a field, and `obj-lb-request-activity.f.to-name` still holds a first name the
-caller passed. The PM was shown the alternatives — store no name anywhere and build each at read
-time, or keep the name in a field where it can be found and take it out of the composed sentence —
-and chose to keep them and erase at the end instead. So the composed-sentence problem is deferred by
-choice, not solved.
+The choice is the PM's, on dec.2026-10-29.kept-for-ever-and-only-free-text-masked under dec.2026-10-27.pm-is-the-reference.
+It replaces dec.2026-10-28.history-keeps-a-name-until-erasure, which this rule was written from a
+day earlier under a name that said the opposite of what it now does — the front matter's `old_ids`
+carries that id, and that decision's own page is where the supersession is set out and says which of
+its halves still hold. What is left of it on this page is only that a name may be stored in a thread
+row at all.
 
-**When** that end falls is a different matter and is not settled here. The row that turns on it is
-`obj-lb-request-activity.keep.with-request`, which names the question that asks for the period, and
-until that question has an answer this rule has no date to fire on.
+**Nothing in the store changes, and nothing in the code does any of this.** No code masks a field
+and no code sweeps a row; the masking is a decision waiting to be built. `f.who-label` still holds a
+member's full name in a field of its own and `f.rule-text` still has that name composed into a
+sentence where it is words and not a field — and under this answer both of those stay readable for
+as long as the row does, which is for ever.
+
+**What that leaves open, said plainly.** No erase of its own reaches a member's name. The only
+erasure in the book is obj-lb-request.delete, which reaches a name only by destroying the whole
+request, so a colleague who has left and asks to be erased cannot be met on a thread that is kept:
+their name sits in every status row they moved and inside every routing sentence that gave them
+work. q.obj-lb-request-member-name-erasure is what is left of that, and its recommended option — stop
+storing the name and build it at read time — is the only one that reaches the name inside the
+sentence. Separately, the masking is named as typed words and message bodies, which on this thing
+reaches `f.message-body` and says nothing about `f.message-subject` or `f.to-name`, both of which are
+marked personal; q.obj-lb-request-what-else-is-masked-at-completion asks whether it should reach them too.
 
 #### obj-lb-request-activity.r.key-is-built-three-ways · One primary key, three constructions, and only one of them is safe against two runs at once
 **The system shall** give every activity row a primary key built in one of three ways, depending on which automation writes it: the request key, `-a`, the order number and the clock (the composer and the status move); the request key, `-a` and the order number, with no clock (the creation of a request, where the number is fixed at 1, and a routing run, where it is read and added to); or the contract key, `-act-` and the order number (the three Contracts review runs). Only the first can never collide, because only it carries the clock.
@@ -269,19 +280,20 @@ proof: none
 ```
 
 ```example
-id: obj-lb-request-activity.x.names-are-kept-then-erased
-rules: [obj-lb-request-activity.r.names-are-kept-then-erased]
+id: obj-lb-request-activity.x.names-stay-and-free-text-is-masked
+rules: [obj-lb-request-activity.r.names-stay-and-free-text-is-masked]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - RQ-1052 has a comment row recorded as Ana Flores, and an assign row whose rule sentence ends "assigned to Ana Flores"
-  - a reply row on it is addressed to Roger
-when: the keeping period of RQ-1052 ends
+  - RQ-1052 has a comment row recorded as Ana Flores, whose message reads "chasing Northwind for the signatory"
+  - it has an assign row whose rule sentence ends "assigned to Ana Flores", and a reply row addressed to Roger
+  - Ana leaves the company a year later and asks to be erased
+when: RQ-1052 is marked done, and then a year passes
 then:
-  - the comment row keeps its words and its order number, and the name Ana Flores is gone from it
-  - the assign row keeps the rule number and the rule's own words, and the words "assigned to Ana Flores" are gone from the sentence
-  - the reply row keeps its message, and the first name Roger is gone
-  - until that moment all three names read back exactly as they were stored
+  - the comment's message is masked, so the words Ana typed are no longer readable
+  - the name Ana Flores still reads back on the comment row, and still reads back inside the assign row's sentence
+  - the reply row still shows the first name Roger, because the answer names typed words and message bodies and not a name in a field
+  - no row is swept away at any date, and Ana's request cannot be met without deleting RQ-1052 itself
 proof: none
 ```
 
@@ -345,17 +357,17 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request-activity.history.timeline | obj-lb-request-activity.lb-intake-post-activity, obj-lb-request.lb-intake-create-request, obj-lb-request.lb-intake-change-status, obj-lb-request.lb-intake-route-request | the activity row itself: this thing **is** the request's history, of a kind from kind.obj-lb-request-activity-kind | obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.to-name, obj-lb-request-activity.f.message-subject, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.rule-text | yes: the row keeps the full name it copied, the first name a reply was addressed to, and the owner's full name inside the rule sentence, so all three read back after the member row is gone. dec.2026-10-28.history-keeps-a-name-until-erasure is why they are there: they stay as stored and are erased at the end of the keeping period (obj-lb-request-activity.r.names-are-kept-then-erased) | unknown (q.intake-keep-years) | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:911 "n_pb8ew.outputs.result.who_label" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" · pm:answers.md:7 "keep every name until the keeping period ends" |
+| obj-lb-request-activity.history.timeline | obj-lb-request-activity.lb-intake-post-activity, obj-lb-request.lb-intake-create-request, obj-lb-request.lb-intake-change-status, obj-lb-request.lb-intake-route-request | the activity row itself: this thing **is** the request's history, of a kind from kind.obj-lb-request-activity-kind | obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.to-name, obj-lb-request-activity.f.message-subject, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.rule-text | yes: the row keeps the full name it copied, the first name a reply was addressed to, and the owner's full name inside the rule sentence, so all three read back after the member row is gone. dec.2026-10-29.kept-for-ever-and-only-free-text-masked is why they are there, and why they stay: a member's name is never erased, and the masking reaches the message body only (obj-lb-request-activity.r.names-stay-and-free-text-is-masked). dec.2026-10-28.history-keeps-a-name-until-erasure, which had every name erased at the end of a period, is superseded | for ever: nothing sweeps a row away, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:911 "n_pb8ew.outputs.result.who_label" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:26 "the name of a member stays, because a member is staff" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-request-activity.keep.with-request | An activity row lives as long as the request it sits on, and the store holds no end date for it. No code erases a row or masks its message fields, so the words a person typed and the first name a reply was addressed to read back for as long as the row is there; the erase itself is the open one-way door q.intake-keep-years. | duty.intake-keep-request | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:282 "encryptedFields" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:240 "auditable" |
+| obj-lb-request-activity.keep.with-request | An activity row lives as long as the request it sits on, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and nothing sweeps a row away. Once the request is done the free text is masked — the body of a message, and whether a subject or an addressed first name goes with it is q.obj-lb-request-what-else-is-masked-at-completion. A member's own name is outside the masking and is kept: it reads back from the field that holds it and from inside the routing sentence for as long as the row exists. Not one line of this is built — no code masks a field and no code sweeps a row. The only erasure the book has is obj-lb-request.delete, which reaches a name by destroying the whole request, so a member who must be taken out of the record cannot be, and q.obj-lb-request-member-name-erasure is what is left of it. | duty.intake-keep-request | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:282 "encryptedFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:26 "the words a requester typed and the bodies of messages" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| obj-lb-request-activity.conflict.history-personal | the code copies free text that people wrote straight into obj-lb-request-activity.history.timeline — the message, its subject, the full name of whoever acted, the first name a reply is addressed to, and the owner's own full name inside the routing rule sentence — and the store marks no field as personal and encrypts none, and nothing erases or masks any of them | the PM has now agreed that a thread row may hold a person's name: it stays as stored and is erased, with the composed routing sentence, when the keeping period ends (dec.2026-10-28.history-keeps-a-name-until-erasure, carried by obj-lb-request-activity.r.names-are-kept-then-erased). So the whether is settled and the storage is unchanged. How long a row is kept is a separate matter, which obj-lb-request-activity.keep.with-request carries and names its own question for | q.obj-lb-request-history-personal | pm:answers.md:7 "keep every name until the keeping period ends" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
+| obj-lb-request-activity.conflict.history-personal | the code copies free text that people wrote straight into obj-lb-request-activity.history.timeline — the message, its subject, the full name of whoever acted, the first name a reply is addressed to, and the owner's own full name inside the routing rule sentence — and the store marks no field as personal and encrypts none, and nothing erases or masks any of them | the PM has agreed that a thread row may hold a person's name, and then that a member's name is never taken out of it: the row is kept for ever and only the free text is masked once the request is done (dec.2026-10-29.kept-for-ever-and-only-free-text-masked, carried by obj-lb-request-activity.r.names-stay-and-free-text-is-masked). So the whether is settled, the storage is unchanged, and there is no date on which any of it changes. The sources no longer disagree; this row is kept for the history of how they came to agree. What a member who must be taken out of the record is owed is not asked here — the keep row below carries it, and names the question | q.obj-lb-request-history-personal | pm:answers.md:26 "the name of a member stays, because a member is staff" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
 | obj-lb-request-activity.conflict.what-names-people | in every saved automation `what` is picked from a fixed set of sentences, so obj-lb-request-activity.f.what carries no personal value and is marked not personal | the walkthrough's timeline has Clavia entries that name a person, such as writing to Tom, which would put a person's name in that same field | q.obj-lb-request-activity-what-names-people | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · pm:request-2026-10-28.md:97 "wrote to Tom," |
 | obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs use the contract key with `-act-` instead, so three of the seven writers build a key the declared shape does not describe | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
 

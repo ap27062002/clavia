@@ -48,7 +48,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | draft | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | draft | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | draft | 0 | 0 | 0 |
-| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 6 |
+| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 8 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 3 | 2 |
 | [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 1 | 2 |
@@ -78,3 +78,4 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A request's documents stay out until file storage lands](decisions/dec.2026-10-28.intake-documents-out.md) | dec.2026-10-28.intake-documents-out | decision | agreed | 0 | 0 | 0 |
 | [Where the prototype is ahead of the app, the prototype is the target](decisions/dec.2026-10-28.prototype-is-the-target.md) | dec.2026-10-28.prototype-is-the-target | decision | agreed | 0 | 0 | 0 |
 | [A stakeholder is a row of its own, one per person per request, in the record that also holds a follower](decisions/dec.2026-10-28.stakeholder-is-a-person-row.md) | dec.2026-10-28.stakeholder-is-a-person-row | decision | agreed | 0 | 0 | 0 |
+| [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |

@@ -440,3 +440,91 @@ carry. I have not touched it.
 `R05: today=48 · decided=25 · unknown=6 · conflict=1 · removed=0` — unchanged, because the carried answer
 replaced one question on an already-`decided` rule rather than moving a rule's status.
 `D1 block 1` is still `q.intake-keep-years`, the one unanswered one-way door, and `R06 1` is the same.
+
+## 15. Line 26 carried in: kept for ever, free text masked, a member's name stays (2026-10-29)
+
+### State check first
+The previous attempt dropped on a connection error. `git status --short` and `git diff --stat` showed three
+modified files, **none of them mine** (front-pages' notes, `pm/answers.md`, front-pages'
+`goals-duties-cost.md`), no untracked files, no new decision page, no forward pointer on the 2026-10-28
+decision, and no rename. Nothing was half-applied; I started clean rather than redoing or double-applying.
+
+### The supersession
+New decision page `dec.2026-10-29.kept-for-ever-and-only-free-text-masked`, `decided_by: Apoorva Ankit`,
+`answers: [q.intake-keep-years]`, `changes` naming twelve rows across four pages. Its §3 states what it
+changes in `dec.2026-10-28.history-keeps-a-name-until-erasure` and in what respect: **both halves** of that
+decision are gone — there is no end to the period, so its erasure never runs, and a member's name is not
+erased at all. It also records that the older decision's `may_change_if` **did not** cover this: it
+anticipated keeping *less* (a law forbidding a name in a log) and what happened was the opposite, so this is
+a replacement rather than that decision changing under its own terms.
+
+The older page is kept, with a block quote at the top marking it superseded and naming what still holds from
+it (that a name may be stored in a history row at all, and why). Its `changes` list now names the renamed
+rule id.
+
+### Renames, and K45
+| old id | new id | why |
+|---|---|---|
+| `obj-lb-request.r.history-keeps-a-name-until-erasure` | `obj-lb-request.r.history-keeps-its-names-and-masks-free-text` | the old id asserted an erasure that does not happen |
+| `obj-lb-request.x.names-erased-at-the-end` | `obj-lb-request.x.free-text-masked-names-stay` | same |
+| `obj-lb-request.keep.until-the-period-ends` | `obj-lb-request.keep.for-ever` | there is no period |
+
+All three old ids are in `00-about.md`'s front-matter `old_ids`, and **K45 is 0** — none is still defined.
+
+### K63 and K64: what happened, in full
+**Both are 0, and I did not reword anything to make them quiet.** Here is exactly what satisfies each, so
+whoever reads this can judge it rather than trusting it.
+
+- `obj-lb-request.keep.for-ever` **does** say "no erase of its own reaches either one" about a member's name,
+  so K63's "says nothing erases" trigger matches on `no erase`.
+- It passes because it also names the erasure that genuinely exists: "The one erasure that does exist is
+  obj-lb-request.delete". That is K63's own test — it blocks a keep row that says nothing erases *without
+  naming an erase* — and the erase it names is real, is the subject of its own decision, and after this
+  answer is the only one in the book. Naming it is the honest fact, not a dodge.
+- K64 never gates: its `STAY` trigger looks for "kept forever" as one word, "never deleted", "no time limit"
+  and so on, and the row says "kept for ever". Even had it matched, K64 then looks for a cascade from a
+  `person` delete on a link whose `to` is `person`, and this book has no `person` thing at all.
+
+**So the exposure is in the book and the checks are quiet, which is the combination to be wary of.** It is
+written in four places that no check reads as an erase-path failure: the keep row itself, the two affected
+history rows, the new decision's §3, and `q.obj-lb-request-member-name-erasure`. If a later reviewer wants a
+blocking signal for it, the check that would catch it does not exist yet — a keep row naming an erase that
+does not reach every personal field of its thing. Worth a note to the devs beside `todo.1`-`todo.3`.
+
+### Delete is now the only erasure
+Said on `delete.md` §1 in its own words: retention removes nothing ever, so pressing Delete is the single
+route by which a request, its thread, its documents and their versions leave the store, and the tension
+recorded when the delete was decided is dissolved rather than sharpened — a delete cannot be early when
+nothing has a date. The full account lives on `duty.intake-keep-request` (front-pages'); my page and my
+decision point at it rather than repeating it, after K42 caught two sentences I had duplicated from theirs.
+
+### Two questions raised
+- **`q.obj-lb-request-member-name-erasure`** (two-way, open). How a member's name leaves the record when that
+  member must be erased. Options: an erase of its own that blanks the name in every row including inside a
+  routing sentence; stop storing the name and build it at read time from the member record (recommended, and
+  the only one that also fixes the name buried in free words); or build nothing and meet a staff erasure by
+  deleting every request they touched, which takes those requests from everybody else too. Made **two-way**
+  deliberately: the irreversible half (names stay) is already decided, and the mechanism chosen here can be
+  changed later. A one-way door would also have put `D1` straight back to 1.
+- **`q.obj-lb-request-what-else-is-masked-at-completion`** (two-way, open). The answer names only "the words a
+  requester typed and the bodies of messages". The request carries four more personal values it does not
+  reach: the typed address, the AI summary and its bullets (Clavia's words about people, not the
+  requester's), the people copied on a signature request, and `source_json`, which holds a whole request's
+  people and activity verbatim.
+
+### For other owners
+- **activity-writer:** `obj-lb-request-activity.r.names-are-kept-then-erased` is false in its own id — names
+  are not erased. Rename it (old id into your page's `old_ids`) and point it at
+  `dec.2026-10-29.kept-for-ever-and-only-free-text-masked`. My decision's `changes` names your rule under its
+  **current** id so K03 holds today; when you rename, your `old_ids` keeps my entry valid and R15 lists it.
+  Also `R31` shows your `history.timeline` "full name" row still allowed by the **superseded** 2026-10-28
+  decision; it should name the 2026-10-29 one.
+- **front-pages:** `duty.intake-keep-request` still names `obj-lb-request.keep.until-the-period-ends`. The id
+  is now `obj-lb-request.keep.for-ever`. `old_ids` keeps K03 green and **R15 lists it** — one of the two R15
+  entries is exactly this.
+
+### Counts
+`D1 0 · D2 0 · D3 0 · K45 0 · K61 0 · K63 0 · K64 0 · F2 0 · K03 0 · K50 K51 K57 K58 K60 0`.
+`R14 0 · R31 6` (all four history rows, by the decided road; one of the six is activity-writer's row still on
+the old decision). `R06 0` — no open one-way door is left. `R15 2`, both expected renames.
+`R05: today=48 · decided=25 · unknown=6 · conflict=1 · removed=0`.

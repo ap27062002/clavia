@@ -21,51 +21,62 @@ Laws and platform rules the app must follow.
 
 | id | duty | rule in one sentence | link to rule text | rows that follow it | source |
 |---|---|---|---|---|---|
-| duty.intake-keep-request | Keep a request and its activity thread for as long as legal records must be kept, then erase them. A person may end one sooner: see the tension under this table | A request and every activity row on it stay readable for the keeping period, and the personal values in them are erased when it ends; the one per-person record that carries a follower and a deal-team member alike is erased with the request it sits on; and Delete ends all of it at once, whether or not the period has run. | unknown (q.intake-keep-years) | obj-lb-request.keep.until-the-period-ends, obj-lb-request-activity.keep.with-request for the thread, and the kept-for cell of all four history rows. The per-person record has no row yet because it has no page yet; its shape was settled by dec.2026-10-28.follower-is-a-person-row and dec.2026-10-28.stakeholder-is-a-person-row, which chose one record with a column for the part a person plays. Against all of those stands obj-lb-request.delete under dec.2026-10-28.delete-is-a-hard-delete | n/a: no code does this yet · pm:answers.md:9 "one row per person per request, carrying the part they play" |
+| duty.intake-keep-request | Keep a request and its activity thread for ever, mask the free text once the request is done, and accept that Delete is the only thing that ever removes one: see the two recorded choices under this table | A request and every activity row on it stay readable for ever and nothing sweeps them away. Once the request is done the free text is masked: the words a requester typed, and the bodies of messages. A member's name is not free text and stays for ever, both the name a status row holds and the name composed into the routing sentence, and no erasure path exists for either. The one per-person record that carries a follower and a deal-team member alike goes when the request goes. Nothing else ever goes except by Delete. | n/a: the answer names no outside rule. Keeping for ever is the customer's own choice, and the period is a setting each customer sets for itself, of which this is the default a customer who sets nothing gets | obj-lb-request.keep.for-ever, obj-lb-request-activity.keep.with-request for the thread, and the kept-for cell of all four history rows. The per-person record has no row yet because it has no page yet; its shape was settled by dec.2026-10-28.follower-is-a-person-row and dec.2026-10-28.stakeholder-is-a-person-row. One obligation has no row that can carry it: a member's name is kept with nothing to erase it, so a former employee who must be erased cannot be, and the rows on the request and thread pages are left to fail the checks that look for an erase path rather than worded around them. The whole of it was settled by dec.2026-10-29.kept-for-ever-and-only-free-text-masked. Against all of it stands obj-lb-request.delete under dec.2026-10-28.delete-is-a-hard-delete, now the only erasure there is | pm:answers.md:26 "a request and its activity thread are kept for ever" · pm:answers.md:9 "one row per person per request, carrying the part they play" |
 | duty.intake-note-never-reaches-requester | What legal says to itself never reaches anybody on the other side of the boundary, and there is now more than one person there | Only an activity row marked for the requester is shown on the requester view; a comment and an internal note are never shown there, to the person who asked or to a stakeholder. | n/a: the product's own promise, not a law or a platform rule | obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind sets the mark, and obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row qualifies the duty: the page shows every row of a request it is given, so the mark is the only thing keeping a note back. From 2026-10-28 a second person stands on the requester's side of that boundary, not inside it: actor.stakeholder may read and post on the requester-visible layer as freely as the person who asked, and never see a comment or a note. So the duty covers two people now rather than one, and the mark is what it always was, the only thing enforcing it. The hole underneath stays actor.link-guesser's, because the requester view carries no authority check at all; nobody was invited into it | fe:clavia/intake/RequestPage.tsx:99 "The requester is never shown a note" |
 
-### A known tension: Delete ends a record before the keeping period does
+### Two recorded choices: nothing expires, and only Delete erases
 
-This is a deliberate choice, recorded here so it is not rediscovered as a surprise.
+Both are deliberate, settled by the PM, and written here so neither is rediscovered as a surprise.
 
-`duty.intake-keep-request` says a request and its activity thread are kept for a period, and that
-period is not set yet: it is the one open one-way door left in this book, `q.intake-keep-years`.
-Separately, on 2026-10-28, the PM settled what Delete does, in
-[dec.2026-10-28.delete-is-a-hard-delete](../decisions/dec.2026-10-28.delete-is-a-hard-delete.md):
-`obj-lb-request.delete` takes the request, its thread, its documents and their versions away for
-good, in one go, refusing only while a contract opened from the request still exists.
+**Nothing expires, so Delete is the only erasure there is.** The keeping period was settled on
+2026-10-29 and the answer was: for ever, with nothing sweeping a request or its thread away. Retention
+therefore never removes anything. That leaves exactly one route by which a request, its activity
+thread, its documents and their versions ever leave the store, and it is a person pressing Delete —
+`obj-lb-request.delete`, under
+[dec.2026-10-28.delete-is-a-hard-delete](../decisions/dec.2026-10-28.delete-is-a-hard-delete.md),
+which takes all of it at once and refuses only while a contract opened from the request still exists.
+When this was first written the two looked like rivals, one period expiring against one person
+deleting early. They are not rivals. With no expiry, Delete is not beating retention; it is standing
+in for it, and a legal admin's hand is the whole of the erasure story.
 
-The two collide. A person with Delete can destroy, in month two, a record the duty may yet say to
-keep for six years, and once it is gone there is nothing left to keep. The PM was shown this
-collision and two ways out of it — restricting Delete to correcting a mistake, or making it a soft
-delete that purges when the period ends — and chose neither. **Delete wins over retention**, and the
-collision is to stand in the book as a known tension. Their own words, in the answer row that
-settles it, are pm:answers.md:8 "take the request, its thread, its documents".
+**A member's name is kept for ever, and nothing can erase it.** What the masking covers is free text
+only: the words a requester typed and the bodies of messages. A member's name is not free text,
+because a member is staff acting in their job, so the name on a status row and the name composed into
+the routing sentence both stay for as long as the row does. The consequence is worth stating in one
+sentence: a former employee's name sits in every request they ever touched, and there is no operation
+in the book or the code that takes it out. That is the PM's express choice of 2026-10-29, not an
+oversight. No check will raise it either, and that is worth knowing rather than assuming: the keep row on the
+request satisfies the erase-path check by naming a real erase, `obj-lb-request.delete`, which is literally what
+that check asks for. But destroying an entire business record is not something a person asking to be forgotten
+can be offered, so the check passing says nothing about the obligation. These paragraphs and the duty above
+them are the record. How a name that must go does go is q.obj-lb-request-member-name-erasure, and how much of
+the request the masking reaches at all is q.obj-lb-request-what-else-is-masked-at-completion.
 
-What this means for whoever sets the keeping period: the period will describe what the app keeps when
-nobody deletes it, not what the app guarantees to hold. If the records rule being quoted does
-guarantee the latter, then it is Delete that has to change, and that is a new decision, not a reading
-of this one.
+What this means for whoever reads a records rule against this page. The period no longer describes
+when things go; it says they do not. So if a rule ever requires that a request be destroyed at a
+date, or that a person's name be removed on request, neither can be met by setting a period — there
+is nothing to set. It is Delete that would have to change, or a new erase would have to be built, and
+either is a fresh decision rather than a reading of these two.
 
 ## Cost
 | id | cost | ceiling | per | who set it | source |
 |---|---|---|---|---|---|
 | cost.intake-first-pass | Clavia's first pass over an ask: reading it, filling the request in, chasing what is missing, routing it and drafting | one first pass per request | request | the PM, in the walkthrough of 2026-10-28 | pm:request-2026-10-28.md:22 "does the first pass on each one" |
-| cost.intake-person-per-request | Rows of the per-person record against a request: one row per person per request, carrying the part they play, which is how a follower and a deal-team member are both stored | n/a: there is no ceiling. dec.2026-10-28.follower-is-a-person-row and dec.2026-10-28.stakeholder-is-a-person-row settled the record's shape as one record and not two, and neither capped how many people may be hung off one request; nothing in the app counts them, so there is no number here a test could fail. A hard delete under dec.2026-10-28.delete-is-a-hard-delete takes these rows with the request, so the count falls as well as rises | request | the PM, on 2026-10-28, for the shape; nobody yet for the ceiling | pm:answers.md:10 "the same record that stores a stakeholder" |
+| cost.intake-person-per-request | Rows of the per-person record against a request: one row per person per request, carrying the part they play, which is how a follower and a deal-team member are both stored | n/a: there is no ceiling. dec.2026-10-28.follower-is-a-person-row and dec.2026-10-28.stakeholder-is-a-person-row settled the record's shape as one record and not two, and neither capped how many people may be hung off one request; nothing in the app counts them, so there is no number here a test could fail. A hard delete under dec.2026-10-28.delete-is-a-hard-delete takes these rows with the request, and since nothing expires it is the only way the count ever falls | request | the PM, on 2026-10-28, for the shape; nobody yet for the ceiling | pm:answers.md:10 "the same record that stores a stakeholder" |
 
 ## Open questions
 
 ```question
 id: q.intake-keep-years
-blocks: [duty.intake-keep-request, obj-lb-request.keep.until-the-period-ends, obj-lb-request-activity.keep.with-request, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request-activity.history.timeline]
-ask: What default keeping period does the product ship with for a request and its activity thread, and which rule does it cite for that number? How the period is held is already settled and is not what is being asked: on 2026-10-28 it was fixed as a setting each customer sets for itself, not a number written into the product. What is still open is the default a customer who sets nothing will get, which is what each option below offers. This question settles that period and nothing else; whether a person's name may sit in a thread row at all was settled the same day, by dec.2026-10-28.history-keeps-a-name-until-erasure. Two things now wait on the period and not one: the records duty waits on it, and so does the erasure of people's names, because that other decision keeps every name until the keeping period ends and then erases the names and the composed routing sentence. Until this period has a number, nothing erases anybody's name. Note also that Delete can end a record before the period runs, by the PM's express choice of the same day, which the tension above the open questions on this page sets out.
+blocks: [duty.intake-keep-request, obj-lb-request.keep.for-ever, obj-lb-request-activity.keep.with-request, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request-activity.history.timeline]
+ask: What default keeping period does the product ship with for a request and its activity thread, and which rule does it cite for that number? How the period is held is already settled and is not what is being asked: on 2026-10-28 it was fixed as a setting each customer sets for itself, not a number written into the product. What is still open is the default a customer who sets nothing will get, which is what each option below offers. This question settles that period and nothing else; whether a person's name may sit in a thread row at all was settled the same day, by dec.2026-10-28.history-keeps-a-name-until-erasure. Two things turn on the period and not one: the records duty, and whether people's names are ever erased at all, because the other decision tied the erasure of a name to the end of a keeping period. Note also that Delete can end a record before the period runs, by the PM's express choice of the same day, which the tension above the open questions on this page sets out.
 options: [as long as the matter it belongs to, and then 6 years, under the customer's own records policy; 6 years from the day the request is done, under the limitation period; 12 months from the day the request is done, with anything that must outlive it carried on the contract the request produced; forever, with the personal values masked once the request is done]
 recommended: as long as the matter it belongs to, and then 6 years, under the customer's own records policy
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
-status: open
-answer: none
+status: answered
+answer: pm:answers.md:26 "a request and its activity thread are kept for ever" — for ever, with nothing sweeping them away; what is masked once the request is done is the free text only, the words a requester typed and the bodies of messages; and pm:answers.md:26 "the name of a member stays, because a member is staff acting in their job", so the name a status row holds and the name composed into the routing sentence both stay for ever. None of the four options as written: every one of them had something expire. This supersedes dec.2026-10-28.history-keeps-a-name-until-erasure, which erased every name at the end of a period
 ```
 
 ```question

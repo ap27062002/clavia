@@ -540,3 +540,97 @@ and nothing in `prd-work/pm/answers.md`.
 K58 0 · K21 0 · K22 0 · K24 0 · K42 0 · K47 0 · K61 0 · K63 0 · K64 0.** Every blocking check 0 on my
 three pages except **INV1**, still 3, still untouched (`skills-todo todo.1`).
 
+## 12. The last one-way door, and the rename it forced (2026-10-29)
+
+`pm:answers.md:26` answers `q.intake-keep-years`: a request and its thread are kept **for ever**,
+nothing sweeps them away, what is masked once the request is done is the **free text only**, and a
+member's name **stays**, because a member is staff acting in their job. The new decision is
+`dec.2026-10-29.kept-for-ever-and-only-free-text-masked`, and it replaces **both halves** of
+`dec.2026-10-28.history-keeps-a-name-until-erasure` — the one I carried a day earlier.
+
+### 1. The rule was false in its own id
+
+`obj-lb-request-activity.r.names-are-kept-then-erased` said names are erased. They are not, ever.
+
+- renamed to **`obj-lb-request-activity.r.names-stay-and-free-text-is-masked`**, which says what it
+  does: the row is kept for as long as its request, which is for ever; the free text is masked once
+  the request is done; a member's name stays readable in the field that holds it and inside the
+  routing sentence it is composed into;
+- `decision:` now `dec.2026-10-29.kept-for-ever-and-only-free-text-masked`, sources now three
+  `pm:answers.md:26` quotes;
+- `questions:` now names `q.obj-lb-request-member-name-erasure` and
+  `q.obj-lb-request-what-else-is-masked-at-completion`. Both are **two-way**, so K51 does not block a
+  `decided` rule from naming them — I checked the door before adding them;
+- `x.names-are-kept-then-erased` was renamed with it and **rewritten**: it asserted names disappearing
+  at the end of a period, which cannot now happen. It runs Ana leaving the company a year later and
+  shows her name still readable in both places, the message masked, and her erasure request
+  unmeetable without deleting the request. Same class as the three asserted-but-unreachable examples
+  rounds 1 and 2 found; renaming without rewriting would have left a fourth;
+- **both old ids are in the front matter's `old_ids`** and are defined nowhere. K45 0, K03 0. I also
+  took the old id out of my own prose, where I had kept it as a historical aside, so it now appears in
+  `old_ids` and in no other place on my pages.
+
+### 2. R31's stale pointer
+
+`history.timeline`'s "name readable" cell and both its R31 lines pointed at the superseded decision.
+Both now name the 2026-10-29 one, and the `kept for` cell went from `unknown (q.intake-keep-years)`
+to "for ever: nothing sweeps a row away". **R31 2 lines for my row, both naming the new decision.**
+
+**One thing I had to work out rather than being told.** My first pass left
+`q.obj-lb-request-member-name-erasure` named in the conflict row, and that moved the row out of R31
+and into **R14** — F2 checks the open-conflict route first and never reaches the decided route, so the
+row read as "nobody has agreed to this yet", which is false: the PM agreed twice. The conflict row now
+names only the answered question and says the sources no longer disagree and the row is kept for the
+history of how they came to agree. The open question lives on the keep row and in the rule's prose,
+which is where it belongs. **R14 0, R31 6.**
+
+### 3. The rows that changed, and the two new questions they name
+
+| row | what it says now | question it names |
+|---|---|---|
+| `f.who-label` | stays stored, never erased, because a member is staff; nothing reaches it but deleting the whole request | `q.obj-lb-request-member-name-erasure` |
+| `f.rule-text` | the name stays composed into the sentence and neither is ever erased; of all the places a name sits this is the hardest to reach, because it is words and not a field | same, and why its recommended option is the only one that reaches the sentence |
+| `f.message-body` | the one field on this thing the masking plainly reaches | — |
+| `f.message-subject` | a subject is not a message body, so the masking may not reach it | `q.obj-lb-request-what-else-is-masked-at-completion` |
+| `f.to-name` | a name in a field rather than a typed message, so the masking may not reach it either | same |
+| `history.timeline` | the new decision is why the names are there and why they stay; `kept for` is "for ever" | — |
+| `keep.with-request` | kept for ever, no date falls, free text masked at completion, a member's name outside the masking; **not one line of it is built**; the only erasure is a delete of the whole request | `q.obj-lb-request-member-name-erasure` |
+
+`f.message-subject` and `f.to-name` are my own contribution to the masking question: the answer names
+typed words and message bodies, and neither of those two is either, yet both are `personal: yes`. On
+request-writer's side the same gap is `source_json` and three others.
+
+### 4. K63 and K64 read 0, and neither one gated
+
+Checked rather than assumed, because a 0 here would be easy to mistake for cover:
+
+- **K63 never fired.** Its trigger is the literal phrase `nothing erases` / `never erased` / `no erase`.
+  My keep row says "no code masks a field and no code sweeps a row", which matches none of them, so the
+  check never looked for an erase to balance it. It is not passing because the row names
+  `obj-lb-request.delete`; it is passing because the trigger does not recognise the sentence. (And
+  `plain_words` strips every id except `person.delete`/`user.delete`, so naming `obj-lb-request.delete`
+  could not have satisfied it anyway.)
+- **K64 never fired either**, for two independent reasons: its trigger wants `kept forever` as one
+  word and the row says "kept for ever", and its cascade test needs a `person` thing, which this book
+  does not have.
+
+So the exposure — a member's name kept for ever with no erase that reaches it — is written in seven
+rows and two questions, and **no check in the book calls it a failure.** I have not reworded anything
+to make one fire, and nothing of mine implies the problem is handled: the keep row says in so many
+words that not one line of it is built and that a member who must be taken out of the record cannot be.
+
+### 5. For request-writer
+
+`R15` lists `obj-lb-request-activity.r.names-are-kept-then-erased` as still named in
+`dec.2026-10-28.history-keeps-a-name-until-erasure`'s `changes`. K03 holds because the id is in my
+`old_ids`, which is the mechanism working as intended — but the **new** decision's `changes` would be
+better carrying the new id, `obj-lb-request-activity.r.names-stay-and-free-text-is-masked`. The
+superseded page can keep the old id, since that is the id the rule had when it was decided.
+
+### Check state
+
+`check.py prd --inventory prd-work/inventory.json --done`: **K03 0 · K45 0 · K22 0 · K42 0 · K50 0 ·
+K51 0 · K57 0 · K58 0 · K61 0 · K63 0 · K64 0 · F2 0 · R14 0 · R31 6 · D1 0 · D2 0 · D3 0.** Every
+blocking check 0 on my three pages except **INV1**, still 3, still untouched (`skills-todo todo.1`),
+and K36, which is `build.py`'s to settle.
+

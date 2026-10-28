@@ -27,9 +27,17 @@ A target. The walkthrough offered Delete on a list row and Delete Request on the
 
 dec.2026-10-28.delete-is-a-hard-delete settles what Delete does: everything under the request goes for good
 in the same run, a contract opened from it blocks the delete instead of being cascaded into, and the number
-stays reserved. The PM took that option over a restricted and a soft delete, knowing it beats retention, and
-asked for the clash to be on the record; the decision page states it in full and duty.intake-keep-request
-names it from the other side. Read that page before changing any rule below.
+stays reserved. The PM took that option over a restricted and a soft delete, and asked for the clash with
+retention to be on the record; the decision page states it in full and duty.intake-keep-request names it from
+the other side. Read that page before changing any rule below.
+
+**This action is now the only erasure in the book.** dec.2026-10-29.kept-for-ever-and-only-free-text-masked settled on 2026-10-29 that a request and its
+activity thread are kept for ever and that nothing sweeps either away, so retention removes nothing, ever.
+Pressing Delete is therefore the single route by which a request, its thread, its documents and their
+versions leave the store at all. What looked like a tension when the delete was decided — a person deleting
+early against a period expiring later — is not one: there is no period to beat, and this action stands in for
+the whole of it. One thing it still does not reach is a member's name on a thread row of some other request,
+which q.obj-lb-request-member-name-erasure asks about.
 
 Three stored records declare a key pointing at a request: its activity thread, its documents, and a contract opened from it. A document carries its own versions under it, and the create automation writes one document row with a first version for every attachment, so a real request owns rows in all of them. The ripple table below answers the activity thread, whose link row exists in this book. It cannot answer the other two: `OBJ_lb_request_document` and `OBJ_lb_contract` have no thing page this run, so neither has a link row for a ripple row to point at. The rule obj-lb-request.delete.r.takes-the-documents-and-the-contract carries what must happen to them, and q.obj-lb-request-delete-is-really-a-delete is written so that answering it settles all four: the request, the thread, the documents and their versions, and the contract.
 
