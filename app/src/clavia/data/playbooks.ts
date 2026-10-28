@@ -19,6 +19,14 @@ export interface Clause {
   preferred: string
   walkaway: string
   preferred_language: string
+  /**
+   * The drafting wording for the not-acceptable line — `not_acceptable_drafting`
+   * on OBJ_lb_playbook_clause. Optional because the seeded rows in this file
+   * predate it; without it a clause read from the object and written back would
+   * silently LOSE that column, which is why it is carried through the view model
+   * even though no screen edits it yet.
+   */
+  walkaway_language?: string
   fallbacks: ClauseFallback[]
 }
 
@@ -34,6 +42,13 @@ export interface PlaybookVersion {
   when: string
   by: string
   snap: PlaybookSnap
+  /**
+   * The stored version NUMBER (`OBJ_lb_playbook_version.number`). The chrome
+   * works in indexes, but the restore automation takes the number, so it is
+   * carried here rather than worked out as `index + 1` — a history with a gap
+   * would restore the wrong version.
+   */
+  number?: number
 }
 
 export interface Playbook {

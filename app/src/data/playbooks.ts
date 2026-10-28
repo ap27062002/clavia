@@ -1,0 +1,280 @@
+// OBJ_lb_playbook, OBJ_lb_playbook_clause and OBJ_lb_playbook_version — the
+// reads and writes behind the Playbooks list and the playbook editor.
+//
+// THE HANDLE FOR A PLAYBOOK IS ITS `playbook_key`, NOT ITS RECORD ID.
+// Three things force that, and getting it wrong shows an empty editor on a green
+// build:
+//
+//   * The four playbook automations take `playbook_key` (`publish`, `duplicate`,
+//     `archive`, `restore` all declare it), so the key is the id the server side
+//     already speaks.
+//   * `OBJ_lb_playbook_clause.playbook` is a lookup, and on all 58 seeded clause
+//     rows it holds the playbook's KEY — the seed kept each row's source key as
+//     its record id, so for seeded rows the two are the same string and the
+//     automations read clauses by key. A clause this app creates must match that,
+//     or the automations stop seeing it.
+//   * A playbook this app creates through `useCreateRecord` gets a generated
+//     `e_…` record id while keeping the `playbook_key` it was given, so after the
+//     first new playbook the id and the key are NOT interchangeable.
+//
+// So: every read filters on `properties.playbook_key` / `properties.playbook`,
+// and every WRITE addresses the row by `row.id`, which is what the update and
+// delete bindings take as `recordId`. Never swap the two.
+
+import { useMemo } from 'react'
+
+import { useCreateRecord, useData, useDeleteRecord, useUpdateRecord } from '@/lib/data'
+
+import { ENTITY, type LeafFilter } from './bindings'
+
+export type PlaybookStatus = 'live' | 'draft' | 'archived'
+
+export const PLAYBOOK_STATUSES: PlaybookStatus[] = ['live', 'draft', 'archived']
+
+export interface PlaybookRow {
+  /** The record id — what an update or a delete takes. Not the handle. */
+  id: string
+  playbook_key: string
+  name?: string
+  description?: string
+  status?: PlaybookStatus
+  /** A member key (see `@/data/members`). */
+  owner?: string
+  version?: number
+  /** The version number reviews use; empty when nothing is published. */
+  published_version?: number
+  /** Epoch milliseconds. */
+  updated_at?: number
+  applies_to?: string[]
+  source_eb_playbook_id?: string
+  source_eb_artifact_id?: string
+  createdTime?: number
+  modifiedTime?: number
+}
+
+export interface PlaybookClauseRow {
+  id: string
+  /** `<playbook_key>-<clause id>`. */
+  clause_key: string
+  /** The owning playbook's KEY, not its record id. */
+  playbook: string
+  section: string
+  section_order: number
+  clause_order: number
+  title?: string
+  covers?: string
+  starting_position?: string
+  starting_drafting?: string
+  not_acceptable?: string
+  not_acceptable_drafting?: string
+  fallback_1?: string
+  fallback_1_drafting?: string
+  fallback_2?: string
+  fallback_2_drafting?: string
+  fallback_3?: string
+  fallback_3_drafting?: string
+  createdTime?: number
+  modifiedTime?: number
+}
+
+export interface PlaybookVersionRow {
+  id: string
+  /** `<playbook_key>-v<n>`. */
+  version_key: string
+  playbook: string
+  number: number
+  name?: string
+  /** A member key. */
+  by?: string
+  by_label?: string
+  /** Epoch milliseconds. */
+  created_at?: number
+  /** The playbook as it read then, as JSON text. */
+  snapshot?: string
+}
+
+/**
+ * The clause object holds exactly three fallbacks, so the editor must not offer a
+ * fourth: a fourth would type fine, save nothing, and vanish on reload.
+ */
+export const MAX_FALLBACKS = 3
+
+/** Every field a clause write must carry. The update binding REPLACES the
+ *  properties map, so a payload short of one of these blanks or refuses it. */
+export const CLAUSE_FIELDS = [
+  'clause_key',
+  'playbook',
+  'section',
+  'section_order',
+  'clause_order',
+  'title',
+  'covers',
+  'starting_position',
+  'starting_drafting',
+  'not_acceptable',
+  'not_acceptable_drafting',
+  'fallback_1',
+  'fallback_1_drafting',
+  'fallback_2',
+  'fallback_2_drafting',
+  'fallback_3',
+  'fallback_3_drafting',
+] as const satisfies readonly (keyof PlaybookClauseRow)[]
+
+const eq = (property: string, value: unknown): LeafFilter => ({
+  property,
+  filter: { operator: 'EQUAL', value },
+})
+
+export const PLAYBOOKS_LIMIT = 200
+export const CLAUSES_LIMIT = 300
+export const VERSIONS_LIMIT = 100
+
+// ─── Reads ───────────────────────────────────────────────────────────────────
+
+/**
+ * The list, newest change first, narrowed to one status tab on the SERVER.
+ * `status: undefined` reads every playbook — what the tab counts need.
+ */
+export function usePlaybooks(status?: PlaybookStatus) {
+  const where = useMemo(() => (status ? [eq('properties.status', status)] : []), [status])
+  const { data, loading, error, hasMore, refetch } = useData<PlaybookRow[]>(
+    'playbooks',
+    'storage',
+    {
+      object: ENTITY.playbook,
+      where,
+      sort: [
+        { field: 'properties.updated_at', order: 'DESC' },
+        // tie-break, so a page never repeats or skips a row
+        { field: 'id', order: 'ASC' },
+      ],
+      limit: PLAYBOOKS_LIMIT,
+    },
+  )
+  return { playbooks: data ?? [], loading, error, hasMore, refetch }
+}
+
+/** Every playbook, for the tab counts beside a server-filtered table. */
+export function useAllPlaybooks() {
+  const { data, loading, error } = useData<PlaybookRow[]>('playbook-counts', 'storage', {
+    object: ENTITY.playbook,
+    sort: [{ field: 'properties.updated_at', order: 'DESC' }],
+    limit: PLAYBOOKS_LIMIT,
+  })
+  return { playbooks: data ?? [], loading, error }
+}
+
+/** One playbook, by its key. `object: ''` leaves the query disabled with no key. */
+export function usePlaybook(playbookKey: string | undefined) {
+  const where = useMemo(
+    () => (playbookKey ? [eq('properties.playbook_key', playbookKey)] : []),
+    [playbookKey],
+  )
+  const { data, loading, error } = useData<PlaybookRow[]>('playbook', 'storage', {
+    object: playbookKey ? ENTITY.playbook : '',
+    where,
+    limit: 1,
+  })
+  return { playbook: data?.[0], loading, error }
+}
+
+/** A playbook's clauses, in reading order: section, then clause. */
+export function usePlaybookClauses(playbookKey: string | undefined) {
+  const where = useMemo(
+    () => (playbookKey ? [eq('properties.playbook', playbookKey)] : []),
+    [playbookKey],
+  )
+  const { data, loading, error } = useData<PlaybookClauseRow[]>('playbook-clauses', 'storage', {
+    object: playbookKey ? ENTITY.playbookClause : '',
+    where,
+    sort: [
+      { field: 'properties.section_order', order: 'ASC' },
+      { field: 'properties.clause_order', order: 'ASC' },
+      { field: 'id', order: 'ASC' },
+    ],
+    limit: CLAUSES_LIMIT,
+  })
+  return { clauses: data ?? [], loading, error }
+}
+
+/**
+ * How many clauses each of these playbooks has, in ONE read.
+ *
+ * The list shows a Clauses count per row, and a read per row would be 20
+ * requests for 20 playbooks. `IN` is the one operator whose `value` is an array,
+ * so every visible playbook's clauses come back together and are counted here.
+ * The count is exact while the clause rows fit `CLAUSES_LIMIT`; past that it
+ * would undercount, so `complete` says whether to trust it.
+ */
+export function usePlaybookClauseCounts(playbookKeys: string[]) {
+  const key = playbookKeys.join(',')
+  const where = useMemo<LeafFilter[]>(
+    () =>
+      playbookKeys.length > 0
+        ? [{ property: 'properties.playbook', filter: { operator: 'IN', value: playbookKeys } }]
+        : [],
+    // the joined keys are the real identity; the array is rebuilt every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  )
+  const { data, loading, error, hasMore } = useData<PlaybookClauseRow[]>(
+    'playbook-clause-counts',
+    'storage',
+    {
+      object: playbookKeys.length > 0 ? ENTITY.playbookClause : '',
+      where,
+      limit: CLAUSES_LIMIT,
+    },
+  )
+  const counts = useMemo(() => {
+    const by = new Map<string, number>()
+    for (const clause of data ?? []) {
+      if (!clause.playbook) continue
+      by.set(clause.playbook, (by.get(clause.playbook) ?? 0) + 1)
+    }
+    return by
+  }, [data])
+  return { counts, complete: !hasMore, loading, error }
+}
+
+/** A playbook's history, oldest first — v1 is index 0, as the version menu reads it. */
+export function usePlaybookVersions(playbookKey: string | undefined) {
+  const where = useMemo(
+    () => (playbookKey ? [eq('properties.playbook', playbookKey)] : []),
+    [playbookKey],
+  )
+  const { data, loading, error } = useData<PlaybookVersionRow[]>('playbook-versions', 'storage', {
+    object: playbookKey ? ENTITY.playbookVersion : '',
+    where,
+    sort: [{ field: 'properties.number', order: 'ASC' }],
+    limit: VERSIONS_LIMIT,
+  })
+  return { versions: data ?? [], loading, error }
+}
+
+// ─── Writes ──────────────────────────────────────────────────────────────────
+//
+// A clause write names the playbook object too: the list's Clauses count and the
+// editor's heading are read from `OBJ_lb_playbook`, and without `refresh` they
+// would keep the old figure until a reload.
+
+export const useCreatePlaybook = () => useCreateRecord<PlaybookRow>(ENTITY.playbook)
+export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)
+
+export const useCreateClause = () =>
+  useCreateRecord<PlaybookClauseRow>(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })
+export const useUpdateClause = () =>
+  useUpdateRecord<PlaybookClauseRow>(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })
+export const useDeleteClause = () =>
+  useDeleteRecord(ENTITY.playbookClause, { refresh: [ENTITY.playbook] })
+
+// ─── Keys ────────────────────────────────────────────────────────────────────
+
+const token = () => Math.random().toString(36).slice(2, 8)
+
+/** A new playbook's key, in the shape the object's own help asks for. */
+export const newPlaybookKey = () => `playbook-${token()}`
+
+/** A new clause's key: the object forms it `<playbook_key>-<clause id>`. */
+export const newClauseKey = (playbookKey: string) => `${playbookKey}-${token()}`
