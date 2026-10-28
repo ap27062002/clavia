@@ -32,6 +32,8 @@ There is one part per main menu item, in menu order:
 
 Each part maps to an Atlas Area option in `product-book.json`. A new part needs a new Area option.
 
+Only `part-0-front` and `part-4-requests` hold pages so far. Every other part is listed, with its reason, in the "Not written" table on [part-0-front/features.md](part-0-front/features.md).
+
 ## How to jump in
 **Any "what happens if someone does Y to X?" question: open `answers/<x>-<y>.md` first.** The list is `answers/index.md`, made by the build.
 
@@ -57,11 +59,14 @@ Five alias names have a fixed meaning: `pm` (the PM team's answer rows and the r
 
 - `pm` decides behaviour. A rule becomes `decided` only when it quotes a PM answer row.
 - `proto` shows screens only: which screens exist, their buttons, what starts an action, and the text on screen. It never decides behaviour on its own (check K67). Its sample data is never a rule.
+- `be` and `fe` are code. They say what runs now, so they are the only aliases that make a rule `today`. They never make a rule `decided`: what the code does is a candidate for a PM question, not a fact about what the app must do.
 
 | alias | path |
 |---|---|
 | pm | ../prd-work/pm |
 | proto | ../prototype |
+| be | ../backend |
+| fe | ../app/src |
 
 ## Checks
 From the repo root:

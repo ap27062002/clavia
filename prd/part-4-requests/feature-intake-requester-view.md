@@ -1,0 +1,50 @@
+---
+id: feat.intake-requester-view
+kind: feature
+title: Requester view
+part: part-4-requests
+depth: medium
+status: draft
+actors: [actor.requester, actor.stakeholder, actor.lawyer, actor.link-guesser]
+---
+
+# Requester view
+
+## 1. Job
+When I have asked legal for something and I am not a legal person, I want one page that tells me where it stands and what legal needs from me, so I stop emailing somebody to ask.
+
+## 2. In and out
+| id | in or out | what | reason | source |
+|---|---|---|---|---|
+| feat.intake-requester-view.scope.no-seat | in | a page the person who asked opens from legal's acknowledgement, outside the app's own rail, with nothing internal on it | most people who ask legal for something will never have a seat in legal's tools | fe:App.tsx:47 "no rail, nothing internal" |
+| feat.intake-requester-view.scope.what-it-shows | in | the request number, the day it was sent, the due date, who in legal has it, and whether legal is waiting on the requester | they are the five things somebody asks when they chase a request | fe:clavia/intake/RequesterPortal.tsx:3 "where it stands, who has it" |
+| feat.intake-requester-view.scope.visibility | in | only the activity rows the automation marked for the requester being shown here, to the person who asked and to a stakeholder alike | a filter written in the browser is a guess about visibility that the next activity kind quietly breaks, and from 2026-10-28 two people read this page rather than one: actor.stakeholder may read and post on the requester-visible layer as freely as the person who asked, and never see a comment or a note, so the mark decides what both of them get | fe:clavia/intake/RequesterPortal.tsx:7 "every activity row carries" |
+| feat.intake-requester-view.scope.answer | in | the requester answering what legal asked, here or by replying on the channel they first used | the answer has to land in the same place either way, or legal chases twice | fe:clavia/intake/RequesterPortal.tsx:154 "Or reply to the" |
+| feat.intake-requester-view.scope.preview | in | legal opening the page to see exactly what the requester sees, and leaving it again | it is the only way to check that nothing internal leaked | fe:clavia/intake/RequesterPortal.tsx:109 "Exit requester view" |
+| feat.intake-requester-view.scope.progress-tracker | in | the progress tracker as a path of steps with the current one marked, rather than the one current step the page shows now | dec.2026-10-28.prototype-is-the-target: the prototype draws Intake, then Drafting, then Negotiation, then Signing, then Signed, and the record stores a longer list of stages while the page draws only the one it is on | fe:data/intakeRecords.ts:252 "export const REQUEST_STAGE_LABEL" |
+| feat.intake-requester-view.scope.status-words | in | the plain-language status the page shows never disagreeing with the timeline below it | dec.2026-10-28.prototype-is-the-target: in the walkthrough the page said legal had not picked it up while the timeline said Clavia had | pm:request-2026-10-28.md:165 "The status contradicted the activity" |
+| feat.intake-requester-view.scope.branding | out | putting the customer's own name and look on the page | out of scope this run: the page carries one name written into the screen, and whose name it should be is a Settings question | fe:clavia/intake/RequesterPortal.tsx:105 "Lumen Legal" |
+| feat.intake-requester-view.scope.shared-documents | out | the documents shared with the requester, and their download | out of scope this run, with feat.intake-documents | fe:clavia/intake/RequestPage.tsx:694 "comes with file storage, in a later phase" |
+
+## 3. How a user does it
+| id | step | screen control | action |
+|---|---|---|---|
+| feat.intake-requester-view.step.answer | type the answer legal asked for and send it | screen.requester-portal.send-answer | obj-lb-request-activity.lb-intake-post-activity |
+| feat.intake-requester-view.step.stakeholder-replies | a stakeholder takes part in the same conversation | screen.requester-portal.send-answer | obj-lb-request-activity.lb-intake-post-activity |
+| feat.intake-requester-view.step.preview | open the page the requester sees: legal from the request's own menu, the requester from the link in legal's acknowledgement | screen.request-page.more-requester-view | n/a: it navigates to the requester's page and writes nothing |
+| feat.intake-requester-view.step.see-progress | see how far the work has got | screen.requester-portal.tracker-step | n/a: a step marks where the request is and nothing is clickable |
+| feat.intake-requester-view.step.exit | leave the requester's page and go back to the request | screen.requester-portal.exit | n/a: it goes back and writes nothing |
+
+## 4. Work with no screen
+None: the updates that reach the requester are written by the actions on feat.intake-work, not by anything of this feature's own.
+
+## 5. Targets
+| target | why it matters here |
+|---|---|
+| target.intake-acknowledge | the acknowledgement is what carries the link to this page |
+
+## 6. Slices
+None: no slice is written yet; the slices page is not part of the 2026-10-28 run.
+
+## 7. Questions about scope
+None: every scope row on this page is settled. The tracker and the plain-language status are in, as targets, under [dec.2026-10-28.prototype-is-the-target](../decisions/dec.2026-10-28.prototype-is-the-target.md); the depth of medium is [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md).

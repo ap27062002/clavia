@@ -1,0 +1,1133 @@
+{
+ "stack": "unifyapps",
+ "made_at": "2026-10-28T11:40:58Z",
+ "sources": [
+  {
+   "root": "../backend",
+   "kind": "backend",
+   "alias": "be"
+  },
+  {
+   "root": "../app/src",
+   "kind": "frontend",
+   "alias": "fe"
+  }
+ ],
+ "things": [
+  {
+   "id": "e-artifact-detail",
+   "table": "e_artifact_detail",
+   "defined": false,
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_0.json:550 \"e_artifact_detail\""
+  },
+  {
+   "id": "e-playbook",
+   "table": "e_playbook",
+   "defined": false,
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_0.json:690 \"e_playbook\""
+  },
+  {
+   "id": "obj-lb-connector",
+   "table": "OBJ_lb_connector",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_connector_1.json:5 \"OBJ_lb_connector\""
+  },
+  {
+   "id": "obj-lb-contract",
+   "table": "OBJ_lb_contract",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_1.json:5 \"OBJ_lb_contract\""
+  },
+  {
+   "id": "obj-lb-contract-review-clause",
+   "table": "OBJ_lb_contract_review_clause",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json:5 \"OBJ_lb_contract_review_clause\""
+  },
+  {
+   "id": "obj-lb-counterparty",
+   "table": "OBJ_lb_counterparty",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_counterparty_1.json:5 \"OBJ_lb_counterparty\""
+  },
+  {
+   "id": "obj-lb-deal",
+   "table": "OBJ_lb_deal",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_deal_1.json:5 \"OBJ_lb_deal\""
+  },
+  {
+   "id": "obj-lb-document-version",
+   "table": "OBJ_lb_document_version",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json:5 \"OBJ_lb_document_version\""
+  },
+  {
+   "id": "obj-lb-member",
+   "table": "OBJ_lb_member",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_member_2.json:5 \"OBJ_lb_member\""
+  },
+  {
+   "id": "obj-lb-playbook",
+   "table": "OBJ_lb_playbook",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_1.json:5 \"OBJ_lb_playbook\""
+  },
+  {
+   "id": "obj-lb-playbook-clause",
+   "table": "OBJ_lb_playbook_clause",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json:5 \"OBJ_lb_playbook_clause\""
+  },
+  {
+   "id": "obj-lb-playbook-version",
+   "table": "OBJ_lb_playbook_version",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json:5 \"OBJ_lb_playbook_version\""
+  },
+  {
+   "id": "obj-lb-request",
+   "table": "OBJ_lb_request",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:5 \"OBJ_lb_request\""
+  },
+  {
+   "id": "obj-lb-request-activity",
+   "table": "OBJ_lb_request_activity",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:5 \"OBJ_lb_request_activity\""
+  },
+  {
+   "id": "obj-lb-request-document",
+   "table": "OBJ_lb_request_document",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json:5 \"OBJ_lb_request_document\""
+  },
+  {
+   "id": "obj-lb-routing-rule",
+   "table": "OBJ_lb_routing_rule",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_routing_rule_1.json:5 \"OBJ_lb_routing_rule\""
+  },
+  {
+   "id": "obj-lb-workspace",
+   "table": "OBJ_lb_workspace",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_workspace_1.json:5 \"OBJ_lb_workspace\""
+  }
+ ],
+ "actions": [
+  {
+   "id": "obj-lb-contract-review-clause.lb-review-decide-clause",
+   "thing": "obj-lb-contract-review-clause",
+   "verb": "update",
+   "automation": "6ae1a26a0b29da15b9799184",
+   "automation_name": "LB | review.decide_clause",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_0.json:277 \"LB | review.decide_clause\""
+  },
+  {
+   "id": "obj-lb-contract-review-clause.lb-review-start",
+   "thing": "obj-lb-contract-review-clause",
+   "verb": "update",
+   "automation": "6ae1a21ce88be842a131aa2f",
+   "automation_name": "LB | review.start",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_0.json:342 \"LB | review.start\""
+  },
+  {
+   "id": "obj-lb-contract.lb-contract-open-from-request",
+   "thing": "obj-lb-contract",
+   "verb": "create",
+   "automation": "6ae1a1900b29da15b974fb0c",
+   "automation_name": "LB | contract.open_from_request",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_contract"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_0.json:189 \"LB | contract.open_from_request\""
+  },
+  {
+   "id": "obj-lb-contract.lb-playbook-match-contract",
+   "thing": "obj-lb-contract",
+   "verb": "update",
+   "automation": "6ae1a13d557e6b6abcc046bf",
+   "automation_name": "LB | playbook.match_contract",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_contract"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6ae1a1900b29da15b974fb0c",
+     "name": "LB | contract.open_from_request",
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_0.json:1132 \"Match a playbook for the new contract\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_0.json:161 \"LB | playbook.match_contract\""
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish",
+   "thing": "obj-lb-playbook-version",
+   "verb": "send",
+   "automation": "6ae185a10b29da15b96fce87",
+   "automation_name": "LB | playbook.publish",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_version"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_0.json:203 \"LB | playbook.publish\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-archive",
+   "thing": "obj-lb-playbook",
+   "verb": "archive",
+   "automation": "6ae182ccf0959a6e5a711f6f",
+   "automation_name": "LB | playbook.archive",
+   "version": 0,
+   "job": "archive",
+   "job_input": "action",
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_0.json:334 \"archive\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete",
+   "thing": "obj-lb-playbook",
+   "verb": "delete",
+   "automation": "6ae182ccf0959a6e5a711f6f",
+   "automation_name": "LB | playbook.archive",
+   "version": 0,
+   "job": "delete",
+   "job_input": "action",
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_0.json:335 \"delete\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-unarchive",
+   "thing": "obj-lb-playbook",
+   "verb": "restore",
+   "automation": "6ae182ccf0959a6e5a711f6f",
+   "automation_name": "LB | playbook.archive",
+   "version": 0,
+   "job": "unarchive",
+   "job_input": "action",
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_0.json:336 \"unarchive\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-duplicate",
+   "thing": "obj-lb-playbook",
+   "verb": "copy",
+   "automation": "6ae185aef0959a6e5a716110",
+   "automation_name": "LB | playbook.duplicate",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_0.json:166 \"LB | playbook.duplicate\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-import-from-eb",
+   "thing": "obj-lb-playbook",
+   "verb": "create",
+   "automation": "6ae1a3d90b29da15b98ab40e",
+   "automation_name": "LB | playbook.import_from_eb",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_0.json:244 \"LB | playbook.import_from_eb\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-on-clause-change",
+   "thing": "obj-lb-playbook",
+   "verb": "update",
+   "automation": "6ae1882cc683b83e439326f7",
+   "automation_name": "LB | playbook.on_clause_change",
+   "version": 1,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_playbook"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json:103 \"LB | playbook.on_clause_change\""
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-restore-version",
+   "thing": "obj-lb-playbook",
+   "verb": "restore",
+   "automation": "6ae185a8dd4a2e2af451e16b",
+   "automation_name": "LB | playbook.restore_version",
+   "version": 0,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_0.json:197 \"LB | playbook.restore_version\""
+  },
+  {
+   "id": "obj-lb-request-activity.lb-intake-post-activity",
+   "thing": "obj-lb-request-activity",
+   "verb": "create",
+   "automation": "6ae1a2d3ee6a624e0e15fa3d",
+   "automation_name": "LB | intake.post_activity",
+   "version": 1,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:161 \"LB | intake.post_activity\""
+  },
+  {
+   "id": "obj-lb-request-activity.lb-review-complete",
+   "thing": "obj-lb-request-activity",
+   "verb": "create",
+   "automation": "6ae1a2b0ee6a624e0e15f782",
+   "automation_name": "LB | review.complete",
+   "version": 1,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_contract",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_1.json:224 \"LB | review.complete\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-change-status",
+   "thing": "obj-lb-request",
+   "verb": "update",
+   "automation": "6ae1a2dedd4a2e2af4580aec",
+   "automation_name": "LB | intake.change_status",
+   "version": 1,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:276 \"LB | intake.change_status\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-check-details",
+   "thing": "obj-lb-request",
+   "verb": "update",
+   "automation": "6ae1a3c8e88be842a131fa90",
+   "automation_name": "LB | intake.check_details",
+   "version": 1,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6ae1a4eee88be842a1321ac6",
+     "name": "LB | intake.create_request",
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1892 \"Check the details\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:147 \"LB | intake.check_details\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-create-request",
+   "thing": "obj-lb-request",
+   "verb": "create",
+   "automation": "6ae1a4eee88be842a1321ac6",
+   "automation_name": "LB | intake.create_request",
+   "version": 3,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_document_version",
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity",
+    "OBJ_lb_request_document"
+   ],
+   "writes_through_calls": [],
+   "started_from": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:308 \"LB | intake.create_request\""
+  },
+  {
+   "id": "obj-lb-request.lb-intake-route-request",
+   "thing": "obj-lb-request",
+   "verb": "update",
+   "automation": "6ae1a3f1dd4a2e2af4583dcf",
+   "automation_name": "LB | intake.route_request",
+   "version": 1,
+   "job": null,
+   "job_input": null,
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "writes_through_calls": [],
+   "started_from": [
+    {
+     "kind": "automation",
+     "ref": "6ae1a4eee88be842a1321ac6",
+     "name": "LB | intake.create_request",
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1923 \"Route the request\""
+    }
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:243 \"LB | intake.route_request\""
+  }
+ ],
+ "screen_controls": [
+  {
+   "id": "screen.bot-turn.copy",
+   "label": "Copy",
+   "screen": "bot-turn",
+   "event": "onClick",
+   "calls": "none: browser only",
+   "browser_only": true,
+   "browser_work": [
+    "copy"
+   ],
+   "actions": [],
+   "source": "fe:clavia/chat/ThreadScreen.tsx:173 \"Copy\""
+  },
+  {
+   "id": "screen.bot-turn.more",
+   "label": "More",
+   "screen": "bot-turn",
+   "event": "onClick",
+   "calls": "none: browser only",
+   "browser_only": true,
+   "browser_work": [
+    "copy"
+   ],
+   "actions": [],
+   "source": "fe:clavia/chat/ThreadScreen.tsx:178 \"onClick={(e) => {\""
+  },
+  {
+   "id": "screen.request-page.download",
+   "label": "Download",
+   "screen": "request-page",
+   "event": "onClick",
+   "calls": "none: browser only",
+   "browser_only": true,
+   "browser_work": [
+    "download"
+   ],
+   "actions": [],
+   "source": "fe:clavia/intake/RequestPage.tsx:806 \"Download\""
+  },
+  {
+   "id": "screen.request-page.open-in-word",
+   "label": "Open in Word",
+   "screen": "request-page",
+   "event": "onClick",
+   "calls": "none: browser only",
+   "browser_only": true,
+   "browser_work": [
+    "download"
+   ],
+   "actions": [],
+   "source": "fe:clavia/intake/RequestPage.tsx:816 \"onClick={() => download(doc, ver)}>\""
+  },
+  {
+   "id": "screen.template-page.open-in-word",
+   "label": "Open in Word",
+   "screen": "template-page",
+   "event": "onClick",
+   "calls": "none: browser only",
+   "browser_only": true,
+   "browser_work": [
+    "download"
+   ],
+   "actions": [],
+   "source": "fe:clavia/templates/TemplatePage.tsx:436 \"onClick={toWord}>\""
+  },
+  {
+   "id": "screen.user-turn.copy",
+   "label": "Copy",
+   "screen": "user-turn",
+   "event": "onClick",
+   "calls": "none: browser only",
+   "browser_only": true,
+   "browser_work": [
+    "copy"
+   ],
+   "actions": [],
+   "source": "fe:clavia/chat/ThreadScreen.tsx:223 \"Copy\""
+  }
+ ],
+ "automations": [
+  {
+   "id": "6ae1a1900b29da15b974fb0c",
+   "name": "LB | contract.open_from_request",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_contract"
+   ],
+   "reads": [
+    "OBJ_lb_contract",
+    "OBJ_lb_request"
+   ],
+   "calls": [
+    "6ae1a13d557e6b6abcc046bf"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_0.json:189 \"LB | contract.open_from_request\""
+  },
+  {
+   "id": "6ae1a2dedd4a2e2af4580aec",
+   "name": "LB | intake.change_status",
+   "version": 1,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "calls": [
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:276 \"LB | intake.change_status\""
+  },
+  {
+   "id": "6ae1a3c8e88be842a131fa90",
+   "name": "LB | intake.check_details",
+   "version": 1,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request"
+   ],
+   "reads": [
+    "OBJ_lb_deal",
+    "OBJ_lb_request",
+    "OBJ_lb_request_document",
+    "OBJ_lb_workspace"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:147 \"LB | intake.check_details\""
+  },
+  {
+   "id": "6ae1a4eee88be842a1321ac6",
+   "name": "LB | intake.create_request",
+   "version": 3,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_document_version",
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity",
+    "OBJ_lb_request_document"
+   ],
+   "reads": [
+    "OBJ_lb_request"
+   ],
+   "calls": [
+    "6ae1a3c8e88be842a131fa90",
+    "6ae1a3f1dd4a2e2af4583dcf",
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:308 \"LB | intake.create_request\""
+  },
+  {
+   "id": "6ae1a2d3ee6a624e0e15fa3d",
+   "name": "LB | intake.post_activity",
+   "version": 1,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "calls": [
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:161 \"LB | intake.post_activity\""
+  },
+  {
+   "id": "6ae1ad46c683b83e43c3378f",
+   "name": "LB | intake.resolve_actor",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [],
+   "reads": [
+    "OBJ_lb_member",
+    "OBJ_lb_request"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:80 \"LB | intake.resolve_actor\""
+  },
+  {
+   "id": "6ae1a3f1dd4a2e2af4583dcf",
+   "name": "LB | intake.route_request",
+   "version": 1,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_deal",
+    "OBJ_lb_member",
+    "OBJ_lb_request",
+    "OBJ_lb_request_activity",
+    "OBJ_lb_routing_rule"
+   ],
+   "calls": [
+    "6ae1ad46c683b83e43c3378f"
+   ],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:243 \"LB | intake.route_request\""
+  },
+  {
+   "id": "6ae182ccf0959a6e5a711f6f",
+   "name": "LB | playbook.archive",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "reads": [
+    "OBJ_lb_contract",
+    "OBJ_lb_playbook"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_0.json:281 \"LB | playbook.archive\""
+  },
+  {
+   "id": "6ae185aef0959a6e5a716110",
+   "name": "LB | playbook.duplicate",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "reads": [
+    "OBJ_lb_member",
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_0.json:166 \"LB | playbook.duplicate\""
+  },
+  {
+   "id": "6ae1a3d90b29da15b98ab40e",
+   "name": "LB | playbook.import_from_eb",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "reads": [
+    "OBJ_lb_member",
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "e_artifact_detail",
+    "e_playbook"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_0.json:244 \"LB | playbook.import_from_eb\""
+  },
+  {
+   "id": "6ae1a13d557e6b6abcc046bf",
+   "name": "LB | playbook.match_contract",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_contract"
+   ],
+   "reads": [
+    "OBJ_lb_contract",
+    "OBJ_lb_playbook",
+    "OBJ_lb_request"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_0.json:161 \"LB | playbook.match_contract\""
+  },
+  {
+   "id": "6ae1882cc683b83e439326f7",
+   "name": "LB | playbook.on_clause_change",
+   "version": 1,
+   "trigger": [
+    "storage_by_unifyapps_on_any_change"
+   ],
+   "writes": [
+    "OBJ_lb_playbook"
+   ],
+   "reads": [],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json:103 \"LB | playbook.on_clause_change\""
+  },
+  {
+   "id": "6ae185a10b29da15b96fce87",
+   "name": "LB | playbook.publish",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_version"
+   ],
+   "reads": [
+    "OBJ_lb_member",
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_0.json:203 \"LB | playbook.publish\""
+  },
+  {
+   "id": "6ae185a8dd4a2e2af451e16b",
+   "name": "LB | playbook.restore_version",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause"
+   ],
+   "reads": [
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_0.json:197 \"LB | playbook.restore_version\""
+  },
+  {
+   "id": "6ae1a2b0ee6a624e0e15f782",
+   "name": "LB | review.complete",
+   "version": 1,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_contract",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_member",
+    "OBJ_lb_playbook",
+    "OBJ_lb_request_activity"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_1.json:224 \"LB | review.complete\""
+  },
+  {
+   "id": "6ae1a26a0b29da15b9799184",
+   "name": "LB | review.decide_clause",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_member",
+    "OBJ_lb_request_activity"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_0.json:277 \"LB | review.decide_clause\""
+  },
+  {
+   "id": "6ae1a21ce88be842a131aa2f",
+   "name": "LB | review.start",
+   "version": 0,
+   "trigger": [
+    "callables_from_automation"
+   ],
+   "writes": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_request_activity"
+   ],
+   "reads": [
+    "OBJ_lb_contract",
+    "OBJ_lb_contract_review_clause",
+    "OBJ_lb_document_version",
+    "OBJ_lb_member",
+    "OBJ_lb_playbook",
+    "OBJ_lb_playbook_clause",
+    "OBJ_lb_playbook_version",
+    "OBJ_lb_request_activity",
+    "OBJ_lb_request_document"
+   ],
+   "calls": [],
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_0.json:342 \"LB | review.start\""
+  }
+ ],
+ "kinds": [
+  {
+   "list": "obj-lb-contract-type",
+   "value": "contract_review",
+   "id": "kind.obj-lb-contract-type.contract-review",
+   "from": "pick list OBJ_lb_contract.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_1.json:77 \"contract_review\""
+  },
+  {
+   "list": "obj-lb-contract-type",
+   "value": "new_contract",
+   "id": "kind.obj-lb-contract-type.new-contract",
+   "from": "pick list OBJ_lb_contract.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_1.json:81 \"new_contract\""
+  },
+  {
+   "list": "obj-lb-contract-type",
+   "value": "legal_question",
+   "id": "kind.obj-lb-contract-type.legal-question",
+   "from": "pick list OBJ_lb_contract.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_1.json:85 \"legal_question\""
+  },
+  {
+   "list": "obj-lb-contract-type",
+   "value": "signature",
+   "id": "kind.obj-lb-contract-type.signature",
+   "from": "pick list OBJ_lb_contract.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_contract_1.json:89 \"signature\""
+  },
+  {
+   "list": "obj-lb-request-due-source",
+   "value": "requester",
+   "id": "kind.obj-lb-request-due-source.requester",
+   "from": "pick list OBJ_lb_request.due_source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:591 \"requester\""
+  },
+  {
+   "list": "obj-lb-request-due-source",
+   "value": "rule",
+   "id": "kind.obj-lb-request-due-source.rule",
+   "from": "pick list OBJ_lb_request.due_source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:595 \"rule\""
+  },
+  {
+   "list": "obj-lb-request-due-source",
+   "value": "default",
+   "id": "kind.obj-lb-request-due-source.default",
+   "from": "pick list OBJ_lb_request.due_source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:599 \"default\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "teams",
+   "id": "kind.obj-lb-request-source.teams",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:337 \"teams\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "slack",
+   "id": "kind.obj-lb-request-source.slack",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:341 \"slack\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "outlook",
+   "id": "kind.obj-lb-request-source.outlook",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:345 \"outlook\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "gmail",
+   "id": "kind.obj-lb-request-source.gmail",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:349 \"gmail\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "jira",
+   "id": "kind.obj-lb-request-source.jira",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:353 \"jira\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "servicenow",
+   "id": "kind.obj-lb-request-source.servicenow",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:357 \"servicenow\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "salesforce",
+   "id": "kind.obj-lb-request-source.salesforce",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:361 \"salesforce\""
+  },
+  {
+   "list": "obj-lb-request-source",
+   "value": "manual",
+   "id": "kind.obj-lb-request-source.manual",
+   "from": "pick list OBJ_lb_request.source",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:365 \"manual\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "nda",
+   "id": "kind.obj-lb-request-type.nda",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:97 \"nda\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "contract_review",
+   "id": "kind.obj-lb-request-type.contract-review",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:101 \"contract_review\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "drafting",
+   "id": "kind.obj-lb-request-type.drafting",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:105 \"drafting\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "advice",
+   "id": "kind.obj-lb-request-type.advice",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:109 \"advice\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "termination",
+   "id": "kind.obj-lb-request-type.termination",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:113 \"termination\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "privacy",
+   "id": "kind.obj-lb-request-type.privacy",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:117 \"privacy\""
+  },
+  {
+   "list": "obj-lb-request-type",
+   "value": "signature",
+   "id": "kind.obj-lb-request-type.signature",
+   "from": "pick list OBJ_lb_request.type",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:121 \"signature\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "event",
+   "id": "kind.obj-lb-request-activity-kind.event",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:94 \"event\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "comment",
+   "id": "kind.obj-lb-request-activity-kind.comment",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:98 \"comment\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "note",
+   "id": "kind.obj-lb-request-activity-kind.note",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:102 \"note\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "reply",
+   "id": "kind.obj-lb-request-activity-kind.reply",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:106 \"reply\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "version",
+   "id": "kind.obj-lb-request-activity-kind.version",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:110 \"version\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "status",
+   "id": "kind.obj-lb-request-activity-kind.status",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:114 \"status\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "assign",
+   "id": "kind.obj-lb-request-activity-kind.assign",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:118 \"assign\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "email",
+   "id": "kind.obj-lb-request-activity-kind.email",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:122 \"email\""
+  },
+  {
+   "list": "obj-lb-request-activity-kind",
+   "value": "clavia",
+   "id": "kind.obj-lb-request-activity-kind.clavia",
+   "from": "pick list OBJ_lb_request_activity.kind",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:126 \"clavia\""
+  }
+ ],
+ "json_id_paths": [
+  {
+   "holder": "obj-lb-request",
+   "field": "split_ids",
+   "path": "split_ids[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 \"split_ids\""
+  },
+  {
+   "holder": "obj-lb-request",
+   "field": "thread_ref",
+   "path": "thread_ref.thread_id",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:570 \"thread_id\""
+  },
+  {
+   "holder": "obj-lb-request",
+   "field": "thread_ref",
+   "path": "thread_ref.message_id",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:573 \"message_id\""
+  }
+ ],
+ "gaps": {
+  "actions_with_no_start": [
+   "obj-lb-contract-review-clause.lb-review-decide-clause",
+   "obj-lb-contract-review-clause.lb-review-start",
+   "obj-lb-contract.lb-contract-open-from-request",
+   "obj-lb-playbook-version.lb-playbook-publish",
+   "obj-lb-playbook.lb-playbook-archive-archive",
+   "obj-lb-playbook.lb-playbook-archive-delete",
+   "obj-lb-playbook.lb-playbook-archive-unarchive",
+   "obj-lb-playbook.lb-playbook-duplicate",
+   "obj-lb-playbook.lb-playbook-import-from-eb",
+   "obj-lb-playbook.lb-playbook-on-clause-change",
+   "obj-lb-playbook.lb-playbook-restore-version",
+   "obj-lb-request-activity.lb-intake-post-activity",
+   "obj-lb-request-activity.lb-review-complete",
+   "obj-lb-request.lb-intake-change-status",
+   "obj-lb-request.lb-intake-create-request"
+  ],
+  "frontend_ids_with_no_automation": [],
+  "controls_with_unmatched_job": [],
+  "browser_only_controls": [
+   "screen.bot-turn.copy",
+   "screen.bot-turn.more",
+   "screen.request-page.download",
+   "screen.request-page.open-in-word",
+   "screen.template-page.open-in-word",
+   "screen.user-turn.copy"
+  ]
+ }
+}

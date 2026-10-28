@@ -1,0 +1,414 @@
+---
+id: obj-lb-request-activity
+kind: thing
+title: Request activity
+part: part-4-requests
+features: [feat.intake-work, feat.intake-requester-view, feat.intake-triage]
+stored_as: OBJ_lb_request_activity
+parent: none
+held_by: []
+runs: no
+status: draft
+old_ids: []
+---
+
+# Request activity
+
+## 1. What it is
+One entry in the timeline of one request: what was asked, what Clavia did, a reply to or from
+the person who asked, a comment or an internal note between lawyers, a status move, an
+assignment, or a document version. A request's whole history is these rows, and nothing else
+keeps it. Each row is written once and never changed, so the timeline only grows: the thing
+carries no state of its own. What a screen shows is not the whole of it, though — a read is
+capped at the 200 oldest rows, and nothing on screen says so; see
+obj-lb-request-activity.r.read-caps-at-200.
+
+The same table also holds the timeline of a contract, through its `contract` field. The Intake
+screens never read that field; the rows with it belong to the Contracts part, which this run
+does not write.
+
+## 2. Fields
+| id | name | stored as | type | required | personal | holds ids of | meaning | source |
+|---|---|---|---|---|---|---|---|---|
+| obj-lb-request-activity.f.activity-key | activity key | `activity_key` | text | yes | no | n/a: the row's own key, not a link | the row's own handle, and the table's primary key. Seven automations write rows and they build it three different ways; see obj-lb-request-activity.r.key-is-built-three-ways for which, and for which of them two runs at once can collide on | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:48 "activity_key" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:52 "primaryKey" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq" |
+| obj-lb-request-activity.f.request | request | `request` | id | no | no | obj-lb-request-activity.l.request | the request the row sits on; exactly one of request or contract is set | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:63 "exactly one of request or contract is set" |
+| obj-lb-request-activity.f.seq | order | `seq` | number | yes | no | n/a: not an id | where the row sits in the timeline; the writer reads the highest number on the request and adds one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:65 "seq" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L" |
+| obj-lb-request-activity.f.who | who | `who` | id | no | no | obj-lb-request-activity.l.who | the member the row is recorded as, resolved from the signed-in user | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:75 "ENTITY_ID:OBJ_lb_member" |
+| obj-lb-request-activity.f.who-label | who, in words | `who_label` | text | no | yes | n/a: not an id | the member's own full name, copied into the row, or `Clavia`, or an outside person as they are known; this is a person's name held as text, which is why it is marked personal. Under dec.2026-10-28.history-keeps-a-name-until-erasure it stays stored as it is and is erased when the keeping period ends; see obj-lb-request-activity.r.names-are-kept-then-erased | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:78 "who_label" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "if (!actorName.isEmpty()) whoLabel = actorName" |
+| obj-lb-request-activity.f.what | what | `what` | text | yes | no | n/a: not an id | the one line the timeline shows. Every writer picks it from a fixed set of sentences, never from typed words | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "what = 'routed this request'" |
+| obj-lb-request-activity.f.kind | kind | `kind` | choice | yes | no | n/a: not an id | which of the nine kinds the row is; the closed list is kind.obj-lb-request-activity-kind | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:88 "kind" |
+| obj-lb-request-activity.f.via | via | `via` | choice | no | no | n/a: not an id | the channel the message came in on: teams, slack, outlook, gmail, jira, servicenow or salesforce. The composer's automation does write it, from whatever the caller passes, and refuses a value outside the seven; what no screen does is pass one, so no row written from inside the app carries a channel | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:131 "via" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:912 "n_ql5ty.outputs.result.via" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_VIA = ['teams', 'slack'" |
+| obj-lb-request-activity.f.version-ref | about version | `version_ref` | id | no | no | obj-lb-request-activity.l.version-ref | the document version the row is about | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:171 "ENTITY_ID:OBJ_lb_document_version" |
+| obj-lb-request-activity.f.at | when | `at` | date | yes | no | n/a: not an id | the moment the row was written, in epoch milliseconds, taken from the server's own clock | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:174 "at" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "def now = System.currentTimeMillis()" |
+| obj-lb-request-activity.f.to-name | to | `to_name` | text | no | yes | n/a: not an id | the first name a reply is addressed to, as the caller passed it | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:181 "to_name" |
+| obj-lb-request-activity.f.message-subject | message subject | `message_subject` | text | no | yes | n/a: not an id | the subject line of the message, in the words whoever wrote it used | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:186 "message_subject" |
+| obj-lb-request-activity.f.message-body | message | `message_body` | text | no | yes | n/a: not an id | the message itself, free text exactly as it was typed, on both sides of the legal and requester line | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:190 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" |
+| obj-lb-request-activity.f.rule-text | rule | `rule_text` | text | no | yes | n/a: not an id | the routing rule sentence that decided the assignment the row records. It is built by joining words, and when the rule names an owner the sentence ends with that person's own full name, read off their member row — which is why it is marked personal. Under dec.2026-10-28.history-keeps-a-name-until-erasure the name stays composed into the sentence and the sentence is erased with it at the end of the keeping period, rather than the name being built at read time; see obj-lb-request-activity.r.names-are-kept-then-erased | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:195 "rule_text" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1471 "rule_text" |
+| obj-lb-request-activity.f.links | linked requests | `links` | json | no | no | obj-lb-request-activity.l.links | other requests this row names, kept as a list of strings and never joined into one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:200 "links" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:202 "Linked requests" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "if (!s.isEmpty()) links << s.toString()" |
+| obj-lb-request-activity.f.portal | requester link sent | `portal` | bool | no | no | n/a: not an id | true when the requester view shows the row, and the whole of the line between what legal says to itself and what the requester reads. The composer sets it from the kind; the status-move automation does not read a kind at all and writes it true on every row it logs, so a status move crosses to the requester too — and under the PM's answer a move that stops a request waiting logs **two** such rows, not one, so the requester sees both — see q.obj-lb-request-activity-status-rows-reach-the-requester | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:207 "portal" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1458 "portal" · pm:answers.md:24 "say both, as two entries" |
+| obj-lb-request-activity.f.first-pass | first pass ready | `first_pass` | bool | no | no | n/a: not an id | true on the row that records a contract review's first pass; only the Contracts part writes it | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:211 "first_pass" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_1.json:27 "logs a first-pass activity row" |
+| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:105 "first_pass?: boolean" |
+
+## 3. States
+None: an activity row has no state. Every automation that touches the table creates a row or
+reads one, and not one of them updates or deletes a row, so nothing a row holds ever changes
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record"`).
+`portal` and `first_pass` are written once with the row and are written as fields above, not as
+states.
+
+## 4. Part-way states
+None: an activity row holds nobody part way through anything. It is one finished entry. The
+waiting that a request puts a person in is a state of the request, not of its timeline
+(`be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity"`).
+
+## 5. Part-way things that reach it
+None: this thing has no part-way state, so nothing reaches one through it.
+
+## 6. Links it stores
+| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| obj-lb-request-activity.l.request | obj-lb-request | `request` | one | foreign key | id only | cascade obj-lb-request.delete.r.takes-the-thread | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no inventory action merges one | n/a: an activity row is never copied; nothing writes a second row from an old one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:61 "ENTITY_ID:OBJ_lb_request" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:258 "request_seq" |
+| obj-lb-request-activity.l.who | n/a: the member table `OBJ_lb_member`, which is a Settings record with no page this run; see the Not written table on part-0-front/features.md | `who` | one | foreign key | id only | n/a: a member is a Settings record; this run writes no member action, so nothing deletes one | n/a: members have no archive in the store | n/a: members are never merged | n/a: an activity row is never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:75 "ENTITY_ID:OBJ_lb_member" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:793 "n_6779w.outputs.member_key" |
+| obj-lb-request-activity.l.version-ref | n/a: the document version table `OBJ_lb_document_version`, which has no page this run because documents are out of it | `version_ref` | one | foreign key | id only | n/a: documents are out of this run and no action deletes a version | n/a: versions have no archive in the store | n/a: versions are never merged | n/a: an activity row is never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:171 "ENTITY_ID:OBJ_lb_document_version" |
+| obj-lb-request-activity.l.contract | n/a: the contract table `OBJ_lb_contract`, which belongs to part-7-contracts and has no page this run | `contract` | one | foreign key | id only | n/a: contracts are part-7 and no action in this run deletes one | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: an activity row is never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:272 "contract_seq" |
+| obj-lb-request-activity.l.links | unknown | `links[]` | many | nothing | id only | unknown q.obj-lb-request-activity-links-target | unknown q.obj-lb-request-activity-links-target | unknown q.obj-lb-request-activity-links-target | n/a: an activity row is never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:200 "links" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:202 "Linked requests" |
+
+## 7. Points at me
+Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Post a reply, a comment or an internal note on a request](../../answers/obj-lb-request-activity-lb-intake-post-activity.md).
+
+**Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
+
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| obj-lb-request.delete (Delete a request) | obj-lb-request-activity.l.request | cascade | Deleting a request takes its whole thread with it | obj-lb-request.delete.r.takes-the-thread | [open](../../answers/obj-lb-request-delete.md) |
+| obj-lb-request.delete (Delete a request) | obj-lb-request-activity.l.request | cascade | every activity entry on the request is deleted in the same run, so none is left pointing at a request that has gone; dec.2026-10-28.delete-is-a-hard-delete settles that the run really removes them, at once | obj-lb-request.delete.r.takes-the-thread | [open](../../answers/obj-lb-request-delete.md) |
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| the Comment kind on Request activity kinds (`kind.obj-lb-request-activity-kind.comment`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
+| the Internal note kind on Request activity kinds (`kind.obj-lb-request-activity-kind.note`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
+| the Reply kind on Request activity kinds (`kind.obj-lb-request-activity-kind.reply`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
+| Clavia (agent) (`actor.clavia`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
+
+<!-- made by build.py: end -->
+
+## 8. Conditions
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| obj-lb-request-activity.c.postable-kind | may be posted from a composer | the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" |
+| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:clavia/intake/RequesterPortal.tsx:82 "filter((a) => a.portal === true)" |
+
+## 9. Always-true rules
+
+#### obj-lb-request-activity.r.one-owner · A row hangs on a request or on a contract, never both
+**The system shall** give every activity row exactly one owner, either a request in `request` or a contract in `contract`, and shall keep one index per owner so a timeline can be read from either side.
+
+```rule
+id: obj-lb-request-activity.r.one-owner
+ears: ubiquitous
+uses: [obj-lb-request-activity.f.request, obj-lb-request-activity.f.contract]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.x.one-owner]
+proofs: []
+sources:
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:63 "exactly one of request or contract is set"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:258 "request_seq"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:272 "contract_seq"
+```
+
+#### obj-lb-request-activity.r.written-once · The timeline only grows
+**The system shall** write an activity row once and never change or remove it, so a request's history is read back exactly as it was recorded.
+
+```rule
+id: obj-lb-request-activity.r.written-once
+ears: ubiquitous
+uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.at]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.x.written-once]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled"
+  - fe:data/intakeRecords.ts:533 "intake-request-activity"
+```
+
+#### obj-lb-request-activity.r.ordered-by-seq · The order is `seq`, then `at`, then the row id
+**When** a request's timeline is read, **the system shall** order it by `seq`, then by `at`, then by the row's own id, so two rows that share a number and a millisecond still come back in the same order on every read.
+
+```rule
+id: obj-lb-request-activity.r.ordered-by-seq
+ears: event
+uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.at]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.x.ordered-by-seq]
+proofs: []
+sources:
+  - fe:data/intakeRecords.ts:539 "field: 'properties.seq', order: 'ASC'"
+  - fe:data/intakeRecords.ts:540 "field: 'properties.at', order: 'ASC'"
+  - fe:data/intakeRecords.ts:541 "{ field: 'id', order: 'ASC' }"
+```
+
+#### obj-lb-request-activity.r.names-are-kept-then-erased · A name stays as it was stored, and goes at the end of the keeping period
+**The system shall** keep every person's name an activity row holds exactly as it is stored today, and **shall**, when the keeping period of the request ends, erase those names and the routing sentence the owner's name is composed into, leaving the rest of each row readable.
+
+```rule
+id: obj-lb-request-activity.r.names-are-kept-then-erased
+ears: ubiquitous
+uses: [obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.rule-text, obj-lb-request-activity.f.to-name]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-28.history-keeps-a-name-until-erasure
+questions: []
+examples: [obj-lb-request-activity.x.names-are-kept-then-erased]
+proofs: []
+sources:
+  - pm:answers.md:7 "keep every name until the keeping period ends"
+  - pm:answers.md:7 "then erase the names and the composed routing sentence"
+```
+
+The choice is the PM's, recorded on dec.2026-10-28.history-keeps-a-name-until-erasure under dec.2026-10-27.pm-is-the-reference. This rule settles **what** happens to a name, and nothing about today. Nothing in the store changes
+under it: `obj-lb-request-activity.f.who-label` still holds a person's full name in a field of its
+own, `obj-lb-request-activity.f.rule-text` still has the owner's name composed into a sentence where
+it is words and not a field, and `obj-lb-request-activity.f.to-name` still holds a first name the
+caller passed. The PM was shown the alternatives — store no name anywhere and build each at read
+time, or keep the name in a field where it can be found and take it out of the composed sentence —
+and chose to keep them and erase at the end instead. So the composed-sentence problem is deferred by
+choice, not solved.
+
+**When** that end falls is a different matter and is not settled here. The row that turns on it is
+`obj-lb-request-activity.keep.with-request`, which names the question that asks for the period, and
+until that question has an answer this rule has no date to fire on.
+
+#### obj-lb-request-activity.r.key-is-built-three-ways · One primary key, three constructions, and only one of them is safe against two runs at once
+**The system shall** give every activity row a primary key built in one of three ways, depending on which automation writes it: the request key, `-a`, the order number and the clock (the composer and the status move); the request key, `-a` and the order number, with no clock (the creation of a request, where the number is fixed at 1, and a routing run, where it is read and added to); or the contract key, `-act-` and the order number (the three Contracts review runs). Only the first can never collide, because only it carries the clock.
+
+```rule
+id: obj-lb-request-activity.r.key-is-built-three-ways
+ears: ubiquitous
+uses: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.seq]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.obj-lb-request-activity-key-shape]
+examples: [obj-lb-request-activity.x.key-is-built-three-ways]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "activity_key: (text(value('request_key')) + '-a' + nextSeq).toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1687 "activity_key: (rk + '-a1').toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_0.json:1997 "activity_key: (ck + '-act-' + next).toString()"
+```
+
+**The routing collision is now prevented upstream, and the key is unchanged.** The PM settled that a second routing run on a request that is already triaged refuses unless somebody asks for it again on purpose, so two routing runs no longer race (`pm:answers.md:17 "so the second entry never arises"`). That closes the one case this book had an example for; it does **not** put a clock in the routing key. The PM was shown that option and chose the refusal instead. So two of the three constructions still cannot tell two writes apart, nothing prevents two Contracts review runs on one contract, and the shape itself is still undecided — q.obj-lb-request-activity-key-shape is where it gets decided, and this answer did not answer it.
+
+#### obj-lb-request-activity.r.read-caps-at-200 · A timeline read stops at the 200 oldest rows
+**When** a request's timeline is read, **the system shall** return at most 200 rows, counted from the oldest, so on a request with more than 200 entries the newest ones reach no screen and nothing tells the reader they are missing.
+
+```rule
+id: obj-lb-request-activity.r.read-caps-at-200
+ears: event
+uses: [obj-lb-request-activity.f.seq]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.obj-lb-request-activity-read-cap]
+examples: [obj-lb-request-activity.x.read-caps-at-200]
+proofs: []
+sources:
+  - fe:data/intakeRecords.ts:523 "const ACTIVITY_LIMIT = 200"
+  - fe:data/intakeRecords.ts:543 "limit: ACTIVITY_LIMIT"
+  - fe:data/intakeRecords.ts:539 "field: 'properties.seq', order: 'ASC'"
+```
+
+```example
+id: obj-lb-request-activity.x.one-owner
+rules: [obj-lb-request-activity.r.one-owner]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - request RQ-1052 exists
+when: a lawyer posts a comment on RQ-1052
+then:
+  - the new row's request is RQ-1052
+  - the new row's contract is empty
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.x.written-once
+rules: [obj-lb-request-activity.r.written-once]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has one row, a1, that says Ana commented
+when: Ana posts a second comment
+then:
+  - a1 is unchanged, word for word
+  - a second row a2 is added after it
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.x.names-are-kept-then-erased
+rules: [obj-lb-request-activity.r.names-are-kept-then-erased]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has a comment row recorded as Ana Flores, and an assign row whose rule sentence ends "assigned to Ana Flores"
+  - a reply row on it is addressed to Roger
+when: the keeping period of RQ-1052 ends
+then:
+  - the comment row keeps its words and its order number, and the name Ana Flores is gone from it
+  - the assign row keeps the rule number and the rule's own words, and the words "assigned to Ana Flores" are gone from the sentence
+  - the reply row keeps its message, and the first name Roger is gone
+  - until that moment all three names read back exactly as they were stored
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.x.key-is-built-three-ways
+rules: [obj-lb-request-activity.r.key-is-built-three-ways]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has one activity row, so the highest order number on it is 1
+  - contract C-7 opened from RQ-1052 has one activity row of its own
+when: Ana posts a comment at the same moment as a status move lands on RQ-1052; two Contracts review runs start on C-7 together; and separately somebody asks for RQ-1052 to be routed again when it is already triaged
+then:
+  - the comment and the status move each add the clock, so they get two different keys, RQ-1052-a2-1793175681787 and RQ-1052-a2-1793175681788, and both rows are stored sharing order number 2
+  - the two review runs both read 1, both work out 2, and both build the key C-7-act-2, so the two rows cannot both be stored under it — nothing prevents that race
+  - the second routing run is refused before it writes, so the routing key never collides, which is a refusal upstream and not a key that can tell two writes apart
+  - only RQ-1052-a2 and C-7-act-2 are shapes anyone declared; the two clock-bearing keys are not the shape the store's own help text gives
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.x.read-caps-at-200
+rules: [obj-lb-request-activity.r.read-caps-at-200]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has 201 activity rows, the newest being a reply the person who asked is waiting on
+when: a lawyer opens the Activity tab, and the person who asked opens their own view
+then:
+  - both pages show rows 1 to 200 and neither shows row 201
+  - neither page says anything is missing, so the newest reply looks like it was never posted
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.x.ordered-by-seq
+rules: [obj-lb-request-activity.r.ordered-by-seq]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has two rows that both carry seq 4, written one millisecond apart
+when: a lawyer opens the Activity tab
+then:
+  - both rows are listed under seq 4
+  - the earlier `at` is listed first, and the same way on every later read
+proof: none
+```
+
+## 10. Actions
+| verb | action | source |
+|---|---|---|
+| create | obj-lb-request-activity.lb-intake-post-activity | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:161 "LB \| intake.post_activity" |
+| update | n/a: no automation updates an activity row; the seven that touch the table only create and read | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+| delete | n/a: no action of this thing deletes a row; the only thing that takes one away is the cascade from a request delete, obj-lb-request.delete.r.takes-the-thread | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled" |
+| archive | n/a: no archive. The evidence is an absence, so no running line can carry it: the stored object declares the row as one finished entry and none of the seven automations that touch the table does anything but create and read, so no code path to search for was found | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+| restore | n/a: nothing to restore, for the same absence as the archive row above: no code path takes a row away, so there is none to put back. The declared description and the create-only node are the whole of the evidence | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+| move | n/a: a row cannot move to another request; `request` is written with the row and never updated | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:904 "n_ql5ty.outputs.result.request_key" |
+| copy | n/a: never copied. An absence again: every write to the table is a create built from fresh values, and no code path was found that reads one row to write another | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+| merge | n/a: never merged. An absence again: the declared description gives a row one owner and one order number, and no code path was found that folds two rows into one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+
+## 11. History rule
+| id | action | record written | copies fields | name readable after target delete | kept for | source |
+|---|---|---|---|---|---|---|
+| obj-lb-request-activity.history.timeline | obj-lb-request-activity.lb-intake-post-activity, obj-lb-request.lb-intake-create-request, obj-lb-request.lb-intake-change-status, obj-lb-request.lb-intake-route-request | the activity row itself: this thing **is** the request's history, of a kind from kind.obj-lb-request-activity-kind | obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.to-name, obj-lb-request-activity.f.message-subject, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.rule-text | yes: the row keeps the full name it copied, the first name a reply was addressed to, and the owner's full name inside the rule sentence, so all three read back after the member row is gone. dec.2026-10-28.history-keeps-a-name-until-erasure is why they are there: they stay as stored and are erased at the end of the keeping period (obj-lb-request-activity.r.names-are-kept-then-erased) | unknown (q.intake-keep-years) | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:911 "n_pb8ew.outputs.result.who_label" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" · pm:answers.md:7 "keep every name until the keeping period ends" |
+
+## 12. Keep and erase rule
+| id | rule | duty | source |
+|---|---|---|---|
+| obj-lb-request-activity.keep.with-request | An activity row lives as long as the request it sits on, and the store holds no end date for it. No code erases a row or masks its message fields, so the words a person typed and the first name a reply was addressed to read back for as long as the row is there; the erase itself is the open one-way door q.intake-keep-years. | duty.intake-keep-request | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:282 "encryptedFields" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:240 "auditable" |
+
+## 13. Conflicts
+| id | source a says | source b says | question | source |
+|---|---|---|---|---|
+| obj-lb-request-activity.conflict.history-personal | the code copies free text that people wrote straight into obj-lb-request-activity.history.timeline — the message, its subject, the full name of whoever acted, the first name a reply is addressed to, and the owner's own full name inside the routing rule sentence — and the store marks no field as personal and encrypts none, and nothing erases or masks any of them | the PM has now agreed that a thread row may hold a person's name: it stays as stored and is erased, with the composed routing sentence, when the keeping period ends (dec.2026-10-28.history-keeps-a-name-until-erasure, carried by obj-lb-request-activity.r.names-are-kept-then-erased). So the whether is settled and the storage is unchanged. How long a row is kept is a separate matter, which obj-lb-request-activity.keep.with-request carries and names its own question for | q.obj-lb-request-history-personal | pm:answers.md:7 "keep every name until the keeping period ends" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
+| obj-lb-request-activity.conflict.what-names-people | in every saved automation `what` is picked from a fixed set of sentences, so obj-lb-request-activity.f.what carries no personal value and is marked not personal | the walkthrough's timeline has Clavia entries that name a person, such as writing to Tom, which would put a person's name in that same field | q.obj-lb-request-activity-what-names-people | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · pm:request-2026-10-28.md:97 "wrote to Tom," |
+| obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs use the contract key with `-act-` instead, so three of the seven writers build a key the declared shape does not describe | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
+
+## 14. Open questions
+
+```question
+id: q.obj-lb-request-activity-links-target
+blocks: [obj-lb-request-activity.l.links, obj-lb-request-activity.f.links]
+ask: The `links` field is titled "Linked requests" and holds a list of plain strings. Which records do those strings name, and by which handle? Nothing in the app fills the field today, and the inventory gives it no target.
+options: [request keys of obj-lb-request, the same handle people say out loud (recommended); stored row ids of obj-lb-request; activity keys of other rows in this same table; anything the caller passes, with no target promised]
+recommended: request keys of obj-lb-request, the same handle people say out loud
+default_if_no_answer: request keys of obj-lb-request, the same handle people say out loud
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-what-names-people
+blocks: [obj-lb-request-activity.conflict.what-names-people, obj-lb-request-activity.f.what]
+ask: May the `what` line of a timeline row name a person, as the walkthrough's entries do ("wrote to Tom")? Today every writer picks `what` from a fixed set of sentences, so the field is marked not personal and is copied into the history row freely.
+options: [no: `what` stays a fixed sentence, and any name goes in to_name or who_label, which are already marked personal (recommended); yes: `what` may name a person, and the field is marked personal, which brings it under the same keeping period as the message; yes, and the name is filled in by the screen at reading time from to_name, so the stored line still carries none]
+recommended: no: `what` stays a fixed sentence, and any name goes in to_name or who_label, which are already marked personal
+default_if_no_answer: no: `what` stays a fixed sentence, and any name goes in to_name or who_label, which are already marked personal
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-read-cap
+blocks: [obj-lb-request-activity.r.read-caps-at-200]
+ask: A timeline read returns the 200 oldest rows and no more. On a long request the newest entries — including a reply the person who asked is waiting on — reach no screen, and nothing says they are missing. What should a read promise?
+options: [page through the whole timeline, newest page first, so nothing is ever out of reach (recommended); keep one read but take the 200 newest rows instead of the oldest, and say on screen that older entries are not shown; raise the cap to a number no real request reaches and warn in the logs when one gets near it; leave the cap as it is, and say nothing: a request with 200 entries is not a case the product serves]
+recommended: page through the whole timeline, newest page first, so nothing is ever out of reach
+default_if_no_answer: page through the whole timeline, newest page first, so nothing is ever out of reach
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-key-shape
+blocks: [obj-lb-request-activity.r.key-is-built-three-ways, obj-lb-request-activity.conflict.key-shape, obj-lb-request-activity.f.activity-key]
+ask: Seven automations write activity rows and build the primary key three ways. Two of them add the clock and can never collide; the routing run builds the request key and the order number alone, so two runs at once compute the same key and one row cannot be stored. What shape should the key be? Two other questions can each decide this same mechanism and should be answered together with it, not apart from it: q.obj-lb-request-activity-seq-collides, whose recommended answer is a unique index on the request and the order number, which only works if no writer puts the clock in the key; and q.obj-lb-request-route-same-time, one of whose options puts the clock in the key in its own words. Answering any one of the three alone can leave the other two saying something different.
+options: [one shape for every writer, the request or contract key with the order number and the clock, so no two runs can ever collide (recommended); one shape with no clock, and a retry on the write when the key is taken, so the key stays the short readable handle the store's help text declares; the store hands out the key, and no automation builds one; leave the three shapes as they are, and let the routing run lose a row when two people route at once]
+recommended: one shape for every writer, the request or contract key with the order number and the clock, so no two runs can ever collide
+default_if_no_answer: one shape for every writer, the request or contract key with the order number and the clock, so no two runs can ever collide
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the automations
+status: open
+answer: none
+```
