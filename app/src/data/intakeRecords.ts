@@ -680,16 +680,39 @@ export function parseJsonColumn<T>(text: string | undefined | null): {
 
 /** What the workspace asks for, per request type: a label and the details it needs. */
 export interface RequestDetailsEntry {
-  /** the type as the workspace names it — a code or a label, whichever it stored */
+  /**
+   * The type as the workspace keys it. On this tenant that is the type's LABEL — `NDA`,
+   * `Contract review` — not its code, so never compare it to `r.type` directly: read it
+   * through `requestTypeLabel` / `requestTypeCode`.
+   */
   type: string
   /** the LABELS the automations hand back in `missing_details`, verbatim */
   fields: string[]
 }
 
+const asLabels = (value: unknown) =>
+  Array.isArray(value) ? value.filter((f): f is string => typeof f === 'string') : null
+
+/** A plain `{type: [labels]}` map — the wrapper-less shape, read as a fallback. */
+function readDetailsMap(value: unknown): RequestDetailsEntry[] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return []
+  return Object.entries(value as Record<string, unknown>).flatMap(([type, fields]) => {
+    const labels = asLabels(fields)
+    return labels ? [{ type, fields: labels }] : []
+  })
+}
+
 /**
- * `request_details_json` read into rows, accepting either shape it may hold: an object
- * of type → labels, or a list of `{type, fields}`. The labels are returned untouched,
- * because `missing_details` quotes them back character for character.
+ * `request_details_json` read into rows.
+ *
+ * The real column on this tenant is `{"details": {"<type label>": ["<detail label>", …]},
+ * "options": [...]}` — the details sit under a `details` WRAPPER, beside the catalogue
+ * `readRequestDetailOptions` reads. Two older shapes are still accepted as fallbacks: a
+ * bare `{type: [labels]}` map, and a list of `{type, fields}`.
+ *
+ * Every label comes back untouched. `LB | intake.check_details` matches on these exact
+ * strings and puts them in `missing_details`, so a tidied apostrophe in
+ * `What it’s for` would stop a request page from recognising what came back.
  */
 export function readRequestDetails(parsed: unknown): RequestDetailsEntry[] {
   if (Array.isArray(parsed)) {
@@ -697,32 +720,78 @@ export function readRequestDetails(parsed: unknown): RequestDetailsEntry[] {
       if (!item || typeof item !== 'object') return []
       const row = item as Record<string, unknown>
       const type = row.type ?? row.key ?? row.name
-      const fields = row.fields ?? row.details ?? row.needs
-      if (typeof type !== 'string' || !Array.isArray(fields)) return []
-      return [{ type, fields: fields.filter((f): f is string => typeof f === 'string') }]
+      const fields = asLabels(row.fields ?? row.details ?? row.needs)
+      if (typeof type !== 'string' || !fields) return []
+      return [{ type, fields }]
     })
   }
   if (parsed && typeof parsed === 'object') {
-    return Object.entries(parsed as Record<string, unknown>).flatMap(([type, fields]) =>
-      Array.isArray(fields)
-        ? [{ type, fields: fields.filter((f): f is string => typeof f === 'string') }]
-        : [],
-    )
+    const base = parsed as Record<string, unknown>
+    if (base.details !== undefined) return readDetailsMap(base.details)
+    return readDetailsMap(base)
   }
   return []
 }
 
-/** `request_details_json` written back in the shape it was read in. */
-export function writeRequestDetails(
-  original: unknown,
-  rows: RequestDetailsEntry[],
-): string {
+/**
+ * The catalogue a detail is chosen from — the column's `options`.
+ *
+ * It is what makes an edit safe: a detail PICKED from this list is byte-identical to
+ * what `check_details` matches on, where one typed by hand only looks the same. With no
+ * `options` stored, the labels already in use are the next best catalogue.
+ */
+export function readRequestDetailOptions(parsed: unknown): string[] {
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    const stored = asLabels((parsed as Record<string, unknown>).options)
+    if (stored?.length) return stored
+  }
+  const used = readRequestDetails(parsed).flatMap((row) => row.fields)
+  return [...new Set(used)]
+}
+
+/**
+ * `request_details_json` written back in the shape it was read in, keeping every key
+ * this app does not read — `options` above all, which nothing here edits and which a
+ * `{details}`-only save would delete on a successful write.
+ */
+export function writeRequestDetails(original: unknown, rows: RequestDetailsEntry[]): string {
+  const details: Record<string, string[]> = {}
+  for (const row of rows) details[row.type] = row.fields
+
   if (Array.isArray(original)) {
     return JSON.stringify(rows.map((r) => ({ type: r.type, fields: r.fields })))
   }
-  const out: Record<string, string[]> = {}
-  for (const r of rows) out[r.type] = r.fields
-  return JSON.stringify(out)
+  if (original && typeof original === 'object') {
+    const base = { ...(original as Record<string, unknown>) }
+    // the wrapper shape: replace `details`, leave `options` and anything else alone
+    if (base.details !== undefined) {
+      base.details = details
+      return JSON.stringify(base)
+    }
+    // a bare map of type → labels: keep it bare rather than wrapping it
+    if (readDetailsMap(base).length > 0) return JSON.stringify(details)
+  }
+  return JSON.stringify({ details })
+}
+
+/**
+ * The type's label, whichever way the workspace keyed it: a code (`nda`) reads as `NDA`,
+ * and a label already stored as a label is handed back untouched.
+ */
+export function requestTypeLabel(type: string) {
+  return REQUEST_TYPE_LABEL[type as keyof typeof REQUEST_TYPE_LABEL] ?? type
+}
+
+/**
+ * The type's CODE for a key that may be either — so a label-keyed setting can still be
+ * matched against a request's `type`, which is always a code.
+ */
+export function requestTypeCode(type: string) {
+  if (type in REQUEST_TYPE_LABEL) return type
+  const found = Object.entries(REQUEST_TYPE_LABEL).find(
+    ([, label]) => label.toLowerCase() === type.toLowerCase(),
+  )
+  return found?.[0] ?? type
 }
 
 /** What Channels keeps: the acknowledgement, and which updates go back to the requester. */
@@ -746,9 +815,27 @@ const asBool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : 
 const asText = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback)
 
 /**
- * `channels_json` read into the five things the Channels page edits, under either of the
- * names the column uses for them. Anything it does not recognise is left alone — see
- * `writeChannels`, which puts it back untouched.
+ * What the acknowledgement text may be keyed as, the REAL key first.
+ *
+ * `ackText` is what the column holds on this tenant and what the intake automations
+ * read. The others are older spellings, kept so a row written before this still reads —
+ * and the write below puts the value back under the key it FOUND, because adding
+ * `acknowledge_text` beside a live `ackText` would leave the automations on the old
+ * sentence while the screen showed the new one.
+ */
+const ACK_TEXT_KEYS = ['ackText', 'ack_text', 'acknowledge_text', 'acknowledgement'] as const
+const ACK_KEYS = ['ack', 'acknowledge'] as const
+
+const firstKey = (row: Record<string, unknown>, keys: readonly string[]) =>
+  keys.find((key) => key in row)
+
+/**
+ * `channels_json` read into the five things the Channels page edits. The column also
+ * holds `split`, `ignore`, `ask` and `who`, which this screen does not touch and
+ * `writeChannels` puts back untouched.
+ *
+ * `{first}`, `{id}` and `{link}` in the acknowledgement are placeholders the sender
+ * fills in; they are carried through as written.
  */
 export function readChannels(parsed: unknown): ChannelSettings {
   if (!parsed || typeof parsed !== 'object') return CHANNEL_DEFAULTS
@@ -757,10 +844,12 @@ export function readChannels(parsed: unknown): ChannelSettings {
     string,
     unknown
   >
+  const ackKey = firstKey(row, ACK_KEYS)
+  const textKey = firstKey(row, ACK_TEXT_KEYS)
   return {
-    acknowledge: asBool(row.acknowledge ?? row.ack, CHANNEL_DEFAULTS.acknowledge),
+    acknowledge: asBool(ackKey ? row[ackKey] : undefined, CHANNEL_DEFAULTS.acknowledge),
     acknowledgeText: asText(
-      row.acknowledge_text ?? row.ack_text ?? row.acknowledgement,
+      textKey ? row[textKey] : undefined,
       CHANNEL_DEFAULTS.acknowledgeText,
     ),
     updatePicked: asBool(updates.picked, CHANNEL_DEFAULTS.updatePicked),
@@ -768,6 +857,13 @@ export function readChannels(parsed: unknown): ChannelSettings {
     updateDone: asBool(updates.done, CHANNEL_DEFAULTS.updateDone),
   }
 }
+
+/** The placeholders the acknowledgement may carry, and what each one becomes. */
+export const ACK_PLACEHOLDERS: [string, string][] = [
+  ['{first}', 'the requester’s first name'],
+  ['{id}', 'the request’s number'],
+  ['{link}', 'the link to their view of it'],
+]
 
 /**
  * The channel settings back as text, keeping every key this app did not read.
@@ -795,9 +891,8 @@ export function writeChannels(original: unknown, next: ChannelSettings): string 
     base.waiting = next.updateWaiting
     base.done = next.updateDone
   }
-  if ('ack' in base) base.ack = next.acknowledge
-  else base.acknowledge = next.acknowledge
-  if ('ack_text' in base) base.ack_text = next.acknowledgeText
-  else base.acknowledge_text = next.acknowledgeText
+  // back under the key it was found under — never beside it
+  base[firstKey(base, ACK_KEYS) ?? 'ack'] = next.acknowledge
+  base[firstKey(base, ACK_TEXT_KEYS) ?? 'ackText'] = next.acknowledgeText
   return JSON.stringify(base)
 }

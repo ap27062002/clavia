@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
+  ACK_PLACEHOLDERS,
   CONNECTOR_STATE_LABEL,
   failureMessage,
   labelOf,
@@ -143,10 +144,20 @@ export default function ChannelsPage() {
                           </label>
                           <Textarea
                             rows={2}
+                            aria-label="What the acknowledgement says"
                             value={shown.acknowledgeText}
                             onChange={(e) => setEdit({ ...shown, acknowledgeText: e.target.value })}
                             className="max-w-md"
                           />
+                          {/* the sender fills these in — say so, or they read as typos */}
+                          <p className="max-w-md text-xs text-[var(--cv-text-soft)]">
+                            {ACK_PLACEHOLDERS.map(([token, means], i) => (
+                              <span key={token}>
+                                {i > 0 && ' · '}
+                                <code>{token}</code> {means}
+                              </span>
+                            ))}
+                          </p>
                         </div>
                       )}
                       {i === 3 && (

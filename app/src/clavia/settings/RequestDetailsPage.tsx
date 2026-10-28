@@ -1,17 +1,24 @@
 // Settings › Intake › Request details: what Clavia needs to know for each kind of
 // request, read from the workspace's `request_details_json`.
 //
-// These labels are the SAME strings the automations hand back in `missing_details`, so
-// they are shown and saved verbatim — a tidied apostrophe here would stop a request page
-// from matching what the check returned.
+// The column holds `{"details": {"<type label>": ["<detail label>", …]}, "options": [...]}`
+// — keyed by the type's LABEL ("NDA", "Contract review"), not its code, and with a
+// catalogue beside it. Two things follow:
+//
+//   * A DETAIL IS PICKED FROM `options`, never typed. These exact strings are what
+//     `LB | intake.check_details` matches on and hands back in `missing_details`, down to
+//     the curly apostrophe in `What it’s for`. A typed detail would look identical on
+//     screen and match nothing.
+//   * `options` IS NOT EDITED HERE, and a save keeps it — see `writeRequestDetails`,
+//     which replaces `details` and leaves every other key as it found it.
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
-  REQUEST_TYPE_LABEL,
   failureMessage,
-  labelOf,
   parseJsonColumn,
+  readRequestDetailOptions,
   readRequestDetails,
+  requestTypeLabel,
   toPayload,
   useUpdateWorkspace,
   useWorkspace,
@@ -19,7 +26,17 @@ import {
   type RequestDetailsEntry,
 } from '@/data'
 import PageHeader from '@/clavia/settings/PageHeader'
-import { Textarea } from '@/components/ui/textarea'
+
+const X = (
+  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+  </svg>
+)
+const PLUS = (
+  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M8 3.5v9M3.5 8h9" />
+  </svg>
+)
 
 export default function RequestDetailsPage() {
   const { data: workspaces, loading, error } = useWorkspace()
@@ -27,19 +44,16 @@ export default function RequestDetailsPage() {
   const workspace = workspaces?.[0]
   const parsed = parseJsonColumn<unknown>(workspace?.request_details_json)
   const stored = readRequestDetails(parsed.value)
+  const options = readRequestDetailOptions(parsed.value)
 
-  /** The type being edited, and its details one per line. */
-  const [edit, setEdit] = useState<{ type: string; text: string } | null>(null)
+  /** The type being edited, and the details chosen for it so far. */
+  const [edit, setEdit] = useState<{ type: string; fields: string[] } | null>(null)
   const [saving, setSaving] = useState(false)
 
   const save = async () => {
     if (!workspace || !edit) return
-    const fields = edit.text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
     const next: RequestDetailsEntry[] = stored.map((row) =>
-      row.type === edit.type ? { type: row.type, fields } : row,
+      row.type === edit.type ? { type: row.type, fields: edit.fields } : row,
     )
     setSaving(true)
     try {
@@ -48,7 +62,7 @@ export default function RequestDetailsPage() {
         request_details_json: writeRequestDetails(parsed.value, next),
       })
       setEdit(null)
-      toast.success('Request details saved.')
+      toast.success(`What Clavia asks for a ${requestTypeLabel(edit.type)} is saved.`)
     } catch (failure) {
       toast.error(failureMessage(failure, 'These details could not be saved.'))
     } finally {
@@ -75,56 +89,95 @@ export default function RequestDetailsPage() {
           </p>
         ) : (
           <div className="divide-y divide-[var(--cv-line)] rounded-lg border border-[var(--cv-line)]">
-            {stored.map((row) => (
-              <div key={row.type} className="px-4 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    {/* the type as the workspace stored it: a code reads as its label */}
-                    <div className="text-[13.5px] font-medium text-[var(--cv-text)]">
-                      {labelOf(REQUEST_TYPE_LABEL, row.type) || row.type}
+            {stored.map((row) => {
+              const editing = edit?.type === row.type
+              const chosen = editing ? edit.fields : row.fields
+              const rest = options.filter((o) => !chosen.includes(o))
+              return (
+                <div key={row.type} className="px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      {/* the workspace keys these by LABEL; a code would read as its label */}
+                      <div className="text-[13.5px] font-medium text-[var(--cv-text)]">
+                        {requestTypeLabel(row.type)}
+                      </div>
+                      <div className="text-xs text-[var(--cv-text-soft)]">
+                        {row.fields.length ? row.fields.join(' · ') : 'Nothing asked for'}
+                      </div>
                     </div>
-                    <div className="text-xs text-[var(--cv-text-soft)]">
-                      {row.fields.length ? row.fields.join(' · ') : 'Nothing asked for'}
-                    </div>
+                    <button
+                      type="button"
+                      className="text-xs text-[var(--cv-gold)] underline"
+                      onClick={() => setEdit(editing ? null : { type: row.type, fields: [...row.fields] })}
+                    >
+                      {editing ? 'Cancel' : 'Edit'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="text-xs text-[var(--cv-gold)] underline"
-                    onClick={() =>
-                      setEdit(
-                        edit?.type === row.type
-                          ? null
-                          : { type: row.type, text: row.fields.join('\n') },
-                      )
-                    }
-                  >
-                    {edit?.type === row.type ? 'Cancel' : 'Edit'}
-                  </button>
+                  {editing && (
+                    <div className="mt-3 flex flex-col gap-3">
+                      <div>
+                        <p className="mb-1.5 text-xs text-[var(--cv-text-soft)]">
+                          Asked for, in this order. Clavia asks for them one at a time.
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {chosen.length === 0 && (
+                            <span className="text-xs text-[var(--cv-text-soft)]">
+                              Nothing asked for. Clavia will route this type on what the ask says.
+                            </span>
+                          )}
+                          {chosen.map((field) => (
+                            <button
+                              key={field}
+                              type="button"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cv-line)] bg-[var(--cv-panel)] px-2.5 py-1 text-xs text-[var(--cv-text)]"
+                              aria-label={`Stop asking for ${field}`}
+                              onClick={() => setEdit({ type: row.type, fields: chosen.filter((f) => f !== field) })}
+                            >
+                              {field}
+                              <span className="opacity-60">{X}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="mb-1.5 text-xs text-[var(--cv-text-soft)]">
+                          Add one legal already asks for elsewhere. The wording is kept exactly, because
+                          it is what Clavia asks for and reports back as missing.
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {rest.length === 0 ? (
+                            <span className="text-xs text-[var(--cv-text-soft)]">
+                              Everything on the list is already asked for.
+                            </span>
+                          ) : (
+                            rest.map((option) => (
+                              <button
+                                key={option}
+                                type="button"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--cv-line)] px-2.5 py-1 text-xs text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]"
+                                aria-label={`Also ask for ${option}`}
+                                onClick={() => setEdit({ type: row.type, fields: [...chosen, option] })}
+                              >
+                                <span className="opacity-60">{PLUS}</span>
+                                {option}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <button type="button" className="pb-btn pb-btn--primary" disabled={saving} onClick={() => void save()}>
+                          {saving ? 'Saving…' : 'Save'}
+                        </button>
+                        <button type="button" className="pb-btn" disabled={saving} onClick={() => setEdit(null)}>
+                          Discard
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                {edit?.type === row.type && (
-                  <div className="mt-3 flex flex-col gap-2">
-                    <label className="text-xs text-[var(--cv-text-soft)]" htmlFor={`details-${row.type}`}>
-                      One detail per line, in the words a requester will read.
-                    </label>
-                    <Textarea
-                      id={`details-${row.type}`}
-                      rows={Math.max(3, row.fields.length + 1)}
-                      value={edit.text}
-                      onChange={(e) => setEdit({ type: row.type, text: e.target.value })}
-                      className="max-w-md"
-                    />
-                    <div className="flex gap-3">
-                      <button type="button" className="pb-btn pb-btn--primary" disabled={saving} onClick={() => void save()}>
-                        {saving ? 'Saving…' : 'Save'}
-                      </button>
-                      <button type="button" className="pb-btn" disabled={saving} onClick={() => setEdit(null)}>
-                        Discard
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>
