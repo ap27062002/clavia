@@ -61,6 +61,10 @@ export * from './intakeActions'
 // through an adapter into the screens' row shapes), the intake settings, routing rules and
 // connectors — one named read per wrapper, plus the code→label maps the screens show.
 export * from './intakeRecords'
+// Contracts and their review clauses (LB-40) — the contract, its documents, text and own
+// activity, and the review clauses by (contract, n). Reads only; writes go through
+// ./reviewActions.
+export * from './contracts'
 export {
   useData,
   useRefresh,
