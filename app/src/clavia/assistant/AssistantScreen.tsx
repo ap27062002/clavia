@@ -30,6 +30,13 @@ import { Copilot } from '@unifyapps/app-builder-sdk/copilot'
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
 
+// NO `welcomeText` below. The prop exists on `CopilotConfigProps` and `<Copilot>` ignores
+// it — verified in a browser, the string never reaches the DOM. What renders above an empty
+// thread is the agent's own name and description from the tenant ("Clavia Intake" / "The
+// agent behind the Intake page: Submit with AI and the Ask box on a request"). So the
+// greeting is edited on the AGENT, not here; passing it would be a dead prop that reads
+// like working copy.
+
 /**
  * Which agent answers.
  *
@@ -48,29 +55,44 @@ export default function AssistantScreen() {
     <div className="flex h-full min-h-0 flex-col">
       <Copilot
         agentId={AGENT_ID}
-        // `lg` is the layout that can open the canvas beside the thread. That is not
-        // decoration: `Legal Intake | Update Draft` pushes the draft request into the
-        // canvas through `Trigger Preview Interface (Canvas)` with
-        // `previewDetails.canvas.type: "legal_request_draft"`. On `sm` there is no canvas,
-        // so the form-beside-the-chat the agent's instructions promise never appears.
+        // The wider layout, which suits drafting a request over a narrow panel.
+        //
+        // It does NOT currently give us the draft beside the thread, though the agent
+        // tries. `Legal Intake | Update Draft` fires and pushes a canvas with
+        // `previewDetails.canvas.type: "legal_request_draft"` — and the SDK DISCARDS it.
+        // Its canvas resolver is a closed switch over `Interface | Iframe | PDFViewer |
+        // SheetViewer | MarkdownViewer | JsonViewer | Email | FlowDiagram | DocViewer |
+        // Playbook`; anything else hits `default: console.error('Unhandled canvas
+        // payload'), null`. Verified in a browser: the payload arrives complete, carrying
+        // the draft's `entityId` and its `missing` list, and is thrown away.
+        //
+        // The form-beside-the-chat therefore needs Update Draft to push a SUPPORTED type
+        // — `Interface`, pointing at a page that renders the draft. That automation is
+        // ours (LB-68), so it is our change to make, but it is not this screen's.
         size="lg"
-        // Scoped to the copilot's own root, so it never changes the host app's scheme.
-        colorScheme="system"
+        // LIGHT, not `system`, and the reason is a trap worth knowing. `system` on a
+        // dark-mode machine resolves to dark, the copilot root gets `ua-variables-dark`,
+        // and it then paints dark TEXT tokens without a dark BACKGROUND. Clavia is a
+        // hard-light app (`body` background `oklch(1 0 0)`), so every agent word came out
+        // `rgba(255,255,255,0.98)` on `rgb(255,255,255)` — contrast 1:1, an apparently
+        // empty chat. Pin it to the app's own scheme; revisit if Clavia gains a dark mode.
+        colorScheme="light"
         placeholder="Tell legal what you need…"
-        // The agent's own framing, in its own terms — it asks one question at a time and
-        // nothing reaches legal until the person submits.
-        welcomeText="Describe what you need from legal in your own words. I'll work out the request, look the counterparty up, and ask about anything missing. Nothing reaches legal until you submit."
         // OFF until Doc API is reachable. Attaching a file leads the agent to
         // `add_document`, which calls `Legal Document | Add` → `Legal Document | Doc API`
         // → `POST /api/doc`, and orbit does not serve that route (LB-76). The call comes
         // back `ok: false` and no document row is written, so offering the control would
         // promise something that cannot work yet.
         allowAttachments={false}
-        // OFF because one of the actions is dead. Per-message actions include Retry, and
-        // `retry_response_automation` is EMPTY on this tenant's `AI_AGENT` copilot config
-        // — there is no automation to call. Copy and feedback would work
-        // (`feedbackAutomation` is populated); turn this on once Retry can be hidden on
-        // its own, or once the config gains the automation.
+        // OFF because one of the actions is dead: per-message actions include Retry, and
+        // `retry_response_automation` is EMPTY on this tenant's `AI_AGENT` copilot config,
+        // so there is no automation to call. Copy and feedback would work
+        // (`feedbackAutomation` is populated).
+        //
+        // It only half-works, and the half it misses is harmless. Verified in a browser:
+        // this suppresses the AGENT-side action row, but hovering the user's own message
+        // still surfaces Copy and Edit. Both of those are client-side, so nothing dead is
+        // reachable — but do not read this prop as "no actions anywhere".
         showMessageActions={false}
         className="h-full min-h-0"
       />
