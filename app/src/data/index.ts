@@ -39,15 +39,18 @@
 // replacing the file must not mean editing this one.
 
 export * from './bindings'
-// The playbook automations, one wrapper each. Each one decides that automation's own
-// outcome and throws on `success: false`, so the line after a component's `await` can be
-// trusted — a refused publish or a downgraded delete comes back as a 200 otherwise.
+// The one place a callable automation is called from, and the one place its outcome is
+// decided: every wrapper below goes through it, and it throws on `success: false` so the
+// line after a component's `await` can be trusted — a refused publish or a downgraded
+// delete comes back as a 200 otherwise. `failureMessage` / `failureResult` read a throw.
+export * from './callable'
+// The playbook automations, one wrapper each.
 export * from './playbookActions'
 // The stored records, one wrapper per object.
 export * from './playbooks'
 export * from './members'
 // The review and contract automations (start, decide, complete, match, open from a
-// request), one wrapper each, deciding their outcome the same way.
+// request), one wrapper each.
 export * from './reviewActions'
 // The intake automations — the agent team's Legal Intake | Create Request, Update Field and
 // Add Note, and Legal Document | Add (LB-72) — plus our import from EB, one wrapper each.

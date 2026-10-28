@@ -24,7 +24,7 @@
 //   * Document Add   — `{ok, error, documentId, versionN, artifactId, title}`.
 //
 // So the outcome is decided here, once per automation, and thrown with the automation's
-// own words. A component's `catch` reads it with `failureMessage` from './playbookActions'
+// own words. A component's `catch` reads it with `failureMessage` from './callable'
 // (re-exported by '@/data'), which also keeps a failed CALL's raw `[UAFetchError] … : [id]`
 // line out of the toast.
 //
@@ -46,17 +46,7 @@ import {
   LEGAL_DOCUMENT_ADD,
   LEGAL_UPDATE_FIELD,
 } from './callables'
-
-// The page every one of this app's callable dataSources is anchored to. Read off
-// the dataSource itself (`interfacePageId: e_global_app-7d0745e1e831`), NOT from
-// the automation-integration skill, whose example spells it `global-page-of-<id>`
-// — that form is wrong for this app, and the platform's own answer is the one
-// that has to match. Derived from the app id rather than pasted: a literal slug
-// names whichever app it was copied from.
-const PAGE_SLUG = `e_global_${import.meta.env.VITE_APPLICATION_ID}`
-
-const internals = () =>
-  ({ m: 'BUILDER', s: PAGE_SLUG, c: 'PLATFORM', p: 'browser' }) as const
+import { type AutomationOutcome, internals, useCallable } from './callable'
 
 /** The response of a call, or `{}` — the automation's output IS `envelope.response`. */
 const responseOf = <T>(envelope: unknown): T =>
@@ -426,12 +416,6 @@ export type { UploadedFile }
 
 // ─── The playbook import from EB (unchanged, our own automation) ─────────────
 
-type AutomationOutcome = {
-  success?: boolean
-  message?: string
-  actor_member_key?: string
-}
-
 export type ImportedPlaybook = {
   artifact_id: string
   playbook_key: string
@@ -450,16 +434,6 @@ export type ImportFromEbResult = AutomationOutcome & {
   skipped?: SkippedPlaybook[]
 }
 
-/** The success-convention outcome check, for our own automation above. */
-function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback: string): T {
-  const result = responseOf<T>(envelope)
-  if (result.success === false) {
-    throw new Error(result.message || fallback)
-  }
-  return result
-}
-
-
 /**
  * Import playbooks from Enterprise Builder artifacts.
  *
@@ -468,30 +442,20 @@ function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback: string
  * `imported.length` tells half the story.
  */
 export function useImportPlaybooksFromEb() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<ImportFromEbResult>(
+    IMPORT_PLAYBOOKS_FROM_EB,
+    'These playbooks could not be imported.',
+  )
 
   const importFromEb = useCallback(
-    async (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: IMPORT_PLAYBOOKS_FROM_EB.context,
-          id: IMPORT_PLAYBOOKS_FROM_EB.id,
-          inputs: {
-            ...IMPORT_PLAYBOOKS_FROM_EB.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              // an array of strings on the automation side — never joined into one
-              artifact_ids: input.artifactIds,
-              owner_member_key: input.ownerMemberKey,
-              key_prefix: input.keyPrefix,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<ImportFromEbResult>(envelope, 'These playbooks could not be imported.')
-    },
-    [mutateAsync],
+    (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) =>
+      call({
+        // an array of strings on the automation side — never joined into one
+        artifact_ids: input.artifactIds,
+        owner_member_key: input.ownerMemberKey,
+        key_prefix: input.keyPrefix,
+      }),
+    [call],
   )
 
   return { importFromEb, isPending, error, reset }

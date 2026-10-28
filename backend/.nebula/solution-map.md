@@ -11,11 +11,11 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `LB \| playbook.restore_version` | 6ae185a8dd4a2e2af451e16b | 0 | no |
 | automation | `LB \| playbook.duplicate` | 6ae185aef0959a6e5a716110 | 0 | no |
 | automation | `LB \| playbook.on_clause_change` | 6ae1882cc683b83e439326f7 | 1 | no |
-| automation | `LB \| playbook.match_contract` | 6ae1a13d557e6b6abcc046bf | 0 | no |
-| automation | `LB \| contract.open_from_request` | 6ae1a1900b29da15b974fb0c | 0 | no |
-| automation | `LB \| review.start` | 6ae1a21ce88be842a131aa2f | 0 | no |
-| automation | `LB \| review.decide_clause` | 6ae1a26a0b29da15b9799184 | 0 | no |
-| automation | `LB \| review.complete` | 6ae1a2b0ee6a624e0e15f782 | 1 | no |
+| automation | `LB \| playbook.match_contract` | 6ae1a13d557e6b6abcc046bf | 1 | no |
+| automation | `LB \| contract.open_from_request` | 6ae1a1900b29da15b974fb0c | 1 | no |
+| automation | `LB \| review.start` | 6ae1a21ce88be842a131aa2f | 1 | no |
+| automation | `LB \| review.decide_clause` | 6ae1a26a0b29da15b9799184 | 1 | no |
+| automation | `LB \| review.complete` | 6ae1a2b0ee6a624e0e15f782 | 2 | no |
 | automation | `LB \| intake.post_activity` | 6ae1a2d3ee6a624e0e15fa3d | 1 | no |
 | automation | `LB \| intake.change_status` | 6ae1a2dedd4a2e2af4580aec | 1 | no |
 | automation | `LB \| intake.check_details` | 6ae1a3c8e88be842a131fa90 | 1 | no |
@@ -53,7 +53,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | object | `LB Playbook Clause` | OBJ_lb_playbook_clause | 2 | no |
 | object | `LB Request` | OBJ_lb_request | 2 | no |
 | object | `LB Playbook Version` | OBJ_lb_playbook_version | 1 | no |
-| object | `LB Contract` | OBJ_lb_contract | 1 | no |
+| object | `LB Contract` | OBJ_lb_contract | 3 | no |
 | object | `LB Request Document` | OBJ_lb_request_document | 1 | no |
 | object | `LB Contract Review Clause` | OBJ_lb_contract_review_clause | 1 | no |
 | object | `LB Request Activity` | OBJ_lb_request_activity | 1 | no |
@@ -106,15 +106,18 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| playbook.on_clause_change` | `node Stamp the playbook's edit time` | object `LB Playbook` | storage write |  |
 | automation `LB \| playbook.match_contract` | `node Read the contract` | object `LB Contract` | storage read |  |
 | automation `LB \| playbook.match_contract` | `node Read the playbook asked for, if any` | object `LB Playbook` | storage read |  |
-| automation `LB \| playbook.match_contract` | `node Read the contract's request` | object `LB Request` | storage read |  |
+| automation `LB \| playbook.match_contract` | `node Read the contract's request` | object `Legal \| Request` | storage read |  |
 | automation `LB \| playbook.match_contract` | `node Read the live playbooks` | object `LB Playbook` | storage read |  |
 | automation `LB \| playbook.match_contract` | `node Set the contract's playbook` | object `LB Contract` | storage write |  |
-| automation `LB \| contract.open_from_request` | `node Read the request` | object `LB Request` | storage read |  |
-| automation `LB \| contract.open_from_request` | `node Read any contract already opened from it` | object `LB Contract` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the request` | object `Legal \| Request` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the members, to match the submitter by email` | object `LB Member` | storage read |  |
+| automation `LB \| contract.open_from_request` | `node Read the counterparties, to match by name` | object `LB Counterparty` | storage read |  |
 | automation `LB \| contract.open_from_request` | `node Read the REQ- contract keys, to find the highest number` | object `LB Contract` | storage read |  |
 | automation `LB \| contract.open_from_request` | `node Create the contract` | object `LB Contract` | storage write |  |
 | automation `LB \| contract.open_from_request` | `node Read the REQ- keys again` | object `LB Contract` | storage read |  |
 | automation `LB \| contract.open_from_request` | `node Create the contract again` | object `LB Contract` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Write the contract key back to the request` | object `Legal \| Request` | storage write |  |
+| automation `LB \| contract.open_from_request` | `node Log the opening on the request's activity` | object `Legal \| Activity` | storage write |  |
 | automation `LB \| contract.open_from_request` | `node Match a playbook for the new contract` | automation `LB \| playbook.match_contract` | call node | `candidates`, `message`, `playbook_key` |
 | automation `LB \| review.start` | `node Read the contract` | object `LB Contract` | storage read |  |
 | automation `LB \| review.start` | `node Read the playbook` | object `LB Playbook` | storage read |  |
@@ -128,10 +131,8 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| review.start` | `node Clear the earlier first pass` | object `LB Contract` | storage write |  |
 | automation `LB \| review.start` | `node Create the review clauses` | object `LB Contract Review Clause` | storage write |  |
 | automation `LB \| review.start` | `node Pin the playbook version on the contract` | object `LB Contract` | storage write |  |
-| automation `LB \| review.start` | `node Read the highest activity seq for this contract or its request` | object `LB Request Activity` | storage read |  |
-| automation `LB \| review.start` | `node Log the activity` | object `LB Request Activity` | storage write |  |
-| automation `LB \| review.start` | `node Read the highest activity seq again` | object `LB Request Activity` | storage read |  |
-| automation `LB \| review.start` | `node Log the activity again` | object `LB Request Activity` | storage write |  |
+| automation `LB \| review.start` | `node Find the legal request on this contract` | object `Legal \| Request` | storage read |  |
+| automation `LB \| review.start` | `node Log the activity` | object `Legal \| Activity` | storage write |  |
 | automation `LB \| review.decide_clause` | `node Read the named review clauses` | object `LB Contract Review Clause` | storage read |  |
 | automation `LB \| review.decide_clause` | `node Read the deciding member` | object `LB Member` | storage read |  |
 | automation `LB \| review.decide_clause` | `node Set the status` | object `LB Contract Review Clause` | storage write |  |
@@ -140,19 +141,15 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| review.decide_clause` | `node Read all of the contract's review clauses` | object `LB Contract Review Clause` | storage read |  |
 | automation `LB \| review.decide_clause` | `node Read the contract` | object `LB Contract` | storage read |  |
 | automation `LB \| review.decide_clause` | `node Write the counts on the contract` | object `LB Contract` | storage write |  |
-| automation `LB \| review.decide_clause` | `node Read the highest activity seq for this contract or its request` | object `LB Request Activity` | storage read |  |
-| automation `LB \| review.decide_clause` | `node Log the activity` | object `LB Request Activity` | storage write |  |
-| automation `LB \| review.decide_clause` | `node Read the highest activity seq again` | object `LB Request Activity` | storage read |  |
-| automation `LB \| review.decide_clause` | `node Log the activity again` | object `LB Request Activity` | storage write |  |
+| automation `LB \| review.decide_clause` | `node Find the legal request on this contract` | object `Legal \| Request` | storage read |  |
+| automation `LB \| review.decide_clause` | `node Log the activity` | object `Legal \| Activity` | storage write |  |
 | automation `LB \| review.complete` | `node Read the contract` | object `LB Contract` | storage read |  |
 | automation `LB \| review.complete` | `node Read the contract's review clauses` | object `LB Contract Review Clause` | storage read |  |
 | automation `LB \| review.complete` | `node Read the review's playbook` | object `LB Playbook` | storage read |  |
 | automation `LB \| review.complete` | `node Read the member completing the review` | object `LB Member` | storage read |  |
 | automation `LB \| review.complete` | `node Write the first pass on the contract` | object `LB Contract` | storage write |  |
-| automation `LB \| review.complete` | `node Read the highest activity seq for this contract or its request` | object `LB Request Activity` | storage read |  |
-| automation `LB \| review.complete` | `node Log the activity` | object `LB Request Activity` | storage write |  |
-| automation `LB \| review.complete` | `node Read the highest activity seq again` | object `LB Request Activity` | storage read |  |
-| automation `LB \| review.complete` | `node Log the activity again` | object `LB Request Activity` | storage write |  |
+| automation `LB \| review.complete` | `node Find the legal request on this contract` | object `Legal \| Request` | storage read |  |
+| automation `LB \| review.complete` | `node Log the activity` | object `Legal \| Activity` | storage write |  |
 | automation `LB \| intake.post_activity` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `full_name`, `may_act`, `member_key`, `message`, `success` |
 | automation `LB \| intake.post_activity` | `node Read the request` | object `LB Request` | storage read |  |
 | automation `LB \| intake.post_activity` | `node Read the highest activity seq on this request` | object `LB Request Activity` | storage read |  |
