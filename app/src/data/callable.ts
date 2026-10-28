@@ -134,14 +134,24 @@ export function failureMessage(failure: unknown, fallback: string): string {
  * message and outcome, or the network layer's error if the call never landed. Read either
  * with `failureMessage` / `failureResult`.
  */
-export function useCallable<TResult extends AutomationOutcome>(
+export function useCallable<
+  TResult extends AutomationOutcome,
+  // `TInput` is the automation's OWN parameter shape, from `./automationTypes` — its
+  // parameters named as the automation names them, each in its declared type. Left as
+  // `Record<string, unknown>` it is the old, unchecked behaviour, so a call site that has
+  // not named its input type keeps compiling.
+  //
+  // `__internals__` is added below, inside this function, so it is deliberately NOT part
+  // of `TInput`: no wrapper passes it, and none should be able to.
+  TInput extends object = Record<string, unknown>,
+>(
   binding: Pick<CallableBinding, 'id' | 'context' | 'storedInputs'>,
   fallback: string,
 ) {
   const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
 
   const call = useCallback(
-    async (parameters: Record<string, unknown>): Promise<TResult> => {
+    async (parameters: TInput): Promise<TResult> => {
       const envelope = await mutateAsync({
         data: {
           context: binding.context,
