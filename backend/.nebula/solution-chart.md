@@ -8,7 +8,7 @@ flowchart LR
   n4["automation LB playbook.duplicate · 6ae185aef0959a6e5a716110"]
   n5["automation LB playbook.on_clause_change · 6ae1882cc683b83e439326f7"]
   n6["automation LB playbook.match_contract · 6ae1a13d557e6b6abcc046bf"]
-  n7["automation 6ae1a1900b29da15b974fb0c · 6ae1a1900b29da15b974fb0c"]
+  n7["automation LB contract.open_from_request · 6ae1a1900b29da15b974fb0c"]
   n8["automation LB review.start · 6ae1a21ce88be842a131aa2f"]
   n9["automation LB review.decide_clause · 6ae1a26a0b29da15b9799184"]
   n10["automation LB review.complete · 6ae1a2b0ee6a624e0e15f782"]
@@ -99,6 +99,19 @@ flowchart LR
   n6 -->|storage read| n44
   n6 -->|storage read| n53
   n6 -->|storage write| n48
+  n7 -->|storage read| n53
+  n7 -->|storage read| n38
+  n7 -->|storage read| n39
+  n7 -->|storage read| n48
+  n7 -->|storage write| n48
+  n7 -->|storage write| n53
+  n7 -->|storage write| n55
+  n7 -->|storage read| n56
+  n7 -->|storage read| n49
+  n7 -->|storage read| n52
+  n7 -->|storage write| n49
+  n7 -->|storage write| n52
+  n7 -->|call node| n6
   n8 -->|storage read| n48
   n8 -->|storage read| n44
   n8 -->|storage read| n49
