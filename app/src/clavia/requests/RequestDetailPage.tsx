@@ -344,7 +344,6 @@ function PlaybookPicker({ contract }: { contract: ContractRow }) {
       const result = await matchContract({
         contractKey: contract.contract_key,
         playbookKey,
-        requestId: contract.legalRequestId || undefined,
       })
       refresh(ENTITY.contract)
       if (!playbookKey && (result.candidates?.length ?? 0) > 1) {
