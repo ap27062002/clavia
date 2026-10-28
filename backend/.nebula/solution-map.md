@@ -23,6 +23,26 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `LB \| intake.route_request` | 6ae1a3f1dd4a2e2af4583dcf | 1 | no |
 | automation | `LB \| intake.create_request` | 6ae1a4eee88be842a1321ac6 | 3 | no |
 | automation | `LB \| intake.resolve_actor` | 6ae1ad46c683b83e43c3378f | 0 | no |
+| automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 0 | no |
+| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 1 | no |
+| automation | `Legal Intake \| List Requests` | 6adca4087922217b4163b707 | 0 | no |
+| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 0 | no |
+| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 0 | no |
+| automation | `Legal Intake \| Change Deal Team` | 6add009bf14ba609d4f885d9 | 0 | no |
+| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 0 | no |
+| automation | `Legal Intake \| Change Comment` | 6add009cf14ba609d4f88640 | 0 | no |
+| automation | `Legal Intake \| Signing` | 6addd56ffabd1f57db884308 | 0 | no |
+| automation | `Legal Intake \| Settings` | 6adde3a9fabd1f57db8a6177 | 0 | no |
+| automation | `Legal Intake \| List Templates` | 6add09274c0e205463f33859 | 0 | no |
+| automation | `Legal Intake \| Before Turn` | 6adcef0b3eb44e40e00be9a4 | 0 | no |
+| automation | `Legal Intake \| After Turn` | 6adf523fdc9159704c39f9f3 | 0 | no |
+| automation | `Legal Document \| Doc API` | 6adf4d01dc9159704c386e3d | 0 | no |
+| automation | `Legal Document \| Save Version` | 6adf4d0a923f9d23880fb640 | 0 | no |
+| automation | `Legal Document \| Change` | 6add049ef14ba609d4f9200e | 0 | no |
+| automation | `Legal Document \| Add` | 6add049cf14ba609d4f92000 | 0 | no |
+| automation | `Legal Document \| Compare` | 6add049d4c0e205463f2d4de | 0 | no |
+| automation | `Legal Document \| Export` | 6add049f4c0e205463f2d4f5 | 0 | no |
+| automation | `Legal Document \| Approval` | 6addd575fabd1f57db8843f2 | 0 | no |
 | object | `LB Member` | OBJ_lb_member | 2 | no |
 | object | `LB Counterparty` | OBJ_lb_counterparty | 1 | no |
 | object | `LB Workspace` | OBJ_lb_workspace | 1 | no |
@@ -38,6 +58,12 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | object | `LB Contract Review Clause` | OBJ_lb_contract_review_clause | 1 | no |
 | object | `LB Request Activity` | OBJ_lb_request_activity | 1 | no |
 | object | `LB Document Version` | OBJ_lb_document_version | 1 | no |
+| object | `Legal \| Request` | legal_request | 1 | no |
+| object | `Legal \| Intake settings` | legal_intake_settings | 0 | no |
+| object | `Legal \| Activity` | legal_activity | 1 | no |
+| object | `Legal \| Document` | legal_document | 4 | no |
+| object | `Legal \| Comment` | legal_comment | 0 | no |
+| object | `Legal \| Template` | legal_template | 0 | no |
 
 ## Wiring
 
@@ -182,6 +208,126 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| intake.create_request` | `node Route the request` | automation `LB \| intake.route_request` | call node | `assignee`, `due`, `due_source`, `handling`, `matched`, `message`, `needs_contract`, `rule_key`, `success` |
 | automation `LB \| intake.resolve_actor` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `LB \| intake.resolve_actor` | `node Read the request being acted on` | object `LB Request` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Template` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage write |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage write |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage write |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Create Request` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}` | call node |  |
+| automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `service_hub_case` | storage write |  |
+| automation `Legal Intake \| Update Draft` | `node Storage` | object `e_ai_agent_conversation_state` | storage read |  |
+| automation `Legal Intake \| Update Draft` | `node Callable` | automation `689aed17aebbc06353598193` | call node |  |
+| automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage write |  |
+| automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage write |  |
+| automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Settings` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Settings` | `node Storage` | object `Legal \| Intake settings` | storage write |  |
+| automation `Legal Intake \| List Templates` | `node Storage` | object `Legal \| Template` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `service_hub_case` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `service_hub_message` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Callable` | automation `67a31b86addac8605df79166` | call node |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Storage` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Before Turn` | `node Callable` | automation `67a31b86addac8605df79166` | call node |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `service_hub_case` | storage read |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `e_artifact_detail` | storage read |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `e_artifact_detail` | storage read |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| After Turn` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Document \| Save Version` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Document \| Save Version` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Save Version` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*`, `error`, `ok` |
+| automation `Legal Document \| Save Version` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Save Version` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Save Version` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Document \| Save Version` | `node Storage` | object `e_ai_agent_conversation_state` | storage read |  |
+| automation `Legal Document \| Save Version` | `node Callable` | automation `689aed17aebbc06353598193` | call node |  |
+| automation `Legal Document \| Change` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Change` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Change` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Template` | storage read |  |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Document \| Add` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Add` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Add` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Add` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Add` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Compare` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Compare` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Compare` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Document \| Export` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Document \| Export` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Export` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Activity` | storage write |  |
 
 ## Not checked
 
