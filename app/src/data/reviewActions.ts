@@ -156,6 +156,16 @@ export function useCompleteReview() {
 /**
  * Match a contract to a playbook, optionally naming the one to use (`playbookKey`).
  * Answers the matched `playbook_key`, and `candidates` to choose from.
+ *
+ * Without `playbookKey` it matches on the request type: ONE live playbook that applies is
+ * written to the contract; SEVERAL come back as `candidates` and nothing is written — the
+ * lawyer chooses, and the choice is sent back as `playbookKey`. `requestId` (the
+ * legal_request row id, LB-73) names the request whose type to match on; left out, the
+ * automation finds the legal_request whose `contractId` is the contract.
+ *
+ * LB-73: the dataSource MATCH_CONTRACT was generated before `request_id` existed, so its
+ * stored templates name only `contract_key` / `playbook_key`. `parameters` replaces those
+ * templates on the wire, so the field is sent all the same — only when it is given.
  */
 export function useMatchContract() {
   const { call, isPending, error, reset } = useCallable<MatchContractResult>(
@@ -164,10 +174,11 @@ export function useMatchContract() {
   )
 
   const matchContract = useCallback(
-    (input: { contractKey: string; playbookKey?: string }) =>
+    (input: { contractKey: string; playbookKey?: string; requestId?: string }) =>
       call({
         contract_key: input.contractKey,
         playbook_key: input.playbookKey,
+        ...(input.requestId ? { request_id: input.requestId } : {}),
       }),
     [call],
   )
@@ -178,6 +189,12 @@ export function useMatchContract() {
 /**
  * Open a contract from an intake request. Answers the contract's key, its matched
  * `playbook_key`, and `candidates` to choose from.
+ *
+ * LB-73: the request is named by `requestId`, the legal_request ROW id; the automation
+ * refuses one whose `contractId` is already set, writes the new key back to it and logs a
+ * legal_activity row. `requestKey` (its number, `RQ-1049`) is still taken as an alias when
+ * no id is at hand. As with MATCH_CONTRACT, the dataSource's stored templates predate
+ * `request_id`; it is sent as a replaced parameter.
  */
 export function useOpenContractFromRequest() {
   const { call, isPending, error, reset } = useCallable<OpenContractFromRequestResult>(
@@ -186,9 +203,10 @@ export function useOpenContractFromRequest() {
   )
 
   const openContractFromRequest = useCallback(
-    (input: { requestKey: string }) =>
+    (input: { requestId: string; requestKey?: string } | { requestId?: string; requestKey: string }) =>
       call({
-        request_key: input.requestKey,
+        ...(input.requestId ? { request_id: input.requestId } : {}),
+        ...(input.requestKey ? { request_key: input.requestKey } : {}),
       }),
     [call],
   )

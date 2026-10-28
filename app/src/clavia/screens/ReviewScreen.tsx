@@ -1,95 +1,267 @@
+// Review (LB-40): one contract read against its playbook. The clauses are the contract's
+// OBJ_lb_contract_review_clause rows by n; the text is its newest counterparty version.
+// Every change goes through an automation — review.start makes the clauses,
+// review.decide_clause applies or grades them, review.complete writes the first pass —
+// and the reads are refreshed after each, because the wrappers refresh nothing.
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { useRequestStore } from '@/clavia/data/requestStore'
-import { SEED_REVIEWS, type ReviewClause } from '@/clavia/data/review'
-import ContractPane from '@/clavia/review/ContractPane'
-import PlaybookReadingPane from '@/clavia/review/PlaybookReadingPane'
-import AskTab from '@/clavia/review/AskTab'
+import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import {
+  CLAUSE_STATUS_LABEL,
+  ENTITY,
+  clauseComment,
+  failureMessage,
+  playbookOf,
+  useCompleteReview,
+  useContract,
+  useContractReviewClauses,
+  useContractText,
+  useDecideClause,
+  useMemberIndex,
+  usePlaybook,
+  useRefresh,
+  useStartReview,
+  type ClauseStatus,
+  type ContractRow,
+  type ReviewClauseRow,
+  type ReviewCounts,
+} from '@/data'
+import ContractPane from '@/clavia/review/ContractPane'
+import PlaybookReadingPane, { type ApplyMode } from '@/clavia/review/PlaybookReadingPane'
+import AskTab from '@/clavia/review/AskTab'
+import { Button } from '@/components/ui/button'
 
-const CLAUSE_HEADING: Record<string, string> = {
-  liability: '9. Limitation of Liability',
-  termination: '5. Termination',
-  warranty: '6. Warranties',
-  data: '7. Data Protection and Security',
-  indemnity: '10. Indemnification',
-  payment: '3. Fees and Payment',
-  renewal: '4. Term and Renewal',
-  law: '11. Governing Law and Venue',
-  assignment: '12. Assignment',
+const COUNT_ORDER: (keyof ReviewCounts)[] = ['walkaway', 'fallback', 'preferred', 'missing', 'not_in_playbook']
+
+function Note({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex h-full items-center justify-center p-10 text-center">
+      <p className="text-sm text-[var(--cv-text-soft)]">{children}</p>
+    </div>
+  )
 }
 
 export default function ReviewScreen() {
   const [params] = useSearchParams()
-  const requestId = params.get('request')
-  const requests = useRequestStore((s) => s.requests)
-  const request = requestId ? requests.find((r) => r.id === requestId) : requests.find((r) => r.reviewContract)
-  const review = request?.reviewContract ? SEED_REVIEWS[request.reviewContract] : SEED_REVIEWS['acme-msa']
+  const contractKey = params.get('contract') ?? undefined
+  const { contract, loading, error } = useContract(contractKey)
+
+  if (!contractKey) {
+    return <Note>No contract is open for review. Open “Review with Clavia” from a contract.</Note>
+  }
+  if (error) return <Note>This contract could not be loaded. Check your connection and try again.</Note>
+  if (loading && !contract) return <Note>Loading the review…</Note>
+  if (!contract) {
+    return (
+      <Note>
+        There is no contract {contractKey}.{' '}
+        <Link to="/requests" className="text-[var(--cv-gold)] underline">
+          Back to Contracts
+        </Link>
+      </Note>
+    )
+  }
+  return <Review contract={contract} />
+}
+
+function Review({ contract }: { contract: ContractRow }) {
+  const key = contract.contract_key
+  const { clauses, loading: clausesLoading, error: clausesError } = useContractReviewClauses(key)
+  const text = useContractText(key)
+  const playbookKey = contract.review_playbook_key || playbookOf(contract)
+  const { playbook } = usePlaybook(playbookKey)
+  const index = useMemberIndex()
+  const me = index.current?.member_key
+  const refresh = useRefresh()
+
+  const { startReview, isPending: starting } = useStartReview()
+  const { decideClause, isPending: deciding } = useDecideClause()
+  const { completeReview, isPending: completing } = useCompleteReview()
 
   const [tab, setTab] = useState<'playbook' | 'ask'>('playbook')
+  // A comment is shown in the margin on this screen only: no field keeps it, and
+  // decide_clause writes its note to the activity row (an open PM question).
   const [marginNotes, setMarginNotes] = useState<Record<string, string>>({})
 
-  if (!review) {
-    return (
-      <div className="flex h-full items-center justify-center p-10 text-center">
-        <p className="text-sm text-[var(--cv-text-soft)]">No contract is open for review. Open “Review with Clavia” from a request.</p>
-      </div>
+  const reread = () => refresh(ENTITY.contract, ENTITY.contractReviewClause, ENTITY.legalActivity)
+
+  const decide = async (
+    targets: ReviewClauseRow[],
+    change: { decision?: ApplyMode; status?: Exclude<ClauseStatus, 'unscored'>; note?: string },
+    done: string,
+  ) => {
+    if (!me) return
+    try {
+      await decideClause({
+        clauseKeys: targets.map((c) => c.clause_key),
+        byMemberKey: me,
+        decision: change.decision,
+        status: change.status,
+        decisionNote: change.note,
+      })
+      reread()
+      toast(done)
+    } catch (failure) {
+      toast(failureMessage(failure, 'This decision could not be saved.'))
+    }
+  }
+
+  const applyClause = (clause: ReviewClauseRow, mode: ApplyMode) => {
+    const topic = clause.topic || clause.heading
+    const note = mode === 'comment' ? clauseComment(clause) : undefined
+    if (note) setMarginNotes((m) => ({ ...m, [clause.clause_key]: note }))
+    void decide(
+      [clause],
+      { decision: mode, note },
+      mode === 'tracked'
+        ? `Applied as a tracked change: ${topic}`
+        : mode === 'clean'
+          ? `Applied as a clean redraft: ${topic}`
+          : `Added a margin note on ${topic}`,
     )
   }
 
-  const applyClause = (clause: ReviewClause, mode: 'tracked' | 'clean' | 'comment') => {
-    const heading = CLAUSE_HEADING[clause.clauseId]
-    if (mode === 'comment' && heading) {
-      setMarginNotes((m) => ({ ...m, [heading]: clause.comment }))
+  const gradeClause = (clause: ReviewClauseRow, status: Exclude<ClauseStatus, 'unscored'>) =>
+    void decide([clause], { status }, `${clause.topic || clause.heading}: ${CLAUSE_STATUS_LABEL[status]}`)
+
+  const applyAll = (targets: ReviewClauseRow[]) =>
+    void decide(targets, { decision: 'tracked' }, `Applied ${targets.length} clauses as tracked changes`)
+
+  const start = async () => {
+    try {
+      const result = await startReview({ contractKey: key, byMemberKey: me })
+      reread()
+      toast(result.message || `Started the review: ${result.clauses_created ?? 0} clauses to grade.`)
+    } catch (failure) {
+      toast(failureMessage(failure, 'The review could not be started.'))
     }
-    toast(
-      mode === 'tracked'
-        ? `Applied as a tracked change: ${clause.topic}`
-        : mode === 'clean'
-          ? `Applied as a clean redraft: ${clause.topic}`
-          : `Added a margin note on ${clause.topic}`,
-    )
   }
+
+  const complete = async () => {
+    try {
+      const result = await completeReview({ contractKey: key, byMemberKey: me })
+      reread()
+      toast(result.first_pass_summary || result.message || 'The review is complete.')
+    } catch (failure) {
+      toast(failureMessage(failure, 'The review could not be completed.'))
+    }
+  }
+
+  const title = contract.review_name || contract.title || key
+  const counts = contract.review_counts
+  const countLine = counts
+    ? COUNT_ORDER.filter((k) => (counts[k] ?? 0) > 0)
+        .map((k) => `${counts[k]} ${CLAUSE_STATUS_LABEL[k as ClauseStatus].toLowerCase()}`)
+        .join(' · ')
+    : ''
+  const against = [
+    playbook?.name || playbookKey,
+    contract.review_playbook_version ? `v${contract.review_playbook_version}` : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const canDecide = Boolean(me)
+  const busy = deciding || starting || completing
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-[var(--cv-line)] px-6 py-3">
-        <h1 className="text-base font-medium text-[var(--cv-text)]">{review.contractName}</h1>
-        <p className="mt-0.5 text-xs text-[var(--cv-text-soft)]">{review.counterpartyLine}</p>
+      <header className="flex items-start justify-between gap-4 border-b border-[var(--cv-line)] px-6 py-3">
+        <div className="min-w-0">
+          <h1 className="text-base font-medium text-[var(--cv-text)]">{title}</h1>
+          <p className="mt-0.5 text-xs text-[var(--cv-text-soft)]">
+            <Link to={`/requests/${key}`} className="font-mono hover:underline">
+              {key}
+            </Link>
+            {against && ` · against ${against}`}
+            {countLine && ` · ${countLine}`}
+          </p>
+        </div>
+        {clauses.length > 0 && (
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => void complete()}>
+            {completing ? 'Completing…' : 'Complete review'}
+          </Button>
+        )}
       </header>
 
       <div className="flex min-h-0 flex-1">
         <div className="min-w-0 flex-1 overflow-y-auto border-r border-[var(--cv-line)] bg-white">
-          <ContractPane review={review} marginNotes={marginNotes} />
+          {text.loading && !text.version && clausesLoading ? (
+            <Note>Loading the contract…</Note>
+          ) : (
+            <ContractPane title={title} version={text.version} clauses={clauses} marginNotes={marginNotes} />
+          )}
         </div>
 
         <div className="flex w-[420px] flex-none flex-col bg-[var(--cv-panel)]">
-          <div className="border-b border-[var(--cv-line)] px-4 py-3">
-            <p className="text-xs text-[var(--cv-text-soft)]">{review.exposureLine}</p>
-          </div>
+          {(contract.first_pass_summary || !canDecide) && (
+            <div className="border-b border-[var(--cv-line)] px-4 py-3">
+              {contract.first_pass_summary && (
+                <p className="text-xs text-[var(--cv-text-soft)]">{contract.first_pass_summary}</p>
+              )}
+              {!canDecide && !index.loading && (
+                <p className="mt-1 text-xs text-[var(--destructive-subtle-foreground)]">
+                  No member is marked as you, so decisions can’t be saved.
+                </p>
+              )}
+            </div>
+          )}
 
-          <div className="flex border-b border-[var(--cv-line)]">
-            {(['playbook', 'ask'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setTab(k)}
-                className={`flex-1 px-3 py-2 text-sm font-medium ${
-                  tab === k ? 'border-b-2 border-[var(--cv-gold)] text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)]'
-                }`}
-              >
-                {k === 'playbook' ? 'Playbook' : 'Ask'}
-              </button>
-            ))}
-          </div>
+          {clausesError ? (
+            <Note>The review clauses could not be loaded. Check your connection and try again.</Note>
+          ) : clausesLoading && clauses.length === 0 ? (
+            <Note>Loading the review…</Note>
+          ) : clauses.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+              <p className="text-sm text-[var(--cv-text-soft)]">
+                {playbookKey
+                  ? `This contract has not been reviewed yet. Start the review to read it against ${playbook?.name || playbookKey}.`
+                  : 'This contract has no playbook yet. Choose one on the contract page, then start the review.'}
+              </p>
+              {playbookKey && (
+                <Button disabled={busy} onClick={() => void start()}>
+                  {starting ? 'Starting…' : 'Start review'}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="flex border-b border-[var(--cv-line)]">
+                {(['playbook', 'ask'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setTab(k)}
+                    className={`flex-1 px-3 py-2 text-sm font-medium ${
+                      tab === k ? 'border-b-2 border-[var(--cv-gold)] text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)]'
+                    }`}
+                  >
+                    {k === 'playbook' ? 'Playbook' : 'Ask'}
+                  </button>
+                ))}
+              </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            {tab === 'playbook' ? (
-              <PlaybookReadingPane clauses={review.clauses} playbookId={review.playbookId} onApply={applyClause} />
-            ) : (
-              <AskTab clauses={review.clauses} onApply={applyClause} />
-            )}
-          </div>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {tab === 'playbook' ? (
+                  <PlaybookReadingPane
+                    clauses={clauses}
+                    playbookKey={playbookKey}
+                    busy={busy}
+                    canDecide={canDecide}
+                    onApply={applyClause}
+                    onGrade={gradeClause}
+                  />
+                ) : (
+                  <AskTab
+                    clauses={clauses}
+                    busy={busy}
+                    canDecide={canDecide}
+                    onApply={(c) => applyClause(c, 'tracked')}
+                    onApplyAll={applyAll}
+                  />
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
