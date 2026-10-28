@@ -185,22 +185,22 @@
       "deleted": false,
       "entityType": "e_solution",
       "id": "e_6ad809ea14919005cd488483",
-      "lastModifiedBy": 87133,
-      "lastPlatformUpdateBy": 87133,
-      "lastPlatformUpdateOn": 1793171318857,
-      "modifiedTime": 1793171318857,
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793193870154,
+      "modifiedTime": 1793193870154,
       "ownerUserId": 60340,
       "properties": {
         "name": "Legal Brain",
         "description": "A new Code Builder app in the \"Legal Brain\" solution that reproduces, in idiomatic React, the Playbooks, Templates, Requests, Review and Settings areas of the Clavia legal product (currently a plain HTML/CSS/JS app at /Users/saumyapandey/Downloads/clavia). A legal team member opens the app, works a playbook, template, request or contract review exactly as they do in Clavia today, and the shared shell (rail nav, design tokens, branding) matches Clavia's look.",
         "planId": "e_6ae0deb2e5de100499f05d11",
-        "memory": "# Memory\n## Decisions\n- 2026-10-28 — session — Clavia automations are named 'LB | <area>.<action>' (LB | playbook.publish, LB | intake.route_request ...), matching the LB * object names and the build scope's keys, so app data sources map one-to-one to the scope doc.\n## Corrections\n- 2026-10-28 — session — In automation DSL, guard a pill that may be absent with and(exists(x), ne(x, '')) - ne(x, '') alone passes when the pill resolves to nothing (the filter ships with no property key), letting a keyless event reach a storage write and fail the run. Found in LB | playbook.on_clause_change v0.\n- 2026-10-28 — session — In Atlas (team Legal Brain, LB-*), never move a ticket to Done. Finished work goes to 'In QA' (status id e_6ae09dc25415356ac6e46ebd); a human decides Done after QA. Vinay corrected this on 28 Oct 2026 after the LB-13..LB-18 tickets were marked Done.\n## Errors\n- 2026-10-28 — session — A record-trigger automation on an LB object needs logging.supportsWebhook = true on that object; the trigger's object picker filters on it and the save is refused with 'Webhooks are not enabled for object' only after the code reaches the backend. describe_storage_object does not report the flag. It was enabled on OBJ_lb_playbook_clause on 28 Oct 2026.\n- 2026-10-28 — session — On orbit.uat, list_workflow_runs (runType workflow) and inspect_workflow_run cannot see DEPLOYED automation runs - they answer [] or 'no run exists' for an id trigger_workflow_run just returned. Deployed behaviour has to be verified by reading the rows it wrote.\n## Notes\n"
+        "memory": "# Memory\n## Decisions\n- 2026-10-28 — session — Clavia automations are named 'LB | <area>.<action>' (LB | playbook.publish, LB | intake.route_request ...), matching the LB * object names and the build scope's keys, so app data sources map one-to-one to the scope doc.\n- 2026-10-28 — session — Phase 3 activity seq rule: seq = highest seq on OBJ_lb_request_activity for (contract = key OR request = contract.request) + 1, key <contract_key>-act-<seq>, retry once on duplicate; Phase 3 rows set contract only. Phase 2 writers should count the same way.\n- 2026-10-28 — session — Intake merge direction (28 Oct 2026, Vinay): the OBJ_lb_* objects stay canonical and the 20 changeset-migrated legal_* automations are edited IN PLACE to read and write OBJ_lb_* instead of legal_*. Editing in place keeps their workflow ids, so legal_intake_agent's 12 tool bindings, 2 turn hooks and 2 skills need no rebinding. legal_* objects retire once their automations are repointed.\n- 2026-10-28 — session — LB-73: OBJ_lb_contract.requester is optional (Sujal) and contracts link to intake via OBJ_lb_contract.legalRequestId + legal_request.contractId; OBJ_lb_contract.request is no longer written. Review/contract activity goes to legal_activity (no seq).\n## Corrections\n- 2026-10-28 — session — In automation DSL, guard a pill that may be absent with and(exists(x), ne(x, '')) - ne(x, '') alone passes when the pill resolves to nothing (the filter ships with no property key), letting a keyless event reach a storage write and fail the run. Found in LB | playbook.on_clause_change v0.\n- 2026-10-28 — session — In Atlas (team Legal Brain, LB-*), never move a ticket to Done. Finished work goes to 'In QA' (status id e_6ae09dc25415356ac6e46ebd); a human decides Done after QA. Vinay corrected this on 28 Oct 2026 after the LB-13..LB-18 tickets were marked Done.\n- 2026-10-28 — session — SUPERSEDES the earlier 'edit the migrated legal_* automations in place' decision. Correct direction (Vinay, 28 Oct 2026): the LB solution's own objects and automations are the base. We absorb the changeset automations' FUNCTIONALITY into our LB automations, add their extra OBJECT FIELDS to our objects, and build anything with no counterpart as NEW LB objects/automations following this solution's own patterns. The legal_* set then retires and the AI agent team repoints legal_intake_agent's 12 tools and 2 turn hooks at our automations. Hard constraint: the new LB automations must expose the SAME external contract as the ones they replace (their camelCase parameter and output names), because the agent's instructions and its two skills name those tools and keys by hand - our snake_case conventions govern storage and code internals only.\n## Errors\n- 2026-10-28 — session — A record-trigger automation on an LB object needs logging.supportsWebhook = true on that object; the trigger's object picker filters on it and the save is refused with 'Webhooks are not enabled for object' only after the code reaches the backend. describe_storage_object does not report the flag. It was enabled on OBJ_lb_playbook_clause on 28 Oct 2026.\n- 2026-10-28 — session — On orbit.uat, list_workflow_runs (runType workflow) and inspect_workflow_run cannot see DEPLOYED automation runs - they answer [] or 'no run exists' for an id trigger_workflow_run just returned. Deployed behaviour has to be verified by reading the rows it wrote.\n- 2026-10-28 — session — orbit UAT has no editable-docs API: every /api/doc path answers a generic 404, so Legal Document | Doc API (and Add, Save Version, Compare, Export) fail there; EB_DOC_API_BASE_URL is unset. Needs a platform admin (LB-76, Dev Blocked).\n## Notes\n- 2026-10-28 — session — LB-38 demo rows (265, keys in the backend session's fde-agent-lb-demo-seed/demo-keys.json) must be deleted before real use; REQ-146 review pinned to dpa v3 (Sujal confirmed).\n"
       },
       "standard": false,
       "tags": [
         "Nebula"
       ],
-      "version": 8
+      "version": 14
     },
     "e_6ae0deb2e5de100499f05d11": {
       "createdTime": 1793121970331,
@@ -347,6 +347,500 @@
       "ownerUserId": 87133,
       "properties": {
         "asset_id": "6ae1ad46c683b83e43c3378f",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e3a6043b291a57ff87": {
+      "createdTime": 1793189603100,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e3a6043b291a57ff87",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189603100,
+      "modifiedTime": 1793189603100,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "legal_request",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e3e5de10049933e5df": {
+      "createdTime": 1793189603673,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e3e5de10049933e5df",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189603673,
+      "modifiedTime": 1793189603673,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "legal_activity",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e3e5de10049933e5e5": {
+      "createdTime": 1793189603815,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e3e5de10049933e5e5",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189603815,
+      "modifiedTime": 1793189603815,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "legal_document",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e3a6043b291a57ffb0": {
+      "createdTime": 1793189603976,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e3a6043b291a57ffb0",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189603976,
+      "modifiedTime": 1793189603976,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "legal_intake_settings",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e441396c4fb6bf556c": {
+      "createdTime": 1793189604140,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e441396c4fb6bf556c",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189604140,
+      "modifiedTime": 1793189604140,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "legal_comment",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e4a6043b291a57ffb9": {
+      "createdTime": 1793189604336,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e4a6043b291a57ffb9",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189604336,
+      "modifiedTime": 1793189604336,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "legal_template",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e7a6043b291a58002a": {
+      "createdTime": 1793189607917,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e7a6043b291a58002a",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189607917,
+      "modifiedTime": 1793189607917,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adca356a9322f77ca4a336b",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e8a6043b291a580035": {
+      "createdTime": 1793189608162,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e8a6043b291a580035",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189608162,
+      "modifiedTime": 1793189608162,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adca357a9322f77ca4a339d",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e8a6043b291a580046": {
+      "createdTime": 1793189608464,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e8a6043b291a580046",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189608464,
+      "modifiedTime": 1793189608464,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adca4087922217b4163b707",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e8a6043b291a580051": {
+      "createdTime": 1793189608718,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e8a6043b291a580051",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189608718,
+      "modifiedTime": 1793189608718,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adca4097922217b4163b717",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e8a6043b291a58005b": {
+      "createdTime": 1793189608990,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e8a6043b291a58005b",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189608990,
+      "modifiedTime": 1793189608990,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adcfd7f230de622dde3affc",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e9a6043b291a580066": {
+      "createdTime": 1793189609499,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e9a6043b291a580066",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189609499,
+      "modifiedTime": 1793189609499,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add009a4c0e205463f23018",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6e941396c4fb6bf55f4": {
+      "createdTime": 1793189609951,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6e941396c4fb6bf55f4",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189609951,
+      "modifiedTime": 1793189609951,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add009bf14ba609d4f885d9",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eaa6043b291a580070": {
+      "createdTime": 1793189610185,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eaa6043b291a580070",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189610185,
+      "modifiedTime": 1793189610185,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add009cf14ba609d4f88640",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eae5de10049933e643": {
+      "createdTime": 1793189610454,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eae5de10049933e643",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189610454,
+      "modifiedTime": 1793189610454,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6addd56ffabd1f57db884308",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eae5de10049933e64a": {
+      "createdTime": 1793189610708,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eae5de10049933e64a",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189610708,
+      "modifiedTime": 1793189610708,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adde3a9fabd1f57db8a6177",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eba6043b291a58007f": {
+      "createdTime": 1793189611046,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eba6043b291a58007f",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189611046,
+      "modifiedTime": 1793189611046,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add09274c0e205463f33859",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eba6043b291a58008a": {
+      "createdTime": 1793189611307,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eba6043b291a58008a",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189611307,
+      "modifiedTime": 1793189611307,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adcef0b3eb44e40e00be9a4",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eba6043b291a580096": {
+      "createdTime": 1793189611569,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eba6043b291a580096",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189611569,
+      "modifiedTime": 1793189611569,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adf523fdc9159704c39f9f3",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6ebe5de10049933e65f": {
+      "createdTime": 1793189611827,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6ebe5de10049933e65f",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189611827,
+      "modifiedTime": 1793189611827,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adf4d01dc9159704c386e3d",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6ece5de10049933e667": {
+      "createdTime": 1793189612059,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6ece5de10049933e667",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189612059,
+      "modifiedTime": 1793189612059,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add049cf14ba609d4f92000",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eca6043b291a5800bc": {
+      "createdTime": 1793189612272,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eca6043b291a5800bc",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189612272,
+      "modifiedTime": 1793189612272,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6adf4d0a923f9d23880fb640",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6ece5de10049933e66e": {
+      "createdTime": 1793189612479,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6ece5de10049933e66e",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189612479,
+      "modifiedTime": 1793189612479,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add049d4c0e205463f2d4de",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eca6043b291a5800d8": {
+      "createdTime": 1793189612738,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eca6043b291a5800d8",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189612738,
+      "modifiedTime": 1793189612738,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add049ef14ba609d4f9200e",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6eda6043b291a5800ec": {
+      "createdTime": 1793189613283,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6eda6043b291a5800ec",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189613283,
+      "modifiedTime": 1793189613283,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6add049f4c0e205463f2d4f5",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1e6ede5de10049933e68b": {
+      "createdTime": 1793189613635,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1e6ede5de10049933e68b",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793189613635,
+      "modifiedTime": 1793189613635,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6addd575fabd1f57db8843f2",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
         "asset_class": "WORKFLOW_DEFINITION"

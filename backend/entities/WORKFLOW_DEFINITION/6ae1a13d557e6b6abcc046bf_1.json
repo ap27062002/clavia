@@ -3,28 +3,29 @@
   "key": "WORKFLOW_DEFINITION:6ae1a13d557e6b6abcc046bf",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a13d557e6b6abcc046bf",
-  "version": 0,
-  "cachedAt": "2026-10-28T08:53:31.825Z",
-  "source": "build",
+  "version": 1,
+  "cachedAt": "2026-10-28T13:24:29.407Z",
+  "source": "solution-refresh",
   "ref": {
-    "kind": "automation",
-    "id": "6ae1a13d557e6b6abcc046bf"
+    "id": "6ae1a13d557e6b6abcc046bf",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793171773446,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1793171805101,
+      "deployedAt": 1793193236339,
       "deployedBy": 109625,
-      "deployedDefinitionId": "6ae1a15c557e6b6abcc04853",
-      "deploymentNotes": "LB-34: first deploy of LB | playbook.match_contract (callable). Manual and auto playbook match for a contract; refusal paths tested on version 0. [nebula task t_7b7b3d80e3a5]",
+      "deployedDefinitionId": "6ae1f51475c9f42185402d40",
+      "deploymentNotes": "LB-73: request type now read from legal_request (by new optional input request_id, else the legal_request whose contractId = contract_key) instead of OBJ_lb_request; label mapped to code; candidate logic and contract-type fallback unchanged. [nebula task t_23c51c530462]",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 2,
+      "workflowVersion": 1
     },
-    "description": "Matches a contract to a live playbook. Manual: checks the given playbook exists and is live, then sets it. Auto: finds the live playbooks whose applies_to holds the contract's request type (or the type mapped from the contract type); one match is written to the contract, several are returned as candidates, none leaves it empty.",
+    "description": "Matches a contract to a live playbook. Manual: checks the given playbook exists and is live, then sets it. Auto: finds the live playbooks whose applies_to holds the request type code of the contract's legal_request (by request_id, else the legal_request whose contractId is the contract; else the type mapped from the contract type); one match is written to the contract, several are returned as candidates, none leaves it empty.",
     "edges": [
       {
         "fromNodeId": "n_u2dpc",
@@ -72,13 +73,6 @@
       },
       {
         "fromNodeId": "n_9mk29",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_dz1ld",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_dz1ld",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cdw0b",
@@ -155,9 +149,9 @@
     "id": "6ae1a13d557e6b6abcc046bf",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793171805102,
+    "lastPlatformUpdateOn": 1793193236342,
     "lcName": "lb | playbook.match_contract",
-    "modifiedTime": 1793171805102,
+    "modifiedTime": 1793193236342,
     "name": "LB | playbook.match_contract",
     "nodes": [
       {
@@ -214,6 +208,10 @@
               "playbook_key": {
                 "type": "string",
                 "title": "Playbook key (optional, manual match)"
+              },
+              "request_id": {
+                "type": "string",
+                "title": "Request id (optional, legal_request record id)"
               }
             },
             "required": [
@@ -269,6 +267,14 @@
               "playbook_query": {
                 "type": "string",
                 "title": "Playbook query"
+              },
+              "request_id_query": {
+                "type": "string",
+                "title": "Request id query"
+              },
+              "request_contract_query": {
+                "type": "string",
+                "title": "Request contract query"
               }
             },
             "required": [
@@ -276,7 +282,9 @@
               "message",
               "contract_key",
               "playbook_key",
-              "playbook_query"
+              "playbook_query",
+              "request_id_query",
+              "request_contract_query"
             ]
           },
           "input": {
@@ -289,15 +297,20 @@
               "playbook_key": {
                 "type": "string",
                 "title": "Playbook key"
+              },
+              "request_id": {
+                "type": "string",
+                "title": "Request id"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef ck = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (ck.isEmpty()) {\n  ok = 'no'\n  message = 'contract_key is required.'\n} else if (ck.length() > 120) {\n  ok = 'no'\n  message = 'contract_key must be at most 120 characters.'\n} else if (pk.length() > 120) {\n  ok = 'no'\n  message = 'playbook_key must be at most 120 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), contract_key: ck.toString(), playbook_key: pk.toString(),\n  playbook_query: (pk.isEmpty() ? '__no_playbook__' : pk).toString()]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef ck = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef rid = txt(val('request_id'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (ck.isEmpty()) {\n  ok = 'no'\n  message = 'contract_key is required.'\n} else if (ck.length() > 120) {\n  ok = 'no'\n  message = 'contract_key must be at most 120 characters.'\n} else if (pk.length() > 120) {\n  ok = 'no'\n  message = 'playbook_key must be at most 120 characters.'\n} else if (rid.length() > 120) {\n  ok = 'no'\n  message = 'request_id must be at most 120 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), contract_key: ck.toString(), playbook_key: pk.toString(),\n  playbook_query: (pk.isEmpty() ? '__no_playbook__' : pk).toString(),\n  request_id_query: (rid.isEmpty() ? '__no_request_id__' : rid).toString(),\n  request_contract_query: (rid.isEmpty() ? (ck.isEmpty() ? '__no_contract__' : ck) : '__no_contract__').toString()]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "contract_key": "{{ n_u2dpc.outputs.contract_key }}",
-            "playbook_key": "{{ n_u2dpc.outputs.playbook_key }}"
+            "playbook_key": "{{ n_u2dpc.outputs.playbook_key }}",
+            "request_id": "{{ n_u2dpc.outputs.request_id }}"
           }
         },
         "options": {
@@ -415,7 +428,6 @@
           "fields": [
             "properties.contract_key",
             "properties.type",
-            "properties.request",
             "properties.playbook",
             "properties.playbook_key"
           ]
@@ -485,64 +497,6 @@
       },
       {
         "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "ied5s-1",
-        "id": "n_dz1ld",
-        "index": 7,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "properties": {
-              "request_query": {
-                "type": "string",
-                "title": "Request query"
-              }
-            },
-            "required": [
-              "request_query"
-            ]
-          },
-          "input": {
-            "type": "object",
-            "properties": {
-              "contracts": {
-                "type": "array",
-                "title": "Contracts",
-                "items": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef rows = (val('contracts') ?: []) as List\ndef rk = ''\nif (!rows.isEmpty()) {\n  def p = (rows[0] instanceof Map && rows[0]['properties'] instanceof Map) ? rows[0]['properties'] : [:]\n  rk = txt(p['request'])\n}\nresult = [request_query: (rk.isEmpty() ? '__no_request__' : rk).toString()]",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "contracts": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_0yxip.outputs.objects }}",
-              "items": "{{ n_0yxip.outputs.objects[0] }}"
-            }
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Find the contract's request key",
-        "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "storage_by_unifyapps",
           "resourceName": "storage_by_unifyapps_fetch_records",
           "type": "APPLICATION"
@@ -552,22 +506,29 @@
         "fallbackMode": "STOP",
         "groupId": "ied5s-1",
         "id": "n_cdw0b",
-        "index": 8,
+        "index": 7,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
+            "operator": "OR",
             "filters": [
               {
-                "property": "properties_request_key",
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
-                  "value": "{{ n_dz1ld.outputs.result.request_query }}"
+                  "value": "{{ n_rmf27.outputs.result.request_id_query }}"
+                }
+              },
+              {
+                "property": "properties_contractId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rmf27.outputs.result.request_contract_query }}"
                 }
               }
             ]
           },
           "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_request",
+          "object_type": "legal_request",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
           "translationsOption": "DEFAULT",
@@ -579,8 +540,9 @@
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false,
           "fields": [
-            "properties.request_key",
-            "properties.type"
+            "properties.number",
+            "properties.type",
+            "properties.contractId"
           ]
         },
         "options": {
@@ -604,7 +566,7 @@
         "fallbackMode": "STOP",
         "groupId": "ied5s-1",
         "id": "n_cidqs",
-        "index": 9,
+        "index": 8,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -664,7 +626,7 @@
         "fallbackMode": "STOP",
         "groupId": "ied5s-1",
         "id": "n_a36o4",
-        "index": 10,
+        "index": 9,
         "inputs": {
           "output": {
             "type": "object",
@@ -742,7 +704,7 @@
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef ck = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef contracts = (val('contracts') ?: []) as List\ndef asked = (val('asked') ?: []) as List\ndef requests = (val('requests') ?: []) as List\ndef live = (val('live') ?: []) as List\ndef CONTRACT_TO_REQUEST = [contract_review: 'contract_review', new_contract: 'drafting', signature: 'signature', legal_question: 'advice']\ndef ok = 'yes'\ndef write = 'no'\ndef message = ''\ndef chosen = ''\ndef candidates = []\nif (contracts.isEmpty()) {\n  ok = 'no'\n  message = 'No contract found with key ' + ck + '.'\n} else if (!pk.isEmpty()) {\n  if (asked.isEmpty()) {\n    ok = 'no'\n    message = 'No playbook found with key ' + pk + '.'\n  } else {\n    def p = props(asked[0])\n    def st = txt(p['status'])\n    if (st != 'live') {\n      ok = 'no'\n      message = 'Playbook ' + pk + ' is ' + (st.isEmpty() ? 'not live' : st) + ', not live, so it cannot be matched.'\n    } else {\n      write = 'yes'\n      chosen = pk\n      message = 'Matched ' + ck + ' to playbook ' + pk + ' (' + txt(p['name']) + ') as asked.'\n    }\n  }\n} else {\n  def c = props(contracts[0])\n  def reqType = ''\n  def how = ''\n  if (!requests.isEmpty()) {\n    reqType = txt(props(requests[0])['type'])\n    how = 'request ' + txt(props(requests[0])['request_key']) + ' type ' + reqType\n  }\n  if (reqType.isEmpty()) {\n    def ct = txt(c['type'])\n    reqType = CONTRACT_TO_REQUEST[ct] ?: ''\n    how = 'contract type ' + (ct.isEmpty() ? '(none)' : ct) + ' mapped to request type ' + (reqType.isEmpty() ? '(none)' : reqType)\n  }\n  def matches = []\n  if (!reqType.isEmpty()) {\n    live.each { r ->\n      def p = props(r)\n      def at = p['applies_to']\n      def list = (at instanceof Collection) ? at.collect { txt(it) } : (txt(at).isEmpty() ? [] : [txt(at)])\n      if (txt(p['status']) == 'live' && list.contains(reqType)) {\n        matches << [playbook_key: txt(p['playbook_key']).toString(), name: txt(p['name']).toString()]\n      }\n    }\n  }\n  if (matches.size() == 1) {\n    write = 'yes'\n    chosen = matches[0]['playbook_key']\n    message = 'Matched ' + ck + ' to playbook ' + chosen + ' (' + matches[0]['name'] + ') by ' + how + '.'\n  } else if (matches.size() > 1) {\n    candidates = matches\n    message = matches.size() + ' live playbooks apply to ' + how + '; the playbook was left empty for someone to choose.'\n  } else {\n    message = 'No live playbook applies to ' + how + '; the playbook was left empty.'\n  }\n}\nresult = [ok: ok.toString(), write: write.toString(), message: message.toString(), playbook_key: chosen.toString(), candidates: candidates]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef ck = txt(val('contract_key'))\ndef pk = txt(val('playbook_key'))\ndef contracts = (val('contracts') ?: []) as List\ndef asked = (val('asked') ?: []) as List\ndef requests = (val('requests') ?: []) as List\ndef live = (val('live') ?: []) as List\ndef LABEL_TO_CODE = ['Contract review': 'contract_review', 'NDA': 'nda', 'Drafting': 'drafting', 'Advice': 'advice', 'Termination': 'termination', 'Privacy': 'privacy', 'Signature': 'signature']\ndef CONTRACT_TO_REQUEST = [contract_review: 'contract_review', new_contract: 'drafting', signature: 'signature', legal_question: 'advice']\ndef ok = 'yes'\ndef write = 'no'\ndef message = ''\ndef chosen = ''\ndef candidates = []\nif (contracts.isEmpty()) {\n  ok = 'no'\n  message = 'No contract found with key ' + ck + '.'\n} else if (!pk.isEmpty()) {\n  if (asked.isEmpty()) {\n    ok = 'no'\n    message = 'No playbook found with key ' + pk + '.'\n  } else {\n    def p = props(asked[0])\n    def st = txt(p['status'])\n    if (st != 'live') {\n      ok = 'no'\n      message = 'Playbook ' + pk + ' is ' + (st.isEmpty() ? 'not live' : st) + ', not live, so it cannot be matched.'\n    } else {\n      write = 'yes'\n      chosen = pk\n      message = 'Matched ' + ck + ' to playbook ' + pk + ' (' + txt(p['name']) + ') as asked.'\n    }\n  }\n} else {\n  def c = props(contracts[0])\n  def reqType = ''\n  def how = ''\n  if (!requests.isEmpty()) {\n    def rq = props(requests[0])\n    def label = txt(rq['type'])\n    reqType = LABEL_TO_CODE[label] ?: ''\n    def rnum = txt(rq['number'])\n    if (rnum.isEmpty()) rnum = txt(requests[0] instanceof Map ? requests[0]['id'] : '')\n    how = 'request ' + rnum + ' type ' + (label.isEmpty() ? '(none)' : label) + (reqType.isEmpty() ? '' : ' (' + reqType + ')')\n  }\n  if (reqType.isEmpty()) {\n    def ct = txt(c['type'])\n    reqType = CONTRACT_TO_REQUEST[ct] ?: ''\n    how = 'contract type ' + (ct.isEmpty() ? '(none)' : ct) + ' mapped to request type ' + (reqType.isEmpty() ? '(none)' : reqType)\n  }\n  def matches = []\n  if (!reqType.isEmpty()) {\n    live.each { r ->\n      def p = props(r)\n      def at = p['applies_to']\n      def list = (at instanceof Collection) ? at.collect { txt(it) } : (txt(at).isEmpty() ? [] : [txt(at)])\n      if (txt(p['status']) == 'live' && list.contains(reqType)) {\n        matches << [playbook_key: txt(p['playbook_key']).toString(), name: txt(p['name']).toString()]\n      }\n    }\n  }\n  if (matches.size() == 1) {\n    write = 'yes'\n    chosen = matches[0]['playbook_key']\n    message = 'Matched ' + ck + ' to playbook ' + chosen + ' (' + matches[0]['name'] + ') by ' + how + '.'\n  } else if (matches.size() > 1) {\n    candidates = matches\n    message = matches.size() + ' live playbooks apply to ' + how + '; the playbook was left empty for someone to choose.'\n  } else {\n    message = 'No live playbook applies to ' + how + '; the playbook was left empty.'\n  }\n}\nresult = [ok: ok.toString(), write: write.toString(), message: message.toString(), playbook_key: chosen.toString(), candidates: candidates]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -791,7 +753,7 @@
         "fallbackMode": "STOP",
         "groupId": "ied5s-1",
         "id": "n_mlxd2",
-        "index": 11,
+        "index": 10,
         "inputs": {
           "filters": [
             {
@@ -825,7 +787,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_mlxd2@ied5s-1@y",
         "id": "n_ekb97",
-        "index": 12,
+        "index": 11,
         "inputs": {
           "result": {
             "success": false,
@@ -856,7 +818,7 @@
         "fallbackMode": "STOP",
         "groupId": "ied5s-1",
         "id": "n_n7x0y",
-        "index": 13,
+        "index": 12,
         "inputs": {
           "filters": [
             {
@@ -890,7 +852,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_n7x0y@ied5s-1@y",
         "id": "n_4nc49",
-        "index": 14,
+        "index": 13,
         "inputs": {
           "recordId": "{{ n_rmf27.outputs.result.contract_key }}",
           "writeThroughSessionVariables": false,
@@ -933,7 +895,7 @@
         "fallbackMode": "STOP",
         "groupId": "ied5s-1",
         "id": "n_ak9zi",
-        "index": 15,
+        "index": 14,
         "inputs": {
           "result": {
             "success": true,
@@ -973,7 +935,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 0,
+    "version": 1,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

@@ -3,28 +3,29 @@
   "key": "WORKFLOW_DEFINITION:6ae1a1900b29da15b974fb0c",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a1900b29da15b974fb0c",
-  "version": 0,
-  "cachedAt": "2026-10-28T08:53:32.117Z",
-  "source": "build",
+  "version": 1,
+  "cachedAt": "2026-10-28T13:24:29.413Z",
+  "source": "solution-refresh",
   "ref": {
-    "kind": "automation",
-    "id": "6ae1a1900b29da15b974fb0c"
+    "id": "6ae1a1900b29da15b974fb0c",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793171856372,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1793171877429,
+      "deployedAt": 1793193418893,
       "deployedBy": 109625,
-      "deployedDefinitionId": "6ae1a1a53a8c095f2503529e",
-      "deploymentNotes": "LB-33: first deploy of LB | contract.open_from_request (callable). Opens REQ-nnn contract from a request and calls LB | playbook.match_contract; refusal paths tested on version 0. [nebula task t_7b7b3d80e3a5]",
+      "deployedDefinitionId": "6ae1f5ca75c9f42185404714",
+      "deploymentNotes": "LB-73: open a contract from legal_request (input request_id; request_key kept as alias on number) instead of OBJ_lb_request; refuses when legal_request.contractId is set; requester/counterparty matched case-insensitively (left out when no match); writes legalRequestId (not request), writes contractId back to the request, logs one legal_activity row, passes request_id to match_contract. [nebula task t_23c51c530462]",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 2,
+      "workflowVersion": 1
     },
-    "description": "Opens a contract from an intake request: refuses an unknown request or one that already has a contract, maps the request type to a contract type, creates contract REQ-nnn (next free number) with the request's details, then calls LB | playbook.match_contract for it and returns that result.",
+    "description": "Opens a contract from an intake request (legal_request, by request_id or by its number as request_key): refuses an unknown request or one whose contractId is already set, maps the request type to a contract type, creates contract REQ-nnn (next free number) linked by legalRequestId, writes the key back to the request's contractId, logs one legal_activity row, then calls LB | playbook.match_contract and returns that result.",
     "edges": [
       {
         "fromNodeId": "n_gdhaw",
@@ -72,6 +73,13 @@
       },
       {
         "fromNodeId": "n_3p4u0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6ern6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6ern6",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_aet3r",
@@ -133,7 +141,7 @@
         "name": "success",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_tj363",
+        "toNodeId": "n_gs46f",
         "type": "next"
       },
       {
@@ -169,6 +177,20 @@
         "fromNodeId": "n_0upea",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_gs46f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gs46f",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kpxia",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kpxia",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_tj363",
         "type": "next"
       },
@@ -183,9 +205,9 @@
     "id": "6ae1a1900b29da15b974fb0c",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793171877430,
+    "lastPlatformUpdateOn": 1793193418894,
     "lcName": "lb | contract.open_from_request",
-    "modifiedTime": 1793171877430,
+    "modifiedTime": 1793193418894,
     "name": "LB | contract.open_from_request",
     "nodes": [
       {
@@ -235,14 +257,16 @@
           "setup": {
             "type": "object",
             "properties": {
+              "request_id": {
+                "type": "string",
+                "title": "Request id (legal_request record id)"
+              },
               "request_key": {
                 "type": "string",
-                "title": "Request key"
+                "title": "Request number (RQ-nnnn), alias when request_id is not given"
               }
             },
-            "required": [
-              "request_key"
-            ]
+            "required": []
           }
         },
         "options": {
@@ -285,27 +309,42 @@
               "request_key": {
                 "type": "string",
                 "title": "Request key"
+              },
+              "id_query": {
+                "type": "string",
+                "title": "Id query"
+              },
+              "key_query": {
+                "type": "string",
+                "title": "Key query"
               }
             },
             "required": [
               "ok",
               "message",
-              "request_key"
+              "request_key",
+              "id_query",
+              "key_query"
             ]
           },
           "input": {
             "type": "object",
             "properties": {
+              "request_id": {
+                "type": "string",
+                "title": "Request id"
+              },
               "request_key": {
                 "type": "string",
                 "title": "Request key"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef rk = txt(val('request_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (rk.isEmpty()) {\n  ok = 'no'\n  message = 'request_key is required.'\n} else if (rk.length() > 120) {\n  ok = 'no'\n  message = 'request_key must be at most 120 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), request_key: rk.toString()]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef rid = txt(val('request_id'))\ndef rk = txt(val('request_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (rid.isEmpty() && rk.isEmpty()) {\n  ok = 'no'\n  message = 'request_id or request_key is required.'\n} else if (rid.length() > 120) {\n  ok = 'no'\n  message = 'request_id must be at most 120 characters.'\n} else if (rk.length() > 120) {\n  ok = 'no'\n  message = 'request_key must be at most 120 characters.'\n}\ndef idQuery = rid.isEmpty() ? '__no_request_id__' : rid\ndef keyQuery = rid.isEmpty() ? rk : '__no_request_key__'\nresult = [ok: ok.toString(), message: message.toString(), request_key: (rid.isEmpty() ? rk : rid).toString(),\n  id_query: idQuery.toString(), key_query: keyQuery.toString()]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
+            "request_id": "{{ n_gdhaw.outputs.request_id }}",
             "request_key": "{{ n_gdhaw.outputs.request_key }}"
           }
         },
@@ -398,19 +437,26 @@
         "index": 5,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
+            "operator": "OR",
             "filters": [
               {
-                "property": "properties_request_key",
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
-                  "value": "{{ n_l2f8i.outputs.result.request_key }}"
+                  "value": "{{ n_l2f8i.outputs.result.id_query }}"
+                }
+              },
+              {
+                "property": "properties_number",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_l2f8i.outputs.result.key_query }}"
                 }
               }
             ]
           },
           "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_request",
+          "object_type": "legal_request",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
           "translationsOption": "DEFAULT",
@@ -420,17 +466,7 @@
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false,
-          "fields": [
-            "properties.request_key",
-            "properties.type",
-            "properties.paper",
-            "properties.submitter",
-            "properties.counterparty",
-            "properties.title",
-            "properties.detail",
-            "properties.due"
-          ]
+          "readThroughSessionVariables": false
         },
         "options": {
           "disableLogging": false,
@@ -455,33 +491,21 @@
         "id": "n_3p4u0",
         "index": 6,
         "inputs": {
-          "triggerInputCondition": {
-            "operator": "AND",
-            "filters": [
-              {
-                "property": "properties_request",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_l2f8i.outputs.result.request_key }}"
-                }
-              }
-            ]
-          },
           "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_contract",
+          "object_type": "OBJ_lb_member",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
           "translationsOption": "DEFAULT",
           "page": {
             "paginateBy": "OFFSET",
-            "limit": 1,
+            "limit": 1000,
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false,
           "fields": [
-            "properties.contract_key",
-            "properties.request"
+            "properties.member_key",
+            "properties.email"
           ]
         },
         "options": {
@@ -490,7 +514,47 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Read any contract already opened from it",
+        "subTitle": "Read the members, to match the submitter by email",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_6ern6",
+        "index": 7,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_counterparty",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1000,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.counterparty_key",
+            "properties.name"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the counterparties, to match by name",
         "title": "Fetch records",
         "type": "ACTION"
       },
@@ -505,7 +569,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_aet3r",
-        "index": 7,
+        "index": 8,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -556,7 +620,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_uawhn",
-        "index": 8,
+        "index": 9,
         "inputs": {
           "output": {
             "type": "object",
@@ -604,6 +668,26 @@
               "now": {
                 "type": "integer",
                 "title": "Now"
+              },
+              "request_id": {
+                "type": "string",
+                "title": "Request id"
+              },
+              "request_number": {
+                "type": "string",
+                "title": "Request number"
+              },
+              "what_suffix": {
+                "type": "string",
+                "title": "What suffix"
+              },
+              "who_name": {
+                "type": "string",
+                "title": "Who name"
+              },
+              "who_email": {
+                "type": "string",
+                "title": "Who email"
               }
             },
             "required": [
@@ -616,7 +700,12 @@
               "counterparty",
               "title",
               "detail",
-              "now"
+              "now",
+              "request_id",
+              "request_number",
+              "what_suffix",
+              "who_name",
+              "who_email"
             ]
           },
           "input": {
@@ -633,9 +722,16 @@
                   "type": "object"
                 }
               },
-              "existing": {
+              "members": {
                 "type": "array",
-                "title": "Existing",
+                "title": "Members",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "counterparties": {
+                "type": "array",
+                "title": "Counterparties",
                 "items": {
                   "type": "object"
                 }
@@ -646,10 +742,18 @@
                 "items": {
                   "type": "object"
                 }
+              },
+              "caller_name": {
+                "type": "string",
+                "title": "Caller name"
+              },
+              "caller_email": {
+                "type": "string",
+                "title": "Caller email"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef now = System.currentTimeMillis()\ndef rk = txt(val('request_key'))\ndef requests = (val('requests') ?: []) as List\ndef existing = (val('existing') ?: []) as List\ndef keys = (val('req_keys') ?: []) as List\ndef ok = 'yes'\ndef message = ''\ndef ck = ''\ndef ctype = ''\ndef note = ''\ndef requester = ''\ndef counterparty = ''\ndef title = ''\ndef detail = ''\ndef due = null\nif (requests.isEmpty()) {\n  ok = 'no'\n  message = 'No request found with key ' + rk + '.'\n} else if (!existing.isEmpty()) {\n  ok = 'no'\n  message = 'Request ' + rk + ' already has contract ' + txt(props(existing[0])['contract_key']) + '.'\n} else {\n  def r = props(requests[0])\n  def rtype = txt(r['type'])\n  def paper = txt(r['paper'])\n  if (rtype == 'contract_review') {\n    ctype = 'contract_review'\n  } else if (rtype == 'nda' || rtype == 'drafting') {\n    if (paper == 'theirs') {\n      ctype = 'contract_review'\n    } else {\n      ctype = 'new_contract'\n      if (paper != 'ours') note = ' The request has no paper, so it was opened as new_contract.'\n    }\n  } else if (rtype == 'signature') {\n    ctype = 'signature'\n  } else if (rtype == 'advice' || rtype == 'privacy' || rtype == 'termination') {\n    ctype = 'legal_question'\n  }\n  requester = txt(r['submitter'])\n  counterparty = txt(r['counterparty'])\n  title = txt(r['title'])\n  detail = txt(r['detail'])\n  def d = r['due']\n  if (d instanceof Number) due = (d as Number).longValue() else if (txt(d).isLong()) due = txt(d) as Long\n  if (ctype.isEmpty()) {\n    ok = 'no'\n    message = 'Request ' + rk + ' has type ' + (rtype.isEmpty() ? '(none)' : rtype) + ', which has no contract type.'\n  } else if (requester.isEmpty() || title.isEmpty()) {\n    ok = 'no'\n    message = 'Request ' + rk + ' has no ' + (requester.isEmpty() ? 'submitter' : 'title') + ', which a contract needs.'\n  } else {\n    def maxN = 0L\n    keys.each { k ->\n      def s = txt(props(k)['contract_key'])\n      def m = (s =~ /^REQ-(\\d+)$/)\n      if (m.matches()) {\n        def n = m.group(1) as Long\n        if (n > maxN) maxN = n\n      }\n    }\n    ck = 'REQ-' + (maxN + 1L)\n    message = 'Opened ' + ck + ' (' + ctype + ') from request ' + rk + ' (' + rtype + ').' + note\n  }\n}\nresult = [ok: ok.toString(), message: message.toString(), contract_key: ck.toString(), contract_type: ctype.toString(),\n  type_note: note.toString(), requester: requester.toString(), counterparty: counterparty.toString(), title: title.toString(),\n  detail: detail.toString(), due: due, now: now]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef now = System.currentTimeMillis()\ndef asked = txt(val('request_key'))\ndef requests = (val('requests') ?: []) as List\ndef members = (val('members') ?: []) as List\ndef cps = (val('counterparties') ?: []) as List\ndef keys = (val('req_keys') ?: []) as List\ndef cn = val('caller_name')\ndef callerName = ''\nif (cn instanceof Map) {\n  callerName = [txt(cn['firstName']), txt(cn['lastName'])].findAll { !it.isEmpty() }.join(' ')\n  if (callerName.isEmpty()) callerName = txt(cn['name'] ?: cn['fullName'] ?: cn['displayName'])\n} else {\n  callerName = txt(cn)\n}\ndef callerEmail = txt(val('caller_email'))\ndef ok = 'yes'\ndef message = ''\ndef ck = ''\ndef ctype = ''\ndef note = ''\ndef requester = ''\ndef counterparty = ''\ndef title = ''\ndef detail = ''\ndef due = null\ndef rid = ''\ndef number = ''\ndef whatSuffix = ''\nif (requests.isEmpty()) {\n  ok = 'no'\n  message = 'No request found with ' + asked + '.'\n} else {\n  def row = requests[0]\n  rid = txt(row instanceof Map ? row['id'] : '')\n  def r = props(row)\n  number = txt(r['number'])\n  def label = number.isEmpty() ? rid : number\n  def existing = txt(r['contractId'])\n  if (rid.isEmpty()) {\n    ok = 'no'\n    message = 'Request ' + label + ' came back without a record id.'\n  } else if (!existing.isEmpty()) {\n    ok = 'no'\n    message = 'Request ' + label + ' already has contract ' + existing + '.'\n  } else {\n    def rtype = txt(r['type'])\n    def paper = txt(r['paper'])\n    if (rtype == 'Contract review') {\n      ctype = 'contract_review'\n    } else if (rtype == 'NDA' || rtype == 'Drafting') {\n      if (paper == 'theirs') {\n        ctype = 'contract_review'\n      } else {\n        ctype = 'new_contract'\n        if (paper != 'ours') note = ' The request has no paper, so it was opened as new_contract.'\n      }\n    } else if (rtype == 'Signature') {\n      ctype = 'signature'\n    } else if (rtype == 'Advice' || rtype == 'Privacy' || rtype == 'Termination') {\n      ctype = 'legal_question'\n    }\n    def sub = (r['submitter'] instanceof Map) ? r['submitter'] : [:]\n    def subEmail = txt(sub['email']).toLowerCase()\n    def subName = txt(sub['name'])\n    if (!subEmail.isEmpty()) {\n      def m = members.find { txt(props(it)['email']).toLowerCase() == subEmail }\n      if (m != null) requester = txt(m['id'] ?: props(m)['member_key'])\n    }\n    if (requester.isEmpty()) {\n      def who = subName.isEmpty() ? (subEmail.isEmpty() ? 'the submitter' : subEmail) : subName\n      whatSuffix = ' for ' + who\n      note = note + ' No member has the submitter\\'s email, so the requester was left empty.'\n    }\n    def cpName = txt(r['counterpartyName']).toLowerCase()\n    if (!cpName.isEmpty()) {\n      def c = cps.find { txt(props(it)['name']).toLowerCase() == cpName }\n      if (c != null) counterparty = txt(c['id'] ?: props(c)['counterparty_key'])\n    }\n    title = txt(r['title'])\n    detail = txt(r['detail'])\n    def d = r['due']\n    if (d instanceof Number) due = (d as Number).longValue() else if (txt(d).isLong()) due = txt(d) as Long\n    if (ctype.isEmpty()) {\n      ok = 'no'\n      message = 'Request ' + label + ' has type ' + (rtype.isEmpty() ? '(none)' : rtype) + ', which has no contract type.'\n    } else if (title.isEmpty()) {\n      ok = 'no'\n      message = 'Request ' + label + ' has no title, which a contract needs.'\n    } else {\n      def maxN = 0L\n      keys.each { k ->\n        def s = txt(props(k)['contract_key'])\n        def mm = (s =~ /^REQ-(\\d+)$/)\n        if (mm.matches()) {\n          def n = mm.group(1) as Long\n          if (n > maxN) maxN = n\n        }\n      }\n      ck = 'REQ-' + (maxN + 1L)\n      message = 'Opened ' + ck + ' (' + ctype + ') from request ' + label + ' (' + rtype + ').' + note\n    }\n  }\n}\nresult = [ok: ok.toString(), message: message.toString(), contract_key: ck.toString(), contract_type: ctype.toString(),\n  type_note: note.toString(), requester: requester.toString(), counterparty: counterparty.toString(), title: title.toString(),\n  detail: detail.toString(), due: due, now: now, request_id: rid.toString(), request_number: number.toString(),\n  what_suffix: whatSuffix.toString(), who_name: (callerName.isEmpty() ? 'Clavia' : callerName).toString(),\n  who_email: (callerName.isEmpty() ? '' : callerEmail).toString()]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -659,16 +763,23 @@
               "source": "{{ n_xwu4z.outputs.objects }}",
               "items": "{{ n_xwu4z.outputs.objects[0] }}"
             },
-            "existing": {
+            "members": {
               "ua:type": "mappedArray",
               "source": "{{ n_3p4u0.outputs.objects }}",
               "items": "{{ n_3p4u0.outputs.objects[0] }}"
+            },
+            "counterparties": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_6ern6.outputs.objects }}",
+              "items": "{{ n_6ern6.outputs.objects[0] }}"
             },
             "req_keys": {
               "ua:type": "mappedArray",
               "source": "{{ n_aet3r.outputs.objects }}",
               "items": "{{ n_aet3r.outputs.objects[0] }}"
-            }
+            },
+            "caller_name": "{{ __USER__.outputs.name }}",
+            "caller_email": "{{ __USER__.outputs.contactDetails.email }}"
           }
         },
         "options": {
@@ -692,7 +803,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_ip2nr",
-        "index": 9,
+        "index": 10,
         "inputs": {
           "filters": [
             {
@@ -726,7 +837,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ip2nr@c3i0u-1@y",
         "id": "n_amas6",
-        "index": 10,
+        "index": 11,
         "inputs": {
           "result": {
             "success": false,
@@ -757,7 +868,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_b92d8",
-        "index": 11,
+        "index": 12,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -832,7 +943,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_x718p",
-        "index": 12,
+        "index": 13,
         "inputs": {
           "variables": [
             {
@@ -866,7 +977,7 @@
         "fallbackMode": "MANUAL",
         "groupId": "c3i0u-1",
         "id": "n_pver3",
-        "index": 13,
+        "index": 14,
         "inputs": {
           "useRawPayload": false,
           "writeThroughSessionVariables": false,
@@ -877,7 +988,7 @@
             "contract_key": "{{ n_b92d8.outputs.contract_key }}",
             "type": "{{ n_uawhn.outputs.result.contract_type }}",
             "status": "new",
-            "request": "{{ n_l2f8i.outputs.result.request_key }}",
+            "legalRequestId": "{{ n_uawhn.outputs.result.request_id }}",
             "requester": "{{ n_uawhn.outputs.result.requester }}",
             "counterparty": "{{ n_uawhn.outputs.result.counterparty }}",
             "title": "{{ n_uawhn.outputs.result.title }}",
@@ -910,7 +1021,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pver3@c3i0u-1@error",
         "id": "n_yktaj",
-        "index": 14,
+        "index": 15,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -961,7 +1072,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pver3@c3i0u-1@error",
         "id": "n_gxs3z",
-        "index": 15,
+        "index": 16,
         "inputs": {
           "output": {
             "type": "object",
@@ -1034,7 +1145,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pver3@c3i0u-1@error",
         "id": "n_vtv63",
-        "index": 16,
+        "index": 17,
         "inputs": {
           "variables": [
             {
@@ -1068,7 +1179,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pver3@c3i0u-1@error",
         "id": "n_0upea",
-        "index": 17,
+        "index": 18,
         "inputs": {
           "useRawPayload": false,
           "writeThroughSessionVariables": false,
@@ -1079,7 +1190,7 @@
             "contract_key": "{{ n_b92d8.outputs.contract_key }}",
             "type": "{{ n_uawhn.outputs.result.contract_type }}",
             "status": "new",
-            "request": "{{ n_l2f8i.outputs.result.request_key }}",
+            "legalRequestId": "{{ n_uawhn.outputs.result.request_id }}",
             "requester": "{{ n_uawhn.outputs.result.requester }}",
             "counterparty": "{{ n_uawhn.outputs.result.counterparty }}",
             "title": "{{ n_uawhn.outputs.result.title }}",
@@ -1103,6 +1214,86 @@
       },
       {
         "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_gs46f",
+        "index": 19,
+        "inputs": {
+          "recordId": "{{ n_uawhn.outputs.result.request_id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.contractId",
+              "actionType": "SET",
+              "setValue": "{{ n_b92d8.outputs.contract_key }}"
+            }
+          ],
+          "skipSchemaValidation": false,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the contract key back to the request",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "c3i0u-1",
+        "id": "n_kpxia",
+        "index": 20,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": true,
+          "inlineRefresh": false,
+          "record": {
+            "requestId": "{{ n_uawhn.outputs.result.request_id }}",
+            "contractId": "{{ n_b92d8.outputs.contract_key }}",
+            "ev": "event",
+            "what": "Contract {{ n_b92d8.outputs.contract_key }} opened{{ n_uawhn.outputs.result.what_suffix }}",
+            "who": {
+              "name": "{{ n_uawhn.outputs.result.who_name }}",
+              "email": "{{ n_uawhn.outputs.result.who_email }}"
+            },
+            "at": "{{ n_uawhn.outputs.result.now }}"
+          },
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Log the opening on the request's activity",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_call_automation",
           "type": "APPLICATION"
@@ -1112,14 +1303,15 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_tj363",
-        "index": 18,
+        "index": 21,
         "inputs": {
           "automationId": "6ae1a13d557e6b6abcc046bf",
           "synchronous": true,
           "version": "-1",
           "parameters": {
             "contract_key": "{{ n_b92d8.outputs.contract_key }}",
-            "playbook_key": "=\"\""
+            "playbook_key": "=\"\"",
+            "request_id": "{{ n_uawhn.outputs.result.request_id }}"
           },
           "executeOnSameVM": false
         },
@@ -1144,7 +1336,7 @@
         "fallbackMode": "STOP",
         "groupId": "c3i0u-1",
         "id": "n_dteoj",
-        "index": 19,
+        "index": 22,
         "inputs": {
           "result": {
             "success": true,
@@ -1184,7 +1376,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 0,
+    "version": 1,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

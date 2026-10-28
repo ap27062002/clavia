@@ -1,0 +1,19 @@
+{
+  "createdTime": 1793189608718,
+  "deleted": false,
+  "entityType": "solution_linked_assets",
+  "id": "e_6ae1e6e8a6043b291a580051",
+  "lastModifiedBy": 109625,
+  "lastPlatformUpdateBy": 109625,
+  "lastPlatformUpdateOn": 1793189608718,
+  "modifiedTime": 1793189608718,
+  "ownerUserId": 109625,
+  "properties": {
+    "asset_class": "WORKFLOW_DEFINITION",
+    "asset_id": "6adca4097922217b4163b717",
+    "state": "COMPLETED",
+    "solution_id": "e_6ad809ea14919005cd488483"
+  },
+  "standard": false,
+  "version": 0
+}
