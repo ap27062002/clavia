@@ -70,6 +70,23 @@ export interface ListTableProps<T> {
   toolbar?: ReactNode
   /** Narrows the rows before the tab and search do. */
   where?: (row: T) => boolean
+  /**
+   * The selected tab, when the PAGE owns it. A page whose rows are fetched per
+   * tab has to: the read needs the tab before the table is drawn. Leave both out
+   * and the card keeps the tab itself, as every list did before.
+   */
+  tab?: string
+  onTabChange?: (key: string) => void
+  /**
+   * The number beside a tab. A page that fetches only the selected tab's rows
+   * cannot count the others from `items`, so it counts them from its own read.
+   */
+  tabCount?: (tab: ListTab<T>) => number
+  /**
+   * Shown instead of the table and the empty line: a list that is loading, or
+   * whose read failed, has no rows to draw and must not read as "none yet".
+   */
+  status?: ReactNode
 }
 
 interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
@@ -180,10 +197,17 @@ export function ListTable<T>({
   rowMenu,
   cols,
   emptyLabel,
+  tab: tabProp,
+  onTabChange,
+  tabCount,
+  status,
 }: ListTableProps<T>) {
   const navigate = useNavigate()
   const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
-  const [tab, setTab] = useState('all')
+  const [ownTab, setOwnTab] = useState('all')
+  // controlled when the page passes a tab, so its read and the underline agree
+  const tab = tabProp ?? ownTab
+  const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
 
@@ -234,7 +258,7 @@ export function ListTable<T>({
                 onClick={() => setTab(t.key)}
               >
                 {t.label}
-                <span className="pb-tab-n">{items.filter(t.match).length}</span>
+                <span className="pb-tab-n">{tabCount ? tabCount(t) : items.filter(t.match).length}</span>
               </button>
             ))}
             {bodyTabs.map((b) => (
@@ -267,7 +291,7 @@ export function ListTable<T>({
           role="table"
           aria-label={label}
           ref={tableRef}
-          hidden={rows.length === 0 || !!bodyTab}
+          hidden={rows.length === 0 || !!bodyTab || !!status}
           style={cols ? ({ '--pb-cols': cols } as CSSProperties) : undefined}
         >
           <div className="pb-tr pb-thead" role="row">
@@ -350,9 +374,13 @@ export function ListTable<T>({
             })}
           </div>
         </div>
-        {bodyTab ? bodyTab.body(query.trim().toLowerCase()) : rows.length === 0 && emptyLabel !== '' && (
-          <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
-        )}
+        {status
+          ? status
+          : bodyTab
+            ? bodyTab.body(query.trim().toLowerCase())
+            : rows.length === 0 && emptyLabel !== '' && (
+                <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
+              )}
       </div>
   )
 }

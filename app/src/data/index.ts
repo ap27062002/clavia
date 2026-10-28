@@ -43,6 +43,9 @@ export * from './bindings'
 // outcome and throws on `success: false`, so the line after a component's `await` can be
 // trusted — a refused publish or a downgraded delete comes back as a 200 otherwise.
 export * from './playbookActions'
+// The stored records, one wrapper per object.
+export * from './playbooks'
+export * from './members'
 export {
   useData,
   useRefresh,
