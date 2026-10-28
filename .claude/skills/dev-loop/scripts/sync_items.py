@@ -47,8 +47,10 @@ new pays that cost once and is still reported correctly; a kind/id pair that is 
 behind its own deploy gets picked up instead of being reported as "no change."
 
 Exit 0: every read and fix-up worked, and no quote needs a person's look.
-Exit 1: at least one read failed, or an id's kind could not be found (the fix-ups still run,
-to clean up whatever did get written).
+Exit 1: at least one read failed, or an id's kind could not be found, or the tenant reports a
+higher version of an id than the highest `<id>_<version>.json` on disk (the read answered ok but
+the export never reached `backend/entities/`; both versions are named). The fix-ups still run,
+to clean up whatever did get written.
 Exit 2: bad usage -- including `node` not being on PATH, which every `entity read` needs; when
 that happens nothing is read and no fix-up runs.
 Exit 3: every read worked, but a fix-up script failed, or repoint_quotes reported a quote on
@@ -237,26 +239,45 @@ def read_kind(call, nebula_mjs, backend_dir, kind, ids, entities_root, before, s
     retry with backoff turns that transient staleness into a correct read without the caller
     doing anything differently; a kind/id pair that genuinely has nothing new still costs at
     most `sum(delays)` seconds once, not on every call forever, and never changes the exit code
-    on its own -- only a real read failure does that."""
+    on its own -- only a real read failure does that.
+
+    Also returns {id: version} for every id the tenant's answer names (its data.entities rows),
+    so the caller can check the export on disk really reached that version."""
     retries = 0
     while True:
         args = ["node", nebula_mjs, "entity", "read", kind, ",".join(ids), "--json"]
         code, out, err = call(args, backend_dir)
-        failed = []
+        failed, versions = [], {}
         if out:
             try:
-                failed = json.loads(out).get("data", {}).get("failed", [])
+                data = json.loads(out).get("data", {})
             except ValueError:
-                pass
+                data = {}
+            failed = data.get("failed", [])
+            versions = {e["id"]: int(e["version"]) for e in data.get("entities", [])
+                        if e.get("id") in ids and str(e.get("version", "")).isdigit()}
         ok = code == 0 and not failed
         detail = "; ".join(f"{item['id']} ({item.get('error', 'read failed')})" for item in failed) or (err or out).strip()
         if not ok or retries >= len(delays):
-            return ok, detail, retries
+            return ok, detail, retries, versions
         after = snapshot_entities(entities_root, kind, ids)
         if any(after.get(item_id, set()) - before.get(item_id, set()) for item_id in ids):
-            return ok, detail, retries
+            return ok, detail, retries, versions
         sleep(delays[retries])
         retries += 1
+
+
+def export_behind(item_id, reported, files):
+    """A plain line when the tenant reports a higher version than the highest
+    `<id>_<version>.json` on disk, else None. `entity read` can answer ok and cache the new
+    version somewhere else (a gitignored cache) while backend/entities keeps the old file, so
+    "entities +0, -0" can mean "the export did not land", not "nothing changed"."""
+    on_disk = [int(m.group(1)) for m in (re.match(r"^" + re.escape(item_id) + r"_(\d+)\.json$", n) for n in files) if m]
+    highest = max(on_disk, default=None)
+    if highest is not None and reported <= highest:
+        return None
+    disk = f"{item_id}_{highest}.json (version {highest})" if highest is not None else "no export file"
+    return f"{item_id}: the tenant reports version {reported}, but the highest export on disk is {disk}"
 
 
 def run_fixup(call, root, script_name, scope_ids=None):
@@ -348,9 +369,10 @@ def main(argv=None, call=None, node_on_path=None):
 
     nebula_mjs = nebula_mjs_path(a.nebula_scripts)
     any_failed = False
+    reported = {}
     for kind in sorted(groups):
         ids = groups[kind]
-        ok, detail, retries = read_kind(call, nebula_mjs, backend_dir, kind, ids, entities_root, before_entities[kind])
+        ok, detail, retries, reported[kind] = read_kind(call, nebula_mjs, backend_dir, kind, ids, entities_root, before_entities[kind])
         if ok:
             retry_note = f" (after {retries} retr{'y' if retries == 1 else 'ies'}, the tenant's export lagged the deploy)" if retries else ""
             print(f"read {kind} {','.join(ids)}: ok{retry_note}")
@@ -380,6 +402,14 @@ def main(argv=None, call=None, node_on_path=None):
             print(f"{kind} {item_id}: " + describe_change(
                 item_id, before_entities[kind], after_entities[kind], before_assets, after_assets))
 
+    behind = []
+    for kind in sorted(k for k in groups if k in KIND_FOLDER):
+        for item_id, version in sorted(reported.get(kind, {}).items()):
+            line = export_behind(item_id, version, after_entities[kind].get(item_id, set()))
+            if line:
+                behind.append(line)
+                print(f"sync_items: export did not land: {line}", file=sys.stderr)
+
     linked_now = newly_linked_ids(all_ids, before_assets, after_assets)
     if linked_now:
         print(f"linked to the solution for the first time: {', '.join(linked_now)}")
@@ -395,8 +425,9 @@ def main(argv=None, call=None, node_on_path=None):
         for line in other_lines:
             print(line)
 
-    if any_failed:
-        print(f"sync_items: FAILED; {sum(len(v) for v in groups.values())} ids asked, at least one read failed", file=sys.stderr)
+    if any_failed or behind:
+        print(f"sync_items: FAILED; {sum(len(v) for v in groups.values())} ids asked, at least one read failed "
+              "or did not write its export to disk", file=sys.stderr)
         return 1
     if fixup_problem or own_lines:
         print("sync_items: reads ok, but a fix-up needs a look (see above)", file=sys.stderr)

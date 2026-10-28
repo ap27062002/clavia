@@ -61,6 +61,7 @@ T = {  # exact table headers, by page kind and section
     "screens": {"Screens": "id | screen | where | source",
                 "Controls": "id | control (words shown) | where | action | who sees it | source"},
     "decision": {},
+    "conventions": {},
     "change": {"2. Rows": "id | added, changed or removed | page | what"},
 }
 HEADINGS = {
@@ -75,6 +76,7 @@ HEADINGS = {
     "kinds": ["1. What the list is", "2. Kinds", "3. Open questions"],
     "screens": ["Screens", "Controls"],
     "decision": ["1. Question", "2. Choice", "3. Why"],
+    "conventions": ["1. What it covers", "2. Rules", "3. Examples", "4. Open questions"],
     "change": ["1. Why", "2. Rows", "3. New and changed rows in full"],
 }
 NEEDS_TABLE = {"thing": ["2. Fields", "10. Actions", "11. History rule", "12. Keep and erase rule"],

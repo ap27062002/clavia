@@ -61,7 +61,8 @@ def cmd_run(args):
             continue
 
         text = common.tiptap_text(issue.get("description"))
-        q = pm_question.find_pm_question(text)
+        qs = pm_question.find_pm_questions(text)
+        q = qs[0] if qs else None
         if q is None:
             entry["note"] = "names no question -- run `/pm-loop ask " + identifier + "` first"
             no_question.append(entry)
@@ -69,6 +70,7 @@ def cmd_run(args):
             entry["question"] = q["question"]
             entry["options"] = q["options"]
             entry["book_answer_letter"] = q["book_answer_letter"]
+            entry["questions"] = qs
             has_question.append(entry)
 
     out = {

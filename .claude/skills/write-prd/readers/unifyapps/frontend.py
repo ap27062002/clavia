@@ -47,6 +47,9 @@ BROWSER_WORK = [
 ]
 # Events of a click on a button, a link or a menu item.
 CLICK_EVENTS = ("onClick", "onSelect")
+# calls and attributes whose first string is words a person reads on the screen (texts())
+TEXT_CALLS = re.compile(r"(?<![\w$.])(toast(?:\.\w+)?|set\w*(?:Error|Message)|new Error|alert)\s*\(")
+TEXT_ATTRS = re.compile(r"\b(?:title|tooltip|placeholder|helperText)=\{?\s*")
 DECL_HEAD = re.compile(r"(?:const|let|var)\s+(?:[\w$]+|\{[^{}]*\}|\[[^\[\]]*\])\s*(?::[^=;]*)?=\s*(?:await\s+)?$")
 
 
@@ -1709,6 +1712,59 @@ class Frontend:
         if top and top[0][:1].isupper():
             return slug(top[0], fallback="screen")
         return slug(re.sub(r"\.\w+$", "", os.path.basename(fi.rel)), fallback="screen")
+
+    # ------------------------------------------------- screen texts
+
+    def texts(self):
+        """The words a screen says on its own: a toast, an error it sets, a hover tip, or a
+        sentence it builds from fields (a template string). Each row names its screen, its kind,
+        the text with every `${expr}` written as `<name>`, the names it is built from, and its
+        source line. scan-gaps compares these with the book's screen text rows (#740): a screen
+        that keeps its own copy of a message can go on showing old words after the code behind
+        it is fixed."""
+        rows, seen = [], set()
+        for fi in sorted(self.files.values(), key=lambda f: f.rel):
+            if not fi.path.endswith(("x",)):
+                continue
+            mk, src = fi.masked, fi.src
+            for m in TEXT_CALLS.finditer(mk):
+                head = m.group(1)
+                kind = "error" if re.search(r"[eE]rror", head) else "toast" if head.startswith("toast") else "message"
+                self._text_row(fi, m.end(), kind, rows, seen)
+            for m in TEXT_ATTRS.finditer(mk):
+                self._text_row(fi, m.end(), "tooltip", rows, seen)
+            for m in re.finditer(r"`", mk):
+                before = mk[max(0, m.start() - 12):m.start()]
+                if "className" in before or re.search(r"[=(]\s*$", before) is None:
+                    continue   # a class list, or a template that is not handed to anything
+                self._text_row(fi, m.start(), "built", rows, seen, min_words=3, need_slot=True)
+        return sorted(rows, key=lambda r: (r["screen"], r["source"], r["text"]))
+
+    def _text_row(self, fi, k, kind, rows, seen, min_words=1, need_slot=False):
+        """One screen_texts row from the string literal at or after offset k, if it reads as words."""
+        mk, src = fi.masked, fi.src
+        while k < len(mk) and mk[k] in " \t\r\n":
+            k += 1
+        if k >= len(mk) or src[k] not in "\"'`" or (fi.rel, k) in seen:
+            return
+        j = mk.find(src[k], k + 1)
+        if j < 0:
+            return
+        seen.add((fi.rel, k))
+        lit = src[k + 1:j]
+        slots = re.findall(r"\$\{([^}]*)\}", lit)
+        if need_slot and not slots:
+            return
+        def slot_name(expr):
+            return (re.findall(ID, expr) or ["x"])[-1]
+        built_from = [slot_name(e) for e in slots]
+        text = re.sub(r"\s+", " ", re.sub(r"\$\{([^}]*)\}", lambda e: f"<{slot_name(e.group(1))}>", lit)).strip()
+        words = [p.strip() for p in re.split(r"<[^>]*>", text) if re.search(r"[A-Za-z]{2,}", p)]
+        if sum(len(re.findall(r"[A-Za-z]{2,}", w)) for w in words) < min_words or looks_like_classes(text):
+            return
+        line, quote = fi.source(k, words[0][:30] if words else None)
+        rows.append({"screen": self.screen_of(fi, k), "kind": kind, "text": text, "built_from": built_from,
+                     "source": f'{self.alias}:{fi.rel}:{line} "{quote}"'})
 
     def controls(self):
         """Every screen control that ends in at least one automation call."""

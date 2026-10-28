@@ -239,6 +239,21 @@ def main():
           "reported as drift",
           fresh_drift is None)
 
+    # #920: a ticket holds one question per decision. Each question is checked against its
+    # own rule's decision, never the first question's option against every cited rule.
+    two_questions = (
+        "About widget.clone.r.name-unique and widget.delete.r.in-use-locks.\n\n"
+        "**PM question**\n`widget.clone.r.name-unique`: clone names.\n"
+        "A. Build it as the book decided: a clone needs a new name (book's answer)\n"
+        "B. Keep today's behaviour: any name.\n\n"
+        "**PM question**\n`widget.delete.r.in-use-locks`: deletes.\n"
+        "A. Build it as the book decided: Block the delete and name every holder of the "
+        "widget. (book's answer)\nB. Keep today's behaviour: allow the delete."
+    )
+    check("on a two-question ticket, each question is checked against its own rule's "
+          "decision only, so a fresh ticket reports no drift (planted fault)",
+          reconcile.ticket_text_drift_of(two_questions, FIXTURE_BOOK) is None)
+
     check("with no --book given, ticket_text_drift is never computed -- a copy this run "
           "cannot check is not reported as agreeing or disagreeing",
           reconcile.ticket_text_drift_of(stale_pm_question, None) is None)

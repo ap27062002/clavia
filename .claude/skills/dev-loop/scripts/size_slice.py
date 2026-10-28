@@ -19,6 +19,8 @@ Rules (dev-loop SKILL.md, "Short path vs. full line"):
   3. no open PM question: no gap row or passed-in flag says a question is open.
   4. the change note's own text (chg.md, once check-today writes it) hits no door word from
      make-decisions' DOOR_WORDS list.
+  5. chg.md's ```change block adds, changes or removes no field or thing id. Words can miss a new
+     stored field; the ids cannot.
 
 Rule 4 needs chg.md, which check-today (S1) writes — so this script is meant to run AFTER S1 has
 written chg.md, even on the short path (SKILL.md: "today.md ... is non-negotiable"). Call it with
@@ -32,7 +34,19 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.append(os.path.join(SKILLS, "make-decisions", "scripts"))
-from common import door_hits  # noqa: E402  (make-decisions)
+from common import door_hits, md, shape  # noqa: E402  (make-decisions, which re-exports write-prd's readers)
+
+STORED_SHAPES = ("field", "thing")
+
+
+def stored_shape_ids(text):
+    """Field and thing ids the ```change block adds, changes or removes. A stored shape can be for good on
+    the platform, so it goes to the full line whatever words the note uses."""
+    out = []
+    for d, _ in md.fenced(text, "change"):
+        for key in ("added", "changed", "removed"):
+            out += [i for i in md.as_list(d.get(key)) if shape(i) in STORED_SHAPES]
+    return out
 
 MAX_GAPS = 3
 
@@ -98,6 +112,12 @@ def decide(slice_id, gaps_path, chg_path, severity_override):
             ok = False
         else:
             reasons.append("chg.md hits no door word")
+        stored = stored_shape_ids(text)
+        if stored:
+            reasons.append(f"chg.md's change block adds, changes or removes stored shape: {stored}")
+            ok = False
+        else:
+            reasons.append("chg.md's change block names no field or thing")
 
     return ok, reasons, row_ids
 

@@ -49,7 +49,7 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 | reference docs | the book's alias from `reference.aliases`, else `<reference-docs>/` | yes, when the app copies a product |
 | the PM's answers | the book's alias `pm` (`pm:answers.md:<line> "<words>"`); run with `--ref-alias pm --reference <folder of answers.md>` | yes, for a new app with no reference product |
 | standing answers | `<work>/notes/defaults-used.md` | no |
-| findings file | `<work>/findings.md` | no |
+| findings folder | `<work>/findings/` | no |
 
 ## What is open
 

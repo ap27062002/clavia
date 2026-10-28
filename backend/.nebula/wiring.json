@@ -39,35 +39,35 @@
       "kind": "automation",
       "id": "6ae1a13d557e6b6abcc046bf",
       "name": "LB | playbook.match_contract",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a1900b29da15b974fb0c",
       "name": "LB | contract.open_from_request",
-      "version": 0,
+      "version": 2,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a21ce88be842a131aa2f",
       "name": "LB | review.start",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a26a0b29da15b9799184",
       "name": "LB | review.decide_clause",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a2b0ee6a624e0e15f782",
       "name": "LB | review.complete",
-      "version": 1,
+      "version": 2,
       "stale": false
     },
     {
@@ -116,6 +116,146 @@
       "kind": "automation",
       "id": "6ae1ad46c683b83e43c3378f",
       "name": "LB | intake.resolve_actor",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adca356a9322f77ca4a336b",
+      "name": "Legal Intake | Create Request",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adca357a9322f77ca4a339d",
+      "name": "Legal Intake | Get Request",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adca4087922217b4163b707",
+      "name": "Legal Intake | List Requests",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adca4097922217b4163b717",
+      "name": "Legal Intake | Update Field",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adcfd7f230de622dde3affc",
+      "name": "Legal Intake | Update Draft",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add009bf14ba609d4f885d9",
+      "name": "Legal Intake | Change Deal Team",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add009a4c0e205463f23018",
+      "name": "Legal Intake | Add Note",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add009cf14ba609d4f88640",
+      "name": "Legal Intake | Change Comment",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6addd56ffabd1f57db884308",
+      "name": "Legal Intake | Signing",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adde3a9fabd1f57db8a6177",
+      "name": "Legal Intake | Settings",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add09274c0e205463f33859",
+      "name": "Legal Intake | List Templates",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adcef0b3eb44e40e00be9a4",
+      "name": "Legal Intake | Before Turn",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adf523fdc9159704c39f9f3",
+      "name": "Legal Intake | After Turn",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adf4d01dc9159704c386e3d",
+      "name": "Legal Document | Doc API",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6adf4d0a923f9d23880fb640",
+      "name": "Legal Document | Save Version",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add049ef14ba609d4f9200e",
+      "name": "Legal Document | Change",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add049cf14ba609d4f92000",
+      "name": "Legal Document | Add",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add049d4c0e205463f2d4de",
+      "name": "Legal Document | Compare",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6add049f4c0e205463f2d4f5",
+      "name": "Legal Document | Export",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6addd575fabd1f57db8843f2",
+      "name": "Legal Document | Approval",
       "version": 0,
       "stale": false
     },
@@ -193,7 +333,7 @@
       "kind": "object",
       "id": "OBJ_lb_contract",
       "name": "LB Contract",
-      "version": 1,
+      "version": 3,
       "stale": false
     },
     {
@@ -222,6 +362,48 @@
       "id": "OBJ_lb_document_version",
       "name": "LB Document Version",
       "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "legal_request",
+      "name": "Legal | Request",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "legal_intake_settings",
+      "name": "Legal | Intake settings",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "legal_activity",
+      "name": "Legal | Activity",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "legal_document",
+      "name": "Legal | Document",
+      "version": 4,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "legal_comment",
+      "name": "Legal | Comment",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "legal_template",
+      "name": "Legal | Template",
+      "version": 0,
       "stale": false
     }
   ],
@@ -790,8 +972,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request",
-        "name": "LB Request"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -835,8 +1017,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request",
-        "name": "LB Request"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -846,12 +1028,27 @@
         "kind": "automation",
         "id": "6ae1a1900b29da15b974fb0c",
         "name": "LB | contract.open_from_request",
-        "part": "node Read any contract already opened from it"
+        "part": "node Read the members, to match the submitter by email"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_contract",
-        "name": "LB Contract"
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the counterparties, to match by name"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_counterparty",
+        "name": "LB Counterparty"
       },
       "via": "storage read",
       "fields": []
@@ -912,6 +1109,111 @@
         "kind": "object",
         "id": "OBJ_lb_contract",
         "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Write the contract key back to the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Log the opening on the request's activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the request's documents"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the contract's document rows that already exist"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the contract's version rows that already exist"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_document_version",
+        "name": "LB Document Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the contract's document row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the document's version row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_document_version",
+        "name": "LB Document Version"
       },
       "via": "storage write",
       "fields": []
@@ -1120,12 +1422,12 @@
         "kind": "automation",
         "id": "6ae1a21ce88be842a131aa2f",
         "name": "LB | review.start",
-        "part": "node Read the highest activity seq for this contract or its request"
+        "part": "node Find the legal request on this contract"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1139,38 +1441,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage write",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a21ce88be842a131aa2f",
-        "name": "LB | review.start",
-        "part": "node Read the highest activity seq again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a21ce88be842a131aa2f",
-        "name": "LB | review.start",
-        "part": "node Log the activity again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []
@@ -1300,12 +1572,12 @@
         "kind": "automation",
         "id": "6ae1a26a0b29da15b9799184",
         "name": "LB | review.decide_clause",
-        "part": "node Read the highest activity seq for this contract or its request"
+        "part": "node Find the legal request on this contract"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1319,38 +1591,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage write",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a26a0b29da15b9799184",
-        "name": "LB | review.decide_clause",
-        "part": "node Read the highest activity seq again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a26a0b29da15b9799184",
-        "name": "LB | review.decide_clause",
-        "part": "node Log the activity again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []
@@ -1435,12 +1677,12 @@
         "kind": "automation",
         "id": "6ae1a2b0ee6a624e0e15f782",
         "name": "LB | review.complete",
-        "part": "node Read the highest activity seq for this contract or its request"
+        "part": "node Find the legal request on this contract"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1454,38 +1696,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage write",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a2b0ee6a624e0e15f782",
-        "name": "LB | review.complete",
-        "part": "node Read the highest activity seq again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a2b0ee6a624e0e15f782",
-        "name": "LB | review.complete",
-        "part": "node Log the activity again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []
@@ -2350,6 +2562,1826 @@
         "name": "LB Request"
       },
       "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_template",
+        "name": "Legal | Template"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca357a9322f77ca4a339d",
+        "name": "Legal Intake | Get Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca357a9322f77ca4a339d",
+        "name": "Legal Intake | Get Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca357a9322f77ca4a339d",
+        "name": "Legal Intake | Get Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca357a9322f77ca4a339d",
+        "name": "Legal Intake | Get Request",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4087922217b4163b707",
+        "name": "Legal Intake | List Requests",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4097922217b4163b717",
+        "name": "Legal Intake | Update Field",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4097922217b4163b717",
+        "name": "Legal Intake | Update Field",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4097922217b4163b717",
+        "name": "Legal Intake | Update Field",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4097922217b4163b717",
+        "name": "Legal Intake | Update Field",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "service_hub_case",
+        "name": null
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "e_ai_agent_conversation_state",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcfd7f230de622dde3affc",
+        "name": "Legal Intake | Update Draft",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "689aed17aebbc06353598193",
+        "name": null
+      },
+      "via": "call node",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009bf14ba609d4f885d9",
+        "name": "Legal Intake | Change Deal Team",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009bf14ba609d4f885d9",
+        "name": "Legal Intake | Change Deal Team",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009bf14ba609d4f885d9",
+        "name": "Legal Intake | Change Deal Team",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009a4c0e205463f23018",
+        "name": "Legal Intake | Add Note",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009a4c0e205463f23018",
+        "name": "Legal Intake | Add Note",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009cf14ba609d4f88640",
+        "name": "Legal Intake | Change Comment",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009cf14ba609d4f88640",
+        "name": "Legal Intake | Change Comment",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009cf14ba609d4f88640",
+        "name": "Legal Intake | Change Comment",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009cf14ba609d4f88640",
+        "name": "Legal Intake | Change Comment",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009cf14ba609d4f88640",
+        "name": "Legal Intake | Change Comment",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009cf14ba609d4f88640",
+        "name": "Legal Intake | Change Comment",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd56ffabd1f57db884308",
+        "name": "Legal Intake | Signing",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adde3a9fabd1f57db8a6177",
+        "name": "Legal Intake | Settings",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adde3a9fabd1f57db8a6177",
+        "name": "Legal Intake | Settings",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add09274c0e205463f33859",
+        "name": "Legal Intake | List Templates",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_template",
+        "name": "Legal | Template"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "service_hub_case",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "service_hub_message",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "67a31b86addac8605df79166",
+        "name": null
+      },
+      "via": "call node",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adcef0b3eb44e40e00be9a4",
+        "name": "Legal Intake | Before Turn",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "67a31b86addac8605df79166",
+        "name": null
+      },
+      "via": "call node",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "service_hub_case",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "e_artifact_detail",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "e_artifact_detail",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf523fdc9159704c39f9f3",
+        "name": "Legal Intake | After Turn",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*",
+        "error",
+        "ok"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "e_ai_agent_conversation_state",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adf4d0a923f9d23880fb640",
+        "name": "Legal Document | Save Version",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "689aed17aebbc06353598193",
+        "name": null
+      },
+      "via": "call node",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049ef14ba609d4f9200e",
+        "name": "Legal Document | Change",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049ef14ba609d4f9200e",
+        "name": "Legal Document | Change",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049ef14ba609d4f9200e",
+        "name": "Legal Document | Change",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_template",
+        "name": "Legal | Template"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049cf14ba609d4f92000",
+        "name": "Legal Document | Add",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049d4c0e205463f2d4de",
+        "name": "Legal Document | Compare",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049f4c0e205463f2d4f5",
+        "name": "Legal Document | Export",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049f4c0e205463f2d4f5",
+        "name": "Legal Document | Export",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add049f4c0e205463f2d4f5",
+        "name": "Legal Document | Export",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "*"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd575fabd1f57db8843f2",
+        "name": "Legal Document | Approval",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd575fabd1f57db8843f2",
+        "name": "Legal Document | Approval",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd575fabd1f57db8843f2",
+        "name": "Legal Document | Approval",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6addd575fabd1f57db8843f2",
+        "name": "Legal Document | Approval",
+        "part": "node Storage"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
       "fields": []
     }
   ],

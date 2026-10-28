@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && oxlint -A correctness src && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "oxlint",
     "preview": "vite preview",
     "prepare": "bun scripts/install-hooks.mjs || true"
@@ -46,6 +48,7 @@
     "@vitejs/plugin-react": "^6.0.1",
     "oxlint": "^1.70.0",
     "typescript": "^7.0.1-rc",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "vitest": "^5.0.5"
   }
 }

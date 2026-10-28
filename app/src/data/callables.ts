@@ -331,3 +331,111 @@ export const IMPORT_PLAYBOOKS_FROM_EB = {
   overridable: ["artifact_ids", "owner_member_key", "key_prefix"],
 } as const
 // <<< callable 6ae1a3d90b29da15b98ab40e
+
+// >>> callable 6adca356a9322f77ca4a336b
+export const LEGAL_CREATE_REQUEST = {
+  id: "e_6ae1e996a6043b291a586939",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6adca356a9322f77ca4a336b",
+  storedInputs: {
+  "automationId": "6adca356a9322f77ca4a336b",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "title": "{{title}}",
+    "type": "{{type}}",
+    "detail": "{{detail}}",
+    "submitterName": "{{submitterName}}",
+    "submitterEmail": "{{submitterEmail}}",
+    "team": "{{team}}",
+    "source": "{{source}}",
+    "where": "{{where}}",
+    "paper": "{{paper}}",
+    "counterparty": "{{counterparty}}",
+    "counterpartyName": "{{counterpartyName}}",
+    "address": "{{address}}",
+    "deal": "{{deal}}",
+    "dealName": "{{dealName}}",
+    "files": "{{files}}",
+    "templateIds": "{{templateIds}}",
+    "thread": "{{thread}}",
+    "urgent": "{{urgent}}",
+    "received": "{{received}}",
+    "route": "{{route}}",
+    "requestId": "{{requestId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["title", "type", "detail", "submitterName", "submitterEmail", "team", "source", "where", "paper", "counterparty", "counterpartyName", "address", "deal", "dealName", "files", "templateIds", "thread", "urgent", "received", "route", "requestId"],
+} as const
+// <<< callable 6adca356a9322f77ca4a336b
+
+// >>> callable 6adca4097922217b4163b717
+export const LEGAL_UPDATE_FIELD = {
+  id: "e_6ae1e997e5de100499345298",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6adca4097922217b4163b717",
+  storedInputs: {
+  "automationId": "6adca4097922217b4163b717",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "field": "{{field}}",
+    "value": "{{value}}",
+    "name": "{{name}}",
+    "force": "{{force}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "field", "value", "name", "force"],
+} as const
+// <<< callable 6adca4097922217b4163b717
+
+// >>> callable 6add009a4c0e205463f23018
+export const LEGAL_ADD_NOTE = {
+  id: "e_6ae1e997a6043b291a586994",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6add009a4c0e205463f23018",
+  storedInputs: {
+  "automationId": "6add009a4c0e205463f23018",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "kind": "{{kind}}",
+    "text": "{{text}}",
+    "to": "{{to}}",
+    "via": "{{via}}",
+    "mentions": "{{mentions}}",
+    "ref": "{{ref}}",
+    "attachments": "{{attachments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "kind", "text", "to", "via", "mentions", "ref", "attachments"],
+} as const
+// <<< callable 6add009a4c0e205463f23018
+
+// >>> callable 6add049cf14ba609d4f92000
+export const LEGAL_DOCUMENT_ADD = {
+  id: "e_6ae1e997e5de1004993452df",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6add049cf14ba609d4f92000",
+  storedInputs: {
+  "automationId": "6add049cf14ba609d4f92000",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "documentId": "{{documentId}}",
+    "file": "{{file}}",
+    "whose": "{{whose}}",
+    "name": "{{name}}",
+    "templateKey": "{{templateKey}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "documentId", "file", "whose", "name", "templateKey"],
+} as const
+// <<< callable 6add049cf14ba609d4f92000

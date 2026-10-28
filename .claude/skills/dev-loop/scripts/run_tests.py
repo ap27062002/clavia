@@ -49,6 +49,16 @@ every file, so no test writer has to learn again how to make the same test data.
 Inside any input or expected value, "${name}" is a saved value, a file or `_vars.json` value, or
 "${run}", a tag unique to this run (name test records "QA ${run} ..." so they can be found and removed),
 or "${row}", the row's id (rows run 4 at a time, so a shared setup names its records with it).
+
+Steps run in order, one after another; only rows run at the same time. So a row cannot test a race
+(two calls at once, one may win): its second call always starts after the first has finished, and
+it passes without testing the race. A row marked "concurrent": true is refused (exit 2), never run.
+Name that rule "proved by code read" instead.
+
+Sign-in check, before any browser step or deployed run:
+    python3 <plugin>/skills/dev-loop/scripts/run_tests.py --check-sign-in
+Exit 0: `<frontend>/.env` has APP_AUTH_TOKEN, and `<frontend>/.env.local` has TEST_SESSION_HOST (a test
+tenant) and TEST_SESSION_COOKIE. Exit 2 names each one that is missing or wrong.
 """
 import argparse
 import concurrent.futures
@@ -300,6 +310,30 @@ def app_data_sources(app=os.path.join(FRONTEND, "src", "data")):
     return found
 
 
+def is_test_host(host):
+    return any(word in host for word in ("uat", "qa", "orbit"))
+
+
+def sign_in_problems(roots=None):
+    """Why a browser step or a deployed run cannot sign in, one line each. Empty means it can."""
+    roots = sign_in_roots() if roots is None else roots
+    folder = _S.get("folders.frontend")
+    env = read_env(*[os.path.join(root, folder, ".env") for root in roots])
+    local = read_env(*[os.path.join(root, folder, ".env.local") for root in roots])
+    problems = []
+    if not env.get("APP_AUTH_TOKEN"):
+        problems.append(f"{folder}/.env has no APP_AUTH_TOKEN: the dev server sends it on every call the "
+                        "browser makes; ask the platform to refresh .env once, never make one up")
+    host, cookie = local.get("TEST_SESSION_HOST", ""), local.get("TEST_SESSION_COOKIE", "")
+    if not host or not cookie:
+        problems.append(f"{folder}/.env.local needs TEST_SESSION_HOST and TEST_SESSION_COOKIE: the browser's "
+                        "_at sign-in cookie and --mode deployed both use them; copy a fresh _at cookie from a "
+                        "signed-in session on the test tenant")
+    elif not is_test_host(host):
+        problems.append(f"TEST_SESSION_HOST {host} does not look like a test tenant; refusing")
+    return problems
+
+
 def call_deployed(automation, inputs, data_source):
     """Run the deployed version through the app's own endpoint, as the signed-in test user."""
     if not data_source:
@@ -308,7 +342,7 @@ def call_deployed(automation, inputs, data_source):
     host, cookie = env.get("TEST_SESSION_HOST", ""), env.get("TEST_SESSION_COOKIE", "")
     if not host or not cookie:
         raise SystemExit("run_tests: <frontend>/.env.local needs TEST_SESSION_HOST and TEST_SESSION_COOKIE (see <frontend>/.env.sample)")
-    if "uat" not in host and "qa" not in host and "orbit" not in host:
+    if not is_test_host(host):
         raise SystemExit(f"run_tests: {host} does not look like a test tenant; refusing")
     app = env.get("VITE_APPLICATION_ID", "")
     body = {"id": data_source["id"],
@@ -445,18 +479,34 @@ def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_
 
 def main(argv=None, call=None, read=read_record):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--mode", choices=["draft", "deployed"], required=True)
+    ap.add_argument("--mode", choices=["draft", "deployed"])
+    ap.add_argument("--check-sign-in", action="store_true", help="only check the sign-in files; run nothing")
     ap.add_argument("--automation", action="append", default=[], help="an automation id; repeat for more; default all")
     ap.add_argument("--rule", help="only rows for this book rule id")
     ap.add_argument("--ticket", help="only rows for this ticket, e.g. TB-289")
     ap.add_argument("--tests", default=os.path.join(ROOT, "tests", "automations"))
     ap.add_argument("--out", default=os.path.join(str(_S.folder("work")), "test-runs", "latest"))
     a = ap.parse_args(argv)
+    if a.check_sign_in:
+        problems = sign_in_problems()
+        for p in problems:
+            print(f"run_tests: no sign-in: {p}", file=sys.stderr)
+        if not problems:
+            print("run_tests: the sign-in files are in place for a test tenant")
+        return 2 if problems else 0
+    if not a.mode:
+        ap.error("--mode is required")
 
     suites = load_suites(a.tests, set(a.automation))
     missing = set(a.automation) - {s["automation"] for s in suites}
     if missing:
         print(f"run_tests: no test file for {', '.join(sorted(missing))} in {a.tests}", file=sys.stderr)
+        return 2
+    racing = [r["id"] for s in suites for r in s.get("rows", []) if r.get("concurrent")]
+    if racing:
+        print(f"run_tests: refusing rows marked concurrent: {', '.join(racing)}. This harness runs a row's "
+              "steps one after another, so a race test passes without testing the race. Name the rule "
+              "\"proved by code read\" instead.", file=sys.stderr)
         return 2
     shared = os.path.join(a.tests, "_vars.json")
     shared_vars = json.load(open(shared, encoding="utf-8")) if os.path.exists(shared) else {}

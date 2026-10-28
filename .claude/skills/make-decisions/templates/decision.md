@@ -17,6 +17,9 @@ status: agreed
      differs_from_reference: needed only when chosen is not reference_option. The reference is the floor.
      door_tests: one line per test, "yes" or "no" and a reason. Compare with what the book's rules say today.
        Any "yes" makes the door one-way.
+       A pick whose changes: name a field or thing also answers "- permanent: yes|no, <reason>": can that stored
+       shape change later on this platform? A "no" cites platform.permanent in product-book.json. Unanswered
+       is one-way (check.py D7).
      topic_words: optional; more words for the reference page search.
      changes: the ids the pick changes. A pick that keeps today: changes: [] and keeps_today: <why> (check.py D26).
        A pick that names nothing it changes lands nowhere: no later step builds it.

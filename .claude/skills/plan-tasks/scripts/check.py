@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Checks tasks.md of one slice against its rows, proofs, read limits and size.
 
-    python3 <plugin>/skills/plan-tasks/scripts/check.py <book-dir> <slice-dir> [--final] [--full]
+    python3 <plugin>/skills/plan-tasks/scripts/check.py <book-dir> <slice-dir> [--final] [--full] [--inventory <path>]
 
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing items>
---final also needs tasks-review.md from a fresh size checker, with verdict pass (P15).
+--final also needs tasks-review.md from a fresh size checker, with verdict pass, and a judged: hash
+equal to tasks.md now (P15).
 --full prints every failing item under its line.
 Exit code 1 when any blocking check counts more than 0.
 """
@@ -14,10 +15,13 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
+from judged import judged_fault  # noqa: E402
 from common import (AGENT_OF_KIND, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_TEST_AGENT, KINDS,  # noqa: E402
-                    ORACLE_PARTS, SCREEN_TEST_AGENT, SIDE, entity_kind, BUILD_LAYERS, CAP, LAYERS, Q_ID, SRC,
-                    TASK_ID, TASKS_HEADINGS, blank, cell_list, load_json, md, number, parse, range_of, read,
-                    read_limits, read_tasks, rows_to_cover, rule_limits, shape, size_from, size_value)
+                    MAKES_HELPER, ORACLE_PARTS, SCREEN_TEST_AGENT, SEARCHED, SIDE, entity_kind, BUILD_LAYERS, CAP,
+                    LAYERS, Q_ID, SRC, TASK_ID, TASKS_HEADINGS, blank, cell_list, ids_of_kind, inventory_path,
+                    load_json, md, number, parse, quote_found, range_of, read, read_limits, read_tasks,
+                    rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases)
 # P04 checks the test agent rule from the proofs.md cells itself. It never calls test_agents,
 # the code that picks the agent (LINE.md, lesson 9: a check never calls the code it checks).
 
@@ -30,7 +34,7 @@ def part_of(B, rid):
     return t["rel"].split("/")[0] if t else None
 
 
-def run(book, slice_dir, final=False):
+def run(book, slice_dir, final=False, inventory=None):
     B = parse(book)
     R = rows_to_cover(B, slice_dir)
     rows, proofs = R["rows"], R["proofs"]
@@ -196,6 +200,11 @@ def run(book, slice_dir, final=False):
             elif it["layer"] != t["layer"]:
                 bad.append(f"{t['id']}: layer {t['layer']}, but {t['entity']} is {it['layer']} in section 2")
     used = {t["entity"] for t in tasks}
+    inv_p = inventory_path(slice_dir, inventory)
+    inv = load_json(inv_p) if os.path.exists(inv_p) else None
+    if inv is None:
+        bad.append(f"{inv_p} is missing: run write-prd's code reader, or pass --inventory")
+    alias_map = source_aliases(inv, [book], os.path.dirname(inv_p))
     for name, it in items.items():
         if not entity_kind(name):
             bad.append(f"section 2: entity '{name}' is not '<kind>: <name>'")
@@ -203,7 +212,27 @@ def run(book, slice_dir, final=False):
             bad.append(f"section 2: no task works on {name}")
         if blank(it["source"]) or blank(it["why it is touched"]):
             bad.append(f"section 2: {name} has a blank source or reason")
-    add("P06", True, "every task names its entity; every build item in section 2 has a task", bad)
+        elif why := quote_found(it["source"], alias_map):
+            bad.append(f"section 2: {name} source does not resolve: {why}")
+        iid = it["inventory id"]
+        if inv is not None and not iid.lower().startswith("new") and iid not in ids_of_kind(inv, entity_kind(name)):
+            bad.append(f"section 2: {name} names inventory id '{iid}', which inventory.json has no "
+                       f"{entity_kind(name) or 'such'} entry for; copy the id from inventory.json, or write 'new, "
+                       f"searched: <pattern> in <folders>'")
+    add("P06", True, "every task names its entity; every build item in section 2 has a task, an inventory id "
+        "that resolves and a source quote found in its file", bad)
+
+    # P18 a new helper or item names the search for one that exists
+    bad = []
+    for t in tasks:
+        if MAKES_HELPER.search(t["task"]) and not SEARCHED.search(t["task"]):
+            bad.append(f"{t['id']}: makes a new {MAKES_HELPER.search(t['task']).group(0).split()[-1]} but names no "
+                       f"search; add 'searched: <pattern> in <folders>' to the task cell")
+    for name, it in items.items():
+        if it["inventory id"].lower().startswith("new") and not SEARCHED.search(it["inventory id"]):
+            bad.append(f"section 2: {name} is new but names no search; write 'new, searched: <pattern> in <folders>'")
+    add("P18", True, "every task or build item that makes something new names the search it ran for one "
+        "that exists", bad)
 
     # P12 feature and depth
     bad = list(size_faults)
@@ -369,9 +398,15 @@ def run(book, slice_dir, final=False):
                 bad.append(f"{rid}: source names {m.group(1)}, which the book does not have")
         elif not SRC.fullmatch(src):
             bad.append(f"{rid}: source '{src}' is not alias:path:line \"quote\" or see <id>")
+        elif why := quote_found(src, alias_map):
+            bad.append(f"{rid}: source does not resolve: {why}")
         if blank(r["why no build"]):
             bad.append(f"{rid}: why no build is blank")
-    add("P13", True, "every row that needs no build says why, with a source", bad)
+        if blank(r["input that makes it run"]):
+            bad.append(f"{rid}: no input that makes the code run (a record, a route or a test); code read is not "
+                       f"proof that it does the job")
+    add("P13", True, "every row that needs no build says why, with a source that resolves and the input that "
+        "makes it run", bad)
 
     # P16 rows from chg.md and decisions exist
     bad = []
@@ -400,13 +435,16 @@ def run(book, slice_dir, final=False):
             bad.append(f"review saw {rv.get('task_count')} tasks; tasks.md has {len(tasks)}")
         if depth and range_of(str(rv.get("range"))) != tuple(size["range"]):
             bad.append(f"review saw range '{rv.get('range')}'; now {size['range'][0]} to {size['range'][1]}")
+        stale = judged_fault(rv.get("judged"), [path])
+        if stale:
+            bad.append(stale)
         if not rv.get("reviewed_by") or rv.get("reviewed_by") == fm.get("planned_by"):
             bad.append("reviewed_by is blank or is the planner; the size checker must be a fresh agent")
         goes = (rv.get("goes_to") or "").strip()
         if goes and goes != "none":
             bad.append(f"the size checker sends the slice back to {goes}: only that step can fix it "
                        "(LINE.md lesson 7); the review rounds start again after it")
-    add("P15", final, "a fresh size checker passed this exact plan", bad)
+    add("P15", final, "a fresh size checker passed this exact plan (its judged: hash matches tasks.md)", bad)
 
     # reports
     proved = {r for rs in proofs.values() for r in rs}
@@ -430,8 +468,10 @@ def main():
     ap.add_argument("slice_dir")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--full", action="store_true")
+    ap.add_argument("--inventory", help="the code reader's inventory.json (default: <work>/inventory.json, two "
+                    "folders above the slice folder)")
     a = ap.parse_args()
-    checks, n, size = run(a.book, a.slice_dir, a.final)
+    checks, n, size = run(a.book, a.slice_dir, a.final, a.inventory)
     failed = False
     for cid, blocking, name, items in checks:
         print(f"{cid} {'block' if blocking else 'report'} {len(items)} {'; '.join(items[:5])}".rstrip()

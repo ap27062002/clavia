@@ -262,6 +262,9 @@ export function WidgetsPage({ isNew, id, name }: { isNew: boolean; id: string; n
     if (treeConnected()) return setMoving(true)
     toast("Moving isn't available yet")
   }
+  const onRemove = () => {
+    if (tree.count > 0) return toast.error(`${name} is used by ${tree.count} forms and cannot be removed`)
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => { void write.run({ action: 'update', widget_id: id }) }, 700)
@@ -684,6 +687,18 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(c["actions"], ["static-list.clone"])
 
     # 4. labels: the button's own words beat its hint text; busy text is dropped
+    # #740: the words a screen says on its own, each with its source, for scan-gaps to compare with the book
+    def test_screen_texts(self):
+        texts = {r["text"]: r for r in self.inv["screen_texts"]}
+        self.assertIn("Moving isn't available yet", texts)
+        plain = texts["Moving isn't available yet"]
+        self.assertEqual((plain["kind"], plain["screen"], plain["built_from"]), ("toast", "widgets", []))
+        self.assertTrue(plain["source"].startswith('fe:pages/widgets.tsx:'), plain["source"])
+        self.assertIn("isn't available yet", plain["source"])
+        built = texts["<name> is used by <count> forms and cannot be removed"]
+        self.assertEqual((built["kind"], built["built_from"]), ("error", ["name", "count"]))
+        self.assertEqual(texts["Done"]["kind"], "toast")
+
     def test_labels(self):
         self.control("Sync Now")
         self.assertFalse([c for c in self.controls if "first" in c["label"]])

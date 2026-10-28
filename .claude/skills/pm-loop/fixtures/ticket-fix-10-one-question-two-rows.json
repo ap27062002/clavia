@@ -1,0 +1,7 @@
+{
+ "issue": {
+  "identifier": "FIX-10",
+  "title": "widget history rows [slice.widget-history]",
+  "description": "What is wrong today\nwidget.widget-history.r.staff-name: the audit row has no staff name.\nwidget.widget-history.r.contact-values: the activity row keeps a deleted contact's values.\n\nWhat it should do\nKeep both history rows as the book says.\n\nPM question\nThis slice touches a one-way door (privacy, 2 gap(s)). The book says: keep the history rows.\nA. Build it as the book decided: keep the history rows. (book's answer)\nB. Keep today's behaviour: history rows copy what they copy today.\n\nHow to check it\nunknown\n\nScreen\nno screen (backend only)\n\nWho starts\nPM"
+ }
+}

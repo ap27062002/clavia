@@ -4,10 +4,10 @@
 // for, the documents shared with them, and the messages between them. No
 // internal notes, no playbook. Address: /intake/<id>/requester
 //
-// What the requester may see is NOT decided here: every activity row carries `portal`,
-// set by the automation that wrote it, and this screen shows the rows where it is true.
-// A filter written in the browser ("hide notes") would be a guess about visibility that
-// the next activity kind quietly breaks.
+// What the requester may see is NOT decided here: every legal activity row the automations
+// write says whether it is `internal`, and this screen shows only the rows marked
+// `internal: false` (the adapter's `portal`). Documents likewise: only the ones legal
+// marked `shared` with the requester.
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -19,7 +19,8 @@ import {
   failureMessage,
   labelOf,
   memberName,
-  usePostRequestActivity,
+  samePerson,
+  useAddRequestNote,
   useRefresh,
   useRequest,
   useRequestActivity,
@@ -47,10 +48,11 @@ export default function RequesterPortal() {
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
   const { data: activityRows } = useRequestActivity(r?.id)
-  const { data: docRows } = useRequestDocuments(r?.id)
-  const documentIds = useMemo(() => (docRows ?? []).map((d) => d.id), [docRows])
-  const { data: versionRows } = useDocumentVersions(documentIds)
-  const { postActivity, isPending } = usePostRequestActivity()
+  const { data: allDocRows } = useRequestDocuments(r?.id)
+  // only what legal shared with the requester
+  const docRows = useMemo(() => (allDocRows ?? []).filter((d) => d.shared === true), [allDocRows])
+  const { data: versionRows } = useDocumentVersions(docRows)
+  const { addNote, isPending } = useAddRequestNote()
   const [answer, setAnswer] = useState('')
 
   if (loading) {
@@ -76,11 +78,16 @@ export default function RequesterPortal() {
     )
   }
 
-  const submitter = memberName(index, r.submitter)
-  const assignee = memberName(index, r.assignee)
+  const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
+  const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
   // what legal shared with them, as the automations marked it
   const said = (activityRows ?? []).filter((a) => a.portal === true)
-  const lastFromLegal = [...said].reverse().find((a) => a.who !== r.submitter)
+  const isRequester = (a: (typeof said)[number]) =>
+    samePerson(
+      { userId: a.who_user_id, email: a.who_email },
+      { userId: r.submitter_user_id, email: r.submitter_email },
+    )
+  const lastFromLegal = [...said].reverse().find((a) => !isRequester(a))
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
   const via = r.source ? `${labelOf(SOURCE_LABEL, r.source).toLowerCase()} it came in on` : 'email'
 
@@ -88,10 +95,10 @@ export default function RequesterPortal() {
     const body = answer.trim()
     if (!body || isPending) return
     try {
-      const result = await postActivity({ requestKey: r.request_key, kind: 'reply', body })
-      refresh(ENTITY.requestActivity, ENTITY.request)
+      await addNote({ id: r.id, kind: 'reply', text: body })
+      refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setAnswer('')
-      toast.success(result.message || `Sent to ${assignee ? assignee.split(' ')[0] : 'legal'}`)
+      toast.success(`Sent to ${assignee ? assignee.split(' ')[0] : 'legal'}`)
     } catch (failure) {
       toast.error(failureMessage(failure, 'Your answer could not be sent.'))
     }
@@ -161,8 +168,8 @@ export default function RequesterPortal() {
         <section>
           <h2 className="rqo-h">Documents</h2>
           <div className="rqo-docs">
-            {(docRows ?? []).length ? (
-              (docRows ?? []).map((d) => {
+            {docRows.length ? (
+              docRows.map((d) => {
                 const versions = (versionRows ?? []).filter((v) => v.document === d.id)
                 const latest = versions[versions.length - 1]
                 return (
@@ -186,7 +193,7 @@ export default function RequesterPortal() {
           <div className="rqo-talk">
             {said.length === 0 && <p className="rqo-none">No messages yet.</p>}
             {[...said].reverse().map((a) => {
-              const mine = a.who === r.submitter
+              const mine = isRequester(a)
               return (
                 <div key={a.id} className={`rqo-msg${mine ? ' is-you' : ' is-legal'}`}>
                   <div className="rqo-msg-h">

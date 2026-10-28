@@ -51,7 +51,7 @@ Four people build this skill at the same time. Each owns one folder. These are t
   ]
 }
 ```
-Rules: ids use the scheme in STRUCTURE.md. For each automation, only the highest saved version counts. Every row has a source with a short exact quote.
+Rules: each `sources[].root` is relative to the folder inventory.json is in (`readers/roots.py`). Ids use the scheme in STRUCTURE.md. For each automation, only the highest saved version counts. Every row has a source with a short exact quote.
 
 ## What check.py must enforce with an inventory (new, on top of the pilot's checks)
 - Every action page names at least one `started_from` that exists in the inventory. An action with none fails (the pilot invented a label Archive action).
@@ -60,7 +60,7 @@ Rules: ids use the scheme in STRUCTURE.md. For each automation, only the highest
 - Every inventory thing has a folder or a `not-written` reason.
 
 ## Page front matter (shared by templates, scripts, and agents)
-Every page starts with YAML front matter: `id`, `kind` (front | feature | thing | action | kinds | screens | decision | slices | proofs | change), `status` (draft | agreed | removed), plus kind-specific keys as in the pilot (`thing`, `verb`, `title`, `who_may`, `started_from`, `started_by`, `not_started_from`, `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`).
+Every page starts with YAML front matter: `id`, `kind` (front | feature | thing | action | kinds | screens | conventions | decision | slices | proofs | change), `status` (draft | agreed | removed), plus kind-specific keys as in the pilot (`thing`, `verb`, `title`, `who_may`, `started_from`, `started_by`, `not_started_from`, `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`).
 
 ## Work folder (added by the skill writer)
 Each run keeps its working files next to the book, in `<work>/`: `inventory.json`, the plan, notes, check output and review findings. Nothing in it is part of the book. Scripts never read it unless given a path.
@@ -78,7 +78,7 @@ Each run keeps its working files next to the book, in `<work>/`: `inventory.json
 - `proofs.md` has `kind: proofs` and one table `id | proves | setup | action | oracle | status | last run | source` (template `book/templates/proofs.md`, the same as `skills/write-proofs/templates/book-proofs.md`). The column is `proves`, never `proves (row ids)`. Only scripts write its rows (write-proofs `lock.py`, prove).
 - A decision page may name ids that live in the slice work folder, not in the book: the slice id, `hp.<slug>` hard parts, `q.<slug>` questions from `cases.md`, other rows `<action>.k.<case>` and history rows `<action>~<history id>`. K03 accepts them when only decision pages name them. K42 allows a sentence repeated across decision pages (each one stands alone), but not between a decision page and another page.
 - Built blocks are marked `made by build.py`.
-- Check ids: blocking K01-K65, F1-F4, INV1-INV4, D1-D3; report-only R01-R29. Without `--inventory`, INV checks print `skipped`. Without `--done`, D checks print `skipped`.
+- Check ids: blocking K01-K68, F1-F4, INV1-INV4, D1-D3; report-only R01-R29. Without `--inventory`, INV checks print `skipped`. Without `--done`, D checks print `skipped`.
 - F2 blocks a history row that copies a field marked personal, unless a conflict row (or a rule with status `conflict`) on the same page names that history row and an open question. The question names it when its `blocks` lists the history row. Then F2 passes and R14 lists the row, the fields and the question, so the finding shows in every check output. F2 reads 4 places: field ids in `copies fields` (other ids there, like a decision id, are skipped); field ids in `record written`; when `record written` says `itself` (the record is the thing's own row), every personal field of that thing in the `writes_fields` of the actions in its `action` cell; and field ids in the text of a ripple row that speaks of an audit, history, log or activity row.
 - A rule block may have `status: removed` (kept for its history). K08 blocks a ripple or part-way row on a live page that names a removed rule.
 - K13 skips an action page with `status: removed`.
@@ -114,4 +114,8 @@ Each run keeps its working files next to the book, in `<work>/`: `inventory.json
 - K03 skips `.md` and `.json` file names, and any dotted name the book writes as code somewhere (a right like `asset.write`).
 - A decision page's front matter `reference:` counts like the block key (K46 read only the block before).
 - Change block, optional key `bug: bug.<slug>`: the line's book bug this change fixes. Any other shape fails K05.
+- A rule that holds on every screen (how a date, an empty list, a refusal reason or a deleted linked item is shown) lives on a conventions page, `conventions/<area>.md`, kind `conventions`, id `conv.<area>` (template `book/templates/conventions.md`). Its rules are `conv.<area>.r.<slug>` and its examples `conv.<area>.x.<slug>`; every rule check reads them like any other rule, and K32 lets this page kind hold rules. A screen text row cites such a rule in its `rule` cell. check-today's C9 refuses a change note row that says a rule holds on every screen and is not a `conv.` rule.
+- K68: every row that names a rule a decision's `changes` lists is itself in `changes`, or names that decision (a reversed rule must not leave a keep row, state row or ripple row saying the old thing). Case rows only point at a rule and are skipped.
+- K62: one stored name (`stored as`) on 2 or more things has the same type, personal mark and 'holds ids of' targets on each, or a conflict row on one of the pages names the field id or the stored name. A json field with one stored name on 2 things always blocks: the shared JSON shape is a thing of its own.
+- inventory `screen_texts` (unifyapps reader, frontend.py `texts()`): the words a screen says on its own, one row each: `screen`, `kind` (`toast`, `error`, `message`, `tooltip`, `built`), `text` with every `${expr}` written as `<name>`, `built_from` (those names), `source`. scan-gaps find.py compares them with the book's `.t.` rows: a row the screen repeats with nearly the same words is a `rule-differs` candidate.
 - Frames inventory (`stack: "frames"`): `sources[].alias` is `fig`, rooted at the out folder; `inputs` lists each input file with `read_by: figma | eye`; extra sections `screens` and `screen_texts`; controls carry `type`, `screen`, `frame`, `node`, `read_by`, and `calls` is an action id, `opens screen.<id>`, `no action: closes or leaves the screen`, or `unknown`; things carry `guessed`; `gaps` has `controls_no_action`, `things_guessed`, `frames_no_thing`, `read_by_eye`, `files_skipped`. `automations`, `kinds` and `json_id_paths` are empty lists.

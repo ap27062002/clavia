@@ -1,0 +1,628 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_activity",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_activity",
+  "version": 1,
+  "cachedAt": "2026-10-28T12:19:06.726Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "legal_activity",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 14,
+    "createdTime": 1793182179258,
+    "deleted": false,
+    "description": "One line of a request's history: who did or said what, when.",
+    "id": "legal_activity",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "requestId": {
+          "ui:widget": "LookupWidget",
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_request",
+              "type": "ByQuery"
+            }
+          }
+        },
+        "ui:order": [
+          "requestId",
+          "who",
+          "ev",
+          "what",
+          "internal",
+          "via",
+          "to",
+          "ref",
+          "msg",
+          "rule",
+          "attachments",
+          "mentions",
+          "at",
+          "contractId"
+        ]
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "title": "Request",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "who": {
+            "type": "object",
+            "title": "Person",
+            "additionalProperties": true,
+            "properties": {
+              "userId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "team": {
+                "type": "string"
+              }
+            }
+          },
+          "ev": {
+            "type": "string",
+            "title": "Event",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "submit",
+                "title": "Submitted"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              },
+              {
+                "const": "assign",
+                "title": "Assigned"
+              },
+              {
+                "const": "version",
+                "title": "Version"
+              },
+              {
+                "const": "status",
+                "title": "Status"
+              },
+              {
+                "const": "email",
+                "title": "Email"
+              },
+              {
+                "const": "team",
+                "title": "Team"
+              },
+              {
+                "const": "event",
+                "title": "Event"
+              },
+              {
+                "const": "reply",
+                "title": "Reply"
+              },
+              {
+                "const": "note",
+                "title": "Note"
+              },
+              {
+                "const": "field",
+                "title": "Field changed"
+              }
+            ]
+          },
+          "what": {
+            "type": "string",
+            "title": "What",
+            "format": "textarea",
+            "searchable": true
+          },
+          "internal": {
+            "type": "boolean",
+            "title": "Internal",
+            "filterable": true,
+            "sortable": true
+          },
+          "via": {
+            "type": "string",
+            "title": "Channel",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "to": {
+            "type": "string",
+            "title": "To",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "ref": {
+            "type": "object",
+            "title": "Reference",
+            "additionalProperties": true,
+            "properties": {
+              "docId": {
+                "type": "string"
+              },
+              "v": {
+                "type": "integer"
+              }
+            }
+          },
+          "msg": {
+            "type": "object",
+            "title": "Message",
+            "additionalProperties": true,
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "attachments": {
+            "type": "array",
+            "title": "Attachments",
+            "items": {
+              "type": "object",
+              "title": "File",
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "number"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "mentions": {
+            "type": "array",
+            "title": "Mentions",
+            "items": {
+              "type": "string"
+            }
+          },
+          "at": {
+            "type": "integer",
+            "title": "At",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "contractId": {
+            "type": "string",
+            "title": "Contract",
+            "description": "set when the activity belongs to a contract review",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            },
+            "foreignKeyConstraintEnforced": false
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793189767104,
+    "lcName": "legal | activity",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.requestId",
+              "type": 1
+            },
+            {
+              "field": "properties.at",
+              "type": 1
+            }
+          ],
+          "name": "request_at",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.contractId",
+              "type": 1
+            },
+            {
+              "field": "properties.at",
+              "type": 1
+            }
+          ],
+          "name": "contract_at",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "requestId",
+        "who",
+        "who.name",
+        "who.team",
+        "who.userId",
+        "who.email",
+        "ev",
+        "what",
+        "internal",
+        "via",
+        "to",
+        "ref",
+        "ref.docId",
+        "ref.v",
+        "msg",
+        "msg.subject",
+        "msg.body",
+        "rule",
+        "attachments",
+        "attachments.size",
+        "attachments.sourceType",
+        "attachments.name",
+        "attachments.source",
+        "attachments.mimeType",
+        "attachments.fileType",
+        "attachments.url",
+        "mentions",
+        "at",
+        "contractId"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [
+        {
+          "key": "properties.requestId",
+          "referenceType": "legal_request"
+        },
+        {
+          "key": "properties.contractId",
+          "referenceType": "OBJ_lb_contract"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "requestId",
+        "ev",
+        "what",
+        "via",
+        "to",
+        "rule",
+        "contractId"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1793189767104,
+    "name": "Legal | Activity",
+    "ownerUserId": 86073,
+    "packaged": false,
+    "pluralName": "Legal | Activity",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "title": "Request",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "who": {
+            "type": "object",
+            "title": "Person",
+            "additionalProperties": true,
+            "properties": {
+              "userId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "team": {
+                "type": "string"
+              }
+            }
+          },
+          "ev": {
+            "type": "string",
+            "title": "Event",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "submit",
+                "title": "Submitted"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              },
+              {
+                "const": "assign",
+                "title": "Assigned"
+              },
+              {
+                "const": "version",
+                "title": "Version"
+              },
+              {
+                "const": "status",
+                "title": "Status"
+              },
+              {
+                "const": "email",
+                "title": "Email"
+              },
+              {
+                "const": "team",
+                "title": "Team"
+              },
+              {
+                "const": "event",
+                "title": "Event"
+              },
+              {
+                "const": "reply",
+                "title": "Reply"
+              },
+              {
+                "const": "note",
+                "title": "Note"
+              },
+              {
+                "const": "field",
+                "title": "Field changed"
+              }
+            ]
+          },
+          "what": {
+            "type": "string",
+            "title": "What",
+            "format": "textarea",
+            "searchable": true
+          },
+          "internal": {
+            "type": "boolean",
+            "title": "Internal",
+            "filterable": true,
+            "sortable": true
+          },
+          "via": {
+            "type": "string",
+            "title": "Channel",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "to": {
+            "type": "string",
+            "title": "To",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "ref": {
+            "type": "object",
+            "title": "Reference",
+            "additionalProperties": true,
+            "properties": {
+              "docId": {
+                "type": "string"
+              },
+              "v": {
+                "type": "integer"
+              }
+            }
+          },
+          "msg": {
+            "type": "object",
+            "title": "Message",
+            "additionalProperties": true,
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            }
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "attachments": {
+            "type": "array",
+            "title": "Attachments",
+            "items": {
+              "type": "object",
+              "title": "File",
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "number"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "mentions": {
+            "type": "array",
+            "title": "Mentions",
+            "items": {
+              "type": "string"
+            }
+          },
+          "at": {
+            "type": "integer",
+            "title": "At",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "contractId": {
+            "type": "string",
+            "title": "Contract",
+            "description": "set when the activity belongs to a contract review",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            },
+            "foreignKeyConstraintEnforced": false
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "intake"
+    ],
+    "version": 1,
+    "entityType": "ENTITY_TYPE"
+  }
+}

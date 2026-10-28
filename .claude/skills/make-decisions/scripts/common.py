@@ -110,6 +110,28 @@ def choice_text(b, steps):
     return "\n".join(parts)
 
 
+def permanence_faults(oid, b, facts=None):
+    """A two-way pick whose changes add, change or remove a field or thing must answer a 'permanent:' door line:
+    can that stored shape be changed later on this platform? A 'no' cites platform.permanent, the platform
+    facts list in product-book.json. Unanswered, or no list to check against, makes it one-way."""
+    stored = [i for i in md.as_list(b.get("changes")) if shape(i) in ("field", "thing")]
+    if not stored or b.get("door", "").strip() != "two-way":
+        return []
+    facts = settings.load().get("platform.permanent") if facts is None else facts
+    got = door_tests(b.get("door_tests", "")).get("permanent")
+    if not facts:
+        return [f"{oid}: changes stored shape {stored}, but product-book.json has no platform.permanent list to "
+                f"check it against; that makes it one-way"]
+    if not got:
+        return [f"{oid}: changes stored shape {stored} with no 'permanent: yes|no, <reason>' door line; an "
+                f"unanswered permanence question makes it one-way"]
+    if got[0] == "yes":
+        return [f"{oid}: 'permanent: yes' for {stored}; a stored shape that cannot change later is one-way"]
+    if "platform.permanent" not in got[1]:
+        return [f"{oid}: 'permanent: no' must cite platform.permanent, the platform facts it was checked against"]
+    return []
+
+
 def door_word_faults(oid, b, steps):
     """A two-way outcome whose text names a door: its door test for that group must name the words and say
     why they do not make it one-way. Else it is a one-way door."""

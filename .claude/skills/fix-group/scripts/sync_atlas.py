@@ -16,8 +16,8 @@ Book -> Atlas (`plan`):
   update_issue calls needed: one parent issue, one sub-issue per slice (Product category for a
   slice that needs a PM, UI/BE/UI+BE otherwise, guessed from `side` hints in cases.md if given,
   else left for the caller to set once tasks.md exists), and one sub-issue per open one-way
-  question the slices raise. A slice needing a PM always gets one explicit PM question in its
-  own description, with lettered options and the book's answer marked first (`pm_question_for`,
+  question the slices raise. A slice needing a PM always gets one explicit PM question per door
+  gap row in its own description, each with lettered options and the book's answer marked first (`pm_question_for`,
   read back by `skills/pm-loop/scripts/pm_question.py`) -- never a gap list with no question for
   the PM to answer. `--existing` is the {book_id: issueId} map an agent built by
   reading the project's issues' `book_id` custom field (fetch_issues) or, for an issue made
@@ -200,13 +200,16 @@ def decision_meta(book, decision_id):
 
 
 def pm_question_for(s, gaps_by_id, book=None):
-    """One explicit PM question for a slice that needs a PM answer, never a gap list with no
-    question (the "some PM tickets name no question" gap, the old shape).
+    """The PM questions for a slice that needs a PM answer: one per door gap row, never one
+    question over several rows (#920). Two rows can share a screen or a mechanism and still
+    need different answers -- whose data it is, who must decide, what keeping it costs -- so
+    one answer over both would write two decisions with one borrowed reason.
 
-    None when the slice needs no PM answer. Otherwise {question, options}: option A is always
-    the book's answer, first, marked "(book's answer)" so `pm_question.py`'s reader can find it
-    without guessing; option B is always "keep today's behaviour"; a slice with more than one
-    gap also gets option C, "do some of this slice's gaps but not others".
+    [] when the slice needs no PM answer. Otherwise [{book_id, question, options}], in gap
+    order. Each question's text starts with its own row's book id in backticks, which
+    `pm_question.py` reads back as the question's `about`. Option A is always that row's book
+    answer, first, marked "(book's answer)" so `pm_question.py`'s reader can find it without
+    guessing; option B is always "keep today's behaviour" for that row.
 
     `book`, when given, is read for two facts a gap row alone cannot settle (#841, #845):
     - the live decision's own `chosen` text replaces the gap row's `target_says` paraphrase,
@@ -220,47 +223,45 @@ def pm_question_for(s, gaps_by_id, book=None):
       faith (#841's "tighter and safer" incident -- the reference in fact allowed the wider
       behaviour, and nothing told the PM that).
 
-    With no `book`, this returns exactly what it always did: the gap row's own paraphrase,
-    unlabeled."""
+    With no `book`, option A is the gap row's own paraphrase, unlabeled."""
     if not s["needs_pm"]:
-        return None
+        return []
     rows = [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id]
-    if not rows:
-        return None
-    decided_rows = [r for r in rows if r["target_says"].startswith("[decided]")]
-    source_row = decided_rows[0] if decided_rows else rows[0]
-    book_answer = source_row["target_says"]
-    if book_answer.startswith("[decided]"):
-        book_answer = book_answer[len("[decided]"):].strip()
-    today_example = rows[0]["code_does"]
+    questions = []
+    for row in rows:
+        if row.get("severity") not in common.DOOR_SEVERITIES:
+            continue
+        book_answer = row["target_says"]
+        decided = book_answer.startswith("[decided]")
+        if decided:
+            book_answer = book_answer[len("[decided]"):].strip()
 
-    provenance = ""
-    if book and decided_rows:
-        meta = book_rule_meta(book, source_row["book_id"])
-        dmeta = decision_meta(book, meta["decision"])
-        if dmeta:
-            if dmeta["chosen"]:
-                book_answer = dmeta["chosen"]
-            decided_by = (dmeta["decided_by"] or "").strip()
-            if decided_by.lower() in ("", "agent", "none"):
-                provenance = (" -- recommended by an automated step, not yet reviewed by a "
-                               "named person")
-            else:
-                provenance = f" -- decided by {decided_by}"
-        if meta["sources"]:
-            provenance += f"; book cites {meta['sources'][0]}"
+        provenance = ""
+        if book and decided:
+            meta = book_rule_meta(book, row["book_id"])
+            dmeta = decision_meta(book, meta["decision"])
+            if dmeta:
+                if dmeta["chosen"]:
+                    book_answer = dmeta["chosen"]
+                decided_by = (dmeta["decided_by"] or "").strip()
+                if decided_by.lower() in ("", "agent", "none"):
+                    provenance = (" -- recommended by an automated step, not yet reviewed by a "
+                                   "named person")
+                else:
+                    provenance = f" -- decided by {decided_by}"
+            if meta["sources"]:
+                provenance += f"; book cites {meta['sources'][0]}"
 
-    question = (
-        f"This slice touches a one-way door ({s['severity']}, {len(rows)} gap(s)). "
-        f"The book says: {book_answer}"
-    )
-    options = [
-        {"letter": "A", "text": f"Build it as the book decided: {book_answer} (book's answer{provenance})"},
-        {"letter": "B", "text": f"Keep today's behaviour: {today_example}"},
-    ]
-    if len(rows) > 1:
-        options.append({"letter": "C", "text": "Do some of this slice's gaps but not others -- say which."})
-    return {"question": question, "options": options}
+        questions.append({
+            "book_id": row["book_id"],
+            "question": (f"`{row['book_id']}`: this gap touches a one-way door ({row['severity']}). "
+                         f"The book says: {book_answer}"),
+            "options": [
+                {"letter": "A", "text": f"Build it as the book decided: {book_answer} (book's answer{provenance})"},
+                {"letter": "B", "text": f"Keep today's behaviour: {row['code_does']}"},
+            ],
+        })
+    return questions
 
 
 def slice_description(module, s, gaps_by_id, book=None):
@@ -286,8 +287,7 @@ def slice_description(module, s, gaps_by_id, book=None):
         lines.append(f"- `{r['book_id']}`: {says}")
     lines.append("")
 
-    pmq = pm_question_for(s, gaps_by_id, book=book)
-    if pmq:
+    for pmq in pm_question_for(s, gaps_by_id, book=book):
         lines.append("**PM question**")
         lines.append(pmq["question"])
         for opt in pmq["options"]:
@@ -300,6 +300,12 @@ def slice_description(module, s, gaps_by_id, book=None):
         "holds no click-through steps; add them from the book's own examples/answers pages "
         "before a Dev/Designer picks this up, or leave this line as the open question it is."
     )
+    if is_screen_change:
+        lines.append(
+            f"Before the build, dev-loop's test writer turns these into rows in "
+            f"`{common.work_folder_name()}/slices/{s['slice']}/screen-rows.md`: a start address, an input and the "
+            "exact text the screen must show, with one row per branch of a message built from per-item outcomes."
+        )
     lines.append("")
 
     lines.append("**Screen**")

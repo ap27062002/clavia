@@ -23,7 +23,7 @@ import list_rows  # noqa: E402
 FX = os.path.join(HERE, "fixtures")
 BOOK = os.path.join(FX, "book")
 SLICE = "slice.label-untag-all"
-FINDINGS = os.path.join(FX, "work", "findings.md")
+FINDINGS = os.path.join(FX, "work", "findings")
 ALIAS = [f"docs={os.path.join(FX, 'ref')}"]
 
 

@@ -186,6 +186,7 @@ If section 7 says `Answer: yes`, stop the slice. Tell the person in one line, wi
 | C6 | yes | every disagreement of kind wrong-fact, source-stale, missing-in-book, version-stale or unknown-settled (the book says unknown, and the code settles it) is named by a `chg.md` row |
 | C7 | yes | every added action has a `page` block (id, thing, verb, touches, writes_fields, writes_history, edits_kinds), which decide-cases needs to list its rows |
 | C8 | yes | every added or changed rule is written `#### <id> · <title>` with its sentence on the next line; every added or changed table row is written in full under the book's own table header; every `### <page>, <section>` line names a real section of that page (for example `6. Links it stores`, not `5. Links`), and each row sits under the line of its own page (LINE.md; hand-to-nebula reads them) |
+| C9 | yes | a row that says its rule holds on every screen (not one action on one thing) is a `conv.<area>.r.<slug>` rule on a conventions page, `conventions/<area>.md`; the book had no such home before, so such a rule was recorded as a decision and no row carried it |
 | K1 to K3 | yes, with `--final` | the checker is not the reader; every sampled claim re-opened; no claim of today's sample left with found or holds `no` |
 | W1 to W4 | yes | no skill-todo line from a run is open; a `fixed:` line names a fault in that skill's test; `not fixing:` has a why; every line has the fixed shape |
 | B1 | yes | `today.md` says `slice_kind: bug` or `feature` |

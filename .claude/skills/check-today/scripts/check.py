@@ -36,6 +36,9 @@ CHG_HEADER = "id | added, changed or removed | page | what"
 CHG_KEYS = ["id", "why", "decisions", "added", "changed", "removed"]
 PAGE_KEYS = ["id", "thing", "verb", "touches", "writes_fields", "writes_history", "edits_kinds"]
 FIX_KINDS = ("wrong-fact", "source-stale", "missing-in-book", "version-stale", "unknown-settled")
+# words a row uses when it claims a rule for every screen, not one action on one thing (C9)
+EVERY_SCREEN = re.compile(r"\b(?:on|across|in) (?:every|all|each|any) (?:screens?|pages?)\b|\bacross (?:the )?screens\b"
+                          r"|\b(?:every|all) screens? shows?\b", re.I)
 
 
 # row kinds that live in a table of a book page (rules and examples live in blocks)
@@ -375,7 +378,7 @@ def run(d, book, as_built, inventory, gaps, final):
                 c2.append(f"{i}: not a book id shape")
             elif i in B["defs"] or i in B["things"]:
                 c2.append(f"{i}: added, but the book already has it")
-            elif shape(i) not in ("decision", "question", "proof", "slice", "change") \
+            elif shape(i) not in ("decision", "question", "proof", "slice", "change") and not i.startswith("conv.") \
                     and thing_of(i) not in B["things"] and thing_of(i) not in added_things:
                 c2.append(f"{i}: added, but its thing {thing_of(i)} is in no book and not added here")
     add("C2", True, "changed and removed ids exist in the book; added ids are new, well shaped, on a thing that exists", c2)
@@ -399,9 +402,22 @@ def run(d, book, as_built, inventory, gaps, final):
             if pages and page not in pages:
                 c4.append(f"{i}: page {page}, but the book defines it in {pages[0]}")
         elif t == "added" and not os.path.isdir(os.path.join(book, page.split("/")[0])) \
-                and not page.startswith(("decisions/", "proofs.md", "slices.md")):
+                and not page.startswith(("decisions/", "conventions/", "proofs.md", "slices.md")):
             c4.append(f"{i}: page {page} is in no part of the book")
     add("C4", True, "every row names the page that holds the id (or, for an added id, a part that exists)", c4)
+
+    # A rule that holds on every screen is not one action on one thing. Its home is a conventions
+    # page (conv.<area>.r.<slug> in conventions/<area>.md). Before that home existed, such a rule
+    # was recorded as a decision and no row carried it (#924).
+    c9 = []
+    for r in crows:
+        i, page = r["id"], r.get("page", "").strip()
+        if EVERY_SCREEN.search(r.get("what", "")) and not i.startswith("conv."):
+            c9.append(f"{i}: says it holds on every screen; its home is a conventions page "
+                      "(conv.<area>.r.<slug> in conventions/<area>.md), not {page}")
+        if i.startswith("conv.") and not re.fullmatch(r"conventions/[\w-]+\.md", page):
+            c9.append(f"{i}: a conv. row lives in conventions/<area>.md, not {page}")
+    add("C9", True, "a row that holds on every screen is a conv.<area>.r.<slug> rule on a conventions page", c9)
 
     pages = {p.get("id"): p for p, _ in md.fenced(chg, "page")}
     c7 = []

@@ -7,6 +7,7 @@ verdict: pass
 goes_to: none
 task_count: <the number of tasks you saw in tasks.md>
 range: <the range you saw, "a to b">
+judged: <the hash python3 <plugin>/scripts/judged.py <slice-dir>/tasks.md prints>
 ---
 <!-- TEMPLATE for <work>/slices/<slice-id>/tasks-review.md. The size checker writes it.
      verdict: pass or send-back. goes_to: none, or the earlier step that must fix a fault the planner cannot

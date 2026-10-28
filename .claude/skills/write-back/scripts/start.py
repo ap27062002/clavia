@@ -2,8 +2,11 @@
 """Step 1 of write-back: open the change note and list the work.
 
     python3 scripts/start.py <book> <slice-dir> [--gaps <gaps-dir>] [--as-built <as-built-book>]
+                             [--test-run <results.json>]
 
 Reads the slice's chg.md, proof-results.md and bugs.md, and the book.
+With --test-run and no proof-results.md (dev-loop's short path), it first writes proof-results.md
+from run_tests.py's results.json: one row per proof of proof.md, from the test rows of its rules.
 Writes:
   <book>/changes/open/<chg id>.md     the slice's chg.md, plus one "changed" row per rule a passed proof names
   <slice-dir>/write-back.md           the work list: rules to move to today, bugs, gaps to close, folders
@@ -16,9 +19,9 @@ import os
 import re
 import sys
 
-from common import (CHG_FILE, FINISH_WRITES, START_FILE, TODO, WB_FILE, cell, change_block, find_change, fully_proven,
-                    gap_rows, made_up_run, parse, passed, book_proofs, proof_map, proof_results, read, row_info, save_json,
-                    slice_bugs, work_dir, write, md)
+from common import (CHG_FILE, FINISH_WRITES, RESULTS_FILE, START_FILE, TODO, WB_FILE, cell, change_block, find_change,
+                    fully_proven, gap_rows, load_json, made_up_run, parse, passed, book_proofs, proof_map, proof_results,
+                    read, row_info, save_json, slice_bugs, slice_proofs, work_dir, write, md)
 
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
                              "check-today", "scripts"))
@@ -47,6 +50,26 @@ def full_note(chg_text, chg_id, B):
     return (f"---\nid: {chg_id}\nkind: change\ntitle: {title}\n{keys}status: open\n---\n\n# {title}\n\n"
             f"## 1. Why\n{blk.get('why') or title}\n\n## 2. Rows\n| id | added, changed or removed | page | what |\n"
             f"|---|---|---|---|\n" + "\n".join(rows) + f"\n\n## 3. New and changed rows in full\n\n{raw}\n")
+
+
+def results_from_test_run(slice_dir, results_path):
+    """proof-results.md text from run_tests.py's results.json. Each test row names its rule.
+    A proof passes when every test row of its rules passed, and fails when one failed. It is not-run
+    when it has no test row, or a row stopped with an error before it checked anything."""
+    rows = load_json(results_path).get("results", [])
+    name = os.path.basename(slice_dir)
+    out = [f"---\nid: proof-results.{name.replace('slice.', '', 1)}\nkind: proof-results\nslice: {name}\n"
+           f"made_from: {results_path}\n---\n", f"# Proof results: {name}\n", "## 2. Results",
+           "| proof | result | evidence | bug |", "|---|---|---|---|"]
+    for pid, rules in sorted(slice_proofs(slice_dir).items()):
+        mine = [r for r in rows if r.get("rule") in rules]
+        statuses = {r.get("status") for r in mine}
+        result = "fail" if "fail" in statuses else "pass" if statuses == {"pass"} else "not-run"
+        evidence = ", ".join(f"{r['id']} {r.get('status')}" for r in mine) or f"no test row for {', '.join(rules)}"
+        why = next((r.get("why") for r in mine if r.get("status") == "fail"), "")
+        bug = f"bug: bug.{pid.split('.', 1)[1]}: {why}" if result == "fail" else "none"
+        out.append(f"| {pid} | {result} | {cell('results.json: ' + evidence)} | {cell(bug)} |")
+    return "\n".join(out) + "\n"
 
 
 def rules_to_flip(proofs, results):
@@ -110,8 +133,13 @@ def main(argv=None):
     ap.add_argument("slice_dir")
     ap.add_argument("--gaps", help="scan-gaps folder (default <book>-work/gaps if it exists)")
     ap.add_argument("--as-built", help="as-built book (default <book>-as-built if it exists)")
+    ap.add_argument("--test-run", help="run_tests.py's results.json: makes proof-results.md when the slice has none")
     a = ap.parse_args(argv)
     book, sdir = os.path.abspath(a.book), os.path.abspath(a.slice_dir)
+    results_md = os.path.join(sdir, RESULTS_FILE)
+    if a.test_run and not os.path.isfile(results_md):
+        write(results_md, results_from_test_run(sdir, a.test_run))
+        print(f"wrote {results_md} from {a.test_run}")
     chg_path = os.path.join(sdir, CHG_FILE)
     if not os.path.isfile(chg_path):
         print(f"no {CHG_FILE} in {sdir}. check-today (S1) writes it.", file=sys.stderr)

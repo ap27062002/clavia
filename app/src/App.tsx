@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { I18nProvider } from '@/lib/i18n'
 import Login from '@/routes/Login'
@@ -28,6 +29,13 @@ import '@/clavia/clavia.css'
 // (the app's domain root → basename normalizes to undefined = root); a preview slot bakes
 // its /agent-api/… path. The trailing slash goes because react-router rejects '/a/b'
 // against basename '/a/b/'.
+// The only lazily-loaded route in the app, and it earns it. `<Copilot>` pulls in the
+// platform's whole block runtime — tiptap, exceljs, xlsx, pdf, an emoji picker, a code
+// highlighter, elk — which took the main chunk from 1,358 kB to 5,574 kB when imported
+// directly (gzip 385 kB → 1,643 kB). Behind `lazy`, that weight loads only for someone who
+// opens the assistant, and every other screen is unchanged.
+const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
+
 const APP_BASE = import.meta.env.BASE_URL
 const basename = (APP_BASE.startsWith('/') ? APP_BASE.replace(/\/+$/, '') : '') || undefined
 
@@ -49,6 +57,18 @@ export default function App() {
           <Route element={<Shell />}>
             <Route index element={<HomeScreen />} />
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
+            {/* Submit with AI: the real Clavia Intake agent, through the platform's own
+                copilot block. Mounted alongside /chat rather than replacing it — /chat is
+                the prototype's simulated assistant, and which one survives is a product
+                call, not a side effect of this route. */}
+            <Route
+              path="/assistant"
+              element={
+                <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Opening the assistant…</div>}>
+                  <AssistantScreen />
+                </Suspense>
+              }
+            />
             <Route path="/playbooks/*" element={<PlaybooksScreen />} />
             <Route path="/templates/*" element={<TemplatesScreen />} />
             <Route path="/intake" element={<IntakeListScreen />} />

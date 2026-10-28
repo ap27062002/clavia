@@ -358,7 +358,60 @@ FAULTS = {
 }
 
 
+SHORT_SLICE = "slice.short-remind"
+SHORT_RULE = "task.remind.r.send-once"
+SHORT_PROOF = "proof.task-remind-r-send-once"
+SHORT_GAP = "rule-differs:task.remind.r.send-once"
+
+
+def short_path(status):
+    """dev-loop's short path end to end (#787): pick's write_short_slice.py writes chg.md and proof.md from
+    batch.json, run_tests.py's results.json is the proof list, and start.py --test-run lists the work."""
+    tmp = tempfile.mkdtemp(prefix="write-back-short-")
+    try:
+        shutil.copytree(os.path.join(BOOK_SCRIPTS, "fixtures", "sample-book"), os.path.join(tmp, "sample-book"))
+        work, book = os.path.join(tmp, "sample-book-work"), os.path.join(tmp, "sample-book")
+        sdir = os.path.join(work, "slices", SHORT_SLICE)
+        save_json(os.path.join(work, "gaps", "gaps.json"), {"rows": [
+            {"id": SHORT_GAP, "kind": "rule-differs", "book_id": SHORT_RULE, "slice": SHORT_SLICE, "status": "confirmed",
+             "severity": "normal", "target_says": "one reminder per task", "code_does": "a retry sends a second reminder"}]})
+        save_json(os.path.join(tmp, "batch.json"), {"groups": [{"work": "automation", "gaps": [
+            {"id": SHORT_GAP, "book_id": SHORT_RULE, "ticket": "TB-1", "target_says": "one reminder per task",
+             "code_does": "a retry sends a second reminder"}]}]})
+        save_json(os.path.join(tmp, "results.json"), {"mode": "draft", "results": [
+            {"id": "remind-once-row", "rule": SHORT_RULE, "ticket": "TB-1", "status": status,
+             "why": "" if status == "pass" else "sent: expected 1, got 2"},
+            {"id": "other-rule-row", "rule": "task.create.r.reminder-set", "ticket": "TB-9", "status": "pass", "why": ""}]})
+        r = subprocess.run([sys.executable, os.path.join(SKILL, "..", "dev-loop", "scripts", "write_short_slice.py"),
+                            "--batch", os.path.join(tmp, "batch.json"), "--work", work, "--date", "2026-01-21"],
+                           capture_output=True, text=True)
+        wrote = r.returncode == 0 and all(os.path.isfile(os.path.join(sdir, f)) for f in ("chg.md", "proof.md"))
+        code, out = py("start.py", book, sdir, "--test-run", os.path.join(tmp, "results.json"))
+        files = {f: read(os.path.join(sdir, f)) if os.path.isfile(os.path.join(sdir, f)) else ""
+                 for f in ("proof-results.md", "write-back.md")}
+        note = os.path.join(book, "changes", "open", f"chg.2026-01-21.{SHORT_SLICE[len('slice.'):]}.md")
+        return wrote, code, out + r.stderr, files, read(note) if os.path.isfile(note) else ""
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def short_path_tests():
+    wrote, code, out, f, note = short_path("pass")
+    say(wrote, "write_short_slice.py writes chg.md and proof.md for a short-path slice in a batch")
+    say(code == 0 and f"| {SHORT_PROOF} | pass |" in f["proof-results.md"],
+        f"start.py --test-run turns results.json into proof-results.md ({out.strip().splitlines()[-1] if out.strip() else ''})")
+    say(f"| {SHORT_RULE} | {SHORT_PROOF} | decided | todo |" in f["write-back.md"] and f"| {SHORT_GAP} |" in f["write-back.md"]
+        and SHORT_RULE in note, "a short-path slice lists its rule to move, its gap to close, and opens its change note")
+    say("other-rule-row" not in f["proof-results.md"], "a test row of another rule is not this slice's proof")
+    _, code, _, f, _ = short_path("fail")
+    say(f"| {SHORT_PROOF} | fail |" in f["proof-results.md"] and f"bug: bug.{SHORT_PROOF[6:]}: sent: expected 1, got 2"
+        in f["proof-results.md"] and f"| fail:{SHORT_PROOF} |" in f["write-back.md"]
+        and f"| {SHORT_RULE} | {SHORT_PROOF} |" not in f["write-back.md"],
+        "a failed test row becomes a failed proof with its bug, and its rule does not move")
+
+
 def main():
+    short_path_tests()
     # templates have the shape check.py wants
     for name in ("write-back.md",):
         bad = check.wb_shape(read(os.path.join(SKILL, "templates", name)), draft=True)

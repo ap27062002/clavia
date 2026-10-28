@@ -1,6 +1,6 @@
 """Check the output of decide-cases for one slice: cases.md, hard-parts.md and finders/.
 
-Run:  python3 check.py <book-dir> <slice-dir> [--findings <findings.md>] [--alias name=path ...] [--inventory <file>]
+Run:  python3 check.py <book-dir> <slice-dir> [--findings <findings folder or file>] [--alias name=path ...] [--inventory <file>]
                         [--judge] [--full]
 
 --judge: the hard-part judge's pass. Rows the judge added (row kind other) may still say todo: C05 and C06 report
@@ -9,7 +9,7 @@ them instead of blocking. The decider's second pass fills them; then run without
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing items>
 Exit code 1 when any blocking check counts more than 0.
 
-Aliases for evidence quotes: the book's alias table, plus "findings" (the folder of the findings file,
+Aliases for evidence quotes: the book's alias table, plus "findings" (the findings folder, or the folder of the findings file;
 default <book>-work) and any --alias you pass (for example docs=<reference-docs>).
 """
 import argparse
@@ -70,7 +70,12 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
         out[cid] = {"name": name, "blocking": blocking, "items": list(items)}
 
     aliases = dict(B["aliases"])
-    aliases["findings"] = os.path.dirname(os.path.abspath(findings)) if findings else work_dir(book)
+    if findings and os.path.isdir(findings):
+        aliases["findings"] = os.path.abspath(findings)
+    elif findings:
+        aliases["findings"] = os.path.dirname(os.path.abspath(findings))
+    else:
+        aliases["findings"] = work_dir(book)
     for kv in extra_aliases:
         k, v = kv.split("=", 1)
         aliases[k] = os.path.abspath(os.path.expanduser(v))

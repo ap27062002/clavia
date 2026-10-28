@@ -54,7 +54,7 @@ Do not start without these.
 ### Taskboard: a delete check that cannot see a link
 - **Read:** Label delete v15 refuses a delete "while a used-by edge still names the label".
 - **Checked:** Task save keeps labels in a list inside the task row. It writes no used-by edge.
-- **Checked:** `<work>/findings.md` has the same shape for webhooks: automation save v39 never writes a webhook used-by edge, so Used By always says "Not used".
+- **Checked:** `<work>/findings/` has the same shape for webhooks: automation save v39 never writes a webhook used-by edge, so Used By always says "Not used".
 - **Noticed:** the used-by list is only as full as its writers. A check that reads it misses every holder that does not write an edge.
 - **Wrote:** hidden link kind `used-by`, "a label on a task can be deleted when no edge names it". The book already says keep (`label.delete.r.task-skips-gone`), so the claim is `yes`.
 
@@ -66,7 +66,7 @@ Do not start without these.
 
 ### Taskboard: a save that changes what people inside get
 - **Read:** the ask "add a wait step to a running automation". The automation save call only writes the automation JSON.
-- **Checked:** `findings.md`: the Automation tab says edits reach only new runs; the engine changes the automation for runs already going.
+- **Checked:** `<work>/findings/`: the Automation tab says edits reach only new runs; the engine changes the automation for runs already going.
 - **Chose:** I do not stop at the save. I read the runner that moves a run through steps, at its highest version, and quote where it reads the automation.
 - **Wrote:** the claim cites the runner, not the save. A part-way row per step kind with an outside effect goes in `chg.md` as `changed`.
 

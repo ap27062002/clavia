@@ -241,9 +241,9 @@ sleeps = []
 entities_root = os.path.join(root, "backend", "entities")
 before = sync_items.snapshot_entities(entities_root, "automation", ["auto1"])
 fake2 = LaggingCall(stale_reads=2)
-ok, detail, retries = sync_items.read_kind(fake2, "/no/such/nebula.mjs", os.path.join(root, "backend"),
-                                            "automation", ["auto1"], entities_root, before,
-                                            sleep=lambda s: sleeps.append(s), delays=(1, 1, 1))
+ok, detail, retries, _ = sync_items.read_kind(fake2, "/no/such/nebula.mjs", os.path.join(root, "backend"),
+                                               "automation", ["auto1"], entities_root, before,
+                                               sleep=lambda s: sleeps.append(s), delays=(1, 1, 1))
 assert ok, f"expected the eventual real read to succeed, got ok={ok} detail={detail}"
 assert retries == 2, f"expected 2 retries (2 stale reads before the real one), got {retries}"
 assert sleeps == [1, 1], f"expected one sleep per stale read, got {sleeps}"
@@ -270,13 +270,47 @@ fake3 = NeverChangesCall()
 entities_root = os.path.join(root, "backend", "entities")
 before = sync_items.snapshot_entities(entities_root, "automation", ["auto1"])
 sleeps3 = []
-ok, detail, retries = sync_items.read_kind(fake3, "/no/such/nebula.mjs", os.path.join(root, "backend"),
-                                            "automation", ["auto1"], entities_root, before,
-                                            sleep=lambda s: sleeps3.append(s), delays=(1, 1, 1))
+ok, detail, retries, _ = sync_items.read_kind(fake3, "/no/such/nebula.mjs", os.path.join(root, "backend"),
+                                               "automation", ["auto1"], entities_root, before,
+                                               sleep=lambda s: sleeps3.append(s), delays=(1, 1, 1))
 assert ok, f"expected ok even with nothing new, got ok={ok} detail={detail}"
 assert retries == 3, f"expected all 3 retries used up, got {retries}"
 assert sleeps3 == [1, 1, 1], f"expected one sleep per retry, got {sleeps3}"
 assert len(fake3.calls) == 4, f"expected 1 original + 3 retries = 4 calls, got {len(fake3.calls)}"
 print("ok: planted no-change -> read_kind uses every retry, still reports ok, costs delays once")
 
-print("all 15 tests passed")
+print("-- planted (#783): the tenant reports a higher version than the export on disk")
+root = make_root(entities=[("WORKFLOW_DEFINITION", "auto1_43.json", "{}")])
+
+
+class CachedElsewhereCall(FakeCall):
+    """Every read answers ok and names version 45, but writes nothing to backend/entities --
+    the 2026-10-27 run, where `entity read` cached v45 in a gitignored folder and the repo
+    kept _43."""
+
+    def __call__(self, args, cwd):
+        if "read" in args and "entity" in args:
+            self.calls.append((list(args), cwd))
+            return 0, json.dumps({"data": {"failed": [], "entities": [
+                {"entityType": "WORKFLOW_DEFINITION", "id": "auto1", "version": 45}]}}), ""
+        return super().__call__(args, cwd)
+
+
+sync_items.read_kind.__defaults__ = (lambda s: None, (0, 0, 0))  # no real 33s of retry waits
+buf_out, buf_err = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
+    code = sync_items.main(["--only", "auto1", "--root", root, "--nebula-scripts", "/no/such/dir"],
+                           call=CachedElsewhereCall())
+err = buf_err.getvalue()
+assert code == 1, f"expected exit 1 when the export did not land, got {code}:\n{buf_out.getvalue()}\n{err}"
+assert "version 45" in err and "auto1_43.json (version 43)" in err, err
+print("ok: tenant v45, disk _43 -> exit 1, naming both")
+
+root = make_root(entities=[("WORKFLOW_DEFINITION", "auto1_45.json", "{}")])
+with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+    code = sync_items.main(["--only", "auto1", "--root", root, "--nebula-scripts", "/no/such/dir"],
+                           call=CachedElsewhereCall())
+assert code == 0, f"expected exit 0 when disk already holds the reported version, got {code}"
+print("ok: tenant v45, disk _45 -> exit 0")
+
+print("all 17 tests passed")

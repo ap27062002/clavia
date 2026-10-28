@@ -12,7 +12,7 @@ Do not start without these.
 - The book pages of every id your rows name: the rule, the ripple row, the part-way row, the thing page with its part-way states.
 - The reference docs (`<reference-docs>/`, one of the aliases in `reference.aliases`), when the app copies a product with docs. Open every page `list_open.py` lists. Then grep the docs for the feature's own words. The reference is the floor. A new app has no docs: the PM team is the reference, and a one-way door goes to them as a question.
 - The standing answers the person already gave (`<work>/notes/defaults-used.md`, if the app keeps one).
-- `<work>/findings.md` (or the app's findings file): real bugs near your rows.
+- `<work>/findings/` (or the app's findings folder): real bugs near your rows.
 - `templates/decision.md` and `templates/questions.md`.
 - The starting knowledge in part 9 of this card.
 
@@ -70,13 +70,13 @@ Last: run `python3 <plugin>/skills/make-decisions/scripts/check.py <slice> --boo
 - **Watch:** if the option were "delete the label and remove it from the filter", deletes data would be `yes`. Same row, other option, other door.
 
 ### Taskboard: a saved edit changes people already inside
-- **Read:** the project settings page says edits reach only new members. The code changes the rule for members already inside (findings.md).
+- **Read:** the project settings page says edits reach only new members. The code changes the rule for members already inside (`<work>/findings/`).
 - **Reference:** `change-project-rules.md:73`: "the owner notes the old rule and which member to keep it for." The reference also keeps old members on the old rule, and warns that edits to an active project "can have unexpected results".
 - **Noticed:** the reference option is "warn, and let it change for people inside", not "freeze the rule". Each kind of rule needs its own part-way line in step 6: a reminder rule sends again, a label rule only writes a field.
 - **Door:** fixing only the words is two-way. Freezing the rule for people inside changes stored data (a rule version per member). That option is one-way, so I asked.
 
 ### Taskboard: a law rule that is not met (law)
-- **Read:** findings.md: reminder emails carry no one-click unsubscribe header.
+- **Read:** `<work>/findings/`: reminder emails carry no one-click unsubscribe header.
 - **Law:** RFC 8058 needs `List-Unsubscribe` with one HTTPS link and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, both signed by DKIM. Yahoo: honour unsubscribes within 2 days.
 - **Door:** law or privacy `yes`, so one-way. But standing answer 5 names "bulk sender rules including one-click unsubscribe". It settles this exact choice. Wrote the decision with `decided_by: person: standing answer 5` and `standing: [5]`, and said why in step 9.
 

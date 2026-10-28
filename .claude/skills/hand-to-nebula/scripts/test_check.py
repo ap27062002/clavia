@@ -10,6 +10,8 @@ Run:  python3 test_check.py
 6. A cases.md id is accepted; a test task goes to the agent its proof's oracle needs.
 7. With plan-tasks' columns (agent, waits on): draft.py keeps a task's waits on in its brief, a joined
    'screen, api' proof split into one task per agent passes, and H16 and H17 catch a brief that drops either.
+8. A known hazard: H18 passes it in all three briefs with its search, and fails a brief without it or with
+   another search; H15 refuses a report that does not answer it.
 """
 import json
 import os
@@ -324,6 +326,49 @@ def main():
             fails.append("H15 did not catch a move task whose report says it ran:\n" + out)
         else:
             print("ok   H15 caught a move task whose report says it moved rows (only S7 runs a move)")
+
+    # #922: a hazard known before the split goes in every brief with its exact search, and every report answers it
+    hazard_search = "grep -rn \"limit=100\" server/"
+    hazard_table = ("**Known hazards**\n\n| id | hazard | search |\n|---|---|---|\n"
+                    f"| hazard.1 | a list read stops at 100 rows | {hazard_search} |\n\n")
+    care_head = "| care | for this build | source |\n|---|---|---|\n"
+    hazard_row = f"| hazard.1 | a list read stops at 100 rows | search: {hazard_search} |\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        s = copy_slice(tmp)
+        bp = os.path.join(s, "nebula-brief.md")
+        t = open(os.path.join(FIX, SLICE, "nebula-brief.md")).read()
+        good = t.replace("**Build order**", hazard_table + "**Build order**", 1).replace(care_head, care_head + hazard_row)
+        open(bp, "w").write(good)
+        code, out = run(CHECK + [s, "--book", BOOK])
+        if code != 0 or counts(out).get("H18") != 0:
+            fails.append("a hazard carried by all three briefs with its search must pass:\n" + out)
+        else:
+            print("ok   H18 passes a hazard every brief carries with its exact search")
+        parts = good.split("## brief.2", 1)
+        open(bp, "w").write(parts[0] + "## brief.2" + parts[1].replace(hazard_row, ""))
+        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        if c.get("H18") != 2:
+            fails.append(f"H18 should list brief.2 and brief.3, which dropped the hazard, got {c.get('H18')}")
+        else:
+            print("ok   H18 caught two of three briefs without the known hazard")
+        open(bp, "w").write(good.replace(f"search: {hazard_search}", "search: limit", 1))
+        c = counts(run(CHECK + [s, "--book", BOOK])[1])
+        if c.get("H18") != 1:
+            fails.append(f"H18 should catch a brief whose search is not the list's search, got {c.get('H18')}")
+        else:
+            print("ok   H18 caught a brief that carries the hazard with another search")
+        open(bp, "w").write(good)
+        res = os.path.join(tmp, "build")
+        os.makedirs(res)
+        json.dump({"tasks": [{"id": "task.1", "status": "ok", "readBack": ["Invoice void: run shows void"],
+                              "hazards": {"hazard.1": "server/billing.py:26, now pages"}},
+                             {"id": "task.2", "status": "ok", "readBack": ["head.sha abc"]}]},
+                  open(os.path.join(res, "brief.1.json"), "w"))
+        code, out = run(CHECK + [s, "--book", BOOK, "--results", res])
+        if code != 1 or counts(out).get("H15") != 1 or "task.2" not in out:
+            fails.append("H15 should refuse task.2, whose report does not answer hazard.1:\n" + out)
+        else:
+            print("ok   H15 caught a report that does not say what the hazard's search returned")
 
     if fails:
         print("\nFAILED:\n- " + "\n- ".join(fails))

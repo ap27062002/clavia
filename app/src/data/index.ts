@@ -39,25 +39,67 @@
 // replacing the file must not mean editing this one.
 
 export * from './bindings'
-// The playbook automations, one wrapper each. Each one decides that automation's own
-// outcome and throws on `success: false`, so the line after a component's `await` can be
-// trusted — a refused publish or a downgraded delete comes back as a 200 otherwise.
+// The input types of every automation this app calls, as the AUTOMATION declares them —
+// its own parameter names, each value in its declared type. A wrapper hands one to
+// `useCallable` as its second type argument (or builds it as a typed local), which is what
+// makes a value in the wrong type a compile error instead of a 500 that built green.
+// Read the file's header before regenerating it: most of its closed sets came from the
+// automations' bodies, not from their schemas, and a naive rebuild widens them to `string`.
+// `LegalFileRef` is NOT re-exported here: './intakeRecords' already owns that name for the
+// records' own copy of the same shape, and two `export *` of one name reach neither.
+export type {
+  ArchivePlaybookInput,
+  CompleteReviewInput,
+  DecideClauseInput,
+  DuplicatePlaybookInput,
+  ImportPlaybooksFromEbInput,
+  LegalAddNoteInput,
+  LegalCreateRequestInput,
+  LegalDocumentAddInput,
+  LegalHandling,
+  LegalPaper,
+  LegalRequestType,
+  LegalSource,
+  LegalStatus,
+  LegalTemplateKey,
+  LegalUpdateFieldInput,
+  LegalUpdateFieldName,
+  LegalWaitingOn,
+  LegalWhose,
+  MatchContractInput,
+  OpenContractFromRequestInput,
+  PublishPlaybookInput,
+  RestorePlaybookVersionInput,
+  ReviewClauseDecision,
+  ReviewClauseStatus,
+  StartReviewInput,
+} from './automationTypes'
+// The one place a callable automation is called from, and the one place its outcome is
+// decided: every wrapper below goes through it, and it throws on `success: false` so the
+// line after a component's `await` can be trusted — a refused publish or a downgraded
+// delete comes back as a 200 otherwise. `failureMessage` / `failureResult` read a throw.
+export * from './callable'
+// The playbook automations, one wrapper each.
 export * from './playbookActions'
 // The stored records, one wrapper per object.
 export * from './playbooks'
 export * from './members'
 // The review and contract automations (start, decide, complete, match, open from a
-// request), one wrapper each, deciding their outcome the same way.
+// request), one wrapper each.
 export * from './reviewActions'
-// The intake and import automations (create, route, change status, post activity, check
-// details, import from EB), one wrapper each, deciding their outcome the same way. An
-// authority refusal arrives as `success: false`, so these throw and the screen shows the
-// automation's own message.
+// The intake automations — the agent team's Legal Intake | Create Request, Update Field and
+// Add Note, and Legal Document | Add (LB-72) — plus our import from EB, one wrapper each.
+// Each decides its own automation's outcome (`error`, `ok: false`) and throws, so the
+// screen shows the automation's own message.
 export * from './intakeActions'
-// Intake's own records — requests, their activity, documents and versions, the workspace,
-// routing rules and connectors — one named read per wrapper, plus the code→label maps the
-// screens show and the JSON columns the workspace keeps as text.
+// Intake's records — requests, their activity and documents (read from the legal_* objects
+// through an adapter into the screens' row shapes), the intake settings, routing rules and
+// connectors — one named read per wrapper, plus the code→label maps the screens show.
 export * from './intakeRecords'
+// Contracts and their review clauses (LB-40) — the contract, its documents, text and own
+// activity, and the review clauses by (contract, n). Reads only; writes go through
+// ./reviewActions.
+export * from './contracts'
 export {
   useData,
   useRefresh,

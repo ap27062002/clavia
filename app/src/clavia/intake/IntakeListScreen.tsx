@@ -1,5 +1,6 @@
 // Intake (the reference's intakeView, INTAKE_FX.columns v2): what the business
-// asks legal for, one row each, read live from OBJ_lb_request.
+// asks legal for, one row each, read live from legal_request (LB-72) through the
+// data layer's adapter. Drafts and deleted requests are never listed.
 //
 // Every narrowing here is a SERVER filter and the list is paged, which is the only shape
 // that stays honest as intake grows: a view, the filters and the search box all go into
@@ -157,7 +158,7 @@ export default function IntakeListScreen() {
       key: 'submitter',
       label: 'Submitted by',
       render: (r) => {
-        const name = memberName(index, r.submitter)
+        const name = memberName(index, r.submitter) ?? r.submitter_name ?? null
         return name ? (
           <span className="mx-dlg">
             <Person name={name} />

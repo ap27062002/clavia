@@ -38,6 +38,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
         out.append((cid, "block" if blocking else "report", what, list(fails)))
 
     briefs = doc["briefs"]
+    hazards = {h["id"]: h for h in doc["hazards"]}
     meta = {b["head_id"]: b["meta"] for b in briefs}
     home = {}
     twice = []
@@ -170,6 +171,8 @@ def run(slice_dir, book_dir, results=None, after_release=False):
             if c not in got:
                 bad.append(f"{b['head_id']}: no {c} row")
         for r in rows:
+            if r["care"] in hazards:
+                continue
             if r["care"] not in CARES and r["care"] not in EXTRA_CARES:
                 bad.append(f"{b['head_id']}: care '{r['care']}' is not on the list")
             if is_na(r["for this build"]):
@@ -287,6 +290,19 @@ def run(slice_dir, book_dir, results=None, after_release=False):
         [f"{t['id']}: waits on {q}, but {home[t['id']]} has no 'questions: [{q}]'" for t in tasks
          if t["id"] in home for q in t["waits_on"] if q not in id_list(meta[home[t["id"]]].get("questions"))])
 
+    # H18 every brief carries every known hazard, with its text and its exact search, as a care row
+    bad = []
+    for b in briefs:
+        have = {r["care"]: r for r in rows_of(b, "What to take care of")}
+        for hid, h in hazards.items():
+            r = have.get(hid)
+            if not r:
+                bad.append(f"{b['head_id']}: no {hid} row")
+            elif norm(r["for this build"]) != norm(h["hazard"]) or \
+                    r["source"].strip() != f"search: {h['search'].strip()}":
+                bad.append(f"{b['head_id']}: {hid} row is not the hazard and 'search: {h['search'].strip()}' word for word")
+    add("H18", "a brief does not carry a known hazard with its exact search", bad)
+
     # H13 one scenario per test brief; one app per code app brief
     bad = []
     for b in briefs:
@@ -349,13 +365,14 @@ def run(slice_dir, book_dir, results=None, after_release=False):
 
     if results:
         add("H15", "task with no ok Nebula report, or an ok report with no read-back naming it",
-            check_results(results, tasks, home, after_release))
+            check_results(results, tasks, home, after_release, sorted(hazards)))
     return out
 
 
-def check_results(results, tasks, home, after_release=False):
-    """Each saved Nebula report: {"tasks":[{"id","status","readBack":[...]}]} keyed by our task id.
-    Before release (the default) only build tasks need a report: test briefs run after S7."""
+def check_results(results, tasks, home, after_release=False, hazard_ids=()):
+    """Each saved Nebula report: {"tasks":[{"id","status","readBack":[...],"hazards":{<id>: <what the search
+    returned>}}]} keyed by our task id. Before release (the default) only build tasks need a report: test
+    briefs run after S7."""
     got, bad = {}, []
     ours = {t["id"] for t in tasks}
     for p in sorted(glob.glob(os.path.join(results, "*.json"))):
@@ -372,12 +389,15 @@ def check_results(results, tasks, home, after_release=False):
         if t["side"] == "test" and not after_release:
             continue
         e = got.get(t["id"])
+        unanswered = [h for h in hazard_ids if e and not str((e.get("hazards") or {}).get(h, "")).strip()]
         if not e:
             bad.append(f"{t['id']}: no report")
         elif e.get("status") != "ok":
             bad.append(f"{t['id']}: status {e.get('status')}")
         elif not e.get("readBack"):
             bad.append(f"{t['id']}: ok with no read-back line")
+        elif unanswered:
+            bad.append(f"{t['id']}: the report does not say what the search returned for {', '.join(unanswered)}")
         elif t["side"] == "move":
             rb = " ".join(str(x) for x in (e.get("readBack") or []))
             m = RAN_WORDS.search(rb)

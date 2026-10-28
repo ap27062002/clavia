@@ -1,23 +1,37 @@
 import { useState } from 'react'
-import type { ReviewClause } from '@/clavia/data/review'
+import { clauseComment, type ReviewClauseRow } from '@/data'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { Check, X } from 'lucide-react'
 
+// Ask: the prototype's scripted assistant, now over the contract's real review clauses.
+// There is no model behind it yet — "flag the issues" stages every clause off our starting
+// position, "redraft" the first of them. Applying goes through review.decide_clause; X
+// only takes the card off the list, as it did before.
 export default function AskTab({
   clauses,
+  busy,
+  canDecide,
   onApply,
+  onApplyAll,
 }: {
-  clauses: ReviewClause[]
-  onApply: (clause: ReviewClause, mode: 'tracked' | 'clean' | 'comment') => void
+  clauses: ReviewClauseRow[]
+  busy: boolean
+  canDecide: boolean
+  onApply: (clause: ReviewClauseRow) => void
+  /** one call for every staged clause */
+  onApplyAll: (clauses: ReviewClauseRow[]) => void
 }) {
-  const offPosition = clauses.filter((c) => c.position !== 'preferred')
-  const [staged, setStaged] = useState<ReviewClause[] | null>(null)
+  const offPosition = [...clauses].sort((a, b) => a.n - b.n).filter((c) => c.status !== 'preferred')
+  const [staged, setStaged] = useState<ReviewClauseRow[] | null>(null)
   const [ask, setAsk] = useState('')
-  const [redraftTarget, setRedraftTarget] = useState<ReviewClause | null>(null)
+  const [redraftTarget, setRedraftTarget] = useState<ReviewClauseRow | null>(null)
 
-  const flagIssues = () => setStaged(offPosition)
+  const flagIssues = () => {
+    setRedraftTarget(null)
+    setStaged(offPosition)
+  }
 
   const send = () => {
     const text = ask.trim().toLowerCase()
@@ -31,7 +45,7 @@ export default function AskTab({
     setAsk('')
   }
 
-  const dismiss = (id: string) => setStaged((s) => s?.filter((c) => c.clauseId !== id) ?? null)
+  const dismiss = (key: string) => setStaged((s) => s?.filter((c) => c.clause_key !== key) ?? null)
 
   return (
     <div className="flex h-full flex-col">
@@ -45,7 +59,11 @@ export default function AskTab({
           </div>
         )}
 
-        {staged && (
+        {staged && staged.length === 0 && (
+          <p className="text-sm text-[var(--cv-text-soft)]">Nothing is off our starting position.</p>
+        )}
+
+        {staged && staged.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-[var(--cv-text)]">
@@ -54,8 +72,9 @@ export default function AskTab({
               {staged.length > 1 && (
                 <Button
                   size="sm"
+                  disabled={busy || !canDecide}
                   onClick={() => {
-                    staged.forEach((c) => onApply(c, 'tracked'))
+                    onApplyAll(staged)
                     setStaged(null)
                   }}
                 >
@@ -64,31 +83,36 @@ export default function AskTab({
               )}
             </div>
             {staged.map((c) => (
-              <div key={c.clauseId} className="group rounded-lg border border-[var(--cv-line)] p-3">
+              <div key={c.clause_key} className="group rounded-lg border border-[var(--cv-line)] p-3">
                 <div className="mb-1 flex items-center justify-between">
-                  <h4 className="text-sm font-medium text-[var(--cv-text)]">{c.topic}</h4>
+                  <h4 className="text-sm font-medium text-[var(--cv-text)]">{c.topic || c.heading}</h4>
                   <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                     <button
                       type="button"
-                      className="rounded-md p-1 text-[var(--success-subtle-foreground)] hover:bg-[var(--success-subtle)]"
+                      aria-label={`Apply ${c.heading}`}
+                      disabled={busy || !canDecide}
+                      className="rounded-md p-1 text-[var(--success-subtle-foreground)] hover:bg-[var(--success-subtle)] disabled:opacity-40"
                       onClick={() => {
-                        onApply(c, 'tracked')
-                        dismiss(c.clauseId)
+                        onApply(c)
+                        dismiss(c.clause_key)
                       }}
                     >
                       <Check size={14} />
                     </button>
                     <button
                       type="button"
+                      aria-label={`Dismiss ${c.heading}`}
                       className="rounded-md p-1 text-[var(--destructive-subtle-foreground)] hover:bg-[var(--destructive-subtle)]"
-                      onClick={() => dismiss(c.clauseId)}
+                      onClick={() => dismiss(c.clause_key)}
                     >
                       <X size={14} />
                     </button>
                   </div>
                 </div>
-                <p className="mb-1 text-xs text-[var(--cv-text-soft)]">{c.reasoning}</p>
-                <p className="rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-text)]">{c.comment}</p>
+                {c.why && <p className="mb-1 text-xs text-[var(--cv-text-soft)]">{c.why}</p>}
+                {clauseComment(c) && (
+                  <p className="rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-text)]">{clauseComment(c)}</p>
+                )}
               </div>
             ))}
           </div>

@@ -55,6 +55,7 @@ START_FILE = "write-back-start.json"
 CHG_FILE = "chg.md"
 RESULTS_FILE = "proof-results.md"
 PROOFS_FILE = "proofs.md"
+SHORT_PROOF_FILE = "proof.md"     # dev-loop's short path writes this instead of proofs.md
 BUGS_FILE = "bugs.md"
 
 WB_KEYS = ["id", "slice", "change", "book", "gaps", "as_built", "status"]
@@ -169,9 +170,12 @@ def book_proofs(B, book):
 
 
 def slice_proofs(slice_dir):
-    """{proof id: [row ids]} from the slice's proofs.md (write-proofs, S4)."""
-    p = os.path.join(slice_dir, PROOFS_FILE)
-    return _proof_tables(read(p)) if os.path.isfile(p) else {}
+    """{proof id: [row ids]} from the slice's proofs.md (write-proofs, S4), else its proof.md (dev-loop's short path)."""
+    for name in (PROOFS_FILE, SHORT_PROOF_FILE):
+        p = os.path.join(slice_dir, name)
+        if os.path.isfile(p):
+            return _proof_tables(read(p))
+    return {}
 
 
 def _results_rows(slice_dir):

@@ -25,9 +25,11 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 import settings  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(HERE))
 import backend  # noqa: E402
 import kinds  # noqa: E402
 from frontend import Frontend  # noqa: E402
+from roots import relative_roots  # noqa: E402
 from tsread import close_of, quote_of, slug, string_at  # noqa: E402
 
 # Words that start other id shapes in the book (<plugin>/skills/write-prd/book/scripts/ids.py).
@@ -1130,6 +1132,7 @@ class Reader:
             "things": sorted(self.things.values(), key=lambda r: r["id"]),
             "actions": actions,
             "screen_controls": sorted(self.controls, key=lambda r: r["id"]),
+            "screen_texts": self.fe.texts() if self.fe else [],
             "automations": autos,
             "kinds": kind_rows,
             "json_id_paths": self.json_id_paths(),
@@ -1163,25 +1166,6 @@ class Reader:
         if getattr(self, "outside_ids", None):
             out["json_ids_outside"] = self.outside_ids
         return out
-
-
-def relative_roots(inv, out_dir):
-    """Write each code root relative to the folder inventory.json lands in.
-
-    An absolute root names the machine that made it, so the inventory stopped working the moment
-    it was read anywhere else: on a worktree of the same repo every alias failed to resolve and
-    check-today reported every source as a missing file. A relative root travels, and
-    check-today's common.code_aliases already resolves one against the inventory's own folder.
-    A root outside the tree (nothing to walk up to) is left absolute.
-    """
-    for s in inv.get("sources", []):
-        root = s.get("root")
-        if not root or not os.path.isabs(root):
-            continue
-        rel = os.path.relpath(root, os.path.abspath(out_dir))
-        if not rel.startswith(os.pardir + os.sep) and rel != os.pardir:
-            rel = os.path.join(os.curdir, rel)
-        s["root"] = rel
 
 
 def main():

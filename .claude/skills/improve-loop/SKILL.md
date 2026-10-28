@@ -42,7 +42,7 @@ line nobody returns to.
 | open skill follow-ups | `<work>/notes/skills-todo.md`, `## From line runs` table, rows with `status: open` (a `fixed: ...` or `not fixing: ...` row is closed and never refiled) |
 | what went wrong in a real run | every `<work>/pilots/*.md` file's "What went wrong" / "Problems found" / "What the pilot found" section |
 | a slice's own evidence | `<work>/slices/<slice-id>/evidence.md` (CLAUDE.md: the one slice file that survives — real proof a step failed or was blocked) |
-| human corrections | `<work>/findings.md`'s doubts, and any PR review call-out named in `CLAUDE.md`'s own "Reviews judge how we work" examples |
+| human corrections | `<work>/findings/`'s doubts, and any PR review call-out named in `CLAUDE.md`'s own "Reviews judge how we work" examples |
 | existing GitHub issues | `gh issue list --search "improve-loop" --state all --json number,title,body,state` — never guessed, always searched fresh before filing |
 
 ## Method

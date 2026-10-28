@@ -9,7 +9,7 @@ For each rule a passed proof names, change its rule block so the book says what 
 Do not start without these.
 - `<slice>/write-back.md`, section 1: your list of rules. Each row names the rule, the proof that passed and the page.
 - `<slice>/proof-results.md`: the evidence of each passed proof.
-- The slice's locked `proofs.md`, and the proof rows already in `<book>/proofs.md`.
+- The slice's locked `proofs.md` (on dev-loop's short path, its `proof.md`), and the proof rows already in `<book>/proofs.md`.
 - The rule's page in the target book, and its decision file in `<book>/decisions/`.
 - The code at the inventory's source roots. For an automation, the highest `<id>_<n>.json` on disk, and the `version` in `inventory.json`.
 
@@ -24,7 +24,7 @@ Do not start without these.
    - **A rule with a failed proof** is not in your list: start.py lists a rule only when every proof of it that ran passed.
 7. **Code and rule disagree, but the proof passed.** The proof was too weak, or the rule says more than the proof tests. Do not flip the rule. Set status `conflict`, add a question with the two readings, and write a bug row in `bugs.md`: the proof missed a case. That bug then becomes a new proof. In the question text, name proof ids and the change id, never the slice id: a book page outside `decisions/` may name a slice only when `slices.md` lists it (book check K03).
 8. **Ripple and part-way rows.** A passed proof can name a ripple row (`<action>~<link>`) or a part-way row (`<action>~<state>`). Set its status cell to `today`. Its source cell may stay `see <rule id>` when that rule is now `today` with a code quote; otherwise give it its own code quote.
-9. **Keep the proofs in the book.** Add one row per passed slice proof to `<book>/proofs.md`, with the columns in `SKILL.md`. Copy the setup, action and expected result from the slice's locked `proofs.md`. `last run` is the date and `pass`.
+9. **Keep the proofs in the book.** Add one row per passed slice proof to `<book>/proofs.md`, with the columns in `SKILL.md`. Copy the setup, action and expected result from the slice's locked `proofs.md` (or `proof.md`). `last run` is the date and `pass`.
 10. **Change note.** Paste the new rule block under its page path in section 3 of the change note in `changes/open/`. Add every id you changed or added (rules, proofs) to its rows table and its change block.
 
 ## 4. Thinking examples

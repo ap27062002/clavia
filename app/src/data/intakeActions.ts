@@ -1,4 +1,8 @@
-// The six intake and import automations the app calls, one wrapper each.
+// The intake automations the app calls, one wrapper each.
+//
+// LB-72: Intake writes go to the agent team's "Legal Intake | …" and "Legal Document | …"
+// automations on the `legal_*` objects. The playbook import from EB (the last wrapper here)
+// is unchanged and still calls our own automation.
 //
 // They follow the same rules as ./playbookActions.ts and ./reviewActions.ts, measured
 // against a live dataSource:
@@ -7,135 +11,511 @@
 //      version / runtimeConnections / synchronous is refused with
 //      `forbidden datasource : invalid input`, an error that names no field.
 //   2. `parameters` REPLACES the stored `{{ }}` templates. A spread that leaves them
-//      is not refused — the automation runs on the literal string `"{{request_key}}"`
-//      and fails somewhere downstream, far from here.
+//      is not refused — the automation runs on the literal string `"{{id}}"` and fails
+//      somewhere downstream, far from here. Only the fields we have are sent.
 //
-// Each of these six returns `{success, message, ...}` and says no by setting
-// `success: false` with a 200 — never by failing the call. So the outcome is decided
-// here, once, and thrown; a component's `catch` reads it with `failureMessage` from
-// './playbookActions' (re-exported by '@/data'), which also keeps a failed CALL's raw
-// `[UAFetchError] … : [id]` line out of the toast.
+// THE LEGAL AUTOMATIONS DO NOT SAY NO WITH `success: false`. Each one says it its own way,
+// always with an HTTP 200, so the SDK's own `success:false` check never fires:
 //
-// Each value goes in its DECLARED type. `due` is an integer (epoch milliseconds),
-// `urgent` a boolean, `links` an array of strings, `documents` an array of objects.
-// `String(n)` on a number field reaches it as text and the run fails to cast it — a 500
-// that still typechecks and builds green.
+//   * Create Request — `{id, number, request, documentCount, warnings, error}`: a non-empty
+//     `error` is the refusal ("busy", "Before it can go to legal: …").
+//   * Update Field   — `{ok, errors[], request}`: `ok: false`, the reasons in `errors`.
+//   * Add Note       — `{ok, error, activity}`.
+//   * Document Add   — `{ok, error, documentId, versionN, artifactId, title}`.
 //
-// THREE BEHAVIOURS A CALLER MUST RESPECT, because none of them is a failure:
+// So the outcome is decided here, once per automation, and thrown with the automation's
+// own words. A component's `catch` reads it with `failureMessage` from './callable'
+// (re-exported by '@/data'), which also keeps a failed CALL's raw `[UAFetchError] … : [id]`
+// line out of the toast.
 //
-//   * AUTHORITY. Every intake automation resolves the acting member from the SIGNED-IN
-//     user and refuses when they may not act (a requester may only touch requests they
-//     submitted; admins and lawyers may touch any). The refusal arrives as
-//     `success: false`, so this file throws and the component shows `failureMessage(...)`.
-//     The `by_member_key` / `who_member_key` inputs are ADMIN-ONLY OVERRIDES: leave them
-//     out and the automation uses the signed-in member, which is what the app wants.
-//     Every result carries `actor_member_key` — the member the action was really
-//     recorded as, which is NOT necessarily what the caller passed.
-//   * `missing_details` holds workspace LABELS, verbatim, curly apostrophe included
-//     (`["Counterparty", "What it’s for", "When it’s needed"]`). Render them as given;
-//     never map, re-case or re-punctuate them.
-//   * `due_source` is `requester` | `rule` | `default` — where the due date came from.
-//     Older requests carry NONE, which means unknown, not `default`.
+// Each value goes in its DECLARED type: `urgent` a boolean, `received` an integer, `route`
+// / `file` / `counterparty` objects, `templateIds` an array. Never `String(n)`.
+//
+// WHO ACTS is the signed-in user: every Legal automation reads the caller's userId /
+// userName / userEmail from the platform. Nothing here passes an actor.
 
 import { useCallback } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
+import { useUppy } from '@unifyapps/app-builder-sdk/hooks/upload'
+import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 
+import type {
+  ImportPlaybooksFromEbInput,
+  LegalAddNoteInput,
+  LegalCreateRequestInput,
+  LegalDocumentAddInput,
+} from './automationTypes'
+import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
-  CHANGE_REQUEST_STATUS,
-  CHECK_REQUEST_DETAILS,
-  CREATE_REQUEST,
   IMPORT_PLAYBOOKS_FROM_EB,
-  POST_REQUEST_ACTIVITY,
-  ROUTE_REQUEST,
+  LEGAL_ADD_NOTE,
+  LEGAL_CREATE_REQUEST,
+  LEGAL_DOCUMENT_ADD,
+  LEGAL_UPDATE_FIELD,
 } from './callables'
+import { type AutomationOutcome, internals, useCallable } from './callable'
 
-// This app's own global page — the page the dataSources are anchored to. Derived, never
-// hardcoded: a literal slug names whichever app it was copied from.
-// The page every one of this app's callable dataSources is anchored to. Read off
-// the dataSource itself (`interfacePageId: e_global_app-7d0745e1e831`), NOT from
-// the automation-integration skill, whose example spells it `global-page-of-<id>`
-// — that form is wrong for this app, and the platform's own answer is the one
-// that has to match. Derived from the app id rather than pasted: a literal slug
-// names whichever app it was copied from.
-const PAGE_SLUG = `e_global_${import.meta.env.VITE_APPLICATION_ID}`
+/** The response of a call, or `{}` — the automation's output IS `envelope.response`. */
+const responseOf = <T>(envelope: unknown): T =>
+  ((envelope as { response?: T } | null)?.response ?? {}) as T
 
-const internals = () =>
-  ({ m: 'BUILDER', s: PAGE_SLUG, c: 'PLATFORM', p: 'browser' }) as const
+/** Drops the keys left undefined, so a template is never replaced by an empty value. */
+function only(values: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined))
+}
 
-/** What every one of the six returns. The rest of each shape is declared per wrapper. */
-type AutomationOutcome = {
-  success?: boolean
-  message?: string
+// ─── Legal Intake | Create Request ───────────────────────────────────────────
+
+/**
+ * What the screen decided by Settings › Routing rules (OBJ_lb_routing_rule) and hands to
+ * Create Request. With `rule` set, the automation takes this as given and does not route
+ * the request by its own rules — so a "nothing fits" answer still carries a rule name.
+ */
+export interface LegalRoute {
+  rule: string
+  /** the person who has it, by NAME — the automation stores `assigneeName` */
+  assigneeName?: string
+  handling: 'ai' | 'ai_then_lawyer' | 'lawyer'
+  /** working days; absent means the settings' `defaultDueIn` */
+  dueIn?: number
+  /** the activity line that explains the routing */
+  say?: string
+  /** true when no rule fitted */
+  fell?: boolean
+}
+
+/** A file as Legal automations take it: the platform file descriptor of an upload. */
+export interface LegalFile {
+  name: string
+  source: string
+  sourceType: 'URL' | 'CLOUD_STORAGE'
+  fileType?: string
+  mimeType?: string
+  size?: number
+  url?: string
+}
+
+export interface CreateRequestResult {
+  /** the new legal_request row id */
+  id?: string
+  /** the human key, `RQ-<n>` — the request page is routed on it */
+  number?: string
+  /** The contract declares this an INTEGER. TypeScript has no integer type, so `number`
+   *  is the correct reading of it — do not "fix" this to something narrower. */
+  documentCount?: number
+  warnings?: string[]
+  error?: string
+  request?: Record<string, unknown>
+}
+
+/**
+ * Create Request's parameters as the automation declares them (`LegalCreateRequestInput`),
+ * RELAXED on the two fields this wrapper's public input keeps as `string`.
+ *
+ * `type` is the legal LABEL and reaches here from `toLegalType`, which answers
+ * `string | undefined` — a code it does not know passes straight through. `source` is
+ * `string` on the public input too. Narrowing either would be a breaking change to a
+ * working screen for no runtime win, so they stay wide HERE and only here: every other
+ * field below is checked against the automation's own declared type, which is the point
+ * of LB-55. `LegalRequestType` and `LegalSource` in ./automationTypes name the real sets.
+ */
+type CreateRequestParams = Omit<LegalCreateRequestInput, 'type' | 'source'> & {
+  type?: string
+  source?: string
+}
+
+/**
+ * Submit a new request through Legal Intake | Create Request.
+ *
+ * `type` is the LABEL the legal object stores (`NDA`, `Contract review`); convert a code
+ * with `requestTypeLabel` first. The submitter is the signed-in user. Files and templates
+ * are NOT sent here: the screen adds each one with `useAddLegalDocument` afterwards, so a
+ * document that fails is reported instead of being dropped inside this automation.
+ */
+export function useCreateRequest() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const createRequest = useCallback(
+    async (input: {
+      title: string
+      /** a LABEL: NDA | Contract review | Drafting | Advice | Termination | Privacy | Signature */
+      type?: string
+      detail?: string
+      team?: string
+      /** slack | teams | outlook | gmail | jira | servicenow | salesforce | form | manual | chat */
+      source?: string
+      where?: string
+      paper?: 'ours' | 'theirs'
+      counterpartyName?: string
+      address?: string
+      dealName?: string
+      urgent?: boolean
+      route?: LegalRoute
+      /** submit this draft instead of making a new request */
+      requestId?: string
+    }) => {
+      // Typed as the automation's own parameters, then spread, so `__internals__` stays
+      // out of the type — and so a value in the wrong type is a compile error here.
+      const params: CreateRequestParams = {
+        title: input.title,
+        type: input.type,
+        detail: input.detail,
+        team: input.team,
+        source: input.source,
+        where: input.where,
+        paper: input.paper,
+        counterpartyName: input.counterpartyName,
+        address: input.address,
+        dealName: input.dealName,
+        // boolean on the automation side — never String(b)
+        urgent: input.urgent,
+        // an object on the automation side — never JSON.stringify'd
+        route: input.route,
+        requestId: input.requestId,
+      }
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_CREATE_REQUEST.context,
+          id: LEGAL_CREATE_REQUEST.id,
+          inputs: {
+            ...LEGAL_CREATE_REQUEST.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `only` still drops the keys left undefined, so a stored `{{ }}` template
+              // is never replaced by an empty value.
+              ...only(params),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<CreateRequestResult>(envelope)
+      if (result.error) {
+        throw new Error(
+          result.error === 'busy'
+            ? (result.warnings?.[0] ?? 'Other requests took the next numbers first. Submit again.')
+            : result.error,
+        )
+      }
+      if (!result.number) throw new Error('The request was not given a number. Try again.')
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { createRequest, isPending, error, reset }
+}
+
+// ─── Legal Intake | Update Field ─────────────────────────────────────────────
+
+/** The fields Update Field changes. `removed: true` is the soft delete. */
+export type LegalField =
+  | 'title'
+  | 'status'
+  | 'stage'
+  | 'assignee'
+  | 'urgent'
+  | 'due'
+  | 'followers'
+  | 'waitingOn'
+  | 'paper'
+  | 'type'
+  | 'removed'
+
+export interface UpdateFieldResult {
+  ok?: boolean
+  errors?: string[]
+  request?: Record<string, unknown>
+}
+
+/**
+ * Change one field of a request (Legal Intake | Update Field). It writes the Activity line
+ * and keeps status and stage consistent itself.
+ *
+ *   * `status` takes a LEGAL status key — map a UI status with `toLegalStatus`.
+ *   * `assignee` takes a platform USER id, with `name`; an empty value with a `name`
+ *     assigns by name only (someone with no user yet); empty with no name unassigns.
+ *   * `force: true` marks a request done with unsigned documents.
+ *
+ * LB-55 — WHY `value` IS STILL `unknown` HERE, DELIBERATELY.
+ *
+ * `LegalUpdateFieldInput` in ./automationTypes models this automation properly: a
+ * discriminated union on `field`, so `{ field: 'stage', value: '2' }` would not compile.
+ * That is worth having — `stage` is the one field whose body reads
+ * `int i = (value instanceof Number) ? value as int : -1`, so a numeric string fails
+ * every time, with a 500 that typechecks and builds green.
+ *
+ * It is NOT adopted as this wrapper's public input, because `value: unknown` cannot be
+ * narrowed to the union and the one caller that would break is real:
+ * `useStatusMove` in clavia/intake/common.tsx passes `value: toLegalStatus(status)`, and
+ * `toLegalStatus` answers `string | undefined` (an unmapped code passes through), which is
+ * not assignable to `LegalStatus`. Taking the union here would turn a working status move
+ * into a build error.
+ *
+ * What it would take: give `toLegalStatus` a `LegalStatus` return type (it would then have
+ * to decide what an unmapped code becomes rather than passing it on), then swap this
+ * `input` for `LegalUpdateFieldInput`. Both call sites in common.tsx already pass a
+ * literal `field`, so nothing else stands in the way.
+ */
+export function useUpdateRequestField() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const updateField = useCallback(
+    async (input: {
+      /** the legal_request row id */
+      id: string
+      field: LegalField
+      value: unknown
+      name?: string
+      force?: boolean
+    }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_UPDATE_FIELD.context,
+          id: LEGAL_UPDATE_FIELD.id,
+          inputs: {
+            ...LEGAL_UPDATE_FIELD.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({
+                id: input.id,
+                field: input.field,
+                value: input.value,
+                name: input.name,
+                force: input.force,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<UpdateFieldResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(result.errors?.filter(Boolean).join('; ') || 'This request could not be changed.')
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { updateField, isPending, error, reset }
+}
+
+// ─── Legal Intake | Add Note ─────────────────────────────────────────────────
+
+export interface AddNoteResult {
+  ok?: boolean
+  error?: string
   /**
-   * The member the action was recorded as — resolved from the SIGNED-IN user, not from
-   * any key the caller sent. Show this when the screen names who did something.
+   * The activity row it wrote — `internal: false` for a reply the requester sees.
+   *
+   * `ev`, `internal`, `what`, `at`, `requestId`, `who` and `mentions` are written on
+   * every path; `to`, `via`, `ref` and `attachments` only when the note carried them.
+   * This used to name the first four alone, so a screen reading `activity.who` had to
+   * cast something the automation had been returning all along.
    */
-  actor_member_key?: string
+  activity?: {
+    ev?: string
+    internal?: boolean
+    what?: string
+    /** epoch milliseconds */
+    at?: number
+    requestId?: string
+    /** the author — Clavia on behalf of the caller when an agent posted it */
+    who?: LegalPerson
+    mentions?: LegalPerson[]
+    /** `kind: 'reply'` only */
+    to?: string
+    /** `kind: 'reply'` only */
+    via?: string
+    /** only when a `docId` was given */
+    ref?: { docId?: string; v?: number }
+    attachments?: LegalFileRef[]
+  }
 }
 
-/** Where a request's due date came from. Absent on requests made before it was recorded. */
-export type DueSource = 'requester' | 'rule' | 'default'
+/**
+ * Say something on a request (Legal Intake | Add Note): a `reply` goes to the person who
+ * asked, a `note` stays inside legal. Those are the only two kinds the automation knows.
+ */
+export function useAddRequestNote() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
 
-/** A document sent in with a new request. `content` is its text; `file_name` its name. */
-export type NewRequestDocument = {
-  title: string
-  side?: 'ours' | 'theirs'
-  file_name?: string
-  content?: string
-  tag?: string
+  const addNote = useCallback(
+    async (input: {
+      /** the legal_request row id */
+      id: string
+      kind: 'reply' | 'note'
+      text: string
+      to?: string
+      via?: string
+    }) => {
+      // The automation's own parameters, typed, then spread — `__internals__` is added
+      // below and so is deliberately not part of this type.
+      const params: LegalAddNoteInput = {
+        id: input.id,
+        kind: input.kind,
+        text: input.text,
+        to: input.to,
+        via: input.via,
+      }
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_ADD_NOTE.context,
+          id: LEGAL_ADD_NOTE.id,
+          inputs: {
+            ...LEGAL_ADD_NOTE.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `only` still drops the keys left undefined.
+              ...only(params),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<AddNoteResult>(envelope)
+      if (result.ok === false) throw new Error(result.error || 'This could not be posted.')
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { addNote, isPending, error, reset }
 }
 
-export type CreateRequestResult = AutomationOutcome & {
-  request_key?: string
-  pipeline?: string
-  stage?: string
-  /** epoch milliseconds */
-  due?: number
-  due_source?: DueSource
-  /** workspace LABELS, verbatim — render as given */
-  missing_details?: string[]
-  rule_key?: string
-  assignee?: string
-  handling?: string
-  needs_contract?: boolean
+// ─── Legal Document | Add ────────────────────────────────────────────────────
+
+export interface AddDocumentResult {
+  ok?: boolean
+  error?: string
+  documentId?: string
+  /** The contract declares this an INTEGER. TypeScript has no integer type, so `number`
+   *  is the correct reading of it — do not "fix" this to something narrower. */
+  versionN?: number
+  /** The stored artifact of the version it wrote. A declared `string` output, and named
+   *  in this file's header all along; it was missing from this type. */
+  artifactId?: string
+  title?: string
 }
 
-export type RouteRequestResult = AutomationOutcome & {
-  rule_key?: string
-  rule_name?: string
-  assignee?: string
-  handling?: string
-  /** epoch milliseconds */
-  due?: number
-  due_source?: DueSource
-  needs_contract?: boolean
-  /** false when no rule fitted, which is not a failure */
-  matched?: boolean
+/**
+ * Document Add's parameters as the automation declares them
+ * (`LegalDocumentAddInput`), RELAXED on `templateKey`.
+ *
+ * The automation matches `templateKey` against `legal_template.properties_key`, a closed
+ * set modelled as `LegalTemplateKey`. But RequestForm passes `t.id` — a template row id
+ * read at runtime — so no literal union can hold here, and a key it does not know is not
+ * rejected anyway: it finds no row and fails later with the misleading
+ * `'nothing to add: give templateKey or file'`. Wide here, checked everywhere else.
+ */
+type AddDocumentParams = Omit<LegalDocumentAddInput, 'templateKey'> & {
+  templateKey?: string
 }
 
-export type ChangeStatusResult = AutomationOutcome & {
-  status?: string
-  stage?: string
-  stage_index?: number
-  waiting_on?: string
-  /** epoch milliseconds */
-  completed_at?: number
+/**
+ * Add a document to a request, or a new version to a document (Legal Document | Add):
+ * their file (`file`, `whose: 'theirs'`), or a template's first draft (`templateKey`,
+ * `whose: 'clavia'`).
+ *
+ * KNOWN TODAY (LB-70): this fails before any write, because its call to Legal Document |
+ * Doc API answers 404. It comes back as `ok: false` with that reason, which this throws —
+ * the screen must show it, never a success.
+ */
+export function useAddLegalDocument() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const addDocument = useCallback(
+    async (input: {
+      requestId?: string
+      documentId?: string
+      file?: LegalFile
+      templateKey?: string
+      whose: 'ours' | 'theirs' | 'clavia'
+      name?: string
+    }) => {
+      // The automation's own parameters, typed, then spread — `__internals__` is added
+      // below and so is deliberately not part of this type.
+      const params: AddDocumentParams = {
+        requestId: input.requestId,
+        documentId: input.documentId,
+        file: input.file,
+        templateKey: input.templateKey,
+        whose: input.whose,
+        name: input.name,
+      }
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_ADD.context,
+          id: LEGAL_DOCUMENT_ADD.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_ADD.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `only` still drops the keys left undefined.
+              ...only(params),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<AddDocumentResult>(envelope)
+      if (result.ok === false || (result.error && !result.documentId)) {
+        throw new Error(result.error || 'This document could not be added.')
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { addDocument, isPending, error, reset }
 }
 
-export type PostActivityResult = AutomationOutcome & {
-  activity_key?: string
-  seq?: number
-  kind?: string
-  /** true when the requester can see it — a `reply`. `note` and `comment` are internal. */
-  portal?: boolean
+// ─── Files for Legal Document | Add ──────────────────────────────────────────
+
+/**
+ * Who may read an intake upload: users of this app. A request's paper is not for the
+ * public link a PUBLIC upload would give it.
+ */
+const INTAKE_FILE_SCOPE = 'APPLICATION' as const
+
+/**
+ * The uploader for one intake surface (the request form, a request's Documents tab).
+ * Uploads start the moment files are added; `addFiles` resolves when every one settled.
+ */
+export function useIntakeUpload(referenceId: string) {
+  return useUppy({
+    referenceId,
+    accessScope: INTAKE_FILE_SCOPE,
+    allowedFileTypes: ['.docx', '.doc', '.pdf', '.rtf', '.txt', '.odt'],
+    maxFileSize: 25 * 1024 * 1024,
+  })
 }
 
-export type CheckDetailsResult = AutomationOutcome & {
-  /** workspace LABELS, verbatim — render as given */
-  missing_details?: string[]
-  checked?: string[]
-  not_checked?: string[]
+/**
+ * A finished upload as the file descriptor Legal automations read (`source` +
+ * `sourceType`). `key` comes back only from S3 multipart; without it — or for a PUBLIC
+ * file — the URL is the source.
+ */
+export function toLegalFile(file: UploadedFile): LegalFile {
+  if (file.status !== 'success' || !file.url) {
+    throw new Error(file.error ?? 'The upload did not finish.')
+  }
+  const byUrl = !file.key || (INTAKE_FILE_SCOPE as string) === 'PUBLIC'
+  return {
+    name: file.name,
+    url: file.url,
+    source: byUrl ? file.url : file.key!,
+    sourceType: byUrl ? 'URL' : 'CLOUD_STORAGE',
+    fileType: file.name.split('.').pop()?.toLowerCase() ?? '',
+    mimeType: file.type,
+    size: file.size,
+  }
 }
+
+export type { UploadedFile }
+
+// ─── The playbook import from EB (unchanged, our own automation) ─────────────
 
 export type ImportedPlaybook = {
   artifact_id: string
@@ -156,263 +536,6 @@ export type ImportFromEbResult = AutomationOutcome & {
 }
 
 /**
- * The one place an automation's outcome is decided.
- *
- * Tests for the FAILING value, not for truthiness: `if (!result.success)` would also
- * throw for an output that carries no `success` field, failing every good call. All six
- * of these declare one, so the test is exact. Carries the automation's own `message`,
- * which is what an authority refusal explains ("You can only act on requests you
- * submitted") — a generic sentence throws that away.
- */
-function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback: string): T {
-  const result = ((envelope as { response?: T } | null)?.response ?? {}) as T
-  if (result.success === false) {
-    throw new Error(result.message || fallback)
-  }
-  return result
-}
-
-/**
- * Submit a new request.
- *
- * `submitterMemberKey` defaults to the signed-in member — leave it out unless an admin
- * is filing on someone's behalf. The result says where it was routed (`rule_key`,
- * `assignee`, `handling`), when it is due and WHY (`due`, `due_source`), and what the
- * workspace still needs as `missing_details` LABELS to render verbatim.
- */
-export function useCreateRequest() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
-
-  const createRequest = useCallback(
-    async (input: {
-      title: string
-      type: string
-      detail?: string
-      submitterMemberKey?: string
-      source?: string
-      sourceWhere?: string
-      paper?: 'ours' | 'theirs'
-      counterpartyKey?: string
-      dealKey?: string
-      team?: string
-      urgent?: boolean
-      purpose?: string
-      /** epoch milliseconds — an integer, never String(n) */
-      due?: number
-      documents?: NewRequestDocument[]
-      threadRef?: Record<string, unknown>
-    }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: CREATE_REQUEST.context,
-          id: CREATE_REQUEST.id,
-          inputs: {
-            ...CREATE_REQUEST.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              title: input.title,
-              type: input.type,
-              detail: input.detail,
-              submitter_member_key: input.submitterMemberKey,
-              source: input.source,
-              source_where: input.sourceWhere,
-              paper: input.paper,
-              counterparty_key: input.counterpartyKey,
-              deal_key: input.dealKey,
-              team: input.team,
-              // boolean on the automation side — never String(b)
-              urgent: input.urgent,
-              purpose: input.purpose,
-              // integer (epoch ms) on the automation side — never String(n)
-              due: input.due,
-              // an array of objects on the automation side — never JSON.stringify'd
-              documents: input.documents,
-              thread_ref: input.threadRef,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<CreateRequestResult>(envelope, 'This request could not be submitted.')
-    },
-    [mutateAsync],
-  )
-
-  return { createRequest, isPending, error, reset }
-}
-
-/**
- * Run the routing rules over a request again.
- *
- * `matched: false` is NOT a failure — it means no rule fitted, and the screen should say
- * so rather than claim a re-route. When one did, `rule_name` names it and `due_source`
- * comes back as `rule`.
- */
-export function useRouteRequest() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
-
-  const routeRequest = useCallback(
-    async (input: { requestKey: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: ROUTE_REQUEST.context,
-          id: ROUTE_REQUEST.id,
-          inputs: {
-            ...ROUTE_REQUEST.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<RouteRequestResult>(envelope, 'This request could not be re-routed.')
-    },
-    [mutateAsync],
-  )
-
-  return { routeRequest, isPending, error, reset }
-}
-
-/**
- * Move a request: its status, its stage, or who it waits on.
- *
- * At least one of `status`, `stage` and `waitingOn` must be given — the automation
- * refuses a call that changes nothing. `byMemberKey` is an admin-only override; leave it
- * out and the change is recorded as the signed-in member, which comes back as
- * `actor_member_key`.
- */
-export function useChangeRequestStatus() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
-
-  const changeStatus = useCallback(
-    async (input: {
-      requestKey: string
-      status?: 'new' | 'progress' | 'waiting' | 'done'
-      stage?: string
-      waitingOn?: 'requester' | 'legal'
-      note?: string
-      byMemberKey?: string
-    }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: CHANGE_REQUEST_STATUS.context,
-          id: CHANGE_REQUEST_STATUS.id,
-          inputs: {
-            ...CHANGE_REQUEST_STATUS.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-              status: input.status,
-              stage: input.stage,
-              waiting_on: input.waitingOn,
-              note: input.note,
-              by_member_key: input.byMemberKey,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<ChangeStatusResult>(envelope, 'This request could not be moved.')
-    },
-    [mutateAsync],
-  )
-
-  return { changeStatus, isPending, error, reset }
-}
-
-/**
- * Say something on a request: a `reply` the requester sees, or a `comment`/`note` that
- * stays inside legal.
- *
- * Only those three kinds may be posted — the other activity kinds (`event`, `version`,
- * `status`, `assign`, `email`, `clavia`) are written by the automations themselves. The
- * result's `portal` says whether what was posted is visible to the requester, so the UI
- * can confirm what really happened rather than what the composer intended.
- */
-export function usePostRequestActivity() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
-
-  const postActivity = useCallback(
-    async (input: {
-      requestKey: string
-      kind: 'reply' | 'comment' | 'note'
-      body: string
-      whoMemberKey?: string
-      messageSubject?: string
-      via?: string
-      toName?: string
-      /** an array of strings on the automation side — never joined into one */
-      links?: string[]
-    }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: POST_REQUEST_ACTIVITY.context,
-          id: POST_REQUEST_ACTIVITY.id,
-          inputs: {
-            ...POST_REQUEST_ACTIVITY.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-              kind: input.kind,
-              body: input.body,
-              who_member_key: input.whoMemberKey,
-              message_subject: input.messageSubject,
-              via: input.via,
-              to_name: input.toName,
-              links: input.links,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<PostActivityResult>(envelope, 'This could not be posted.')
-    },
-    [mutateAsync],
-  )
-
-  return { postActivity, isPending, error, reset }
-}
-
-/**
- * Check a request against what the workspace asks for its type.
- *
- * `missing_details` comes back as the workspace's own LABELS, verbatim — render them as
- * given. An empty array means nothing is missing, which is a result worth showing, not an
- * empty state.
- */
-export function useCheckRequestDetails() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
-
-  const checkDetails = useCallback(
-    async (input: { requestKey: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: CHECK_REQUEST_DETAILS.context,
-          id: CHECK_REQUEST_DETAILS.id,
-          inputs: {
-            ...CHECK_REQUEST_DETAILS.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<CheckDetailsResult>(
-        envelope,
-        'This request’s details could not be checked.',
-      )
-    },
-    [mutateAsync],
-  )
-
-  return { checkDetails, isPending, error, reset }
-}
-
-/**
  * Import playbooks from Enterprise Builder artifacts.
  *
  * `skipped` is NOT a failure: an artifact the import could not read comes back with its
@@ -420,30 +543,23 @@ export function useCheckRequestDetails() {
  * `imported.length` tells half the story.
  */
 export function useImportPlaybooksFromEb() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<
+    ImportFromEbResult,
+    ImportPlaybooksFromEbInput
+  >(
+    IMPORT_PLAYBOOKS_FROM_EB,
+    'These playbooks could not be imported.',
+  )
 
   const importFromEb = useCallback(
-    async (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: IMPORT_PLAYBOOKS_FROM_EB.context,
-          id: IMPORT_PLAYBOOKS_FROM_EB.id,
-          inputs: {
-            ...IMPORT_PLAYBOOKS_FROM_EB.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              // an array of strings on the automation side — never joined into one
-              artifact_ids: input.artifactIds,
-              owner_member_key: input.ownerMemberKey,
-              key_prefix: input.keyPrefix,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<ImportFromEbResult>(envelope, 'These playbooks could not be imported.')
-    },
-    [mutateAsync],
+    (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) =>
+      call({
+        // an array of strings on the automation side — never joined into one
+        artifact_ids: input.artifactIds,
+        owner_member_key: input.ownerMemberKey,
+        key_prefix: input.keyPrefix,
+      }),
+    [call],
   )
 
   return { importFromEb, isPending, error, reset }
