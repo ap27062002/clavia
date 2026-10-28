@@ -39,6 +39,10 @@
 // replacing the file must not mean editing this one.
 
 export * from './bindings'
+// The playbook automations, one wrapper each. Each one decides that automation's own
+// outcome and throws on `success: false`, so the line after a component's `await` can be
+// trusted — a refused publish or a downgraded delete comes back as a 200 otherwise.
+export * from './playbookActions'
 export {
   useData,
   useRefresh,
