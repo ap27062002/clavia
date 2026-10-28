@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6adca357a9322f77ca4a339d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6adca357a9322f77ca4a339d",
+  "version": 1,
+  "cachedAt": "2026-10-28T12:13:25.519Z",
+  "source": "build",
+  "ref": {
+    "kind": "automation",
+    "id": "6adca357a9322f77ca4a339d"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793182072176,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793182447121,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6ae1caeeee6a624e0e6bda5f",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
+    "description": "Everything the request page shows in one call: the request, its documents with their versions, the deal team, the latest activity and, with includeComments, the comment threads (filtered) and their counts per status, per document and on the caller.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_req",
+        "id": "next@n_req@n_docs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_docs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_docs",
+        "id": "next@n_docs@n_acts",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_acts",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_acts",
+        "id": "next@n_acts@n_cmts",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cmts",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cmts",
+        "id": "next@n_cmts@n_assemble",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_assemble",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_assemble",
+        "id": "next@n_assemble@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6adca357a9322f77ca4a339d",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793182447159,
+    "lcName": "legal intake | get request",
+    "modifiedTime": 1793182447159,
+    "name": "Legal Intake | Get Request",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "comments": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "counts": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "documents": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "people": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "activityLimit": {
+                "description": "default 50",
+                "title": "Activity rows",
+                "type": "integer"
+              },
+              "commentsAssignee": {
+                "description": "user ids",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Comments on these people",
+                "type": "array"
+              },
+              "commentsDocumentId": {
+                "title": "Comments of one document",
+                "type": "string"
+              },
+              "commentsQ": {
+                "description": "in the comment, the quoted words or a reply",
+                "title": "Comments with these words",
+                "type": "string"
+              },
+              "commentsStatus": {
+                "description": "open | replied | resolved",
+                "title": "Comments with this status",
+                "type": "string"
+              },
+              "id": {
+                "description": "The record id (not the RQ number)",
+                "title": "Request id",
+                "type": "string"
+              },
+              "includeComments": {
+                "description": "true to add the comment threads with their replies",
+                "title": "With comments",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_req",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.id }}",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch the request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_docs",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.id }}"
+                },
+                "property": "properties_requestId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch its documents",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_acts",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.id }}"
+                },
+                "property": "properties_requestId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties.at",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 50,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch the activity",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cmts",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.id }}"
+                },
+                "property": "properties_requestId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_comment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties.at",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch the comments",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_assemble",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "comments": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "counts": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "documents": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "people": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "comments": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "documents": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "record": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap r = asMap(binding.hasVariable('record') ? record : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { Map d -> asMap(d) }\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { Map d -> asMap(d) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { Map d -> asMap(d) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\ndef row = { Map d -> [id: str(d.id)] + asMap(d.properties) }\nMap req = row(r)\nList ds = docs.findAll { !(asMap(it.properties).removed == true) }.collect { row(it) }\n// the deal team: platform users on the request (dealTeam)\nList ps = asList(req.dealTeam).collect { asMap(it) }\nList as_ = acts.collect { row(it) }.sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\nint open = ds.sum { Map d -> asMap(d.openComments).open ?: 0 } ?: 0\nMap out = [request: req, documents: ds, people: ps, activity: as_, counts: [documents: ds.size(), people: ps.size(), activity: as_.size()]]\nif (p.includeComments == true || str(p.includeComments) == 'true') {\n    // the Comments tab and the pane's list: by document, status, who it is on and words, with the counts the tabs show\n    String cd = str(p.commentsDocumentId), cs = str(p.commentsStatus), q = str(p.commentsQ).toLowerCase()\n    Object av = p.commentsAssignee\n    List asg = (av instanceof List ? (List) av : (str(av) ? [av] : [])).collect { str(it) }.findAll { it }\n    List all = cmts.collect { row(it) }.findAll { it.removed != true }\n    out.comments = all.findAll { Map c -> (!cd || str(c.documentId) == cd) && (!cs || str(c.status) == cs) &&\n        (!asg || asg.contains(str(c.assignee))) &&\n        (!q || (str(c.text) + ' ' + str(c.quote) + ' ' + asList(c.replies).collect { str(asMap(it).text) }.join(' ')).toLowerCase().contains(q)) }\n                      .sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\n    List unresolved = all.findAll { str(it.status) != 'resolved' }\n    Map byDoc = [:]\n    unresolved.each { byDoc[str(it.documentId)] = (byDoc[str(it.documentId)] ?: 0) + 1 }\n    out.counts.openComments = unresolved.size()\n    out.counts.comments = [open: all.count { str(it.status) == 'open' }, replied: all.count { str(it.status) == 'replied' },\n        resolved: all.count { str(it.status) == 'resolved' }, onMe: meId ? unresolved.count { str(it.assignee) == meId } : 0,\n        byDocument: byDoc]\n}\nreturn out",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "activity": "{{ n_acts.outputs.objects }}",
+            "comments": "{{ n_cmts.outputs.objects }}",
+            "documents": "{{ n_docs.outputs.objects }}",
+            "params": "{{ n_start.outputs }}",
+            "record": "{{ n_req.outputs }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "One object for the page",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "activity": "{{ n_assemble.outputs.result.activity }}",
+            "comments": "{{ n_assemble.outputs.result.comments }}",
+            "counts": "{{ n_assemble.outputs.result.counts }}",
+            "documents": "{{ n_assemble.outputs.result.documents }}",
+            "people": "{{ n_assemble.outputs.result.people }}",
+            "request": "{{ n_assemble.outputs.result.request }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

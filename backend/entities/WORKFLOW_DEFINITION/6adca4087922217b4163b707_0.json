@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6adca4087922217b4163b707",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6adca4087922217b4163b707",
+  "version": 0,
+  "cachedAt": "2026-10-28T12:13:25.354Z",
+  "source": "build",
+  "ref": {
+    "kind": "automation",
+    "id": "6adca4087922217b4163b707"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793182449203,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793182450605,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6ae1caf2f0959a6e5a284e9f",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "The Intake list: one view (open, unassigned, mine, following, all) with the Status / Assigned to / Source / Type / Due filters and the search box, plus the count of every view.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "id": "next@n_settings@n_filters",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_filters",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_filters",
+        "id": "next@n_filters@n_fetch",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fetch",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fetch",
+        "id": "next@n_fetch@n_cOpen",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cOpen",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cOpen",
+        "id": "next@n_cOpen@n_cUnassigned",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cUnassigned",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cUnassigned",
+        "id": "next@n_cUnassigned@n_cMine",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cMine",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cMine",
+        "id": "next@n_cMine@n_cFollowing",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cFollowing",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cFollowing",
+        "id": "next@n_cFollowing@n_cAll",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cAll",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cAll",
+        "id": "next@n_cAll@n_rows",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rows",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rows",
+        "id": "next@n_rows@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6adca4087922217b4163b707",
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793182450652,
+    "lcName": "legal intake | list requests",
+    "modifiedTime": 1793182450652,
+    "name": "Legal Intake | List Requests",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "counts": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "returned": {
+                "type": "integer"
+              },
+              "rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "assignee": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Assignee filter (user ids)",
+                "type": "array"
+              },
+              "due": {
+                "description": "overdue | today | week | next | later | range:<from>:<to>",
+                "title": "Due bucket",
+                "type": "string"
+              },
+              "limit": {
+                "title": "Page size (max 200)",
+                "type": "integer"
+              },
+              "offset": {
+                "title": "Offset",
+                "type": "integer"
+              },
+              "q": {
+                "description": "number, title, counterparty, deal, submitter",
+                "title": "Search",
+                "type": "string"
+              },
+              "source": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source filter",
+                "type": "array"
+              },
+              "status": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Status filter",
+                "type": "array"
+              },
+              "type": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Type filter",
+                "type": "array"
+              },
+              "view": {
+                "description": "open (default) | unassigned | mine | following | all",
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch intake settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_filters",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "condition": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "q": {
+                "type": "string"
+              },
+              "view": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nString me = str(binding.hasVariable('userId') ? userId : null)\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\nList filters = []\ndef inList = { String prop, Object v -> List l = (v instanceof List) ? ((List) v).collect { str(it) }.findAll { it } : (str(v) ? [str(v)] : []); if (l) filters << [property: prop, filter: [operator: 'IN', value: l]] }\nString view = str(p.view) ?: 'open'\nswitch (view) {\n    case 'unassigned': filters << [property: 'properties_assignee', filter: [operator: 'MISSING']]; filters << [property: 'properties_status', filter: [operator: 'NOT_IN', value: ['done', 'cancelled']]]; break\n    case 'mine':       filters << [property: 'properties_assignee', filter: [operator: 'EQUAL', value: me]]; filters << [property: 'properties_status', filter: [operator: 'NOT_IN', value: ['done', 'cancelled']]]; break\n    case 'following':  filters << [property: 'properties_followers', filter: [operator: 'IN', value: [me]]]; break\n    case 'all': break\n    default:           filters << [property: 'properties_status', filter: [operator: 'NOT_IN', value: ['done', 'cancelled']]]\n}\n// a draft from Submit with AI is not with legal until it is submitted; a deleted request is gone\nfilters << [property: 'properties_status', filter: [operator: 'NOT_EQUAL', value: 'draft']]\nfilters << [property: 'properties_removed', filter: [operator: 'NOT_EQUAL', value: true]]\ninList('properties_status', p.status)\ninList('properties_assignee', p.assignee)\ninList('properties_source', p.source)\ninList('properties_type', p.type)\n// due buckets: overdue | today | week | next | later | range:<yyyy-mm-dd>:<yyyy-mm-dd>\nString due = str(p.due)\nif (due) {\n    ZonedDateTime now = Instant.ofEpochMilli(nowMs()).atZone(z)\n    ZonedDateTime day0 = now.toLocalDate().atStartOfDay(z)\n    def ms = { ZonedDateTime t -> t.toInstant().toEpochMilli() }\n    ZonedDateTime weekEnd = day0.plusDays(7 - now.dayOfWeek.value + 1)   // next Monday 00:00\n    Long lo = null, hi = null\n    if (due == 'overdue') { hi = ms(day0) }\n    else if (due == 'today') { lo = ms(day0); hi = ms(day0.plusDays(1)) }\n    else if (due == 'week') { lo = ms(day0.plusDays(1)); hi = ms(weekEnd) }\n    else if (due == 'next') { lo = ms(weekEnd); hi = ms(weekEnd.plusDays(7)) }\n    else if (due == 'later') { lo = ms(weekEnd.plusDays(7)) }\n    else if (due.startsWith('range:')) { def parts = due.split(':'); try { lo = ms(LocalDate.parse(parts[1]).atStartOfDay(z)); hi = ms(LocalDate.parse(parts[2]).plusDays(1).atStartOfDay(z)) } catch (Exception e) {} }\n    if (lo != null) filters << [property: 'properties_due', filter: [operator: 'GTE', value: lo]]\n    if (hi != null) filters << [property: 'properties_due', filter: [operator: 'LT', value: hi]]\n}\nint limit = (p.limit instanceof Number) ? Math.min(p.limit as int, 200) : 50\nint offset = (p.offset instanceof Number) ? (p.offset as int) : 0\nreturn [condition: [operator: 'AND', filters: filters], limit: limit, offset: offset, q: str(p.q).toLowerCase(), view: view]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "params": "{{ n_start.outputs }}",
+            "settings": "{{ n_settings.outputs.objects[0].properties }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Filters from the view and the dropdowns",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_fetch",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": "{{ n_filters.outputs.result.condition }}",
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties.due",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch the requests",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 584,
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cOpen",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "NOT_IN",
+                  "value": [
+                    "done",
+                    "cancelled",
+                    "draft"
+                  ]
+                },
+                "property": "properties_status"
+              },
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                },
+                "property": "properties_removed"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Count open",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 584,
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cUnassigned",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "NOT_IN",
+                  "value": [
+                    "done",
+                    "cancelled",
+                    "draft"
+                  ]
+                },
+                "property": "properties_status"
+              },
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                },
+                "property": "properties_removed"
+              },
+              {
+                "filter": {
+                  "operator": "MISSING"
+                },
+                "property": "properties_assignee"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Count unassigned",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 584,
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cMine",
+        "index": 7,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "NOT_IN",
+                  "value": [
+                    "done",
+                    "cancelled",
+                    "draft"
+                  ]
+                },
+                "property": "properties_status"
+              },
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                },
+                "property": "properties_removed"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ __RUN__.outputs.userId }}"
+                },
+                "property": "properties_assignee"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Count mine",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 584,
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cFollowing",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": "draft"
+                },
+                "property": "properties_status"
+              },
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                },
+                "property": "properties_removed"
+              },
+              {
+                "filter": {
+                  "operator": "IN",
+                  "value": [
+                    "{{ __RUN__.outputs.userId }}"
+                  ]
+                },
+                "property": "properties_followers"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Count following",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 584,
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cAll",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": "draft"
+                },
+                "property": "properties_status"
+              },
+              {
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                },
+                "property": "properties_removed"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Count all",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_rows",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "counts": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "returned": {
+                "type": "integer"
+              },
+              "rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "c_all": {
+                "type": "integer"
+              },
+              "c_following": {
+                "type": "integer"
+              },
+              "c_mine": {
+                "type": "integer"
+              },
+              "c_open": {
+                "type": "integer"
+              },
+              "c_unassigned": {
+                "type": "integer"
+              },
+              "objects": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "q": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nList objs = asList(binding.hasVariable('objects') ? objects : null).collect { asMap(it) }\nString q = str(binding.hasVariable('q') ? q : null).toLowerCase()\nList rows = objs.collect { Map o -> Map pr = asMap(o.properties)\n    [id: str(o.id), number: pr.number, title: pr.title, type: pr.type, status: pr.status, stage: pr.stage, urgent: pr.urgent == true,\n     assignee: pr.assignee, assigneeName: pr.assigneeName, submitter: asMap(pr.submitter), source: pr.source, where: pr.where, delegatedTo: pr.delegatedTo,\n     waitingOn: pr.waitingOn, counterpartyName: pr.counterpartyName, dealName: pr.dealName, due: pr.due, received: pr.received,\n     created: o.createdTime, updated: o.modifiedTime, openComments: asMap(pr.openComments), signedCount: asMap(pr.signedCount),\n     documentCount: pr.documentCount ?: 0, handling: pr.handling, ruleName: pr.ruleName] }\nif (q) rows = rows.findAll { Map r -> [r.number, r.title, r.counterpartyName, r.dealName, asMap(r.submitter).name].any { str(it).toLowerCase().contains(q) } }\nMap counts = [:]\n['open','unassigned','mine','following','all'].each { k -> Object c = binding.hasVariable('c_' + k) ? binding.getVariable('c_' + k) : null\n    counts[k] = (c instanceof Number) ? c as int : (c instanceof Map && c.count instanceof Number ? c.count as int : 0) }\nreturn [rows: rows, counts: counts, returned: rows.size()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "c_all": "{{ n_cAll.outputs.count }}",
+            "c_following": "{{ n_cFollowing.outputs.count }}",
+            "c_mine": "{{ n_cMine.outputs.count }}",
+            "c_open": "{{ n_cOpen.outputs.count }}",
+            "c_unassigned": "{{ n_cUnassigned.outputs.count }}",
+            "objects": "{{ n_fetch.outputs.objects }}",
+            "q": "{{ n_filters.outputs.result.q }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The rows and the view counts",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "counts": "{{ n_rows.outputs.result.counts }}",
+            "returned": "{{ n_rows.outputs.result.returned }}",
+            "rows": "{{ n_rows.outputs.result.rows }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
