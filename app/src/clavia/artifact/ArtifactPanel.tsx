@@ -6,12 +6,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import {
+  failureMessage,
+  failureResult,
+  useArchivePlaybook,
+  useMemberNames,
+  usePublishPlaybook,
+  useRestorePlaybookVersion,
+  type PublishResult,
+} from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
-import { usePlaybookStore } from '@/clavia/data/playbookStore'
 import type { Playbook } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
+import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import RequestArtifact, { SubmitButton } from '@/clavia/intake/RequestArtifact'
 import { useDraftStore } from '@/clavia/intake/draftStore'
 
@@ -133,7 +142,7 @@ function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLEle
                 onPick(i)
               }}
             >
-              <span className="ver-row-tag">v{i + 1}</span>
+              <span className="ver-row-tag">v{v.number ?? i + 1}</span>
               <span className="ver-row-main">
                 <span className="ver-row-when">{v.when}</span>
                 <span className="ver-row-by">{v.by}</span>
@@ -147,9 +156,35 @@ function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLEle
   )
 }
 
-function PublishPop({ anchor, pb, onClose }: { anchor: HTMLElement; pb: Playbook; onClose: () => void }) {
-  const publish = usePlaybookStore((s) => s.publish)
-  const unpublish = usePlaybookStore((s) => s.unpublish)
+/**
+ * Publish.
+ *
+ * The publish automation validates every clause first and REFUSES a playbook
+ * with an incomplete one — a refusal that arrives as HTTP 200, which is why the
+ * wrapper throws it. The message it throws is the automation's own and names the
+ * count; `problems` names the clauses and which wordings are empty, so they are
+ * listed here rather than left for the person to hunt for.
+ *
+ * There is no unpublish automation, so what used to be an Unpublish button is now
+ * Archive, which is the real way to take a playbook out of reviews.
+ */
+function PublishPop({
+  anchor,
+  pb,
+  onClose,
+  onPublished,
+  flush,
+}: {
+  anchor: HTMLElement
+  pb: Playbook
+  onClose: () => void
+  onPublished: () => void
+  flush: () => Promise<void>
+}) {
+  const { publish, isPending } = usePublishPlaybook()
+  const { archive } = useArchivePlaybook()
+  const { currentMember } = useMemberNames()
+  const [problem, setProblem] = useState<{ message: string; clauses: string[] } | null>(null)
   const el = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const m = el.current
@@ -165,48 +200,91 @@ function PublishPop({ anchor, pb, onClose }: { anchor: HTMLElement; pb: Playbook
       document.removeEventListener('click', close)
     }
   }, [anchor, onClose])
-  const last = (pb.versions?.length ?? 1) - 1
-  const v = `v${last + 1}`
-  const already = pb.status === 'live' && pb.published === last
-  const prev = pb.published != null && pb.published !== last ? `v${pb.published + 1}` : null
+  const versions = pb.versions ?? []
+  const last = versions.length - 1
+  const already = pb.status === 'live' && pb.published != null && pb.published === last
+  const publishedNumber = pb.published != null ? versions[pb.published]?.number : undefined
+  const prev = !already && publishedNumber != null ? `v${publishedNumber}` : null
+
+  const run = async () => {
+    setProblem(null)
+    try {
+      // the automation snapshots the stored CLAUSE ROWS, so anything still only
+      // in the draft has to be written before it runs or it is left out of the
+      // version that goes live
+      await flush()
+      const result = await publish({
+        playbookKey: pb.id,
+        byMemberKey: currentMember?.member_key,
+      })
+      onClose()
+      onPublished()
+      toast(
+        result.version_number != null
+          ? `v${result.version_number} is published. Every new review uses it.`
+          : 'Published. Every new review uses it.',
+      )
+    } catch (failure) {
+      // a refusal carries the clauses it refused, not just a sentence
+      const problems = failureResult<PublishResult>(failure)?.problems ?? []
+      setProblem({
+        message: failureMessage(failure, 'This playbook could not be published.'),
+        clauses: problems.map((p) => p.clause_key),
+      })
+      onPublished()
+    }
+  }
+
+  const takeOut = async () => {
+    try {
+      await archive({ playbookKey: pb.id, action: 'archive' })
+      onClose()
+      onPublished()
+      toast('Archived. Reviews no longer use this playbook.')
+    } catch (failure) {
+      toast(failureMessage(failure, 'This playbook could not be archived.'))
+    }
+  }
+
   return (
     <div className="cv-app menu pb-pub" role="dialog" aria-label="Publish" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
-      <div className="pb-pub-t">{already ? `${v} is published` : `Publish ${v}`}</div>
+      <div className="pb-pub-t">
+        {already ? `v${publishedNumber} is published` : 'Publish this playbook'}
+      </div>
       <p className="pb-pub-p">
         {already
           ? 'Every new review checks contracts against this version. Change it here and publish again when it is ready.'
           : prev
-            ? `Reviews use ${prev} today. ${v} replaces it for every new review; ${prev} stays in the history.`
-            : `Reviews start checking contracts against ${v} as soon as it is published. Earlier versions stay in the history.`}
+            ? `Reviews use ${prev} today. Publishing snapshots the playbook as it reads now and every new review uses that instead; ${prev} stays in the history.`
+            : 'Publishing snapshots the playbook as it reads now, and reviews start checking contracts against it. Earlier versions stay in the history.'}
       </p>
+      {problem && (
+        <div className="pb-pub-p" role="alert">
+          <strong>{problem.message}</strong>
+          {problem.clauses.length > 0 && (
+            <>
+              {' '}
+              Finish{' '}
+              {problem.clauses.length === 1
+                ? 'this clause'
+                : `these ${problem.clauses.length} clauses`}
+              : {problem.clauses.join(', ')}.
+            </>
+          )}
+        </div>
+      )}
       <div className="pb-pub-acts">
         {already ? (
-          <button
-            className="btn btn-quiet"
-            type="button"
-            onClick={() => {
-              onClose()
-              unpublish(pb.id)
-              toast('Unpublished. Reviews no longer use this playbook.')
-            }}
-          >
-            Unpublish
+          <button className="btn btn-quiet" type="button" onClick={() => void takeOut()}>
+            Archive
           </button>
         ) : (
           <>
             <button className="btn btn-quiet" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button
-              className="btn btn--primary"
-              type="button"
-              onClick={() => {
-                onClose()
-                publish(pb.id)
-                toast(`${v} is published.`)
-              }}
-            >
-              Publish {v}
+            <button className="btn btn--primary" type="button" disabled={isPending} onClick={() => void run()}>
+              {isPending ? 'Publishing…' : 'Publish'}
             </button>
           </>
         )}
@@ -215,17 +293,19 @@ function PublishPop({ anchor, pb, onClose }: { anchor: HTMLElement; pb: Playbook
   )
 }
 
-function PlaybookArtifact({ pb }: { pb: Playbook }) {
+function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor }) {
   const open = useArtifactStore((s) => s.open)!
   const expanded = useArtifactStore((s) => s.expanded)
   const { close, setExpanded, setVersion, openPlaybook } = useArtifactStore.getState()
-  const edit = usePlaybookStore((s) => s.edit)
-  const restore = usePlaybookStore((s) => s.restore)
-  const remove = usePlaybookStore((s) => s.remove)
+  const { change, newClause, reload, flush, saving, saveError } = editor
+  const { restore } = useRestorePlaybookVersion()
+  const { archive } = useArchivePlaybook()
+  const { currentMember } = useMemberNames()
   const playbookThread = useChatStore((s) => s.playbookThread)
   const navigate = useNavigate()
   const [pop, setPop] = useState<{ kind: 'ver' | 'pub' | 'title'; anchor: HTMLElement } | null>(null)
   const [renaming, setRenaming] = useState(false)
+  const [working, setWorking] = useState(false)
   const closePop = useCallback(() => setPop(null), [])
 
   const versions = pb.versions ?? []
@@ -233,7 +313,7 @@ function PlaybookArtifact({ pb }: { pb: Playbook }) {
   const latest = current === versions.length - 1
   const full = open.fromList && expanded
   const pub = pubInfo(pb)
-  const rename = (v: string) => edit(pb.id, (p) => void (p.name = v))
+  const rename = (v: string) => change((p) => void (p.name = v))
 
   const doClose = () => {
     close()
@@ -265,21 +345,74 @@ function PlaybookArtifact({ pb }: { pb: Playbook }) {
     return () => document.removeEventListener('keydown', key)
   })
 
+  /**
+   * Delete, honestly.
+   *
+   * The archive automation answers `success: true` with `downgraded_to:
+   * "archive"` when a playbook an open contract still uses cannot be deleted. So
+   * there is no Undo to offer and no "Deleted" to claim until the result says
+   * which of the two happened.
+   */
+  const onDelete = async () => {
+    if (working) return
+    setWorking(true)
+    try {
+      const result = await archive({ playbookKey: pb.id, action: 'delete' })
+      const openContracts = result.open_contracts ?? 0
+      if (result.downgraded_to === 'archive') {
+        reload()
+        toast(
+          `“${pb.name || 'Untitled playbook'}” was archived, not deleted — ` +
+            `${openContracts === 1 ? '1 open contract still uses it' : `${openContracts} open contracts still use it`}.`,
+        )
+      } else if (result.action_taken === 'delete') {
+        doClose()
+        toast(`Deleted “${pb.name || 'Untitled playbook'}”.`)
+      } else {
+        reload()
+        toast(result.message || 'Nothing was changed.')
+      }
+    } catch (failure) {
+      toast(failureMessage(failure, 'This playbook could not be deleted.'))
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  const onRestore = async () => {
+    const number = versions[current]?.number
+    if (working || number == null) return
+    setWorking(true)
+    try {
+      // the restore rewrites the clause rows, so unsaved edits are written first
+      // — otherwise they would be re-seeded away by the reload that follows
+      await flush()
+      const result = await restore({
+        playbookKey: pb.id,
+        number,
+        byMemberKey: currentMember?.member_key,
+      })
+      setVersion(null)
+      reload()
+      const kept = result.kept_cited ?? []
+      toast(
+        `v${number} is back in the playbook.` +
+          (kept.length
+            ? ` ${kept.length === 1 ? '1 clause was kept' : `${kept.length} clauses were kept`} because a review cites ${kept.length === 1 ? 'it' : 'them'}.`
+            : ' Publish it when it is ready.'),
+      )
+    } catch (failure) {
+      toast(failureMessage(failure, 'This version could not be restored.'))
+    } finally {
+      setWorking(false)
+    }
+  }
+
   const titleMenu: MenuEntry[] = [
     { label: 'Rename', icon: 'rename', run: () => setRenaming(true) },
     { label: 'Version history', icon: 'files', run: () => setTimeout(() => setPop({ kind: 'ver', anchor: document.querySelector('.deck-title-btn') as HTMLElement })) },
     { rule: true },
-    {
-      label: 'Delete',
-      icon: 'trash',
-      danger: true,
-      run: () => {
-        const was = structuredClone(pb)
-        doClose()
-        remove(pb.id)
-        toast(`Deleted “${pb.name}”`, { action: { label: 'Undo', onClick: () => usePlaybookStore.getState().add(was) } })
-      },
-    },
+    { label: 'Delete', icon: 'trash', danger: true, run: () => void onDelete() },
   ]
 
   return (
@@ -327,6 +460,11 @@ function PlaybookArtifact({ pb }: { pb: Playbook }) {
           )}
         </div>
         <div className="deck-top-actions">
+          {saving && (
+            <span className="xp-btn" aria-live="polite" data-state="off">
+              Saving…
+            </span>
+          )}
           {!full && (
             <button
               className="ver-btn"
@@ -338,7 +476,7 @@ function PlaybookArtifact({ pb }: { pb: Playbook }) {
                 setPop({ kind: 'ver', anchor: e.currentTarget })
               }}
             >
-              <span className="ver-tag">v{current + 1}</span>
+              <span className="ver-tag">v{versions[current]?.number ?? pb.version}</span>
               <span className="caret" aria-hidden="true" />
             </button>
           )}
@@ -373,40 +511,69 @@ function PlaybookArtifact({ pb }: { pb: Playbook }) {
         </div>
       </header>
 
+      {/* a save that failed must not be silent: the text is on screen but not
+          in the records, and only the editor knows that */}
+      {saveError && (
+        <div className="ver-banner" role="alert">
+          <span className="ver-banner-t">{saveError} Your changes are still on screen — edit again to retry.</span>
+        </div>
+      )}
+
       {/* viewing an older version is read-only, and says so */}
       {!latest && (
         <div className="ver-banner">
           <span className="ver-banner-t">
-            Viewing <b>v{current + 1}</b> · {versions[current]?.when} · {versions[current]?.by}
+            Viewing <b>v{versions[current]?.number ?? current + 1}</b> · {versions[current]?.when} · {versions[current]?.by}
           </span>
           <div className="ver-banner-a">
             <button className="btn btn-quiet" type="button" onClick={() => setVersion(null)}>
               Back to latest
             </button>
-            <button
-              className="btn btn--primary"
-              type="button"
-              onClick={() => {
-                restore(pb.id, current)
-                setVersion(null)
-                toast(`Restored v${current + 1} as v${versions.length + 1}.`)
-              }}
-            >
-              Restore this version
+            <button className="btn btn--primary" type="button" disabled={working} onClick={() => void onRestore()}>
+              {working ? 'Restoring…' : 'Restore this version'}
             </button>
           </div>
         </div>
       )}
 
       <div className="artifact-shell" data-readonly={String(!latest)}>
-        <PlaybookView key={`${pb.id}:${current}`} pb={pb} vi={latest ? null : current} />
+        <PlaybookView
+          key={`${pb.id}:${current}`}
+          pb={pb}
+          vi={latest ? null : current}
+          change={change}
+          newClause={newClause}
+        />
       </div>
 
       {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} pb={pb} current={current} onPick={(i) => setVersion(i === versions.length - 1 ? null : i)} onClose={closePop} />}
-      {pop?.kind === 'pub' && <PublishPop anchor={pop.anchor} pb={pb} onClose={closePop} />}
+      {pop?.kind === 'pub' && <PublishPop anchor={pop.anchor} pb={pb} onClose={closePop} onPublished={reload} flush={flush} />}
       {pop?.kind === 'title' && <PopMenu anchor={pop.anchor} items={titleMenu} onClose={closePop} />}
     </div>
   )
+}
+
+/**
+ * The playbook the panel is showing, read live.
+ *
+ * `open.id` is a `playbook_key`, which is the handle the whole app and all four
+ * automations use — not a record id. Its own component, so the editor's hooks
+ * only run while a playbook is actually open.
+ */
+function PlaybookArtifactLive({ playbookKey }: { playbookKey: string }) {
+  const editor = usePlaybookEditor(playbookKey)
+  const { playbook, loading, error } = editor
+
+  if (error) {
+    return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>
+  }
+  if (playbook) {
+    return <PlaybookArtifact key={playbookKey} pb={playbook} editor={editor} />
+  }
+  if (loading) {
+    return <div className="pbv-gone">Opening the playbook…</div>
+  }
+  return <div className="pbv-gone">This playbook no longer exists.</div>
 }
 
 /** The panel in the main grid, and the split before it that resizes it. */
@@ -414,7 +581,6 @@ export default function ArtifactPanel() {
   const open = useArtifactStore((s) => s.open)
   const close = useArtifactStore((s) => s.close)
   const setWidth = useArtifactStore((s) => s.setWidth)
-  const pb = usePlaybookStore((s) => (open?.kind === 'playbook' ? s.playbooks.find((p) => p.id === open.id) : undefined))
   const { pathname } = useLocation()
 
   // moving to another page closes it, as the reference's go() does
@@ -448,8 +614,9 @@ export default function ArtifactPanel() {
     <>
       <div className="split" role="separator" aria-orientation="vertical" aria-label="Resize artifact panel" tabIndex={0} onPointerDown={drag} />
       <aside className="artifact-panel" aria-label="Artifact">
-        {open?.kind === 'playbook' && pb && <PlaybookArtifact key={pb.id} pb={pb} />}
-        {open?.kind === 'playbook' && !pb && <div className="pbv-gone">This playbook has been deleted.</div>}
+        {/* keyed, so opening another playbook starts its editor fresh rather
+            than carrying the last one's draft across */}
+        {open?.kind === 'playbook' && <PlaybookArtifactLive key={open.id} playbookKey={open.id} />}
         {open?.kind === 'request' && <RequestPanel draftId={open.id} />}
       </aside>
     </>

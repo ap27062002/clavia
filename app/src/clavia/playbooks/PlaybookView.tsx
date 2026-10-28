@@ -6,9 +6,9 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
+import { MAX_FALLBACKS } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import PopMenu from '@/clavia/chat/PopMenu'
-import { blankClause, usePlaybookStore } from '@/clavia/data/playbookStore'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import {
@@ -126,18 +126,36 @@ function Field({
   return tag === 'input' ? <input {...props} /> : <textarea rows={1} {...props} />
 }
 
-export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | null }) {
+/**
+ * The playbook sheet. It owns no data: `change` hands it a draft to mutate and
+ * the editor hook writes the clauses that changed back to
+ * OBJ_lb_playbook_clause, and `newClause` keys a new clause for this playbook
+ * the way the object forms a clause key.
+ */
+export default function PlaybookView({
+  pb,
+  vi,
+  change,
+  newClause,
+}: {
+  pb: Playbook
+  vi: number | null
+  change: (fn: (p: Playbook) => void) => void
+  newClause: (section: string) => Clause
+}) {
   const editable = vi == null
-  const src = editable ? pb : pb.versions![vi]!.snap
-  const edit = usePlaybookStore((s) => s.edit)
+  const src = editable ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
   const idxHidden = useArtifactStore((s) => s.idxHidden)
   const setIdxHidden = useArtifactStore((s) => s.setIdxHidden)
   const flash = useArtifactStore((s) => s.flash)
   const setFlash = useArtifactStore((s) => s.setFlash)
 
   const groups = useMemo(() => groupsOf(src.clauses), [src.clauses])
-  const change = useCallback((fn: (p: Playbook) => void) => edit(pb.id, fn), [edit, pb.id])
-  const onClause = (id: string, fn: (c: Clause) => void) => change((p) => fn(p.clauses.find((c) => c.id === id)!))
+  const onClause = (id: string, fn: (c: Clause) => void) =>
+    change((p) => {
+      const c = p.clauses.find((x) => x.id === id)
+      if (c) fn(c)
+    })
 
   /* ── what is folded, found and current ── */
   const [idxFolded, setIdxFolded] = useState<Set<string>>(new Set())
@@ -267,7 +285,7 @@ export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | nu
   const addClause = (secName: string | null) => {
     const names = groups.map((g) => g.name)
     const section = secName && names.includes(secName) ? secName : (names[names.length - 1] ?? 'General')
-    const c = blankClause(section)
+    const c = newClause(section)
     change((p) => {
       let last = -1
       p.clauses.forEach((x, i) => {
@@ -280,7 +298,7 @@ export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | nu
     landOn(c.id)
   }
   const addClauseAfter = (after: Clause) => {
-    const c = blankClause(after.section)
+    const c = newClause(after.section)
     change((p) => p.clauses.splice(p.clauses.findIndex((x) => x.id === after.id) + 1, 0, c))
     landOn(c.id)
   }
@@ -289,7 +307,7 @@ export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | nu
     let name = 'New section'
     let n = 2
     while (names.has(name)) name = `New section ${n++}`
-    const c = blankClause(name)
+    const c = newClause(name)
     change((p) => void p.clauses.push(c))
     setFresh({ id: c.id, how: 'is-new' })
     requestAnimationFrame(() => {
@@ -612,9 +630,13 @@ export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | nu
             </div>
             {editable && (
               <div className="pbv-cl-acts">
-                <button className="pbv-add-fb" type="button" onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>
-                  Add Fallback
-                </button>
+                {/* the clause object holds three fallbacks, so a fourth is not
+                    offered — it would type fine and save nothing */}
+                {c.fallbacks.length < MAX_FALLBACKS && (
+                  <button className="pbv-add-fb" type="button" onClick={() => onClause(c.id, (x) => void x.fallbacks.push({ text: '', language: '' }))}>
+                    Add Fallback
+                  </button>
+                )}
                 <button className="pbv-add-fb" type="button" onClick={() => addClauseAfter(c)}>
                   Add Clause
                 </button>
@@ -796,6 +818,13 @@ export default function PlaybookView({ pb, vi }: { pb: Playbook; vi: number | nu
         </div>
         <p className="pbv-none" hidden={!q || shown > 0}>
           No clause matches that search.
+        </p>
+        {/* a playbook with nothing in it yet says what to do, rather than
+            leaving a title over empty space */}
+        <p className="pbv-none" hidden={!!q || src.clauses.length > 0}>
+          {editable
+            ? 'No clauses yet. Add one to set out your starting position, what you will not accept, and the fallbacks you would concede.'
+            : 'This version had no clauses.'}
         </p>
       </div>
     </div>
