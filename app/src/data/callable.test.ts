@@ -1,0 +1,86 @@
+// `callable.ts` decides whether an automation said yes or no. These tests exist because
+// three copies of this logic drifted apart in the real codebase (LB-54): two of them lost
+// the `Object.assign` that carries the outcome onto the thrown error, which silently made
+// `failureResult()` useless for every intake and review refusal. Nothing caught it.
+
+import { describe, expect, it } from 'vitest'
+import { failureMessage, failureResult, unwrap } from '@/data/callable'
+
+type Outcome = { success?: boolean; message?: string; problems?: string[] }
+
+describe('unwrap', () => {
+  it('returns the automation response', () => {
+    expect(unwrap<Outcome>({ response: { success: true, message: 'done' } }, 'fallback')).toEqual({
+      success: true,
+      message: 'done',
+    })
+  })
+
+  it('throws the automation own message when it refuses', () => {
+    expect(() => unwrap<Outcome>({ response: { success: false, message: 'Cannot delete' } }, 'fb'))
+      .toThrowError('Cannot delete')
+  })
+
+  it('falls back to the given sentence when a refusal carries no message', () => {
+    expect(() => unwrap<Outcome>({ response: { success: false } }, 'could not publish'))
+      .toThrowError('could not publish')
+  })
+
+  // The regression that actually happened. A screen that wants to point at the clauses a
+  // publish refused has no other way to reach them once this has thrown.
+  it('attaches the whole outcome to the thrown error', () => {
+    try {
+      unwrap<Outcome>({ response: { success: false, message: 'no', problems: ['a', 'b'] } }, 'fb')
+      expect.unreachable('should have thrown')
+    } catch (failure) {
+      expect(failureResult<Outcome>(failure)?.problems).toEqual(['a', 'b'])
+    }
+  })
+
+  // Tests for the FAILING value, not truthiness. `if (!result.success)` would throw for
+  // every automation whose output carries no `success` field — which is all four Legal
+  // Intake automations, since they signal refusal with `error` or `ok: false` instead.
+  it('does not throw when there is no success field at all', () => {
+    expect(() => unwrap({ response: { ok: false, error: 'nope' } }, 'fb')).not.toThrow()
+  })
+
+  it('survives a missing response and a null envelope', () => {
+    expect(unwrap({}, 'fb')).toEqual({})
+    expect(unwrap(null, 'fb')).toEqual({})
+  })
+})
+
+describe('failureResult', () => {
+  it('is undefined when the call never landed, so there is no outcome to read', () => {
+    expect(failureResult(new Error('network died'))).toBeUndefined()
+    expect(failureResult(null)).toBeUndefined()
+  })
+})
+
+describe('failureMessage', () => {
+  // The two endings one `catch` sees. A landed refusal was rethrown with the automation's
+  // words already on `.message`; a call that never landed rejects with the network layer's
+  // error, whose `.message` is a raw `[UAFetchError] … : [id]` log line — an internal URL
+  // and a request id, shown to a lawyer. The human sentence is on `.payload`.
+  it('prefers the payload sentence over a raw fetch error', () => {
+    const failure = { message: '[UAFetchError] /api/x : [abc]', payload: { message: 'Not allowed' } }
+    expect(failureMessage(failure, 'fb')).toBe('Not allowed')
+  })
+
+  it('reads errorMessage when payload has no message', () => {
+    expect(failureMessage({ payload: { errorMessage: 'bad input' } }, 'fb')).toBe('bad input')
+  })
+
+  it('falls back when a payload is present but empty', () => {
+    expect(failureMessage({ payload: {} }, 'fb')).toBe('fb')
+  })
+
+  it('uses an Error message when there is no payload', () => {
+    expect(failureMessage(new Error('This playbook is live'), 'fb')).toBe('This playbook is live')
+  })
+
+  it('falls back for anything else thrown', () => {
+    expect(failureMessage('a bare string', 'fb')).toBe('fb')
+    expect(failureMessage(undefined, 'fb')).toBe('fb')
+  })
+})

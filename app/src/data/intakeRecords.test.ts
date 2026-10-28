@@ -1,0 +1,262 @@
+// The JSON columns and the status vocabulary bridge.
+//
+// Both of these have already produced real bugs that a type checker cannot see, because
+// both are about the SHAPE of text the platform stores and the automations also write:
+//
+//   * `request_details_json` was read as a bare `{type: [labels]}` map when the real column
+//     is `{details: {...}, options: [...]}`. The reader looked right and returned nothing.
+//   * `readChannels` was not matching the `ackText` key. It was masked because the default
+//     text happened to equal the stored text, so the screen looked correct — and a save
+//     would have added a SECOND key beside the live one, leaving the automations reading the
+//     old sentence while the screen showed the new.
+//
+// Both writers share one rule worth guarding above all: the intake automations write these
+// same columns, so a save that serialises only the fields this app reads DELETES whatever
+// else lives there — silently, on a successful write.
+
+import { describe, expect, it } from 'vitest'
+import {
+  fromLegalStatus,
+  legalStatusesFor,
+  parseJsonColumn,
+  readChannels,
+  readRequestDetailOptions,
+  readRequestDetails,
+  requestTypeCode,
+  requestTypeLabel,
+  toLegalStatus,
+  writeChannels,
+  writeRequestDetails,
+  LEGAL_OPEN_STATUSES,
+} from '@/data/intakeRecords'
+
+describe('parseJsonColumn', () => {
+  it('reads valid json', () => {
+    expect(parseJsonColumn<{ a: number }>('{"a":1}').value).toEqual({ a: 1 })
+  })
+
+  it('reports bad json rather than throwing', () => {
+    const read = parseJsonColumn('{not json')
+    expect(read.value).toBeUndefined()
+    expect(read.error).toBeTruthy()
+  })
+
+  it('treats empty and absent as nothing stored, not as an error', () => {
+    expect(parseJsonColumn('').value).toBeUndefined()
+    expect(parseJsonColumn(null).value).toBeUndefined()
+    expect(parseJsonColumn(undefined).value).toBeUndefined()
+  })
+})
+
+describe('readRequestDetails', () => {
+  // The real shape on this tenant.
+  it('reads the details wrapper', () => {
+    const parsed = { details: { NDA: ['Counterparty', 'Mutual or one-way'] }, options: ['x'] }
+    expect(readRequestDetails(parsed)).toEqual([
+      { type: 'NDA', fields: ['Counterparty', 'Mutual or one-way'] },
+    ])
+  })
+
+  it('still reads the older bare map', () => {
+    expect(readRequestDetails({ NDA: ['Counterparty'] })).toEqual([
+      { type: 'NDA', fields: ['Counterparty'] },
+    ])
+  })
+
+  it('still reads the older list of rows', () => {
+    expect(readRequestDetails([{ type: 'NDA', fields: ['Counterparty'] }])).toEqual([
+      { type: 'NDA', fields: ['Counterparty'] },
+    ])
+  })
+
+  // `LB | intake.check_details` matches on these exact strings and puts them in
+  // `missing_details`, so a tidied apostrophe would stop a request page recognising what
+  // came back. The curly apostrophe below is the real character in the real label.
+  it('hands every label back byte-for-byte', () => {
+    const label = 'What it’s for'
+    expect(readRequestDetails({ details: { Advice: [label] } })[0]?.fields[0]).toBe(label)
+  })
+
+  it('is empty for nothing, not undefined', () => {
+    expect(readRequestDetails(undefined)).toEqual([])
+    expect(readRequestDetails('a string')).toEqual([])
+  })
+})
+
+describe('readRequestDetailOptions', () => {
+  it('prefers the stored catalogue', () => {
+    const parsed = { details: { NDA: ['Counterparty'] }, options: ['Counterparty', 'Deal value'] }
+    expect(readRequestDetailOptions(parsed)).toEqual(['Counterparty', 'Deal value'])
+  })
+
+  it('falls back to the labels already in use, deduplicated', () => {
+    const parsed = { details: { NDA: ['Counterparty'], Advice: ['Counterparty', 'The question'] } }
+    expect(readRequestDetailOptions(parsed)).toEqual(['Counterparty', 'The question'])
+  })
+})
+
+describe('writeRequestDetails', () => {
+  // The headline guard. `options` is the catalogue that makes an edit safe, nothing in this
+  // app edits it, and a `{details}`-only save would delete it on a successful write.
+  it('keeps options, and every other key it does not read', () => {
+    const original = { details: { NDA: ['Counterparty'] }, options: ['Counterparty'], who: 'legal' }
+    const written = JSON.parse(writeRequestDetails(original, [{ type: 'NDA', fields: ['Deal value'] }]))
+    expect(written.details).toEqual({ NDA: ['Deal value'] })
+    expect(written.options).toEqual(['Counterparty'])
+    expect(written.who).toBe('legal')
+  })
+
+  it('writes an array original back as an array', () => {
+    const written = JSON.parse(
+      writeRequestDetails([{ type: 'NDA', fields: ['a'] }], [{ type: 'NDA', fields: ['b'] }]),
+    )
+    expect(written).toEqual([{ type: 'NDA', fields: ['b'] }])
+  })
+
+  it('keeps a bare map bare rather than wrapping it', () => {
+    const written = JSON.parse(writeRequestDetails({ NDA: ['a'] }, [{ type: 'NDA', fields: ['b'] }]))
+    expect(written).toEqual({ NDA: ['b'] })
+  })
+
+  it('writes the wrapper shape when there was nothing stored', () => {
+    const written = JSON.parse(writeRequestDetails(null, [{ type: 'NDA', fields: ['a'] }]))
+    expect(written).toEqual({ details: { NDA: ['a'] } })
+  })
+})
+
+describe('readChannels', () => {
+  it('falls back to defaults when nothing is stored', () => {
+    const read = readChannels(null)
+    expect(read.acknowledge).toBe(true)
+    expect(read.acknowledgeText).toContain('{first}')
+  })
+
+  it('reads ackText, the key the column really holds', () => {
+    expect(readChannels({ ack: false, ackText: 'Got it, {first}.' })).toMatchObject({
+      acknowledge: false,
+      acknowledgeText: 'Got it, {first}.',
+    })
+  })
+
+  it('still reads the older spellings', () => {
+    expect(readChannels({ acknowledge_text: 'old' }).acknowledgeText).toBe('old')
+    expect(readChannels({ acknowledgement: 'older' }).acknowledgeText).toBe('older')
+  })
+
+  it('reads the update flags nested under updates, or flat', () => {
+    expect(readChannels({ updates: { picked: false, waiting: true, done: false } })).toMatchObject({
+      updatePicked: false,
+      updateWaiting: true,
+      updateDone: false,
+    })
+    expect(readChannels({ picked: false })).toMatchObject({ updatePicked: false })
+  })
+
+  it('ignores a non-boolean where a boolean belongs', () => {
+    expect(readChannels({ ack: 'yes' }).acknowledge).toBe(true)
+  })
+})
+
+describe('writeChannels', () => {
+  const next = {
+    acknowledge: false,
+    acknowledgeText: 'New sentence',
+    updatePicked: false,
+    updateWaiting: false,
+    updateDone: false,
+  }
+
+  // The bug this file exists for. Writing `ackText` beside a live `acknowledge_text` would
+  // leave the automations on the old sentence while the screen showed the new one.
+  it('puts the text back under the key it found, never beside it', () => {
+    const written = JSON.parse(writeChannels({ acknowledge_text: 'old', acknowledge: true }, next))
+    expect(written.acknowledge_text).toBe('New sentence')
+    expect(written.ackText).toBeUndefined()
+    expect(written.acknowledge).toBe(false)
+  })
+
+  it('uses ackText and ack when there was no key to find', () => {
+    const written = JSON.parse(writeChannels({}, next))
+    expect(written.ackText).toBe('New sentence')
+    expect(written.ack).toBe(false)
+  })
+
+  // This column is written by the intake automations too.
+  it('keeps the keys this app never reads', () => {
+    const original = { ackText: 'old', split: true, ignore: ['noreply@x.com'], ask: false, who: 'legal' }
+    const written = JSON.parse(writeChannels(original, next))
+    expect(written.split).toBe(true)
+    expect(written.ignore).toEqual(['noreply@x.com'])
+    expect(written.ask).toBe(false)
+    expect(written.who).toBe('legal')
+  })
+
+  it('keeps the update flags nested when they were nested', () => {
+    const written = JSON.parse(writeChannels({ updates: { picked: true, extra: 1 } }, next))
+    expect(written.updates).toMatchObject({ picked: false, waiting: false, done: false, extra: 1 })
+    expect(written.picked).toBeUndefined()
+  })
+
+  it('keeps them flat when they were flat', () => {
+    const written = JSON.parse(writeChannels({ picked: true }, next))
+    expect(written.picked).toBe(false)
+    expect(written.updates).toBeUndefined()
+  })
+})
+
+describe('the status vocabulary bridge', () => {
+  // Legal stores seven statuses; our UI shows four. The two maps are how the merged intake
+  // keeps one vocabulary from leaking into the other.
+  it('collapses the three working statuses onto progress', () => {
+    expect(fromLegalStatus('drafting')).toBe('progress')
+    expect(fromLegalStatus('negotiation')).toBe('progress')
+    expect(fromLegalStatus('signature')).toBe('progress')
+  })
+
+  it('passes the statuses that mean the same thing straight through', () => {
+    for (const status of ['new', 'waiting', 'done', 'cancelled']) {
+      expect(fromLegalStatus(status)).toBe(status)
+    }
+  })
+
+  it('is undefined for nothing, so a missing status is not rendered as a word', () => {
+    expect(fromLegalStatus(undefined)).toBeUndefined()
+  })
+
+  it('sends progress back as drafting, the status a request enters', () => {
+    expect(toLegalStatus('progress')).toBe('drafting')
+  })
+
+  it('lists every legal status a UI status covers, for the list filter', () => {
+    expect(legalStatusesFor('progress').sort()).toEqual(['drafting', 'negotiation', 'signature'])
+    expect(legalStatusesFor('done')).toEqual(['done'])
+  })
+
+  // The list's "Open" tab filters on this server-side. If a working status were missing
+  // here, a request in it would vanish from Open while still being live.
+  it('counts every working status as open', () => {
+    for (const status of ['drafting', 'negotiation', 'signature']) {
+      expect(LEGAL_OPEN_STATUSES).toContain(status)
+    }
+    expect(LEGAL_OPEN_STATUSES).not.toContain('done')
+    expect(LEGAL_OPEN_STATUSES).not.toContain('cancelled')
+  })
+})
+
+describe('the request type bridge', () => {
+  // Legal stores the LABEL; our UI and routing rules use the CODE.
+  it('reads a code as its label and leaves a label alone', () => {
+    expect(requestTypeLabel('contract_review')).toBe('Contract review')
+    expect(requestTypeLabel('Contract review')).toBe('Contract review')
+  })
+
+  it('finds the code for a label whatever its case', () => {
+    expect(requestTypeCode('Contract review')).toBe('contract_review')
+    expect(requestTypeCode('contract review')).toBe('contract_review')
+    expect(requestTypeCode('nda')).toBe('nda')
+  })
+
+  it('hands back an unknown value rather than losing it', () => {
+    expect(requestTypeCode('Something new')).toBe('Something new')
+  })
+})
