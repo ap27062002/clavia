@@ -46,6 +46,15 @@ export * from './playbookActions'
 // The review and contract automations (start, decide, complete, match, open from a
 // request), one wrapper each, deciding their outcome the same way.
 export * from './reviewActions'
+// The intake and import automations (create, route, change status, post activity, check
+// details, import from EB), one wrapper each, deciding their outcome the same way. An
+// authority refusal arrives as `success: false`, so these throw and the screen shows the
+// automation's own message.
+export * from './intakeActions'
+// Intake's own records — requests, their activity, documents and versions, the workspace,
+// routing rules and connectors — one named read per wrapper, plus the code→label maps the
+// screens show and the JSON columns the workspace keeps as text.
+export * from './intakeRecords'
 export {
   useData,
   useRefresh,

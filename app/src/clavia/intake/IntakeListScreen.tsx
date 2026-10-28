@@ -1,38 +1,55 @@
 // Intake (the reference's intakeView, INTAKE_FX.columns v2): what the business
-// asks legal for, one row each. A view says which slice you are looking at —
-// Open and its slices, then All — and the filters narrow it by status, who
-// has it, who asked, where it came from and when it is due.
+// asks legal for, one row each, read live from OBJ_lb_request.
+//
+// Every narrowing here is a SERVER filter and the list is paged, which is the only shape
+// that stays honest as intake grows: a view, the filters and the search box all go into
+// the read, and the rows come back by (status, due) with `id` as the tiebreak so a tie
+// never repeats or skips a row between pages. Deriving a filter's choices from the rows
+// on screen — which is what the seeded version did — would offer only the values that
+// happen to be on page one.
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
-import { INTAKE_STATUS, type IntakeRequest } from '@/clavia/data/intake'
-import { useIntakeStore } from '@/clavia/data/intakeStore'
+import {
+  REQUESTS_PAGE_SIZE,
+  REQUEST_TYPE_LABEL,
+  SOURCE_LABEL,
+  TEAM_LABEL,
+  labelOf,
+  memberName,
+  useMemberIndex,
+  useRequestsPage,
+  type RequestFilters,
+  type RequestRow,
+  type RequestView,
+} from '@/data'
 import { NavIcon } from '@/clavia/icons'
-import { CURRENT_USER } from '@/clavia/shared/Face'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import RequestForm from '@/clavia/intake/RequestForm'
-import { AssigneeButton, Due, Person, Source, StatusButton, daysFrom, isOpen, sourceName } from '@/clavia/intake/common'
+import {
+  AssigneeButton,
+  Due,
+  Person,
+  Source,
+  StatusButton,
+  isOpen,
+  useStatusMove,
+} from '@/clavia/intake/common'
 
-const VIEWS: { k: string; label: string; in: (r: IntakeRequest) => boolean }[] = [
-  { k: 'open', label: 'Open', in: isOpen },
-  { k: 'unassigned', label: 'Unassigned', in: (r) => isOpen(r) && !r.attorney },
-  { k: 'mine', label: 'Assigned to Me', in: (r) => isOpen(r) && r.attorney === CURRENT_USER },
-  { k: 'following', label: 'Following', in: (r) => isOpen(r) && !!r.followed && r.attorney !== CURRENT_USER },
-  { k: 'all', label: 'All', in: () => true },
+const VIEWS: { k: RequestView; label: string }[] = [
+  { k: 'open', label: 'Open' },
+  { k: 'unassigned', label: 'Unassigned' },
+  { k: 'mine', label: 'Assigned to Me' },
+  { k: 'following', label: 'Following' },
+  { k: 'all', label: 'All' },
 ]
 
-const dueBucket = (r: IntakeRequest) => {
-  const d = daysFrom(r.due)
-  return d < 0 ? 'Overdue' : d === 0 ? 'Today' : d <= 7 ? 'This week' : 'Later'
-}
-const FILTERS: { key: string; label: string; of: (r: IntakeRequest) => string; order?: string[] }[] = [
-  { key: 'status', label: 'Status', of: (r) => INTAKE_STATUS[r.status].label, order: Object.values(INTAKE_STATUS).map((s) => s.label) },
-  { key: 'attorney', label: 'Assigned to', of: (r) => r.attorney ?? 'Unassigned' },
-  { key: 'submitter', label: 'Submitted by', of: (r) => r.submitter },
-  { key: 'source', label: 'Source', of: sourceName },
-  { key: 'due', label: 'Due', of: dueBucket, order: ['Overdue', 'Today', 'This week', 'Later'] },
+/** The filters, each a closed set the OBJECT declares — not a set read off the page. */
+type FilterKey = 'types' | 'sources' | 'assignees' | 'submitters'
+const CODE_FILTERS: { key: 'types' | 'sources'; label: string; options: Record<string, string> }[] = [
+  { key: 'types', label: 'Type', options: REQUEST_TYPE_LABEL },
+  { key: 'sources', label: 'Source', options: SOURCE_LABEL },
 ]
 
 const Chev = () => (
@@ -68,72 +85,127 @@ function Pop({ anchor, onClose, children, right }: { anchor: HTMLElement; onClos
   )
 }
 
+/** How long the search box waits after the last keystroke before it reads. */
+const SEARCH_PAUSE_MS = 300
+
+const shortDate = (epoch?: number) =>
+  typeof epoch === 'number' && Number.isFinite(epoch)
+    ? new Date(epoch).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    : '—'
+
 export default function IntakeListScreen() {
-  const requests = useIntakeStore((s) => s.requests)
-  const update = useIntakeStore((s) => s.update)
-  const log = useIntakeStore((s) => s.log)
-  const remove = useIntakeStore((s) => s.remove)
-  const add = useIntakeStore((s) => s.add)
   const navigate = useNavigate()
-  const [view, setView] = useState('open')
-  const [picked, setPicked] = useState<Record<string, string[]>>({})
+  const [view, setView] = useState<RequestView>('open')
+  const [picked, setPicked] = useState<Record<FilterKey, string[]>>({
+    types: [],
+    sources: [],
+    assignees: [],
+    submitters: [],
+  })
+  const [page, setPage] = useState(0)
+  // What is typed, and what has been SENT. The search box reads the server, so the two
+  // are kept apart and the read waits for a pause in typing — otherwise every keystroke
+  // is its own request.
+  const [typed, setTyped] = useState('')
+  const [query, setQuery] = useState('')
   const [pop, setPop] = useState<{ key: string; anchor: HTMLElement } | null>(null)
   const closePop = () => setPop(null)
 
   const requestThread = useChatStore((s) => s.requestThread)
   const [form, setForm] = useState(false)
 
-  const v = VIEWS.find((x) => x.k === view)!
-  const where = useMemo(
-    () => (r: IntakeRequest) => v.in(r) && FILTERS.every((f) => !picked[f.key]?.length || picked[f.key]!.includes(f.of(r))),
-    [v, picked],
+  const index = useMemberIndex()
+  const filters = useMemo<RequestFilters>(
+    () => ({
+      view,
+      types: picked.types,
+      sources: picked.sources,
+      assignees: picked.assignees,
+      submitters: picked.submitters,
+      meId: index.current?.id,
+    }),
+    [view, picked, index.current?.id],
   )
-  // as they came in, newest first: by number
-  const items = useMemo(() => [...requests].sort((a, b) => (Number(b.id.split('-')[1]) || 0) - (Number(a.id.split('-')[1]) || 0)), [requests])
+  const { data, loading, error, hasMore } = useRequestsPage({ filters, page, query })
+  const rows = data ?? []
+  const { move } = useStatusMove(index)
 
-  const columns: ListColumn<IntakeRequest>[] = [
-    { key: 'id', label: 'Request #', cellClass: 'pb-td-name', render: (r) => <span className="mx-req-id">{r.id}</span>, sortValue: (r) => r.id },
-    { key: 'title', label: 'Request', render: (r) => <span className="pb-row-name">{r.title}</span>, sortValue: (r) => r.title.toLowerCase() },
-    { key: 'status', label: 'Status', render: (r) => <StatusButton r={r} />, sortValue: (r) => Object.keys(INTAKE_STATUS).indexOf(r.status) },
-    { key: 'attorney', label: 'Assigned to', render: (r) => <AssigneeButton r={r} />, sortValue: (r) => r.attorney ?? '~' },
+  // Any change to what is being asked for starts at the first page again — otherwise a
+  // narrower filter can land the list on a page that no longer exists.
+  const narrow = <K extends FilterKey>(key: K, value: string) =>
+    setPicked((p) => {
+      const on = p[key]
+      return { ...p, [key]: on.includes(value) ? on.filter((x) => x !== value) : [...on, value] }
+    })
+  useEffect(() => setPage(0), [view, picked, query])
+  // a timer is an external system, which is what an effect is for
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(typed), SEARCH_PAUSE_MS)
+    return () => clearTimeout(t)
+  }, [typed])
+
+  const legal = useMemo(() => index.members.filter((m) => m.side === 'legal'), [index.members])
+  const business = useMemo(() => index.members.filter((m) => m.side !== 'legal'), [index.members])
+
+  const columns: ListColumn<RequestRow>[] = [
+    { key: 'id', label: 'Request #', cellClass: 'pb-td-name', render: (r) => <span className="mx-req-id">{r.request_key}</span> },
+    { key: 'title', label: 'Request', render: (r) => <span className="pb-row-name">{r.title ?? 'Untitled request'}</span> },
+    { key: 'type', label: 'Type', render: (r) => <span>{labelOf(REQUEST_TYPE_LABEL, r.type) || '—'}</span> },
+    { key: 'status', label: 'Status', render: (r) => <StatusButton r={r} index={index} /> },
+    { key: 'assignee', label: 'Assigned to', render: (r) => <AssigneeButton r={r} index={index} /> },
     {
       key: 'submitter',
       label: 'Submitted by',
-      render: (r) => (
-        <span className="mx-dlg">
-          <Person name={r.submitter} />
-          {r.submitter}
-        </span>
-      ),
-      sortValue: (r) => r.submitter,
+      render: (r) => {
+        const name = memberName(index, r.submitter)
+        return name ? (
+          <span className="mx-dlg">
+            <Person name={name} />
+            {name}
+          </span>
+        ) : (
+          <span className="rqv-none">—</span>
+        )
+      },
     },
-    { key: 'created', label: 'Created on', render: (r) => <span className="mx-created">{new Date(r.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>, sortValue: (r) => r.created },
-    { key: 'due', label: 'Due date', render: (r) => <Due iso={r.due} done={!isOpen(r)} />, sortValue: (r) => r.due },
-    { key: 'source', label: 'Source', render: (r) => <Source r={r} />, sortValue: sourceName },
+    { key: 'created', label: 'Created on', render: (r) => <span className="mx-created">{shortDate(r.created_at)}</span> },
+    { key: 'due', label: 'Due date', render: (r) => <Due due={r.due} done={!isOpen(r)} /> },
+    { key: 'source', label: 'Source', render: (r) => <Source r={r} /> },
   ]
 
+  const activeFilters = (Object.keys(picked) as FilterKey[]).reduce((n, k) => n + picked[k].length, 0)
   const toolbar = (
     <div className="mx-drops">
-      <button className={`mx-dd is-view`} type="button" aria-haspopup="menu" aria-expanded={pop?.key === 'view'} onClick={(e) => (e.stopPropagation(), setPop({ key: 'view', anchor: e.currentTarget }))}>
-        {v.label}
-        <span className="mx-dd-n">{requests.filter(v.in).length}</span>
+      <button className="mx-dd is-view" type="button" aria-haspopup="menu" aria-expanded={pop?.key === 'view'} onClick={(e) => (e.stopPropagation(), setPop({ key: 'view', anchor: e.currentTarget }))}>
+        {VIEWS.find((v) => v.k === view)!.label}
         <span className="mx-dd-c">
           <Chev />
         </span>
       </button>
       <span className="mx-drops-sep" />
-      {FILTERS.map((f) => {
-        const n = picked[f.key]?.length ?? 0
-        return (
-          <button key={f.key} className={`mx-dd${n ? ' is-on' : ''}`} type="button" aria-haspopup="true" aria-expanded={pop?.key === f.key} onClick={(e) => (e.stopPropagation(), setPop({ key: f.key, anchor: e.currentTarget }))}>
-            {f.label}
-            {n > 0 && <span className="mx-dd-n">{n}</span>}
-            <span className="mx-dd-c">
-              <Chev />
-            </span>
-          </button>
-        )
-      })}
+      {CODE_FILTERS.map((f) => (
+        <button key={f.key} className={`mx-dd${picked[f.key].length ? ' is-on' : ''}`} type="button" aria-haspopup="true" aria-expanded={pop?.key === f.key} onClick={(e) => (e.stopPropagation(), setPop({ key: f.key, anchor: e.currentTarget }))}>
+          {f.label}
+          {picked[f.key].length > 0 && <span className="mx-dd-n">{picked[f.key].length}</span>}
+          <span className="mx-dd-c">
+            <Chev />
+          </span>
+        </button>
+      ))}
+      {(['assignees', 'submitters'] as const).map((k) => (
+        <button key={k} className={`mx-dd${picked[k].length ? ' is-on' : ''}`} type="button" aria-haspopup="true" aria-expanded={pop?.key === k} onClick={(e) => (e.stopPropagation(), setPop({ key: k, anchor: e.currentTarget }))}>
+          {k === 'assignees' ? 'Assigned to' : 'Submitted by'}
+          {picked[k].length > 0 && <span className="mx-dd-n">{picked[k].length}</span>}
+          <span className="mx-dd-c">
+            <Chev />
+          </span>
+        </button>
+      ))}
+      {activeFilters > 0 && (
+        <button className="mx-dd" type="button" onClick={() => setPicked({ types: [], sources: [], assignees: [], submitters: [] })}>
+          Clear filters
+        </button>
+      )}
     </div>
   )
 
@@ -163,7 +235,6 @@ export default function IntakeListScreen() {
           {VIEWS.map((x) => (
             <button key={x.k} className="menu-item" type="button" role="menuitemradio" aria-checked={x.k === view} onClick={() => (setView(x.k), closePop())}>
               <span className="menu-label">{x.label}</span>
-              <kbd className="menu-key">{requests.filter(x.in).length}</kbd>
               {x.k === view && (
                 <span className="menu-tick">
                   <Tick />
@@ -173,39 +244,80 @@ export default function IntakeListScreen() {
           ))}
         </Pop>
       )
-    const f = FILTERS.find((x) => x.key === pop.key)!
-    const values = [...new Set(requests.filter(v.in).map(f.of))].sort((a, b) => (f.order ? f.order.indexOf(a) - f.order.indexOf(b) : a.localeCompare(b)))
-    const on = picked[f.key] ?? []
-    return (
-      <Pop anchor={pop.anchor} onClose={closePop}>
-        {values.map((val) => (
-          <button
-            key={val}
-            className="menu-item"
-            type="button"
-            role="menuitemcheckbox"
-            aria-checked={on.includes(val)}
-            onClick={() => setPicked((p) => ({ ...p, [f.key]: on.includes(val) ? on.filter((x) => x !== val) : [...on, val] }))}
-          >
-            <span className="menu-label">{val}</span>
-            {on.includes(val) && (
-              <span className="menu-tick">
-                <Tick />
-              </span>
-            )}
-          </button>
-        ))}
-        {on.length > 0 && (
-          <>
-            <div className="menu-rule" />
-            <button className="menu-item" type="button" onClick={() => setPicked((p) => ({ ...p, [f.key]: [] }))}>
-              <span className="menu-label">Clear</span>
+    const codeFilter = CODE_FILTERS.find((f) => f.key === pop.key)
+    if (codeFilter) {
+      const on = picked[codeFilter.key]
+      return (
+        <Pop anchor={pop.anchor} onClose={closePop}>
+          {Object.entries(codeFilter.options).map(([code, label]) => (
+            <button key={code} className="menu-item" type="button" role="menuitemcheckbox" aria-checked={on.includes(code)} onClick={() => narrow(codeFilter.key, code)}>
+              <span className="menu-label">{label}</span>
+              {on.includes(code) && (
+                <span className="menu-tick">
+                  <Tick />
+                </span>
+              )}
             </button>
-          </>
-        )}
-      </Pop>
-    )
+          ))}
+        </Pop>
+      )
+    }
+    if (pop.key === 'assignees' || pop.key === 'submitters') {
+      const key = pop.key
+      const people = key === 'assignees' ? legal : business
+      const on = picked[key]
+      if (index.loading) {
+        return (
+          <Pop anchor={pop.anchor} onClose={closePop}>
+            <span className="menu-item">
+              <span className="menu-label">Loading people…</span>
+            </span>
+          </Pop>
+        )
+      }
+      if (people.length === 0) {
+        return (
+          <Pop anchor={pop.anchor} onClose={closePop}>
+            <span className="menu-item">
+              <span className="menu-label">Nobody to choose from yet.</span>
+            </span>
+          </Pop>
+        )
+      }
+      return (
+        <Pop anchor={pop.anchor} onClose={closePop}>
+          {people.map((m) => (
+            <button key={m.id} className="menu-item" type="button" role="menuitemcheckbox" aria-checked={on.includes(m.id)} onClick={() => narrow(key, m.id)}>
+              <span className="menu-label">
+                {m.full_name ?? m.member_key}
+                {m.team && <span className="opacity-60"> · {labelOf(TEAM_LABEL, m.team)}</span>}
+              </span>
+              {on.includes(m.id) && (
+                <span className="menu-tick">
+                  <Tick />
+                </span>
+              )}
+            </button>
+          ))}
+        </Pop>
+      )
+    }
+    return null
   })()
+
+  const first = page * REQUESTS_PAGE_SIZE
+  const pager =
+    rows.length > 0 || page > 0 ? (
+      <div className="flex items-center justify-end gap-3 px-4 py-2.5">
+        <span className="mx-created">{rows.length === 0 ? '0' : `${first + 1}–${first + rows.length}`}</span>
+        <button className="pb-btn" type="button" disabled={page === 0 || loading} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          Previous
+        </button>
+        <button className="pb-btn" type="button" disabled={!hasMore || loading} onClick={() => setPage((p) => p + 1)}>
+          Next
+        </button>
+      </div>
+    ) : null
 
   return (
     <div className="pb mx is-list">
@@ -230,32 +342,35 @@ export default function IntakeListScreen() {
       </header>
       <ListTable
         label="Intake"
-        items={items}
-        where={where}
+        items={rows}
         toolbar={toolbar}
         getId={(r) => r.id}
         columns={columns}
         tabs={[]}
-        cols="minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(150px, 1fr) minmax(76px, 1fr) minmax(118px, 1fr) minmax(80px, 1fr) 28px"
+        cols="minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(100px, 1fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(76px, 1fr) minmax(76px, 1fr) minmax(80px, 1fr) 28px"
         searchPlaceholder="Search intake"
-        searchText={(r) => [r.id, r.title, r.counterparty, r.submitter, r.attorney, r.type, r.detail].filter(Boolean).join(' ')}
-        rowHref={(r) => `/intake/${r.id}`}
-        emptyLabel="No open requests. Everything the business asked for is done."
+        onQuery={setTyped}
+        searchText={(r) => `${r.request_key} ${r.title ?? ''}`}
+        rowHref={(r) => `/intake/${r.request_key}`}
+        loading={loading}
+        errorLabel={error ? 'Intake could not be loaded. Try again in a moment.' : undefined}
+        emptyLabel={
+          view === 'open'
+            ? 'No open requests. Everything the business asked for is done.'
+            : view === 'mine'
+              ? 'Nothing is with you right now.'
+              : view === 'unassigned'
+                ? 'Every open request has someone on it.'
+                : view === 'following'
+                  ? 'You are not following any request.'
+                  : 'No requests yet. The first ask from the business will show up here.'
+        }
+        footer={pager}
         rowMenu={(r) => [
-          { label: 'Open', onSelect: () => navigate(`/intake/${r.id}`) },
-          ...(r.attorney !== CURRENT_USER
-            ? [{ label: r.followed ? 'Unfollow' : 'Follow', onSelect: () => (update(r.id, (x) => void (x.followed = !x.followed)), toast(r.followed ? `Stopped following ${r.id}` : `Following ${r.id}`)) }]
-            : []),
-          {
-            label: 'Mark as Completed',
-            onSelect: () => {
-              const was = r.status
-              update(r.id, (x) => void (x.status = 'done'))
-              log(r.id, { ev: 'status', what: 'moved this to Completed' })
-              toast(`${r.id} is completed`, { action: { label: 'Undo', onClick: () => update(r.id, (x) => void (x.status = was)) } })
-            },
-          },
-          { label: 'Delete', danger: true, separator: true, onSelect: () => (remove(r.id), toast(`Deleted “${r.title}”`, { action: { label: 'Undo', onClick: () => add(r) } })) },
+          { label: 'Open', onSelect: () => navigate(`/intake/${r.request_key}`) },
+          ...(isOpen(r)
+            ? [{ label: 'Mark as Completed', onSelect: () => void move(r, 'done') }]
+            : [{ label: 'Reopen', onSelect: () => void move(r, 'progress') }]),
         ]}
       />
       {filterPop}

@@ -3,43 +3,98 @@
 // acknowledgement — where it stands, who has it, what legal is waiting on them
 // for, the documents shared with them, and the messages between them. No
 // internal notes, no playbook. Address: /intake/<id>/requester
-import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+//
+// What the requester may see is NOT decided here: every activity row carries `portal`,
+// set by the automation that wrote it, and this screen shows the rows where it is true.
+// A filter written in the browser ("hide notes") would be a guess about visibility that
+// the next activity kind quietly breaks.
+import { useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { useIntakeStore } from '@/clavia/data/intakeStore'
-import type { IntakeEvent } from '@/clavia/data/intake'
+import {
+  ENTITY,
+  REQUEST_STAGE_LABEL,
+  SOURCE_LABEL,
+  failureMessage,
+  labelOf,
+  memberName,
+  usePostRequestActivity,
+  useRefresh,
+  useRequest,
+  useRequestActivity,
+  useRequestDocuments,
+  useDocumentVersions,
+  useMemberIndex,
+} from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { Tile } from '@/clavia/shared/cells'
-import { LEGAL } from '@/clavia/intake/common'
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const when = (iso: string) => `${day(iso)}, ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
-const legalSide = (who: string) => who === 'Clavia' || LEGAL.some((p) => p.name === who)
+const day = (epoch?: number) =>
+  typeof epoch === 'number' && Number.isFinite(epoch)
+    ? new Date(epoch).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    : '—'
+const when = (epoch?: number) =>
+  typeof epoch === 'number' && Number.isFinite(epoch)
+    ? `${day(epoch)}, ${new Date(epoch).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+    : '—'
 
 export default function RequesterPortal() {
   const { requestId } = useParams()
-  const r = useIntakeStore((s) => s.requests.find((x) => x.id === requestId))
-  const update = useIntakeStore((s) => s.update)
-  const log = useIntakeStore((s) => s.log)
   const navigate = useNavigate()
+  const index = useMemberIndex()
+  const refresh = useRefresh()
+  const { data: found, loading, error } = useRequest(requestId)
+  const r = found?.[0]
+  const { data: activityRows } = useRequestActivity(r?.id)
+  const { data: docRows } = useRequestDocuments(r?.id)
+  const documentIds = useMemo(() => (docRows ?? []).map((d) => d.id), [docRows])
+  const { data: versionRows } = useDocumentVersions(documentIds)
+  const { postActivity, isPending } = usePostRequestActivity()
   const [answer, setAnswer] = useState('')
-  if (!r) return <Navigate to="/intake" replace />
 
-  /* only what was said to them or by them */
-  const said = r.activity.filter((a) => a.ev === 'submit' || a.kind === 'reply').sort((a, b) => a.when.localeCompare(b.when))
-  const last = said[said.length - 1]
-  const waiting = r.waitingOn !== 'legal' && !!last && last.kind === 'reply' && legalSide(last.who) && r.status !== 'done'
-  const lastAsk = [...said].reverse().find((a) => a.kind === 'reply' && legalSide(a.who))
-  const via = r.source === 'teams' ? 'message in Teams' : r.source === 'slack' ? 'message in Slack' : 'email'
+  if (loading) {
+    return (
+      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+        <main className="rqo-page">
+          <p className="rqo-none">Loading your request…</p>
+        </main>
+      </div>
+    )
+  }
+  if (error || !r) {
+    return (
+      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+        <main className="rqo-page">
+          <p className="rqo-none">
+            {error
+              ? 'This request could not be loaded. Try the link again in a moment.'
+              : `There is no request called “${requestId}”.`}
+          </p>
+        </main>
+      </div>
+    )
+  }
 
-  const send = () => {
-    const t = answer.trim()
-    if (!t) return
-    log(r.id, { who: r.submitter, kind: 'reply', what: t[0]!.toUpperCase() + t.slice(1) } as Omit<IntakeEvent, 'when'>)
-    update(r.id, (x) => void (x.waitingOn = 'legal'))
-    setAnswer('')
-    toast(`Sent to ${r.attorney ? r.attorney.split(' ')[0] : 'legal'}`)
+  const submitter = memberName(index, r.submitter)
+  const assignee = memberName(index, r.assignee)
+  // what legal shared with them, as the automations marked it
+  const said = (activityRows ?? []).filter((a) => a.portal === true)
+  const lastFromLegal = [...said].reverse().find((a) => a.who !== r.submitter)
+  const waiting = r.waiting_on === 'requester' && r.status !== 'done'
+  const via = r.source ? `${labelOf(SOURCE_LABEL, r.source).toLowerCase()} it came in on` : 'email'
+
+  const send = async () => {
+    const body = answer.trim()
+    if (!body || isPending) return
+    try {
+      const result = await postActivity({ requestKey: r.request_key, kind: 'reply', body })
+      refresh(ENTITY.requestActivity, ENTITY.request)
+      setAnswer('')
+      toast.success(result.message || `Sent to ${assignee ? assignee.split(' ')[0] : 'legal'}`)
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'Your answer could not be sent.'))
+    }
   }
 
   return (
@@ -49,24 +104,24 @@ export default function RequesterPortal() {
           <ClaviaQuill tone="paper" className="rqo-q" />
           <span>Lumen Legal</span>
         </span>
-        <span className="rqo-as">Signed in as {r.submitter}</span>
-        <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.id}`)}>
+        <span className="rqo-as">Signed in as {submitter ?? 'the requester'}</span>
+        <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.request_key}`)}>
           Exit requester view
         </button>
       </header>
       <main className="rqo-page">
         <div className="rqo-head">
           <div className="rqo-meta">
-            {r.id}
-            <span className="mt-sep">·</span>Sent {day(r.created)}
+            {r.request_key}
+            <span className="mt-sep">·</span>Sent {day(r.created_at)}
             <span className="mt-sep">·</span>Due {day(r.due)}
           </div>
-          <h1 className="rqo-title">{r.title}</h1>
+          <h1 className="rqo-title">{r.title ?? 'Your request'}</h1>
           <div className="rqo-who">
-            {r.attorney ? (
+            {assignee ? (
               <>
-                <Face name={r.attorney} className="pb-av" />
-                <span>{r.attorney} has this</span>
+                <Face name={assignee} className="pb-av" />
+                <span>{assignee} has this</span>
               </>
             ) : (
               <span className="rqo-faint">Waiting to be picked up by legal</span>
@@ -74,31 +129,31 @@ export default function RequesterPortal() {
             <span className="mt-sep">·</span>
             {waiting ? <b>Waiting on you</b> : <span>With legal</span>}
           </div>
-          <ol className="rqo-steps">
-            {r.stages.map((name, i) => (
-              <li key={name} className={`rqo-step${i < r.stage ? ' is-past' : i === r.stage ? ' is-now' : ''}`}>
+          {r.stage && (
+            <ol className="rqo-steps">
+              <li className="rqo-step is-now">
                 <span className="rqo-step-dot" />
-                <span className="rqo-step-t">{name}</span>
+                <span className="rqo-step-t">{labelOf(REQUEST_STAGE_LABEL, r.stage)}</span>
               </li>
-            ))}
-          </ol>
+            </ol>
+          )}
         </div>
         {waiting && (
           <section className="rqo-ask">
             <h2 className="rqo-h">Legal needs something from you</h2>
-            {lastAsk && (
+            {lastFromLegal && (
               <div className="rqo-askq">
                 <span className="rqo-askq-who">
-                  {lastAsk.who === 'Clavia' ? 'Legal' : lastAsk.who} · {when(lastAsk.when)}
+                  {memberName(index, lastFromLegal.who) ?? lastFromLegal.who_label ?? 'Legal'} · {when(lastFromLegal.at)}
                 </span>
-                <p>{lastAsk.what}</p>
+                <p>{lastFromLegal.message_body || lastFromLegal.what}</p>
               </div>
             )}
             <textarea className="mx-rqf-in mx-rqf-ta rqo-box" rows={3} placeholder="Your answer" aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} />
             <div className="rqo-ask-foot">
               <span className="rqo-or">Or reply to the {via}; it lands here too.</span>
-              <button className="pb-btn pb-btn--primary" type="button" disabled={!answer.trim()} onClick={send}>
-                Send Answer
+              <button className="pb-btn pb-btn--primary" type="button" disabled={!answer.trim() || isPending} onClick={() => void send()}>
+                {isPending ? 'Sending…' : 'Send Answer'}
               </button>
             </div>
           </section>
@@ -106,16 +161,17 @@ export default function RequesterPortal() {
         <section>
           <h2 className="rqo-h">Documents</h2>
           <div className="rqo-docs">
-            {r.documents.length ? (
-              r.documents.map((d) => {
-                const v = d.versions[d.versions.length - 1]
+            {(docRows ?? []).length ? (
+              (docRows ?? []).map((d) => {
+                const versions = (versionRows ?? []).filter((v) => v.document === d.id)
+                const latest = versions[versions.length - 1]
                 return (
                   <div key={d.id} className="rqo-doc">
                     <Tile kind="file" ext="doc" />
-                    <span className="rqo-doc-n">{d.title.replace(/\.docx?$/i, '')}</span>
+                    <span className="rqo-doc-n">{(d.title ?? d.document_key).replace(/\.docx?$/i, '')}</span>
                     <span className="rqo-doc-v">
-                      v{d.versions.length}
-                      {v?.when ? ` · ${day(v.when)}` : ''}
+                      v{latest?.number ?? versions.length}
+                      {latest?.created_at ? ` · ${day(latest.created_at)}` : ''}
                     </span>
                   </div>
                 )
@@ -128,18 +184,24 @@ export default function RequesterPortal() {
         <section>
           <h2 className="rqo-h">Messages</h2>
           <div className="rqo-talk">
-            {[...said].reverse().map((a, i) => (
-              <div key={i} className={`rqo-msg${legalSide(a.who) ? ' is-legal' : ' is-you'}`}>
-                <div className="rqo-msg-h">
-                  <span className="rqo-msg-who">{a.who === r.submitter ? 'You' : a.who === 'Clavia' ? 'Legal' : a.who}</span>
-                  <span className="rqo-msg-at">{when(a.when)}</span>
+            {said.length === 0 && <p className="rqo-none">No messages yet.</p>}
+            {[...said].reverse().map((a) => {
+              const mine = a.who === r.submitter
+              return (
+                <div key={a.id} className={`rqo-msg${mine ? ' is-you' : ' is-legal'}`}>
+                  <div className="rqo-msg-h">
+                    <span className="rqo-msg-who">
+                      {mine ? 'You' : (memberName(index, a.who) ?? a.who_label ?? 'Legal')}
+                    </span>
+                    <span className="rqo-msg-at">{when(a.at)}</span>
+                  </div>
+                  <div className="rqo-msg-t">
+                    {a.message_subject && <div className="rqo-msg-s">{a.message_subject}</div>}
+                    {a.message_body || a.what}
+                  </div>
                 </div>
-                <div className="rqo-msg-t">
-                  {a.msg?.subject && <div className="rqo-msg-s">{a.msg.subject}</div>}
-                  {a.msg ? a.msg.body : a.ev === 'submit' ? r.detail || 'Submitted the request' : a.what}
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       </main>

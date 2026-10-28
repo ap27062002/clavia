@@ -70,6 +70,18 @@ export interface ListTableProps<T> {
   toolbar?: ReactNode
   /** Narrows the rows before the tab and search do. */
   where?: (row: T) => boolean
+  /** A live list: nothing has arrived yet. Shown instead of the empty state. */
+  loading?: boolean
+  /** A live list: the read failed. Shown instead of the rows, in the product's voice. */
+  errorLabel?: string
+  /**
+   * Hands the search box's text to the caller, which then searches on the SERVER.
+   * Given, the rows are shown as they came — filtering them here would only ever search
+   * the page already on screen.
+   */
+  onQuery?: (query: string) => void
+  /** Below the table: a live list's pager. */
+  footer?: ReactNode
 }
 
 interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
@@ -180,6 +192,10 @@ export function ListTable<T>({
   rowMenu,
   cols,
   emptyLabel,
+  loading = false,
+  errorLabel,
+  onQuery,
+  footer,
 }: ListTableProps<T>) {
   const navigate = useNavigate()
   const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
@@ -189,7 +205,9 @@ export function ListTable<T>({
 
   const rows = useMemo(() => {
     const t = allTabs.find((x) => x.key === tab) ?? allTabs[0]!
-    const q = query.trim().toLowerCase()
+    // A server-searched list is shown as it came: searching it again here would narrow
+    // the page to the rows that happen to be on it.
+    const q = onQuery ? '' : query.trim().toLowerCase()
     const list = items.filter((r) => (!where || where(r)) && t.match(r) && (!q || searchText(r).toLowerCase().includes(q)))
     const col = sort && columns.find((c) => c.key === sort.key)
     if (col?.sortValue) {
@@ -201,7 +219,7 @@ export function ListTable<T>({
       })
     }
     return list
-  }, [allTabs, tab, query, items, searchText, sort, columns, where])
+  }, [allTabs, tab, query, items, searchText, sort, columns, where, onQuery])
 
   const tableRef = useRef<HTMLDivElement>(null)
   useFitColumns(tableRef, [rows, columns])
@@ -257,7 +275,10 @@ export function ListTable<T>({
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                onQuery?.(e.target.value)
+              }}
             />
           </div>
         </div>
@@ -267,7 +288,7 @@ export function ListTable<T>({
           role="table"
           aria-label={label}
           ref={tableRef}
-          hidden={rows.length === 0 || !!bodyTab}
+          hidden={rows.length === 0 || !!bodyTab || !!errorLabel || (loading && rows.length === 0)}
           style={cols ? ({ '--pb-cols': cols } as CSSProperties) : undefined}
         >
           <div className="pb-tr pb-thead" role="row">
@@ -350,9 +371,19 @@ export function ListTable<T>({
             })}
           </div>
         </div>
-        {bodyTab ? bodyTab.body(query.trim().toLowerCase()) : rows.length === 0 && emptyLabel !== '' && (
-          <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
+        {bodyTab ? (
+          bodyTab.body(query.trim().toLowerCase())
+        ) : errorLabel ? (
+          <p className="pb-empty mx-alt">{errorLabel}</p>
+        ) : loading && rows.length === 0 ? (
+          <p className="pb-empty mx-alt">Loading…</p>
+        ) : (
+          rows.length === 0 &&
+          emptyLabel !== '' && (
+            <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
+          )
         )}
+        {footer}
       </div>
   )
 }
