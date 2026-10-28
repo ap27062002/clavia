@@ -21,8 +21,14 @@
 //   ──────────              ───────────────
 //   id                      playbook_key        (NOT the record id — see @/data/playbooks)
 //   updated (ISO text)      updated_at (epoch ms)
+//   updatedAt (epoch ms)    updated_at (epoch ms)   — the comparable one
 //   published (an INDEX)    published_version (a NUMBER)
 //   owner (a name)          owner (a member key, resolved through @/data/members)
+//
+//   view model              OBJ_lb_playbook_version
+//   ──────────              ───────────────────────
+//   when (readable text)    created_at (epoch ms)
+//   createdAt (epoch ms)    created_at (epoch ms)   — the comparable one
 
 import {
   MAX_FALLBACKS,
@@ -190,6 +196,9 @@ export function toVersion(
     number: row.number,
     name: text(row.name) || `v${row.number}`,
     when: row.created_at ? whenOf(row.created_at) : '',
+    // the comparable instant, beside `when`'s wording: `hasUnpublishedChanges`
+    // cannot read "Today, 16:40"
+    createdAt: row.created_at,
     by,
     snap: parseSnapshot(row, playbookName),
   }
@@ -242,9 +251,34 @@ export function toPlaybook(
     status: row.status ?? 'draft',
     owner: ownerName(row.owner),
     updated: row.updated_at ? new Date(row.updated_at).toISOString() : '',
+    updatedAt: row.updated_at,
     version: row.version ?? versions.length ?? 1,
     clauses: clauseRows.map(toClause),
     versions,
     published: publishedAt < 0 ? null : publishedAt,
   }
+}
+
+/**
+ * Does this playbook hold work no version has?
+ *
+ * The question the Publish chrome has to answer, and it cannot be answered from
+ * the version history alone: editing a clause writes clause rows and moves the
+ * playbook's `updated_at` — through `usePlaybookEditor`'s save and, for a write
+ * from anywhere else, through the `LB | playbook.on_clause_change` trigger — but
+ * it adds no version row. So `published === versions.length - 1` stays true
+ * however much the playbook has changed since, which is the bug this replaces.
+ *
+ * The real test is the one timestamp pair: the playbook was touched after the
+ * newest version was taken. `max(created_at)` rather than the last row's, so a
+ * history read in another order still measures against the newest snapshot.
+ *
+ * False when either side is missing — a playbook with no version yet (nothing to
+ * be newer than), or rows from the seed, which carry neither timestamp. Claiming
+ * "there are changes" from an absent reading would offer a publish for nothing.
+ */
+export function hasUnpublishedChanges(pb: Playbook): boolean {
+  const newest = (pb.versions ?? []).reduce((at, v) => Math.max(at, v.createdAt ?? 0), 0)
+  if (!newest || !pb.updatedAt) return false
+  return pb.updatedAt > newest
 }

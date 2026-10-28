@@ -2,7 +2,8 @@
 // the name, typed into where it is written; the version history; Edit with
 // Chat; Publish; full screen and close. Beside a conversation it is a panel the
 // split can resize; opened from a list it takes the window, and the name
-// carries the menu (Rename, Versions, Delete).
+// carries the menu (Rename, Versions, Delete) as well. The version button is in
+// both layouts: it is the only version history a lawyer can see is there.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -20,6 +21,7 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import type { Playbook } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
+import { hasUnpublishedChanges } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import RequestArtifact, { SubmitButton } from '@/clavia/intake/RequestArtifact'
 import { useDraftStore } from '@/clavia/intake/draftStore'
@@ -43,12 +45,30 @@ export const PlaybookMark = () => (
   </svg>
 )
 
+/**
+ * What the Publish button says, and the three states it says it in.
+ *
+ * `stale` — live, with work no version holds — is the one a lawyer has to be
+ * able to see without opening the dialog, and it is decided by
+ * `hasUnpublishedChanges`, never by comparing the published version against the
+ * newest one: editing a clause adds no version row, so that comparison stays
+ * equal for ever and `stale` was unreachable.
+ */
 function pubInfo(pb: Playbook) {
-  const last = (pb.versions?.length ?? 1) - 1
-  if (pb.status === 'live' && pb.published === last) return { state: 'live', label: 'Published', title: `v${last + 1} is the version reviews use` }
-  if (pb.status === 'live' && pb.published != null)
-    return { state: 'stale', label: 'Publish', title: `v${last + 1} has changes — v${pb.published + 1} is the one reviews use` }
+  // the number, not the index: a state that cannot name the version reviews use
+  // would read "vundefined", so it falls back to the plain Publish wording
+  const number = publishedNumberOf(pb)
+  const live = pb.status === 'live' && number != null
+  if (live && !hasUnpublishedChanges(pb))
+    return { state: 'live', label: 'Published', title: `v${number} is the version reviews use` }
+  if (live)
+    return { state: 'stale', label: 'Publish', title: `This playbook has changes v${number} does not — publish them and every new review uses them` }
   return { state: 'off', label: 'Publish', title: 'Publish this playbook so reviews can use it' }
+}
+
+/** The NUMBER of the version reviews use (`published` is an index into `versions`). */
+function publishedNumberOf(pb: Playbook) {
+  return pb.published != null ? (pb.versions ?? [])[pb.published]?.number : undefined
 }
 
 /** The name, renamed where it is written: Enter or clicking away keeps it, Escape puts it back. */
@@ -167,6 +187,11 @@ function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLEle
  *
  * There is no unpublish automation, so what used to be an Unpublish button is now
  * Archive, which is the real way to take a playbook out of reviews.
+ *
+ * Three cases, and the middle one is the whole point of `hasUnpublishedChanges`:
+ * a draft publishes; a live playbook with work no version holds publishes that
+ * work (and can still be archived); a live playbook with nothing waiting has
+ * nothing to publish, so it offers only Archive.
  */
 function PublishPop({
   anchor,
@@ -200,10 +225,11 @@ function PublishPop({
       document.removeEventListener('click', close)
     }
   }, [anchor, onClose])
-  const versions = pb.versions ?? []
-  const last = versions.length - 1
-  const already = pb.status === 'live' && pb.published != null && pb.published === last
-  const publishedNumber = pb.published != null ? versions[pb.published]?.number : undefined
+  // `already` means there is nothing left to publish — live, and no edit since
+  // the newest version was taken. A live playbook that HAS been edited since is
+  // not "already published": it is the one case that most needs the button.
+  const publishedNumber = publishedNumberOf(pb)
+  const already = pb.status === 'live' && publishedNumber != null && !hasUnpublishedChanges(pb)
   const prev = !already && publishedNumber != null ? `v${publishedNumber}` : null
 
   const run = async () => {
@@ -249,7 +275,7 @@ function PublishPop({
   return (
     <div className="cv-app menu pb-pub" role="dialog" aria-label="Publish" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
       <div className="pb-pub-t">
-        {already ? `v${publishedNumber} is published` : 'Publish this playbook'}
+        {already ? `v${publishedNumber} is published` : prev ? `Publish the changes since ${prev}` : 'Publish this playbook'}
       </div>
       <p className="pb-pub-p">
         {already
@@ -280,6 +306,13 @@ function PublishPop({
           </button>
         ) : (
           <>
+            {/* a live playbook is still taken out of reviews from here, changes
+                waiting or not — Archive is the only way out there has ever been */}
+            {prev && (
+              <button className="btn btn-quiet" type="button" onClick={() => void takeOut()}>
+                Archive
+              </button>
+            )}
             <button className="btn btn-quiet" type="button" onClick={onClose}>
               Cancel
             </button>
@@ -465,21 +498,24 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               Saving…
             </span>
           )}
-          {!full && (
-            <button
-              className="ver-btn"
-              type="button"
-              aria-haspopup="dialog"
-              aria-label="Version history"
-              onClick={(e) => {
-                e.stopPropagation()
-                setPop({ kind: 'ver', anchor: e.currentTarget })
-              }}
-            >
-              <span className="ver-tag">v{versions[current]?.number ?? pb.version}</span>
-              <span className="caret" aria-hidden="true" />
-            </button>
-          )}
+          {/* In both layouts, including the full-screen one the Playbooks list
+              opens. It used to be `!full`, which left the whole list route with
+              no way to the history at all: the only other way in is the name's
+              menu, two clicks deep behind a name that is also the rename field,
+              and nothing on screen said the versions were there. */}
+          <button
+            className="ver-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-label="Version history"
+            onClick={(e) => {
+              e.stopPropagation()
+              setPop({ kind: 'ver', anchor: e.currentTarget })
+            }}
+          >
+            <span className="ver-tag">v{versions[current]?.number ?? pb.version}</span>
+            <span className="caret" aria-hidden="true" />
+          </button>
           <button
             className="xp-btn xp-publish"
             type="button"
