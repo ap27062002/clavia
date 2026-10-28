@@ -1,27 +1,20 @@
 // Settings › Intake › Channels: where the business asks legal, and what Clavia does with
-// every ask — read from the workspace row and the connectors, not from a seed.
+// every ask — read from the intake settings (legal_intake_settings, LB-72) and the
+// connectors, not from a seed.
 //
-// `channels_json` is a TEXT column holding JSON. It is parsed to read and written back as
-// one string, and a save keeps every key this screen does not edit: the intake automations
-// write to the same column, and serialising only the fields below would delete the rest on
-// a perfectly successful write.
-import { useState } from 'react'
+// READ-ONLY for now. Legal Intake | Settings saves into the row's `design.<part>`, while
+// intake reads `ack`, `ackText` and `updates` from the row itself — so a save through it
+// would look saved and change nothing. Until there is a save that writes what intake
+// reads, this page shows the live values and offers no Save.
 import { Link } from 'react-router-dom'
-import { toast } from 'sonner'
 import {
   ACK_PLACEHOLDERS,
   CONNECTOR_STATE_LABEL,
-  failureMessage,
   labelOf,
-  parseJsonColumn,
   readChannels,
-  toPayload,
   useConnectors,
+  useIntakeSettings,
   useRoutingRules,
-  useUpdateWorkspace,
-  useWorkspace,
-  writeChannels,
-  type ChannelSettings,
 } from '@/data'
 import PageHeader from '@/clavia/settings/PageHeader'
 import { Switch } from '@/components/ui/switch'
@@ -42,39 +35,13 @@ const UPDATE_LINES = [
 ] as const
 
 export default function ChannelsPage() {
-  const { data: workspaces, loading, error } = useWorkspace()
+  const { data: settingsRows, loading, error } = useIntakeSettings()
   const { data: connectors, loading: connectorsLoading, error: connectorsError } = useConnectors('asks')
   const { data: rules } = useRoutingRules()
-  const updateWorkspace = useUpdateWorkspace()
 
-  const workspace = workspaces?.[0]
-  const parsed = parseJsonColumn<unknown>(workspace?.channels_json)
-  const stored = readChannels(parsed.value)
-  // What is being edited, until it is saved. `null` means "nothing changed yet", so a
-  // workspace that loads after the first render is never overwritten by a stale default.
-  const [edit, setEdit] = useState<ChannelSettings | null>(null)
-  const [saving, setSaving] = useState(false)
-  const shown = edit ?? stored
-  const dirty = edit !== null
-
-  const save = async () => {
-    if (!workspace || !edit) return
-    setSaving(true)
-    try {
-      // The WHOLE row: this endpoint replaces the properties map, so anything left out is
-      // blanked and a required field left out refuses the write.
-      await updateWorkspace(workspace.id, {
-        ...toPayload(workspace),
-        channels_json: writeChannels(parsed.value, edit),
-      })
-      setEdit(null)
-      toast.success('Channels saved.')
-    } catch (failure) {
-      toast.error(failureMessage(failure, 'These channel settings could not be saved.'))
-    } finally {
-      setSaving(false)
-    }
-  }
+  const workspace = settingsRows?.[0]
+  // the row's own `ack`, `ackText` and `updates`, as intake reads them
+  const shown = readChannels(workspace)
 
   const activeRules = (rules ?? []).filter((r) => r.on).length
 
@@ -116,14 +83,9 @@ export default function ChannelsPage() {
           ) : loading ? (
             <p className="text-sm text-[var(--cv-text-soft)]">Loading these settings…</p>
           ) : !workspace ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">This workspace has no settings row yet, so there is nothing to change here.</p>
+            <p className="text-sm text-[var(--cv-text-soft)]">This workspace has no intake settings yet, so there is nothing to show here.</p>
           ) : (
             <>
-              {parsed.error && (
-                <p className="mb-3 rounded-md bg-destructive-subtle px-3 py-2 text-xs text-destructive-subtle-foreground">
-                  {parsed.error} The values below are this screen’s own, and saving will replace what is stored.
-                </p>
-              )}
               <ol className="flex flex-col gap-5">
                 {STEPS.map((s, i) => (
                   <li key={s.title} className="flex gap-4">
@@ -136,17 +98,14 @@ export default function ChannelsPage() {
                       {i === 0 && (
                         <div className="mt-2 flex flex-col gap-2">
                           <label className="flex items-center gap-2 text-sm">
-                            <Switch
-                              checked={shown.acknowledge}
-                              onCheckedChange={(v) => setEdit({ ...shown, acknowledge: v })}
-                            />
+                            <Switch checked={shown.acknowledge} disabled />
                             Reply with a link to follow the request
                           </label>
                           <Textarea
                             rows={2}
                             aria-label="What the acknowledgement says"
                             value={shown.acknowledgeText}
-                            onChange={(e) => setEdit({ ...shown, acknowledgeText: e.target.value })}
+                            readOnly
                             className="max-w-md"
                           />
                           {/* the sender fills these in — say so, or they read as typos */}
@@ -169,10 +128,7 @@ export default function ChannelsPage() {
                         <div className="mt-2 flex flex-col gap-2">
                           {UPDATE_LINES.map(([key, label]) => (
                             <label key={key} className="flex items-center gap-2 text-sm">
-                              <Switch
-                                checked={shown[key]}
-                                onCheckedChange={(v) => setEdit({ ...shown, [key]: v })}
-                              />
+                              <Switch checked={shown[key]} disabled />
                               {label}
                             </label>
                           ))}
@@ -182,21 +138,9 @@ export default function ChannelsPage() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-6 flex items-center gap-3">
-                <button
-                  type="button"
-                  className="pb-btn pb-btn--primary"
-                  disabled={!dirty || saving}
-                  onClick={() => void save()}
-                >
-                  {saving ? 'Saving…' : 'Save changes'}
-                </button>
-                {dirty && (
-                  <button type="button" className="pb-btn" disabled={saving} onClick={() => setEdit(null)}>
-                    Discard
-                  </button>
-                )}
-              </div>
+              <p className="mt-6 max-w-md text-xs text-[var(--cv-text-soft)]">
+                These are the settings intake runs on today. Changing them here is not available yet.
+              </p>
             </>
           )}
         </section>
