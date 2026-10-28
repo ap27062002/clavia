@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_playbook",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_playbook",
+  "version": 1,
+  "cachedAt": "2026-10-28T04:52:55.314Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_playbook",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 11,
+    "createdTime": 1793116445548,
+    "deleted": false,
+    "description": "A negotiation playbook: the positions Clavia checks a contract against. Its clauses are LB Playbook Clause rows and its history is LB Playbook Version rows. Copied from OBJ_clavia_playbook (schema only).",
+    "id": "OBJ_lb_playbook",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "playbook_key",
+          "name",
+          "description",
+          "applies_to",
+          "status",
+          "owner",
+          "version",
+          "published_version",
+          "updated_at",
+          "source_eb_playbook_id",
+          "source_eb_artifact_id"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "playbook_key": {
+            "type": "string",
+            "title": "Playbook key",
+            "help": "The prototype's id (saas, nda, dpa, services, supplier); new ones playbook-xxxxx.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true,
+            "help": "Shown as Untitled playbook when empty."
+          },
+          "description": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Description",
+            "searchable": true,
+            "help": "When should this playbook be used? Clavia reads this to pick it for a contract."
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "default": "draft",
+            "oneOf": [
+              {
+                "const": "live",
+                "title": "Published"
+              },
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "archived",
+                "title": "Archived"
+              }
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Owner",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "default": 1,
+            "help": "Current version number (= number of versions), shown as v4."
+          },
+          "published_version": {
+            "type": "integer",
+            "title": "Published version",
+            "help": "The version number reviews use; empty when nothing is published."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Last updated",
+            "sortable": true
+          },
+          "applies_to": {
+            "type": "array",
+            "format": "multi-select",
+            "title": "Applies to",
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "nda",
+                  "title": "NDA"
+                },
+                {
+                  "const": "contract_review",
+                  "title": "Contract review"
+                },
+                {
+                  "const": "drafting",
+                  "title": "Drafting"
+                },
+                {
+                  "const": "advice",
+                  "title": "Advice"
+                },
+                {
+                  "const": "termination",
+                  "title": "Termination"
+                },
+                {
+                  "const": "privacy",
+                  "title": "Privacy"
+                },
+                {
+                  "const": "signature",
+                  "title": "Signature"
+                }
+              ]
+            }
+          },
+          "source_eb_playbook_id": {
+            "type": "string",
+            "title": "Source EB playbook id",
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail"
+          },
+          "source_eb_artifact_id": {
+            "type": "string",
+            "title": "Source EB artifact id",
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail"
+          }
+        },
+        "required": [
+          "playbook_key",
+          "status",
+          "owner",
+          "version"
+        ]
+      }
+    },
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793117833259,
+    "lcName": "lb playbook",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.status",
+              "type": 1
+            },
+            {
+              "field": "properties.updated_at",
+              "type": 1
+            }
+          ],
+          "name": "status_updated",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "updated_at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "playbook_key",
+        "name",
+        "description",
+        "status",
+        "owner",
+        "version",
+        "published_version",
+        "updated_at",
+        "applies_to",
+        "source_eb_playbook_id",
+        "source_eb_artifact_id"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "name",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "playbook_key",
+      "referenceKeys": [
+        {
+          "key": "properties.owner",
+          "referenceType": "OBJ_lb_member"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "playbook_key",
+        "name",
+        "name",
+        "description"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1793117833259,
+    "name": "LB Playbook",
+    "ownerUserId": 109625,
+    "packaged": false,
+    "pluralName": "LB Playbooks",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "playbook_key": {
+            "type": "string",
+            "title": "Playbook key",
+            "help": "The prototype's id (saas, nda, dpa, services, supplier); new ones playbook-xxxxx.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true,
+            "help": "Shown as Untitled playbook when empty."
+          },
+          "description": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Description",
+            "searchable": true,
+            "help": "When should this playbook be used? Clavia reads this to pick it for a contract."
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "default": "draft",
+            "oneOf": [
+              {
+                "const": "live",
+                "title": "Published"
+              },
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "archived",
+                "title": "Archived"
+              }
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Owner",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "default": 1,
+            "help": "Current version number (= number of versions), shown as v4."
+          },
+          "published_version": {
+            "type": "integer",
+            "title": "Published version",
+            "help": "The version number reviews use; empty when nothing is published."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Last updated",
+            "sortable": true
+          },
+          "applies_to": {
+            "type": "array",
+            "format": "multi-select",
+            "title": "Applies to",
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "nda",
+                  "title": "NDA"
+                },
+                {
+                  "const": "contract_review",
+                  "title": "Contract review"
+                },
+                {
+                  "const": "drafting",
+                  "title": "Drafting"
+                },
+                {
+                  "const": "advice",
+                  "title": "Advice"
+                },
+                {
+                  "const": "termination",
+                  "title": "Termination"
+                },
+                {
+                  "const": "privacy",
+                  "title": "Privacy"
+                },
+                {
+                  "const": "signature",
+                  "title": "Signature"
+                }
+              ]
+            }
+          },
+          "source_eb_playbook_id": {
+            "type": "string",
+            "title": "Source EB playbook id",
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail"
+          },
+          "source_eb_artifact_id": {
+            "type": "string",
+            "title": "Source EB artifact id",
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail"
+          }
+        },
+        "required": [
+          "playbook_key",
+          "status",
+          "owner",
+          "version"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "ENTITY_TYPE"
+  }
+}

@@ -1,0 +1,1380 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_request",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_request",
+  "version": 2,
+  "cachedAt": "2026-10-28T08:53:08.599Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_request",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 46,
+    "createdTime": 1793116491295,
+    "deleted": false,
+    "description": "An Intake request (RQ-nnnn): what the business asked legal for, its pipeline stage, people, deal, source channel, routing and Clavia's summary. Documents, activity, deal team, approvals and signers are child objects. Copied from OBJ_clavia_request (schema only).",
+    "id": "OBJ_lb_request",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "request_key",
+          "title",
+          "type",
+          "pipeline",
+          "stage",
+          "stage_index",
+          "status",
+          "counterparty",
+          "deal",
+          "address",
+          "team",
+          "submitter",
+          "assignee",
+          "due",
+          "created_at",
+          "updated_at",
+          "completed_at",
+          "overdue_notified_at",
+          "urgent",
+          "detail",
+          "missing_details",
+          "source",
+          "source_where",
+          "thread_ref",
+          "template_key",
+          "template_keys",
+          "starts_from",
+          "paper",
+          "purpose",
+          "governing_law",
+          "followed",
+          "waiting_on",
+          "resolved_by_clavia",
+          "handling",
+          "rule",
+          "triaged",
+          "split_ids",
+          "ai_summary_intro",
+          "ai_summary_points",
+          "approvals_requested_at",
+          "approvals_requested_on",
+          "sign_order",
+          "signature_sent_at",
+          "signature_cc",
+          "source_json",
+          "due_source"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "request_key": {
+            "type": "string",
+            "title": "Request #",
+            "help": "RQ-nnnn.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Request",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "type": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Type",
+            "oneOf": [
+              {
+                "const": "nda",
+                "title": "NDA"
+              },
+              {
+                "const": "contract_review",
+                "title": "Contract review"
+              },
+              {
+                "const": "drafting",
+                "title": "Drafting"
+              },
+              {
+                "const": "advice",
+                "title": "Advice"
+              },
+              {
+                "const": "termination",
+                "title": "Termination"
+              },
+              {
+                "const": "privacy",
+                "title": "Privacy"
+              },
+              {
+                "const": "signature",
+                "title": "Signature"
+              }
+            ]
+          },
+          "pipeline": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Pipeline",
+            "help": "Derived once by the mxPipe rule and stored: draft Intake>Drafting>Negotiation>Signing>Signed; review Intake>Review>Negotiation>Signing>Signed; advice Intake>Research>Answered; notice Intake>Drafting>Notice Sent; sign Intake>Signing>Signed.",
+            "oneOf": [
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "review",
+                "title": "Review"
+              },
+              {
+                "const": "advice",
+                "title": "Advice"
+              },
+              {
+                "const": "notice",
+                "title": "Notice"
+              },
+              {
+                "const": "sign",
+                "title": "Sign"
+              }
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "oneOf": [
+              {
+                "const": "intake",
+                "title": "Intake"
+              },
+              {
+                "const": "drafting",
+                "title": "Drafting"
+              },
+              {
+                "const": "review",
+                "title": "Review"
+              },
+              {
+                "const": "research",
+                "title": "Research"
+              },
+              {
+                "const": "negotiation",
+                "title": "Negotiation"
+              },
+              {
+                "const": "signing",
+                "title": "Signing"
+              },
+              {
+                "const": "notice_sent",
+                "title": "Notice Sent"
+              },
+              {
+                "const": "answered",
+                "title": "Answered"
+              },
+              {
+                "const": "signed",
+                "title": "Signed"
+              }
+            ]
+          },
+          "stage_index": {
+            "type": "integer",
+            "title": "Stage index",
+            "help": "0-based position of the stage in its pipeline.",
+            "sortable": true
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Request status",
+            "oneOf": [
+              {
+                "const": "new",
+                "title": "New"
+              },
+              {
+                "const": "progress",
+                "title": "In progress"
+              },
+              {
+                "const": "waiting",
+                "title": "Waiting"
+              },
+              {
+                "const": "done",
+                "title": "Done"
+              }
+            ]
+          },
+          "counterparty": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Counterparty",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_counterparty"
+            }
+          },
+          "deal": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Deal",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_deal"
+            }
+          },
+          "address": {
+            "type": "string",
+            "title": "Registered office",
+            "help": "Counterparty address override."
+          },
+          "team": {
+            "type": "string",
+            "format": "single-select",
+            "title": "From",
+            "oneOf": [
+              {
+                "const": "sales",
+                "title": "Sales"
+              },
+              {
+                "const": "procurement",
+                "title": "Procurement"
+              },
+              {
+                "const": "partnerships",
+                "title": "Partnerships"
+              },
+              {
+                "const": "marketing",
+                "title": "Marketing"
+              },
+              {
+                "const": "finance",
+                "title": "Finance"
+              },
+              {
+                "const": "product",
+                "title": "Product"
+              },
+              {
+                "const": "people",
+                "title": "People"
+              }
+            ]
+          },
+          "submitter": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Submitted by",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "assignee": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Assigned to",
+            "help": "Empty = Unassigned.",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "due": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Due date",
+            "sortable": true
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Created on",
+            "sortable": true
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated",
+            "sortable": true
+          },
+          "urgent": {
+            "type": "boolean",
+            "title": "Urgent",
+            "help": "Priority: Urgent when true, Normal when false."
+          },
+          "detail": {
+            "type": "string",
+            "format": "textarea",
+            "title": "What was asked",
+            "searchable": true
+          },
+          "source": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Source",
+            "oneOf": [
+              {
+                "const": "teams",
+                "title": "Teams"
+              },
+              {
+                "const": "slack",
+                "title": "Slack"
+              },
+              {
+                "const": "outlook",
+                "title": "Outlook"
+              },
+              {
+                "const": "gmail",
+                "title": "Gmail"
+              },
+              {
+                "const": "jira",
+                "title": "Jira"
+              },
+              {
+                "const": "servicenow",
+                "title": "ServiceNow"
+              },
+              {
+                "const": "salesforce",
+                "title": "Salesforce"
+              },
+              {
+                "const": "manual",
+                "title": "Manual"
+              }
+            ]
+          },
+          "source_where": {
+            "type": "string",
+            "title": "Channel or mailbox",
+            "help": "#ask-legal, Legal > Ask Legal, legal@lumen.io, or the Salesforce deal."
+          },
+          "template_key": {
+            "type": "string",
+            "title": "Template",
+            "help": "Template key (text, e.g. mutual-nda); the template the request drafts from."
+          },
+          "template_keys": {
+            "type": "array",
+            "title": "Templates",
+            "help": "Template keys picked in the form.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "starts_from": {
+            "type": "string",
+            "title": "Starts from"
+          },
+          "paper": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Paper",
+            "oneOf": [
+              {
+                "const": "ours",
+                "title": "Our paper"
+              },
+              {
+                "const": "theirs",
+                "title": "Their paper"
+              }
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "governing_law": {
+            "type": "string",
+            "title": "Governing law",
+            "help": "Override of the counterparty's governing law."
+          },
+          "followed": {
+            "type": "boolean",
+            "title": "Following"
+          },
+          "waiting_on": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Waiting on (stored)",
+            "help": "Set by channel follow-ups; Counterparty/Legal otherwise derived.",
+            "oneOf": [
+              {
+                "const": "requester",
+                "title": "Requester"
+              },
+              {
+                "const": "legal",
+                "title": "Legal"
+              }
+            ]
+          },
+          "resolved_by_clavia": {
+            "type": "boolean",
+            "title": "Resolved by Clavia"
+          },
+          "handling": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Handled by",
+            "oneOf": [
+              {
+                "const": "clavia",
+                "title": "Clavia, end to end"
+              },
+              {
+                "const": "first",
+                "title": "Clavia first, then a lawyer"
+              },
+              {
+                "const": "lawyer",
+                "title": "A lawyer"
+              }
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Routing rule",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_routing_rule"
+            }
+          },
+          "triaged": {
+            "type": "boolean",
+            "title": "Triaged"
+          },
+          "split_ids": {
+            "type": "array",
+            "title": "Split from one email with",
+            "help": "Request keys made from the same email.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ai_summary_intro": {
+            "type": "string",
+            "format": "textarea",
+            "title": "AI summary"
+          },
+          "ai_summary_points": {
+            "type": "array",
+            "title": "AI summary points",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lead": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "approvals_requested_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Approvals requested at"
+          },
+          "approvals_requested_on": {
+            "type": "integer",
+            "title": "Approvals requested on version"
+          },
+          "sign_order": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Signing order",
+            "oneOf": [
+              {
+                "const": "in_order",
+                "title": "Sign in this order"
+              },
+              {
+                "const": "any_order",
+                "title": "Sign in any order"
+              }
+            ]
+          },
+          "signature_sent_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Sent for signature at"
+          },
+          "signature_cc": {
+            "type": "array",
+            "title": "Signature copy to",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_json": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Source JSON",
+            "help": "The prototype's full request state (state.mx.intake entry: rounds, wcomments, sign, documents, people, activity), verbatim, as seeded 15 Oct 2026"
+          },
+          "missing_details": {
+            "type": "array",
+            "title": "Missing details",
+            "items": {
+              "type": "string"
+            }
+          },
+          "overdue_notified_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Overdue notified"
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Completed"
+          },
+          "thread_ref": {
+            "type": "object",
+            "title": "Thread reference",
+            "help": "where to reply to the requester",
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "thread_id": {
+                "type": "string"
+              },
+              "message_id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "from_address": {
+                "type": "string"
+              }
+            }
+          },
+          "due_source": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Due Source",
+            "help": "Where the due date came from: the requester, a routing rule, or a default nobody asked for.",
+            "oneOf": [
+              {
+                "const": "requester",
+                "title": "Requester gave a date"
+              },
+              {
+                "const": "rule",
+                "title": "Set by a routing rule"
+              },
+              {
+                "const": "default",
+                "title": "Default, nobody asked"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request_key",
+          "title",
+          "type",
+          "pipeline",
+          "stage",
+          "stage_index",
+          "status",
+          "submitter",
+          "created_at",
+          "due"
+        ]
+      }
+    },
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793174298867,
+    "lcName": "lb request",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.status",
+              "type": 1
+            },
+            {
+              "field": "properties.due",
+              "type": 1
+            }
+          ],
+          "name": "status_due",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.assignee",
+              "type": 1
+            },
+            {
+              "field": "properties.due",
+              "type": 1
+            }
+          ],
+          "name": "assignee_due",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.submitter",
+              "type": 1
+            },
+            {
+              "field": "properties.created_at",
+              "type": -1
+            }
+          ],
+          "name": "submitter_created",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.created_at",
+              "type": -1
+            }
+          ],
+          "name": "created_desc",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "completed_at",
+        "overdue_notified_at",
+        "updated_at",
+        "due",
+        "approvals_requested_at",
+        "created_at",
+        "signature_sent_at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "request_key",
+        "title",
+        "type",
+        "pipeline",
+        "stage",
+        "stage_index",
+        "status",
+        "counterparty",
+        "deal",
+        "address",
+        "team",
+        "submitter",
+        "assignee",
+        "due",
+        "created_at",
+        "updated_at",
+        "urgent",
+        "detail",
+        "source",
+        "source_where",
+        "template_key",
+        "template_keys",
+        "starts_from",
+        "paper",
+        "purpose",
+        "governing_law",
+        "followed",
+        "waiting_on",
+        "resolved_by_clavia",
+        "handling",
+        "rule",
+        "triaged",
+        "split_ids",
+        "ai_summary_intro",
+        "ai_summary_points",
+        "ai_summary_points.text",
+        "ai_summary_points.lead",
+        "approvals_requested_at",
+        "approvals_requested_on",
+        "sign_order",
+        "signature_sent_at",
+        "signature_cc",
+        "source_json",
+        "missing_details",
+        "overdue_notified_at",
+        "completed_at",
+        "thread_ref",
+        "thread_ref.thread_id",
+        "thread_ref.channel",
+        "thread_ref.message_id",
+        "thread_ref.from_address",
+        "thread_ref.url",
+        "due_source"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "title",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "request_key",
+      "referenceKeys": [
+        {
+          "key": "properties.counterparty",
+          "referenceType": "OBJ_lb_counterparty"
+        },
+        {
+          "key": "properties.deal",
+          "referenceType": "OBJ_lb_deal"
+        },
+        {
+          "key": "properties.submitter",
+          "referenceType": "OBJ_lb_member"
+        },
+        {
+          "key": "properties.assignee",
+          "referenceType": "OBJ_lb_member"
+        },
+        {
+          "key": "properties.rule",
+          "referenceType": "OBJ_lb_routing_rule"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "request_key",
+        "title",
+        "title",
+        "detail"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1793174298867,
+    "name": "LB Request",
+    "ownerUserId": 109625,
+    "packaged": false,
+    "pluralName": "LB Requests",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "request_key": {
+            "type": "string",
+            "title": "Request #",
+            "help": "RQ-nnnn.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "title": {
+            "type": "string",
+            "title": "Request",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "type": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Type",
+            "oneOf": [
+              {
+                "const": "nda",
+                "title": "NDA"
+              },
+              {
+                "const": "contract_review",
+                "title": "Contract review"
+              },
+              {
+                "const": "drafting",
+                "title": "Drafting"
+              },
+              {
+                "const": "advice",
+                "title": "Advice"
+              },
+              {
+                "const": "termination",
+                "title": "Termination"
+              },
+              {
+                "const": "privacy",
+                "title": "Privacy"
+              },
+              {
+                "const": "signature",
+                "title": "Signature"
+              }
+            ]
+          },
+          "pipeline": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Pipeline",
+            "help": "Derived once by the mxPipe rule and stored: draft Intake>Drafting>Negotiation>Signing>Signed; review Intake>Review>Negotiation>Signing>Signed; advice Intake>Research>Answered; notice Intake>Drafting>Notice Sent; sign Intake>Signing>Signed.",
+            "oneOf": [
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "review",
+                "title": "Review"
+              },
+              {
+                "const": "advice",
+                "title": "Advice"
+              },
+              {
+                "const": "notice",
+                "title": "Notice"
+              },
+              {
+                "const": "sign",
+                "title": "Sign"
+              }
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "oneOf": [
+              {
+                "const": "intake",
+                "title": "Intake"
+              },
+              {
+                "const": "drafting",
+                "title": "Drafting"
+              },
+              {
+                "const": "review",
+                "title": "Review"
+              },
+              {
+                "const": "research",
+                "title": "Research"
+              },
+              {
+                "const": "negotiation",
+                "title": "Negotiation"
+              },
+              {
+                "const": "signing",
+                "title": "Signing"
+              },
+              {
+                "const": "notice_sent",
+                "title": "Notice Sent"
+              },
+              {
+                "const": "answered",
+                "title": "Answered"
+              },
+              {
+                "const": "signed",
+                "title": "Signed"
+              }
+            ]
+          },
+          "stage_index": {
+            "type": "integer",
+            "title": "Stage index",
+            "help": "0-based position of the stage in its pipeline.",
+            "sortable": true
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Request status",
+            "oneOf": [
+              {
+                "const": "new",
+                "title": "New"
+              },
+              {
+                "const": "progress",
+                "title": "In progress"
+              },
+              {
+                "const": "waiting",
+                "title": "Waiting"
+              },
+              {
+                "const": "done",
+                "title": "Done"
+              }
+            ]
+          },
+          "counterparty": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Counterparty",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_counterparty"
+            }
+          },
+          "deal": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Deal",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_deal"
+            }
+          },
+          "address": {
+            "type": "string",
+            "title": "Registered office",
+            "help": "Counterparty address override."
+          },
+          "team": {
+            "type": "string",
+            "format": "single-select",
+            "title": "From",
+            "oneOf": [
+              {
+                "const": "sales",
+                "title": "Sales"
+              },
+              {
+                "const": "procurement",
+                "title": "Procurement"
+              },
+              {
+                "const": "partnerships",
+                "title": "Partnerships"
+              },
+              {
+                "const": "marketing",
+                "title": "Marketing"
+              },
+              {
+                "const": "finance",
+                "title": "Finance"
+              },
+              {
+                "const": "product",
+                "title": "Product"
+              },
+              {
+                "const": "people",
+                "title": "People"
+              }
+            ]
+          },
+          "submitter": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Submitted by",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "assignee": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Assigned to",
+            "help": "Empty = Unassigned.",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "due": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Due date",
+            "sortable": true
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Created on",
+            "sortable": true
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Updated",
+            "sortable": true
+          },
+          "urgent": {
+            "type": "boolean",
+            "title": "Urgent",
+            "help": "Priority: Urgent when true, Normal when false."
+          },
+          "detail": {
+            "type": "string",
+            "format": "textarea",
+            "title": "What was asked",
+            "searchable": true
+          },
+          "source": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Source",
+            "oneOf": [
+              {
+                "const": "teams",
+                "title": "Teams"
+              },
+              {
+                "const": "slack",
+                "title": "Slack"
+              },
+              {
+                "const": "outlook",
+                "title": "Outlook"
+              },
+              {
+                "const": "gmail",
+                "title": "Gmail"
+              },
+              {
+                "const": "jira",
+                "title": "Jira"
+              },
+              {
+                "const": "servicenow",
+                "title": "ServiceNow"
+              },
+              {
+                "const": "salesforce",
+                "title": "Salesforce"
+              },
+              {
+                "const": "manual",
+                "title": "Manual"
+              }
+            ]
+          },
+          "source_where": {
+            "type": "string",
+            "title": "Channel or mailbox",
+            "help": "#ask-legal, Legal > Ask Legal, legal@lumen.io, or the Salesforce deal."
+          },
+          "template_key": {
+            "type": "string",
+            "title": "Template",
+            "help": "Template key (text, e.g. mutual-nda); the template the request drafts from."
+          },
+          "template_keys": {
+            "type": "array",
+            "title": "Templates",
+            "help": "Template keys picked in the form.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "starts_from": {
+            "type": "string",
+            "title": "Starts from"
+          },
+          "paper": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Paper",
+            "oneOf": [
+              {
+                "const": "ours",
+                "title": "Our paper"
+              },
+              {
+                "const": "theirs",
+                "title": "Their paper"
+              }
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "governing_law": {
+            "type": "string",
+            "title": "Governing law",
+            "help": "Override of the counterparty's governing law."
+          },
+          "followed": {
+            "type": "boolean",
+            "title": "Following"
+          },
+          "waiting_on": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Waiting on (stored)",
+            "help": "Set by channel follow-ups; Counterparty/Legal otherwise derived.",
+            "oneOf": [
+              {
+                "const": "requester",
+                "title": "Requester"
+              },
+              {
+                "const": "legal",
+                "title": "Legal"
+              }
+            ]
+          },
+          "resolved_by_clavia": {
+            "type": "boolean",
+            "title": "Resolved by Clavia"
+          },
+          "handling": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Handled by",
+            "oneOf": [
+              {
+                "const": "clavia",
+                "title": "Clavia, end to end"
+              },
+              {
+                "const": "first",
+                "title": "Clavia first, then a lawyer"
+              },
+              {
+                "const": "lawyer",
+                "title": "A lawyer"
+              }
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Routing rule",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_routing_rule"
+            }
+          },
+          "triaged": {
+            "type": "boolean",
+            "title": "Triaged"
+          },
+          "split_ids": {
+            "type": "array",
+            "title": "Split from one email with",
+            "help": "Request keys made from the same email.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ai_summary_intro": {
+            "type": "string",
+            "format": "textarea",
+            "title": "AI summary"
+          },
+          "ai_summary_points": {
+            "type": "array",
+            "title": "AI summary points",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lead": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "approvals_requested_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Approvals requested at"
+          },
+          "approvals_requested_on": {
+            "type": "integer",
+            "title": "Approvals requested on version"
+          },
+          "sign_order": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Signing order",
+            "oneOf": [
+              {
+                "const": "in_order",
+                "title": "Sign in this order"
+              },
+              {
+                "const": "any_order",
+                "title": "Sign in any order"
+              }
+            ]
+          },
+          "signature_sent_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Sent for signature at"
+          },
+          "signature_cc": {
+            "type": "array",
+            "title": "Signature copy to",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_json": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Source JSON",
+            "help": "The prototype's full request state (state.mx.intake entry: rounds, wcomments, sign, documents, people, activity), verbatim, as seeded 15 Oct 2026"
+          },
+          "missing_details": {
+            "type": "array",
+            "title": "Missing details",
+            "items": {
+              "type": "string"
+            }
+          },
+          "overdue_notified_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Overdue notified"
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Completed"
+          },
+          "thread_ref": {
+            "type": "object",
+            "title": "Thread reference",
+            "help": "where to reply to the requester",
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "thread_id": {
+                "type": "string"
+              },
+              "message_id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "from_address": {
+                "type": "string"
+              }
+            }
+          },
+          "due_source": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Due Source",
+            "help": "Where the due date came from: the requester, a routing rule, or a default nobody asked for.",
+            "oneOf": [
+              {
+                "const": "requester",
+                "title": "Requester gave a date"
+              },
+              {
+                "const": "rule",
+                "title": "Set by a routing rule"
+              },
+              {
+                "const": "default",
+                "title": "Default, nobody asked"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request_key",
+          "title",
+          "type",
+          "pipeline",
+          "stage",
+          "stage_index",
+          "status",
+          "submitter",
+          "created_at",
+          "due"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula"
+    ],
+    "version": 2,
+    "entityType": "ENTITY_TYPE"
+  }
+}
