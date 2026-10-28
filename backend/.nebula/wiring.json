@@ -39,35 +39,35 @@
       "kind": "automation",
       "id": "6ae1a13d557e6b6abcc046bf",
       "name": "LB | playbook.match_contract",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a1900b29da15b974fb0c",
       "name": "LB | contract.open_from_request",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a21ce88be842a131aa2f",
       "name": "LB | review.start",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a26a0b29da15b9799184",
       "name": "LB | review.decide_clause",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae1a2b0ee6a624e0e15f782",
       "name": "LB | review.complete",
-      "version": 1,
+      "version": 2,
       "stale": false
     },
     {
@@ -333,7 +333,7 @@
       "kind": "object",
       "id": "OBJ_lb_contract",
       "name": "LB Contract",
-      "version": 1,
+      "version": 3,
       "stale": false
     },
     {
@@ -972,8 +972,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request",
-        "name": "LB Request"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1017,8 +1017,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request",
-        "name": "LB Request"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1028,12 +1028,27 @@
         "kind": "automation",
         "id": "6ae1a1900b29da15b974fb0c",
         "name": "LB | contract.open_from_request",
-        "part": "node Read any contract already opened from it"
+        "part": "node Read the members, to match the submitter by email"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_contract",
-        "name": "LB Contract"
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the counterparties, to match by name"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_counterparty",
+        "name": "LB Counterparty"
       },
       "via": "storage read",
       "fields": []
@@ -1094,6 +1109,36 @@
         "kind": "object",
         "id": "OBJ_lb_contract",
         "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Write the contract key back to the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Log the opening on the request's activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []
@@ -1302,12 +1347,12 @@
         "kind": "automation",
         "id": "6ae1a21ce88be842a131aa2f",
         "name": "LB | review.start",
-        "part": "node Read the highest activity seq for this contract or its request"
+        "part": "node Find the legal request on this contract"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1321,38 +1366,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage write",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a21ce88be842a131aa2f",
-        "name": "LB | review.start",
-        "part": "node Read the highest activity seq again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a21ce88be842a131aa2f",
-        "name": "LB | review.start",
-        "part": "node Log the activity again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []
@@ -1482,12 +1497,12 @@
         "kind": "automation",
         "id": "6ae1a26a0b29da15b9799184",
         "name": "LB | review.decide_clause",
-        "part": "node Read the highest activity seq for this contract or its request"
+        "part": "node Find the legal request on this contract"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1501,38 +1516,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage write",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a26a0b29da15b9799184",
-        "name": "LB | review.decide_clause",
-        "part": "node Read the highest activity seq again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a26a0b29da15b9799184",
-        "name": "LB | review.decide_clause",
-        "part": "node Log the activity again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []
@@ -1617,12 +1602,12 @@
         "kind": "automation",
         "id": "6ae1a2b0ee6a624e0e15f782",
         "name": "LB | review.complete",
-        "part": "node Read the highest activity seq for this contract or its request"
+        "part": "node Find the legal request on this contract"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []
@@ -1636,38 +1621,8 @@
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage write",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a2b0ee6a624e0e15f782",
-        "name": "LB | review.complete",
-        "part": "node Read the highest activity seq again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a2b0ee6a624e0e15f782",
-        "name": "LB | review.complete",
-        "part": "node Log the activity again"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_request_activity",
-        "name": "LB Request Activity"
+        "id": "legal_activity",
+        "name": "Legal | Activity"
       },
       "via": "storage write",
       "fields": []

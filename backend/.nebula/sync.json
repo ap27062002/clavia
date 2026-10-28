@@ -1,12 +1,12 @@
 {
   "status": "ok",
-  "startedAt": "2026-10-28T12:19:01.637Z",
-  "pid": 61060,
+  "startedAt": "2026-10-28T13:25:45.555Z",
+  "pid": 86553,
   "solutionId": "e_6ad809ea14919005cd488483",
   "tenant": "orbit.uat.unifyapps.com",
   "solutionName": "Legal Brain",
-  "endedAt": "2026-10-28T12:19:07.111Z",
-  "changed": 3,
+  "endedAt": "2026-10-28T13:25:48.829Z",
+  "changed": 0,
   "failed": 0,
   "error": null,
   "reason": null

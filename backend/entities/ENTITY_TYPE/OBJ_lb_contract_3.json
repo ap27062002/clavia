@@ -3,8 +3,8 @@
   "key": "ENTITY_TYPE:OBJ_lb_contract",
   "entityType": "ENTITY_TYPE",
   "id": "OBJ_lb_contract",
-  "version": 1,
-  "cachedAt": "2026-10-28T04:52:55.298Z",
+  "version": 3,
+  "cachedAt": "2026-10-28T13:24:29.256Z",
   "source": "solution-refresh",
   "ref": {
     "id": "OBJ_lb_contract",
@@ -12,7 +12,7 @@
     "state": "COMPLETED"
   },
   "entity": {
-    "columnCounts": 26,
+    "columnCounts": 27,
     "createdTime": 1793116516242,
     "deleted": false,
     "description": "A contract request (REQ-nnn) on the Contracts page: the ask, its status, first pass, linked review and activity. Copied from OBJ_clavia_contract (schema only).",
@@ -47,7 +47,8 @@
           "detail",
           "first_pass_summary",
           "first_pass_flags",
-          "work"
+          "work",
+          "legalRequestId"
         ]
       },
       "schema": {
@@ -285,13 +286,25 @@
             "format": "date-time",
             "dateFormat": "epoch",
             "title": "Cancelled"
+          },
+          "legalRequestId": {
+            "type": "string",
+            "title": "Legal request",
+            "help": "the intake request (legal_request) this contract was opened from",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false
           }
         },
         "required": [
           "contract_key",
           "title",
           "type",
-          "requester",
           "status",
           "created_at"
         ]
@@ -299,7 +312,7 @@
     },
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793117833858,
+    "lastPlatformUpdateOn": 1793193350445,
     "lcName": "lb contract",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -346,6 +359,16 @@
             }
           ],
           "name": "playbook_status",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.legalRequestId",
+              "type": 1
+            }
+          ],
+          "name": "legalRequestId",
           "status": "SUCCESS"
         }
       ],
@@ -395,7 +418,8 @@
         "playbook",
         "review_playbook_version",
         "completed_at",
-        "cancelled_at"
+        "cancelled_at",
+        "legalRequestId"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -422,6 +446,10 @@
         {
           "key": "properties.playbook",
           "referenceType": "OBJ_lb_playbook"
+        },
+        {
+          "key": "properties.legalRequestId",
+          "referenceType": "legal_request"
         }
       ],
       "scdType2Enabled": false,
@@ -431,7 +459,8 @@
         "title",
         "title",
         "team",
-        "detail"
+        "detail",
+        "legalRequestId"
       ],
       "sessionBackedStorageEnabled": false,
       "skipConfigSyncIfModified": false,
@@ -459,7 +488,7 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793117833858,
+    "modifiedTime": 1793193350445,
     "name": "LB Contract",
     "ownerUserId": 109625,
     "packaged": false,
@@ -702,13 +731,25 @@
             "format": "date-time",
             "dateFormat": "epoch",
             "title": "Cancelled"
+          },
+          "legalRequestId": {
+            "type": "string",
+            "title": "Legal request",
+            "help": "the intake request (legal_request) this contract was opened from",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false
           }
         },
         "required": [
           "contract_key",
           "title",
           "type",
-          "requester",
           "status",
           "created_at"
         ]
@@ -718,7 +759,7 @@
     "tags": [
       "Nebula"
     ],
-    "version": 1,
+    "version": 3,
     "entityType": "ENTITY_TYPE"
   }
 }
