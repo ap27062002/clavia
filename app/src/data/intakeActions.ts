@@ -1,32 +1,25 @@
 // The six intake and import automations the app calls, one wrapper each.
 //
-// They follow the same rules as ./playbookActions.ts and ./reviewActions.ts, measured
-// against a live dataSource:
+// Each wrapper names its own typed input, maps it to the automation's snake_case
+// parameters, and hands them to `useCallable` from ./callable — which owns the envelope,
+// the `__internals__` block and the outcome decision. Each of these six returns
+// `{success, message, ...}` and says no by setting `success: false` with a 200, never by
+// failing the call, so the refusal is thrown there; a component's `catch` reads it with
+// `failureMessage` from './callable' (re-exported by '@/data'), which also keeps a failed
+// CALL's raw `[UAFetchError] … : [id]` line out of the toast. The rules behind all of
+// that are written down in ./callable.
 //
-//   1. `context` and `storedInputs` go on the wire WHOLE. An `inputs` short of
-//      version / runtimeConnections / synchronous is refused with
-//      `forbidden datasource : invalid input`, an error that names no field.
-//   2. `parameters` REPLACES the stored `{{ }}` templates. A spread that leaves them
-//      is not refused — the automation runs on the literal string `"{{request_key}}"`
-//      and fails somewhere downstream, far from here.
-//
-// Each of these six returns `{success, message, ...}` and says no by setting
-// `success: false` with a 200 — never by failing the call. So the outcome is decided
-// here, once, and thrown; a component's `catch` reads it with `failureMessage` from
-// './playbookActions' (re-exported by '@/data'), which also keeps a failed CALL's raw
-// `[UAFetchError] … : [id]` line out of the toast.
-//
-// Each value goes in its DECLARED type. `due` is an integer (epoch milliseconds),
-// `urgent` a boolean, `links` an array of strings, `documents` an array of objects.
-// `String(n)` on a number field reaches it as text and the run fails to cast it — a 500
-// that still typechecks and builds green.
+// What stays here: the mapping, and the types each value goes in. `due` is an integer
+// (epoch milliseconds), `urgent` a boolean, `links` an array of strings, `documents` an
+// array of objects. `String(n)` on a number field reaches it as text and the run fails to
+// cast it — a 500 that still typechecks and builds green.
 //
 // THREE BEHAVIOURS A CALLER MUST RESPECT, because none of them is a failure:
 //
 //   * AUTHORITY. Every intake automation resolves the acting member from the SIGNED-IN
 //     user and refuses when they may not act (a requester may only touch requests they
 //     submitted; admins and lawyers may touch any). The refusal arrives as
-//     `success: false`, so this file throws and the component shows `failureMessage(...)`.
+//     `success: false`, so the call throws and the component shows `failureMessage(...)`.
 //     The `by_member_key` / `who_member_key` inputs are ADMIN-ONLY OVERRIDES: leave them
 //     out and the automation uses the signed-in member, which is what the app wants.
 //     Every result carries `actor_member_key` — the member the action was really
@@ -38,8 +31,8 @@
 //     Older requests carry NONE, which means unknown, not `default`.
 
 import { useCallback } from 'react'
-import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
+import { type AutomationOutcome, useCallable } from './callable'
 import {
   CHANGE_REQUEST_STATUS,
   CHECK_REQUEST_DETAILS,
@@ -49,23 +42,11 @@ import {
   ROUTE_REQUEST,
 } from './callables'
 
-// This app's own global page — the page the dataSources are anchored to. Derived, never
-// hardcoded: a literal slug names whichever app it was copied from.
-// The page every one of this app's callable dataSources is anchored to. Read off
-// the dataSource itself (`interfacePageId: e_global_app-7d0745e1e831`), NOT from
-// the automation-integration skill, whose example spells it `global-page-of-<id>`
-// — that form is wrong for this app, and the platform's own answer is the one
-// that has to match. Derived from the app id rather than pasted: a literal slug
-// names whichever app it was copied from.
-const PAGE_SLUG = `e_global_${import.meta.env.VITE_APPLICATION_ID}`
-
-const internals = () =>
-  ({ m: 'BUILDER', s: PAGE_SLUG, c: 'PLATFORM', p: 'browser' }) as const
-
-/** What every one of the six returns. The rest of each shape is declared per wrapper. */
-type AutomationOutcome = {
-  success?: boolean
-  message?: string
+/**
+ * What every one of the six returns: the shared outcome, plus the one field all of
+ * intake's automations add. The rest of each shape is declared per wrapper.
+ */
+type IntakeOutcome = AutomationOutcome & {
   /**
    * The member the action was recorded as — resolved from the SIGNED-IN user, not from
    * any key the caller sent. Show this when the screen names who did something.
@@ -85,7 +66,7 @@ export type NewRequestDocument = {
   tag?: string
 }
 
-export type CreateRequestResult = AutomationOutcome & {
+export type CreateRequestResult = IntakeOutcome & {
   request_key?: string
   pipeline?: string
   stage?: string
@@ -100,7 +81,7 @@ export type CreateRequestResult = AutomationOutcome & {
   needs_contract?: boolean
 }
 
-export type RouteRequestResult = AutomationOutcome & {
+export type RouteRequestResult = IntakeOutcome & {
   rule_key?: string
   rule_name?: string
   assignee?: string
@@ -113,7 +94,7 @@ export type RouteRequestResult = AutomationOutcome & {
   matched?: boolean
 }
 
-export type ChangeStatusResult = AutomationOutcome & {
+export type ChangeStatusResult = IntakeOutcome & {
   status?: string
   stage?: string
   stage_index?: number
@@ -122,7 +103,7 @@ export type ChangeStatusResult = AutomationOutcome & {
   completed_at?: number
 }
 
-export type PostActivityResult = AutomationOutcome & {
+export type PostActivityResult = IntakeOutcome & {
   activity_key?: string
   seq?: number
   kind?: string
@@ -130,7 +111,7 @@ export type PostActivityResult = AutomationOutcome & {
   portal?: boolean
 }
 
-export type CheckDetailsResult = AutomationOutcome & {
+export type CheckDetailsResult = IntakeOutcome & {
   /** workspace LABELS, verbatim — render as given */
   missing_details?: string[]
   checked?: string[]
@@ -150,26 +131,9 @@ export type SkippedPlaybook = {
   reason: string
 }
 
-export type ImportFromEbResult = AutomationOutcome & {
+export type ImportFromEbResult = IntakeOutcome & {
   imported?: ImportedPlaybook[]
   skipped?: SkippedPlaybook[]
-}
-
-/**
- * The one place an automation's outcome is decided.
- *
- * Tests for the FAILING value, not for truthiness: `if (!result.success)` would also
- * throw for an output that carries no `success` field, failing every good call. All six
- * of these declare one, so the test is exact. Carries the automation's own `message`,
- * which is what an authority refusal explains ("You can only act on requests you
- * submitted") — a generic sentence throws that away.
- */
-function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback: string): T {
-  const result = ((envelope as { response?: T } | null)?.response ?? {}) as T
-  if (result.success === false) {
-    throw new Error(result.message || fallback)
-  }
-  return result
 }
 
 /**
@@ -181,10 +145,13 @@ function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback: string
  * workspace still needs as `missing_details` LABELS to render verbatim.
  */
 export function useCreateRequest() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<CreateRequestResult>(
+    CREATE_REQUEST,
+    'This request could not be submitted.',
+  )
 
   const createRequest = useCallback(
-    async (input: {
+    (input: {
       title: string
       type: string
       detail?: string
@@ -201,41 +168,28 @@ export function useCreateRequest() {
       due?: number
       documents?: NewRequestDocument[]
       threadRef?: Record<string, unknown>
-    }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: CREATE_REQUEST.context,
-          id: CREATE_REQUEST.id,
-          inputs: {
-            ...CREATE_REQUEST.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              title: input.title,
-              type: input.type,
-              detail: input.detail,
-              submitter_member_key: input.submitterMemberKey,
-              source: input.source,
-              source_where: input.sourceWhere,
-              paper: input.paper,
-              counterparty_key: input.counterpartyKey,
-              deal_key: input.dealKey,
-              team: input.team,
-              // boolean on the automation side — never String(b)
-              urgent: input.urgent,
-              purpose: input.purpose,
-              // integer (epoch ms) on the automation side — never String(n)
-              due: input.due,
-              // an array of objects on the automation side — never JSON.stringify'd
-              documents: input.documents,
-              thread_ref: input.threadRef,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<CreateRequestResult>(envelope, 'This request could not be submitted.')
-    },
-    [mutateAsync],
+    }) =>
+      call({
+        title: input.title,
+        type: input.type,
+        detail: input.detail,
+        submitter_member_key: input.submitterMemberKey,
+        source: input.source,
+        source_where: input.sourceWhere,
+        paper: input.paper,
+        counterparty_key: input.counterpartyKey,
+        deal_key: input.dealKey,
+        team: input.team,
+        // boolean on the automation side — never String(b)
+        urgent: input.urgent,
+        purpose: input.purpose,
+        // integer (epoch ms) on the automation side — never String(n)
+        due: input.due,
+        // an array of objects on the automation side — never JSON.stringify'd
+        documents: input.documents,
+        thread_ref: input.threadRef,
+      }),
+    [call],
   )
 
   return { createRequest, isPending, error, reset }
@@ -249,27 +203,17 @@ export function useCreateRequest() {
  * comes back as `rule`.
  */
 export function useRouteRequest() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<RouteRequestResult>(
+    ROUTE_REQUEST,
+    'This request could not be re-routed.',
+  )
 
   const routeRequest = useCallback(
-    async (input: { requestKey: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: ROUTE_REQUEST.context,
-          id: ROUTE_REQUEST.id,
-          inputs: {
-            ...ROUTE_REQUEST.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<RouteRequestResult>(envelope, 'This request could not be re-routed.')
-    },
-    [mutateAsync],
+    (input: { requestKey: string }) =>
+      call({
+        request_key: input.requestKey,
+      }),
+    [call],
   )
 
   return { routeRequest, isPending, error, reset }
@@ -284,39 +228,29 @@ export function useRouteRequest() {
  * `actor_member_key`.
  */
 export function useChangeRequestStatus() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<ChangeStatusResult>(
+    CHANGE_REQUEST_STATUS,
+    'This request could not be moved.',
+  )
 
   const changeStatus = useCallback(
-    async (input: {
+    (input: {
       requestKey: string
       status?: 'new' | 'progress' | 'waiting' | 'done'
       stage?: string
       waitingOn?: 'requester' | 'legal'
       note?: string
       byMemberKey?: string
-    }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: CHANGE_REQUEST_STATUS.context,
-          id: CHANGE_REQUEST_STATUS.id,
-          inputs: {
-            ...CHANGE_REQUEST_STATUS.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-              status: input.status,
-              stage: input.stage,
-              waiting_on: input.waitingOn,
-              note: input.note,
-              by_member_key: input.byMemberKey,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<ChangeStatusResult>(envelope, 'This request could not be moved.')
-    },
-    [mutateAsync],
+    }) =>
+      call({
+        request_key: input.requestKey,
+        status: input.status,
+        stage: input.stage,
+        waiting_on: input.waitingOn,
+        note: input.note,
+        by_member_key: input.byMemberKey,
+      }),
+    [call],
   )
 
   return { changeStatus, isPending, error, reset }
@@ -332,10 +266,13 @@ export function useChangeRequestStatus() {
  * can confirm what really happened rather than what the composer intended.
  */
 export function usePostRequestActivity() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<PostActivityResult>(
+    POST_REQUEST_ACTIVITY,
+    'This could not be posted.',
+  )
 
   const postActivity = useCallback(
-    async (input: {
+    (input: {
       requestKey: string
       kind: 'reply' | 'comment' | 'note'
       body: string
@@ -345,31 +282,18 @@ export function usePostRequestActivity() {
       toName?: string
       /** an array of strings on the automation side — never joined into one */
       links?: string[]
-    }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: POST_REQUEST_ACTIVITY.context,
-          id: POST_REQUEST_ACTIVITY.id,
-          inputs: {
-            ...POST_REQUEST_ACTIVITY.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-              kind: input.kind,
-              body: input.body,
-              who_member_key: input.whoMemberKey,
-              message_subject: input.messageSubject,
-              via: input.via,
-              to_name: input.toName,
-              links: input.links,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<PostActivityResult>(envelope, 'This could not be posted.')
-    },
-    [mutateAsync],
+    }) =>
+      call({
+        request_key: input.requestKey,
+        kind: input.kind,
+        body: input.body,
+        who_member_key: input.whoMemberKey,
+        message_subject: input.messageSubject,
+        via: input.via,
+        to_name: input.toName,
+        links: input.links,
+      }),
+    [call],
   )
 
   return { postActivity, isPending, error, reset }
@@ -383,30 +307,17 @@ export function usePostRequestActivity() {
  * empty state.
  */
 export function useCheckRequestDetails() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<CheckDetailsResult>(
+    CHECK_REQUEST_DETAILS,
+    'This request’s details could not be checked.',
+  )
 
   const checkDetails = useCallback(
-    async (input: { requestKey: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: CHECK_REQUEST_DETAILS.context,
-          id: CHECK_REQUEST_DETAILS.id,
-          inputs: {
-            ...CHECK_REQUEST_DETAILS.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              request_key: input.requestKey,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<CheckDetailsResult>(
-        envelope,
-        'This request’s details could not be checked.',
-      )
-    },
-    [mutateAsync],
+    (input: { requestKey: string }) =>
+      call({
+        request_key: input.requestKey,
+      }),
+    [call],
   )
 
   return { checkDetails, isPending, error, reset }
@@ -420,30 +331,20 @@ export function useCheckRequestDetails() {
  * `imported.length` tells half the story.
  */
 export function useImportPlaybooksFromEb() {
-  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+  const { call, isPending, error, reset } = useCallable<ImportFromEbResult>(
+    IMPORT_PLAYBOOKS_FROM_EB,
+    'These playbooks could not be imported.',
+  )
 
   const importFromEb = useCallback(
-    async (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) => {
-      const envelope = await mutateAsync({
-        data: {
-          context: IMPORT_PLAYBOOKS_FROM_EB.context,
-          id: IMPORT_PLAYBOOKS_FROM_EB.id,
-          inputs: {
-            ...IMPORT_PLAYBOOKS_FROM_EB.storedInputs,
-            parameters: {
-              __internals__: internals(),
-              // an array of strings on the automation side — never joined into one
-              artifact_ids: input.artifactIds,
-              owner_member_key: input.ownerMemberKey,
-              key_prefix: input.keyPrefix,
-            },
-          },
-          options: {},
-        },
-      })
-      return unwrap<ImportFromEbResult>(envelope, 'These playbooks could not be imported.')
-    },
-    [mutateAsync],
+    (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) =>
+      call({
+        // an array of strings on the automation side — never joined into one
+        artifact_ids: input.artifactIds,
+        owner_member_key: input.ownerMemberKey,
+        key_prefix: input.keyPrefix,
+      }),
+    [call],
   )
 
   return { importFromEb, isPending, error, reset }
