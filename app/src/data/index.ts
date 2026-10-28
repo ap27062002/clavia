@@ -39,6 +39,41 @@
 // replacing the file must not mean editing this one.
 
 export * from './bindings'
+// The input types of every automation this app calls, as the AUTOMATION declares them —
+// its own parameter names, each value in its declared type. A wrapper hands one to
+// `useCallable` as its second type argument (or builds it as a typed local), which is what
+// makes a value in the wrong type a compile error instead of a 500 that built green.
+// Read the file's header before regenerating it: most of its closed sets came from the
+// automations' bodies, not from their schemas, and a naive rebuild widens them to `string`.
+// `LegalFileRef` is NOT re-exported here: './intakeRecords' already owns that name for the
+// records' own copy of the same shape, and two `export *` of one name reach neither.
+export type {
+  ArchivePlaybookInput,
+  CompleteReviewInput,
+  DecideClauseInput,
+  DuplicatePlaybookInput,
+  ImportPlaybooksFromEbInput,
+  LegalAddNoteInput,
+  LegalCreateRequestInput,
+  LegalDocumentAddInput,
+  LegalHandling,
+  LegalPaper,
+  LegalRequestType,
+  LegalSource,
+  LegalStatus,
+  LegalTemplateKey,
+  LegalUpdateFieldInput,
+  LegalUpdateFieldName,
+  LegalWaitingOn,
+  LegalWhose,
+  MatchContractInput,
+  OpenContractFromRequestInput,
+  PublishPlaybookInput,
+  RestorePlaybookVersionInput,
+  ReviewClauseDecision,
+  ReviewClauseStatus,
+  StartReviewInput,
+} from './automationTypes'
 // The one place a callable automation is called from, and the one place its outcome is
 // decided: every wrapper below goes through it, and it throws on `success: false` so the
 // line after a component's `await` can be trusted — a refused publish or a downgraded

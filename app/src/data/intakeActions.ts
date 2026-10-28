@@ -39,6 +39,13 @@ import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks
 import { useUppy } from '@unifyapps/app-builder-sdk/hooks/upload'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 
+import type {
+  ImportPlaybooksFromEbInput,
+  LegalAddNoteInput,
+  LegalCreateRequestInput,
+  LegalDocumentAddInput,
+} from './automationTypes'
+import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
@@ -93,10 +100,28 @@ export interface CreateRequestResult {
   id?: string
   /** the human key, `RQ-<n>` — the request page is routed on it */
   number?: string
+  /** The contract declares this an INTEGER. TypeScript has no integer type, so `number`
+   *  is the correct reading of it — do not "fix" this to something narrower. */
   documentCount?: number
   warnings?: string[]
   error?: string
   request?: Record<string, unknown>
+}
+
+/**
+ * Create Request's parameters as the automation declares them (`LegalCreateRequestInput`),
+ * RELAXED on the two fields this wrapper's public input keeps as `string`.
+ *
+ * `type` is the legal LABEL and reaches here from `toLegalType`, which answers
+ * `string | undefined` — a code it does not know passes straight through. `source` is
+ * `string` on the public input too. Narrowing either would be a breaking change to a
+ * working screen for no runtime win, so they stay wide HERE and only here: every other
+ * field below is checked against the automation's own declared type, which is the point
+ * of LB-55. `LegalRequestType` and `LegalSource` in ./automationTypes name the real sets.
+ */
+type CreateRequestParams = Omit<LegalCreateRequestInput, 'type' | 'source'> & {
+  type?: string
+  source?: string
 }
 
 /**
@@ -129,6 +154,25 @@ export function useCreateRequest() {
       /** submit this draft instead of making a new request */
       requestId?: string
     }) => {
+      // Typed as the automation's own parameters, then spread, so `__internals__` stays
+      // out of the type — and so a value in the wrong type is a compile error here.
+      const params: CreateRequestParams = {
+        title: input.title,
+        type: input.type,
+        detail: input.detail,
+        team: input.team,
+        source: input.source,
+        where: input.where,
+        paper: input.paper,
+        counterpartyName: input.counterpartyName,
+        address: input.address,
+        dealName: input.dealName,
+        // boolean on the automation side — never String(b)
+        urgent: input.urgent,
+        // an object on the automation side — never JSON.stringify'd
+        route: input.route,
+        requestId: input.requestId,
+      }
       const envelope = await mutateAsync({
         data: {
           context: LEGAL_CREATE_REQUEST.context,
@@ -137,23 +181,9 @@ export function useCreateRequest() {
             ...LEGAL_CREATE_REQUEST.storedInputs,
             parameters: {
               __internals__: internals(),
-              ...only({
-                title: input.title,
-                type: input.type,
-                detail: input.detail,
-                team: input.team,
-                source: input.source,
-                where: input.where,
-                paper: input.paper,
-                counterpartyName: input.counterpartyName,
-                address: input.address,
-                dealName: input.dealName,
-                // boolean on the automation side — never String(b)
-                urgent: input.urgent,
-                // an object on the automation side — never JSON.stringify'd
-                route: input.route,
-                requestId: input.requestId,
-              }),
+              // `only` still drops the keys left undefined, so a stored `{{ }}` template
+              // is never replaced by an empty value.
+              ...only(params),
             },
           },
           options: {},
@@ -206,6 +236,26 @@ export interface UpdateFieldResult {
  *   * `assignee` takes a platform USER id, with `name`; an empty value with a `name`
  *     assigns by name only (someone with no user yet); empty with no name unassigns.
  *   * `force: true` marks a request done with unsigned documents.
+ *
+ * LB-55 — WHY `value` IS STILL `unknown` HERE, DELIBERATELY.
+ *
+ * `LegalUpdateFieldInput` in ./automationTypes models this automation properly: a
+ * discriminated union on `field`, so `{ field: 'stage', value: '2' }` would not compile.
+ * That is worth having — `stage` is the one field whose body reads
+ * `int i = (value instanceof Number) ? value as int : -1`, so a numeric string fails
+ * every time, with a 500 that typechecks and builds green.
+ *
+ * It is NOT adopted as this wrapper's public input, because `value: unknown` cannot be
+ * narrowed to the union and the one caller that would break is real:
+ * `useStatusMove` in clavia/intake/common.tsx passes `value: toLegalStatus(status)`, and
+ * `toLegalStatus` answers `string | undefined` (an unmapped code passes through), which is
+ * not assignable to `LegalStatus`. Taking the union here would turn a working status move
+ * into a build error.
+ *
+ * What it would take: give `toLegalStatus` a `LegalStatus` return type (it would then have
+ * to decide what an unmapped code becomes rather than passing it on), then swap this
+ * `input` for `LegalUpdateFieldInput`. Both call sites in common.tsx already pass a
+ * literal `field`, so nothing else stands in the way.
  */
 export function useUpdateRequestField() {
   const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
@@ -256,8 +306,32 @@ export function useUpdateRequestField() {
 export interface AddNoteResult {
   ok?: boolean
   error?: string
-  /** the activity row it wrote — `internal: false` for a reply the requester sees */
-  activity?: { ev?: string; internal?: boolean; what?: string; at?: number }
+  /**
+   * The activity row it wrote — `internal: false` for a reply the requester sees.
+   *
+   * `ev`, `internal`, `what`, `at`, `requestId`, `who` and `mentions` are written on
+   * every path; `to`, `via`, `ref` and `attachments` only when the note carried them.
+   * This used to name the first four alone, so a screen reading `activity.who` had to
+   * cast something the automation had been returning all along.
+   */
+  activity?: {
+    ev?: string
+    internal?: boolean
+    what?: string
+    /** epoch milliseconds */
+    at?: number
+    requestId?: string
+    /** the author — Clavia on behalf of the caller when an agent posted it */
+    who?: LegalPerson
+    mentions?: LegalPerson[]
+    /** `kind: 'reply'` only */
+    to?: string
+    /** `kind: 'reply'` only */
+    via?: string
+    /** only when a `docId` was given */
+    ref?: { docId?: string; v?: number }
+    attachments?: LegalFileRef[]
+  }
 }
 
 /**
@@ -276,6 +350,15 @@ export function useAddRequestNote() {
       to?: string
       via?: string
     }) => {
+      // The automation's own parameters, typed, then spread — `__internals__` is added
+      // below and so is deliberately not part of this type.
+      const params: LegalAddNoteInput = {
+        id: input.id,
+        kind: input.kind,
+        text: input.text,
+        to: input.to,
+        via: input.via,
+      }
       const envelope = await mutateAsync({
         data: {
           context: LEGAL_ADD_NOTE.context,
@@ -284,13 +367,8 @@ export function useAddRequestNote() {
             ...LEGAL_ADD_NOTE.storedInputs,
             parameters: {
               __internals__: internals(),
-              ...only({
-                id: input.id,
-                kind: input.kind,
-                text: input.text,
-                to: input.to,
-                via: input.via,
-              }),
+              // `only` still drops the keys left undefined.
+              ...only(params),
             },
           },
           options: {},
@@ -312,8 +390,27 @@ export interface AddDocumentResult {
   ok?: boolean
   error?: string
   documentId?: string
+  /** The contract declares this an INTEGER. TypeScript has no integer type, so `number`
+   *  is the correct reading of it — do not "fix" this to something narrower. */
   versionN?: number
+  /** The stored artifact of the version it wrote. A declared `string` output, and named
+   *  in this file's header all along; it was missing from this type. */
+  artifactId?: string
   title?: string
+}
+
+/**
+ * Document Add's parameters as the automation declares them
+ * (`LegalDocumentAddInput`), RELAXED on `templateKey`.
+ *
+ * The automation matches `templateKey` against `legal_template.properties_key`, a closed
+ * set modelled as `LegalTemplateKey`. But RequestForm passes `t.id` — a template row id
+ * read at runtime — so no literal union can hold here, and a key it does not know is not
+ * rejected anyway: it finds no row and fails later with the misleading
+ * `'nothing to add: give templateKey or file'`. Wide here, checked everywhere else.
+ */
+type AddDocumentParams = Omit<LegalDocumentAddInput, 'templateKey'> & {
+  templateKey?: string
 }
 
 /**
@@ -337,6 +434,16 @@ export function useAddLegalDocument() {
       whose: 'ours' | 'theirs' | 'clavia'
       name?: string
     }) => {
+      // The automation's own parameters, typed, then spread — `__internals__` is added
+      // below and so is deliberately not part of this type.
+      const params: AddDocumentParams = {
+        requestId: input.requestId,
+        documentId: input.documentId,
+        file: input.file,
+        templateKey: input.templateKey,
+        whose: input.whose,
+        name: input.name,
+      }
       const envelope = await mutateAsync({
         data: {
           context: LEGAL_DOCUMENT_ADD.context,
@@ -345,14 +452,8 @@ export function useAddLegalDocument() {
             ...LEGAL_DOCUMENT_ADD.storedInputs,
             parameters: {
               __internals__: internals(),
-              ...only({
-                requestId: input.requestId,
-                documentId: input.documentId,
-                file: input.file,
-                templateKey: input.templateKey,
-                whose: input.whose,
-                name: input.name,
-              }),
+              // `only` still drops the keys left undefined.
+              ...only(params),
             },
           },
           options: {},
@@ -442,7 +543,10 @@ export type ImportFromEbResult = AutomationOutcome & {
  * `imported.length` tells half the story.
  */
 export function useImportPlaybooksFromEb() {
-  const { call, isPending, error, reset } = useCallable<ImportFromEbResult>(
+  const { call, isPending, error, reset } = useCallable<
+    ImportFromEbResult,
+    ImportPlaybooksFromEbInput
+  >(
     IMPORT_PLAYBOOKS_FROM_EB,
     'These playbooks could not be imported.',
   )

@@ -16,6 +16,15 @@
 
 import { useCallback } from 'react'
 
+import type {
+  CompleteReviewInput,
+  DecideClauseInput,
+  MatchContractInput,
+  OpenContractFromRequestInput,
+  ReviewClauseDecision,
+  ReviewClauseStatus,
+  StartReviewInput,
+} from './automationTypes'
 import { type AutomationOutcome, useCallable } from './callable'
 import {
   COMPLETE_REVIEW,
@@ -80,7 +89,7 @@ export type OpenContractFromRequestResult = MatchContractResult
  * it used and how many review clauses it created. `replace` is sent as a boolean.
  */
 export function useStartReview() {
-  const { call, isPending, error, reset } = useCallable<StartReviewResult>(
+  const { call, isPending, error, reset } = useCallable<StartReviewResult, StartReviewInput>(
     START_REVIEW,
     'The review could not be started.',
   )
@@ -102,9 +111,17 @@ export function useStartReview() {
 /**
  * Set the status, decision or note of one or more review clauses at once. Answers how
  * many were updated and the contract's review counts after the change.
+ *
+ * LB-55: `status` and `decision` were `string` here. They are now the automation's own
+ * closed sets (`ReviewClauseStatus` / `ReviewClauseDecision` in ./automationTypes), which
+ * is what lets this wrapper hand `DecideClauseInput` to `useCallable` without a cast. The
+ * automation compares both after a trim only — NOT lowercased — so `'Accepted'` is
+ * refused where every other enum it has would forgive it, and a `string` here could not
+ * catch that. Narrowing only: the one caller (ReviewScreen's `decide`) already passes
+ * `Exclude<ClauseStatus, 'unscored'>` and `ApplyMode`, both subsets of these.
  */
 export function useDecideClause() {
-  const { call, isPending, error, reset } = useCallable<DecideClauseResult>(
+  const { call, isPending, error, reset } = useCallable<DecideClauseResult, DecideClauseInput>(
     DECIDE_CLAUSE,
     'This decision could not be saved.',
   )
@@ -113,8 +130,8 @@ export function useDecideClause() {
     (input: {
       clauseKeys: string[]
       byMemberKey: string
-      status?: string
-      decision?: string
+      status?: ReviewClauseStatus
+      decision?: ReviewClauseDecision
       decisionNote?: string
     }) =>
       call({
@@ -136,7 +153,7 @@ export function useDecideClause() {
  * how many review clauses were left without a position.
  */
 export function useCompleteReview() {
-  const { call, isPending, error, reset } = useCallable<CompleteReviewResult>(
+  const { call, isPending, error, reset } = useCallable<CompleteReviewResult, CompleteReviewInput>(
     COMPLETE_REVIEW,
     'The review could not be completed.',
   )
@@ -167,7 +184,7 @@ export function useCompleteReview() {
  * it is not sent until Code Builder regenerates the binding.
  */
 export function useMatchContract() {
-  const { call, isPending, error, reset } = useCallable<MatchContractResult>(
+  const { call, isPending, error, reset } = useCallable<MatchContractResult, MatchContractInput>(
     MATCH_CONTRACT,
     'This contract could not be matched to a playbook.',
   )
@@ -196,7 +213,7 @@ export function useMatchContract() {
  * `request_key` is sent until Code Builder regenerates the binding.
  */
 export function useOpenContractFromRequest() {
-  const { call, isPending, error, reset } = useCallable<OpenContractFromRequestResult>(
+  const { call, isPending, error, reset } = useCallable<OpenContractFromRequestResult, OpenContractFromRequestInput>(
     OPEN_CONTRACT_FROM_REQUEST,
     'A contract could not be opened from this request.',
   )
