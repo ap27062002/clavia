@@ -1,17 +1,30 @@
 // Fill in a form (the reference's requestForm): the four things legal asks
 // before anything else — a title, the paper it starts from (our templates,
 // their documents, or both), and who it is with.
+//
+// LB-72: Submit routes the request by Settings › Routing rules HERE (OBJ_lb_routing_rule,
+// `routeByRules`), sends it to Legal Intake | Create Request with that `route`, then adds
+// each template and each uploaded file through Legal Document | Add — one call each, so a
+// document that fails is reported by name with the automation's own reason.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ENTITY,
+  TEAM_LABEL,
   failureMessage,
-  useCounterparties,
+  labelOf,
+  routeByRules,
+  toLegalFile,
+  toLegalType,
+  useAddLegalDocument,
   useCreateRequest,
+  useIntakeUpload,
+  useMemberIndex,
   useRefresh,
-  type NewRequestDocument,
+  useRoutingRules,
+  type UploadedFile,
 } from '@/data'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
@@ -96,87 +109,101 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
 export default function RequestForm({ onClose }: { onClose: () => void }) {
   const all = useTemplateStore((s) => s.templates)
   const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
-  const { createRequest, isPending } = useCreateRequest()
-  const { data: counterparties } = useCounterparties()
+  const { createRequest, isPending: creating } = useCreateRequest()
+  const { addDocument, isPending: adding } = useAddLegalDocument()
+  const { data: rules, loading: rulesLoading } = useRoutingRules()
+  const index = useMemberIndex()
+  const upload = useIntakeUpload('intake-request-form-their-paper')
   const refresh = useRefresh()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [tpls, setTpls] = useState<string[]>([])
-  const [files, setFiles] = useState<string[]>([])
+  // their paper, as finished uploads — an upload that failed is never listed here
+  const [files, setFiles] = useState<UploadedFile[]>([])
+  const isPending = creating || adding
   const [cp, setCp] = useState('')
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
   const fileIn = useRef<HTMLInputElement>(null)
-  const can = !!title.trim() && (tpls.length > 0 || files.length > 0)
+  const can =
+    !!title.trim() && (tpls.length > 0 || files.length > 0) && !upload.isUploading && !rulesLoading
 
   /**
-   * Submit the request through `create_request`, which is what decides its key, its
-   * pipeline, its routing and its due date — so none of that is made up here.
+   * Submit the request: route it by the rules, create it, then add its documents.
    *
-   * The counterparty goes as a KEY, and only when the typed name matches a party on
-   * record: the foreign key is not enforced, so a key composed from what someone typed
-   * would be accepted and then join to nothing. An unmatched name is kept in `detail`,
-   * where a person reads it.
+   * Create Request decides the number and the due date; the route (who has it, how it is
+   * handled, in how many working days) is what the rules here decided. The counterparty
+   * goes by the name typed — the legal request keeps it as text, not as a lookup.
    */
   const submit = async (close: () => void) => {
     if (!can || isPending) return
     const chosen = tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean)
-    // the object's own type CODES, never a label
+    // our type CODE, for the rules; the legal object gets its label
     const type = !chosen.length
       ? 'contract_review'
       : chosen.every((t) => /nda|non-?disclosure/i.test(`${t.id} ${t.name}`)) && !files.length
         ? 'nda'
         : 'drafting'
-    const typed = cp.trim()
-    const party = typed
-      ? (counterparties ?? []).find(
-          (x) =>
-            x.name?.toLowerCase() === typed.toLowerCase() ||
-            x.legal_name?.toLowerCase() === typed.toLowerCase(),
-        )
-      : undefined
-    const unknownParty = typed && !party ? `Counterparty as given: ${typed}.` : ''
-    const unknownAddress = address.trim() ? `Address as given: ${address.trim()}.` : ''
-    const documents: NewRequestDocument[] = [
-      ...files.map((f) => ({
-        title: f,
-        side: 'theirs' as const,
-        file_name: f,
-      })),
-      ...chosen.map((t) => ({
-        title: `${typed || 'Draft'} — ${t.name}.docx`,
-        side: 'ours' as const,
-        file_name: `${typed || 'Draft'} — ${t.name}.docx`,
-        tag: t.id,
-      })),
-    ]
+    const paper = files.length ? 'theirs' : 'ours'
+    const me = index.current
+    const route = routeByRules(rules ?? [], index, {
+      type,
+      team: me?.team,
+      paper,
+      source: 'form',
+      title: title.trim(),
+    })
+    let created
     try {
-      const result = await createRequest({
+      created = await createRequest({
         title: title.trim(),
-        type,
-        source: 'manual',
-        paper: files.length ? 'theirs' : 'ours',
-        counterpartyKey: party?.counterparty_key,
-        detail: [unknownParty, unknownAddress].filter(Boolean).join(' ') || undefined,
-        documents,
-      })
-      refresh(ENTITY.request, ENTITY.requestDocument, ENTITY.requestActivity)
-      close()
-      if (result.request_key) navigate(`/intake/${result.request_key}`)
-      toast.success(result.message || `${result.request_key ?? 'The request'} is submitted`, {
-        description: result.missing_details?.length
-          ? // the workspace's own labels, verbatim
-            `Still needed: ${result.missing_details.join(', ')}`
-          : undefined,
+        type: toLegalType(type),
+        source: 'form',
+        paper,
+        team: me?.team ? labelOf(TEAM_LABEL, me.team) : undefined,
+        counterpartyName: cp.trim() || undefined,
+        address: address.trim() || undefined,
+        route,
       })
     } catch (failure) {
       toast.error(failureMessage(failure, 'This request could not be submitted.'))
+      return
+    }
+    const number = created.number!
+    // Each document is its own call, so one that fails is named with its reason and the
+    // rest still land. The request itself is already submitted either way.
+    const failed: string[] = []
+    for (const t of chosen) {
+      try {
+        await addDocument({ requestId: created.id, templateKey: t.id, whose: 'clavia', name: 'First draft' })
+      } catch (failure) {
+        failed.push(`${t.name}: ${failureMessage(failure, 'could not be added')}`)
+      }
+    }
+    for (const f of files) {
+      try {
+        await addDocument({ requestId: created.id, file: toLegalFile(f), whose: 'theirs' })
+      } catch (failure) {
+        failed.push(`${f.name}: ${failureMessage(failure, 'could not be added')}`)
+      }
+    }
+    refresh(ENTITY.legalRequest, ENTITY.legalDocument, ENTITY.legalActivity)
+    close()
+    navigate(`/intake/${number}`)
+    toast.success(`${number} is submitted`, {
+      description: route.assigneeName ? `${route.assigneeName} has it.` : 'It waits in Unassigned.',
+    })
+    if (failed.length) {
+      toast.error(
+        `${failed.length === 1 ? 'A document' : `${failed.length} documents`} could not be added to ${number}`,
+        { description: failed.join(' · '), duration: 12000 },
+      )
     }
   }
 
   const items = [
     ...tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean).map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: `${t.kind} · v${t.version}`, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
-    ...files.map((f) => ({ key: f, tile: <Tile kind="file" ext={extOf(f)} />, n: f, s: 'Ready to send', x: () => setFiles((x) => x.filter((y) => y !== f)) })),
+    ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: 'Uploaded, ready to send', x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
   ]
 
   return (
@@ -240,9 +267,20 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                   multiple
                   accept=".docx,.doc,.pdf,.rtf,.txt"
                   onChange={(e) => {
-                    const names = [...(e.target.files ?? [])].map((f) => f.name)
-                    setFiles((x) => [...x, ...names.filter((n) => !x.includes(n))])
+                    const picked = [...(e.target.files ?? [])]
                     e.target.value = ''
+                    if (!picked.length) return
+                    // uploads start now; only the ones that finished are listed
+                    void upload
+                      .addFiles(picked)
+                      .then((results) => {
+                        const ok = results.filter((f) => f.status === 'success' && f.url)
+                        results
+                          .filter((f) => f.status === 'error')
+                          .forEach((f) => toast.error(`${f.name} could not be uploaded`, { description: f.error }))
+                        setFiles((x) => [...x, ...ok.filter((f) => !x.some((y) => y.id === f.id))])
+                      })
+                      .catch((failure) => toast.error(failureMessage(failure, 'These files could not be uploaded.')))
                   }}
                 />
               </div>
@@ -263,7 +301,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
               Cancel
             </button>
             <button className="pb-btn pb-btn--primary" type="button" disabled={!can || isPending} onClick={() => void submit(close)}>
-              {isPending ? 'Submitting…' : 'Submit Request'}
+              {isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}
             </button>
           </footer>
           {picker && <TemplatePicker anchor={picker} chosen={tpls} onToggle={(id) => setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))} onClose={() => setPicker(null)} />}

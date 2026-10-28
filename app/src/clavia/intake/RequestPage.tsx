@@ -3,20 +3,21 @@
 // activity), Documents, Details, Deal Team and Activity — with a box to ask about it; on
 // the right the document being worked on, at any of its versions.
 //
+// LB-72: read from legal_request / legal_activity / legal_document through the data
+// layer's adapter; written through Legal Intake | Update Field, Add Note and Legal
+// Document | Add.
+//
 // Four things this screen owes the data behind it:
 //
-//   * ACTIVITY IS ORDERED BY `seq`, WITH `at` AS THE TIEBREAK. `seq` is max+1 from a read,
-//     so two writes landing together can share a number (LB-52 covers the index). The
-//     read sorts both ways; nothing here re-sorts on time alone.
+//   * ACTIVITY IS ORDERED BY `at` (the `request_at` index), `id` the tiebreak. Nothing
+//     here re-sorts it.
 //   * SAYING SOMETHING IS AN AUTOMATION, and its kind decides who can see it. A `reply`
-//     goes to the requester; a `comment` and a `note` never leave legal. The composer
-//     makes that choice before the text, not after, and the result's `portal` is what the
+//     goes to the requester; a `note` never leaves legal. The composer makes that choice
+//     before the text, and the row the automation wrote (`internal`) is what the
 //     confirmation reports — not what the composer intended.
-//   * `missing_details` HOLDS THE WORKSPACE'S OWN LABELS, curly apostrophe and all. They
-//     are rendered exactly as they arrive.
-//   * `due_source` SAYS WHERE THE DATE CAME FROM. "Set by a routing rule" and "the date
-//     the requester asked for" are different facts, and an older request carries neither
-//     — which is unknown, not the default.
+//   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
+//   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
+//     unknown, not the default.
 import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -35,7 +36,6 @@ import {
   dueSourceSaid,
   isOpen,
   statusOf,
-  useReroute,
 } from '@/clavia/intake/common'
 import {
   ENTITY,
@@ -51,17 +51,16 @@ import {
   labelOf,
   memberName,
   toIso,
-  useCheckRequestDetails,
-  useCounterparties,
-  useDeals,
+  toLegalFile,
+  useAddLegalDocument,
+  useAddRequestNote,
   useDocumentVersions,
+  useIntakeUpload,
   useMemberIndex,
-  usePostRequestActivity,
   useRefresh,
   useRequest,
   useRequestActivity,
   useRequestDocuments,
-  useRoutingRules,
   type DocumentVersionRow,
   type MemberIndex,
   type RequestActivityRow,
@@ -86,12 +85,6 @@ const SAY_KINDS = [
     label: 'Reply to the requester',
     who: 'The requester sees this in their own view of the request.',
     placeholder: 'Write a reply the requester will see…',
-  },
-  {
-    k: 'comment' as const,
-    label: 'Comment',
-    who: 'Only people in legal see this.',
-    placeholder: 'Comment for legal…',
   },
   {
     k: 'note' as const,
@@ -148,7 +141,10 @@ interface Said {
   portal?: boolean
 }
 
-const SAID_KINDS = ['reply', 'comment', 'note']
+const SAID_KINDS = ['reply', 'note']
+
+/** A version as the pane reads it, with the stored file's address when it has one. */
+type LiveVersion = DocVersion & { url?: string }
 
 function readActivity(rows: RequestActivityRow[], index: MemberIndex): Said[] {
   return rows.map((row) => {
@@ -180,11 +176,12 @@ function readDocuments(
     const mine = versions
       .filter((v) => v.document === d.id)
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
-    const asVersion = (v: DocumentVersionRow): DocVersion => ({
+    const asVersion = (v: DocumentVersionRow): LiveVersion => ({
       name: v.name ?? `Version ${v.number ?? 1}`,
       by: (v.by ? index.byId.get(v.by)?.full_name : undefined) ?? v.by_label ?? 'Clavia',
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
+      url: v.file_url,
       note: v.note,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
@@ -289,20 +286,15 @@ export default function RequestPage() {
   const r = found?.[0]
 
   const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)
-  const documentIds = useMemo(() => (docRows ?? []).map((d) => d.id), [docRows])
-  const { data: versionRows } = useDocumentVersions(documentIds)
+  const { data: versionRows } = useDocumentVersions(docRows)
   const {
     data: activityRows,
     loading: activityLoading,
     error: activityError,
   } = useRequestActivity(r?.id)
-  const { data: counterparties } = useCounterparties()
-  const { data: deals } = useDeals()
-  const { data: rules } = useRoutingRules()
-
-  const { postActivity, isPending: posting } = usePostRequestActivity()
-  const { checkDetails, isPending: checking } = useCheckRequestDetails()
-  const { reroute } = useReroute()
+  const { addNote, isPending: posting } = useAddRequestNote()
+  const { addDocument, isPending: addingDoc } = useAddLegalDocument()
+  const upload = useIntakeUpload('intake-request-page-documents')
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
@@ -310,10 +302,9 @@ export default function RequestPage() {
   const [docHidden, setDocHidden] = useState(false)
   const [aiOpen, setAiOpen] = useState(true)
   const [note, setNote] = useState('')
-  const [sayKind, setSayKind] = useState<'reply' | 'comment' | 'note'>('reply')
+  const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
   const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' } | null>(null)
-  const [checked, setChecked] = useState<{ missing: string[] } | null>(null)
 
   const docs = useMemo(
     () => readDocuments(docRows ?? [], versionRows ?? [], index),
@@ -356,18 +347,18 @@ export default function RequestPage() {
   }
 
   const status = statusOf(r)
-  const submitter = memberName(index, r.submitter)
-  const assignee = memberName(index, r.assignee)
-  const cp = r.counterparty ? (counterparties ?? []).find((x) => x.id === r.counterparty) : undefined
-  const deal = r.deal ? (deals ?? []).find((x) => x.id === r.deal) : undefined
-  const rule = r.rule ? (rules ?? []).find((x) => x.id === r.rule) : undefined
+  const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
+  const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
+  // counterparty and deal are kept ON the legal request, not looked up
+  const cp = r.counterparty_info
+  const deal = r.deal_info
   const cpName = cp?.name ?? null
-  const missing = checked?.missing ?? r.missing_details ?? []
+  const missing = r.missing_details ?? []
 
   const doc = docs.find((d) => d.id === docId) ?? docs[0] ?? null
   const latestI = doc ? doc.versions.length - 1 : 0
   const at = doc ? Math.min(vi ?? latestI, Math.max(0, latestI)) : 0
-  const ver: DocVersion | null = doc ? (doc.versions[at] ?? null) : null
+  const ver: LiveVersion | null = doc ? (doc.versions[at] ?? null) : null
   const paperless = docs.length === 0
   const openDoc = (id: string, v?: number) => {
     setDocId(id)
@@ -379,37 +370,49 @@ export default function RequestPage() {
     const body = note.trim()
     if (!body) return
     try {
-      const result = await postActivity({ requestKey: r.request_key, kind: sayKind, body })
-      refresh(ENTITY.requestActivity, ENTITY.request)
+      const result = await addNote({ id: r.id, kind: sayKind, text: body })
+      refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
-      const actor = result.actor_member_key ? memberName(index, result.actor_member_key) : null
       toast.success(
-        result.message ||
-          (result.portal
-            ? 'Posted. The requester can see this.'
-            : 'Posted. This stays inside legal.'),
-        { description: actor ? `Recorded as ${actor}.` : undefined },
+        result.activity?.internal === false
+          ? 'Posted. The requester can see this.'
+          : 'Posted. This stays inside legal.',
       )
     } catch (failure) {
       toast.error(failureMessage(failure, 'This could not be posted.'))
     }
   }
 
-  const runCheck = async () => {
+  /**
+   * Upload their paper and add it to this request through Legal Document | Add. The
+   * automation's own reason is shown when it says no — never a success it did not give.
+   */
+  const addTheirPaper = async (picked: File[]) => {
+    if (!picked.length) return
+    let results
     try {
-      const result = await checkDetails({ requestKey: r.request_key })
-      refresh(ENTITY.request)
-      // The labels come back as the workspace wrote them — kept verbatim.
-      setChecked({ missing: result.missing_details ?? [] })
-      toast.success(
-        result.message ||
-          (result.missing_details?.length
-            ? `${plural(result.missing_details.length, 'detail')} still missing.`
-            : 'Nothing is missing.'),
-      )
+      results = await upload.addFiles(picked)
     } catch (failure) {
-      toast.error(failureMessage(failure, 'This request’s details could not be checked.'))
+      toast.error(failureMessage(failure, 'These files could not be uploaded.'))
+      return
     }
+    for (const f of results) {
+      if (f.status !== 'success' || !f.url) {
+        toast.error(`${f.name} could not be uploaded`, { description: f.error })
+        continue
+      }
+      try {
+        const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })
+        toast.success(`${added.title ?? f.name} is on ${r.request_key}`)
+      } catch (failure) {
+        toast.error(`${f.name} could not be added to ${r.request_key}`, {
+          description: failureMessage(failure, 'Legal Document | Add did not finish.'),
+          duration: 12000,
+        })
+      }
+      upload.removeFile(f.id)
+    }
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
   }
 
   const askClavia = () => {
@@ -418,7 +421,12 @@ export default function RequestPage() {
     navigate(`/chat/${start(`${r.request_key} (${r.title ?? 'request'}): ${t}`)}`)
   }
 
-  const download = (d: IntakeDocument, v: DocVersion) => {
+  const download = (d: IntakeDocument, v: LiveVersion) => {
+    // the stored file, when the version has one; its text otherwise
+    if (v.url) {
+      window.open(v.url, '_blank', 'noopener')
+      return
+    }
     const text = (v.blocks ?? []).map((b) => b.v).join('\n\n')
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
@@ -489,13 +497,12 @@ export default function RequestPage() {
         <section className="rqv">
           <h3 className="rqv-h">Counterparty</h3>
           <div className="rqv-rows">
-            {cell('Name', cp.legal_name ?? cp.name ?? null)}
+            {cell('Name', cp.legal_name || cp.name || null)}
             {cell('Company type', cp.company_type ?? null)}
             {cell('Registered in', cp.registered_in ?? null)}
             {cell('Company no.', cp.registration_no ?? null)}
             {cell('Registered office', r.address ?? cp.registered_office ?? null)}
-            {cell('Governing law', r.governing_law ?? cp.governing_law ?? null)}
-            {cell('Proposed in', cp.law_from ?? null)}
+            {cell('Governing law', r.governing_law ?? null)}
           </div>
         </section>
       )}
@@ -512,7 +519,7 @@ export default function RequestPage() {
         <h3 className="rqv-h">Paper</h3>
         <div className="rqv-rows">
           {cell('Whose paper', labelOf(PAPER_LABEL, r.paper) || null)}
-          {cell('Routed by', rule?.name ?? null)}
+          {cell('Routed by', r.rule_name ?? null)}
           {cell(
             'Documents',
             docs.length ? (
@@ -538,20 +545,17 @@ export default function RequestPage() {
     <section className="rqv">
       <div className="rqv-hrow">
         <h3 className="rqv-h">What legal still needs</h3>
-        <button className="rqv-all" type="button" disabled={checking} onClick={() => void runCheck()}>
-          {checking ? 'Checking…' : 'Check again'}
-        </button>
       </div>
       {missing.length > 0 ? (
         <ul className="rqp-ai-pts">
-          {/* the workspace's own labels, verbatim */}
+          {/* the settings' own labels, verbatim */}
           {missing.map((label) => (
             <li key={label}>{label}</li>
           ))}
         </ul>
       ) : (
         <p className="pb-empty mx-alt">
-          {checked ? 'Nothing is missing.' : 'Nothing recorded as missing.'}
+          Nothing recorded as missing.
         </p>
       )}
     </section>
@@ -560,6 +564,10 @@ export default function RequestPage() {
   const teamNames = [
     ...(assignee ? [{ name: assignee, role: 'Has this request' }] : []),
     ...(submitter ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}` }] : []),
+    // the deal team the legal request keeps, beside who has it and who asked
+    ...(r.deal_team ?? [])
+      .filter((p) => p.name !== assignee && p.name !== submitter)
+      .map((p) => ({ name: p.name, role: p.role ?? 'Deal team' })),
   ]
 
   const activityBody = (
@@ -691,12 +699,24 @@ export default function RequestPage() {
         ) : (
           docList(docs)
         )}
-        <button className="rqp-addsh" type="button" onClick={() => toast.info('Uploading to a request comes with file storage, in a later phase.')}>
+        <label className="rqp-addsh" aria-disabled={upload.isUploading || addingDoc}>
           <span className="rqp-addsh-ic">
             <S d={PLUS_D} />
           </span>
-          Upload a document
-        </button>
+          {upload.isUploading ? 'Uploading…' : addingDoc ? 'Adding…' : 'Upload a document'}
+          <input
+            type="file"
+            hidden
+            multiple
+            accept=".docx,.doc,.pdf,.rtf,.txt,.odt"
+            disabled={upload.isUploading || addingDoc}
+            onChange={(e) => {
+              const picked = [...(e.target.files ?? [])]
+              e.target.value = ''
+              void addTheirPaper(picked)
+            }}
+          />
+        </label>
       </>
     ),
     details,
@@ -842,7 +862,12 @@ export default function RequestPage() {
                     </p>
                   ))}
                   {!ver.blocks?.length && (
-                    <p className="doc-p">{ver.note ?? 'This version has no text to show.'}</p>
+                    <p className="doc-p">
+                      {ver.note ??
+                        (ver.file
+                          ? `This version is the file “${ver.file}”. Download it to read it.`
+                          : 'This version has no text to show.')}
+                    </p>
                   )}
                 </div>
               </div>
@@ -868,8 +893,6 @@ export default function RequestPage() {
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
           items={[
-            { label: 'Run the routing rules again', run: () => void reroute(r) },
-            { label: 'Check what is missing', run: () => void runCheck() },
             { label: 'Open requester view', run: () => navigate(`/intake/${r.request_key}/requester`) },
             { label: 'Copy link', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied.')) },
           ]}

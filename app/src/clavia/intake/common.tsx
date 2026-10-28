@@ -2,15 +2,15 @@
 // reference's mxDue, mxReqStatusBtn, mxAttorneyBtn, mxChannel): when it is
 // due, where it stands, who has it, and where it came from.
 //
-// All of it reads LIVE rows now. Two consequences run through this file:
+// All of it reads LIVE rows, from the legal objects (LB-72). Two consequences run through
+// this file:
 //
-//   * A status move is an AUTOMATION, not a field write. `change_status` resolves who is
-//     acting from the signed-in user and refuses when they may not — a refusal that comes
-//     back as a successful HTTP call, so the wrapper throws and we show the automation's
-//     own words with `failureMessage`.
-//   * Who has a request is decided by the ROUTING RULES. There is no assign-to-a-person
-//     automation, so the assignee is shown, not picked: the action offered is a re-route,
-//     which is the real way a request changes hands.
+//   * A status move or an assignment is an AUTOMATION, not a field write: Legal Intake |
+//     Update Field writes the change and its Activity line. Its refusals come back as a
+//     successful HTTP call, so the wrapper throws and we show the automation's own words
+//     with `failureMessage`.
+//   * The UI keeps its four statuses (plus Cancelled). The legal object has more — the
+//     mapping both ways is `fromLegalStatus` / `toLegalStatus` in the data layer.
 import { toast } from 'sonner'
 import {
   ENTITY,
@@ -19,9 +19,9 @@ import {
   failureMessage,
   labelOf,
   memberName,
-  useChangeRequestStatus,
+  toLegalStatus,
   useRefresh,
-  useRouteRequest,
+  useUpdateRequestField,
   type MemberIndex,
   type RequestRow,
 } from '@/data'
@@ -40,9 +40,9 @@ import slack from '@/clavia/icons/brand/slack.svg'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import gmail from '@/clavia/icons/brand/gmail.svg'
 
-/** The four statuses a request is stored in, as the object declares them. */
-export type RequestStatus = 'new' | 'progress' | 'waiting' | 'done'
-export const REQUEST_STATUSES: RequestStatus[] = ['new', 'progress', 'waiting', 'done']
+/** The statuses the UI draws and offers. The legal object's own are mapped onto these. */
+export type RequestStatus = 'new' | 'progress' | 'waiting' | 'done' | 'cancelled'
+export const REQUEST_STATUSES: RequestStatus[] = ['new', 'progress', 'waiting', 'done', 'cancelled']
 
 /** The ring each status is drawn with (the reference's status glyphs). */
 const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
@@ -62,6 +62,10 @@ const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
     color: '#3A8457',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5.4 8.2l1.8 1.8 3.5-3.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   },
+  cancelled: {
+    color: '#9A968E',
+    svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.4 11.6l7.2-7.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  },
 }
 
 const FALLBACK_STATUS: RequestStatus = 'new'
@@ -71,7 +75,7 @@ export const statusOf = (r: RequestRow): RequestStatus =>
     ? (r.status as RequestStatus)
     : FALLBACK_STATUS
 
-export const isOpen = (r: RequestRow) => statusOf(r) !== 'done'
+export const isOpen = (r: RequestRow) => statusOf(r) !== 'done' && statusOf(r) !== 'cancelled'
 
 const dayOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
 /** Whole days from today to an epoch-millisecond stamp; null when there is no date. */
@@ -109,6 +113,9 @@ const DUE_SOURCE_SAID: Record<string, string> = {
   requester: 'the date the requester asked for',
   rule: 'set by a routing rule',
   default: 'the workspace default',
+  type_default: 'the default for this type of request',
+  manual: 'set by hand',
+  agent: 'set by Clavia',
 }
 export const dueSourceSaid = (source: string | undefined) =>
   source ? (DUE_SOURCE_SAID[source] ?? `set by ${source}`) : 'where this date came from is not recorded'
@@ -144,27 +151,19 @@ const StatusIc = ({ k }: { k: RequestStatus }) => (
 )
 
 /**
- * The one place a status move is made, so every screen says the same thing about it.
- *
- * `actor_member_key` is read back off the result: the automation records the move as the
- * member it resolved from the signed-in user, which is not always who the screen thinks
- * is acting — so the toast names them when they differ from the viewer.
+ * The one place a status move is made, so every screen says the same thing about it. The
+ * UI status goes to Update Field as the LEGAL status (`progress` starts as `drafting`).
  */
-export function useStatusMove(index?: MemberIndex) {
-  const { changeStatus, isPending } = useChangeRequestStatus()
+export function useStatusMove(_index?: MemberIndex) {
+  const { updateField, isPending } = useUpdateRequestField()
   const refresh = useRefresh()
 
-  const move = async (r: RequestRow, status: RequestStatus, note?: string) => {
+  const move = async (r: RequestRow, status: RequestStatus) => {
     if (statusOf(r) === status) return false
     try {
-      const result = await changeStatus({ requestKey: r.request_key, status, note })
-      refresh(ENTITY.request, ENTITY.requestActivity)
-      const actor = index && result.actor_member_key ? memberName(index, result.actor_member_key) : null
-      const asMe = index?.current && result.actor_member_key === index.current.member_key
-      toast.success(
-        result.message || `${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`,
-        { description: actor && !asMe ? `Recorded as ${actor}.` : undefined },
-      )
+      await updateField({ id: r.id, field: 'status', value: toLegalStatus(status) })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
       return true
     } catch (failure) {
       toast.error(failureMessage(failure, `${r.request_key} could not be moved.`))
@@ -227,41 +226,45 @@ export function StatusButton({
 }
 
 /**
- * Run the routing rules over a request again. `matched: false` is not a failure — no rule
- * fitted, and saying "re-routed" then would be a lie the user acts on.
+ * Give a request to someone in legal, through Update Field. A member with a platform user
+ * is assigned by that user id; one with none yet (most of the seeded members) is assigned
+ * by name only, which Update Field supports and stores as `assigneeName`.
  */
-export function useReroute() {
-  const { routeRequest, isPending } = useRouteRequest()
+export function useAssign() {
+  const { updateField, isPending } = useUpdateRequestField()
   const refresh = useRefresh()
 
-  const reroute = async (r: RequestRow) => {
+  const assign = async (r: RequestRow, member: MemberIndex['members'][number] | null) => {
     try {
-      const result = await routeRequest({ requestKey: r.request_key })
-      refresh(ENTITY.request, ENTITY.requestActivity)
-      if (result.matched === false) {
-        toast.info(result.message || `No routing rule fits ${r.request_key}. It is unchanged.`)
-        return
-      }
+      await updateField({
+        id: r.id,
+        field: 'assignee',
+        value: member?.platform_user_id ?? '',
+        name: member ? (member.full_name ?? member.member_key) : undefined,
+      })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
       toast.success(
-        result.message || `${r.request_key} was routed by ${result.rule_name ?? 'the rules'}.`,
+        member
+          ? `${r.request_key} is with ${member.full_name ?? member.member_key}`
+          : `${r.request_key} is unassigned`,
       )
     } catch (failure) {
-      toast.error(failureMessage(failure, `${r.request_key} could not be re-routed.`))
+      toast.error(failureMessage(failure, `${r.request_key} could not be assigned.`))
     }
   }
 
-  return { reroute, isPending }
+  return { assign, isPending }
 }
 
 /**
- * Who has it. Shown, not picked: assignment is the routing rules' job, and the only
- * honest action here is to run them again. Never prints a raw member key — an id with no
- * row behind it reads as the id, which is the fact, not a blank.
+ * Who has it, and a picker of the people in legal to give it to. Never prints a raw id:
+ * the name the request holds is shown when no member row matches it.
  */
 export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex }) {
-  const { reroute, isPending } = useReroute()
-  const name = memberName(index, r.assignee)
+  const { assign, isPending } = useAssign()
+  const name = memberName(index, r.assignee) ?? r.assignee_name ?? null
   const member = r.assignee ? index.byId.get(r.assignee) : undefined
+  const legal = index.members.filter((m) => m.side === 'legal')
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -285,7 +288,22 @@ export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex
         <DropdownMenuLabel>{name ? `${name} has it` : 'Nobody has it yet'}</DropdownMenuLabel>
         {member?.title && <DropdownMenuLabel className="opacity-60">{member.title}</DropdownMenuLabel>}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void reroute(r)}>Run the routing rules again</DropdownMenuItem>
+        {legal.length === 0 && (
+          <DropdownMenuLabel className="opacity-60">
+            {index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
+          </DropdownMenuLabel>
+        )}
+        {legal.map((m) => (
+          <DropdownMenuItem key={m.id} disabled={m.id === r.assignee} onSelect={() => void assign(r, m)}>
+            {m.full_name ?? m.member_key}
+          </DropdownMenuItem>
+        ))}
+        {name && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => void assign(r, null)}>Unassign</DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -28,6 +28,14 @@ export const ENTITY = {
   deal: 'OBJ_lb_deal',
   workspace: 'OBJ_lb_workspace',
   connector: 'OBJ_lb_connector',
+  // Intake on the agent team's legal objects (LB-72). Read through the same five bindings;
+  // written only through the "Legal Intake | …" / "Legal Document | …" automations.
+  legalRequest: 'legal_request',
+  legalActivity: 'legal_activity',
+  legalDocument: 'legal_document',
+  legalIntakeSettings: 'legal_intake_settings',
+  legalComment: 'legal_comment',
+  legalTemplate: 'legal_template',
 } as const satisfies Record<string, string>
 
 export const FETCH = {

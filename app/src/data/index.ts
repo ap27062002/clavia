@@ -49,14 +49,14 @@ export * from './members'
 // The review and contract automations (start, decide, complete, match, open from a
 // request), one wrapper each, deciding their outcome the same way.
 export * from './reviewActions'
-// The intake and import automations (create, route, change status, post activity, check
-// details, import from EB), one wrapper each, deciding their outcome the same way. An
-// authority refusal arrives as `success: false`, so these throw and the screen shows the
-// automation's own message.
+// The intake automations — the agent team's Legal Intake | Create Request, Update Field and
+// Add Note, and Legal Document | Add (LB-72) — plus our import from EB, one wrapper each.
+// Each decides its own automation's outcome (`error`, `ok: false`) and throws, so the
+// screen shows the automation's own message.
 export * from './intakeActions'
-// Intake's own records — requests, their activity, documents and versions, the workspace,
-// routing rules and connectors — one named read per wrapper, plus the code→label maps the
-// screens show and the JSON columns the workspace keeps as text.
+// Intake's records — requests, their activity and documents (read from the legal_* objects
+// through an adapter into the screens' row shapes), the intake settings, routing rules and
+// connectors — one named read per wrapper, plus the code→label maps the screens show.
 export * from './intakeRecords'
 export {
   useData,
