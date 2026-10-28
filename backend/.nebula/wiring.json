@@ -1,111 +1,2357 @@
 {
   "entities": [
     {
+      "kind": "automation",
+      "id": "6ae182ccf0959a6e5a711f6f",
+      "name": "LB | playbook.archive",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae185a10b29da15b96fce87",
+      "name": "LB | playbook.publish",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae185a8dd4a2e2af451e16b",
+      "name": "LB | playbook.restore_version",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae185aef0959a6e5a716110",
+      "name": "LB | playbook.duplicate",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1882cc683b83e439326f7",
+      "name": "LB | playbook.on_clause_change",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a13d557e6b6abcc046bf",
+      "name": "LB | playbook.match_contract",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a1900b29da15b974fb0c",
+      "name": "LB | contract.open_from_request",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a21ce88be842a131aa2f",
+      "name": "LB | review.start",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a26a0b29da15b9799184",
+      "name": "LB | review.decide_clause",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a2b0ee6a624e0e15f782",
+      "name": "LB | review.complete",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a2d3ee6a624e0e15fa3d",
+      "name": "LB | intake.post_activity",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a2dedd4a2e2af4580aec",
+      "name": "LB | intake.change_status",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a3c8e88be842a131fa90",
+      "name": "LB | intake.check_details",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a3d90b29da15b98ab40e",
+      "name": "LB | playbook.import_from_eb",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a3f1dd4a2e2af4583dcf",
+      "name": "LB | intake.route_request",
+      "version": 1,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1a4eee88be842a1321ac6",
+      "name": "LB | intake.create_request",
+      "version": 3,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae1ad46c683b83e43c3378f",
+      "name": "LB | intake.resolve_actor",
+      "version": 0,
+      "stale": false
+    },
+    {
       "kind": "object",
       "id": "OBJ_lb_member",
       "name": "LB Member",
-      "version": 0,
+      "version": 2,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_counterparty",
       "name": "LB Counterparty",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_workspace",
       "name": "LB Workspace",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_connector",
       "name": "LB Connector",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_routing_rule",
       "name": "LB Routing Rule",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_deal",
       "name": "LB Deal",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_playbook",
       "name": "LB Playbook",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_playbook_clause",
       "name": "LB Playbook Clause",
-      "version": 0,
+      "version": 2,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_request",
       "name": "LB Request",
-      "version": 0,
+      "version": 2,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_playbook_version",
       "name": "LB Playbook Version",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_contract",
       "name": "LB Contract",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_request_document",
       "name": "LB Request Document",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_contract_review_clause",
       "name": "LB Contract Review Clause",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_request_activity",
       "name": "LB Request Activity",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "object",
       "id": "OBJ_lb_document_version",
       "name": "LB Document Version",
-      "version": 0,
+      "version": 1,
       "stale": false
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Read the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Count every contract that references the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Count the open contracts among them"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Put the playbook back to draft"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Put the playbook back to live"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Remove its clause rows"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Remove its version rows"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Remove the playbook row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae182ccf0959a6e5a711f6f",
+        "name": "LB | playbook.archive",
+        "part": "node Archive the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Read the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Read its clauses"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Read its existing versions, to find the highest number"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Read the member who is publishing"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Write the version snapshot"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Read the version numbers again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Write the version snapshot again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a10b29da15b96fce87",
+        "name": "LB | playbook.publish",
+        "part": "node Set the playbook live at the new version"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Read the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Read the playbook's versions"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Read the clause rows as they are now"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Find which of those clauses a contract review cites"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Write the snapshot's clauses back"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Delete one clause row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Stamp the playbook and mark it a draft"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185a8dd4a2e2af451e16b",
+        "name": "LB | playbook.restore_version",
+        "part": "node Stamp the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Read the source playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Read the source's clause rows"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Read the source's versions, for a copy taken from one of them"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Read the keys already in use, so the new one is free"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Read the candidate owners"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Create the new playbook as a draft"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Copy the clauses under the new keys"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae185aef0959a6e5a716110",
+        "name": "LB | playbook.duplicate",
+        "part": "node Record the starting version"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1882cc683b83e439326f7",
+        "name": "LB | playbook.on_clause_change",
+        "part": "node Storage by UnifyApps"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1882cc683b83e439326f7",
+        "name": "LB | playbook.on_clause_change",
+        "part": "node Stamp the playbook's edit time"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract",
+        "part": "node Read the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract",
+        "part": "node Read the playbook asked for, if any"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract",
+        "part": "node Read the contract's request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract",
+        "part": "node Read the live playbooks"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract",
+        "part": "node Set the contract's playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read any contract already opened from it"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the REQ- contract keys, to find the highest number"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Read the REQ- keys again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Create the contract again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a1900b29da15b974fb0c",
+        "name": "LB | contract.open_from_request",
+        "part": "node Match a playbook for the new contract"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1a13d557e6b6abcc046bf",
+        "name": "LB | playbook.match_contract"
+      },
+      "via": "call node",
+      "fields": [
+        "candidates",
+        "message",
+        "playbook_key"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the contract's documents, by contract or by its request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the member starting the review"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Find a counterparty version on those documents"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_document_version",
+        "name": "LB Document Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the published playbook version"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the playbook's clause keys"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read existing review clauses for this contract or under its key prefix"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Delete the contract's earlier review clauses"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Clear the earlier first pass"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Create the review clauses"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Pin the playbook version on the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the highest activity seq for this contract or its request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Log the activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Read the highest activity seq again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a21ce88be842a131aa2f",
+        "name": "LB | review.start",
+        "part": "node Log the activity again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Read the named review clauses"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Read the deciding member"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Set the status"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Set the decision"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Stamp who decided and when"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Read all of the contract's review clauses"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Read the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Write the counts on the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Read the highest activity seq for this contract or its request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Log the activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Read the highest activity seq again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a26a0b29da15b9799184",
+        "name": "LB | review.decide_clause",
+        "part": "node Log the activity again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Read the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Read the contract's review clauses"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract_review_clause",
+        "name": "LB Contract Review Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Read the review's playbook"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Read the member completing the review"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Write the first pass on the contract"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Read the highest activity seq for this contract or its request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Log the activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Read the highest activity seq again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2b0ee6a624e0e15f782",
+        "name": "LB | review.complete",
+        "part": "node Log the activity again"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2d3ee6a624e0e15fa3d",
+        "name": "LB | intake.post_activity",
+        "part": "node Resolve who is acting, and whether they may act on this request"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1ad46c683b83e43c3378f",
+        "name": "LB | intake.resolve_actor"
+      },
+      "via": "call node",
+      "fields": [
+        "full_name",
+        "may_act",
+        "member_key",
+        "message",
+        "success"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2d3ee6a624e0e15fa3d",
+        "name": "LB | intake.post_activity",
+        "part": "node Read the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2d3ee6a624e0e15fa3d",
+        "name": "LB | intake.post_activity",
+        "part": "node Read the highest activity seq on this request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2d3ee6a624e0e15fa3d",
+        "name": "LB | intake.post_activity",
+        "part": "node Write the activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2d3ee6a624e0e15fa3d",
+        "name": "LB | intake.post_activity",
+        "part": "node Stamp the request as updated"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Resolve who is acting, and whether they may act on this request"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1ad46c683b83e43c3378f",
+        "name": "LB | intake.resolve_actor"
+      },
+      "via": "call node",
+      "fields": [
+        "full_name",
+        "may_act",
+        "member_key",
+        "message",
+        "success"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Read the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Read the highest activity seq on this request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Apply the status, stage and stage index"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Set waiting on"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Clear waiting on"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Stamp completed at"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Clear completed at"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a2dedd4a2e2af4580aec",
+        "name": "LB | intake.change_status",
+        "part": "node Log the status activity"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3c8e88be842a131fa90",
+        "name": "LB | intake.check_details",
+        "part": "node Read the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3c8e88be842a131fa90",
+        "name": "LB | intake.check_details",
+        "part": "node Read the workspace settings"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_workspace",
+        "name": "LB Workspace"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3c8e88be842a131fa90",
+        "name": "LB | intake.check_details",
+        "part": "node Read the documents already on the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3c8e88be842a131fa90",
+        "name": "LB | intake.check_details",
+        "part": "node Read the linked deal"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_deal",
+        "name": "LB Deal"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3c8e88be842a131fa90",
+        "name": "LB | intake.check_details",
+        "part": "node Store the missing details on the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Read the Enterprise Brain artifacts"
+      },
+      "to": {
+        "kind": "object",
+        "id": "e_artifact_detail",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Read the Enterprise Brain playbook records"
+      },
+      "to": {
+        "kind": "object",
+        "id": "e_playbook",
+        "name": null
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Read the Clavia playbooks"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Read the clause rows as they are now"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Read the members"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Create the new playbook drafts"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Update one playbook's content fields"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook",
+        "name": "LB Playbook"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Write the clause rows"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Delete one clause row"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_clause",
+        "name": "LB Playbook Clause"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3d90b29da15b98ab40e",
+        "name": "LB | playbook.import_from_eb",
+        "part": "node Write the version snapshots"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_playbook_version",
+        "name": "LB Playbook Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Read the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Resolve who is acting, and whether they may act on this request"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1ad46c683b83e43c3378f",
+        "name": "LB | intake.resolve_actor"
+      },
+      "via": "call node",
+      "fields": [
+        "may_act",
+        "member_key",
+        "message",
+        "success"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Read the rules that are switched on, in rule order"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_routing_rule",
+        "name": "LB Routing Rule"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Read the team, to name the owner in plain words"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Read the last activity entry, for the next sequence number"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Read the linked deal, for its value"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_deal",
+        "name": "LB Deal"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Write the owner, handling and due date"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Write the owner and handling, keeping the due date"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Mark it triaged but unassigned, for a lawyer to pick up"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request",
+        "part": "node Add the assign entry"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Resolve who is filing this request from the signed-in user"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1ad46c683b83e43c3378f",
+        "name": "LB | intake.resolve_actor"
+      },
+      "via": "call node",
+      "fields": [
+        "may_act",
+        "member_key",
+        "message",
+        "role",
+        "success"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Only RQ- keys: other rows (TEST- fixtures) sort above them and would hide the real highest."
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Create the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Re-read the highest RQ- keys in use"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Create the request after a key collision"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Read the request back, for its record id"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Store whose paper it is"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Store the team it came from"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Store where the request came from"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Store the document"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_document",
+        "name": "LB Request Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Store its first version"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_document_version",
+        "name": "LB Document Version"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Add the submitted entry"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request_activity",
+        "name": "LB Request Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Check the details"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1a3c8e88be842a131fa90",
+        "name": "LB | intake.check_details"
+      },
+      "via": "call node",
+      "fields": [
+        "message",
+        "missing_details",
+        "success"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1a4eee88be842a1321ac6",
+        "name": "LB | intake.create_request",
+        "part": "node Route the request"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae1a3f1dd4a2e2af4583dcf",
+        "name": "LB | intake.route_request"
+      },
+      "via": "call node",
+      "fields": [
+        "assignee",
+        "due",
+        "due_source",
+        "handling",
+        "matched",
+        "message",
+        "needs_contract",
+        "rule_key",
+        "success"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1ad46c683b83e43c3378f",
+        "name": "LB | intake.resolve_actor",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae1ad46c683b83e43c3378f",
+        "name": "LB | intake.resolve_actor",
+        "part": "node Read the request being acted on"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_request",
+        "name": "LB Request"
+      },
+      "via": "storage read",
+      "fields": []
+    }
+  ],
   "unknown": []
 }

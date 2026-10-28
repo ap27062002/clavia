@@ -1,0 +1,1527 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae1a2dedd4a2e2af4580aec",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae1a2dedd4a2e2af4580aec",
+  "version": 1,
+  "cachedAt": "2026-10-28T08:53:32.503Z",
+  "source": "build",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae1a2dedd4a2e2af4580aec"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793172190032,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1793175683258,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae1b083e88be842a1343e4b",
+      "deploymentNotes": "LB-50: the status actor is now the member intake.resolve_actor resolves from the signed-in user, and the run refuses without writing when that person may not act on the request. by_member_key is now an admin-only override. Removes the is_current_user fallback. Adds actor_member_key to the output. [nebula task t_47b281b23c00]",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "description": "Moves a request's status, stage and waiting_on. Refuses a stage that does not belong to the request's pipeline ladder and refuses a status move outside new to progress, progress to and from waiting, and progress or waiting to done. Stamps completed_at on done, clears waiting_on when the status leaves waiting, logs a status activity and stamps updated_at. The actor is the member resolved from the signed-in user by intake.resolve_actor, which also decides whether that person may act on the request; by_member_key is an admin-only override. Sends nothing outward.",
+    "edges": [
+      {
+        "fromNodeId": "n_qivy8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bnjq2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bnjq2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f2ax9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_f2ax9",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ps2e2",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_f2ax9",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tzhbg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ps2e2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tzhbg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tzhbg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t5h0j",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t5h0j",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ronmz",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_t5h0j",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bpaos",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ronmz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bpaos",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bpaos",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uxfok",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uxfok",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2pkm0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2pkm0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4z6f0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4z6f0",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0ng5b",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4z6f0",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dinj7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0ng5b",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dinj7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dinj7",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7f52d",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dinj7",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uap7f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7f52d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uap7f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uap7f",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rleex",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rleex",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0zfcl",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rleex",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_32sdy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0zfcl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_32sdy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_32sdy",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wg9n0",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_32sdy",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u2ko7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wg9n0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u2ko7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u2ko7",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hjtta",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_u2ko7",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dfak5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hjtta",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dfak5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dfak5",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m99lg",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dfak5",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rh2ae",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m99lg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rh2ae",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rh2ae",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q651f",
+        "type": "next"
+      }
+    ],
+    "id": "6ae1a2dedd4a2e2af4580aec",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793175683260,
+    "lcName": "lb | intake.change_status",
+    "modifiedTime": 1793175683260,
+    "name": "LB | intake.change_status",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_qivy8",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "title": "Success"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "status": {
+                "type": "string",
+                "title": "Status"
+              },
+              "stage": {
+                "type": "string",
+                "title": "Stage"
+              },
+              "stage_index": {
+                "type": "number",
+                "title": "Stage index"
+              },
+              "waiting_on": {
+                "type": "string",
+                "title": "Waiting on"
+              },
+              "completed_at": {
+                "type": "number",
+                "title": "Completed at"
+              },
+              "actor_member_key": {
+                "type": "string",
+                "title": "Recorded as (member key)"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ]
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "status": {
+                "type": "string",
+                "title": "Status (new, progress, waiting, done)"
+              },
+              "stage": {
+                "type": "string",
+                "title": "Stage"
+              },
+              "waiting_on": {
+                "type": "string",
+                "title": "Waiting on (requester or legal)"
+              },
+              "note": {
+                "type": "string",
+                "title": "Note"
+              },
+              "by_member_key": {
+                "type": "string",
+                "title": "Record as this member instead (admin only)"
+              }
+            },
+            "required": [
+              "request_key"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_bnjq2",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "string",
+                "title": "Ok"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "status": {
+                "type": "string",
+                "title": "Status"
+              },
+              "stage": {
+                "type": "string",
+                "title": "Stage"
+              },
+              "waiting_on": {
+                "type": "string",
+                "title": "Waiting on"
+              },
+              "note": {
+                "type": "string",
+                "title": "Note"
+              },
+              "by_member_key": {
+                "type": "string",
+                "title": "By member key"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "request_key",
+              "status",
+              "stage",
+              "waiting_on",
+              "note",
+              "by_member_key"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "status": {
+                "type": "string",
+                "title": "Status"
+              },
+              "stage": {
+                "type": "string",
+                "title": "Stage"
+              },
+              "waiting_on": {
+                "type": "string",
+                "title": "Waiting on"
+              },
+              "note": {
+                "type": "string",
+                "title": "Note"
+              },
+              "by_member_key": {
+                "type": "string",
+                "title": "By member key"
+              }
+            }
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\n\ndef key = txt(val('request_key'))\ndef status = txt(val('status')).toLowerCase()\ndef stage = txt(val('stage')).toLowerCase()\ndef waiting = txt(val('waiting_on')).toLowerCase()\ndef note = val('note') == null ? '' : val('note').toString()\n\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'\n  message = 'request_key is required.'\n} else if (status.isEmpty() && stage.isEmpty() && waiting.isEmpty()) {\n  ok = 'no'\n  message = 'Give at least one of status, stage or waiting_on.'\n}\n\nresult = [ok: ok.toString(), message: message.toString(), request_key: key.toString(),\n  status: status.toString(), stage: stage.toString(), waiting_on: waiting.toString(),\n  note: note.toString(), by_member_key: txt(val('by_member_key')).toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "request_key": "{{ n_qivy8.outputs.request_key }}",
+            "status": "{{ n_qivy8.outputs.status }}",
+            "stage": "{{ n_qivy8.outputs.stage }}",
+            "waiting_on": "{{ n_qivy8.outputs.waiting_on }}",
+            "note": "{{ n_qivy8.outputs.note }}",
+            "by_member_key": "{{ n_qivy8.outputs.by_member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_f2ax9",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_bnjq2.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f2ax9@28r4p-1@y",
+        "id": "n_ps2e2",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_bnjq2.outputs.result.message }}",
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "status": "=\"\"",
+            "stage": "=\"\"",
+            "stage_index": 0,
+            "waiting_on": "=\"\"",
+            "completed_at": 0,
+            "actor_member_key": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_tzhbg",
+        "index": 5,
+        "inputs": {
+          "automationId": "6ae1ad46c683b83e43c3378f",
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "as_member_key": "{{ n_bnjq2.outputs.result.by_member_key }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve who is acting, and whether they may act on this request",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_t5h0j",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_tzhbg.outputs.success }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            },
+            {
+              "property": "{{ n_tzhbg.outputs.may_act }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not allowed to act?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_t5h0j@28r4p-1@y",
+        "id": "n_ronmz",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_tzhbg.outputs.message }}",
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "status": "=\"\"",
+            "stage": "=\"\"",
+            "stage_index": 0,
+            "waiting_on": "=\"\"",
+            "completed_at": 0,
+            "actor_member_key": "{{ n_tzhbg.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_bpaos",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_request_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_bnjq2.outputs.result.request_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_uxfok",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_request",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_bnjq2.outputs.result.request_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_request_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_seq",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the highest activity seq on this request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_2pkm0",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "string",
+                "title": "Ok"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "status": {
+                "type": "string",
+                "title": "Status"
+              },
+              "stage": {
+                "type": "string",
+                "title": "Stage"
+              },
+              "stage_index": {
+                "type": "integer",
+                "title": "Stage index"
+              },
+              "waiting_on": {
+                "type": "string",
+                "title": "Waiting on"
+              },
+              "completed_at": {
+                "type": "integer",
+                "title": "Completed at"
+              },
+              "set_waiting": {
+                "type": "string",
+                "title": "Set waiting"
+              },
+              "clear_waiting": {
+                "type": "string",
+                "title": "Clear waiting"
+              },
+              "set_completed": {
+                "type": "string",
+                "title": "Set completed"
+              },
+              "clear_completed": {
+                "type": "string",
+                "title": "Clear completed"
+              },
+              "what": {
+                "type": "string",
+                "title": "What"
+              },
+              "seq": {
+                "type": "integer",
+                "title": "Seq"
+              },
+              "activity_key": {
+                "type": "string",
+                "title": "Activity key"
+              },
+              "who": {
+                "type": "string",
+                "title": "Who"
+              },
+              "who_label": {
+                "type": "string",
+                "title": "Who label"
+              },
+              "at": {
+                "type": "integer",
+                "title": "At"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "status",
+              "stage",
+              "stage_index",
+              "waiting_on",
+              "completed_at",
+              "set_waiting",
+              "clear_waiting",
+              "set_completed",
+              "clear_completed",
+              "what",
+              "seq",
+              "activity_key",
+              "who",
+              "who_label",
+              "at"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "status": {
+                "type": "string",
+                "title": "Status"
+              },
+              "stage": {
+                "type": "string",
+                "title": "Stage"
+              },
+              "waiting_on": {
+                "type": "string",
+                "title": "Waiting on"
+              },
+              "actor_member_key": {
+                "type": "string",
+                "title": "Actor member key"
+              },
+              "actor_full_name": {
+                "type": "string",
+                "title": "Actor full name"
+              },
+              "requests": {
+                "type": "array",
+                "title": "Requests",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "activities": {
+                "type": "array",
+                "title": "Activities",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef isTrue = { v -> v == true || txt(v).equalsIgnoreCase('true') }\n\ndef LADDER = [\n  'draft': ['intake', 'drafting', 'negotiation', 'signing', 'signed'],\n  'review': ['intake', 'review', 'negotiation', 'signing', 'signed'],\n  'advice': ['intake', 'research', 'answered'],\n  'notice': ['intake', 'drafting', 'notice_sent'],\n  'sign': ['intake', 'signing', 'signed']\n]\ndef MOVES = ['new': ['progress'], 'progress': ['waiting', 'done'], 'waiting': ['progress', 'done'], 'done': []]\ndef STATUS_LABEL = ['new': 'New', 'progress': 'In progress', 'waiting': 'Waiting', 'done': 'Done']\ndef STAGE_LABEL = ['intake': 'Intake', 'drafting': 'Drafting', 'review': 'Review', 'research': 'Research',\n  'negotiation': 'Negotiation', 'signing': 'Signing', 'notice_sent': 'Notice sent',\n  'answered': 'Answered', 'signed': 'Signed']\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('request_key'))\ndef wantStatus = txt(val('status')).toLowerCase()\ndef wantStage = txt(val('stage')).toLowerCase()\ndef wantWaiting = txt(val('waiting_on')).toLowerCase()\ndef actorKey = txt(val('actor_member_key'))\ndef actorName = txt(val('actor_full_name'))\ndef reqs = (val('requests') ?: []) as List\ndef acts = (val('activities') ?: []) as List\n\ndef ok = 'yes'\ndef message = ''\ndef newStatus = ''\ndef newStage = ''\ndef newIndex = 0L\ndef effWaiting = ''\ndef completedAt = 0L\ndef setWaiting = 'no'\ndef clearWaiting = 'no'\ndef setCompleted = 'no'\ndef clearCompleted = 'no'\ndef what = ''\ndef seq = 0L\ndef activityKey = ''\ndef whoKey = ''\ndef whoLabel = 'Assistant'\n\nif (reqs.isEmpty()) {\n  ok = 'no'\n  message = 'No request found with request_key ' + key + '. Nothing was written.'\n} else {\n  def r = props(reqs[0])\n  def pipeline = txt(r['pipeline']).toLowerCase()\n  def curStatus = txt(r['status']).toLowerCase()\n  def curStage = txt(r['stage']).toLowerCase()\n  def curIndex = num(r['stage_index']) ?: 0L\n  def curWaiting = txt(r['waiting_on']).toLowerCase()\n  def ladder = LADDER[pipeline]\n\n  newStatus = curStatus\n  newStage = curStage\n  newIndex = curIndex\n  effWaiting = curWaiting\n  completedAt = num(r['completed_at']) ?: 0L\n\n  if (ladder == null) {\n    ok = 'no'\n    message = 'Request ' + key + ' has pipeline ' + (pipeline.isEmpty() ? 'blank' : pipeline) +\n      ', which has no stage ladder. Nothing was written.'\n  } else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {\n    ok = 'no'\n    message = 'Stage ' + wantStage + ' does not belong to the ' + pipeline +\n      ' pipeline of request ' + key + '. Allowed stages: ' + ladder.join(', ') + '. Nothing was written.'\n  } else if (!wantStatus.isEmpty() && !STATUS_LABEL.containsKey(wantStatus)) {\n    ok = 'no'\n    message = 'Status ' + wantStatus + ' is not a status. Allowed: new, progress, waiting, done. Nothing was written.'\n  } else if (!wantWaiting.isEmpty() && wantWaiting != 'requester' && wantWaiting != 'legal') {\n    ok = 'no'\n    message = 'waiting_on ' + wantWaiting + ' is not allowed. Use requester or legal. Nothing was written.'\n  } else if (!wantStatus.isEmpty() && wantStatus != curStatus && !((MOVES[curStatus] ?: []).contains(wantStatus))) {\n    ok = 'no'\n    message = 'Request ' + key + ' is ' + (STATUS_LABEL[curStatus] ?: curStatus) + ' and cannot move to ' +\n      (STATUS_LABEL[wantStatus] ?: wantStatus) + '. Nothing was written.'\n  } else {\n    if (!wantStatus.isEmpty()) newStatus = wantStatus\n    if (!wantStage.isEmpty()) {\n      newStage = wantStage\n      newIndex = (ladder.indexOf(wantStage)) as Long\n    }\n    def leavingWaiting = (curStatus == 'waiting' && newStatus != 'waiting')\n    if (leavingWaiting) {\n      effWaiting = ''\n      if (!curWaiting.isEmpty()) clearWaiting = 'yes'\n    } else if (!wantWaiting.isEmpty()) {\n      effWaiting = wantWaiting\n      if (wantWaiting != curWaiting) setWaiting = 'yes'\n    }\n    if (newStatus == 'done' && curStatus != 'done') {\n      setCompleted = 'yes'\n      completedAt = now\n    }\n    if (curStatus == 'done' && newStatus != 'done') {\n      clearCompleted = 'yes'\n      completedAt = 0L\n    }\n\n    def changed = (newStatus != curStatus) || (newStage != curStage) ||\n      (setWaiting == 'yes') || (clearWaiting == 'yes')\n    if (!changed) {\n      ok = 'noop'\n      message = 'Request ' + key + ' is already ' + (STATUS_LABEL[curStatus] ?: curStatus) +\n        ' at stage ' + (STAGE_LABEL[curStage] ?: curStage) + '. Nothing changed.'\n    } else {\n      def maxSeq = 0L\n      acts.each { a ->\n        def n = num(props(a)['seq'])\n        if (n != null && n > maxSeq) maxSeq = n\n      }\n      seq = maxSeq + 1L\n      activityKey = key + '-a' + seq + '-' + now\n      whoKey = actorKey\n      if (!actorName.isEmpty()) whoLabel = actorName\n      if (!wantStatus.isEmpty() && newStatus == 'waiting') {\n        if (effWaiting == 'requester') {\n          what = 'waiting on the requester'\n        } else if (effWaiting == 'legal') {\n          what = 'waiting on legal'\n        } else {\n          what = 'moved to Waiting'\n        }\n      } else if (newStage != curStage) {\n        what = 'moved to ' + (STAGE_LABEL[newStage] ?: newStage)\n      } else if (newStatus != curStatus) {\n        what = 'moved to ' + (STATUS_LABEL[newStatus] ?: newStatus)\n      } else if (setWaiting == 'yes') {\n        what = effWaiting == 'requester' ? 'waiting on the requester' : 'waiting on legal'\n      } else if (clearWaiting == 'yes') {\n        what = 'no longer waiting'\n      } else {\n        what = 'updated the request'\n      }\n      message = 'Request ' + key + ': ' + what + '.'\n    }\n  }\n}\n\nresult = [ok: ok.toString(), message: message.toString(), status: newStatus.toString(),\n  stage: newStage.toString(), stage_index: newIndex, waiting_on: effWaiting.toString(),\n  completed_at: completedAt, set_waiting: setWaiting.toString(), clear_waiting: clearWaiting.toString(),\n  set_completed: setCompleted.toString(), clear_completed: clearCompleted.toString(),\n  what: what.toString(), seq: seq, activity_key: activityKey.toString(),\n  who: whoKey.toString(), who_label: whoLabel.toString(), at: now]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "status": "{{ n_bnjq2.outputs.result.status }}",
+            "stage": "{{ n_bnjq2.outputs.result.stage }}",
+            "waiting_on": "{{ n_bnjq2.outputs.result.waiting_on }}",
+            "actor_member_key": "{{ n_tzhbg.outputs.member_key }}",
+            "actor_full_name": "{{ n_tzhbg.outputs.full_name }}",
+            "requests": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_bpaos.outputs.objects }}",
+              "items": "{{ n_bpaos.outputs.objects[0] }}"
+            },
+            "activities": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_uxfok.outputs.objects }}",
+              "items": "{{ n_uxfok.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Decide the move against the pipeline ladder and the allowed status moves",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_4z6f0",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2pkm0.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Move refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4z6f0@28r4p-1@y",
+        "id": "n_0ng5b",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_2pkm0.outputs.result.message }}",
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "status": "{{ n_2pkm0.outputs.result.status }}",
+            "stage": "{{ n_2pkm0.outputs.result.stage }}",
+            "stage_index": "{{ n_2pkm0.outputs.result.stage_index }}",
+            "waiting_on": "{{ n_2pkm0.outputs.result.waiting_on }}",
+            "completed_at": "{{ n_2pkm0.outputs.result.completed_at }}",
+            "actor_member_key": "{{ n_tzhbg.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the refusal without writing",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_dinj7",
+        "index": 13,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2pkm0.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "noop"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Nothing to change?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dinj7@28r4p-1@y",
+        "id": "n_7f52d",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_2pkm0.outputs.result.message }}",
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "status": "{{ n_2pkm0.outputs.result.status }}",
+            "stage": "{{ n_2pkm0.outputs.result.stage }}",
+            "stage_index": "{{ n_2pkm0.outputs.result.stage_index }}",
+            "waiting_on": "{{ n_2pkm0.outputs.result.waiting_on }}",
+            "completed_at": "{{ n_2pkm0.outputs.result.completed_at }}",
+            "actor_member_key": "{{ n_tzhbg.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the no-op without writing",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_uap7f",
+        "index": 15,
+        "inputs": {
+          "recordId": "{{ n_bnjq2.outputs.result.request_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.status",
+              "actionType": "SET",
+              "setValue": "{{ n_2pkm0.outputs.result.status }}"
+            },
+            {
+              "fieldName": "properties.stage",
+              "actionType": "SET",
+              "setValue": "{{ n_2pkm0.outputs.result.stage }}"
+            },
+            {
+              "fieldName": "properties.stage_index",
+              "actionType": "SET",
+              "setValue": "{{ n_2pkm0.outputs.result.stage_index }}"
+            },
+            {
+              "fieldName": "properties.updated_at",
+              "actionType": "SET",
+              "setValue": "{{ n_2pkm0.outputs.result.at }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Apply the status, stage and stage index",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_rleex",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2pkm0.outputs.result.set_waiting }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Waiting on someone now?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rleex@28r4p-1@y",
+        "id": "n_0zfcl",
+        "index": 17,
+        "inputs": {
+          "recordId": "{{ n_bnjq2.outputs.result.request_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.waiting_on",
+              "actionType": "SET",
+              "setValue": "{{ n_2pkm0.outputs.result.waiting_on }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Set waiting on",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_32sdy",
+        "index": 18,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2pkm0.outputs.result.clear_waiting }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Left the waiting status?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_32sdy@28r4p-1@y",
+        "id": "n_wg9n0",
+        "index": 19,
+        "inputs": {
+          "recordId": "{{ n_bnjq2.outputs.result.request_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.waiting_on",
+              "actionType": "UNSET",
+              "setValue": "=\"\""
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Clear waiting on",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_u2ko7",
+        "index": 20,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2pkm0.outputs.result.set_completed }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Done now?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_u2ko7@28r4p-1@y",
+        "id": "n_hjtta",
+        "index": 21,
+        "inputs": {
+          "recordId": "{{ n_bnjq2.outputs.result.request_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.completed_at",
+              "actionType": "SET",
+              "setValue": "{{ n_2pkm0.outputs.result.at }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Stamp completed at",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_dfak5",
+        "index": 22,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2pkm0.outputs.result.clear_completed }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Left the done status?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dfak5@28r4p-1@y",
+        "id": "n_m99lg",
+        "index": 23,
+        "inputs": {
+          "recordId": "{{ n_bnjq2.outputs.result.request_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.completed_at",
+              "actionType": "UNSET",
+              "setValue": "=\"\""
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Clear completed at",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_rh2ae",
+        "index": 24,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request_activity",
+          "skipIfBlank": true,
+          "inlineRefresh": false,
+          "record": {
+            "activity_key": "{{ n_2pkm0.outputs.result.activity_key }}",
+            "request": "{{ n_bnjq2.outputs.result.request_key }}",
+            "seq": "{{ n_2pkm0.outputs.result.seq }}",
+            "kind": "status",
+            "what": "{{ n_2pkm0.outputs.result.what }}",
+            "message_body": "{{ n_bnjq2.outputs.result.note }}",
+            "who": "{{ n_2pkm0.outputs.result.who }}",
+            "who_label": "{{ n_2pkm0.outputs.result.who_label }}",
+            "at": "{{ n_2pkm0.outputs.result.at }}",
+            "portal": true
+          },
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Log the status activity",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "28r4p-1",
+        "id": "n_q651f",
+        "index": 25,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_2pkm0.outputs.result.message }}",
+            "request_key": "{{ n_bnjq2.outputs.result.request_key }}",
+            "status": "{{ n_2pkm0.outputs.result.status }}",
+            "stage": "{{ n_2pkm0.outputs.result.stage }}",
+            "stage_index": "{{ n_2pkm0.outputs.result.stage_index }}",
+            "waiting_on": "{{ n_2pkm0.outputs.result.waiting_on }}",
+            "completed_at": "{{ n_2pkm0.outputs.result.completed_at }}",
+            "actor_member_key": "{{ n_tzhbg.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the move",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 87133,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

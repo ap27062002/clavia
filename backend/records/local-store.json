@@ -1,286 +1,355 @@
 {
   "records": {
-    "e_6ae0c904b373722e3c1a7902": {
-      "createdTime": 1793116420810,
+    "e_6ae182cc41396c4fb656127d": {
+      "createdTime": 1793163980604,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c904b373722e3c1a7902",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116420810,
-      "modifiedTime": 1793116420810,
-      "ownerUserId": 109625,
+      "id": "e_6ae182cc41396c4fb656127d",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793163980604,
+      "modifiedTime": 1793163980604,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_member",
+        "asset_id": "6ae182ccf0959a6e5a711f6f",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c905b373722e3c1a790a": {
-      "createdTime": 1793116421048,
+    "e_6ae185a2a6043b291a0299d6": {
+      "createdTime": 1793164706421,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c905b373722e3c1a790a",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116421048,
-      "modifiedTime": 1793116421048,
-      "ownerUserId": 109625,
+      "id": "e_6ae185a2a6043b291a0299d6",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793164706421,
+      "modifiedTime": 1793164706421,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_counterparty",
+        "asset_id": "6ae185a10b29da15b96fce87",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c905b373722e3c1a790f": {
-      "createdTime": 1793116421215,
+    "e_6ae185a8e5de1004990284b3": {
+      "createdTime": 1793164712821,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c905b373722e3c1a790f",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116421215,
-      "modifiedTime": 1793116421215,
-      "ownerUserId": 109625,
+      "id": "e_6ae185a8e5de1004990284b3",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793164712821,
+      "modifiedTime": 1793164712821,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_workspace",
+        "asset_id": "6ae185a8dd4a2e2af451e16b",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c905b373722e3c1a7914": {
-      "createdTime": 1793116421370,
+    "e_6ae185af41396c4fb65654bb": {
+      "createdTime": 1793164719064,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c905b373722e3c1a7914",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116421370,
-      "modifiedTime": 1793116421370,
-      "ownerUserId": 109625,
+      "id": "e_6ae185af41396c4fb65654bb",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793164719064,
+      "modifiedTime": 1793164719064,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_connector",
+        "asset_id": "6ae185aef0959a6e5a716110",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c91eb373722e3c1a7b0d": {
-      "createdTime": 1793116446290,
+    "e_6ae1882ce5de10049902b18b": {
+      "createdTime": 1793165356986,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c91eb373722e3c1a7b0d",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116446290,
-      "modifiedTime": 1793116446290,
-      "ownerUserId": 109625,
+      "id": "e_6ae1882ce5de10049902b18b",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793165356986,
+      "modifiedTime": 1793165356986,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_deal",
+        "asset_id": "6ae1882cc683b83e439326f7",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c91eb373722e3c1a7b16": {
-      "createdTime": 1793116446533,
+    "e_6ae18aca41396c4fb6571ba6": {
+      "createdTime": 1793166026434,
       "deleted": false,
-      "entityType": "solution_linked_assets",
-      "id": "e_6ae0c91eb373722e3c1a7b16",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116446533,
-      "modifiedTime": 1793116446533,
-      "ownerUserId": 109625,
+      "entityType": "solution_document",
+      "id": "e_6ae18aca41396c4fb6571ba6",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793166026434,
+      "modifiedTime": 1793166026434,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_playbook",
-        "state": "COMPLETED",
-        "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "document": "---\nnebula: 3\nslug: \"lb-playbook-publish\"\nname: \"LB | playbook.publish\"\nsummary: \"Callable automation that validates a playbook, snapshots its clauses into a new LB Playbook Version and sets the playbook live at that version.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.publish\"},{\"kind\":\"object\",\"name\":\"LB Playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\"},{\"kind\":\"object\",\"name\":\"LB Playbook Version\"},{\"kind\":\"object\",\"name\":\"LB Member\"}]\nplanIds: []\nupdatedAt: \"2026-10-28T05:40:24.924Z\"\n---\nAutomation id `6ae185a10b29da15b96fce87`, deployed. Wave 1 of the Clavia build scope: the playbook automations.\n\n## What it does\n\nA lawyer presses Publish on a playbook. The automation refuses to publish an incomplete playbook, otherwise it freezes the playbook's clauses as a numbered version and marks the playbook live at that number. The version row is the text of record a contract review is later graded against.\n\n## Contract\n\n| Direction | Field | Type | Notes |\n|---|---|---|---|\n| in | `playbook_key` | string | required |\n| in | `change_note` | string | optional; becomes the version's name, default `Version <n>` |\n| in | `by_member_key` | string | optional; defaults to the playbook's owner |\n| out | `success` | boolean | |\n| out | `message` | string | |\n| out | `playbook_key` | string | |\n| out | `version_number` | integer | |\n| out | `version_key` | string | `<playbook_key>-v<number>` |\n| out | `problems` | array | `{clause_key, missing[]}` per failing clause; empty on success |\n\nInputs are re-checked inside the automation: a callable's `required` flag is not enforced at call time, and a blank payload reaches the body.\n\n## Business rules\n\n- Validation: the playbook exists, has at least one clause, and every clause has a non-empty `title`, `starting_position`, `not_acceptable` and `fallback_1`. A failure writes nothing and returns the offending clauses in `problems`.\n- The snapshot holds `{name, description, clauses[]}` with clauses in `section_order`, `clause_order`. Each snapshot clause carries `id` (the `clause_key` with the `<playbook_key>-` prefix stripped), `section`, `section_order`, `clause_order` and its wording fields; empty fields are omitted.\n- Version number is the playbook's highest existing number plus one, read immediately before the write. The unique index `playbook_number_unique(playbook, number)` is the backstop; on `E11000` the automation re-reads and retries once.\n- On success the playbook moves to `status = live`, `version = n`, `published_version = n`, `updated_at = now`.\n- Writes typed fields only; `app_json` is never written. Timestamps are epoch milliseconds.\n- Guard rail: more than 500 clauses is refused with a message rather than a partial write.\n\n## How it was proved\n\n- Run `6ae185fb0b29da15b96fdcbc` published `TEST-pbk-1` at version 2; read-back showed `TEST-pbk-1-v2` and the playbook at live / version 2 / published_version 2.\n- Run `6ae186473a8c095f25c0596b`, with one clause's `not_acceptable` blanked, returned `success:false` with `problems:[{clause_key:\"TEST-pbk-1-use\", missing:[\"not_acceptable\"]}]`; the version count stayed at 2 and the playbook's `modifiedTime` did not move.\n- Blank-payload run `6ae185c03a8c095f25c0484f` returned `success:false, \"playbook_key is required\"` and wrote nothing.\n\n## Not yet proved\n\n- The duplicate-number retry arm has never executed: no collision happened in testing. The constraint it guards is real — a hand-made duplicate `number` was refused by `playbook_number_unique`. Two concurrent publishes on one playbook would settle it.\n- Every test ran on the test lane against the saved draft, which is the deployed version (`definitionVersion 0`, `savedAfterDeploy false`). Deployed-lane run records are not readable on this tenant.\n",
+        "solutionId": "e_6ad809ea14919005cd488483"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c91e33138b70eded7e8a": {
-      "createdTime": 1793116446718,
+    "e_6ae18acbe5de100499034aed": {
+      "createdTime": 1793166027750,
       "deleted": false,
-      "entityType": "solution_linked_assets",
-      "id": "e_6ae0c91e33138b70eded7e8a",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116446718,
-      "modifiedTime": 1793116446718,
-      "ownerUserId": 109625,
+      "entityType": "solution_document",
+      "id": "e_6ae18acbe5de100499034aed",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793166027750,
+      "modifiedTime": 1793166027750,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_routing_rule",
-        "state": "COMPLETED",
-        "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "document": "---\nnebula: 3\nslug: \"lb-playbook-restore-version\"\nname: \"LB | playbook.restore_version\"\nsummary: \"Callable automation that restores a playbook's clauses in place from a saved version snapshot, keeping clauses a contract review cites, without republishing.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.restore_version\"},{\"kind\":\"object\",\"name\":\"LB Playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\"},{\"kind\":\"object\",\"name\":\"LB Playbook Version\"},{\"kind\":\"object\",\"name\":\"LB Contract Review Clause\"}]\nplanIds: []\nupdatedAt: \"2026-10-28T05:40:26.640Z\"\n---\nAutomation id `6ae185a8dd4a2e2af451e16b`, deployed. Wave 1 of the Clavia build scope: the playbook automations.\n\n## What it does\n\nFrom the Versions list, a lawyer restores an earlier version of a playbook. The clause rows go back to what that version held. Restored work is unpublished: the playbook's `version` and `published_version` do not move, so nothing a contract was graded against changes until someone publishes again.\n\n## Contract\n\n| Direction | Field | Type | Notes |\n|---|---|---|---|\n| in | `playbook_key` | string | required |\n| in | `number` | integer | required; the version to restore from |\n| in | `by_member_key` | string | accepted and currently ignored |\n| out | `success` | boolean | |\n| out | `message` | string | |\n| out | `playbook_key` | string | |\n| out | `restored_from_version` | integer | |\n| out | `clauses_updated` | integer | |\n| out | `clauses_created` | integer | |\n| out | `clauses_deleted` | integer | |\n| out | `kept_cited` | array | clause keys kept because a review cites them |\n\n## Business rules\n\n- Clause rows are upserted by `clause_key` (`<playbook_key>-<id>`): those in the snapshot are updated, missing ones are created, with section, both order fields and every wording field.\n- Clause rows of the playbook that the snapshot does not hold are deleted — except any clause referenced by `OBJ_lb_contract_review_clause.playbook_clause`. Those are kept and returned in `kept_cited`, and the message says so.\n- `version` and `published_version` are never written. When `published_version` is empty the playbook goes to `status = draft`. `updated_at` is stamped.\n- Older snapshots that predate `section_order` / `clause_order` are supported: order is derived from array position and section grouping.\n- Writes typed fields only; `app_json` is never written.\n- Guard rail: more than 500 clauses is refused with a message rather than a partial write.\n\n## How it was proved\n\n- Run `6ae186bb3a8c095f25c05eab` restored from an order-less legacy snapshot: 7 updated, 1 deleted, `kept_cited: []`; derived orders came out 1/1, 1/2, 2/3, 2/4, 3/5, 4/6, 4/7 and a changed title reverted. `version: 2, published_version: 2` were unchanged.\n- Run `6ae186e00b29da15b96ff1d5` restored version 1: 7 updated, 1 created; the deleted clause `TEST-pbk-1-return` came back as a fresh row with its original wording.\n\n## Known gaps\n\n- `by_member_key` is accepted and ignored: a restore writes no version row, so there is nowhere to record who restored. Decide whether to drop the input or log a restore elsewhere (a request activity row, once intake exists).\n- `fallback_2` and `fallback_3` are written as `\"\"` where the source snapshot omits them, which is how stale wording gets cleared. Rows therefore differ cosmetically from seeded rows, which omit the key entirely. Reads are unaffected.\n",
+        "solutionId": "e_6ad809ea14919005cd488483"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c94c33138b70eded818a": {
-      "createdTime": 1793116492034,
+    "e_6ae18acd41396c4fb6571bf8": {
+      "createdTime": 1793166029082,
       "deleted": false,
-      "entityType": "solution_linked_assets",
-      "id": "e_6ae0c94c33138b70eded818a",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116492034,
-      "modifiedTime": 1793116492034,
-      "ownerUserId": 109625,
+      "entityType": "solution_document",
+      "id": "e_6ae18acd41396c4fb6571bf8",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793166029082,
+      "modifiedTime": 1793166029082,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_playbook_clause",
-        "state": "COMPLETED",
-        "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "document": "---\nnebula: 3\nslug: \"lb-playbook-duplicate\"\nname: \"LB | playbook.duplicate\"\nsummary: \"Callable automation that copies a playbook and its clauses into a new draft at version 1, from the live rows or from a saved version snapshot.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.duplicate\"},{\"kind\":\"object\",\"name\":\"LB Playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\"},{\"kind\":\"object\",\"name\":\"LB Playbook Version\"},{\"kind\":\"object\",\"name\":\"LB Member\"}]\nplanIds: []\nupdatedAt: \"2026-10-28T05:40:27.950Z\"\n---\nAutomation id `6ae185aef0959a6e5a716110`, deployed. Wave 1 of the Clavia build scope: the playbook automations.\n\n## What it does\n\nBacks two screens: Duplicate on a playbook row, and New playbook from a template. It copies a playbook and its clauses into a new draft owned by the caller, and writes that draft's version 1 snapshot so the version history starts immediately.\n\n## Contract\n\n| Direction | Field | Type | Notes |\n|---|---|---|---|\n| in | `source_playbook_key` | string | required |\n| in | `name` | string | optional; default `<source name> (Copy)` |\n| in | `new_playbook_key` | string | optional; else a slug of `name`, else `<source>-copy` |\n| in | `owner_member_key` | string | optional; defaults to the source's owner |\n| in | `from_version` | integer | optional; copy that version's snapshot instead of the live clause rows |\n| out | `success` | boolean | |\n| out | `message` | string | |\n| out | `playbook_key` | string | the new key |\n| out | `name` | string | |\n| out | `clauses_copied` | integer | |\n\n## Business rules\n\n- The new key is made unique by appending `-2`, `-3` and so on.\n- The new playbook is `status = draft`, `version = 1`, no `published_version`, `applies_to` copied from the source, `updated_at = now`. `source_eb_playbook_id` and `source_eb_artifact_id` are deliberately not copied: the copy is not the imported Enterprise Brain record.\n- Clauses are copied under `<new key>-<same clause id>`, keeping section, both order fields and every wording field.\n- A version 1 snapshot row is written, named for example `Copied from <source name>`.\n- Writes typed fields only; `app_json` is never written.\n- Guard rail: more than 500 clauses is refused with a message rather than a partial write.\n\n## How it was proved\n\n- Run `6ae185bc0b29da15b96fcf13` copied `nda` into `TEST-pbk-1`: 8 clauses, read back as draft / version 1 / owner `grace-coleman` / `applies_to [\"nda\"]`, with no `source_eb_*`, and version row `TEST-pbk-1-v1` named for the source.\n- Run `6ae186fc0b29da15b96ff373` copied from version 1 into `TEST-pbk-2` with an owner override: 8 clauses, `by_label: \"Matt Rivera\"` on the new version row.\n- The stored snapshot of `TEST-pbk-2-v1` confirmed the agreed shape verbatim: clause `id` without the key prefix, both order fields carried, clauses in order, empty fields omitted.\n\n## Known gaps\n\n- `fallback_2` / `fallback_3` land as `\"\"` where the source row omits them; seeded rows omit the key. Cosmetic only.\n",
+        "solutionId": "e_6ad809ea14919005cd488483"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c94cfe800f2db8a95823": {
-      "createdTime": 1793116492210,
+    "e_6ae18ace41396c4fb6571c4b": {
+      "createdTime": 1793166030391,
       "deleted": false,
-      "entityType": "solution_linked_assets",
-      "id": "e_6ae0c94cfe800f2db8a95823",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116492210,
-      "modifiedTime": 1793116492210,
-      "ownerUserId": 109625,
+      "entityType": "solution_document",
+      "id": "e_6ae18ace41396c4fb6571c4b",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793166030391,
+      "modifiedTime": 1793166030391,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_playbook_version",
-        "state": "COMPLETED",
-        "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "document": "---\nnebula: 3\nslug: \"lb-playbook-archive\"\nname: \"LB | playbook.archive\"\nsummary: \"Callable automation that archives, unarchives, or deletes a playbook, refusing a delete that would orphan a contract and downgrading it to an archive.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.archive\"},{\"kind\":\"object\",\"name\":\"LB Playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\"},{\"kind\":\"object\",\"name\":\"LB Playbook Version\"},{\"kind\":\"object\",\"name\":\"LB Contract\"}]\nplanIds: []\nupdatedAt: \"2026-10-28T05:40:29.258Z\"\n---\nAutomation id `6ae182ccf0959a6e5a711f6f`, deployed. Wave 1 of the Clavia build scope: the playbook automations.\n\n## What it does\n\nBacks the row menu on the Playbooks list. A playbook that was ever published, or that any contract references, can never be deleted — it is archived instead, and the caller is told how many open contracts use it.\n\n## Contract\n\n| Direction | Field | Type | Notes |\n|---|---|---|---|\n| in | `playbook_key` | string | required |\n| in | `action` | string | required; `archive`, `delete` or `unarchive` |\n| out | `success` | boolean | |\n| out | `message` | string | |\n| out | `playbook_key` | string | |\n| out | `action_taken` | string | `archive`, `unarchive`, `delete` or `none` |\n| out | `open_contracts` | integer | contracts at status new, progress or waiting |\n| out | `downgraded_to` | string | `\"archive\"` when a delete was refused; `\"\"` otherwise |\n\nBoth inputs are re-checked inside the automation: a callable's `required` flag is not enforced at call time, and a blank payload reaches the body.\n\n## Business rules\n\n- Contract usage is counted on both `OBJ_lb_contract.playbook` (the lookup) and the legacy text field `playbook_key`, so rows written before the lookup existed still count.\n- `delete` is allowed only when `published_version` is empty and no contract references the playbook at all, open or closed. It then removes clause rows, version rows and the playbook row, in that order.\n- A refused delete archives instead and returns `downgraded_to: \"archive\"` with the open-contract count in the message.\n- `unarchive` returns the playbook to `live` when `published_version` is set, otherwise `draft`.\n- Writes name only `status` and `updated_at`; `version`, `published_version` and `app_json` are never written. The delete gate re-reads `published_version` off the fetched record and counts contracts in the same run, so nothing is trusted from the caller.\n- `downgraded_to` is always present, `\"\"` when nothing was downgraded — a single terminal cannot conditionally drop a key. The app should test it for a value, not for presence.\n\n## How it was proved\n\nSeven runs, all completed:\n\n- `6ae1834df0959a6e5a712dec` blank payload → `\"playbook_key is required\"`, `action_taken: \"none\"`.\n- `6ae18353e88be842a1047d16` bad action → `\"action must be one of archive, delete, unarchive\"`.\n- `6ae18358c683b83e4392cc3d` unknown key → `\"No playbook found with key TEST-does-not-exist\"`.\n- `6ae1835ff0959a6e5a71380f` archive → `TEST-arch-1` read back `status archived`, `open_contracts 0`, `version` untouched.\n- `6ae18375dd4a2e2af451a508` unarchive → back to `draft`, since it was never published.\n- `6ae1839d3a8c095f25c024c1` delete (deployed lane) → playbook, both clause rows and the version row all read back gone.\n- `6ae183cfee6a624e0ed1e12a` delete on `TEST-arch-2`, which has one contract at `progress` → `downgraded_to: \"archive\"`, `open_contracts: 1`, and `version 1 / published_version 1` untouched.\n\n## Not yet proved\n\n- Run `6ae1839d3a8c095f25c024c1`'s record could not be read: `inspect_workflow_run` and `list_workflow_runs` cannot see deployed runs on this tenant. It is verified by effect — the rows are gone, and only that run can have removed them.\n- The downgrade path ran on the saved draft lane, which is bit-for-bit the deployed version.\n",
+        "solutionId": "e_6ad809ea14919005cd488483"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c94c33138b70eded8193": {
-      "createdTime": 1793116492391,
+    "e_6ae18acfa6043b291a034c29": {
+      "createdTime": 1793166031806,
       "deleted": false,
-      "entityType": "solution_linked_assets",
-      "id": "e_6ae0c94c33138b70eded8193",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116492391,
-      "modifiedTime": 1793116492391,
-      "ownerUserId": 109625,
+      "entityType": "solution_document",
+      "id": "e_6ae18acfa6043b291a034c29",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793166031806,
+      "modifiedTime": 1793166031806,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_request",
-        "state": "COMPLETED",
-        "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "document": "---\nnebula: 3\nslug: \"lb-playbook-on-clause-change\"\nname: \"LB | playbook.on_clause_change\"\nsummary: \"Record-triggered automation that stamps a playbook's updated_at whenever one of its clauses is created, updated or deleted, so the app can show unpublished changes.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.on_clause_change\"},{\"kind\":\"object\",\"name\":\"LB Playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\"}]\nplanIds: []\nupdatedAt: \"2026-10-28T05:40:30.579Z\"\n---\nAutomation id `6ae1882cc683b83e439326f7`, deployed version 2 (`definitionVersion 1`). Wave 1 of the Clavia build scope: the playbook automations.\n\n## What it does\n\nThe playbook editor writes clause rows directly, with no save button on the playbook itself. This automation keeps the playbook's own edit stamp current, so the editor can show \"unpublished changes\" by comparing `playbook.updated_at` with the newest `playbook_version.created_at`.\n\n## Trigger\n\n`appEvent(\"storage_by_unifyapps\", \"storage_by_unifyapps_on_any_change\", { object_type: \"OBJ_lb_playbook_clause\" })` — bound to **LB Playbook Clause**, events **CREATED, UPDATED and DELETED**, with no trigger condition. It takes no inputs and returns nothing.\n\nThe object needs `logging.supportsWebhook` turned on; it was enabled on 28 Oct 2026 for this automation. Every record trigger on this object depends on it, and nothing warns about it until a save reaches the backend — `describe_storage_object` does not report the flag.\n\n## Business rules\n\n- One write: `properties.updated_at` on the playbook the changed clause names. `version` and `published_version` are never written.\n- The playbook key is read from the event payload: `t.object.properties.playbook`, falling back to `t.before.properties.playbook` when that is absent or blank, which is the delete case.\n- The guard is `and(exists(key), ne(key, \"\"))`. `ne(key, \"\")` alone is not enough — see the defect below.\n- No loop: the trigger watches LB Playbook Clause while the write targets LB Playbook.\n- A bulk clause rewrite (a restore, for example) produces one run per changed row. All of them perform the same single-field write on the same playbook row and converge; last write wins, and \"roughly now\" is all the comparison needs. The cost is N small writes, not a cascade.\n\n## Defect found and fixed during the build\n\nThe first deployed version guarded with `ne(target.playbook_key, \"\")`. A pill that resolves to *nothing* is not `\"\"`: with no `property` key in the filter at all, `NOT_EQUAL \"\"` returned true, so a keyless event reached the storage write and failed the run with `No Value found in filter with field: properties.playbook_key, operator: EQUAL`. In production that would have shown up as failed runs on any event that lost its key. The guard now uses `exists()` as well; after the fix the write node is skipped rather than failing. Version 0 was the buggy one; `definitionVersion 1` is live.\n\n## How it was proved\n\nThe playbook and its first clauses were seeded **before** the automation was deployed, as a control: those creates moved nothing.\n\n- UPDATED: a clause title change at 1793165407869 moved `TEST-arch-3.updated_at` from 1700000000000 to 1793165408114.\n- CREATED: a new clause at 1793165424070 moved it to 1793165424329.\n- Both times `version` stayed 1 and `published_version` never existed on the row.\n- Test-lane runs `6ae189dcf0959a6e5a9610a2` (blank payload, write node skipped) and `6ae189def0959a6e5a9610c2` (delete-shaped payload, fallback arm stamps) prove both branches of the guard after the fix.\n\n## Not yet proved\n\n- **A real DELETED event has never run.** Deleting the test clause row was blocked by Claude Code's auto-mode classifier, twice, for the builder and for the router. The automation stamps under either payload shape, but which field a real delete populates is unconfirmed.\n- **No run ids for the two genuine event runs**: `list_workflow_runs` with `runType: \"workflow\"` returns `[]` for every deployed automation on this tenant. Those two verdicts rest on effects with sub-second timing against the pre-deploy control, not on run records.\n",
+        "solutionId": "e_6ad809ea14919005cd488483"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c965b373722e3c1a87c4": {
-      "createdTime": 1793116517039,
+    "e_6ad809ea14919005cd488483": {
+      "createdTime": 1792543210699,
+      "deleted": false,
+      "entityType": "e_solution",
+      "id": "e_6ad809ea14919005cd488483",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793171318857,
+      "modifiedTime": 1793171318857,
+      "ownerUserId": 60340,
+      "properties": {
+        "name": "Legal Brain",
+        "description": "A new Code Builder app in the \"Legal Brain\" solution that reproduces, in idiomatic React, the Playbooks, Templates, Requests, Review and Settings areas of the Clavia legal product (currently a plain HTML/CSS/JS app at /Users/saumyapandey/Downloads/clavia). A legal team member opens the app, works a playbook, template, request or contract review exactly as they do in Clavia today, and the shared shell (rail nav, design tokens, branding) matches Clavia's look.",
+        "planId": "e_6ae0deb2e5de100499f05d11",
+        "memory": "# Memory\n## Decisions\n- 2026-10-28 — session — Clavia automations are named 'LB | <area>.<action>' (LB | playbook.publish, LB | intake.route_request ...), matching the LB * object names and the build scope's keys, so app data sources map one-to-one to the scope doc.\n## Corrections\n- 2026-10-28 — session — In automation DSL, guard a pill that may be absent with and(exists(x), ne(x, '')) - ne(x, '') alone passes when the pill resolves to nothing (the filter ships with no property key), letting a keyless event reach a storage write and fail the run. Found in LB | playbook.on_clause_change v0.\n- 2026-10-28 — session — In Atlas (team Legal Brain, LB-*), never move a ticket to Done. Finished work goes to 'In QA' (status id e_6ae09dc25415356ac6e46ebd); a human decides Done after QA. Vinay corrected this on 28 Oct 2026 after the LB-13..LB-18 tickets were marked Done.\n## Errors\n- 2026-10-28 — session — A record-trigger automation on an LB object needs logging.supportsWebhook = true on that object; the trigger's object picker filters on it and the save is refused with 'Webhooks are not enabled for object' only after the code reaches the backend. describe_storage_object does not report the flag. It was enabled on OBJ_lb_playbook_clause on 28 Oct 2026.\n- 2026-10-28 — session — On orbit.uat, list_workflow_runs (runType workflow) and inspect_workflow_run cannot see DEPLOYED automation runs - they answer [] or 'no run exists' for an id trigger_workflow_run just returned. Deployed behaviour has to be verified by reading the rows it wrote.\n## Notes\n"
+      },
+      "standard": false,
+      "tags": [
+        "Nebula"
+      ],
+      "version": 8
+    },
+    "e_6ae0deb2e5de100499f05d11": {
+      "createdTime": 1793121970331,
+      "deleted": false,
+      "entityType": "solution_builder_plan",
+      "id": "e_6ae0deb2e5de100499f05d11",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793166205825,
+      "modifiedTime": 1793166205825,
+      "ownerUserId": 87133,
+      "properties": {
+        "specId": "e_6ae0deb1e5de100499f05d03",
+        "solutionId": "e_6ad809ea14919005cd488483",
+        "plan": "---\nnebula: 3\nspecId: \"e_6ae0deb1e5de100499f05d03\"\nmode: \"sonic\"\ntitle: \"Legal Brain playbook automations\"\nowner: {\"clientId\":\"395af0c1-08d1-4387-bbc2-1b9aef8ef866\",\"email\":\"vinay.khatri@unifyapps.com\",\"userId\":87133}\naskBeforeDeploy: true\nreleaseYes: [{\"action\":\"deploy\",\"kind\":\"automation\",\"name\":\"Clavia Playbook Publish\"},{\"action\":\"deploy\",\"kind\":\"automation\",\"name\":\"Clavia Playbook Restore Version\"},{\"action\":\"deploy\",\"kind\":\"automation\",\"name\":\"Clavia Playbook Duplicate\"},{\"action\":\"deploy\",\"kind\":\"automation\",\"name\":\"Clavia Playbook Archive\"},{\"action\":\"deploy\",\"kind\":\"automation\",\"name\":\"Clavia Playbook Import From EB\"},{\"action\":\"deploy\",\"kind\":\"automation\",\"name\":\"Clavia Playbook On Clause Change\"}]\ntouches: [{\"kind\":\"object\",\"name\":\"LB Playbook\",\"id\":\"OBJ_lb_playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\",\"id\":\"OBJ_lb_playbook_clause\"},{\"kind\":\"object\",\"name\":\"LB Playbook Version\",\"id\":\"OBJ_lb_playbook_version\"},{\"kind\":\"object\",\"name\":\"LB Member\",\"id\":\"OBJ_lb_member\"},{\"kind\":\"object\",\"name\":\"LB Contract\",\"id\":\"OBJ_lb_contract\"},{\"kind\":\"automation\",\"name\":\"Clavia Playbook Publish\"},{\"kind\":\"automation\",\"name\":\"Clavia Playbook Restore Version\"},{\"kind\":\"automation\",\"name\":\"Clavia Playbook Duplicate\"},{\"kind\":\"automation\",\"name\":\"Clavia Playbook Archive\"},{\"kind\":\"automation\",\"name\":\"Clavia Playbook Import From EB\"},{\"kind\":\"automation\",\"name\":\"Clavia Playbook On Clause Change\"},{\"kind\":\"code-app\",\"name\":\"Clavia Legal App\",\"id\":\"app-7d0745e1e831\"}]\nreviewEvidence: []\nrevision: 1\nrevisionHistory: []\ncreationId: \"16624ec4-29c0-43d6-8f71-8b5ec1dda96d\"\npageDesign: 2\ncreatedAt: \"2026-10-27T17:26:10.107Z\"\nrunningAt: \"2026-10-27T17:26:11.636Z\"\nrunner: {\"clientId\":\"395af0c1-08d1-4387-bbc2-1b9aef8ef866\",\"email\":\"vinay.khatri@unifyapps.com\",\"claudeSessionId\":\"04e39cd1-b43f-47c7-9093-033a703574e0\"}\nfailureReason: \"Abandoned mid-run on 27 Oct; its session never reported and nothing it planned reached the tenant. Superseded by the 28 Oct chat build, which deployed and tested the five playbook automations as LB | playbook.publish, .restore_version, .duplicate, .archive and .on_clause_change. import_from_eb returns in Wave 2 of the Clavia build scope.\"\nendedAt: \"2026-10-28T05:43:25.535Z\"\n---\n## Plan\n\nGoal: Legal Brain playbook automations\n\n| id | kind | entity | dependsOn | status | attempts |\n|---|---|---|---|---|---:|\n| t1 | automation | Clavia Playbook Publish |  | failed | 1 |\n| t2 | deploy | Clavia Playbook Publish | t1 | pending | 0 |\n| t3 | automation | Clavia Playbook Restore Version |  | failed | 1 |\n| t4 | deploy | Clavia Playbook Restore Version | t3 | pending | 0 |\n| t5 | automation | Clavia Playbook Duplicate |  | failed | 1 |\n| t6 | deploy | Clavia Playbook Duplicate | t5 | pending | 0 |\n| t7 | automation | Clavia Playbook Archive |  | failed | 1 |\n| t8 | deploy | Clavia Playbook Archive | t7 | pending | 0 |\n| t9 | automation | Clavia Playbook Import From EB |  | failed | 1 |\n| t10 | deploy | Clavia Playbook Import From EB | t9 | pending | 0 |\n| t11 | automation | Clavia Playbook On Clause Change |  | failed | 1 |\n| t12 | deploy | Clavia Playbook On Clause Change | t11 | pending | 0 |\n| t13 | manual | Clavia Legal App | t1 | pending | 0 |\n\n### t1 · Build Clavia Playbook Publish\n\nBody:\nBefore writing, read OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version and OBJ_lb_member with get_objects parts fieldDefinitions and picklists, and report back the stored type of OBJ_lb_playbook.owner: the brief assumes it is a lookup to OBJ_lb_member, and a second read described a sibling field as plain text holding a member key. Write what you actually find in your notes line.\nCreate a Callable automation named Clavia Playbook Publish with inputs playbook_key (string, required) and change_note (string, optional).\nRead the playbook row by playbook_key and all its OBJ_lb_playbook_clause rows ordered by section_order then clause_order.\nValidate before any write: there is at least one clause, and every clause has a non-empty title, a non-empty starting_position and a non-empty not_acceptable. Do NOT require fallback_1: the seeded DPA clauses Records of processing and Regulatory fines are deliberately binary and must stay publishable. On failure return { success: false, message, problems } where problems lists one entry per offending clause as { clause_key, title, missing } and write nothing at all.\nCompute number as the playbook's current version plus 1, and version_key as the playbook_key, a hyphen, the letter v and that number, for example saas-v5.\nResolve the invoking user's email against OBJ_lb_member.email. On a match set by to that member and by_label to the member's full_name. On no match leave by empty and set by_label to the email itself, because by_label is required.\nBuild snapshot as JSON text holding { name, description, clauses } where every clause carries every stored field: clause_key, section, section_order, clause_order, title, covers, starting_position, starting_drafting, not_acceptable, not_acceptable_drafting, fallback_1, fallback_1_drafting, fallback_2, fallback_2_drafting, fallback_3 and fallback_3_drafting. A review must be able to offer the exact approved wording of the version it graded against, so no field may be dropped.\nCreate the OBJ_lb_playbook_version row with version_key, playbook, number, name set to the playbook name, by, by_label, created_at as epoch milliseconds, and snapshot. When change_note is given, append it to name as a space, an en dash and the note.\nThen update the playbook row: status to the code live, version to number, published_version to number, updated_at to epoch milliseconds now.\nReturn { success: true, message, version_key, number }.\n\nProof: get_records on OBJ_lb_playbook_version filtered to playbook saas shows a row with version_key saas-v5 and number 5, whose snapshot JSON parses and contains 10 clauses each carrying starting_drafting and not_acceptable_drafting keys. get_records on OBJ_lb_playbook for saas shows version 5 and published_version 5. A second run against a playbook whose clause has an empty not_acceptable returns success false and names that clause, and get_records shows no new version row for it.\nError: Prior session stopped before proof.\n\n### t2 · Deploy Clavia Playbook Publish\n\nBody:\nDeploy the automation Clavia Playbook Publish with deploy_workflow.\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\nRecord the workflowId and the deployed version number in your report.\nDo not change the automation's definition in this task.\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\n\nProof: search_workflows nameContains Clavia Playbook Publish returns the workflow with a non-null deployment whose savedAfterDeploy is false.\n\n### t3 · Build Clavia Playbook Restore Version\n\nBody:\nCreate a Callable automation named Clavia Playbook Restore Version with inputs playbook_key (string, required) and number (integer, required).\nRead the OBJ_lb_playbook_version row for that playbook and number. When none exists return { success: false, message } naming the numbers that do exist, and write nothing.\nParse its snapshot JSON into the clause list.\nUpsert every clause in the snapshot into OBJ_lb_playbook_clause by clause_key, writing every field the snapshot carries including covers and all six drafting twins.\nFind the clauses currently on the playbook whose clause_key is absent from the snapshot. For each one, read OBJ_lb_contract_review_clause for rows whose playbook_clause points at it. Delete the clause only when no review clause cites it. Keep the rest untouched and return them as kept_for_review, a list of { clause_key, title, cited_by }.\nDo not change version and do not change published_version: a restore is not a publish.\nWhen the playbook's published_version is empty, set status to the code draft. Otherwise leave status as it is.\nStamp updated_at on the playbook as epoch milliseconds now.\nReturn { success: true, message, restored, deleted, kept_for_review } where restored and deleted are counts.\n\nProof: After publishing saas as v5, calling this with playbook_key saas and number 4 returns success true, and get_records on OBJ_lb_playbook for saas still shows version 5 and published_version 5 while its clauses match the v4 snapshot. get_records on OBJ_lb_playbook_clause for saas returns the clause count the v4 snapshot holds.\nError: Prior session stopped before proof.\n\n### t4 · Deploy Clavia Playbook Restore Version\n\nBody:\nDeploy the automation Clavia Playbook Restore Version with deploy_workflow.\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\nRecord the workflowId and the deployed version number in your report.\nDo not change the automation's definition in this task.\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\n\nProof: search_workflows nameContains Clavia Playbook Restore Version returns the workflow with a non-null deployment whose savedAfterDeploy is false.\n\n### t5 · Build Clavia Playbook Duplicate\n\nBody:\nCreate a Callable automation named Clavia Playbook Duplicate with inputs playbook_key (string, required) and name (string, optional).\nRead the source playbook and all its clauses.\nChoose a new playbook_key of the source key, a hyphen, the word copy, and when that key already exists a hyphen and the lowest integer from 2 upward that makes it free. Check with get_records before writing.\nCreate the new playbook with that key, name set to the given name or the source name followed by a space and the word copy, description copied, status set to the code draft, version 1, published_version left empty, owner set to the invoking user resolved against OBJ_lb_member by email, applies_to copied from the source, and updated_at as epoch milliseconds now.\nCopy every clause with a new clause_key made of the new playbook_key, a hyphen, and the part of the original clause_key after its first hyphen, keeping section, section_order, clause_order, title, covers and all ladder and drafting fields exactly.\nWrite one OBJ_lb_playbook_version row for the copy with number 1, version_key the new key with -v1, created_at epoch milliseconds, by and by_label from the caller as in the publish automation, and a snapshot built the same way.\nDo not copy the source playbook's version history: the copy starts at v1.\nReturn { success: true, message, playbook_key, clauses } where clauses is the number copied.\n\nProof: Calling this with playbook_key nda returns success true. get_records on OBJ_lb_playbook shows a row keyed nda-copy with status draft, version 1 and no published_version. get_records on OBJ_lb_playbook_clause filtered to that playbook returns 8 rows, and OBJ_lb_playbook_version holds exactly one row for it with number 1.\nError: Prior session stopped before proof.\n\n### t6 · Deploy Clavia Playbook Duplicate\n\nBody:\nDeploy the automation Clavia Playbook Duplicate with deploy_workflow.\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\nRecord the workflowId and the deployed version number in your report.\nDo not change the automation's definition in this task.\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\n\nProof: search_workflows nameContains Clavia Playbook Duplicate returns the workflow with a non-null deployment whose savedAfterDeploy is false.\n\n### t7 · Build Clavia Playbook Archive\n\nBody:\nCreate a Callable automation named Clavia Playbook Archive with inputs playbook_key (string, required) and action (string, required) whose accepted values are the codes archive and delete.\nRead the playbook row. When it does not exist return { success: false, message } and write nothing.\nCount OBJ_lb_contract rows that reference this playbook, matching either the playbook lookup or the legacy playbook_key text field. Both must be checked, because the seeder's choice between them is not yet known.\nWhen action is delete: delete the playbook and its clauses only when published_version is empty AND the reference count is zero. Otherwise do not delete. Set status to the code archived instead and return outcome archived_with_references together with the count.\nWhen action is archive: set status to the code archived regardless of references, and return outcome archived.\nStamp updated_at as epoch milliseconds now in both branches.\nReturn { success: true, message, outcome, references } where outcome is one of deleted, archived or archived_with_references.\n\nProof: Calling this with playbook_key dpa and action archive returns outcome archived, and get_records on OBJ_lb_playbook shows dpa with status archived. Calling it with playbook_key saas and action delete returns outcome archived_with_references or archived without deleting, and get_records still returns the saas row with its clauses intact.\nError: Prior session stopped before proof.\n\n### t8 · Deploy Clavia Playbook Archive\n\nBody:\nDeploy the automation Clavia Playbook Archive with deploy_workflow.\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\nRecord the workflowId and the deployed version number in your report.\nDo not change the automation's definition in this task.\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\n\nProof: search_workflows nameContains Clavia Playbook Archive returns the workflow with a non-null deployment whose savedAfterDeploy is false.\n\n### t9 · Build Clavia Playbook Import From EB\n\nBody:\nCreate a Callable automation named Clavia Playbook Import From EB with input artifact_ids, an array of strings, required.\nFor each id: when it has the shape of an e_playbook record id, read that record directly; otherwise read e_artifact_detail of type PLAYBOOK, take pageInputs.data.entityId and read the e_playbook record it names. A read that returns nothing because the runner lacks a grant is recorded as skipped with reason not_visible, never as an error that stops the run.\nNormalise three stored shapes: sectioned v2 with sections each holding clauses, flat v1 with a rules array which becomes one section named General, and an empty record which is recorded as skipped with reason empty_record.\nMap each playbook: name and description straight across; playbook_key as the two letters eb, a hyphen, and a slug of the name, made unique by appending a hyphen and the lowest free integer; source_eb_playbook_id and source_eb_artifact_id recorded so a second import updates instead of duplicating; status set to the code draft; version 1.\nMap each clause: section from the section title with section_order its one-based position, clause_order running across the whole playbook, title from the clause title, startingPosition to starting_position, notAcceptable joined with newline characters into not_acceptable, and fallbacks index 0, 1 and 2 into fallback_1, fallback_2 and fallback_3. A fourth or later fallback is appended to fallback_3 after a blank line and recorded in the per-playbook result as overflowed_fallbacks, never dropped.\nBefore creating, look for an existing OBJ_lb_playbook whose source_eb_playbook_id matches. When found, update that playbook and upsert its clauses by clause_key rather than creating a second one, and record it as imported with updated true.\nWrite one OBJ_lb_playbook_version row per imported playbook with number 1 and a snapshot built from the mapped clauses.\nReturn { success: true, message, imported, skipped } where imported lists { artifact_id, playbook_key, clauses, updated, overflowed_fallbacks } and skipped lists { artifact_id, reason } with reason one of not_visible, empty_record, already_imported or read_failed. The message states both counts so a partial import can never read as a complete one.\n\nProof: Calling this with one readable PLAYBOOK artifact id returns success true with one entry in imported. get_records on OBJ_lb_playbook shows a row whose playbook_key starts with eb- and whose source_eb_playbook_id is set, with status draft and version 1, and OBJ_lb_playbook_clause holds its clauses. Calling it a second time with the same id returns that entry with updated true and get_records still shows exactly one such playbook. Calling it with an unreadable or invented id returns it in skipped with a reason and leaves the row count unchanged.\nError: Prior session stopped before proof.\n\n### t10 · Deploy Clavia Playbook Import From EB\n\nBody:\nDeploy the automation Clavia Playbook Import From EB with deploy_workflow.\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\nRecord the workflowId and the deployed version number in your report.\nDo not change the automation's definition in this task.\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\n\nProof: search_workflows nameContains Clavia Playbook Import From EB returns the workflow with a non-null deployment whose savedAfterDeploy is false.\n\n### t11 · Build Clavia Playbook On Clause Change\n\nBody:\nCreate an automation named Clavia Playbook On Clause Change triggered by record events on OBJ_lb_playbook_clause: created, updated and deleted.\nRead the playbook lookup from the triggering clause row. On a delete event, take the playbook from the row as the event delivers it.\nUpdate that OBJ_lb_playbook row setting updated_at to epoch milliseconds now.\nWrite nothing else: no status change, no version change, no new rows. This automation exists only so the editor can show unpublished changes by comparing updated_at with the newest OBJ_lb_playbook_version created_at.\nWhen the clause carries no playbook reference, end quietly without writing and record that in the run log rather than failing.\n\nProof: Editing the title of one OBJ_lb_playbook_clause row of saas with apply_record_edits, then reading OBJ_lb_playbook for saas, shows updated_at newer than it was before the edit, while version and published_version are unchanged. inspect_workflow_run shows the run completed.\nError: Prior session stopped before proof.\n\n### t12 · Deploy Clavia Playbook On Clause Change\n\nBody:\nDeploy the automation Clavia Playbook On Clause Change with deploy_workflow.\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\nConfirm the record trigger is registered on OBJ_lb_playbook_clause for created, updated and deleted.\nDo not change the automation's definition in this task.\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\n\nProof: search_workflows nameContains Clavia Playbook On Clause Change returns the workflow with a non-null deployment whose savedAfterDeploy is false, and list_workflow_runs shows a run triggered by the clause edit in task 11.\n\n### t13 · Freeze the published snapshot in the app store and open a pull request\n\nBody:\nThis task is done by the main session in the git checkout at ~/Desktop/legal-brain, not by a builder agent and not against the tenant's Code Builder branch.\nBranch from main as fix/playbook-publish-snapshot.\nIn app/src/clavia/data/playbookStore.ts, change publish so it pushes a new frozen version entry built from the current clauses and points published at that new entry, instead of pointing published at the last entry that touch keeps rewriting.\nChange touch so it never writes into a version whose index equals pb.published: when the newest version is the published one, push a fresh draft version and write into that instead.\nChange PlaybookVersion.when to hold an ISO timestamp string, replacing the literals Just now and Restored vN, and format it for display at the render site rather than at write time.\nRun npm run build in app/ and confirm tsc, oxlint and vite all pass.\nShow the diff to the person and wait for their yes before pushing the branch or opening the pull request.\nCopy the accepted spec, the plan record and memory.md from this solution folder into the repository's backend/ folder in the same commit, because the repository designates backend/ as the Nebula solution folder for Legal Brain.\n\nProof: npm run build in app/ exits zero. In the app, publishing a playbook and then editing a clause leaves the published version's snapshot unchanged, read back from the store. git status in ~/Desktop/legal-brain shows the branch fix/playbook-publish-snapshot with playbookStore.ts and the copied backend/ files staged, and the pull request url is reported after the person says yes.\n\n```json nebula-tasks\n[\n  {\n    \"id\": \"t1\",\n    \"title\": \"Build Clavia Playbook Publish\",\n    \"kind\": \"automation\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Publish\"\n    },\n    \"dependsOn\": [],\n    \"body\": \"Before writing, read OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version and OBJ_lb_member with get_objects parts fieldDefinitions and picklists, and report back the stored type of OBJ_lb_playbook.owner: the brief assumes it is a lookup to OBJ_lb_member, and a second read described a sibling field as plain text holding a member key. Write what you actually find in your notes line.\\nCreate a Callable automation named Clavia Playbook Publish with inputs playbook_key (string, required) and change_note (string, optional).\\nRead the playbook row by playbook_key and all its OBJ_lb_playbook_clause rows ordered by section_order then clause_order.\\nValidate before any write: there is at least one clause, and every clause has a non-empty title, a non-empty starting_position and a non-empty not_acceptable. Do NOT require fallback_1: the seeded DPA clauses Records of processing and Regulatory fines are deliberately binary and must stay publishable. On failure return { success: false, message, problems } where problems lists one entry per offending clause as { clause_key, title, missing } and write nothing at all.\\nCompute number as the playbook's current version plus 1, and version_key as the playbook_key, a hyphen, the letter v and that number, for example saas-v5.\\nResolve the invoking user's email against OBJ_lb_member.email. On a match set by to that member and by_label to the member's full_name. On no match leave by empty and set by_label to the email itself, because by_label is required.\\nBuild snapshot as JSON text holding { name, description, clauses } where every clause carries every stored field: clause_key, section, section_order, clause_order, title, covers, starting_position, starting_drafting, not_acceptable, not_acceptable_drafting, fallback_1, fallback_1_drafting, fallback_2, fallback_2_drafting, fallback_3 and fallback_3_drafting. A review must be able to offer the exact approved wording of the version it graded against, so no field may be dropped.\\nCreate the OBJ_lb_playbook_version row with version_key, playbook, number, name set to the playbook name, by, by_label, created_at as epoch milliseconds, and snapshot. When change_note is given, append it to name as a space, an en dash and the note.\\nThen update the playbook row: status to the code live, version to number, published_version to number, updated_at to epoch milliseconds now.\\nReturn { success: true, message, version_key, number }.\",\n    \"proof\": \"get_records on OBJ_lb_playbook_version filtered to playbook saas shows a row with version_key saas-v5 and number 5, whose snapshot JSON parses and contains 10 clauses each carrying starting_drafting and not_acceptable_drafting keys. get_records on OBJ_lb_playbook for saas shows version 5 and published_version 5. A second run against a playbook whose clause has an empty not_acceptable returns success false and names that clause, and get_records shows no new version row for it.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"failed\",\n    \"attempts\": 1,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    },\n    \"agentName\": \"f05d11-automation-agent-1\",\n    \"startedAt\": \"2026-10-27T17:26:42.725Z\",\n    \"moves\": [\n      \"2026-10-27T17:26:42Z running by a mark for f05d11-automation-agent-1\"\n    ],\n    \"error\": \"Prior session stopped before proof.\",\n    \"endedAt\": \"2026-10-28T05:43:25.534Z\"\n  },\n  {\n    \"id\": \"t2\",\n    \"title\": \"Deploy Clavia Playbook Publish\",\n    \"kind\": \"deploy\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Publish\"\n    },\n    \"dependsOn\": [\n      \"t1\"\n    ],\n    \"body\": \"Deploy the automation Clavia Playbook Publish with deploy_workflow.\\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\\nRecord the workflowId and the deployed version number in your report.\\nDo not change the automation's definition in this task.\\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\",\n    \"proof\": \"search_workflows nameContains Clavia Playbook Publish returns the workflow with a non-null deployment whose savedAfterDeploy is false.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  },\n  {\n    \"id\": \"t3\",\n    \"title\": \"Build Clavia Playbook Restore Version\",\n    \"kind\": \"automation\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Restore Version\"\n    },\n    \"dependsOn\": [],\n    \"body\": \"Create a Callable automation named Clavia Playbook Restore Version with inputs playbook_key (string, required) and number (integer, required).\\nRead the OBJ_lb_playbook_version row for that playbook and number. When none exists return { success: false, message } naming the numbers that do exist, and write nothing.\\nParse its snapshot JSON into the clause list.\\nUpsert every clause in the snapshot into OBJ_lb_playbook_clause by clause_key, writing every field the snapshot carries including covers and all six drafting twins.\\nFind the clauses currently on the playbook whose clause_key is absent from the snapshot. For each one, read OBJ_lb_contract_review_clause for rows whose playbook_clause points at it. Delete the clause only when no review clause cites it. Keep the rest untouched and return them as kept_for_review, a list of { clause_key, title, cited_by }.\\nDo not change version and do not change published_version: a restore is not a publish.\\nWhen the playbook's published_version is empty, set status to the code draft. Otherwise leave status as it is.\\nStamp updated_at on the playbook as epoch milliseconds now.\\nReturn { success: true, message, restored, deleted, kept_for_review } where restored and deleted are counts.\",\n    \"proof\": \"After publishing saas as v5, calling this with playbook_key saas and number 4 returns success true, and get_records on OBJ_lb_playbook for saas still shows version 5 and published_version 5 while its clauses match the v4 snapshot. get_records on OBJ_lb_playbook_clause for saas returns the clause count the v4 snapshot holds.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"failed\",\n    \"attempts\": 1,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    },\n    \"agentName\": \"f05d11-automation-agent-1\",\n    \"startedAt\": \"2026-10-27T17:26:42.725Z\",\n    \"moves\": [\n      \"2026-10-27T17:26:42Z running by a mark for f05d11-automation-agent-1\"\n    ],\n    \"error\": \"Prior session stopped before proof.\",\n    \"endedAt\": \"2026-10-28T05:43:25.535Z\"\n  },\n  {\n    \"id\": \"t4\",\n    \"title\": \"Deploy Clavia Playbook Restore Version\",\n    \"kind\": \"deploy\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Restore Version\"\n    },\n    \"dependsOn\": [\n      \"t3\"\n    ],\n    \"body\": \"Deploy the automation Clavia Playbook Restore Version with deploy_workflow.\\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\\nRecord the workflowId and the deployed version number in your report.\\nDo not change the automation's definition in this task.\\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\",\n    \"proof\": \"search_workflows nameContains Clavia Playbook Restore Version returns the workflow with a non-null deployment whose savedAfterDeploy is false.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  },\n  {\n    \"id\": \"t5\",\n    \"title\": \"Build Clavia Playbook Duplicate\",\n    \"kind\": \"automation\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Duplicate\"\n    },\n    \"dependsOn\": [],\n    \"body\": \"Create a Callable automation named Clavia Playbook Duplicate with inputs playbook_key (string, required) and name (string, optional).\\nRead the source playbook and all its clauses.\\nChoose a new playbook_key of the source key, a hyphen, the word copy, and when that key already exists a hyphen and the lowest integer from 2 upward that makes it free. Check with get_records before writing.\\nCreate the new playbook with that key, name set to the given name or the source name followed by a space and the word copy, description copied, status set to the code draft, version 1, published_version left empty, owner set to the invoking user resolved against OBJ_lb_member by email, applies_to copied from the source, and updated_at as epoch milliseconds now.\\nCopy every clause with a new clause_key made of the new playbook_key, a hyphen, and the part of the original clause_key after its first hyphen, keeping section, section_order, clause_order, title, covers and all ladder and drafting fields exactly.\\nWrite one OBJ_lb_playbook_version row for the copy with number 1, version_key the new key with -v1, created_at epoch milliseconds, by and by_label from the caller as in the publish automation, and a snapshot built the same way.\\nDo not copy the source playbook's version history: the copy starts at v1.\\nReturn { success: true, message, playbook_key, clauses } where clauses is the number copied.\",\n    \"proof\": \"Calling this with playbook_key nda returns success true. get_records on OBJ_lb_playbook shows a row keyed nda-copy with status draft, version 1 and no published_version. get_records on OBJ_lb_playbook_clause filtered to that playbook returns 8 rows, and OBJ_lb_playbook_version holds exactly one row for it with number 1.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"failed\",\n    \"attempts\": 1,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    },\n    \"agentName\": \"f05d11-automation-agent-1\",\n    \"startedAt\": \"2026-10-27T17:26:42.725Z\",\n    \"moves\": [\n      \"2026-10-27T17:26:42Z running by a mark for f05d11-automation-agent-1\"\n    ],\n    \"error\": \"Prior session stopped before proof.\",\n    \"endedAt\": \"2026-10-28T05:43:25.535Z\"\n  },\n  {\n    \"id\": \"t6\",\n    \"title\": \"Deploy Clavia Playbook Duplicate\",\n    \"kind\": \"deploy\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Duplicate\"\n    },\n    \"dependsOn\": [\n      \"t5\"\n    ],\n    \"body\": \"Deploy the automation Clavia Playbook Duplicate with deploy_workflow.\\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\\nRecord the workflowId and the deployed version number in your report.\\nDo not change the automation's definition in this task.\\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\",\n    \"proof\": \"search_workflows nameContains Clavia Playbook Duplicate returns the workflow with a non-null deployment whose savedAfterDeploy is false.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  },\n  {\n    \"id\": \"t7\",\n    \"title\": \"Build Clavia Playbook Archive\",\n    \"kind\": \"automation\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Archive\"\n    },\n    \"dependsOn\": [],\n    \"body\": \"Create a Callable automation named Clavia Playbook Archive with inputs playbook_key (string, required) and action (string, required) whose accepted values are the codes archive and delete.\\nRead the playbook row. When it does not exist return { success: false, message } and write nothing.\\nCount OBJ_lb_contract rows that reference this playbook, matching either the playbook lookup or the legacy playbook_key text field. Both must be checked, because the seeder's choice between them is not yet known.\\nWhen action is delete: delete the playbook and its clauses only when published_version is empty AND the reference count is zero. Otherwise do not delete. Set status to the code archived instead and return outcome archived_with_references together with the count.\\nWhen action is archive: set status to the code archived regardless of references, and return outcome archived.\\nStamp updated_at as epoch milliseconds now in both branches.\\nReturn { success: true, message, outcome, references } where outcome is one of deleted, archived or archived_with_references.\",\n    \"proof\": \"Calling this with playbook_key dpa and action archive returns outcome archived, and get_records on OBJ_lb_playbook shows dpa with status archived. Calling it with playbook_key saas and action delete returns outcome archived_with_references or archived without deleting, and get_records still returns the saas row with its clauses intact.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"failed\",\n    \"attempts\": 1,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    },\n    \"agentName\": \"f05d11-automation-agent-1\",\n    \"startedAt\": \"2026-10-27T17:26:42.725Z\",\n    \"moves\": [\n      \"2026-10-27T17:26:42Z running by a mark for f05d11-automation-agent-1\"\n    ],\n    \"error\": \"Prior session stopped before proof.\",\n    \"endedAt\": \"2026-10-28T05:43:25.535Z\"\n  },\n  {\n    \"id\": \"t8\",\n    \"title\": \"Deploy Clavia Playbook Archive\",\n    \"kind\": \"deploy\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Archive\"\n    },\n    \"dependsOn\": [\n      \"t7\"\n    ],\n    \"body\": \"Deploy the automation Clavia Playbook Archive with deploy_workflow.\\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\\nRecord the workflowId and the deployed version number in your report.\\nDo not change the automation's definition in this task.\\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\",\n    \"proof\": \"search_workflows nameContains Clavia Playbook Archive returns the workflow with a non-null deployment whose savedAfterDeploy is false.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  },\n  {\n    \"id\": \"t9\",\n    \"title\": \"Build Clavia Playbook Import From EB\",\n    \"kind\": \"automation\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Import From EB\"\n    },\n    \"dependsOn\": [],\n    \"body\": \"Create a Callable automation named Clavia Playbook Import From EB with input artifact_ids, an array of strings, required.\\nFor each id: when it has the shape of an e_playbook record id, read that record directly; otherwise read e_artifact_detail of type PLAYBOOK, take pageInputs.data.entityId and read the e_playbook record it names. A read that returns nothing because the runner lacks a grant is recorded as skipped with reason not_visible, never as an error that stops the run.\\nNormalise three stored shapes: sectioned v2 with sections each holding clauses, flat v1 with a rules array which becomes one section named General, and an empty record which is recorded as skipped with reason empty_record.\\nMap each playbook: name and description straight across; playbook_key as the two letters eb, a hyphen, and a slug of the name, made unique by appending a hyphen and the lowest free integer; source_eb_playbook_id and source_eb_artifact_id recorded so a second import updates instead of duplicating; status set to the code draft; version 1.\\nMap each clause: section from the section title with section_order its one-based position, clause_order running across the whole playbook, title from the clause title, startingPosition to starting_position, notAcceptable joined with newline characters into not_acceptable, and fallbacks index 0, 1 and 2 into fallback_1, fallback_2 and fallback_3. A fourth or later fallback is appended to fallback_3 after a blank line and recorded in the per-playbook result as overflowed_fallbacks, never dropped.\\nBefore creating, look for an existing OBJ_lb_playbook whose source_eb_playbook_id matches. When found, update that playbook and upsert its clauses by clause_key rather than creating a second one, and record it as imported with updated true.\\nWrite one OBJ_lb_playbook_version row per imported playbook with number 1 and a snapshot built from the mapped clauses.\\nReturn { success: true, message, imported, skipped } where imported lists { artifact_id, playbook_key, clauses, updated, overflowed_fallbacks } and skipped lists { artifact_id, reason } with reason one of not_visible, empty_record, already_imported or read_failed. The message states both counts so a partial import can never read as a complete one.\",\n    \"proof\": \"Calling this with one readable PLAYBOOK artifact id returns success true with one entry in imported. get_records on OBJ_lb_playbook shows a row whose playbook_key starts with eb- and whose source_eb_playbook_id is set, with status draft and version 1, and OBJ_lb_playbook_clause holds its clauses. Calling it a second time with the same id returns that entry with updated true and get_records still shows exactly one such playbook. Calling it with an unreadable or invented id returns it in skipped with a reason and leaves the row count unchanged.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"failed\",\n    \"attempts\": 1,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    },\n    \"agentName\": \"f05d11-automation-agent-1\",\n    \"startedAt\": \"2026-10-27T17:26:42.725Z\",\n    \"moves\": [\n      \"2026-10-27T17:26:42Z running by a mark for f05d11-automation-agent-1\"\n    ],\n    \"error\": \"Prior session stopped before proof.\",\n    \"endedAt\": \"2026-10-28T05:43:25.535Z\"\n  },\n  {\n    \"id\": \"t10\",\n    \"title\": \"Deploy Clavia Playbook Import From EB\",\n    \"kind\": \"deploy\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook Import From EB\"\n    },\n    \"dependsOn\": [\n      \"t9\"\n    ],\n    \"body\": \"Deploy the automation Clavia Playbook Import From EB with deploy_workflow.\\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\\nRecord the workflowId and the deployed version number in your report.\\nDo not change the automation's definition in this task.\\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\",\n    \"proof\": \"search_workflows nameContains Clavia Playbook Import From EB returns the workflow with a non-null deployment whose savedAfterDeploy is false.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  },\n  {\n    \"id\": \"t11\",\n    \"title\": \"Build Clavia Playbook On Clause Change\",\n    \"kind\": \"automation\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook On Clause Change\"\n    },\n    \"dependsOn\": [],\n    \"body\": \"Create an automation named Clavia Playbook On Clause Change triggered by record events on OBJ_lb_playbook_clause: created, updated and deleted.\\nRead the playbook lookup from the triggering clause row. On a delete event, take the playbook from the row as the event delivers it.\\nUpdate that OBJ_lb_playbook row setting updated_at to epoch milliseconds now.\\nWrite nothing else: no status change, no version change, no new rows. This automation exists only so the editor can show unpublished changes by comparing updated_at with the newest OBJ_lb_playbook_version created_at.\\nWhen the clause carries no playbook reference, end quietly without writing and record that in the run log rather than failing.\",\n    \"proof\": \"Editing the title of one OBJ_lb_playbook_clause row of saas with apply_record_edits, then reading OBJ_lb_playbook for saas, shows updated_at newer than it was before the edit, while version and published_version are unchanged. inspect_workflow_run shows the run completed.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"failed\",\n    \"attempts\": 1,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    },\n    \"agentName\": \"f05d11-automation-agent-1\",\n    \"startedAt\": \"2026-10-27T17:26:42.725Z\",\n    \"moves\": [\n      \"2026-10-27T17:26:42Z running by a mark for f05d11-automation-agent-1\"\n    ],\n    \"error\": \"Prior session stopped before proof.\",\n    \"endedAt\": \"2026-10-28T05:43:25.535Z\"\n  },\n  {\n    \"id\": \"t12\",\n    \"title\": \"Deploy Clavia Playbook On Clause Change\",\n    \"kind\": \"deploy\",\n    \"entity\": {\n      \"kind\": \"automation\",\n      \"name\": \"Clavia Playbook On Clause Change\"\n    },\n    \"dependsOn\": [\n      \"t11\"\n    ],\n    \"body\": \"Deploy the automation Clavia Playbook On Clause Change with deploy_workflow.\\nConfirm the deployment reports a deployedVersion and that savedAfterDeploy is false.\\nConfirm the record trigger is registered on OBJ_lb_playbook_clause for created, updated and deleted.\\nDo not change the automation's definition in this task.\\nIf the deploy fails, report the exact error text rather than retrying with a changed definition.\",\n    \"proof\": \"search_workflows nameContains Clavia Playbook On Clause Change returns the workflow with a non-null deployment whose savedAfterDeploy is false, and list_workflow_runs shows a run triggered by the clause edit in task 11.\",\n    \"agent\": \"automation-agent\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  },\n  {\n    \"id\": \"t13\",\n    \"title\": \"Freeze the published snapshot in the app store and open a pull request\",\n    \"kind\": \"manual\",\n    \"entity\": {\n      \"kind\": \"code-app\",\n      \"name\": \"Clavia Legal App\",\n      \"id\": \"app-7d0745e1e831\"\n    },\n    \"dependsOn\": [\n      \"t1\"\n    ],\n    \"body\": \"This task is done by the main session in the git checkout at ~/Desktop/legal-brain, not by a builder agent and not against the tenant's Code Builder branch.\\nBranch from main as fix/playbook-publish-snapshot.\\nIn app/src/clavia/data/playbookStore.ts, change publish so it pushes a new frozen version entry built from the current clauses and points published at that new entry, instead of pointing published at the last entry that touch keeps rewriting.\\nChange touch so it never writes into a version whose index equals pb.published: when the newest version is the published one, push a fresh draft version and write into that instead.\\nChange PlaybookVersion.when to hold an ISO timestamp string, replacing the literals Just now and Restored vN, and format it for display at the render site rather than at write time.\\nRun npm run build in app/ and confirm tsc, oxlint and vite all pass.\\nShow the diff to the person and wait for their yes before pushing the branch or opening the pull request.\\nCopy the accepted spec, the plan record and memory.md from this solution folder into the repository's backend/ folder in the same commit, because the repository designates backend/ as the Nebula solution folder for Legal Brain.\",\n    \"proof\": \"npm run build in app/ exits zero. In the app, publishing a playbook and then editing a clause leaves the published version's snapshot unchanged, read back from the store. git status in ~/Desktop/legal-brain shows the branch fix/playbook-publish-snapshot with playbookStore.ts and the copied backend/ files staged, and the pull request url is reported after the person says yes.\",\n    \"agent\": \"user\",\n    \"status\": \"pending\",\n    \"attempts\": 0,\n    \"visual\": false,\n    \"result\": {\n      \"ids\": {},\n      \"readBack\": [],\n      \"unverified\": [],\n      \"notes\": []\n    }\n  }\n]\n```\n",
+        "status": "failed"
+      },
+      "standard": false,
+      "version": 4
+    },
+    "e_6ae1a2d441396c4fb6660e94": {
+      "createdTime": 1793172180079,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c965b373722e3c1a87c4",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116517039,
-      "modifiedTime": 1793116517039,
-      "ownerUserId": 109625,
+      "id": "e_6ae1a2d441396c4fb6660e94",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793172180079,
+      "modifiedTime": 1793172180079,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_contract",
+        "asset_id": "6ae1a2d3ee6a624e0e15fa3d",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c965b373722e3c1a87c9": {
-      "createdTime": 1793116517274,
+    "e_6ae1a2dee5de100499107464": {
+      "createdTime": 1793172190505,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c965b373722e3c1a87c9",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116517274,
-      "modifiedTime": 1793116517274,
-      "ownerUserId": 109625,
+      "id": "e_6ae1a2dee5de100499107464",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793172190505,
+      "modifiedTime": 1793172190505,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_request_document",
+        "asset_id": "6ae1a2dedd4a2e2af4580aec",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c987b373722e3c1a89f6": {
-      "createdTime": 1793116551283,
+    "e_6ae1a3c8e5de100499108dc7": {
+      "createdTime": 1793172424912,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c987b373722e3c1a89f6",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116551283,
-      "modifiedTime": 1793116551283,
-      "ownerUserId": 109625,
+      "id": "e_6ae1a3c8e5de100499108dc7",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793172424912,
+      "modifiedTime": 1793172424912,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_document_version",
+        "asset_id": "6ae1a3c8e88be842a131fa90",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c98733138b70eded8577": {
-      "createdTime": 1793116551477,
+    "e_6ae1a3d941396c4fb66625d6": {
+      "createdTime": 1793172441742,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c98733138b70eded8577",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116551477,
-      "modifiedTime": 1793116551477,
-      "ownerUserId": 109625,
+      "id": "e_6ae1a3d941396c4fb66625d6",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793172441742,
+      "modifiedTime": 1793172441742,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_contract_review_clause",
+        "asset_id": "6ae1a3d90b29da15b98ab40e",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0
     },
-    "e_6ae0c98733138b70eded857b": {
-      "createdTime": 1793116551783,
+    "e_6ae1a3f2a6043b291a106f7c": {
+      "createdTime": 1793172466047,
       "deleted": false,
       "entityType": "solution_linked_assets",
-      "id": "e_6ae0c98733138b70eded857b",
-      "lastModifiedBy": 109625,
-      "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793116551783,
-      "modifiedTime": 1793116551783,
-      "ownerUserId": 109625,
+      "id": "e_6ae1a3f2a6043b291a106f7c",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793172466047,
+      "modifiedTime": 1793172466047,
+      "ownerUserId": 87133,
       "properties": {
-        "asset_id": "OBJ_lb_request_activity",
+        "asset_id": "6ae1a3f1dd4a2e2af4583dcf",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
-        "asset_class": "ENTITY_TYPE"
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1a4ef41396c4fb6664df0": {
+      "createdTime": 1793172719191,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1a4ef41396c4fb6664df0",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793172719191,
+      "modifiedTime": 1793172719191,
+      "ownerUserId": 87133,
+      "properties": {
+        "asset_id": "6ae1a4eee88be842a1321ac6",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae1ad4741396c4fb672483c": {
+      "createdTime": 1793174855217,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae1ad4741396c4fb672483c",
+      "lastModifiedBy": 87133,
+      "lastPlatformUpdateBy": 87133,
+      "lastPlatformUpdateOn": 1793174855217,
+      "modifiedTime": 1793174855217,
+      "ownerUserId": 87133,
+      "properties": {
+        "asset_id": "6ae1ad46c683b83e43c3378f",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
       },
       "standard": false,
       "version": 0

@@ -97,3 +97,101 @@ export const RESTORE_PLAYBOOK_VERSION = {
   overridable: ["playbook_key", "number", "by_member_key"],
 } as const
 // <<< callable 6ae185a8dd4a2e2af451e16b
+
+// >>> callable 6ae1a21ce88be842a131aa2f
+export const START_REVIEW = {
+  id: "e_6ae1ab3741396c4fb671e07c",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6ae1a21ce88be842a131aa2f",
+  storedInputs: {
+  "automationId": "6ae1a21ce88be842a131aa2f",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "contract_key": "{{contract_key}}",
+    "by_member_key": "{{by_member_key}}",
+    "replace": "{{replace}}"
+  },
+  "synchronous": true
+},
+  overridable: ["contract_key", "by_member_key", "replace"],
+} as const
+// <<< callable 6ae1a21ce88be842a131aa2f
+
+// >>> callable 6ae1a26a0b29da15b9799184
+export const DECIDE_CLAUSE = {
+  id: "e_6ae1ab37e5de10049911e04c",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6ae1a26a0b29da15b9799184",
+  storedInputs: {
+  "automationId": "6ae1a26a0b29da15b9799184",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "clause_keys": "{{clause_keys}}",
+    "by_member_key": "{{by_member_key}}",
+    "status": "{{status}}",
+    "decision": "{{decision}}",
+    "decision_note": "{{decision_note}}"
+  },
+  "synchronous": true
+},
+  overridable: ["clause_keys", "by_member_key", "status", "decision", "decision_note"],
+} as const
+// <<< callable 6ae1a26a0b29da15b9799184
+
+// >>> callable 6ae1a2b0ee6a624e0e15f782
+export const COMPLETE_REVIEW = {
+  id: "e_6ae1ab3741396c4fb671e08a",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6ae1a2b0ee6a624e0e15f782",
+  storedInputs: {
+  "automationId": "6ae1a2b0ee6a624e0e15f782",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "contract_key": "{{contract_key}}",
+    "by_member_key": "{{by_member_key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["contract_key", "by_member_key"],
+} as const
+// <<< callable 6ae1a2b0ee6a624e0e15f782
+
+// >>> callable 6ae1a13d557e6b6abcc046bf
+export const MATCH_CONTRACT = {
+  id: "e_6ae1ab3841396c4fb671e091",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6ae1a13d557e6b6abcc046bf",
+  storedInputs: {
+  "automationId": "6ae1a13d557e6b6abcc046bf",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "contract_key": "{{contract_key}}",
+    "playbook_key": "{{playbook_key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["contract_key", "playbook_key"],
+} as const
+// <<< callable 6ae1a13d557e6b6abcc046bf
+
+// >>> callable 6ae1a1900b29da15b974fb0c
+export const OPEN_CONTRACT_FROM_REQUEST = {
+  id: "e_6ae1ab38e5de10049911e05b",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
+  automationId: "6ae1a1900b29da15b974fb0c",
+  storedInputs: {
+  "automationId": "6ae1a1900b29da15b974fb0c",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "request_key": "{{request_key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["request_key"],
+} as const
+// <<< callable 6ae1a1900b29da15b974fb0c

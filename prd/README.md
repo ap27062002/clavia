@@ -1,0 +1,79 @@
+---
+id: book.readme
+kind: front
+title: Legal Brain product book
+status: draft
+---
+
+# Legal Brain product book
+
+This book says what Legal Brain (the product people see as Clavia) must do. It is the only source of truth for what Legal Brain does.
+
+The PM team decides what is true here. See [dec.2026-10-27.pm-is-the-reference](decisions/dec.2026-10-27.pm-is-the-reference.md).
+
+## How to read it
+Front to back: start at [part-0-front/overview.md](part-0-front/overview.md), then the glossary, then one part at a time.
+Each part opens with its feature pages. Then comes one folder per thing: `00-about.md` first, then one file per action.
+
+There is one part per main menu item, in menu order:
+
+| Part | Menu item |
+|---|---|
+| `part-0-front` | the overview, features, people, goals and glossary |
+| `part-1-chat` | Chat |
+| `part-2-playbooks` | Playbooks |
+| `part-3-templates` | Templates |
+| `part-4-requests` | Requests |
+| `part-5-agents` | Agents |
+| `part-6-vault` | Vault |
+| `part-7-contracts` | Contracts |
+| `part-8-projects` | Projects |
+| `part-9-settings` | Settings |
+
+Each part maps to an Atlas Area option in `product-book.json`. A new part needs a new Area option.
+
+## How to jump in
+**Any "what happens if someone does Y to X?" question: open `answers/<x>-<y>.md` first.** The list is `answers/index.md`, made by the build.
+
+| I have | Open | Then |
+|---|---|---|
+| "What happens when someone does Y to X?" | `answers/<x>-<y>.md` | Read it top to bottom. |
+| A button I see in the app | `screens/index.md` | Follow the control to its answer page. |
+| A thing | `part-*/<thing>/00-about.md` | Its "Points at me" part lists what reaches it. |
+| A word I do not know | `part-0-front/glossary.md` | Follow its thing. |
+| "What is still open?" | `generated/questions.md` | One-way doors first. |
+
+## How to write in it
+- One fact, one home. Any other row says `see <id>`.
+- Never edit `00-contents.md`, `generated/`, `answers/`, or a block between the `made by build.py` marks. Run the build.
+- A number in prose next to its list must match the list.
+- A new feature comes as a change note in `changes/open/`, with added, changed and removed rows by id.
+
+### Sources
+A source is `<alias>:<path>:<line> "<3 to 8 words copied from that line>"`. Several sources in one cell are split by ` · `.
+A path in the table may start with `~`, be a full path, or be relative to this book's folder.
+
+Five alias names have a fixed meaning: `pm` (the PM team's answer rows and the request), `fig` (frames.md from the frames reader), `proto` (a clickable prototype's folder), `shot` (notes of what was seen in the real product), `web` (saved help pages). Any other alias is code or reference docs. Only code makes a rule `today`.
+
+- `pm` decides behaviour. A rule becomes `decided` only when it quotes a PM answer row.
+- `proto` shows screens only: which screens exist, their buttons, what starts an action, and the text on screen. It never decides behaviour on its own (check K67). Its sample data is never a rule.
+
+| alias | path |
+|---|---|
+| pm | ../prd-work/pm |
+| proto | ../prototype |
+
+## Checks
+From the repo root:
+
+- `python3 .claude/skills/write-prd/book/scripts/build.py prd`
+- `python3 .claude/skills/write-prd/book/scripts/check.py prd`
+
+Every blocking count must be 0 before a change is merged.
+
+While you are editing one page, `python3 .claude/skills/write-prd/book/scripts/check.py prd --changed <page path>`
+(or `--changed-since <git ref>`) narrows the report to that page and the pages that link to or from
+it, so you get an answer in seconds instead of minutes. It does not replace the full command above;
+run that one, with no flags, before you merge.
+
+Before the book is called done, run `check.py` once more with `--done`. Then every one-way door must have a person's answer.

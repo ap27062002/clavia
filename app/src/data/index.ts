@@ -46,6 +46,9 @@ export * from './playbookActions'
 // The stored records, one wrapper per object.
 export * from './playbooks'
 export * from './members'
+// The review and contract automations (start, decide, complete, match, open from a
+// request), one wrapper each, deciding their outcome the same way.
+export * from './reviewActions'
 export {
   useData,
   useRefresh,

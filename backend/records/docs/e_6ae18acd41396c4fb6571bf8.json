@@ -1,0 +1,17 @@
+{
+  "createdTime": 1793166029082,
+  "deleted": false,
+  "entityType": "solution_document",
+  "id": "e_6ae18acd41396c4fb6571bf8",
+  "lastModifiedBy": 87133,
+  "lastPlatformUpdateBy": 87133,
+  "lastPlatformUpdateOn": 1793166029082,
+  "modifiedTime": 1793166029082,
+  "ownerUserId": 87133,
+  "properties": {
+    "document": "---\nnebula: 3\nslug: \"lb-playbook-duplicate\"\nname: \"LB | playbook.duplicate\"\nsummary: \"Callable automation that copies a playbook and its clauses into a new draft at version 1, from the live rows or from a saved version snapshot.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.duplicate\"},{\"kind\":\"object\",\"name\":\"LB Playbook\"},{\"kind\":\"object\",\"name\":\"LB Playbook Clause\"},{\"kind\":\"object\",\"name\":\"LB Playbook Version\"},{\"kind\":\"object\",\"name\":\"LB Member\"}]\nplanIds: []\nupdatedAt: \"2026-10-28T05:40:27.950Z\"\n---\nAutomation id `6ae185aef0959a6e5a716110`, deployed. Wave 1 of the Clavia build scope: the playbook automations.\n\n## What it does\n\nBacks two screens: Duplicate on a playbook row, and New playbook from a template. It copies a playbook and its clauses into a new draft owned by the caller, and writes that draft's version 1 snapshot so the version history starts immediately.\n\n## Contract\n\n| Direction | Field | Type | Notes |\n|---|---|---|---|\n| in | `source_playbook_key` | string | required |\n| in | `name` | string | optional; default `<source name> (Copy)` |\n| in | `new_playbook_key` | string | optional; else a slug of `name`, else `<source>-copy` |\n| in | `owner_member_key` | string | optional; defaults to the source's owner |\n| in | `from_version` | integer | optional; copy that version's snapshot instead of the live clause rows |\n| out | `success` | boolean | |\n| out | `message` | string | |\n| out | `playbook_key` | string | the new key |\n| out | `name` | string | |\n| out | `clauses_copied` | integer | |\n\n## Business rules\n\n- The new key is made unique by appending `-2`, `-3` and so on.\n- The new playbook is `status = draft`, `version = 1`, no `published_version`, `applies_to` copied from the source, `updated_at = now`. `source_eb_playbook_id` and `source_eb_artifact_id` are deliberately not copied: the copy is not the imported Enterprise Brain record.\n- Clauses are copied under `<new key>-<same clause id>`, keeping section, both order fields and every wording field.\n- A version 1 snapshot row is written, named for example `Copied from <source name>`.\n- Writes typed fields only; `app_json` is never written.\n- Guard rail: more than 500 clauses is refused with a message rather than a partial write.\n\n## How it was proved\n\n- Run `6ae185bc0b29da15b96fcf13` copied `nda` into `TEST-pbk-1`: 8 clauses, read back as draft / version 1 / owner `grace-coleman` / `applies_to [\"nda\"]`, with no `source_eb_*`, and version row `TEST-pbk-1-v1` named for the source.\n- Run `6ae186fc0b29da15b96ff373` copied from version 1 into `TEST-pbk-2` with an owner override: 8 clauses, `by_label: \"Matt Rivera\"` on the new version row.\n- The stored snapshot of `TEST-pbk-2-v1` confirmed the agreed shape verbatim: clause `id` without the key prefix, both order fields carried, clauses in order, empty fields omitted.\n\n## Known gaps\n\n- `fallback_2` / `fallback_3` land as `\"\"` where the source row omits them; seeded rows omit the key. Cosmetic only.\n",
+    "solutionId": "e_6ad809ea14919005cd488483"
+  },
+  "standard": false,
+  "version": 0
+}
