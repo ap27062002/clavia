@@ -54,6 +54,12 @@ def one_way_as_decision(root, *_):
         fh.write(t)
 
 
+def stored_field(root, line):
+    """The dialog pick also changes a stored field, with the given permanence line."""
+    edit(root, DIALOG, "changes: [project.archive.t.confirm]", "changes: [project.archive.t.confirm, project.f.status]")
+    edit(root, DIALOG, "- permissions: no, the same people may archive", f"- permissions: no, the same people may archive\n{line}")
+
+
 def rename(root, old, new):
     os.rename(os.path.join(root, old), os.path.join(root, new))
 
@@ -234,6 +240,11 @@ FAULTS = [
     ("a door test says yes, but the door is two-way", "D7", edit,
      (DIALOG, "- sends to real people: no, the same reminders go and stop as today",
       "- sends to real people: yes, a new email tells the assignee")),
+    # #901: a new stored field was chosen under the light gate; nobody asked if its type is for good
+    ("a two-way pick changes a stored field and never answers permanence", "D7", edit,
+     (DIALOG, "changes: [project.archive.t.confirm]", "changes: [project.archive.t.confirm, project.f.status]")),
+    ("a two-way pick changes a stored field that is permanent", "D7", stored_field, ("- permanent: yes, its type is for good",)),
+    ("a 'permanent: no' that cites no platform facts", "D7", stored_field, ("- permanent: no, we can change it later",)),
     ("a step is missing", "D5", edit, (RACE, "### 10. Proof that it works", "### Proof that it works")),
     ("recommended option is not one of the options", "D9", edit,
      (QUESTIONS, "recommended: cancel waiting reminders", "recommended: ask each assignee")),
@@ -313,10 +324,30 @@ FAULTS = [
      (REVIEW, "| no, it stops only sends the book says must not go |", "| yes, a race can still send one more email |")),
     ("a two-way decision that calls the outside webhook on archive", "D8", edit,
      (DIALOG, STEP7, "Archive calls the project webhook once per reminder. Two-way door.")),
+    # #903: the maker revised a decision after the last review round, so nobody judged what ships
+    ("a decision page edited after the review judged it", "D16", edit,
+     (DIALOG, "the user cannot undo\n", "the user cannot undo, and the count is shown in bold\n")),
 ]
+
+
+def stamp(root):
+    """The fresh reviewer judged the slice as it is now: its judged: line matches the files (#903)."""
+    import common
+    import judged
+    s = os.path.join(root, SLICE)
+    p = os.path.join(root, REVIEW)
+    if not os.path.exists(p):
+        return
+    line = "judged: " + judged.judged(check.judged_paths(s, common.read_decisions(os.path.join(s, "decisions"), SLICE)))
+    with open(p) as fh:
+        t = fh.read()
+    with open(p, "w") as fh:
+        fh.write(re.sub(r"(?m)^judged: .*$", line, t, count=1))
 
 # changes that must NOT block (name, action, args)
 MUST_PASS = [
+    ("a stored field whose 'permanent: no' cites platform.permanent", stored_field,
+     ("- permanent: no, status is a choice field; platform.permanent names only type and list-filter limits, and the type stays a choice",)),
     ("no one-way door: questions.md says 'None: no one-way doors'", no_questions,
      ("None: no one-way doors\n",)),
     ("a release-to-test move question in questions.md is skipped", add_release_question, ()),
@@ -372,6 +403,7 @@ def main():
             root = os.path.join(tmp, f"p{i}")
             shutil.copytree(FIX, root)
             fn(root, *args)
+            stamp(root)  # each accepted change was reviewed as it is now
             bad = {k: v for k, v in run_on(root).items() if v}
             print(f"pass {i:2} {'ok' if not bad else 'BLOCKED ' + str(bad)}: {name}")
             ok &= not bad
@@ -401,6 +433,13 @@ def main():
         hit = any("sender-not-personal" in x for x in res.get("R9", []))
         print(f"book door {'listed' if hit else 'MISSED'} by R9: a book decision the slice uses makes a privacy call as two-way")
         ok &= hit
+    # #901: with no platform facts list there is nothing to check a 'permanent: no' against
+    import common
+    b = {"door": "two-way", "changes": "[project.f.status]",
+         "door_tests": "permanent: no, platform.permanent lists nothing for a choice field"}
+    hit = bool(common.permanence_faults("dec.x", b, facts=[])) and not common.permanence_faults("dec.x", b, facts=["x"])
+    print(f"no facts list {'one-way' if hit else 'MISSED'}: a stored field with no platform.permanent list is one-way")
+    ok &= hit
     print("PASS" if ok else "FAIL")
     sys.exit(0 if ok else 1)
 

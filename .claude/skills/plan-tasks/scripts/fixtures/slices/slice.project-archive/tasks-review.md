@@ -6,6 +6,7 @@ reviewed_by: size-checker-1
 verdict: pass
 task_count: 3
 range: 3 to 4
+judged: fd2f2ea808598f5254b46247dbbdedc429779507a2736efe3cec152b931d4abf
 ---
 
 # Size check: slice.project-archive

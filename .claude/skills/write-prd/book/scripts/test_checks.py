@@ -211,7 +211,22 @@ FAULTS.update({
             (T + "00-about.md", TASK_KEEP, "Tasks are kept forever.")],
     "K65": [(CHANGE_NOTE, "added: [task.edit, task.edit.r.due-moves-reminder]",
              "added: [task.f.title, task.edit, task.edit.r.due-moves-reminder]")],
+    # #919: the decision changes task.remind.r.send-once; a keep row restates that rule and is not in changes
+    "K68": [(T + "00-about.md", TASK_KEEP, TASK_KEEP + " A task gets one reminder; see task.remind.r.send-once.")],
 })
+LABEL_NAME = "| label.f.name | name | `name` | text |"
+# #924: a rule that holds on every screen has a home of its own, a conventions page
+CONV_PAGE = ("NEW:conventions/screens.md",
+             "---\nid: conv.screens\nkind: conventions\ntitle: How every screen shows a task\nstatus: draft\nold_ids: []\n---\n\n"
+             "# How every screen shows a task\n\n## 1. What it covers\nEvery screen that lists tasks.\n\n## 2. Rules\n\n"
+             "#### conv.screens.r.card-title · A task card shows the task title\n"
+             "**While** a screen lists tasks, **the system shall** show each task's title on its card.\n\n"
+             "```rule\nid: conv.screens.r.card-title\nears: state\nuses: [task.f.title]\ncases: []\nstates: []\n"
+             "status: today\ndecision: none\nquestions: []\nexamples: [conv.screens.x.card-title]\nproofs: []\nsources:\n"
+             "  - app:web/TaskBoard.tsx:7 \"title={t.title}\"\n```\n\n## 3. Examples\n\n"
+             "```example\nid: conv.screens.x.card-title\nrules: [conv.screens.r.card-title]\ncase: link\nstates: []\n"
+             "given:\n  - task T1 is called Write the report\nwhen: Ana opens the board\nthen:\n  - T1's card reads Write the report\n"
+             "proof: none\n```\n\n## 4. Open questions\nNone: nothing is open.\n", None)
 
 # more ways a check must fail: (check id, what is planted, faults)
 # F2's third road: a history row may copy a personal field when a PERSON decided it must, instead
@@ -333,6 +348,20 @@ EXTRA_FAULTS = [
     ("K65", "a change note's changed list names a row that does not exist anywhere in the book",
      [(CHANGE_NOTE, "changed: [task.f.due-at]", "changed: [task.f.no-such-field]")]),
 
+    # #924: a conventions page is read like any rule page: a rule with no example fails K22
+    ("K22", "a conventions rule has no example",
+     [CONV_PAGE, ("conventions/screens.md", "examples: [conv.screens.x.card-title]", "examples: []")]),
+    # #902: one stored name (`name`) on 2 things with 2 types, and no conflict row
+    ("K62", "a stored name is text on one thing and choice on another",
+     [(L + "00-about.md", LABEL_NAME, LABEL_NAME.replace("| text |", "| choice |"))]),
+    ("K62", "a stored name is personal on one thing and not on the other",
+     [(L + "00-about.md", LABEL_NAME + " yes | no |", LABEL_NAME + " yes | yes |")]),
+    # #919: a ripple row names the changed rule and not the decision
+    ("K68", "a ripple row cites a rule the decision changes, and is not in its changes",
+     [(DEC_PATH, "changes: [task.remind.r.send-once]", "changes: [task.remind.r.send-once, project.archive.r.tasks-stay]"),
+      (P + "archive.md", "decision: none\nquestions: []\nexamples: [project.archive.x.tasks-stay]",
+       "decision: dec.2026-01-15.reminder-once\nquestions: []\nexamples: [project.archive.x.tasks-stay]")]),
+
     # #866: task.create already writes several task.f.* fields (one stored thing, task); giving
     # it one more field that belongs to a DIFFERENT thing (project) means a half-finished run of
     # it could leave the task written and the project not, or the reverse -- exactly the case
@@ -450,6 +479,22 @@ PASSES = [
        "(see inventory.json)")], []),
     ("INV1 accepts an action that only another action starts (started_by)",
      [(T + "remind.md", "started_from: [send-reminders]\n", "started_from: []\nstarted_by: [task.complete]\n")], []),
+    # #919: a keep row restates a changed rule and names the decision that changed it
+    ("a keep row names a rule a decision changes, and names that decision too",
+     [(T + "00-about.md", TASK_KEEP,
+       TASK_KEEP + " A task gets one reminder; see task.remind.r.send-once (dec.2026-01-15.reminder-once).")], []),
+    ("a keep row names a rule a decision changes, and is in that decision's changes",
+     [(T + "00-about.md", TASK_KEEP, TASK_KEEP + " A task gets one reminder; see task.remind.r.send-once."),
+      (DEC_PATH, "changes: [task.remind.r.send-once]", "changes: [task.remind.r.send-once, task.keep.with-project]")], []),
+    # #924: a conventions page with one rule that holds on every screen (K32 lets it hold rules)
+    ("a conventions page holds a rule that holds on every screen", [CONV_PAGE], []),
+    # #902: one stored name with 2 types, and a conflict row on the page says why
+    ("a stored name differs in type on 2 things, and a conflict row names the field",
+     [(L + "00-about.md", LABEL_NAME, LABEL_NAME.replace("| text |", "| choice |")),
+      (L + "00-about.md", "## 13. Conflicts\nNone: the sources agree.",
+       "## 13. Conflicts\n| id | source a says | source b says | question | source |\n|---|---|---|---|---|\n"
+       "| label.conflict.name-type | label.f.name is a choice from a fixed list | project.f.name is free text | "
+       "q.label-source | app:server/labels.py:16 \"name\" |")], []),
 ]
 
 
@@ -692,6 +737,34 @@ def test_narrow_page_with_no_id():
     return errs
 
 
+def test_narrow_code_change():
+    """The planted test for #799: a change to a quoted code line alone, with no page changed, must fail
+    the narrow run (--changed-since), because the page that quotes that file is in scope. Before the
+    fix, --changed-since listed only book pages, so a code-only change narrowed to nothing and passed."""
+    tmp, book, inv = copy_book()
+    try:
+        repo = os.path.dirname(book)
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", repo]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], check=True)
+        code = os.path.join(repo, "sample-src", "web", "LabelAdmin.tsx")
+        with open(code) as f:
+            text = f.read()
+        if "export function LabelAdmin" not in text:
+            return ["LabelAdmin.tsx no longer holds the quoted line; pick another quote"]
+        with open(code, "w") as f:
+            f.write(text.replace("export function LabelAdmin", "export function LabelsAdmin"))
+        errs = []
+        if check.main([book, "--changed-since", "HEAD", "--only", "K24"]) != 1:
+            errs.append("a code-only change that breaks a quote passed the --changed-since run")
+        print(f"narrow {'ok' if not errs else 'FAILED'}   --changed-since fails a code-only change "
+              "that breaks a quote")
+        return errs
+    finally:
+        shutil.rmtree(tmp)
+
+
 def test_only():
     """--only runs the check asked for, plus (DEPENDS) the check that fills the shared list it reads,
     so the result is the same as a full run, not an empty "no fault" because its other half never ran."""
@@ -804,6 +877,7 @@ def main():
     errs += test_build_missing()
     errs += test_narrow()
     errs += test_narrow_page_with_no_id()
+    errs += test_narrow_code_change()
     errs += test_only()
     errs += test_ids_in_cache_safe()
     print()

@@ -92,6 +92,10 @@ FAULTS = {
         "today.md", "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n",
         "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
         "| o.03 | Should marking an already-done task done again write anything? | no | t.01 |\n", "T13"),
+    # #924: a presentation rule for every screen is wedged into a state row; its home is a conventions page
+    "a change row says its rule holds on every screen and is not a conv. rule": (
+        "chg.md", "| task.s.done | changed | part-1-work/task/00-about.md | leaves by task.reopen, so not final; why: t.05 |",
+        "| task.s.done | changed | part-1-work/task/00-about.md | shown as Done on every screen, so not final; why: t.05 |", "C9"),
     "an open point touches a row an agreed decision already names": (
         "today.md", "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n",
         "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
@@ -99,7 +103,7 @@ FAULTS = {
 }
 
 
-# changes the check must still pass: name -> (file, old text, new text)
+# changes the check must still pass: name -> (file, old text, new text), or a list of those
 PASSES = {
     # e2e2.30: a quote may hold a '"', written as \\"
     "a quote that holds an escaped double quote": (
@@ -111,6 +115,17 @@ PASSES = {
     "an old holds-no row of a claim that left the sample (listed in R5)": (
         "today-check.md", "only complete_task; no other button |",
         "only complete_task; no other button |\n| t.01 | yes | yes | no | round 1; the reader fixed the claim since |"),
+    # #924: the same rule, written where it lives: a conv. row on a conventions page (3 edits: the row, the block, the full rule)
+    "a change row that holds on every screen is a conv. rule on a conventions page": [
+        ("chg.md", "| task.s.done | changed | part-1-work/task/00-about.md | leaves by task.reopen, so not final; why: t.05 |",
+         "| task.s.done | changed | part-1-work/task/00-about.md | leaves by task.reopen, so not final; why: t.05 |\n"
+         "| conv.screens.r.done-badge | added | conventions/screens.md | every screen shows a done task with a grey badge; why: t.05 |"),
+        ("chg.md", "added: [task.reopen, task.reopen~task.s.reminder-due]",
+         "added: [task.reopen, task.reopen~task.s.reminder-due, conv.screens.r.done-badge]"),
+        ("chg.md", "Answers for the added rows are decided",
+         "### conventions/screens.md, 2. Rules\n\n#### conv.screens.r.done-badge · A done task wears a grey badge\n"
+         "**While** a screen lists tasks, **the system shall** show a done task with a grey badge.\n\n"
+         "Answers for the added rows are decided")],
     "a disagreement of kind unknown-settled that chg.md names": (
         "today.md", "version 4 sends to open tasks only | version-stale |",
         "version 4 sends to open tasks only | unknown-settled |"),
@@ -151,10 +166,11 @@ def main():
         print(f"good fixture: exit {code}")
 
         # 3. allowed changes still pass
-        for name, (fname, old_t, new_t) in PASSES.items():
+        for name, edits in PASSES.items():
             d = os.path.join(tmp, "pass-" + str(abs(hash(name)) % 1000))
             shutil.copytree(os.path.join(FIX, "slice"), d)
-            sub(os.path.join(d, fname), old_t, new_t)
+            for fname, old_t, new_t in ([edits] if isinstance(edits, tuple) else edits):
+                sub(os.path.join(d, fname), old_t, new_t)
             code, fired, out = run_check(d)
             print(f"{'passes' if code == 0 else 'FAILS'}  {name}  (fired: {', '.join(sorted(fired))})")
             if code != 0:

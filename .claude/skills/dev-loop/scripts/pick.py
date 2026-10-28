@@ -26,11 +26,12 @@ and its `kind` only once that finds nothing (`work_for_row`):
     to make 6 extra groups beside "Email template CRUD" -- now they join it);
   - else a `kind` that says the backend item itself does not exist yet (`missing-action`,
     `missing-automation-file`) is a **new backend item** job:
-    - when its `source` names a 24-hex automation id (a file path or a callable id/name) that
-      names no automation this reader can find anywhere, keyed by that id
-      (`missing automation <id>`, plus the callable's own name when the same source line shows
-      one) -- so the SAME still-missing automation, cited from several rows or several
-      tickets, lands in one group, not one per citing row;
+    - when the row names an automation (`automation_id_for`: a 24-hex id in its `source`, then
+      in its `code_does`, else a callable name such as `FIELD_OPTION_WRITE.automationId` looked
+      up in the app's `callables.ts`) that this reader finds no automation for, keyed by that id
+      alone (`missing automation <id>`; the callable's name is only the group's label) -- so
+      the SAME still-missing automation, cited by id, by name or only in `code_does`, from
+      several rows or several tickets, lands in one group, not one per citing row;
     - else keyed by the action id (`ids.action_of`) -- but never by a `screen.*` id: a screen
       control or screen id names no particular backend item of its own, so that row is not
       placed (it goes to `ungrouped`, see below) rather than keyed by the screen;
@@ -41,8 +42,9 @@ and its `kind` only once that finds nothing (`work_for_row`):
     source) is a **UI** job (one shared group, `automation: null`);
   - else the row fits none of these -- it is not placed.
 
-Every `gaps` entry also carries its OWN `work` (one of the four above) and the gap row's own
-`id` and `kind` (not only its `book_id`) -- a row placed in an automation's group because of the
+Every `gaps` entry also carries its OWN `work` (one of the four above), the gap row's own
+`id` and `kind` (not only its `book_id`), and the row's `keep_near` (the guards, early returns
+and why-comments the gap confirmer saw near the quoted line, which the build must keep) -- a row placed in an automation's group because of the
 rule above still shows as `work: "new backend item"` on itself when that is what it really is,
 and a frontend-sourced row inside an automation group (the group's `is_ui` flag) shows as
 `work: "ui"` on itself, so a reader scanning one group's rows sees which of them are backend and
@@ -53,7 +55,11 @@ rows are frontend-sourced.
 A ticket with even one row that is not placed goes to `ungrouped` WHOLE, with every row's own
 reason listed, so a ticket is never half-entered into a batch (some rows grouped, others
 silently dropped). A ticket with zero gap rows for its slice, or a bad Book id, also goes to
-`ungrouped`.
+`ungrouped`. So does a ticket with a row on an automation that another person's In Dev ticket
+also builds (`--in-dev`, rows the caller read from Atlas), naming that ticket: two builds of one
+automation from two versions overwrite each other. The real fix is on the platform (Nebula
+issue #389: refuse a save made from an old version); until then this is the only guard across
+people.
 
 Each group also carries: its rules' book text and status (`hand-to-nebula`'s `BookText`), the
 app's own call shape for the automation (`run_tests.py`'s `app_data_sources()`), and the
@@ -95,10 +101,14 @@ ENTITY_SOURCE = re.compile(r"entities/ENTITY_TYPE/([A-Za-z0-9_]+)_\d+\.json")
 # a 24-hex automation id named ANYWHERE in a source line -- a WORKFLOW_DEFINITION file path
 # (WORKFLOW_SOURCE already catches that shape) or a bare callable id/`automationId` value quoted
 # straight out of the frontend's own callables file, e.g. `"automationId: '6ad382...',"`.
-HEX_ID_ANYWHERE = re.compile(r"[0-9a-f]{24}")
-# the callable's own exported name, when the same source line shows one next to its id, e.g.
-# `"export const COMMUNICATION_LIMIT_WRITE = {"`.
-CALLABLE_NAME = re.compile(r"\bconst\s+([A-Z][A-Z0-9_]{2,})\b")
+# Whole words only, so the hex inside an `e_...` data source id is never read as an automation id.
+HEX_ID = re.compile(r"\b[0-9a-f]{24}\b")
+# a callable's own name: `export const FIELD_OPTION_WRITE = {` or `FIELD_OPTION_WRITE.automationId`.
+CALLABLE_NAME = re.compile(r"\bconst\s+([A-Z][A-Z0-9_]{2,})\b|\b([A-Z][A-Z0-9_]{2,})\.automationId\b")
+# one binding of the app's generated callables.ts (the file run_tests.app_data_sources reads)
+CALLABLE_BINDING = re.compile(r'export const ([A-Z][A-Z0-9_]*) = \{\s*id: "e_[0-9a-f]{24}",\s*context: \{[^}]*\},'
+                              r'\s*automationId: "([0-9a-f]{24})"')
+MISSING = "missing automation "
 # a kind that says the backend item itself does not exist yet -- a "new backend item" job, no
 # matter what its source line says (it is typically `fe:`, the caller, since the thing being
 # called is exactly what is missing).
@@ -221,7 +231,7 @@ def load_inventory(path):
     return actions_by_id, automations_by_id
 
 
-def resolve_automation(row, actions_by_id, automations_by_id):
+def resolve_automation(row, actions_by_id, automations_by_id, callables=None):
     """The automation a gap row's book id names, or None when nothing names one (never guessed).
     Returns (automation dict {id, name, version} | None, how it was found | None, the inventory
     action id this came through | None). The action id is set only when resolution went through
@@ -237,6 +247,11 @@ def resolve_automation(row, actions_by_id, automations_by_id):
         a = automations_by_id[m.group(1)]
         return ({"id": a["id"], "name": a["name"], "version": a["version"]},
                 f"source line names workflow {m.group(1)}", None)
+    if row.get("kind", "") in BACKEND_ITEM_KINDS:
+        aid, _name = automation_id_for(row, callables or {})
+        if aid in automations_by_id:
+            a = automations_by_id[aid]
+            return {"id": a["id"], "name": a["name"], "version": a["version"]}, f"row names automation {aid}", None
     return None, None, None
 
 
@@ -268,18 +283,40 @@ def object_name(source):
     return m.group(1) if m else None
 
 
-def missing_automation_key(source):
-    """The 'new backend item' group key for a row whose source names a 24-hex automation id
-    that this reader found no automation for anywhere (not resolved, else `work_for_row` would
-    already have filed this row under that automation) -- `missing automation <id>`, plus the
-    callable's own name when the SAME source line shows one. None when the source names no hex
-    id at all, so the caller falls back to keying by the action id instead."""
-    m = HEX_ID_ANYWHERE.search(source or "")
-    if not m:
-        return None
-    name_m = CALLABLE_NAME.search(source)
-    label = f"missing automation {m.group(0)}"
-    return f"{label} ({name_m.group(1)})" if name_m else label
+def callable_ids(app_data):
+    """Each callable's name -> its automation id, from `<app_data>/callables.ts`; {} when there is none."""
+    path = os.path.join(app_data, "callables.ts")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        return dict(CALLABLE_BINDING.findall(fh.read()))
+
+
+def automation_id_for(row, callables):
+    """(automation id, callable name or None) that one gap row names: a 24-hex id in its `source`,
+    then in its `code_does`; else a callable name in either, looked up in `callables`.
+    (None, None) when it names none."""
+    texts = [row.get("source") or "", row.get("code_does") or ""]
+    name_of = {aid: name for name, aid in callables.items()}
+    for text in texts:
+        m = HEX_ID.search(text)
+        if m:
+            names = [a or b for a, b in CALLABLE_NAME.findall(text)]
+            return m.group(0), name_of.get(m.group(0)) or (names[0] if names else None)
+    for text in texts:
+        for a, b in CALLABLE_NAME.findall(text):
+            if (a or b) in callables:
+                return callables[a or b], a or b
+    return None, None
+
+
+def automation_of(work, key):
+    """The automation id a placed row builds, existing or still missing; None for an object or UI row."""
+    if work == "automation":
+        return key
+    if work == "new backend item" and key.startswith(MISSING):
+        return key[len(MISSING):]
+    return None
 
 
 def _backend_item_key(book_id):
@@ -292,7 +329,7 @@ def _backend_item_key(book_id):
     return None if key.startswith("screen.") else key
 
 
-def work_for_row(row, automation):
+def work_for_row(row, automation, callables=None):
     """(work, key) for one gap row -- see the module docstring for the four kinds of work and
     the order they are decided in (automation first, then `kind`, then `source`). (None, None)
     when the row fits none of them."""
@@ -302,9 +339,9 @@ def work_for_row(row, automation):
         # the one action inside it.
         if automation:
             return "automation", automation["id"]
-        missing = missing_automation_key(row.get("source", ""))
-        if missing:
-            return "new backend item", missing
+        aid, _name = automation_id_for(row, callables or {})
+        if aid:
+            return "new backend item", MISSING + aid
         key = _backend_item_key(row.get("book_id", ""))
         return ("new backend item", key) if key else (None, None)
     if automation:
@@ -433,11 +470,15 @@ def _unplaced_reason(row):
 
 # ---------------------------------------------------------------- the grouping itself
 def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, tests_dir, data_sources, statuses,
-                 workflow_dir=None):
+                 workflow_dir=None, callables=None, in_dev=None):
     """Every gap row is given one piece of work (`work_for_row`). A ticket enters a group only
     when EVERY one of its rows found a place -- a ticket with even one unplaced row goes to
     `ungrouped` whole, with every row's own reason, rather than some of its rows landing in
-    groups and the rest silently vanishing."""
+    groups and the rest silently vanishing. `in_dev` maps an automation id to the In Dev
+    tickets (another person's) that build it; a row on one of those automations holds its ticket
+    back too."""
+    callables = callables or {}
+    in_dev = in_dev or {}
     groups = {}         # (work, key) -> group dict
     ungrouped = []
 
@@ -464,10 +505,15 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
         placements = []   # (work, key, automation, action_id, row) for every placeable row
         stuck = []         # "<book id> (<reason>)" for every row that fits no work at all
         for row in rows:
-            automation, _how, action_id = resolve_automation(row, actions_by_id, automations_by_id)
-            w, gkey = work_for_row(row, automation)
+            automation, _how, action_id = resolve_automation(row, actions_by_id, automations_by_id, callables)
+            w, gkey = work_for_row(row, automation, callables)
             if w is None:
                 stuck.append(f"{row.get('book_id', '')} ({_unplaced_reason(row)})")
+                continue
+            busy = [t for t in in_dev.get(automation_of(w, gkey), []) if t != key]
+            if busy:
+                stuck.append(f"{row.get('book_id', '')} (automation {automation_of(w, gkey)} is In Dev on "
+                             f"{', '.join(busy)}; wait for its deploy)")
                 continue
             placements.append((w, gkey, automation, action_id, row))
 
@@ -481,6 +527,8 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
         for w, gkey, automation, action_id, row in placements:
             rid = row.get("book_id", "")
             g = group_for(w, gkey, automation)
+            if w == "new backend item" and not g["automation_name"]:
+                g["automation_name"] = automation_id_for(row, callables)[1]
             if key not in g["tickets"]:
                 g["tickets"].append(key)
             if rid not in g["_rule_ids"]:
@@ -491,7 +539,8 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
             row_work = "ui" if counts_as_ui(row) else w
             g["_gaps"].append({"id": row.get("id", ""), "kind": row.get("kind", ""), "book_id": rid,
                                 "work": row_work, "ticket": key, "source": row.get("source", ""),
-                                "target_says": row.get("target_says", ""), "code_does": row.get("code_does", "")})
+                                "target_says": row.get("target_says", ""), "code_does": row.get("code_does", ""),
+                                "keep_near": row.get("keep_near") or []})
             if counts_as_ui(row):
                 g["is_ui"] = True
                 if key not in g["_ui_tickets"]:
@@ -540,6 +589,8 @@ def main(argv=None):
         help="the code reader's inventory.json (default: <work>/inventory.json, where write-prd's reader writes it)")
     p.add_argument("--tests-dir", default=os.path.join(ROOT, "tests", "automations"))
     p.add_argument("--app-data", default=os.path.join(str(_S.folder("frontend")), "src", "data"))
+    p.add_argument("--in-dev", help="JSON file: other people's In Dev ticket rows, same shapes as --tickets; "
+                   "a ticket on an automation one of them builds is held back")
     p.add_argument("--workflow-dir", default=os.path.join(str(_S.folder("backend")), "entities", "WORKFLOW_DEFINITION"),
                    help="where WORKFLOW_DEFINITION/<id>_<n>.json files live, read for the real version")
     args = p.parse_args(argv)
@@ -557,9 +608,24 @@ def main(argv=None):
     actions_by_id, automations_by_id = load_inventory(args.inventory)
     book_text = BookText(args.book)
     data_sources = app_data_sources(args.app_data)
+    callables = callable_ids(args.app_data)
+
+    in_dev = {}
+    if args.in_dev:
+        try:
+            in_dev_rows = read_json(args.in_dev)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"pick: cannot read {args.in_dev!r}: {exc}", file=sys.stderr)
+            return 2
+        in_dev_groups, _ = build_batch(in_dev_rows, args.work, actions_by_id, automations_by_id, book_text,
+                                       args.tests_dir, data_sources, statuses, None, callables)
+        for g in in_dev_groups:
+            aid = automation_of(g["work"], g["automation"] or g["action"] or "")
+            if aid:
+                in_dev.setdefault(aid, []).extend(g["tickets"])
 
     groups, ungrouped = build_batch(tickets, args.work, actions_by_id, automations_by_id, book_text,
-                                     args.tests_dir, data_sources, statuses, args.workflow_dir)
+                                     args.tests_dir, data_sources, statuses, args.workflow_dir, callables, in_dev)
 
     batch = {"made_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "statuses": list(statuses),
              "groups": groups, "ungrouped": ungrouped}

@@ -18,9 +18,11 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(SKILL, "book", "scripts"))
+sys.path.insert(0, os.path.dirname(HERE))
 
 from ids import FULL, shape  # noqa: E402
 from parse import SRC  # noqa: E402
+from roots import find_root  # noqa: E402
 
 READ = os.path.join(HERE, "read.py")
 FIXTURES = os.path.join(HERE, "fixtures")
@@ -78,8 +80,7 @@ def tests(inv, text, stdout, tmp):
     for k in CONTRACT_KEYS:
         check(k in inv, f"inventory has no {k}")
     check(inv["stack"] == "frames", "stack is not frames")
-    check(inv["sources"] == [{"root": os.path.join(tmp, "a"), "kind": "frames", "alias": "fig"}],
-          f"sources: {inv['sources']}")
+    check(inv["sources"] == [{"root": ".", "kind": "frames", "alias": "fig"}], f"sources: {inv['sources']}")
     check({(i["file"], i["read_by"]) for i in inv["inputs"]}
           == {("figma/demo-file.json", "figma"), ("eye/email-list.json", "eye")}, f"inputs: {inv['inputs']}")
     print("ok every key CONTRACT.md lists is there")
@@ -182,6 +183,30 @@ def tests(inv, text, stdout, tmp):
 
     check("screens 4" in stdout and "gaps:" in stdout, f"printed counts: {stdout}")
     print("ok prints counts and gaps")
+
+    roots_travel(tmp)
+
+
+def roots_travel(tmp):
+    moved = os.path.join(tmp, "moved")
+    shutil.copytree(os.path.join(tmp, "a"), moved)
+    with open(os.path.join(moved, "inventory.json")) as fh:
+        root = json.load(fh)["sources"][0]["root"]
+    check(os.path.isfile(os.path.join(find_root(root, moved), "frames.md")),
+          f"the root {root} does not resolve from a moved copy of the inventory's folder")
+    print("ok the root is relative, so a moved inventory still finds frames.md")
+
+    repo_b = os.path.join(tmp, "worktree-b")
+    os.makedirs(os.path.join(repo_b, "prd-work", "frames"))
+    subprocess.run(["git", "init", "-q", repo_b], check=True)
+    gone = os.path.join(tmp, "worktree-a", "prd-work", "frames")
+    found = find_root(gone, os.path.join(repo_b, "prd-work"))
+    check(found == os.path.join(subprocess.run(["git", "-C", repo_b, "rev-parse", "--show-toplevel"],
+                                               capture_output=True, text=True).stdout.strip(), "prd-work", "frames"),
+          f"an absolute root from a removed worktree is not found in this checkout: {found}")
+    check(find_root("./frames", os.path.join(repo_b, "prd-work")) == os.path.join(repo_b, "prd-work", "frames"),
+          "a relative root is not read from the inventory's folder")
+    print("ok an absolute root from a removed worktree is found again under git rev-parse --show-toplevel")
 
 
 if __name__ == "__main__":

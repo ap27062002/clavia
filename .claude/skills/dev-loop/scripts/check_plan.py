@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Gate a slice plan against the book.
 
-Five checks, each of which caught a real defect in an earlier plan:
+Six checks, each of which caught a real defect in an earlier plan:
 
   1. every task names a book id, gap row or registry finding
   2. the plan carries decided.md, so no revision is written from memory
   3. no task calls an answered question open
   4. no task builds against a RETIRED rule id
   5. decided.md itself is not stale
+  6. every book id a task cites is one the book declares (or decided.md answers)
 
 Check 4 reads the book folder (`folders.book` in product-book.json) directly, not `decided.md`.
 `decided.md` is hand-written, so a snapshot cannot be trusted to know what is retired. A plan once
@@ -33,6 +34,12 @@ OLD_IDS = re.compile(r"^old_ids:\s*\[([^\]]*)\]", re.M)
 
 
 LIVE_ID = re.compile(r"^id:\s*([a-z0-9.\-~]+)\s*$", re.M)
+# `added: [a.r.b]` in a change block: an id the change brings, live before its page is written
+ADDED_IDS = re.compile(r"^added:\s*\[([^\]]*)\]", re.M)
+
+
+def added_ids(text):
+    return {i.strip().strip("`") for group in ADDED_IDS.findall(text) for i in group.split(",") if i.strip()}
 
 
 def book_ids(book=BOOK):
@@ -47,6 +54,7 @@ def book_ids(book=BOOK):
         for group in OLD_IDS.findall(text):
             retired.update(i.strip().strip("`") for i in group.split(",") if i.strip())
         live.update(LIVE_ID.findall(text))
+        live.update(added_ids(text))
     return retired, live
 
 
@@ -84,6 +92,13 @@ ID = re.compile(
     r"|slice\.[a-z0-9.\-]+|seed:[a-z0-9.\-]+|rule-differs:[a-z0-9.\-~]+"
     r"|privacy:[a-z0-9.\-~]+|missing-action:[a-z0-9.\-]+"
     r"|(?:" + _PREFIXES + r")-[a-z0-9\-]+)`?"
+)
+
+# The book ids among ID: questions and rule-shaped ids. A gap row or registry finding is not one.
+BOOK_ID = re.compile(
+    r"(?<![A-Za-z0-9.:\-])(q\.[a-z0-9.\-]+"
+    r"|[a-z\-]+\.(?:r|f|l|s|x|history|keep|conflict|reach)\.[a-z0-9.\-]+"
+    r"|[a-z\-]+\.[a-z\-]+\.r\.[a-z0-9.\-]+)"
 )
 
 # "this question is open" — a claim ABOUT the question's status.
@@ -169,6 +184,14 @@ def check(plan, decided, retired=frozenset(), live=frozenset()):
         if resolves(rule, retired) and not resolves(rule, live):
             fail.append(f"decided.md lists `{rule}` as a decided rule, but the book has retired it "
                         f"— regenerate decided.md from the book before editing the plan")
+
+    # 6. a cited book id must exist. A plan once named operations that existed nowhere, from memory.
+    if live:
+        cited = {m.group(1).rstrip(".-") for t in tasks for m in BOOK_ID.finditer(t)}
+        for cid in sorted(cited):
+            if not resolves(cid, live | answered) and not resolves(cid, retired):
+                fail.append(f"cites `{cid}`, which the book declares nowhere — copy the id from the book page "
+                            f"that defines it")
     return tasks, decided_rules, answered, fail
 
 
@@ -232,6 +255,10 @@ def self_test():
          "### Task 1: x\ndecided.md\n**Book:** `create.r.max-40`\n", True,
          "| `q.foo-bar` | **answered** | x | product owner | delete.md |\n"
          "| `task.create.r.max-20` | create.md | dec.2026-10-18.task-twenty |\n"),
+        ("positive: a task cites a rule id the book declares nowhere",
+         "### Task 1: x\ndecided.md\n**Book:** `task.share.r.cross-workspace`\n", True),
+        ("positive: a task cites a question id that is neither in the book nor answered",
+         "### Task 1: x\ndecided.md\n**Book:** `task.r.first-match`, `q.made-up-question`\n", True),
     ]
     retired = {"task.create.r.max-20", "other-thing.delete.r.in-use"}
     live = {"task.create.r.max-40", "task.create.r.max-20-approved",
@@ -247,6 +274,14 @@ def self_test():
             print(f"SELF-TEST FAIL: {name} — expected {'fail' if must_fail else 'pass'}, got {fail}")
         else:
             print(f"ok: {name}")
+    new = added_ids("```change\nadded: [task.share, task.share.r.cross-workspace]\n```\n")
+    _, _, _, fail = check("### Task 1: x\ndecided.md\n**Book:** `task.share.r.cross-workspace`\n", decided,
+                          retired, live | new)
+    if fail:
+        bad += 1
+        print(f"SELF-TEST FAIL: negative: an id the change note adds must pass — got {fail}")
+    else:
+        print("ok: negative: an id the change note adds")
     print("self-test clean" if not bad else f"{bad} self-test failure(s)")
     return 1 if bad else 0
 
@@ -255,6 +290,8 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
     retired, live = book_ids()
+    if live and (SLICE / "chg.md").is_file():
+        live |= added_ids((SLICE / "chg.md").read_text())
     tasks, decided_rules, answered, fail = check(
         (SLICE / "plan.md").read_text(), (SLICE / "decided.md").read_text(), retired, live
     )

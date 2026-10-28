@@ -26,6 +26,7 @@ Do not start without these.
    - hidden-json-link: every id stored inside JSON (flow steps, filters, rules) with no reference field. The inventory's `json_id_paths` lists them.
    Every care, read-limit included, is one row of the table `care | for this build | source`; never a list or a second table.
    Write a line with its source (a code quote `alias:path:line "quote"`, or `see <book id>`), or `n/a: <reason>`. Add an extra care (part-way, outside-send, version, mirror-file, permission, privacy, contract) when it matters.
+   **Known hazards.** If the file has a `Known hazards` table, copy each row into EVERY brief's care table: the hazard id as the care, its text, and `search: <the search>`. Do it even when you think a brief's files do not have it. Ask each builder to answer it in its report with what the search returned (H18, H15).
 7. **What not to touch.** Keep the two lines `draft.py` wrote (no release, no old-data fix). Add the entities next to this build that the builder might be tempted to change. For a frontend brief, name any file that mirrors the task's file elsewhere (a shared renderer, for example) if the task is near it.
 8. **Read-back.** For each task, name a read its own agent has (the list is in `<plugin>/skills/hand-to-nebula/scripts/common.py`, `READS_OF_AGENT`), and the exact line the builder must quote. A read-back proves the task's proof, not only that a save worked. `deliver_steps` is a write: it shows the test case is saved, never that the proof passed. Ask it for the new test case id, never for a pass (H11). A pass comes from prove (S8).
    A build brief cannot deploy, and a callable runs its deployed version. So ask for a test run of each changed automation on its own. A read-back that goes through a call (Task delete calling Task used by) waits for S7: put it in a test brief, never in a build brief.
@@ -73,7 +74,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - `notes/brief-writer.md`: tasks split wrong, facts you could not find, copied text that looks wrong, questions.
 
 ## 6. Judged by
-- `check.py`: H01 to H14, H16 and H17 at 0. Fill marks at 0. Every care line has a source.
+- `check.py`: H01 to H14 and H16 to H18 at 0. Fill marks at 0. Every care line has a source.
 - The brief reviewer: builds each brief in its head and reports what a builder would get wrong. Each blocking finding comes back to you.
 - After the build: `check.py --results`. A read-back line you asked for that no builder could quote is your fault, not the builder's.
 

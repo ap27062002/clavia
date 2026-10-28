@@ -14,9 +14,10 @@ Without --done the done checks (D1 to D4) print "skipped". Run with --done befor
 data one of them reads (see DEPENDS below). Use this while writing one page.
 
 --changed <paths> (a comma list of pages, relative to the book folder) or --changed-since <git ref>
-(the pages 'git diff --name-only' lists as changed) narrows the report to those pages and the pages
-that link to or from them: a page a changed page's ids point to, and a page that names an id a changed
-page defines. Every check still reads the whole book, because a check like "every id used is defined"
+(every file 'git diff --name-only' lists as changed, in the whole repo) narrows the report to those
+pages and the pages that link to or from them: a page a changed page's ids point to, a page that names
+an id a changed page defines, and a page whose sources quote a changed file outside the book (so a
+change to code alone still checks the pages that quote it). Every check still reads the whole book, because a check like "every id used is defined"
 cannot judge one page honestly without it; only the report is narrowed. K36 (does generated/ and
 answers/ match a fresh build of the WHOLE book) cannot be judged from one page at all, so a narrow run
 skips it by default and says so; ask for it by name with --only K36 to run it anyway (slow).
@@ -89,15 +90,24 @@ def expand_only(ids):
 
 def compute_scope(B, changed):
     """The narrow-run scope: the changed pages, plus every page a changed page's ids point to, plus
-    every page that names an id a changed page defines. A lookup over the parse a full run already
-    did (defs: id -> the pages that define it; refs: id -> the pages that use it), not a second read
-    of the book."""
+    every page that names an id a changed page defines, plus every page whose sources quote a changed
+    file outside the book (an absolute path), so a code-only change still checks the pages that quote
+    that code. A lookup over the parse a full run already did (defs: id -> the pages that define it;
+    refs: id -> the pages that use it), not a second read of the book."""
     defs, files = B["defs"], B["files"]
     defined_on = defaultdict(set)
     for i, rels in defs.items():
         for rel in rels:
             defined_on[rel].add(i)
     scope = set(changed)
+    code = {os.path.realpath(p) for p in changed if os.path.isabs(p)}
+    if code:
+        for rel, text in files.items():
+            for m in SRC.finditer(text.replace("\\|", "|")):
+                base = B["aliases"].get(m.group(1))
+                if base and os.path.realpath(os.path.join(base, m.group(2))) in code:
+                    scope.add(rel)
+                    break
     for rel in changed:
         if rel not in files:
             continue   # a changed path outside the book (or already gone): nothing more to add for it
@@ -1220,6 +1230,35 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K57", "a row or rule that names an answered question names the decision that answers it, "
                "or is in that decision's changes (a conflict row keeps its question and is skipped)", k57)
 
+    def k68():
+        # A decision reversed a rule and named only the rule in changes. Two rows on the same page
+        # (a keep row, a state row) still said the old thing for 2 days with 0 blocking (#919).
+        # A case row only points at its rule, so it is not read here.
+        bad = []
+        rows = {}
+        for store in (links, ripple, partway, kinds, reach, B["states"], partway_states, B["conds"],
+                      B["conflicts"], B["screen_texts"]):
+            rows.update(store)
+        rows.update({r["id"]: r for _, r in history + keeps})
+        for did, x in sorted(decisions.items()):
+            changed = md.as_list(x.get("changes"))
+            changed_rules = [c for c in changed if shape(c) == "rule"]
+            if not changed_rules:
+                continue
+            for rid, r in sorted(rows.items()):
+                if rid in changed:
+                    continue
+                named = set(ids_in(" ".join(v for k, v in r.items() if not k.startswith("_") and k != "source")))
+                if did in named:
+                    continue
+                for c in changed_rules:
+                    if c in named:
+                        bad.append(f"{rid} names {c}, which {did} changes; the row is not in that decision's "
+                                   "changes and does not name it (it may still say the old rule)")
+        return bad
+    add("K68", "every row that names a rule a decision changes is in that decision's changes, or names "
+               "the decision (else the row may still say what the rule said before)", k68)
+
     OPEN_Q = [r"(q\.[\w-]+)\)? (?:is|stays|is still|remains) (?:open|unanswered|not answered|not settled)",
               r"\bopen (?:question )?(q\.[\w-]+)", r"\b(?:once|until|when) (q\.[\w-]+) is (?:settled|answered|decided)",
               r"(q\.[\w-]+)\)? asks whether", r"\bwaits? (?:on|for) (q\.[\w-]+)"]
@@ -1326,15 +1365,41 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "name, an email address, an IP address, a user agent, a typed value) unless it says it is masked, "
                "dropped or erased, or a conflict row on its page names it and an open question", k61)
 
+    def holds_targets(r):
+        """What a field's 'holds ids of' points at: the things its links go to, or n/a."""
+        ids = [i for i in ids_in(r["holds ids of"]) if shape(i) == "link"]
+        return ", ".join(sorted(links[i]["to"].strip() for i in ids if i in links)) or "n/a"
+
+    def conflict_names(fid, key):
+        for c in B["conflicts"].values():
+            text = " ".join(v for k, v in c.items() if not k.startswith("_"))
+            if fid in ids_in(text) or f"`{key}`" in text:
+                return True
+        return False
+
     def k62():
+        # One stored name was declared as a list, as json and as an id on 3 pages, and the check
+        # passed (#902). A stored shape is hard to change after creation, so this blocks.
         by_key = defaultdict(list)
-        for fid, r in fields.items():
+        for fid, r in sorted(fields.items()):
             key = re.sub(r"[`\s]", "", r["stored as"]).split(".")[-1].split("[")[0]
-            if r["type"] == "json" and re.search(r"tree|filter|rules?$", key):
-                by_key[key].append(fid)
-        return [f"{key}: " + ", ".join(f"{f} personal {fields[f]['personal']}" for f in sorted(fs))
-                for key, fs in sorted(by_key.items()) if len({fields[f]["personal"] for f in fs}) > 1]
-    add("K62", "a rule tree or filter list stored on 2 or more things has the same personal mark on each", k62)
+            by_key[key].append(fid)
+        bad = []
+        for key, fs in sorted(by_key.items()):
+            if len({thing_of(f) for f in fs}) < 2 or any(conflict_names(f, key) for f in fs):
+                continue
+            if any(fields[f]["type"] == "json" for f in fs):
+                bad.append(f"`{key}` is json on {', '.join(sorted(thing_of(f) for f in fs))}: the same JSON shape "
+                           "stored on 2 things is a thing of its own (STRUCTURE.md, How things are split)")
+                continue
+            marks = {(fields[f]["type"], fields[f]["personal"], holds_targets(fields[f])) for f in fs}
+            if len(marks) > 1:
+                bad.append(f"`{key}`: " + "; ".join(f"{f} is {fields[f]['type']}, personal {fields[f]['personal']}, "
+                                                    f"holds ids of {holds_targets(fields[f])}" for f in fs)
+                           + " (or add a conflict row that names the field)")
+        return bad
+    add("K62", "a stored name on 2 or more things has the same type, personal mark and 'holds ids of' on each, "
+               "or a conflict row names it; a json shape on 2 things is split into a thing", k62)
 
     personal_of = defaultdict(list)
     for fid, r in fields.items():
@@ -1396,7 +1461,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             if fm.get("kind") == "feature" and fm.get("depth") not in ("small", "medium", "full", "unknown"):
                 bad.append(f"{rel}: depth '{fm.get('depth')}'")
         return bad
-    add("K32", "every feature has a depth; feature, kinds, screens and front pages hold no rule, ripple or part-way row", k32)
+    add("K32", "every feature has a depth; feature, kinds, screens and front pages hold no rule, ripple or part-way row "
+               "(a conventions page holds rules that hold on every screen)", k32)
 
     # ---- prose: one home per sentence, and counts that match their lists
     add("K42", "no sentence (a rule or any other) is written, or nearly copied, as prose on two pages",
@@ -2083,28 +2149,39 @@ def show(res, full=False, stream=sys.stdout):
 
 
 def git_changed_since(ref, root):
-    """The pages git says changed since ref, as paths relative to root (the book folder)."""
-    try:
-        res = subprocess.run(["git", "diff", "--name-only", "--relative", ref, "--", "."],
-                              cwd=root, capture_output=True, text=True)
-    except FileNotFoundError:
-        print("git is not installed; use --changed instead", file=sys.stderr)
-        sys.exit(2)
-    if res.returncode != 0:
-        print(f"git diff --name-only {ref} failed: {res.stderr.strip()}", file=sys.stderr)
-        sys.exit(2)
-    return [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
+    """Every file git says changed since ref, in the whole repo: a page of the book as a path relative
+    to root (the book folder), any other file as an absolute path (compute_scope adds the pages that
+    quote it)."""
+    def git(*args):
+        try:
+            res = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+        except FileNotFoundError:
+            print("git is not installed; use --changed instead", file=sys.stderr)
+            sys.exit(2)
+        if res.returncode != 0:
+            print(f"git {' '.join(args)} failed: {res.stderr.strip()}", file=sys.stderr)
+            sys.exit(2)
+        return res.stdout
+    top = git("rev-parse", "--show-toplevel").strip()
+    book = os.path.realpath(root)
+    out = []
+    for ln in git("diff", "--name-only", ref).splitlines():
+        if ln.strip():
+            full = os.path.realpath(os.path.join(top, ln.strip()))
+            rel = os.path.relpath(full, book)
+            out.append(full if rel.startswith("..") else rel.replace(os.sep, "/"))
+    return out
 
 
 def normalize_changed_path(root, p):
-    """A --changed path as the person typed it: relative to the current folder, if a file there
-    exists, else already relative to the book folder (the shape --changed-since gives)."""
+    """A --changed path as the person typed it: absolute, or relative to the current folder if a file
+    there exists, else already relative to the book folder. A page of the book comes back relative to
+    the book folder; any other file comes back absolute, even when it was deleted."""
     p = p.strip().replace(os.sep, "/")
-    ap = p if os.path.isabs(p) else os.path.abspath(p)
-    if os.path.exists(ap):
-        rel = os.path.relpath(ap, os.path.abspath(root)).replace(os.sep, "/")
-        if not rel.startswith(".."):
-            return rel
+    if os.path.isabs(p) or os.path.exists(p):
+        ap = os.path.realpath(p)
+        rel = os.path.relpath(ap, os.path.realpath(root)).replace(os.sep, "/")
+        return ap if rel.startswith("..") else rel
     return p.lstrip("/")
 
 
@@ -2122,8 +2199,8 @@ def main(argv=None):
     ap.add_argument("--changed", help="comma list of pages that changed, relative to the book folder; "
                                        "narrows the report to those pages and the pages that link to or from them")
     ap.add_argument("--changed-since", metavar="REF",
-                    help="use 'git diff --name-only' against this git ref to find the changed pages, "
-                         "instead of listing them with --changed")
+                    help="use 'git diff --name-only' against this git ref to find the changed files "
+                         "(pages, and code the pages quote), instead of listing them with --changed")
     a = ap.parse_args(argv)
     if not os.path.isdir(a.book):
         print(f"no such folder: {a.book}", file=sys.stderr)

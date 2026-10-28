@@ -6,6 +6,7 @@ repo's own `.claude/skills/`. So each app repo carries a copy:
     <app>/.claude/skills/<skill>/...     every skill, and skills/LINE.md
     <app>/.claude/scripts/...            this folder (settings.py, this script)
     <app>/.claude/product-book-copy.json the source repo and commit, and a hash of every file
+    <app>/.github/workflows/product-book-check.yml   templates/pr-check.yml: the check on every PR
 
 A skill says `<plugin>` for the plugin's folder: two folders above the skill's own folder. In
 the copy that is `<app>/.claude/`, so every `<plugin>/skills/...` and `<plugin>/scripts/...`
@@ -16,6 +17,8 @@ path still works.
                                                          was edited, added or removed by hand
 
 Never edit the copy. Change the skill in the plugin repo; its GitHub Action opens a PR here.
+The token that Action uses needs the Workflows permission, because the copy writes a file in
+.github/workflows/; without it GitHub refuses the push, and a person adds that file by hand.
 """
 import argparse
 import hashlib
@@ -30,6 +33,7 @@ RECORD = "product-book-copy.json"
 SKIP_NAMES = {"__pycache__", ".DS_Store"}
 SKIP_SUFFIXES = (".pyc",)
 FOLDERS = ("skills", "scripts")  # copied to <app>/.claude/<folder>/
+WORKFLOWS = {"templates/pr-check.yml": ".github/workflows/product-book-check.yml"}  # plugin file -> app file
 
 
 def plugin_root():
@@ -80,7 +84,13 @@ def write_copy(app):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src / rel, target)
             hashes[rel] = sha(target)
-    record = dict(source_info(src), files=hashes,
+    workflows = {}
+    for rel, app_rel in WORKFLOWS.items():
+        target = app / app_rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / rel, target)
+        workflows[app_rel] = sha(target)
+    record = dict(source_info(src), files=hashes, workflows=workflows,
                   note="Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: "
                        "change the plugin repo, and its GitHub Action opens a PR here.")
     with open(dest / RECORD, "w") as f:
@@ -108,6 +118,11 @@ def check_copy(app):
             problems.append("edited by hand: .claude/%s" % rel)
     for rel in sorted(have - set(want)):
         problems.append("added by hand: .claude/%s" % rel)
+    for rel, digest in sorted(record.get("workflows", {}).items()):
+        if not (app / rel).is_file():
+            problems.append("missing: %s" % rel)
+        elif sha(app / rel) != digest:
+            problems.append("edited by hand: %s" % rel)
     return problems
 
 

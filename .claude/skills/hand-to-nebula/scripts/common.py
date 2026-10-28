@@ -141,6 +141,9 @@ TABLE_OF = {
 }
 ORDER_HEADER = ["wave", "brief", "agent", "side", "tasks", "waits on"]
 MAP_HEADER = ["task", "side", "brief"]
+# One list per slice or batch of what is known to go wrong before the briefs are split. Every brief
+# carries every row, so a builder whose files were not thought to have it still runs the search.
+HAZARD_HEADER = ["id", "hazard", "search"]
 BRIEF_KEYS = ["id", "agent", "side", "wave", "tasks", "proofs", "waits_on"]
 PLACEHOLDER = re.compile(r"<fill\b|\bTBD\b|\bTODO\b")
 KEEP_AS_IS = "keep as is"
@@ -343,13 +346,15 @@ def read_proofs(path):
 def read_briefs(path):
     """Parse nebula-brief.md into its order table, task map and briefs."""
     t = read(path)
-    out = {"fm": md.front_matter(t), "order": [], "map": [], "briefs": [], "bad": [], "text": t}
+    out = {"fm": md.front_matter(t), "order": [], "map": [], "hazards": [], "briefs": [], "bad": [], "text": t}
     for tb in md.tables(t):
         h = tb["header"]
         if h == ORDER_HEADER:
             out["order"] += tb["rows"]
         elif h == MAP_HEADER:
             out["map"] += tb["rows"]
+        elif h == HAZARD_HEADER:
+            out["hazards"] += tb["rows"]
         for line, raw in tb["bad"]:
             out["bad"].append(f"line {line}: row has the wrong number of cells")
     parts = re.split(r"^## (?=brief\.)", t, flags=re.M)

@@ -19,6 +19,9 @@ import md  # noqa: E402  (write-prd)
 from ids import shape, thing_of, action_of  # noqa: E402,F401  (write-prd)
 from parse import SRC, parse, sections  # noqa: E402,F401  (write-prd)
 
+sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
+from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
+
 # ---- the shapes of the files this skill writes -------------------------------------------
 
 TODAY_HEADINGS = ["1. The ask", "2. Rows it touches", "3. Code read", "4. What the code does now",
@@ -85,13 +88,11 @@ def read(path):
 # ---- sources ------------------------------------------------------------------------------
 
 def code_aliases(inv, inv_dir="."):
-    """alias -> folder, from the inventory's sources. These are the code roots. A relative root
-    is read from the inventory file's folder."""
+    """alias -> folder, from the inventory's sources. These are the code roots (roots.find_root)."""
     out = {}
     for s in (inv or {}).get("sources", []):
         if s.get("alias"):
-            root = os.path.expanduser(s["root"])
-            out[s["alias"]] = root if os.path.isabs(root) else os.path.normpath(os.path.join(inv_dir, root))
+            out[s["alias"]] = find_root(s["root"], inv_dir)
     return out
 
 

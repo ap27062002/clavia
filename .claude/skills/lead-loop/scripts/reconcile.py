@@ -186,10 +186,12 @@ def ticket_text_drift_of(text, book):
     retired_cited = [{"cited": cid, "live_id": retired_map[cid]} for cid in cited if cid in retired_map]
 
     contradicts = []
-    question = common.pm_question.find_pm_question(text)
-    book_option = _book_answer_option(question["options"]) if question else None
-    if book_option:
-        for cid in cited:
+    for question in common.pm_question.find_pm_questions(text):
+        book_option = _book_answer_option(question["options"])
+        if not book_option:
+            continue
+        # a question about one id is checked against that id's decision only
+        for cid in ([question["about"]] if question["about"] in cited else cited):
             if cid in retired_map:
                 continue  # already reported above; a dead id's decision is not live evidence
             meta = common.fix_group_sync_atlas.book_rule_meta(book, cid)

@@ -72,7 +72,7 @@ class Args:
 
     DEFAULTS = {"changes": "", "confirms": "", "status": "", "question": None,
                 "title": None, "question_text": None, "reason": None, "slug": None,
-                "force": False, "own_words": ""}
+                "force": False, "own_words": "", "about": "", "book": ""}
 
     def __init__(self, **kw):
         self.__dict__.update(self.DEFAULTS)
@@ -140,8 +140,8 @@ def test_answer_show_and_record():
     out = run_capturing(answer.cmd_show, Args(ticket=ticket_with_q))
     data = json.loads(out)
     check("show prints the question even though the book already has an answer",
-          "book says" in data["question"] or len(data["question"]) > 0)
-    check("show names the book's answer letter", data["book_answer_letter"] == "A")
+          len(data["questions"]) == 1 and len(data["questions"][0]["question"]) > 0)
+    check("show names the book's answer letter", data["questions"][0]["book_answer_letter"] == "A")
 
     raised = False
     try:
@@ -533,18 +533,21 @@ def test_sync_atlas_pm_question():
     delete_slice = next(s for s in result["slices"] if s["slice"] == "slice.widget-delete")
     clone_slice = next(s for s in result["slices"] if s["slice"] == "slice.widget-clone")
 
-    pmq_delete = sync_atlas.pm_question_for(delete_slice, gaps_by_id)
-    check("a slice needing a PM gets exactly one explicit question, never none (a ticket must never name no question)",
-          pmq_delete is not None)
+    pmqs_delete = sync_atlas.pm_question_for(delete_slice, gaps_by_id)
+    check("a slice with two door rows and one normal row gets one question per door row, never "
+          "one question over both (#920), and never none",
+          [q["book_id"] for q in pmqs_delete]
+          == ["widget.delete.r.in-use-locks", "widget.delete~holder.l.widget"])
+    pmq_delete = pmqs_delete[0]
     check("option A is always the book's answer, first",
           pmq_delete["options"][0]["letter"] == "A" and "(book's answer)" in pmq_delete["options"][0]["text"])
     check("option B is always keep today's behaviour",
           "today" in pmq_delete["options"][1]["text"].lower())
-    check("a slice with more than one gap also gets option C",
-          len(pmq_delete["options"]) == 3 and pmq_delete["options"][2]["letter"] == "C")
+    check("no option C 'do some gaps but not others': each question is one decision (#920)",
+          len(pmq_delete["options"]) == 2)
 
     pmq_clone = sync_atlas.pm_question_for(clone_slice, gaps_by_id)
-    check("a slice that needs no PM answer gets no PM question at all", pmq_clone is None)
+    check("a slice that needs no PM answer gets no PM question at all", pmq_clone == [])
 
     desc = sync_atlas.slice_description("widget", delete_slice, gaps_by_id)
     check("the slice's own Atlas description literally carries the PM question heading",
@@ -554,9 +557,81 @@ def test_sync_atlas_pm_question():
           "**PM question**" not in desc_clone)
 
     # The round-trip: what sync_atlas.py writes, pm_question.py must be able to read back.
-    read_back = pm_question.find_pm_question(desc)
-    check("pm_question.py can read back the question sync_atlas.py just wrote",
-          read_back is not None and read_back["book_answer_letter"] == "A")
+    read_back = pm_question.find_pm_questions(desc)
+    check("pm_question.py reads back every question sync_atlas.py just wrote, each about its "
+          "own row",
+          [q["about"] for q in read_back]
+          == ["widget.delete.r.in-use-locks", "widget.delete~holder.l.widget"]
+          and all(q["book_answer_letter"] == "A" for q in read_back))
+
+
+def test_one_question_one_decision():
+    """#920: one "history rows" question covered a staff name in an audit row and a contact's
+    own values in an activity row. One answer came back for two decisions that different
+    people make. The fixture book settles the two rows with two questions whose `who:` differ."""
+    book = os.path.join(FIXTURES, "book")
+    bundled = os.path.join(FIXTURES, "ticket-fix-10-one-question-two-rows.json")
+    split = os.path.join(FIXTURES, "ticket-fix-11-two-questions.json")
+
+    def refusal(func, args):
+        try:
+            run_capturing(func, args)
+        except SystemExit as exc:
+            return str(exc)
+        return None
+
+    msg = refusal(answer.cmd_show, Args(ticket=bundled, book=book))
+    check("show refuses one question over rows that two book questions settle (planted fault)",
+          msg is not None and "q.widget-history-staff-name (who: product owner)" in msg
+          and "q.widget-history-contact-values (who: privacy lead)" in msg)
+    check("that refusal says the two are not decided by the same person",
+          msg is not None and "not even decided by the same person" in msg)
+
+    with tempfile.TemporaryDirectory() as td:
+        msg = refusal(answer.cmd_record, Args(
+            ticket=bundled, pick="A", pm="pat@example.com", book=book,
+            slice="slice.widget-history", question="q.widget-history-staff-name",
+            out_dir=td, date="2026-10-25"))
+        check("record refuses one pick that would answer two book questions (planted fault)",
+              msg is not None and "need 2 decisions" in msg)
+        check("record wrote no answer file for the refused pick", os.listdir(td) == [])
+
+    data = json.loads(run_capturing(answer.cmd_show, Args(ticket=split, book=book)))
+    check("show prints both questions of a split ticket, each about its own rule",
+          [q["about"] for q in data["questions"]]
+          == ["widget.widget-history.r.staff-name", "widget.widget-history.r.contact-values"])
+
+    clean = run_capturing(answer.cmd_show, Args(ticket=os.path.join(FIXTURES, "ticket-fix-1.json"),
+                                                book=book))
+    check("the clean shape (one question, one book question, one who) is not refused",
+          len(json.loads(clean)["questions"]) == 1)
+
+    with tempfile.TemporaryDirectory() as td:
+        common_args = dict(ticket=split, pm="pat@example.com", book=book,
+                           slice="slice.widget-history", out_dir=td, date="2026-10-25")
+        msg = refusal(answer.cmd_record, Args(pick="A", question="q.widget-history-staff-name",
+                                              **common_args))
+        check("record on a two-question ticket with no --about refuses and names both",
+              msg is not None and "widget.widget-history.r.contact-values" in msg)
+
+        first = json.loads(run_capturing(answer.cmd_record, Args(
+            pick="A", about="widget.widget-history.r.staff-name",
+            question="q.widget-history-staff-name", **common_args)))
+        check("the first answer posts its comment but does not move the ticket yet",
+              first["move_to_status"] is None and first["clear_assignee"] is False
+              and first["still_open"] == ["widget.widget-history.r.contact-values"])
+        check("the first answer's comment names the question it answers",
+              "on `widget.widget-history.r.staff-name`" in first["comment_text"])
+
+        second = json.loads(run_capturing(answer.cmd_record, Args(
+            pick="A", about="widget.widget-history.r.contact-values",
+            question="q.widget-history-contact-values", **common_args)))
+        check("each question writes its own decision, with its own question id",
+              "--question q.widget-history-contact-values" in second["sync_atlas_decision_command"]
+              and first["answer_file"] != second["answer_file"])
+        check("once every question has its own pick, the ticket moves on",
+              second["move_to_status"] == "dev-todo" and second["clear_assignee"] is True
+              and second["still_open"] == [])
 
 
 def test_ask():
@@ -579,7 +654,7 @@ def test_ask():
         data = json.loads(out)
         check("ask.py writes the amended ticket to --out", os.path.isfile(out_path))
         check("ask.py names which rule id it drafted the question from",
-              data["drafted_from_rule"] == "widget.widget-delete.r.in-use")
+              data["drafted_from_rules"] == ["widget.widget-delete.r.in-use"])
 
         issue_after, text_after = answer.load_ticket(out_path)
         drafted = pm_question.find_pm_question(text_after)
@@ -595,7 +670,7 @@ def test_ask():
         # The whole point: a step that used to refuse this exact ticket now accepts it.
         show_out = run_capturing(answer.cmd_show, Args(ticket=out_path))
         check("answer.py show, which refused the original ticket, accepts the drafted one",
-              json.loads(show_out)["book_answer_letter"] == "A")
+              json.loads(show_out)["questions"][0]["book_answer_letter"] == "A")
 
         # Planted fault: a ticket with no book rule id anywhere in its text has nothing to
         # draft from. A version that invents generic options anyway, instead of refusing,
@@ -627,6 +702,20 @@ def test_ask():
         check("that refusal points at answer.py show, since there is nothing to draft",
               "answer.py show" in dup_msg)
 
+        # #920 planted fault: a hand-filed ticket naming two rules got one question drafted
+        # from the first rule only, so the second decision was never asked.
+        two_rules = os.path.join(td, "two-rules.json")
+        with open(two_rules, "w") as fh:
+            json.dump({"issue": {"identifier": "FIX-12", "title": "history rows",
+                                 "description": "About widget.widget-history.r.staff-name and "
+                                                "widget.widget-history.r.contact-values."}}, fh)
+        two_out = os.path.join(td, "two-rules-out.json")
+        run_capturing(ask.cmd_run, Args(ticket=two_rules, book=book, out=two_out))
+        _issue, two_text = answer.load_ticket(two_out)
+        check("ask.py drafts one question per rule id the ticket names, never one for all",
+              [q["about"] for q in pm_question.find_pm_questions(two_text)]
+              == ["widget.widget-history.r.contact-values", "widget.widget-history.r.staff-name"])
+
 
 def main():
     test_pm_question()
@@ -638,6 +727,7 @@ def main():
     test_add_feature()
     test_review_done()
     test_sync_atlas_pm_question()
+    test_one_question_one_decision()
     test_ask()
 
     print()

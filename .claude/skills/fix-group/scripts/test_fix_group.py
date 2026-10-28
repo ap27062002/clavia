@@ -324,6 +324,13 @@ def main():
     for section in sync_atlas.REQUIRED_BODY_SECTIONS:
         check(f"gadget-rename's body carries the '{section}' section",
               section in rename_create["args"]["description"])
+    check("a screen change's 'How to check it' names its screen-rows.md with address, input and exact text",
+          "slices/slice.gadget-rename/screen-rows.md" in rename_create["args"]["description"]
+          and "start address" in rename_create["args"]["description"])
+    widget_delete_create = next(c for c in creates if any(
+        f.get("textValue") == "slice.widget-delete" for f in c["args"].get("customFields", []) if "textValue" in f))
+    check("a backend-only change's 'How to check it' names no screen rows",
+          "screen-rows.md" not in widget_delete_create["args"]["description"])
 
     delete_create = next(
         c for c in gadget_calls if c["tool"] == "create_issue"
@@ -368,27 +375,53 @@ def main():
 
     pmq_no_book = sync_atlas.pm_question_for(delete_slice, gaps_by_id)
     check("with no --book, option A is exactly the gap row's own paraphrase, unlabeled",
-          pmq_no_book["options"][0]["text"] ==
+          pmq_no_book[0]["options"][0]["text"] ==
           "Build it as the book decided: A widget that anything names cannot be deleted. "
           "(book's answer)")
 
     pmq_with_book = sync_atlas.pm_question_for(delete_slice, gaps_by_id, book=FIXTURE_BOOK)
     check("with --book, option A reads the live decision's chosen text, not the gap row's "
           "paraphrase (the fixture decision deliberately uses different wording)",
-          "Block the delete and name every holder of the widget." in pmq_with_book["options"][0]["text"]
-          and "A widget that anything names cannot be deleted" not in pmq_with_book["options"][0]["text"])
+          "Block the delete and name every holder of the widget." in pmq_with_book[0]["options"][0]["text"]
+          and "A widget that anything names cannot be deleted" not in pmq_with_book[0]["options"][0]["text"])
     check("option A names the person who decided it",
-          "decided by jordan@example.com" in pmq_with_book["options"][0]["text"])
+          "decided by jordan@example.com" in pmq_with_book[0]["options"][0]["text"])
     check("option A cites the book's own reference quote, so the PM can check it",
-          "mk:pages/fixture/widget-in-use.md:12" in pmq_with_book["options"][0]["text"])
+          "mk:pages/fixture/widget-in-use.md:12" in pmq_with_book[0]["options"][0]["text"])
     check("the question text itself also carries the live decision, not the stale paraphrase",
-          "Block the delete and name every holder of the widget." in pmq_with_book["question"])
+          "Block the delete and name every holder of the widget." in pmq_with_book[0]["question"])
 
     pmq_privacy_book = sync_atlas.pm_question_for(privacy_slice, gaps_by_id, book=FIXTURE_BOOK)
     check("a recommendation decided by 'agent' is labelled as not reviewed by a named person, "
           "never shown with the plain '(book's answer)' wording a person-made pick gets",
           "recommended by an automated step, not yet reviewed by a named person"
-          in pmq_privacy_book["options"][0]["text"])
+          in pmq_privacy_book[0]["options"][0]["text"])
+
+    # ---- #920: two door rows in one slice get two questions, never one over both ----------
+    # A staff name in an audit row and a contact's own values in an activity row share a
+    # mechanism and need different answers. Before the fix this slice got one question, its
+    # option A borrowed from the first decided row, and an option C "do some but not others".
+    two_door_slice = {"slice": "slice.widget-mixed",
+                      "gaps": ["rule-differs:widget.delete.r.in-use-locks",
+                               "rule-differs:widget.delete.r.name-shown",
+                               "privacy:widget.history.audit"],
+                      "needs_pm": True, "severity": "privacy"}
+    two_qs = sync_atlas.pm_question_for(two_door_slice, gaps_by_id)
+    check("a slice with two door rows gets one question per door row, in gap order "
+          "(the normal row gets none)",
+          [q["book_id"] for q in two_qs] == ["widget.delete.r.in-use-locks", "widget.history.audit"])
+    check("each question's 'keep today' option is its own row's code, not the first row's",
+          two_qs[1]["options"][1]["text"] ==
+          "Keep today's behaviour: the whole record, including the email, is copied into history")
+    check("each question's 'book's answer' is its own row's, not a borrowed one",
+          "masks the owner's email" in two_qs[1]["options"][0]["text"])
+    check("no question offers 'do some of this slice's gaps but not others'",
+          all(len(q["options"]) == 2 for q in two_qs))
+    check("each question's text starts with its own book id, so a reader can tell them apart",
+          two_qs[1]["question"].startswith("`widget.history.audit`:"))
+    desc_two = sync_atlas.slice_description("widget", two_door_slice, gaps_by_id)
+    check("the ticket body carries one PM question heading per question",
+          desc_two.count("**PM question**") == 2)
 
     # ---- a missing Atlas key stops with a plain message, never a guessed id --------------
     with tempfile.TemporaryDirectory() as td:

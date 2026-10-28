@@ -58,10 +58,11 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 
 ## 5. Writes
 `<slice-dir>/tasks-review.md` from `templates/tasks-review.md`. Its front matter holds the verdict, the task count you saw and the range you saw.
+It also holds `judged:`, the hash of the plan you judged. Run `python3 <plugin>/scripts/judged.py <slice-dir>/tasks.md` when you decide, and copy its line. If `tasks.md` changes after that, `check.py --final` blocks: nobody judged the new plan.
 If you send the plan back, the planner fixes it, and a new size checker reviews the new plan.
 
 ## 6. Judged by
-- `check.py --final` needs your verdict `pass`, with a task count and range equal to `tasks.md` now.
+- `check.py --final` needs your verdict `pass`, with a task count, range and `judged:` hash equal to `tasks.md` now.
 - Each fault you write has a task or row id and evidence a person can open.
 - Later: if `prove` (S8) or `write-back` (S9) finds a row that no task built, the miss counts against this review.
 

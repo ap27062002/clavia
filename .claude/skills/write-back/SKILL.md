@@ -50,7 +50,8 @@ The shapes follow "Shapes every slice file must have" in `<plugin>/skills/LINE.m
 |---|---|---|
 | `chg.md` | check-today (S1) | one book ```` ```change ```` block with `id: chg.<date>.<slug>` and `decisions:`. If the file is a full change note (sections 1 to 3), it is used as it is; if not, `start.py` makes the note around the block |
 | `proofs.md` | write-proofs (S4) | a table with `id \| rule \| ...` (or `rules`), or ```` ```proof ```` blocks with `rows:` or `rules:` |
-| `proof-results.md` | prove (S8) | a table that starts `proof` and has a `result` column (`proof \| result \| evidence \| bug`; a `round` or `rule` column is used when there). Result is `pass`, `fail` or `not-run`. A fail row's `bug` cell is `bug: bug.<slug>: <what>`. Rows of earlier rounds stay, in order. Also its table `\| rule \| reached by \|`: rules the change reaches that no proof proves |
+| `proof.md` | dev-loop `pick` (short path) | read only when there is no `proofs.md`: the table `id \| rule \| oracle \| ...` of `<plugin>/skills/dev-loop/templates/proof.md` |
+| `proof-results.md` | prove (S8), or `start.py --test-run` (short path) | a table that starts `proof` and has a `result` column (`proof \| result \| evidence \| bug`; a `round` or `rule` column is used when there). Result is `pass`, `fail` or `not-run`. A fail row's `bug` cell is `bug: bug.<slug>: <what>`. Rows of earlier rounds stay, in order. Also its table `\| rule \| reached by \|`: rules the change reaches that no proof proves |
 | `bugs.md` | any step | a table `\| id \| step \| what \| source \| class \| why missed \| book change \| stop repeat \|`; id `bug.<slug>` (see `templates/bugs.md`). `class` is `code` (book right, code wrong) or `book` (book wrong or silent). A book bug also has `similar/<bug id>/` with its finder files and `similar-misses.md` |
 | `today.md` | check-today (S1) | front matter `slice_kind: bug` or `feature`; `bugs.py` reads it |
 | `release.md` | release-to-test (S7) | front matter `backend_refreshed` (when the released automations were exported into `<backend>/`) and `made_up` (yes only for a test run with no real build) |
@@ -79,6 +80,10 @@ write-back adds the slice's passed proofs there (write-proofs marks them `book: 
 ```
 python3 <plugin>/skills/write-back/scripts/start.py <book> <work>/slices/<slice-id>
 ```
+
+**Short path** (dev-loop, no `proofs.md` and no `proof-results.md`): add `--test-run <work>/test-runs/latest/results.json`.
+Each `run_tests.py` row names its rule, so start.py writes `proof-results.md` from it first: one row per proof of `proof.md`.
+A proof passes when every test row of its rules passed. One failed row makes it fail, with a `bug:` cell. No row, or an error, is `not-run`.
 
 It prints the counts: proofs passed, rules to move to `today`, bugs, gap rows to close, as-built folders.
 It writes the change note in `<book>/changes/open/`: the slice's `chg.md`, plus one `changed` row per rule a passed proof names.

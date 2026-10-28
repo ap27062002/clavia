@@ -71,10 +71,14 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
    again. `ask.py` itself refuses, naming exactly what is missing, when the ticket already has
    options (nothing to draft) or names no book rule id anywhere in its text (nothing to draft
    from -- a person adds the real id by hand).
-3. The PM picks a letter. `python3 <plugin>/skills/pm-loop/scripts/answer.py record --ticket ticket.json --pick <A|B|C>
-   --pm "<pm name>" --book <book> --slice <slice-id> --out-dir <work>/slices/<slice-id> --date
+   Pass `--book <book>` to `show`. A ticket holds one question per decision. `show` refuses a
+   question whose rows need two book questions, and names each one with its `who:`.
+3. The PM picks a letter for each question. `python3 <plugin>/skills/pm-loop/scripts/answer.py record --ticket ticket.json --pick <A|B>
+   [--about <book id>] --pm "<pm name>" --book <book> --slice <slice-id> --out-dir <work>/slices/<slice-id> --date
    <today>` writes the PM's own words to a small answer file and prints: the Atlas comment text,
    the exact `sync_atlas.py decision` command to run, and the status to move the ticket to.
+   Run `record` once per question, with `--about` naming it. The ticket moves on only after the
+   last one; until then `record` prints `move_to_status: null` and the questions still open.
    Three rules it will not bend:
    - **Design Todo only when there is something to design.** A "Screen" line may name a control
      and in the same breath say nothing visible changes ("not a new control"). Naming a screen
@@ -219,7 +223,7 @@ real ticket is fixed by hand).
 |---|---|
 | `scripts/common.py` | shared constants and readers; loads `fix-group`'s own `common.py` under a distinct module name so neither skill's plain `import common` ever resolves to the other's file |
 | `scripts/read_ticket.py` | Stage 0 -- turns a `fetch_issue_details` result into the ticket file every step below reads |
-| `scripts/pm_question.py` | reads the one PM question a ticket's text already carries, or returns `None` |
+| `scripts/pm_question.py` | reads every PM question a ticket's text carries, each with the book id it is about, or returns `[]` |
 | `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id |
 | `scripts/ask.py` | `ask` -- drafts lettered options onto a hand-filed ticket that states its question only as prose |
 | `scripts/answer.py` | `answer show` / `answer record` -- Stage 1 |

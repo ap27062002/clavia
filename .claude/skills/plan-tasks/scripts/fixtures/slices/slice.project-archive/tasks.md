@@ -26,9 +26,9 @@ status: draft
 | first range | 3 to 4 | size-first.json |
 
 ## 2. Build items
-| entity | layer | why it is touched | source |
-|---|---|---|---|
-| automation: Project CRUD | automation | the archive reads only the first 200 tasks before it cancels reminders | app:server/projects.py:18 "cancelled" |
+| entity | layer | why it is touched | source | inventory id |
+|---|---|---|---|---|
+| automation: Project CRUD | automation | the archive reads only the first 200 tasks before it cancels reminders | app:server/projects.py:18 "limit=200" | project-crud |
 
 ## 3. Tasks
 | id | task | side | entity | rows | proofs | needs | layer | agent | scale | waits on |
@@ -38,9 +38,9 @@ status: draft
 | task:recheck-archive-keeps-project | a screen test archives a project and sees its tasks still name it | test | test: archived project keeps its tasks | project.archive~task.l.project | proof.archive-keeps-project | task:archive-cancels-every-reminder | test | nebula:test-author-agent | none: one project, three tasks | none |
 
 ## 4. Rows that need no build
-| row | why no build | source | test task |
-|---|---|---|---|
-| project.archive~task.l.project | the code already keeps the project id on every task; the change does not touch it | see project.archive.r.tasks-stay | task:recheck-archive-keeps-project |
+| row | why no build | source | input that makes it run | test task |
+|---|---|---|---|---|
+| project.archive~task.l.project | the code already keeps the project id on every task; the change does not touch it | see project.archive.r.tasks-stay | archive project P1, which has 3 open tasks | task:recheck-archive-keeps-project |
 
 ## 5. Read limits
 <!-- start.py fills limit, where and reads. The planner fills handled by. -->

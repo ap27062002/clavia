@@ -61,6 +61,7 @@ Column rules for `tasks.md`:
 `nebula-brief.md` in the slice folder. Its shape is `templates/nebula-brief.md`:
 - front matter with `slice: <slice-id>`;
 - a build order table and a task map, under bold labels, not headings;
+- a `Known hazards` table (`id | hazard | search`) when something is known to go wrong before the split. Every brief carries every hazard, not only the briefs whose files are thought to have it;
 - **one `## brief.<n> · <title>` heading per Nebula agent call.** Every `##` heading in the file is a brief, so review-pack can count calls;
 - under each brief, a ```brief block (id, agent, side, wave, tasks, proofs, waits_on, and `questions` when a task waits on a person's answer) and six `###` sections, in this order: What to build, How to think about it, What to take care of, What not to touch, Proofs it must pass, Read-back evidence to return.
 
@@ -145,8 +146,9 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 | H13 | yes | one test task per test brief; one app per code app brief |
 | H16 | yes | a test brief's agent is the one the tasks.md row names; a proof with a `stored`, `api` or `run` part, or a setup needing the engine, a timer or a worker, has a test brief for automation-agent; a proof with no screen part has none for test-author-agent. It reads the files itself and never calls `test_agents` (`<plugin>/skills/LINE.md`, lesson 9) |
 | H17 | yes | every `q.` id a task waits on (tasks.md `waits on`) is in its brief's `questions` |
+| H18 | yes | every brief carries every row of the file's `Known hazards` table as a care row: the hazard id, its text word for word, and `search: <the exact search>` |
 | H14 | yes | the build order table and task map match the brief blocks |
-| H15 | yes, with `--results` | every build task (side backend, frontend or move) has a saved Nebula report, saved with our task id, with status ok and a read-back line; a move task's read-back never says rows were moved. Test tasks only with `--after-release` |
+| H15 | yes, with `--results` | every build task (side backend, frontend or move) has a saved Nebula report, saved with our task id, with status ok, a read-back line and an answer for each known hazard (`hazards: {<id>: <what the search returned>}`); a move task's read-back never says rows were moved. Test tasks only with `--after-release` |
 | R01 | report | proofs no brief names (plan-tasks left them without a task) |
 | R02 | report | backend briefs where every care is n/a |
 | R03 | report | build rows whose book status is unknown or conflict |

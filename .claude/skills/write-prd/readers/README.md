@@ -40,6 +40,9 @@ The shape is in `CONTRACT.md`. On top of it:
 - **Every row has a `source`**: `<alias>:<path>:<line> "<quote>"`.
   The alias names a root in `sources`. The quote is an exact piece of that line, with no `"` in it.
   `<plugin>/skills/write-prd/book/scripts/parse.py` reads this shape and nothing else.
+- **Every `sources[].root` is relative to the folder `inventory.json` is in**, never an absolute path.
+  An absolute path breaks once its worktree is removed. Call `roots.relative_roots(inv, out_dir)` (`readers/roots.py`) just before you write the file.
+  A step that reads a root calls `roots.find_root(root, inventory folder)`. It also finds an old absolute root again, under `git rev-parse --show-toplevel`.
 - **Ids follow `<plugin>/skills/write-prd/book/scripts/ids.py`.** Thing ids may not start with a reserved word (`kind`, `screen`, ...).
   Action words may not start with a part word (`f`, `s`, `keep`, ...).
 - **Same input, same output.** Sort every list. Two runs differ only in `made_at`.

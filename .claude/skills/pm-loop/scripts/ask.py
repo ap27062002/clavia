@@ -12,11 +12,12 @@ incident: 13 of 13 tickets refused, redone by hand, three rounds of questions to
 Drafts the same two-option shape `sync_atlas.py`'s `pm_question_for` writes for a loader-filed
 ticket -- option A the book's answer (marked, with its own provenance when the book has
 already decided it -- #841, #845), option B "keep today's behaviour" -- but from the ticket's
-own book rule id directly, since a hand-filed ticket has no gap row to read one from. For a
+own book rule ids directly, since a hand-filed ticket has no gap row to read one from. Each
+rule id the book carries gets its own question, never one for all of them (#920). For a
 rule the book has not decided yet, the two options are "Yes"/"No" against the open question's
 own words from the thing page's own table, never invented wording.
 
-Writes the drafted question onto the ticket's own description and refuses to write anything
+Writes the drafted questions onto the ticket's own description and refuses to write anything
 `pm_question.py` cannot read straight back -- the same shared definition both `ask.py` and
 `answer.py` read, never two. The pick itself stays the PM's call; this step only makes a pick
 possible to record.
@@ -120,19 +121,16 @@ def question_for_rule(book, rule_id):
                     {"letter": "A", "text": f"Yes -- {title}"},
                     {"letter": "B", "text": "No -- do not add this rule."},
                 ]
-            return {"question": question, "options": options, "rule_id": rule_id}
+            return {"question": f"`{rule_id}`: {question}", "options": options, "rule_id": rule_id}
     return None
 
 
-def draft_question(book, text):
-    """The first of this ticket's own rule ids that the book carries a page for -- the same
-    "first match wins, never guess among several" rule `pm_question_for` uses for a slice's
-    several gap rows. None when none of them resolve."""
-    for rid in sorted(set(RULE_ID_RE.findall(text))):
-        drafted = question_for_rule(book, rid)
-        if drafted:
-            return drafted
-    return None
+def draft_questions(book, text):
+    """One question for each of this ticket's own rule ids that the book carries a page for,
+    never one question for all of them: each rule is its own decision (#920), the same rule
+    `pm_question_for` follows for a slice's door gap rows. [] when none of them resolve."""
+    drafted = (question_for_rule(book, rid) for rid in sorted(set(RULE_ID_RE.findall(text))))
+    return [d for d in drafted if d]
 
 
 def cmd_run(args):
@@ -153,22 +151,24 @@ def cmd_run(args):
             "write its PM question directly."
         )
 
-    drafted = draft_question(args.book, text)
-    if drafted is None:
+    drafted = draft_questions(args.book, text)
+    if not drafted:
         sys.exit(
             f"refused: none of this ticket's own rule ids ({rule_ids}) have a page in "
             f"{args.book} -- there is nothing to draft an option from. Check the id is "
             "spelled the way the book spells it."
         )
 
-    new_text = "\n".join([
-        text.rstrip(), "", "**PM question**", drafted["question"],
-        *[f"{o['letter']}. {o['text']}" for o in drafted["options"]],
-    ]) + "\n"
+    lines = [text.rstrip()]
+    for d in drafted:
+        lines += ["", "**PM question**", d["question"],
+                  *[f"{o['letter']}. {o['text']}" for o in d["options"]]]
+    new_text = "\n".join(lines) + "\n"
 
     # Refuse to write a ticket this skill's own next step would also refuse -- the shape this
     # writes must be exactly the shape `pm_question.py` reads, never a close copy of it.
-    if pm_question.find_pm_question(new_text) is None:
+    read_back = pm_question.find_pm_questions(new_text)
+    if [q["about"] for q in read_back] != [d["rule_id"] for d in drafted]:
         sys.exit("refused: the drafted question did not round-trip through pm_question.py's "
                   "own reader; nothing was written. This is a bug in ask.py, not the ticket.")
 
@@ -180,7 +180,7 @@ def cmd_run(args):
 
     print(json.dumps({
         "ticket": issue.get("identifier"),
-        "drafted_from_rule": drafted["rule_id"],
+        "drafted_from_rules": [d["rule_id"] for d in drafted],
         "out": args.out,
         "atlas_write": ("update_issue: set the ticket's description to the amended text in "
                          f"{args.out} -- then read it back with `answer.py show` before "

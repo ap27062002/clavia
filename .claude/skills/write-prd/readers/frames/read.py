@@ -32,8 +32,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "book", "scripts"))
+sys.path.insert(0, os.path.dirname(HERE))
 
 from ids import FULL, RESERVED, shape, slug  # noqa: E402
+from roots import relative_roots  # noqa: E402
 
 ALIAS = "fig"
 FRAMES_FILE = "frames.md"
@@ -440,6 +442,7 @@ def main():
     with open(os.path.join(args.out, FRAMES_FILE), "w") as fh:
         fh.write("\n".join(reader.header() + reader.lines) + "\n")
     path = os.path.join(args.out, "inventory.json")
+    relative_roots(inv, args.out)
     with open(path, "w") as fh:
         json.dump(inv, fh, indent=1, ensure_ascii=False)
         fh.write("\n")

@@ -304,6 +304,7 @@ def main():
     test_join_fixes()
     test_check_g8()
     test_show_code()
+    test_screen_texts_built()
     test_merge_keeps_worse_severity()
 
     print()
@@ -953,6 +954,44 @@ def test_show_code():
         code, out = run("show_code.py", auto, "--check", "def run(x):")
         expect("holds a double quote" not in out and "<-- here" in out,
                "a real one-line, no-quote quote is found and not flagged", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_screen_texts_built():
+    """#740: the reader lists the words a screen builds on its own (inventory screen_texts). A book
+    screen text row whose words the screen nearly, not exactly, repeats is a candidate; a row the
+    screen shows word for word is not; a row the screen has no text for is not."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "## 7. Screen text that must match\nNone: the button says New invoice and nothing more.",
+             "## 7. Screen text that must match\n"
+             "| id | screen control | text shown | what really happens | rule | match |\n|---|---|---|---|---|---|\n"
+             "| invoice.create.t.in-use | screen.invoice-list.new-invoice | This customer has 2 open invoices and cannot be removed | "
+             "the clerk is told | n/a: screen words only | yes |\n"
+             "| invoice.create.t.saved | screen.invoice-list.new-invoice | Invoice saved | the clerk is told | n/a: screen words only | yes |\n"
+             "| invoice.create.t.exported | screen.invoice-list.new-invoice | Invoice exported as a file | the clerk is told | n/a: screen words only | yes |\n")
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["screen_texts"] = [
+            {"screen": "invoice-list", "kind": "error", "built_from": ["count"],
+             "text": "This customer has <count> open invoices and cannot be deleted",
+             "source": "app:web/InvoiceList.tsx:3 \"New invoice\""},
+            {"screen": "invoice-list", "kind": "toast", "built_from": [], "text": "Invoice saved",
+             "source": "app:web/InvoiceList.tsx:3 \"New invoice\""},
+        ]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("rule-differs:invoice.create.t.in-use" in got,
+               f"#740: a screen that builds its own copy of a message with one word changed is listed (got {sorted(got)})", out)
+        row = got.get("rule-differs:invoice.create.t.in-use") or {}
+        expect("cannot be deleted" in row.get("code_does", "") and row.get("source", "").startswith("app:web/InvoiceList.tsx"),
+               "#740: the row quotes the screen's own words and their source")
+        expect("rule-differs:invoice.create.t.saved" not in got, "#740: a screen that shows the book's exact words is not listed")
+        expect("rule-differs:invoice.create.t.exported" not in got, "#740: a book row the screen has no text for is not listed")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

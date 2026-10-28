@@ -88,6 +88,21 @@ def main():
     )
     check("fault: an unconfirmed gap row must not count towards short", out == "full" and rc == 1)
 
+    # --- planted fault 7 (#901): a new stored field in the change block, with no door word in the text
+    block = "```change\nid: chg.x\nadded: [{}]\nchanged: []\nremoved: []\n```\n"
+    rc, out, _ = run("slice.h", [one_gap("slice.h")], chg_text="share a list with another workspace\n\n"
+                     + block.format("list.f.shared-with"))
+    check("fault: an added field in the change block must be full", rc == 1 and out == "full")
+
+    # --- planted fault 8: a changed thing in the change block must be full too
+    rc, out, _ = run("slice.i", [one_gap("slice.i")], chg_text="tidy the list page\n\n" + block.format("list"))
+    check("fault: an added thing in the change block must be full", rc == 1 and out == "full")
+
+    # --- must pass: a change block that only adds a rule stays short
+    rc, out, _ = run("slice.j", [one_gap("slice.j")], chg_text="tidy the list page\n\n"
+                     + block.format("list.share.r.owner-only"))
+    check("pass: a change block with only a rule is still short", rc == 0 and out == "short")
+
     # --- --out saves the real decision to disk, so a plan's own claim can be checked
     # against it instead of trusted from memory.
     with tempfile.TemporaryDirectory() as d:
@@ -108,7 +123,7 @@ def main():
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print(f"size_slice.py: all checks passed (14 cases)")
+    print(f"size_slice.py: all checks passed (17 cases)")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+{
+ "issue": {
+  "identifier": "FIX-11",
+  "title": "widget history rows [slice.widget-history]",
+  "description": "What is wrong today\nwidget.widget-history.r.staff-name: the audit row has no staff name.\nwidget.widget-history.r.contact-values: the activity row keeps a deleted contact's values.\n\nWhat it should do\nKeep both history rows as the book says.\n\n**PM question**\n`widget.widget-history.r.staff-name`: this gap touches a one-way door (privacy). The book says: the audit row keeps the staff user's name.\nA. Build it as the book decided: the audit row keeps the staff user's name. (book's answer)\nB. Keep today's behaviour: the audit row has no staff name.\n\n**PM question**\n`widget.widget-history.r.contact-values`: this gap touches a one-way door (privacy). The book says: the activity row keeps a contact's own values.\nA. Build it as the book decided: the activity row keeps a contact's own values. (book's answer)\nB. Keep today's behaviour: the activity row keeps a deleted contact's values with no time limit.\n\n**How to check it**\nunknown\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM"
+ }
+}

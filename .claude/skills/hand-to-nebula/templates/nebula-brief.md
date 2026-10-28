@@ -18,6 +18,9 @@ status: draft
      care: the 6 cares are needed in every brief: read-limit, paging, tree-read, lock, history-name, hidden-json-link.
             Extra cares you may add: part-way, outside-send, version, mirror-file, permission, privacy, contract.
             A care line that is not "n/a: <reason>" needs a source: a code quote (alias:path:line "quote") or "see <book id>".
+     hazard: a fault known before the briefs are split, with the exact search that finds it. Every brief gets one care row
+            per hazard: care = the hazard id, for this build = the hazard text, source = "search: <the search>" (H18).
+            Each builder report answers it: "hazards": {"<id>": "<what the search returned>"} (H15).
      read with: a read the brief's own agent has (check.py holds the list per agent).
      Lines after an "EXAMPLE" note are made up (a billing app). Replace them. -->
 
@@ -32,6 +35,13 @@ One ## heading per Nebula agent call. Send them wave by wave. A brief waits for 
 |---|---|---|---|---|---|
 | 1 | brief.1 | nebula:automation-agent | backend | task.1 | nothing |
 | 2 | brief.2 | nebula:code-app-agent | frontend | task.2 | brief.1 |
+
+**Known hazards**
+
+<!-- EXAMPLE ROWS below. Leave the table out when no hazard is known. -->
+| id | hazard | search |
+|---|---|---|
+| hazard.1 | a list read stops at 100 rows | grep -rn "limit=100" server/ |
 
 **Every task and its brief**
 
@@ -80,6 +90,7 @@ waits_on: []
 | lock | a payment can land while the void runs; refuse if the status changed since the read | see invoice.void.k.same-time |
 | history-name | the voided event keeps the invoice number | see invoice.void.r.history-keeps-number |
 | hidden-json-link | n/a: no id inside JSON | n/a |
+| hazard.1 | a list read stops at 100 rows | search: grep -rn "limit=100" server/ |
 
 ### What not to touch
 

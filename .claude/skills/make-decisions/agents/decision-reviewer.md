@@ -68,9 +68,10 @@ Do the passes in this order. Each problem gets one finding row.
 - One pre-mortem line per outcome.
 - Round 2 and later: you rename the last `decisions-review.md` to `decisions-review-round-<n-1>.md` first. Then write `decisions-review.md` for round n, with `round: <n>` in the front matter and the title. Keep every earlier finding (status `fixed` or `open`, from your own re-check) and add your new findings.
 - Status is `open` or `fixed`, nothing else. You never write `## Open findings`; the main session does, after the last round.
+- `judged:` in the front matter: the hash of the outcomes you judged. When you finish, run `python3 <plugin>/scripts/judged.py <slice>/questions.md <each decision page of the slice>` and copy its line. If an outcome changes after that, `check.py --final` blocks: the version that ships was never reviewed. A revision that answers your round needs one more round.
 
 ## 6. Judged by
-- `scripts/check.py --final`: each count is at least the number it must cover; earlier rounds are kept as `decisions-review-round-<n>.md`; no blocking finding is still open, except one named under `## Open findings` after round 2.
+- `scripts/check.py --final`: `judged:` matches the outcomes now; each count is at least the number it must cover; earlier rounds are kept as `decisions-review-round-<n>.md`; no blocking finding is still open, except one named under `## Open findings` after round 2.
 - In tests: how many planted wrong doors and wrong quotes it finds.
 
 ## 7. Decides alone

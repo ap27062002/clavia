@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Planted faults for run_tests.py, against a fake backend. Run: python3 test_run_tests.py"""
+import contextlib
+import io
 import json
 import os
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "taskboard.product-book.json")
@@ -177,5 +179,60 @@ code = run_tests.main(["--mode", "draft", "--tests", d, "--out", out], call=fake
 summary = json.load(open(os.path.join(out, "results.json")))
 assert summary["leaked"] and summary["leaked"][0]["row"] == "r13" and "archived" in summary["leaked"][0]["leak"], summary
 print("ok    planted: a row's declared leak is named in the run's own summary")
+
+
+def fake_claim(automation, inputs, data_source):
+    """One queued job; a guarded claim lets exactly one caller win."""
+    if STORE.get("job") == "claimed":
+        return {"status": "refused"}
+    STORE["job"] = "claimed"
+    return {"status": "ok"}
+
+
+race = {"id": "r14", "rule": "job.claim.r.one-winner",
+        "steps": [{"input": {"worker": "A"}, "expect": {"status": "ok"}},
+                  {"input": {"worker": "B"}, "expect": {"status": "refused"}}]}
+STORE.clear()
+d = suite_dir([race])
+assert run_tests.main(["--mode", "draft", "--tests", d, "--out", tempfile.mkdtemp()], call=fake_claim) == 0
+print("ok    a race written as two steps passes in order, without testing the race")
+
+STORE.clear()
+d = suite_dir([dict(race, concurrent=True)])
+out = tempfile.mkdtemp()
+err = io.StringIO()
+with contextlib.redirect_stderr(err):
+    code = run_tests.main(["--mode", "draft", "--tests", d, "--out", out], call=fake_claim)
+assert code == 2 and STORE == {} and "r14" in err.getvalue() and "one after another" in err.getvalue(), (code, err.getvalue())
+print("ok    planted: a row marked concurrent is refused with exit 2, never run as a pass")
+
+
+def sign_in(files):
+    root = tempfile.mkdtemp()
+    os.makedirs(os.path.join(root, "app"))
+    for name, text in files.items():
+        open(os.path.join(root, "app", name), "w").write(text)
+    real_roots = run_tests.sign_in_roots
+    run_tests.sign_in_roots = lambda: [root]
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = run_tests.main(["--check-sign-in"])
+    finally:
+        run_tests.sign_in_roots = real_roots
+    return code, err.getvalue()
+
+
+code, err = sign_in({})
+assert code == 2 and "APP_AUTH_TOKEN" in err and "TEST_SESSION_COOKIE" in err, (code, err)
+print("ok    planted: the sign-in check with no credential exits 2 and names both missing ones")
+
+code, err = sign_in({".env": "APP_AUTH_TOKEN=t\n", ".env.local": "TEST_SESSION_HOST=app.example.com\nTEST_SESSION_COOKIE=c\n"})
+assert code == 2 and "app.example.com" in err and "test tenant" in err, (code, err)
+print("ok    planted: the sign-in check refuses a host that is not a test tenant")
+
+code, err = sign_in({".env": "APP_AUTH_TOKEN=t\n", ".env.local": "TEST_SESSION_HOST=taskboard.uat.example.com\nTEST_SESSION_COOKIE=c\n"})
+assert code == 0 and err == "", (code, err)
+print("ok    the sign-in check passes when both credentials are there for a test tenant")
 
 print("all run_tests tests passed")

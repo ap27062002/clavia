@@ -17,7 +17,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 FIX = os.path.join(HERE, "fixtures")
-SLICE = "slice.project-archive"
+SLICE = os.path.join("slices", "slice.project-archive")
 
 
 def copy():
@@ -134,6 +134,27 @@ FAULTS = [
      lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, eyes |")),
     ("a row in section 4 has no source", "P13",
      lambda b, s: edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |", "| trust me |")),
+    # #900: an id written from memory was never resolved against the code reader's inventory
+    ("a section 2 inventory id that inventory.json does not have", "P06",
+     lambda b, s: edit(os.path.join(s, T), "| project-crud |", "| project-delete |")),
+    ("a section 2 inventory id of another kind (a thing id on an automation)", "P06",
+     lambda b, s: edit(os.path.join(s, T), "| project-crud |", "| project |")),
+    ("a section 2 source quote that is not in its file", "P06",
+     lambda b, s: edit(os.path.join(s, T), '"limit=200"', '"limit=500"')),
+    ("no inventory.json in the work folder", "P06",
+     lambda b, s: os.remove(os.path.join(os.path.dirname(b), "inventory.json"))),
+    ("a section 4 code quote that is not in its file", "P13",
+     lambda b, s: edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |",
+                       '| app:server/projects.py:17 "tasks move to the archive" |')),
+    # #921: code read stood in for a run
+    ("a section 4 row names no input that makes the code run", "P13",
+     lambda b, s: edit(os.path.join(s, T), "| archive project P1, which has 3 open tasks |", "| |")),
+    # #921: a tested helper was reinvented beside the one that already did the job
+    ("a task makes a new helper and names no search", "P18",
+     lambda b, s: edit(os.path.join(s, T), "not only the first 200 |",
+                       "not only the first 200, through a new helper that pages the tasks |")),
+    ("a new section 2 item names no search", "P18",
+     lambda b, s: edit(os.path.join(s, T), "| project-crud |", "| new |")),
     ("a task's entity is not <kind>: <name>", "P06",
      lambda b, s: edit(os.path.join(s, T), "| test: archived project keeps its tasks |", "| the board |")),
     ("a task is too big for full depth", "P08",
@@ -208,6 +229,14 @@ def main():
     code, out = run("check.py", b, s)
     if code != 0:
         fails.append("without --final, a send-back review must only report:\n" + out)
+    # 5b. P15 blocks with --final when tasks.md changed after the review judged it (#903): same task
+    #     count and range, so only the judged: hash can see it
+    b, s = copy()
+    with open(os.path.join(s, T), "a") as f:
+        f.write("\nA line the planner added after the size check passed.\n")
+    code, out = run("check.py", b, s, "--final")
+    if code == 0 or not fired(out, "P15") or "changed after the review" not in out:
+        fails.append("P15 did not fire on a tasks.md edited after its review:\n" + out)
     # 6. a ripple proof locks an old rule that is not a row of the slice; the test task that names
     #    the proof may name that rule (P03), and P05 then finds the rule in the task's rows
     b, s = copy()
@@ -308,6 +337,19 @@ def main():
         fails.append("weigh.py --why must keep the move, the counts that moved and why, and pass P14:\n" + out + str(mv))
     else:
         print("ok: weigh.py --why keeps which counts moved and why")
+    # 16. must pass: a code quote in section 4 that is in its file, a new helper and a new item that name
+    #     their search
+    b, s = copy()
+    edit(os.path.join(s, T), "| see project.archive.r.tasks-stay |",
+         '| app:server/projects.py:17 "open tasks keep their project_id" |')
+    edit(os.path.join(s, T), "not only the first 200 |", "not only the first 200, through a new helper that pages "
+         "the tasks (searched: def page_ in app:server/) |")
+    edit(os.path.join(s, T), "| project-crud |", "| new, searched: archive_project in app:server/ |")
+    code, out = run("check.py", b, s)
+    if code != 0:
+        fails.append("a resolving code quote, and a new helper and item that name their search, must pass:\n" + out)
+    else:
+        print("ok: a resolving code quote, and a new helper and item that name their search, pass")
     # 11. every planted fault is caught
     for name, cid, plant in FAULTS:
         b, s = copy()

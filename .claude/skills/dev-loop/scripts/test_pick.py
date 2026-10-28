@@ -351,22 +351,32 @@ def main():
     # ---------------------------------------------------------------- review fix 2: a backend
     # item row with NO automation resolved, keyed by the hex id its source names -- not by a
     # screen id, and never one group per citing row for the SAME missing automation.
-    ok("review fix 2: a hex id named in the source, no automation found anywhere, keys the "
-       "group by 'missing automation <id>'",
-       pick.missing_automation_key("fe:data/callables.ts:1 \"6ad110665b46b51bd7b27198\"")
-       == "missing automation 6ad110665b46b51bd7b27198")
-    ok("review fix 2: the callable's own name joins the key when the SAME source line shows "
-       "one next to its id",
-       pick.missing_automation_key("fe:data/callables.ts:1 \"export const FOO = "
-                                    "{automationId: '6ad110665b46b51bd7b27198'}\"")
-       == "missing automation 6ad110665b46b51bd7b27198 (FOO)")
-    ok("review fix 2: a source naming no hex id at all gives no missing-automation key",
-       pick.missing_automation_key("fe:data/callables.ts:1 \"export const FOO = {\"") is None
-       and pick.missing_automation_key("") is None)
-    ok("review fix 2: two DIFFERENT book ids whose source names the SAME missing hex id key "
-       "the SAME string -- so they merge into one group, not two",
-       pick.missing_automation_key("fe:callables.ts:1 \"'6ad110665b46b51bd7b27198'\"")
-       == pick.missing_automation_key("fe:other.ts:9 \"automationId: '6ad110665b46b51bd7b27198'\""))
+    hexid = "6ad110665b46b51bd7b27198"
+    ok("automation_id_for: a hex id in the source is the automation the row names",
+       pick.automation_id_for({"source": f"fe:data/callables.ts:1 \"{hexid}\""}, {}) == (hexid, None))
+    ok("automation_id_for: the callable's name on the same line is kept as the label, not the key",
+       pick.automation_id_for({"source": f"fe:data/callables.ts:1 \"export const FOO = {{automationId: '{hexid}'}}\""},
+                              {}) == (hexid, "FOO"))
+    ok("automation_id_for: a source naming no hex id and no known callable names nothing",
+       pick.automation_id_for({"source": "fe:data/callables.ts:1 \"export const FOO = {\""}, {}) == (None, None)
+       and pick.automation_id_for({}, {}) == (None, None))
+    ok("#794: the hex inside an e_ data source id is not an automation id",
+       pick.automation_id_for({"source": f"fe:data/callables.ts:2 \"id: 'e_{hexid}',\""}, {}) == (None, None))
+    ok("#794: a hex id only in code_does is found when the source has none",
+       pick.automation_id_for({"source": "fe:people.ts:4 \"deletePerson(id)\"",
+                               "code_does": f"the app calls automation {hexid}, which has no file"}, {})
+       == (hexid, None))
+    ok("#794: NAME.automationId is looked up in the app's callables",
+       pick.automation_id_for({"source": "fe:fieldOptions.ts:9 \"FIELD_OPTION_WRITE.automationId,\""},
+                              {"FIELD_OPTION_WRITE": hexid}) == (hexid, "FIELD_OPTION_WRITE"))
+    callables_dir = tempfile.mkdtemp()
+    with open(os.path.join(callables_dir, "callables.ts"), "w") as f:
+        f.write('export const FIELD_OPTION_WRITE = {\n  id: "e_6ad151ee674d73589391ca8d",\n'
+                '  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3156},\n'
+                f'  automationId: "{hexid}",\n}}\n')
+    ok("#794: callable_ids reads each binding's name and automation id from callables.ts",
+       pick.callable_ids(callables_dir) == {"FIELD_OPTION_WRITE": hexid}
+       and pick.callable_ids(tempfile.mkdtemp()) == {})
 
     ok("review fix 2: with no hex id in its source, a backend item row keys by its own action "
        "id (ids.action_of)",
@@ -570,6 +580,52 @@ def main():
        "specific reason, never swept into any missing-automation group",
        screen_stuck is not None and "screen row names no backend item" in screen_stuck["reason"])
 
+    # #794: one missing automation named by id, by callable name and only in code_does lands in ONE group
+    work_794 = gaps_dir_with([
+        gap("slice.option-delete", "field-option.delete", kind="missing-action",
+            source=f"fe:data/callables.ts:1 \"automationId: '{EID}'\""),
+        gap("slice.option-edit", "field-option.edit", kind="missing-action",
+            source="fe:fieldOptions.ts:9 \"FIELD_OPTION_WRITE.automationId,\""),
+        gap("slice.option-picklist", "field-option.delete-picklist", kind="missing-action",
+            source="fe:fieldOptions.ts:30 \"removePicklist(id)\"", code_does=f"calls automation {EID}, no file"),
+    ])
+    groups_794, ungrouped_794 = pick.build_batch(
+        [{"ticket": "T-OPT-1", "slice": "slice.option-delete"}, {"ticket": "T-OPT-2", "slice": "slice.option-edit"},
+         {"ticket": "T-OPT-3", "slice": "slice.option-picklist"}],
+        work_794, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",),
+        callables={"FIELD_OPTION_WRITE": EID})
+    ok("#794: by id, by callable name and in code_does: one group, keyed by the id, named by the callable",
+       len(groups_794) == 1 and not ungrouped_794
+       and groups_794[0]["action"] == f"missing automation {EID}"
+       and groups_794[0]["automation_name"] == "FIELD_OPTION_WRITE"
+       and sorted(groups_794[0]["tickets"]) == ["T-OPT-1", "T-OPT-2", "T-OPT-3"])
+
+    # #791: another person's In Dev ticket builds the same automation, so this ticket is held back, naming it
+    work_791 = gaps_dir_with([
+        gap("slice.widget-a1", "widget.save.r.keep-name", source="be:x.ts:1 \"x\""),
+        gap("slice.gadget-b1", "gadget.move.r.x", source="be:y.ts:1 \"y\""),
+    ])
+    groups_791, ungrouped_791 = pick.build_batch(
+        [{"ticket": "T-A1", "slice": "slice.widget-a1"}, {"ticket": "T-B1", "slice": "slice.gadget-b1"}],
+        work_791, actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",),
+        in_dev={AID: ["MAR-296"]})
+    held = next((u for u in ungrouped_791 if u["ticket"] == "T-A1"), None)
+    ok("#791: a ticket on an automation another person's In Dev ticket builds is held back, naming that ticket",
+       held is not None and f"automation {AID} is In Dev on MAR-296" in held["reason"]
+       and find_group(groups_791, "automation", AID) is None)
+    ok("#791: a ticket on another automation is still grouped",
+       find_group(groups_791, "automation", BID) is not None
+       and find_group(groups_791, "automation", BID)["tickets"] == ["T-B1"])
+
+    # #743: the confirmer's keep_near guards reach the group's gaps, so the brief and the review can name them
+    guard = "fe:widgetUi.tsx:41 \"if (!widget.ownerId) return\""
+    work_743 = gaps_dir_with([dict(gap("slice.widget-k", "widget.save.r.keep-name", source="be:x.ts:1 \"x\""),
+                                   keep_near=[guard])])
+    groups_743, _ = pick.build_batch([{"ticket": "T-K", "slice": "slice.widget-k"}], work_743, actions_by_id,
+                                     automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",))
+    ok("#743: a gap row's keep_near is copied into its group's gaps entry",
+       find_group(groups_743, "automation", AID)["gaps"][0]["keep_near"] == [guard])
+
     # ---------------------------------------------------------- fix 2: a shared row is
     # never copied into more than one group
     work_f2 = gaps_dir_with([
@@ -692,6 +748,18 @@ def main():
         ok("fix 10: the written batch.json carries no unplaced_rows field any more -- an "
            "unplaced row now holds its WHOLE ticket back in ungrouped instead",
            "unplaced_rows" not in batch)
+        in_dev_path = os.path.join(d, "in_dev.json")
+        with open(in_dev_path, "w") as f:
+            json.dump([{"ticket": "OTHER-1", "slice": "slice.widget-delete"}], f)
+        rc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "pick.py"), "--tickets", tickets_path, "--out", out_path,
+             "--work", work, "--book", book_dir, "--inventory", inv_path, "--tests-dir", tests_dir,
+             "--app-data", d, "--workflow-dir", os.path.join(d, "no-such-workflow-dir"), "--in-dev", in_dev_path],
+            capture_output=True, text=True,
+        )
+        held = {u["ticket"]: u["reason"] for u in json.load(open(out_path))["ungrouped"]}
+        ok(f"#791: --in-dev holds back W-SAVE, whose automation OTHER-1 builds (stderr: {rc.stderr.strip()[-200:]})",
+           rc.returncode == 0 and "In Dev on OTHER-1" in held.get("W-SAVE", ""))
 
     print(f"all pick tests passed ({checks} checks)")
 

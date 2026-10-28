@@ -1,8 +1,9 @@
 """Shared by every plan-tasks script.
 
-It reuses two readers and never reads a book page or a cases file itself:
+It reuses three readers and never reads a book page or a cases file itself:
 - write-prd's book reader (parse.py, ids.py, md.py), for the book;
-- decide-cases' reader (read_cases, read_change), for cases.md and chg.md.
+- decide-cases' reader (read_cases, read_change), for cases.md and chg.md;
+- scan-gaps' source reader (aliases, quote_found), for inventory.json and code quotes.
 It holds the shape of tasks.md, the layers, the Nebula agent of each layer and the size sum.
 It is also the one home of the rule that picks a proof's test agent (test_agents). hand-to-nebula imports it.
 """
@@ -18,9 +19,10 @@ SKILL = os.path.dirname(HERE)
 SKILLS = os.path.dirname(SKILL)
 BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
 CASES_COMMON = os.path.join(SKILLS, "decide-cases", "scripts", "common.py")
-for need in (BOOK_SCRIPTS, CASES_COMMON):
+GAPS_COMMON = os.path.join(SKILLS, "scan-gaps", "scripts", "common.py")
+for need in (BOOK_SCRIPTS, CASES_COMMON, GAPS_COMMON):
     if not os.path.exists(need):
-        sys.exit(f"{need} not found. plan-tasks needs write-prd and decide-cases beside it.")
+        sys.exit(f"{need} not found. plan-tasks needs write-prd, decide-cases and scan-gaps beside it.")
 sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402  (write-prd)
@@ -32,6 +34,12 @@ cases_reader = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cases_reader)
 read_cases = cases_reader.read_cases      # cases.md -> {rows{id: row}, questions{id: block}, ...}
 read_change = cases_reader.read_change    # chg.md -> {added, changed, removed, ...}
+
+_spec = importlib.util.spec_from_file_location("scan_gaps_common", GAPS_COMMON)
+gaps_reader = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gaps_reader)
+source_aliases = gaps_reader.aliases      # (inventory, [book], inventory folder) -> {alias: folder}
+quote_found = gaps_reader.quote_found     # (source, aliases) -> None, or why the quote is not in its file
 
 # ---------------------------------------------------------------- words
 
@@ -72,15 +80,19 @@ Q_ID = re.compile(r"^q\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 TASKS_HEADINGS = ["1. Size", "2. Build items", "3. Tasks", "4. Rows that need no build", "5. Read limits",
                   "6. Notes for the person"]
 SIZE_HEADER = ["measure", "value", "source"]
-ITEM_HEADER = ["entity", "layer", "why it is touched", "source"]
+ITEM_HEADER = ["entity", "layer", "why it is touched", "source", "inventory id"]
 # the first 7 columns are the line's shape (LINE.md); the last 4 are plan-tasks' own
 TASK_HEADER = ["id", "task", "side", "entity", "rows", "proofs", "needs", "layer", "agent", "scale", "waits on"]
-NOBUILD_HEADER = ["row", "why no build", "source", "test task"]
+NOBUILD_HEADER = ["row", "why no build", "source", "input that makes it run", "test task"]
 LIMIT_HEADER = ["limit", "where", "reads", "handled by"]
 SIZE_MEASURES = ["feature", "depth", "rows to cover", "rows that need no build", "rows to build",
                  "proofs", "build items", "layers", "data moves",
                  "rows per task at most", "range", "first range"]
 REVIEW_VERDICTS = ["pass", "send-back"]
+# a task cell that says it makes a new helper; it must name the search it ran for one that exists
+MAKES_HELPER = re.compile(r"(?i)\b(?:new|adds?|makes?|writes?|creates?)\s+(?:an?\s+)?(?:new\s+)?(?:shared\s+)?"
+                          r"(?:helper|function|util\w*|hook|component)s?\b")
+SEARCHED = re.compile(r"(?i)\bsearched:\s*\S.*?\s+in\s+\S")
 # numbers in a rule sentence that say a read stops: "reads at most 500", "the first 200"
 RULE_LIMIT = re.compile(r"(?i)\b(?:at most|only|first|up to)\s+(?:the\s+)?(?:first\s+)?(\d{1,3}(?:,\d{3})*|\d{2,6})\b")
 
@@ -261,6 +273,26 @@ def rule_limits(B, rows):
             if v >= 50 and (v, rid) not in out:
                 out.append((v, rid))
     return out
+
+
+def inventory_path(slice_dir, given=None):
+    """<work>/inventory.json: a slice folder is <work>/slices/<slice-id>."""
+    return given or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(slice_dir))), "inventory.json")
+
+
+def ids_of_kind(inv, kind):
+    """The inventory ids a section 2 entity of this kind may name. A page or app names a screen or one of
+    its controls; a code app names the alias of its code root."""
+    if kind in ("object", "record"):
+        return {r["id"] for r in inv.get("things", []) if r.get("id")}
+    if kind == "automation":
+        return {r["id"] for r in inv.get("automations", []) if r.get("id")}
+    if kind in ("page", "app"):
+        controls = {r["id"] for r in inv.get("screen_controls", []) if r.get("id")}
+        return controls | {".".join(c.split(".")[:2]) for c in controls}
+    if kind == "code-app":
+        return {s["alias"] for s in inv.get("sources", []) if s.get("alias")}
+    return set()
 
 
 # ---------------------------------------------------------------- features.md

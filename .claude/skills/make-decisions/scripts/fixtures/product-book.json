@@ -1,5 +1,7 @@
 {
   "app": {"name": "Taskboard", "slug": "taskboard"},
   "folders": {"book": "book", "reference_docs": "reference"},
-  "reference": {"aliases": ["mk"], "name": "the sample docs", "floor_decision": "docs-are-the-reference"}
+  "reference": {"aliases": ["mk"], "name": "the sample docs", "floor_decision": "docs-are-the-reference"},
+  "platform": {"permanent": ["a field's type cannot change after the field is made",
+                             "a list field cannot be filtered"]}
 }

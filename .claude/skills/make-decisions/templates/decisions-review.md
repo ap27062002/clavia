@@ -3,6 +3,7 @@ slice: slice.<thing>-<slug>
 kind: decision-review
 round: <n: 1 or 2>
 reviewer: <agent name; it wrote no decision and no question of this slice>
+judged: <the hash python3 <plugin>/scripts/judged.py <slice>/questions.md <each decision page> prints>
 ---
 <!-- TEMPLATE for <book>-work/slices/<slice-id>/decisions-review.md, written by the fresh decision reviewer.
      Counts: check.py --final compares them with the outcomes. Each must be at least the number of outcomes

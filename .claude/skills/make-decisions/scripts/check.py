@@ -18,8 +18,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
+from judged import judged_fault  # noqa: E402
 from common import (answers_not_written, BOOK_SCRIPTS, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS, as_options,  # noqa: E402
-                    candidate_pages, default_ref_alias, door_tests, door_word_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
+                    candidate_pages, default_ref_alias, door_tests, door_word_faults, permanence_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
                     read, read_cases, read_decisions, read_hard_parts, read_questions, read_standing,
                     ref_path_of, reference_root, rule_texts_not_written, sections, shape_of_page, slice_id_of, steps_in,
                     topic_words, BLIND_DIR, BLIND_SECTION, read_blind)
@@ -174,6 +176,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
         door = o["b"].get("door", "").strip()
         if door != want:
             d7.append(f"{o['id']}: door is '{door}' but the tests say {want}")
+        d7 += permanence_faults(o["id"], o["b"])
     add("D7", True, "every outcome answers the 7 door tests, and any 'yes' makes it one-way", d7)
 
     # D8: no one-way door decided without the person
@@ -397,8 +400,8 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
 
     to_person = []
     if final:
-        faults, to_person = review_faults(slice_dir, outs)
-        add("D16", True, f"decisions-review.md: counts match, earlier rounds are kept, and no blocking finding is open "
+        faults, to_person = review_faults(slice_dir, outs, judged_paths(slice_dir, decs))
+        add("D16", True, f"decisions-review.md: judged: matches the outcomes now, counts match, earlier rounds are kept, and no blocking finding is open "
             f"(after round {LAST_ROUND}, one named under '## {OPEN_SECTION}' goes to the person)", faults)
 
     # reports
@@ -431,13 +434,23 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     return checks
 
 
-def review_faults(slice_dir, outs):
-    """D16 faults, and the findings handed to the person (open after the last round, under Open findings)."""
+def judged_paths(slice_dir, decs):
+    """The files the decision reviewer judges: questions.md and the slice's decision pages."""
+    return [os.path.join(slice_dir, "questions.md")] + [d["file"] for d in decs]
+
+
+def review_faults(slice_dir, outs, judged_files):
+    """D16 faults, and the findings handed to the person (open after the last round, under Open findings).
+    judged_files: what the review's judged: hash must still match (a revision after the last round is
+    never reviewed, #903)."""
     p = os.path.join(slice_dir, REVIEW)
     if not os.path.exists(p):
         return ["no decisions-review.md: run the fresh reviewer (agents/decision-reviewer.md)"], []
     t = read(p)
     counts, faults, to_person = {}, [], []
+    stale = judged_fault(md.front_matter(t).get("judged"), judged_files)
+    if stale:
+        faults.append(stale)
     try:
         rnd = int(md.front_matter(t).get("round", "").strip())
     except ValueError:

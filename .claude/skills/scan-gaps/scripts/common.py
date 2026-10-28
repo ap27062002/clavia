@@ -24,6 +24,9 @@ import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
 from parse import SRC, parse, sections  # noqa: E402,F401  (write-prd)
 
+sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
+from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
+
 KINDS = {
     "missing-action": "the target has an action the code does not have, or a button asks for a job the code does not do",
     "missing-screen-control": "the target has a screen control the code does not have",
@@ -44,7 +47,7 @@ KINDS = {
 SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
 STATUSES = ["candidate", "confirmed", "dropped"]
 ROW_KEYS = ["id", "kind", "book_id", "part", "target_says", "code_does", "source", "severity",
-            "slice", "status", "reason", "found_by", "hint"]
+            "slice", "status", "reason", "found_by", "hint", "keep_near"]
 UNPLACED = "unplaced"
 
 
@@ -96,14 +99,14 @@ def aliases(inv, book_dirs, inv_dir="."):
     """alias -> folder, from each book's README alias table and the inventory sources.
     The inventory wins: it was read fresh for this run, in whatever checkout (or worktree)
     the run is in, while a book's README alias table can be stale (todo.2).
-    A relative inventory root is read from the inventory file's folder."""
+    An inventory root is read with roots.find_root."""
     out = {}
     for d in book_dirs:
         if d and os.path.isdir(d):
             out.update(parse(d)["aliases"])
     for s in (inv or {}).get("sources", []):
         if s.get("alias"):
-            out[s["alias"]] = os.path.join(inv_dir, os.path.expanduser(s["root"]))
+            out[s["alias"]] = find_root(s["root"], inv_dir)
     return out
 
 

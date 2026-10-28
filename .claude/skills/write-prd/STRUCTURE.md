@@ -39,6 +39,8 @@ prd/
     kinds-<list>.md         closed lists (flow step kinds, filter kinds, activity types); each kind calls action ids
 
   screens/<menu area>.md    every screen control and the one action it calls (an index at the back)
+  conventions/<area>.md     rules that hold on every screen (how a date, an empty list, a refusal
+                            reason or a deleted linked item is shown); not one action on one thing
   decisions/dec.<date>.<slug>.md
   proofs.md                 one row per proof
   slices.md                 one trigger, one actor, one result you can see
@@ -71,6 +73,7 @@ prd/
 | Ripple row | `<action>~<link>` | `label.delete~checklist-item.l.label` |
 | Part-way row | `<action>~<state>` | `task.add-step~task-member.s.mid` |
 | Question, decision, proof, slice, change | `q.`, `dec.<date>.`, `proof.`, `slice.`, `chg.<date>.` | `q.task-add-step-past-the-end` |
+| Conventions page, its rule, its example | `conv.<area>`, `conv.<area>.r.<slug>`, `conv.<area>.x.<slug>` | `conv.screens.r.deleted-link-name` |
 Renames keep `old_ids:`. A removed row stays with `status: removed`.
 
 ## Written exactly once
@@ -82,6 +85,7 @@ Renames keep `old_ids:`. A removed row stays with `status: removed`.
 | The behaviour itself | one rule; every other row says `see <rule id>` |
 | A test many rules use ("can this email be sent?") | one named condition on the thing |
 | What a step kind does | the kind row calls action ids |
+| How every screen shows one kind of thing (a date, an empty list, a refusal reason, a deleted link) | one rule on a conventions page; a screen text row says `see <rule id>` |
 | Why a choice was made | one decision file |
 
 ## Rows: status and answers

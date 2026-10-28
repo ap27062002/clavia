@@ -12,6 +12,10 @@ status: draft
      Section 2: one row per object, automation, page or data move that must change.
        entity: <kind>: <name>. kind: object, automation, code-app, app, page, record.
        layer: object, automation, page, data move.
+       source: alias:path:line "quote", copied from the file. P06 opens the file and looks for the quote.
+       inventory id: the item's id, copied from <work>/inventory.json, never typed from memory: a thing id for
+       object or record, an automation id, a screen or control id for page or app, a source alias for code-app.
+       An item that does not exist yet: "new, searched: <pattern> in <folders>".
      Section 3: the first 7 columns are the line's shape (LINE.md, S5); hand-to-nebula reads them.
        id: task:<plain-words>. task: what must be true when it is done, in one sentence.
        side: backend (object, automation, data move), frontend (page), test (test). Never both.
@@ -26,7 +30,10 @@ status: draft
          Both: two test tasks, one per agent; or one automation-agent task when the screen only reads what the API returns.
        scale: paging, tree read, a limit number and what replaces it, or "none: <reason>".
        waits on: q. ids of a person's answer the task waits for, or "none".
+       A task that makes a new helper, function, hook or component says in its task cell
+       "searched: <pattern> in <folders>": the search you ran for one that already does the job.
      Section 4: rows the code already does as cases.md answers. source: alias:path:line "quote", or "see <book row id>".
+       input that makes it run: the record, route or test that makes that code run. Code read alone is not proof.
        test task: the test task that re-checks the row.
      Section 5: start.py lists every read limit; the planner fills "handled by": a task id whose scale names
        the number, or "left out: <reason>".
@@ -53,9 +60,9 @@ status: draft
 
 ## 2. Build items
 <!-- EXAMPLE ROW below. -->
-| entity | layer | why it is touched | source |
-|---|---|---|---|
-| automation: Project CRUD | automation | the archive must cancel waiting reminders | app:server/projects.py:40 "def archive_project(" |
+| entity | layer | why it is touched | source | inventory id |
+|---|---|---|---|---|
+| automation: Project CRUD | automation | the archive must cancel waiting reminders | app:server/projects.py:40 "def archive_project(" | project-crud |
 
 ## 3. Tasks
 <!-- EXAMPLE ROWS below. -->
@@ -66,9 +73,9 @@ status: draft
 
 ## 4. Rows that need no build
 <!-- EXAMPLE ROW below. -->
-| row | why no build | source | test task |
-|---|---|---|---|
-| project.archive~task.l.project | the code already keeps the project id on each task | see project.archive~task.l.project | task:recheck-archive-keeps |
+| row | why no build | source | input that makes it run | test task |
+|---|---|---|---|---|
+| project.archive~task.l.project | the code already keeps the project id on each task | see project.archive~task.l.project | archive project P1, which has 3 open tasks | task:recheck-archive-keeps |
 
 ## 5. Read limits
 <!-- start.py fills limit, where and reads. The planner fills handled by. -->

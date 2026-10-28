@@ -58,6 +58,7 @@ The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-ne
 
 - **write-prd's book reader** (`parse.py`, `ids.py`, `md.py`) for the book. plan-tasks never reads a book page itself.
 - **decide-cases' reader** (`read_cases`, `read_change`) for `cases.md` and `chg.md`, and its `find_limits.py` output `limits.md`. If decide-cases changes its shapes, plan-tasks follows.
+- **scan-gaps' source reader** (`aliases`, `quote_found`) to find each code alias and look for each quote in its file.
 - **Nebula's builder agents and kinds** (`nebula-change/references/task-kinds.md`), in the same kind-to-agent pairs as hand-to-nebula: `object` and `record` to `fde-agent`, `automation` to `automation-agent`, `code-app` to `code-app-agent`, `app` and `page` to `app-agent`. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
 - **The line's task shape** (`<plugin>/skills/LINE.md`, S5): the first 7 columns of the task table are `id | task | side | entity | rows | proofs | needs`. hand-to-nebula reads them.
 - **write-prd's way of working:** 8-part agent cards, scripts count, a fresh checker that wrote nothing.
@@ -91,6 +92,7 @@ All in `<work>/slices/<slice-id>/` unless said.
 | `limits.md` | decide-cases `scripts/find_limits.py` | yes; `check.py` blocks without it |
 | `today.md`, `hard-parts.md` | S1, S2 | read by the planner, not by scripts |
 | the book, with `part-0-front/features.md` | write-prd | yes |
+| `<work>/inventory.json` | write-prd's code reader | yes; P06 blocks without it (`--inventory <path>` points elsewhere) |
 
 **Rows to cover** are counted by `start.py`, never typed: every row of `cases.md` sections 3 to 7, every row id in `chg.md` (added, changed, removed) that is a rule, ripple, part-way, field, link, state, condition, history, keep, case or screen-text row, and the same from the `changes` of the slice's decisions.
 
@@ -159,15 +161,16 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P03 | yes | every task names at least one row or proof, and only rows and proofs of this slice. A `ripple` proof locks an old rule that is not a row to cover; a task that names the proof may also name that rule |
 | P04 | yes | every task has a layer, the side of that layer, an entity kind that layer may use, and the Nebula agent of that kind; each proof's test tasks go to the agents "Which agent runs a test" needs, read from the oracle parts, setup and action |
 | P05 | yes | every task names a proof that locks one of its rows; every proof has one test task, or two when it needs both test agents; a test task proves one proof |
-| P06 | yes | every entity is `<kind>: <name>`; a build or data move task's entity is in section 2; every section 2 entity has a task |
+| P06 | yes | every entity is `<kind>: <name>`; a build or data move task's entity is in section 2; every section 2 entity has a task. Each section 2 `inventory id` is an id of that kind in `<work>/inventory.json` (or `new`), and each source quote is found in its file. A name typed from memory fails here, not at build time |
 | P07 | yes | the task count is inside the range; the size table matches what the script counts |
 | P08 | yes | no build task names more rows than the depth allows; no re-check more than twice that |
 | P09 | yes | no two tasks build the same row on the same item |
 | P10 | yes | `needs` has no loop and names only tasks; object tasks come before tasks that share their rows; tests come after the tasks that build their rows; every `waits on` id is a question; every data move task waits on a one-way question (a data move rewrites stored rows: always a one-way door). With none, the slice goes to make-decisions (S3): the planner cannot add a question |
 | P11 | yes | every task has a scale need; every limit in `limits.md` and in the covered rules' sentences has a row in section 5, handled by a task whose scale names the number, or left out with a reason |
 | P12 | yes | the feature exists, its depth is known (chosen or proposed), and its part holds the slice's rows |
-| P13 | yes | every section 4 row says why, with a code quote or `see <book id>` |
+| P13 | yes | every section 4 row says why, with a code quote found in its file or `see <book id>`, and the input that makes that code run (a record, a route or a test). Code read alone is not proof |
 | P14 | yes | `size-first.json` exists; every row in its `moves` list has a why (`weigh.py --why`); an older file with no `moves` needs `range changed: <why>` in section 6 |
+| P18 | yes | a task that makes a new helper, function, hook or component, and a section 2 item marked `new`, says `searched: <pattern> in <folders>` |
 | P16 | yes | every row from `chg.md`, the decisions and `proofs.md` is in the book or added by `chg.md`; every decision `chg.md` names exists |
 | P15 | with `--final` | `tasks-review.md` says pass, by an agent that is not the planner, for this task count and range |
 | R01 | report | rules to build that no proof locks |

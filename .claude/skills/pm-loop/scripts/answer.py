@@ -5,9 +5,14 @@ names no question (SKILL.md "Must ask"; the old shape before `sync_atlas.py plan
 fixed to always write one -- kept here as a planted test case so this skill never trusts the
 live ticket to stay fixed).
 
-    python3 answer.py show --ticket ticket.json
-    python3 answer.py record --ticket ticket.json --pick A --pm "<pm name>" \\
+    python3 answer.py show --ticket ticket.json --book <book>
+    python3 answer.py record --ticket ticket.json --pick A [--about <book id>] --pm "<pm name>" \\
         --book <book> --slice <slice-id> --out-dir <dir> --date 2026-10-19
+
+A ticket can hold several questions, one per decision (#920). `record` takes one pick per
+question (`--about` names which), and moves the ticket out of Awaiting Customer only once every
+question has its own answer. Both calls refuse a question whose rows need more than one book
+question, naming each with its `who:`: one pick would give them all one reason.
 
 Neither call talks to Atlas. Like `sync_atlas.py`, this is a pure function from a ticket read to
 the exact next calls an agent must make: `show` only reads; `record` writes the PM's answer to a
@@ -72,17 +77,69 @@ def refuse_no_question(identifier):
     )
 
 
-def cmd_show(args):
+def load_questions(args):
     issue, text = load_ticket(args.ticket)
-    q = pm_question.find_pm_question(text)
-    if q is None:
+    questions = pm_question.find_pm_questions(text)
+    if not questions:
         refuse_no_question(issue.get("identifier"))
+    return issue, text, questions
+
+
+def book_questions_for(book, row_ids):
+    """{q.<id>: who} for every book question that settles one of row_ids: the ones a rule
+    block names in `questions: [...]`, and the ones whose own `blocks: [...]` names the row."""
+    found = {q for qs in questions_of_rules(book, row_ids).values() for q in qs}
+    who = {}
+    for root, _dirs, files in os.walk(book):
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            with open(os.path.join(root, name), encoding="utf-8", errors="replace") as fh:
+                for block in re.findall(r"```question\n(.*?)```", fh.read(), re.S):
+                    qid = re.search(r"^id:\s*(\S+)", block, re.M)
+                    if not qid:
+                        continue
+                    blocks = re.search(r"^blocks:\s*\[([^\]]*)\]", block, re.M)
+                    if blocks and set(b.strip() for b in blocks.group(1).split(",")) & set(row_ids):
+                        found.add(qid.group(1))
+                    w = re.search(r"^who:\s*(.+)$", block, re.M)
+                    who[qid.group(1)] = w.group(1).strip() if w else "unknown"
+    return {q: who.get(q, "unknown") for q in sorted(found)}
+
+
+def refuse_if_two_decisions(book, text, question, identifier):
+    """One ticket question gets one pick, and one pick writes one decision page. So the rows a
+    question covers must all be settled by the same book question (#920: one "history rows"
+    question covered a staff name and a contact's own values, which different people decide).
+    The rows are the question's own `about` id, or, on an older one-question ticket that names
+    none, every rule id in the ticket."""
+    rows = [question["about"]] if question["about"] else sorted(set(RULE_ID_RE.findall(text)))
+    settled_by = book_questions_for(book, rows)
+    if len(settled_by) < 2:
+        return
+    named = ", ".join(f"{q} (who: {w})" for q, w in settled_by.items())
+    whos = sorted(set(settled_by.values()))
+    sys.exit(
+        f"refused: {identifier or '?'} asks one question over rows that need "
+        f"{len(settled_by)} decisions: {named}."
+        + (f" They are not even decided by the same person: {whos}." if len(whos) > 1 else "")
+        + " One pick would write one reason for all of them. Split it into one PM question "
+        "per row (`sync_atlas.py plan --update` rewrites a loader-filed ticket that way; "
+        "`ask.py` drafts one per rule id for a hand-filed one), then ask each on its own."
+    )
+
+
+def cmd_show(args):
+    issue, text, questions = load_questions(args)
+    if args.book:
+        for q in questions:
+            refuse_if_two_decisions(args.book, text, q, issue.get("identifier"))
     print(json.dumps({
         "identifier": issue.get("identifier"),
         "title": issue.get("title"),
-        "question": q["question"],
-        "options": q["options"],
-        "book_answer_letter": q["book_answer_letter"],
+        "questions": [{"number": n + 1, **{k: q[k] for k in
+                                          ("about", "question", "options", "book_answer_letter")}}
+                      for n, q in enumerate(questions)],
     }, indent=2))
 
 
@@ -224,11 +281,71 @@ def questions_of_rules(book, rule_ids):
     return out
 
 
+def pick_question(questions, about, identifier):
+    """The index of the one question this pick answers. A ticket with several questions holds
+    several decisions, so `--about` must name which one; one pick never answers them all."""
+    if len(questions) == 1 and not about:
+        return 0
+    for n, q in enumerate(questions):
+        if about and about in (q["about"], str(n + 1)):
+            return n
+    labels = [q["about"] or str(n + 1) for n, q in enumerate(questions)]
+    sys.exit(
+        f"refused: {identifier or '?'} holds {len(questions)} question(s): {labels}. Pass "
+        f"--about with one of them. Each question is its own decision and gets its own pick "
+        f"(#920); run record once per question."
+    )
+
+
+def answer_path_for(out_dir, identifier, questions, n):
+    if len(questions) == 1:
+        return os.path.join(out_dir, f"{identifier}-answer.md")
+    return os.path.join(out_dir, f"{identifier}-{questions[n]['about'] or n + 1}-answer.md")
+
+
+def release_or_wait(status, out_dir, identifier, questions):
+    """The ticket leaves Awaiting Customer only once every question has its own answer file in
+    out_dir. Until then only the comment is posted, and the questions still open are named."""
+    still_open = [q["about"] or str(n + 1) for n, q in enumerate(questions)
+                  if not os.path.isfile(answer_path_for(out_dir, identifier, questions, n))]
+    if still_open:
+        return {
+            "move_to_status": None,
+            "still_open": still_open,
+            "clear_assignee": False,
+            "dev_category_field_update": None,
+            "atlas_write_order": [
+                "create_comment only: comment_text. The ticket stays in Awaiting Customer "
+                f"until every question has its own pick; still open: {still_open}"],
+        }
+    # `sync_atlas.py plan` put this ticket in the "Product" Dev Category and assigned it to
+    # the PM so it would sit in their own Awaiting Customer queue. Answering it moves the
+    # ticket out of the PM's hands into the dev/design queue, so both of those facts are now
+    # stale: a PM left as assignee makes the ticket look already picked up when no dev or
+    # designer has touched it, and "Product" is no longer the right Dev Category once a PM
+    # is no longer the one who must act on it (#756, the two things a PM kept forgetting to
+    # undo by hand when they moved a ticket to Dev Todo). `side` is not known at this point
+    # (it is filled once `tasks.md` exists, same as `sync_atlas.py`'s own `dev_category_for`),
+    # so this picks the same "unknown side" fallback that function already uses.
+    return {
+        "move_to_status": status,
+        "still_open": [],
+        "clear_assignee": True,
+        "dev_category_field_update": {
+            "fieldId": common.ATLAS_DEV_CATEGORY_FIELD,
+            "optionIds": [common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]],
+        },
+        "atlas_write_order": ATLAS_WRITE_ORDER,
+    }
+
+
 def cmd_record(args):
-    issue, text = load_ticket(args.ticket)
-    q = pm_question.find_pm_question(text)
-    if q is None:
-        refuse_no_question(issue.get("identifier"))
+    issue, text, questions = load_questions(args)
+    identifier = issue.get("identifier", "ticket")
+    n = pick_question(questions, args.about, identifier)
+    q = questions[n]
+    refuse_if_two_decisions(args.book, text, q, identifier)
+    about_note = f" on `{q['about']}`" if len(questions) > 1 and q["about"] else ""
 
     # #797: a decider who answers off-menu -- a third path, in their own words, matching none
     # of the ticket's lettered options -- has no route through a step that only accepts one of
@@ -279,24 +396,7 @@ def cmd_record(args):
     # sees why a ticket with a named control still went to Dev Todo.
     phrase_note = (f' (Screen names a control, but its own words say "{matched_phrase}" -- '
                     f"routed to {status}.)" if matched_phrase else "")
-
-    # `sync_atlas.py plan` put this ticket in the "Product" Dev Category and assigned it to
-    # the PM so it would sit in their own Awaiting Customer queue. Answering it moves the
-    # ticket out of the PM's hands into the dev/design queue, so both of those facts are now
-    # stale: a PM left as assignee makes the ticket look already picked up when no dev or
-    # designer has touched it, and "Product" is no longer the right Dev Category once a PM
-    # is no longer the one who must act on it (#756, the two things a PM kept forgetting to
-    # undo by hand when they moved a ticket to Dev Todo). `side` is not known at this point
-    # (it is filled once `tasks.md` exists, same as `sync_atlas.py`'s own `dev_category_for`),
-    # so this picks the same "unknown side" fallback that function already uses.
-    release_category_option = common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]
-    release_fields = {
-        "clear_assignee": True,
-        "dev_category_field_update": {
-            "fieldId": common.ATLAS_DEV_CATEGORY_FIELD,
-            "optionIds": [release_category_option],
-        },
-    }
+    answer_path = answer_path_for(args.out_dir, identifier, questions, n)
 
     # A PM pick is not always a new decision. When the ticket's own option A is marked
     # "(book's answer)", the book has already decided that door; picking A confirms it and
@@ -306,19 +406,17 @@ def cmd_record(args):
     # still written, no second decision page is.
     if args.confirms:
         os.makedirs(args.out_dir, exist_ok=True)
-        answer_path = os.path.join(args.out_dir, f"{issue.get('identifier', 'ticket')}-answer.md")
         with open(answer_path, "w", encoding="utf-8") as fh:
             fh.write(pick_text + "\n")
         print(json.dumps({
             "ticket": issue.get("identifier"),
+            "about": q["about"],
             "picked": pick_letter,
             "confirms_existing_decision": args.confirms,
             "answer_file": answer_path,
-            "atlas_write_order": ATLAS_WRITE_ORDER,
-            "move_to_status": status,
             "rule_ids_named_by_the_ticket": rule_ids,
-            **release_fields,
-            "comment_text": (f"PM decision ({args.pm}, {args.date}): picked {pick_letter}. "
+            **release_or_wait(status, args.out_dir, identifier, questions),
+            "comment_text": (f"PM decision ({args.pm}, {args.date}){about_note}: picked {pick_letter}. "
                               f"{pick_text} This confirms the book's existing decision "
                               f"`{args.confirms}`; no new decision page is written.{phrase_note}"),
             "decisions_taken_row": (f"| {args.confirms} | one-way | confirmed by the PM: "
@@ -346,7 +444,6 @@ def cmd_record(args):
         )
 
     os.makedirs(args.out_dir, exist_ok=True)
-    answer_path = os.path.join(args.out_dir, f"{issue.get('identifier', 'ticket')}-answer.md")
     with open(answer_path, "w", encoding="utf-8") as fh:
         fh.write(pick_text + "\n")
 
@@ -369,22 +466,21 @@ def cmd_record(args):
         + (f' --changes "{changes_arg}"' if changes_arg else "")
     )
     comment = (
-        f"PM decision ({args.pm}, {args.date}): off-menu answer, in the decider's own words "
-        f"(none of this ticket's lettered options): {pick_text}{phrase_note}"
+        f"PM decision ({args.pm}, {args.date}){about_note}: off-menu answer, in the decider's "
+        f"own words (none of this ticket's lettered options): {pick_text}{phrase_note}"
         if pick_letter is None else
-        f"PM decision ({args.pm}, {args.date}): picked {pick_letter}. {pick_text}{phrase_note}"
+        f"PM decision ({args.pm}, {args.date}){about_note}: picked {pick_letter}. {pick_text}{phrase_note}"
     )
 
     print(json.dumps({
         "ticket": issue.get("identifier"),
+        "about": q["about"],
         "picked": pick_letter or "off-menu",
         "answer_file": answer_path,
         "sync_atlas_decision_command": sync_cmd,
-        "atlas_write_order": ATLAS_WRITE_ORDER,
-        "move_to_status": status,
         "rule_ids_named_by_the_ticket": rule_ids,
         "changes_passed": [c.strip() for c in changes_arg.split(",") if c.strip()],
-        **release_fields,
+        **release_or_wait(status, args.out_dir, identifier, questions),
         "comment_text": comment,
     }, indent=2))
 
@@ -395,10 +491,17 @@ def main():
 
     s = sub.add_parser("show")
     s.add_argument("--ticket", required=True)
+    s.add_argument("--book", default="",
+                   help="when given, show refuses a question whose rows need more than one "
+                        "decision (#920), naming the book questions and who decides each")
     s.set_defaults(func=cmd_show)
 
     r = sub.add_parser("record")
     r.add_argument("--ticket", required=True)
+    r.add_argument("--about", default="",
+                   help="the book id (or number) of the one question this pick answers. "
+                        "Required when the ticket holds more than one question: record takes "
+                        "one pick per question, never one pick for all")
     r.add_argument("--pick", default="",
                     help="one of the ticket's own lettered options. Exactly one of --pick or "
                          "--own-words is required")

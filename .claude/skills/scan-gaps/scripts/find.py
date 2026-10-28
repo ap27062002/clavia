@@ -517,6 +517,41 @@ class Finder:
                              "the screen's own text does not match what the action really does (match: no)",
                              source=r.get("source", ""), cited_rule=r.get("rule"))
 
+    def screen_texts_built(self):
+        """A screen builds its own copy of a message (a toast, an error, a tip; the reader lists
+        them under inventory `screen_texts`), and the book has a screen text row for the same
+        screen whose words are nearly, not exactly, the same (#740). A backend fix lands and the
+        screen keeps showing its old words; nothing compared the two until a person opened a
+        browser. A row whose words the screen shows exactly, or a text the book has no row for,
+        is not a gap here."""
+        built = self.inv.get("screen_texts") or []
+        if not built:
+            return
+        by_screen = {}
+        for t in built:
+            by_screen.setdefault(t.get("screen", ""), []).append(t)
+        for rid, r in self.T.get("screen_texts", {}).items():
+            if action_of(rid) in self.missing:
+                continue
+            parts = (r.get("screen control") or "").strip().split(".")
+            screen = parts[1] if len(parts) >= 2 and parts[0] == "screen" else ""
+            want = text_words(r.get("text shown", ""))
+            if not want:
+                continue
+            close = None
+            for t in by_screen.get(screen) or built:
+                got = text_words(t.get("text", ""))
+                if words_match(want, got):
+                    close = None
+                    break
+                if close is None and words_close(want, got):
+                    close = t
+            if close:
+                self.new_or_fold("rule-differs", rid, f"screen text: \"{r.get('text shown', '')}\"",
+                                 f"the screen builds its own words, nearly the same: \"{close.get('text', '')}\" "
+                                 f"({close.get('kind', 'text')})", source=close.get("source", ""),
+                                 cited_rule=r.get("rule"))
+
     def page_text(self, aid):
         """The whole hand-written text of an action's page, lower case. `files` holds it
         with the script-written blocks already stripped, so a generated answer page's copy
@@ -571,6 +606,7 @@ class Finder:
         self.reader_gaps()
         self.catalogue_gaps()
         self.screen_text_mismatches()
+        self.screen_texts_built()
         self.sibling_concerns()
         if self.A:
             self.rules()
@@ -594,6 +630,25 @@ class Finder:
             if rid in covered and dec and dec.lower() != "none":
                 out.add(dec)
         return out
+
+
+def text_words(text):
+    """The words of a screen text, lower case; a `<name>`, `${expr}` or `{slot}` is one `*` that
+    matches any word."""
+    text = re.sub(r"<[^>]*>|\$\{[^}]*\}|\{[^}]*\}", " * ", text or "")
+    return re.findall(r"[a-z0-9']+|\*", text.lower())
+
+
+def words_match(want, got):
+    return len(want) == len(got) and all(a == b or "*" in (a, b) for a, b in zip(want, got))
+
+
+def words_close(want, got):
+    """Nearly the same words: the same length give or take 2, and at least half the words shared."""
+    a, b = {w for w in want if w != "*"}, {w for w in got if w != "*"}
+    if not a or not b or abs(len(want) - len(got)) > 2:
+        return False
+    return len(a & b) / len(a | b) >= 0.5
 
 
 def case_text(r):

@@ -96,6 +96,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 - `slice` is a slice id from the target book's `slices.md`. If no slice there holds the row, or the book has no `slices.md` yet, `find.py` suggests one: `slice.<thing>-<action>` (for example `slice.invoice-void`). The next step of the line picks gap rows by slice.
 - `reason` is needed when `status` is `dropped`, and on a confirmed `one-way-door` row as `cannot undo: <what is sent or lost for good>` (G10).
 - `hint` is where a seeded row came from, and where its evidence may be.
+- `keep_near` (optional) is a list, one line per guard, early return or why-comment the confirmer saw in its 20-line read around the quoted line, as `alias:path:line "quote"`. A fix of the gap must keep each one, or say why not. dev-loop's `pick.py` copies it into the group's gaps, the build brief lists it, and the review checks the diff does not remove it.
 
 ### Kinds
 
