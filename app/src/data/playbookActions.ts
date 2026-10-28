@@ -12,6 +12,12 @@
 
 import { useCallback } from 'react'
 
+import type {
+  ArchivePlaybookInput,
+  DuplicatePlaybookInput,
+  PublishPlaybookInput,
+  RestorePlaybookVersionInput,
+} from './automationTypes'
 import { type AutomationOutcome, useCallable } from './callable'
 import {
   ARCHIVE_PLAYBOOK,
@@ -71,7 +77,7 @@ export type RestoreResult = AutomationOutcome & {
  * at them should read from a caught `PublishResult` instead of this wrapper's throw.
  */
 export function usePublishPlaybook() {
-  const { call, isPending, error, reset } = useCallable<PublishResult>(
+  const { call, isPending, error, reset } = useCallable<PublishResult, PublishPlaybookInput>(
     PUBLISH_PLAYBOOK,
     'This playbook could not be published.',
   )
@@ -91,7 +97,7 @@ export function usePublishPlaybook() {
 
 /** Copy a playbook and its clauses as a new draft at version 1. */
 export function useDuplicatePlaybook() {
-  const { call, isPending, error, reset } = useCallable<DuplicateResult>(
+  const { call, isPending, error, reset } = useCallable<DuplicateResult, DuplicatePlaybookInput>(
     DUPLICATE_PLAYBOOK,
     'This playbook could not be duplicated.',
   )
@@ -128,7 +134,7 @@ export function useDuplicatePlaybook() {
  * happened — a toast reading "Deleted" after a downgrade is a lie the user acts on.
  */
 export function useArchivePlaybook() {
-  const { call, isPending, error, reset } = useCallable<ArchiveResult>(
+  const { call, isPending, error, reset } = useCallable<ArchiveResult, ArchivePlaybookInput>(
     ARCHIVE_PLAYBOOK,
     'This playbook could not be changed.',
   )
@@ -154,7 +160,7 @@ export function useArchivePlaybook() {
  * back in `kept_cited` — worth showing, since the restore did not fully undo.
  */
 export function useRestorePlaybookVersion() {
-  const { call, isPending, error, reset } = useCallable<RestoreResult>(
+  const { call, isPending, error, reset } = useCallable<RestoreResult, RestorePlaybookVersionInput>(
     RESTORE_PLAYBOOK_VERSION,
     'This version could not be restored.',
   )

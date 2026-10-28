@@ -1,0 +1,408 @@
+// The input types for every automation this app calls, as the AUTOMATION declares them —
+// snake_case or camelCase exactly as the platform names them, each value in its declared
+// type. `callables.ts`'s header points developers here; until this file existed, it
+// pointed at nothing.
+//
+// WHY THIS FILE EXISTS. The stored `parameters` in `callables.ts` are `{{ }}` templates, so
+// every value looks like a string there. It is not. A number field sent `String(n)` reaches
+// the automation as text, the run fails to cast it, and you get a 500 that typechecked and
+// built green. These types turn that into a compile error at the one place it can be
+// caught — where a wrapper builds its parameter map.
+//
+// ── READ THIS BEFORE REGENERATING ──
+//
+// You cannot rebuild this file from `describe_callable_workflow` alone without silently
+// destroying most of it. Of the 14 automations here, exactly ONE declares a JSON Schema
+// `enum`: `ARCHIVE_PLAYBOOK.action`. Every other closed set below was recovered by reading
+// the automation's Groovy body. A naive regeneration widens 15 unions to bare `string`,
+// the compile errors stop happening, and nobody notices until a run fails.
+//
+// So every union carries its provenance:
+//
+//   [contract enum]  declared in the automation's input schema. Safe.
+//   [body]           enforced by Groovy inside the automation; an off-list value is
+//                    REJECTED with an error. Recovered by reading the body.
+//   [body, lenient]  Groovy looks at it but does NOT reject — an off-list value silently
+//                    takes a default. The union is advisory; being wrong is quiet.
+//   [described]      named only in the contract's human-readable `description`. Weakest
+//                    evidence: enforcement unverified. Two automations are
+//                    `not-round-trippable`, so their bodies cannot be read at all.
+//
+// ── WHAT IS DELIBERATELY ABSENT ──
+//
+// The five retired intake automations (`intake.create_request`, `route_request`,
+// `check_details`, `change_status`, `post_activity`) are not here. LB-72 replaced them with
+// the Legal Intake set and LB-74 deletes them; typing them would be typing code that is
+// going away. The four `LEGAL_*` entries below are what the app calls now.
+
+/* ─────────────────────────── shared vocabularies ─────────────────────────── */
+
+/** Request type, as the LEGAL side stores it: Title Case, compared case-sensitively.
+ *  Our own UI uses snake_case codes and maps across — see `toLegalType` in intakeRecords.
+ *  [body] for Update Field, [described] for Create Request. */
+export type LegalRequestType =
+  | 'NDA'
+  | 'Contract review'
+  | 'Drafting'
+  | 'Advice'
+  | 'Termination'
+  | 'Privacy'
+  | 'Signature'
+
+/** The seven legal statuses. Our UI collapses drafting/negotiation/signature to
+ *  `progress` — see `LEGAL_TO_UI_STATUS`. [body] */
+export type LegalStatus =
+  | 'new'
+  | 'drafting'
+  | 'negotiation'
+  | 'waiting'
+  | 'signature'
+  | 'done'
+  | 'cancelled'
+
+/** [body] Note `counterparty`, which our own `waiting_on` picklist does not have. `''`
+ *  clears it. */
+export type LegalWaitingOn = 'requester' | 'counterparty' | 'legal' | ''
+
+/** [body] Empty is REJECTED here, unlike `waitingOn`. */
+export type LegalPaper = 'ours' | 'theirs'
+
+/** [described] Create Request only; includes `form` and `chat`, which our own `source`
+ *  picklist lacks. */
+export type LegalSource =
+  | 'slack'
+  | 'teams'
+  | 'outlook'
+  | 'gmail'
+  | 'jira'
+  | 'servicenow'
+  | 'salesforce'
+  | 'form'
+  | 'manual'
+  | 'chat'
+
+/** [described] How the route hands the request on. Our own codes are
+ *  `clavia | first | lawyer`; these are the Legal side's names for the same three. */
+export type LegalHandling = 'ai' | 'ai_then_lawyer' | 'lawyer'
+
+/** [described] Matched against `legal_template.properties_key`. An unknown key is NOT
+ *  rejected — it finds no row and fails later with the misleading
+ *  `'nothing to add: give templateKey or file'`. */
+export type LegalTemplateKey =
+  | 'mutual-nda'
+  | 'one-way-nda'
+  | 'msa-short'
+  | 'dpa'
+  | 'order-form'
+  | 'non-renewal'
+
+/** [body, lenient] Never validated. An off-list value is stored verbatim and only changes
+ *  the default version name. */
+export type LegalWhose = 'ours' | 'theirs' | 'clavia'
+
+/** A file as the platform's uploader hands it over. `source` and `name` are load-bearing:
+ *  an empty `source` is treated as no file at all, and `name`'s extension picks the reader
+ *  (`docx` reads tracked changes; `pdf` and `txt` are stored unread). */
+export type LegalFileRef = {
+  name?: string
+  source?: string
+  sourceType?: string
+  fileType?: string
+  mimeType?: string
+  size?: number
+}
+
+/* ───────────────────── Legal Intake | Create Request ─────────────────────
+ * 6adca356a9322f77ca4a336b · no parameter is required
+ * NOTE: this automation is `not-round-trippable`, so its body cannot be read. Every union
+ * on it is [described] — enforcement is unverified. Treat the unions as documentation, not
+ * as a guarantee. */
+
+export type LegalCreateRequestInput = {
+  title?: string
+  /** [described] Inferred from `detail` when absent. */
+  type?: LegalRequestType
+  detail?: string
+  team?: string
+  /** [described] */
+  source?: LegalSource
+  where?: string
+  /** [described] */
+  paper?: LegalPaper
+  counterpartyName?: string
+  address?: string
+  dealName?: string
+  governingLaw?: string
+  submitterName?: string
+  submitterEmail?: string
+  /** Submit this existing draft. Omit to create a new request. */
+  requestId?: string
+  urgent?: boolean
+  /** integer, epoch milliseconds — never `String(n)` */
+  received?: number
+  /** The contract declares these objects wide open (`additionalProperties: true`) with no
+   *  typed sub-fields, so the shapes below are the app's own reading of the description,
+   *  not something the platform enforces. */
+  counterparty?: { name?: string; legalName?: string; address?: string }
+  deal?: { name?: string; value?: number; currency?: string }
+  /** Settings › Fields values, keyed by field NAME. */
+  fields?: Record<string, unknown>
+  thread?: Record<string, unknown>
+  /** A route the screen already decided, applied as given. */
+  route?: {
+    rule?: string
+    assigneeName?: string
+    handling?: LegalHandling
+    dueIn?: number
+    say?: string
+    fell?: boolean
+  }
+  files?: LegalFileRef[]
+  templateIds?: string[]
+  /** DO NOT SEND from the app. The platform fills it for the agent; sending it makes this
+   *  submit the draft built in that chat. */
+  caseId?: never
+}
+
+/* ────────────────────── Legal Intake | Update Field ──────────────────────
+ * 6adca4097922217b4163b717 · requires `id` and `field`
+ *
+ * The one type in this file worth the effort. `value` has NO declared type in the contract
+ * at all, and what it must be depends entirely on `field`. Modelled as a discriminated
+ * union so the compiler knows which is which.
+ *
+ * The case this exists for: `field: 'stage'` is the ONLY field where a numeric string is
+ * rejected outright — the body reads
+ * `int i = (value instanceof Number) ? value as int : -1`, so `String(n)` fails every time.
+ * `{ field: 'stage', value: '2' }` is now a compile error.
+ *
+ * `name` is read only for `field: 'assignee'` and `force` only for
+ * `field: 'status'` with `value: 'done'`; both are silently ignored everywhere else, so
+ * they appear only on the members that use them. */
+
+/** Every `field` Update Field accepts. [body] — the `default:` branch answers
+ *  `'field <x> cannot be changed here'`. */
+export type LegalUpdateFieldName =
+  | 'title'
+  | 'status'
+  | 'stage'
+  | 'assignee'
+  | 'urgent'
+  | 'due'
+  | 'followers'
+  | 'waitingOn'
+  | 'paper'
+  | 'proposedIn'
+  | 'governingLaw'
+  | 'counterpartyName'
+  | 'counterparty'
+  | 'deal'
+  | 'dealName'
+  | 'type'
+  | 'mainDocumentId'
+  | 'fields'
+  | 'obligations'
+  | 'removed'
+
+type UpdateFieldBase = { id: string }
+
+export type LegalUpdateFieldInput = UpdateFieldBase &
+  (
+    | { field: 'title'; value: string }
+    /** `force: true` is required to reach `done` while documents are unsigned. */
+    | { field: 'status'; value: LegalStatus; force?: boolean }
+    /** A real number. A numeric string is rejected — see the note above. Valid range
+     *  depends on the request's pipeline: draft/review 0..4, advice/notice 0..2,
+     *  sign 0..2, so the compiler cannot bound it. */
+    | { field: 'stage'; value: number }
+    /** A platform user id. `''` with a `name` assigns by name; `''` with no `name`
+     *  unassigns. */
+    | { field: 'assignee'; value: string; name?: string }
+    | { field: 'urgent'; value: boolean }
+    /** Epoch milliseconds as a number, or a `yyyy-mm-dd` string. Anything else is
+     *  rejected with `'due must be epoch ms or yyyy-mm-dd'`. */
+    | { field: 'due'; value: number | string }
+    | { field: 'followers'; value: string[] }
+    | { field: 'waitingOn'; value: LegalWaitingOn }
+    | { field: 'paper'; value: LegalPaper }
+    | { field: 'proposedIn'; value: string }
+    | { field: 'governingLaw'; value: string }
+    | { field: 'counterpartyName'; value: string }
+    | { field: 'counterparty'; value: Record<string, unknown> }
+    | { field: 'deal'; value: Record<string, unknown> }
+    | { field: 'dealName'; value: string }
+    | { field: 'type'; value: LegalRequestType }
+    | { field: 'mainDocumentId'; value: string }
+    /** Must be a NON-EMPTY map of field name to value; an empty one is rejected with
+     *  `'fields takes {name: value}'`. A key with an empty value removes that field. */
+    | { field: 'fields'; value: Record<string, string> }
+    | { field: 'obligations'; value: unknown[] }
+    /**
+     * THE SOFT DELETE. `true` hides the request from every list; `false` is the undo.
+     *
+     * Dangerous in a way the type cannot prevent: any value that is not `true` (or the
+     * string `'true'`) coerces to `false` rather than erroring, so a mistyped value on
+     * this field is an accidental RESTORE, not a rejection. The boolean type below is the
+     * guard.
+     */
+    | { field: 'removed'; value: boolean }
+  )
+
+/* ─────────────────────── Legal Intake | Add Note ───────────────────────
+ * 6add009a4c0e205463f23018 · requires `id` */
+
+export type LegalAddNoteInput = {
+  id: string
+  /** Not required by the contract, but the automation refuses `'an empty note'` unless
+   *  `text` or `attachments` carries something. */
+  text?: string
+  /** [body, lenient] Only the exact string `'reply'` is matched. Everything else,
+   *  including a typo or an absent value, silently becomes an internal note — no error is
+   *  ever raised for a bad `kind`. */
+  kind?: 'note' | 'reply'
+  /** Read ONLY when `kind: 'reply'`; silently ignored otherwise. */
+  to?: string
+  /** Read ONLY when `kind: 'reply'`. Open set — the description names outlook, teams and
+   *  slack among others, so it is not closed. */
+  via?: string
+  /** Items with neither `userId` nor `name` are dropped. */
+  mentions?: { userId?: string; name?: string }[]
+  /** Ignored entirely unless `docId` is non-empty. `v` is coerced to an integer. */
+  ref?: { docId?: string; v?: number }
+  /** Items with no `name` are dropped. */
+  attachments?: Record<string, unknown>[]
+  /** DO NOT SEND from the app. A non-empty `caseId` rewrites the author to
+   *  `{name: 'Clavia', agent: true, onBehalfOf: <caller>}`, which would mis-attribute a
+   *  person's note to the AI. */
+  caseId?: never
+}
+
+/* ────────────────────── Legal Document | Add ──────────────────────
+ * 6add049cf14ba609d4f92000 · no parameter is required
+ *
+ * NOTE: every path through this automation currently fails — it calls
+ * `Legal Document | Doc API`, which hits `POST /api/doc`, and orbit does not serve that
+ * route (LB-76). The types are correct; the automation is blocked. */
+
+export type LegalDocumentAddInput = {
+  /** For a new document. Effectively required: with neither this nor a `documentId` that
+   *  resolves to a request, the automation refuses with
+   *  `'which request? give requestId (or the documentId of one of its documents)'`. */
+  requestId?: string
+  /** For a new version of an existing document. */
+  documentId?: string
+  /** [described] Takes precedence over `file` — sending both silently ignores the file. */
+  templateKey?: LegalTemplateKey
+  file?: LegalFileRef
+  /** [body, lenient] */
+  whose?: LegalWhose
+  /** The version name. Defaults applied by the automation: `'First draft'` for a template,
+   *  `"<Counterparty>'s markup"` / `'Our revision'` for a file on an existing document, and
+   *  `"<Counterparty>'s draft"` / `'Uploaded'` for a file on a new one. */
+  name?: string
+  /** DO NOT SEND from the app. */
+  caseId?: never
+}
+
+/* ═══════════════════════════ our own automations ═══════════════════════════
+ * The LB set the app still calls. Snake_case, as these automations name their inputs. */
+
+/* ── playbooks ── */
+
+export type PublishPlaybookInput = {
+  playbook_key: string
+  change_note?: string
+  by_member_key?: string
+}
+
+export type DuplicatePlaybookInput = {
+  source_playbook_key: string
+  name?: string
+  new_playbook_key?: string
+  owner_member_key?: string
+  /** integer, 1 or greater. Omitted copies the live clauses; a number copies that
+   *  published version's snapshot. Never `String(n)`. */
+  from_version?: number
+}
+
+export type ArchivePlaybookInput = {
+  playbook_key: string
+  /** [contract enum] — the only genuine schema enum in this entire file.
+   *  A refused `delete` is downgraded to an archive and still answers `success: true`,
+   *  with `downgraded_to: 'archive'`. */
+  action: 'archive' | 'delete' | 'unarchive'
+}
+
+export type RestorePlaybookVersionInput = {
+  playbook_key: string
+  /** integer, 1 or greater. Never `String(n)`. */
+  number: number
+  by_member_key?: string
+}
+
+export type ImportPlaybooksFromEbInput = {
+  /** Enterprise Brain `e_artifact_detail` record ids. At least one. Deduplicated, then
+   *  capped at 25 per call — ids past the 25th come back as skipped, not as an error. */
+  artifact_ids: string[]
+  /** Accepts a `member_key` or a member email. */
+  owner_member_key?: string
+  /** Defaults to `eb-`. */
+  key_prefix?: string
+}
+
+/* ── contract review ── */
+
+export type MatchContractInput = {
+  contract_key: string
+  /** Omit to auto-match. */
+  playbook_key?: string
+}
+
+export type OpenContractFromRequestInput = {
+  request_key: string
+}
+
+export type StartReviewInput = {
+  contract_key: string
+  by_member_key?: string
+  /** Contract declares `default: false`. A boolean, not a string. */
+  replace?: boolean
+}
+
+/** [body] Where a clause sits against the playbook. Compared after a trim only — NOT
+ *  lowercased, so `'Accepted'` fails where every other enum in this file would forgive it. */
+export type ReviewClauseStatus =
+  | 'walkaway'
+  | 'fallback'
+  | 'preferred'
+  | 'missing'
+  | 'not_in_playbook'
+  | 'unscored'
+
+/** [body] What was decided about it. Case-sensitive, as above. */
+export type ReviewClauseDecision =
+  | 'open'
+  | 'tracked'
+  | 'clean'
+  | 'comment'
+  | 'accepted'
+  | 'dismissed'
+
+export type DecideClauseInput = {
+  /** 1 to 200 items, each 160 characters or fewer. Deduplicated. */
+  clause_keys: string[]
+  /** REQUIRED here, and here only — every other `*_member_key` in this file is optional.
+   *  Easy to make uniformly optional by mistake. */
+  by_member_key: string
+  /** At least one of `status` or `decision` must be given, or the automation answers
+   *  `'Give a status or a decision to set.'` The compiler cannot express that, so it stays
+   *  a runtime refusal. */
+  status?: ReviewClauseStatus
+  decision?: ReviewClauseDecision
+  decision_note?: string
+}
+
+export type CompleteReviewInput = {
+  contract_key: string
+  by_member_key?: string
+}
