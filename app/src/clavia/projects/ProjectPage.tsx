@@ -13,8 +13,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { pbUid, pbWhen, usePlaybookStore } from '@/clavia/data/playbookStore'
 import { useProjectStore } from '@/clavia/data/projectStore'
 import type { Project, ProjectChat } from '@/clavia/data/projects'
-import { useRequestStore } from '@/clavia/data/requestStore'
-import { STATUS_LABEL } from '@/clavia/data/requests'
+import { CONTRACT_STATUS_LABEL, labelOf, useContracts } from '@/data'
 import { useVaultStore } from '@/clavia/data/vaultStore'
 import { NavIcon } from '@/clavia/icons'
 import DetailPage from '@/clavia/shared/DetailPage'
@@ -37,8 +36,8 @@ interface Item {
 const TYPE: Record<ItemType, string> = { chat: 'Chat', vault: 'Vault', playbook: 'Playbook', request: 'Contract' }
 const KEY = { chat: 'chats', vault: 'vaults', playbook: 'playbooks', request: 'requests' } as const
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
-// the project seed names contracts the way the reference does (REQ-149); the store keeps RQ-149
-const rq = (id: string) => id.replace(/^REQ-/, 'RQ-')
+// the project seed names contracts by their key (REQ-149), which is OBJ_lb_contract's handle
+const iso = (epoch: number | undefined) => (typeof epoch === 'number' ? new Date(epoch).toISOString() : '')
 
 /** A chat in a project, opened as a conversation that read the project's own material. */
 function projectThread(p: Project, c: ProjectChat, names: string[]): Thread {
@@ -67,7 +66,8 @@ export default function ProjectPage() {
   const update = useProjectStore((s) => s.update)
   const vaults = useVaultStore((s) => s.vaults)
   const playbooks = usePlaybookStore((s) => s.playbooks)
-  const requests = useRequestStore((s) => s.requests)
+  // contracts are read live (LB-40); the project itself, its vaults and playbooks are still the prototype's
+  const { contracts } = useContracts()
   const seed = useChatStore((s) => s.seed)
   const openPlaybook = useArtifactStore((s) => s.openPlaybook)
   const navigate = useNavigate()
@@ -81,7 +81,7 @@ export default function ProjectPage() {
     ...p.chats.map((c) => ({ id: `chat:${c.id}`, type: 'chat' as const, name: c.title, about: `${c.by.split(' ')[0]} asked`, updated: c.when, ref: c.id })),
     ...p.vaults.flatMap((id) => vaults.filter((v) => v.id === id).map((v) => ({ id: `vault:${id}`, type: 'vault' as const, name: v.name, about: plural(v.files.length, 'file'), updated: v.updated, ref: id }))),
     ...p.playbooks.flatMap((id) => playbooks.filter((b) => b.id === id).map((b) => ({ id: `pb:${id}`, type: 'playbook' as const, name: b.name, about: plural(b.clauses.length, 'clause'), updated: b.updated, ref: id }))),
-    ...p.requests.flatMap((id) => requests.filter((r) => r.id === rq(id)).map((r) => ({ id: `req:${id}`, type: 'request' as const, name: r.title, about: STATUS_LABEL[r.status], updated: r.updated, ref: id }))),
+    ...p.requests.flatMap((id) => contracts.filter((c) => c.contract_key === id).map((c) => ({ id: `req:${id}`, type: 'request' as const, name: c.title ?? id, about: labelOf(CONTRACT_STATUS_LABEL, c.status), updated: iso(c.updated_at ?? c.created_at), ref: id }))),
   ]
   const names = [...p.vaults.map((id) => vaults.find((v) => v.id === id)?.name), ...p.playbooks.map((id) => playbooks.find((b) => b.id === id)?.name)].filter(Boolean) as string[]
 
@@ -89,7 +89,7 @@ export default function ProjectPage() {
   const open = (it: Item) => {
     if (it.type === 'chat') return openChat(p.chats.find((c) => c.id === it.ref)!)
     if (it.type === 'vault') return navigate(`/vault/${it.ref}`)
-    if (it.type === 'request') return navigate(`/requests/${rq(it.ref)}`)
+    if (it.type === 'request') return navigate(`/requests/${it.ref}`)
     navigate(`/playbooks/${it.ref}`)
     openPlaybook(it.ref, { route: `/playbooks/${it.ref}`, full: true, fromList: true })
   }
@@ -109,7 +109,7 @@ export default function ProjectPage() {
       ? vaults.map((v) => ({ id: v.id, label: v.name || 'Untitled vault', sub: plural(v.files.length, 'file') }))
       : what === 'playbooks'
         ? playbooks.map((b) => ({ id: b.id, label: b.name, sub: plural(b.clauses.length, 'clause') }))
-        : requests.map((r) => ({ id: r.id.replace(/^RQ-/, 'REQ-'), label: r.title, sub: r.id.replace(/^RQ-/, 'REQ-') }))
+        : contracts.map((c) => ({ id: c.contract_key, label: c.title ?? c.contract_key, sub: c.contract_key }))
     ).filter((x) => !p[what].includes(x.id))
 
   const columns: ListColumn<Item>[] = [
