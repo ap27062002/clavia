@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_request_activity",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_request_activity",
+  "version": 1,
+  "cachedAt": "2026-10-28T04:52:55.276Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_request_activity",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 18,
+    "createdTime": 1793116550374,
+    "deleted": false,
+    "description": "One entry in a request's Activity: an event, a reply to or from the requester, an internal note, a version, a status move, an email, or something Clavia did. Copied from OBJ_clavia_request_activity (schema only).",
+    "id": "OBJ_lb_request_activity",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "activity_key",
+          "request",
+          "contract",
+          "seq",
+          "who",
+          "who_label",
+          "what",
+          "kind",
+          "via",
+          "version_ref",
+          "at",
+          "to_name",
+          "message_subject",
+          "message_body",
+          "rule_text",
+          "links",
+          "portal",
+          "first_pass"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "activity_key": {
+            "type": "string",
+            "title": "Activity key",
+            "help": "<request>-aNN.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "request": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Request",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_request"
+            },
+            "help": "exactly one of request or contract is set"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Order",
+            "sortable": true
+          },
+          "who": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Who",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "who_label": {
+            "type": "string",
+            "title": "Who (Clavia or outside person)"
+          },
+          "what": {
+            "type": "string",
+            "title": "What",
+            "nameField": true,
+            "searchable": true
+          },
+          "kind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "event",
+                "title": "Event"
+              },
+              {
+                "const": "comment",
+                "title": "Comment"
+              },
+              {
+                "const": "note",
+                "title": "Internal note"
+              },
+              {
+                "const": "reply",
+                "title": "Reply"
+              },
+              {
+                "const": "version",
+                "title": "Version"
+              },
+              {
+                "const": "status",
+                "title": "Status"
+              },
+              {
+                "const": "assign",
+                "title": "Assignment"
+              },
+              {
+                "const": "email",
+                "title": "Email"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ]
+          },
+          "via": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Via",
+            "oneOf": [
+              {
+                "const": "teams",
+                "title": "Teams"
+              },
+              {
+                "const": "slack",
+                "title": "Slack"
+              },
+              {
+                "const": "outlook",
+                "title": "Outlook"
+              },
+              {
+                "const": "gmail",
+                "title": "Gmail"
+              },
+              {
+                "const": "jira",
+                "title": "Jira"
+              },
+              {
+                "const": "servicenow",
+                "title": "ServiceNow"
+              },
+              {
+                "const": "salesforce",
+                "title": "Salesforce"
+              }
+            ]
+          },
+          "version_ref": {
+            "type": "string",
+            "format": "single-select",
+            "title": "About version",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_document_version"
+            }
+          },
+          "at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "When",
+            "sortable": true
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To",
+            "help": "First name addressed (replies)."
+          },
+          "message_subject": {
+            "type": "string",
+            "title": "Message subject"
+          },
+          "message_body": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Message"
+          },
+          "rule_text": {
+            "type": "string",
+            "title": "Rule",
+            "help": "The routing rule sentence, When ... -> Then ..."
+          },
+          "links": {
+            "type": "array",
+            "title": "Linked requests",
+            "items": {
+              "type": "string"
+            }
+          },
+          "portal": {
+            "type": "boolean",
+            "title": "Requester link sent"
+          },
+          "first_pass": {
+            "type": "boolean",
+            "title": "First pass ready"
+          },
+          "contract": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Contract",
+            "help": "exactly one of request or contract is set",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            }
+          }
+        },
+        "required": [
+          "activity_key",
+          "seq",
+          "what",
+          "kind",
+          "at"
+        ]
+      }
+    },
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793117834302,
+    "lcName": "lb request activity",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.request",
+              "type": 1
+            },
+            {
+              "field": "properties.seq",
+              "type": 1
+            }
+          ],
+          "name": "request_seq",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.contract",
+              "type": 1
+            },
+            {
+              "field": "properties.seq",
+              "type": 1
+            }
+          ],
+          "name": "contract_seq",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "activity_key",
+        "request",
+        "seq",
+        "who",
+        "who_label",
+        "what",
+        "kind",
+        "via",
+        "version_ref",
+        "at",
+        "to_name",
+        "message_subject",
+        "message_body",
+        "rule_text",
+        "links",
+        "portal",
+        "first_pass",
+        "contract"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "what",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "activity_key",
+      "referenceKeys": [
+        {
+          "key": "properties.request",
+          "referenceType": "OBJ_lb_request"
+        },
+        {
+          "key": "properties.who",
+          "referenceType": "OBJ_lb_member"
+        },
+        {
+          "key": "properties.version_ref",
+          "referenceType": "OBJ_lb_document_version"
+        },
+        {
+          "key": "properties.contract",
+          "referenceType": "OBJ_lb_contract"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "activity_key",
+        "what",
+        "what"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1793117834302,
+    "name": "LB Request Activity",
+    "ownerUserId": 109625,
+    "packaged": false,
+    "pluralName": "LB Request Activities",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "activity_key": {
+            "type": "string",
+            "title": "Activity key",
+            "help": "<request>-aNN.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "request": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Request",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_request"
+            },
+            "help": "exactly one of request or contract is set"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Order",
+            "sortable": true
+          },
+          "who": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Who",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "who_label": {
+            "type": "string",
+            "title": "Who (Clavia or outside person)"
+          },
+          "what": {
+            "type": "string",
+            "title": "What",
+            "nameField": true,
+            "searchable": true
+          },
+          "kind": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "event",
+                "title": "Event"
+              },
+              {
+                "const": "comment",
+                "title": "Comment"
+              },
+              {
+                "const": "note",
+                "title": "Internal note"
+              },
+              {
+                "const": "reply",
+                "title": "Reply"
+              },
+              {
+                "const": "version",
+                "title": "Version"
+              },
+              {
+                "const": "status",
+                "title": "Status"
+              },
+              {
+                "const": "assign",
+                "title": "Assignment"
+              },
+              {
+                "const": "email",
+                "title": "Email"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ]
+          },
+          "via": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Via",
+            "oneOf": [
+              {
+                "const": "teams",
+                "title": "Teams"
+              },
+              {
+                "const": "slack",
+                "title": "Slack"
+              },
+              {
+                "const": "outlook",
+                "title": "Outlook"
+              },
+              {
+                "const": "gmail",
+                "title": "Gmail"
+              },
+              {
+                "const": "jira",
+                "title": "Jira"
+              },
+              {
+                "const": "servicenow",
+                "title": "ServiceNow"
+              },
+              {
+                "const": "salesforce",
+                "title": "Salesforce"
+              }
+            ]
+          },
+          "version_ref": {
+            "type": "string",
+            "format": "single-select",
+            "title": "About version",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_document_version"
+            }
+          },
+          "at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "When",
+            "sortable": true
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To",
+            "help": "First name addressed (replies)."
+          },
+          "message_subject": {
+            "type": "string",
+            "title": "Message subject"
+          },
+          "message_body": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Message"
+          },
+          "rule_text": {
+            "type": "string",
+            "title": "Rule",
+            "help": "The routing rule sentence, When ... -> Then ..."
+          },
+          "links": {
+            "type": "array",
+            "title": "Linked requests",
+            "items": {
+              "type": "string"
+            }
+          },
+          "portal": {
+            "type": "boolean",
+            "title": "Requester link sent"
+          },
+          "first_pass": {
+            "type": "boolean",
+            "title": "First pass ready"
+          },
+          "contract": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Contract",
+            "help": "exactly one of request or contract is set",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            }
+          }
+        },
+        "required": [
+          "activity_key",
+          "seq",
+          "what",
+          "kind",
+          "at"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "ENTITY_TYPE"
+  }
+}

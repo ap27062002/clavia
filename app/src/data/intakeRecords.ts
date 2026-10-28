@@ -20,6 +20,7 @@
 
 import { useMemo } from 'react'
 
+import type { MemberRow } from './members'
 import { ENTITY } from './bindings'
 import type { LeafFilter } from './bindings'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
@@ -141,19 +142,6 @@ export interface DocumentVersionRow {
   compared_to?: number
 }
 
-export interface MemberRow {
-  id: string
-  member_key: string
-  full_name?: string
-  title?: string
-  email?: string
-  role?: string
-  side?: string
-  team?: string
-  photo_url?: string
-  status?: string
-  is_current_user?: boolean
-}
 
 export interface CounterpartyRow {
   id: string
@@ -371,7 +359,13 @@ export function toIso(epoch: number | undefined | null) {
 const MEMBER_LIMIT = 200
 
 /** Everyone in the workspace — the source every member lookup is resolved against. */
-export function useMembers() {
+/**
+ * Member rows for the index below. Deliberately NOT exported and not named
+ * `useMembers`: `./members` already exports one for the playbook screens, and two
+ * exports of that name collide in the `@/data` barrel. This one differs only in its
+ * sort and limit.
+ */
+function useMemberRows() {
   return useData<MemberRow[]>('members', 'storage', {
     object: ENTITY.member,
     sort: [{ field: 'properties.full_name', order: 'ASC' }],
@@ -395,7 +389,7 @@ export interface MemberIndex {
  * is the member key. `nameOf` reads either.
  */
 export function useMemberIndex(): MemberIndex {
-  const { data, loading, error } = useMembers()
+  const { data, loading, error } = useMemberRows()
   return useMemo(() => {
     const members = data ?? []
     return {

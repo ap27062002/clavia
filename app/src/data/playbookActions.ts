@@ -106,9 +106,22 @@ export type RestoreResult = AutomationOutcome & {
 function unwrap<T extends AutomationOutcome>(envelope: unknown, fallback: string): T {
   const result = ((envelope as { response?: T } | null)?.response ?? {}) as T
   if (result.success === false) {
-    throw new Error(result.message || fallback)
+    // The whole outcome rides along on the error. A refusal is not just a
+    // sentence: publish validation also names the clauses it refused, on
+    // `problems`, and a screen that wants to point at them has no other way to
+    // reach them once this has thrown. `failureMessage` is unaffected.
+    throw Object.assign(new Error(result.message || fallback), { result })
   }
   return result
+}
+
+/**
+ * The outcome carried by a thrown refusal, for a `catch` that wants more than
+ * the sentence — the clauses a publish refused, say. `undefined` when the call
+ * never landed, because then there is no outcome to read.
+ */
+export function failureResult<T extends AutomationOutcome>(failure: unknown): T | undefined {
+  return (failure as { result?: T } | null)?.result
 }
 
 /**

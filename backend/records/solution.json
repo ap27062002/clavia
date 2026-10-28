@@ -3,20 +3,20 @@
   "deleted": false,
   "entityType": "e_solution",
   "id": "e_6ad809ea14919005cd488483",
-  "lastModifiedBy": 60340,
-  "lastPlatformUpdateBy": 60340,
-  "lastPlatformUpdateOn": 1792543661633,
-  "modifiedTime": 1792543661633,
+  "lastModifiedBy": 109625,
+  "lastPlatformUpdateBy": 109625,
+  "lastPlatformUpdateOn": 1793176589363,
+  "modifiedTime": 1793176589363,
   "ownerUserId": 60340,
   "properties": {
-    "memory": "# Memory\n## Decisions\n## Corrections\n## Errors\n## Notes\n",
+    "memory": "# Memory\n## Decisions\n- 2026-10-28 — session — Clavia automations are named 'LB | <area>.<action>' (LB | playbook.publish, LB | intake.route_request ...), matching the LB * object names and the build scope's keys, so app data sources map one-to-one to the scope doc.\n- 2026-10-28 — session — Phase 3 activity seq rule: seq = highest seq on OBJ_lb_request_activity for (contract = key OR request = contract.request) + 1, key <contract_key>-act-<seq>, retry once on duplicate; Phase 3 rows set contract only. Phase 2 writers should count the same way.\n## Corrections\n- 2026-10-28 — session — In automation DSL, guard a pill that may be absent with and(exists(x), ne(x, '')) - ne(x, '') alone passes when the pill resolves to nothing (the filter ships with no property key), letting a keyless event reach a storage write and fail the run. Found in LB | playbook.on_clause_change v0.\n- 2026-10-28 — session — In Atlas (team Legal Brain, LB-*), never move a ticket to Done. Finished work goes to 'In QA' (status id e_6ae09dc25415356ac6e46ebd); a human decides Done after QA. Vinay corrected this on 28 Oct 2026 after the LB-13..LB-18 tickets were marked Done.\n## Errors\n- 2026-10-28 — session — A record-trigger automation on an LB object needs logging.supportsWebhook = true on that object; the trigger's object picker filters on it and the save is refused with 'Webhooks are not enabled for object' only after the code reaches the backend. describe_storage_object does not report the flag. It was enabled on OBJ_lb_playbook_clause on 28 Oct 2026.\n- 2026-10-28 — session — On orbit.uat, list_workflow_runs (runType workflow) and inspect_workflow_run cannot see DEPLOYED automation runs - they answer [] or 'no run exists' for an id trigger_workflow_run just returned. Deployed behaviour has to be verified by reading the rows it wrote.\n## Notes\n- 2026-10-28 — session — LB-38 demo rows (265, keys in the backend session's fde-agent-lb-demo-seed/demo-keys.json) must be deleted before real use; REQ-146 review pinned to dpa v3 (Sujal confirmed).\n",
     "name": "Legal Brain",
     "description": "A new Code Builder app in the \"Legal Brain\" solution that reproduces, in idiomatic React, the Playbooks, Templates, Requests, Review and Settings areas of the Clavia legal product (currently a plain HTML/CSS/JS app at /Users/saumyapandey/Downloads/clavia). A legal team member opens the app, works a playbook, template, request or contract review exactly as they do in Clavia today, and the shared shell (rail nav, design tokens, branding) matches Clavia's look.",
-    "planId": "e_6ad80bac14919005cd488e23"
+    "planId": "e_6ae0deb2e5de100499f05d11"
   },
   "standard": false,
   "tags": [
     "Nebula"
   ],
-  "version": 2
+  "version": 10
 }
