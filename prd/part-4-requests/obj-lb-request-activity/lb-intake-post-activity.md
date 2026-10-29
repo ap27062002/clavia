@@ -324,13 +324,17 @@ sources:
 of this book.** The address was the whole key. The test that now stands in its place is narrow on
 purpose: legal may always look, because opening the requester view from the request's own menu is a
 lawyer checking what the person who asked is being shown
-(screen.request-page.more-requester-view); otherwise only the submitter gets in.
+(screen.request-page.more-requester-view); otherwise the submitter and the request's own deal team
+get in, and nobody else.
 
-**The refusal is deliberately empty of the request.** It names no title, no submitter and no number,
-because confirming to somebody that a request exists is itself part of what a guessed address used to
-give them. The screen also waits for the two reads behind it — who is signed in, and that person's
-member row — before it refuses anything
-(`fe:clavia/intake/RequesterPortal.tsx:103 "if (me.loading || index.loading)"`), so the real
+**The refusal is deliberately empty of the request, and it is the same answer a request that is not
+there gets.** It names no title, no submitter and no number, because confirming to somebody that a
+request exists is itself part of what a guessed address used to give them — and for the same reason
+"no such request" and "not yours" must not be two distinguishable answers, or the pair of them becomes
+the way to find out which requests are real. Only legal is told that a number does not exist, since
+legal may see any request and so learns nothing from it. The screen also waits for the two reads
+behind it — who is signed in, and that person's member row — before it refuses anything
+(`fe:clavia/intake/RequesterPortal.tsx:94 "if (loading || me.loading || index.loading)"`), so the real
 requester is never shown a stranger's refusal in the moment before the answer lands. The role it
 tests is the one on the asker's own member row, not anything the browser passes.
 
