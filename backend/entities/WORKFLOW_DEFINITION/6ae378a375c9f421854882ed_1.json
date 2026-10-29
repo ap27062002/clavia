@@ -1,0 +1,1081 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae378a375c9f421854882ed",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae378a375c9f421854882ed",
+  "version": 1,
+  "cachedAt": "2026-10-29T17:18:46.967Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae378a375c9f421854882ed"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793292451699,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793293789903,
+      "deployedBy": 109625,
+      "deployedDefinitionId": "6ae37ddd75c9f421854e7758",
+      "deploymentNotes": "LB-95: first deploy of Mask at completion v1 (masks request detail and note lines once a request is done).",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
+    "description": "LB-95: once a request is Done, masks its free text: the request's detail, the words of its note and reply lines, and the body of every message line, each replaced by 'Masked once the request was done.'. Everything else is kept. Called by Update Field and Signing after a move into Done; refuses a request that is not Done; a second run changes nothing.",
+    "edges": [
+      {
+        "fromNodeId": "n_t93cw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbhuw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbhuw",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f6nr5",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pbhuw",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_31x2h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_f6nr5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_31x2h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_31x2h",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_46jj8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_46jj8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qaqbc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qaqbc",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_y9xo9",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_qaqbc",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xkjd9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_y9xo9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xkjd9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xkjd9",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3p5lu",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_xkjd9",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4u8jq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3p5lu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4u8jq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4u8jq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3s6j7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4u8jq",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8odwc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3s6j7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8odwc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8odwc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iowb4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iowb4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ezh8m",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_iowb4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ovqwl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ezh8m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_td8yn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_td8yn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nwmh2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nwmh2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_807e6",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_nwmh2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o34fq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_807e6",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nwmh2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o34fq",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iowb4",
+        "type": "next"
+      }
+    ],
+    "id": "6ae378a375c9f421854882ed",
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793293789904,
+    "lcName": "legal intake | mask at completion",
+    "modifiedTime": 1793293789904,
+    "name": "Legal Intake | Mask at completion",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_t93cw",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "masked": {
+                "type": "object",
+                "properties": {
+                  "request": {
+                    "type": "integer"
+                  },
+                  "lines": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "requestId": {
+                "type": "string",
+                "title": "Request id"
+              }
+            },
+            "required": [
+              "requestId"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_pbhuw",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_t93cw.outputs.requestId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ n_t93cw.outputs.requestId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "No request id?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbhuw@dqpuq-1@y",
+        "id": "n_f6nr5",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "That request could not be read, so nothing was masked.",
+            "masked": {
+              "request": 0,
+              "lines": 0
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: no request named",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_31x2h",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_t93cw.outputs.requestId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_46jj8",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "verdict": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "maskDetail": {
+                "type": "string"
+              },
+              "requestCount": {
+                "type": "integer"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            }
+          },
+          "code": "def MASK = 'Masked once the request was done.'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nList found = asList(binding.hasVariable('rows') ? binding.getVariable('rows') : null)\nObject ridv = binding.hasVariable('requestId') ? binding.getVariable('requestId') : null\nString rid = ridv == null ? '' : ridv.toString()\nMap r = found ? asMap(found[0]) : [:]\nMap pr = asMap(r.properties)\n// the row must be the request asked for, exactly\nif (!str(r.id) || rid == '' || r.id.toString() != rid) return [verdict: 'missing', error: 'That request could not be read, so nothing was masked.', maskDetail: 'no', requestCount: 0]\n// only Done masks: Cancelled and every other status keep their words\nif (str(pr.status) != 'done') return [verdict: 'not_done', error: (str(pr.number) ?: 'This request') + ' is not done, so nothing was masked.', maskDetail: 'no', requestCount: 0]\nString d = str(pr.detail)\nboolean mask = d != '' && d != MASK\nreturn [verdict: 'ok', error: '', maskDetail: mask ? 'yes' : 'no', requestCount: mask ? 1 : 0]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_31x2h.outputs.objects }}",
+              "items": "{{ n_31x2h.outputs.objects[0] }}"
+            },
+            "requestId": "{{ n_t93cw.outputs.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Decide whether the request may be masked and whether its detail needs it",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_qaqbc",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_46jj8.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "missing"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Request not found?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_qaqbc@dqpuq-1@y",
+        "id": "n_y9xo9",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_46jj8.outputs.result.error }}",
+            "masked": {
+              "request": 0,
+              "lines": 0
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: the request could not be read",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_xkjd9",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_46jj8.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "not_done"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Request not done?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xkjd9@dqpuq-1@y",
+        "id": "n_3p5lu",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_46jj8.outputs.result.error }}",
+            "masked": {
+              "request": 0,
+              "lines": 0
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: only a Done request is masked, nothing written",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_4u8jq",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_46jj8.outputs.result.maskDetail }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Detail still holds the requester's words?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4u8jq@dqpuq-1@y",
+        "id": "n_3s6j7",
+        "index": 11,
+        "inputs": {
+          "recordId": "{{ n_t93cw.outputs.requestId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.detail",
+              "setValue": "Masked once the request was done."
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Mask only the detail field of the request",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_8odwc",
+        "index": 12,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "lines": {
+                "type": "integer",
+                "default": 0,
+                "title": "Lines"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "lines"
+            ]
+          }
+        },
+        "inputs": {
+          "offset": 0,
+          "hasMore": true,
+          "lines": 0
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "lines": {
+                "type": "integer",
+                "default": 0,
+                "title": "Lines"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "lines"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Paging state and the count of masked lines",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_iowb4",
+        "index": 13,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_8odwc.outputs.hasMore }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "While there are more activity pages",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iowb4@dqpuq-1@l",
+        "id": "n_ezh8m",
+        "index": 14,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_t93cw.outputs.requestId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "ASC"
+            },
+            {
+              "field": "id",
+              "order": "ASC"
+            }
+          ],
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 200,
+            "offset": "{{ n_8odwc.outputs.offset }}"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Fetch one page of the request's activity lines",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iowb4@dqpuq-1@l",
+        "id": "n_td8yn",
+        "index": 15,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "count": {
+                "type": "integer"
+              },
+              "more": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            }
+          },
+          "code": "def MASK = 'Masked once the request was done.'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nList got = asList(binding.hasVariable('rows') ? binding.getVariable('rows') : null)\nObject ridv = binding.hasVariable('requestId') ? binding.getVariable('requestId') : null\nString rid = ridv == null ? '' : ridv.toString()\nList out = []\ngot.each { Object o ->\n    Map a = asMap(o)\n    Map p = asMap(a.properties)\n    String id = str(a.id)\n    if (!id) return\n    // only lines of the request asked for, exactly\n    if (rid == '' || p.requestId == null || p.requestId.toString() != rid) return\n    List ups = []\n    // the words of a note or a reply; what on every other kind of line is kept\n    if (str(p.ev) in ['note', 'reply'] && str(p.what) != '' && str(p.what) != MASK) ups << [actionType: 'SET', fieldName: 'properties.what', setValue: MASK]\n    // the body of a message on any line; its subject and every other key are kept\n    if (p.msg instanceof Map) {\n        Map m = (Map) p.msg\n        if (str(m.body) != '' && str(m.body) != MASK) {\n            Map nm = [:] + m\n            nm.body = MASK\n            ups << [actionType: 'SET', fieldName: 'properties.msg', setValue: nm]\n        }\n    }\n    if (ups) out << [id: id, updateFields: ups]\n}\nreturn [updates: out, count: out.size(), more: got.size() >= 200]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ezh8m.outputs.objects }}",
+              "items": "{{ n_ezh8m.outputs.objects[0] }}"
+            },
+            "requestId": "{{ n_t93cw.outputs.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Work out which lines of this page hold free text to mask",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iowb4@dqpuq-1@l",
+        "id": "n_nwmh2",
+        "index": 16,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_td8yn.outputs.result.updates }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "For each line to mask",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_nwmh2@n_iowb4@dqpuq-1@l@l",
+        "id": "n_807e6",
+        "index": 17,
+        "inputs": {
+          "recordId": "{{ n_nwmh2.outputs.item.id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_nwmh2.outputs.item.updateFields }}",
+            "items": {
+              "fieldName": "{{ n_nwmh2.outputs.item.updateFields[0].fieldName }}",
+              "actionType": "{{ n_nwmh2.outputs.item.updateFields[0].actionType }}",
+              "setValue": "{{ n_nwmh2.outputs.item.updateFields[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Mask only the free-text fields of this line",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iowb4@dqpuq-1@l",
+        "id": "n_o34fq",
+        "index": 18,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_8odwc.outputs.lines }}",
+              "value": "=SUM({{ n_8odwc.outputs.lines }},{{ n_td8yn.outputs.result.count }})"
+            },
+            {
+              "source": "{{ n_8odwc.outputs.offset }}",
+              "value": "=SUM({{ n_8odwc.outputs.offset }},200)"
+            },
+            {
+              "source": "{{ n_8odwc.outputs.hasMore }}",
+              "value": "{{ n_td8yn.outputs.result.more }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the page and move to the next one",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "dqpuq-1",
+        "id": "n_ovqwl",
+        "index": 19,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "masked": {
+              "request": "{{ n_46jj8.outputs.result.requestCount }}",
+              "lines": "{{ n_8odwc.outputs.lines }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Answer what was masked",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 109625,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

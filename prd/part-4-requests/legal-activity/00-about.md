@@ -119,7 +119,7 @@ None: no test is shared by two rules about a line.
 ## 9. Always-true rules
 
 #### legal-activity.r.names-stay-and-free-text-is-masked · A line keeps its names for ever; its free text is masked once the request is done
-**The system shall** keep every line for as long as its request, which is for ever, and **when** the request is done mask the free text on it — the words of a note or a reply, and the body of a message — while a member's name in `who`, and inside the routing sentence, stays readable.
+**The system shall** keep every line for as long as its request, which is for ever, and **when** the request is done mask the free text on it — the words of a note or a reply, and the body of a message — while a member's name in `who`, and inside the routing sentence, stays readable. Today `Legal Intake | Mask at completion`, called at the move into Done, replaces `what` on a note or a reply line, and `msg.body` on any line, whole by the sentence dec.2026-10-29.masked-text-reads-masked-once-done names; every other field and every other line keeps its words. A note or a reply posted after Done is not masked (q.legal-request-mask-after-done-writes).
 
 ```rule
 id: legal-activity.r.names-stay-and-free-text-is-masked
@@ -135,6 +135,8 @@ proofs: []
 sources:
   - pm:answers.md:26 "kept for ever and nothing sweeps them away"
   - pm:answers.md:26 "the name of a member stays, because a member is staff"
+  - be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:903 "in ['note', 'reply']"
+  - be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:903 "nm.body = MASK"
 ```
 
 ```example
@@ -199,7 +201,7 @@ Three of the automations that write a line change nothing else but the request, 
 | move | n/a: a line is written with its request and never moved to another | be:entities/ENTITY_TYPE/legal_activity_1.json:55 "requestId" |
 | copy | n/a: no automation writes a line from another line | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
 | merge | n/a: lines are never merged | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
-| change a field | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:168 "Legal Intake \| Update Field" |
+| change a field | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:221 "Legal Intake \| Update Field" |
 | add a note or a reply | legal-activity.legal-intake-add-note | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 "Legal Intake \| Add Note" |
 | change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:101 "Legal Intake \| Change Deal Team" |
 
@@ -211,7 +213,7 @@ Three of the automations that write a line change nothing else but the request, 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-activity.keep.for-ever | A line lives as long as its request, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and no timer sweeps a line away. Once the request is done the free text on its lines is to be masked: the words of a note or a reply in `what`, and the body of a message. No code masks anything yet. A member's name in `who` is not free text, so the decision keeps it, and q.obj-lb-request-member-name-erasure asks how a person could ever be taken out. | duty.intake-keep-request | pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:26 "the words a requester typed and the bodies of messages" |
+| legal-activity.keep.for-ever | A line lives as long as its request, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and no timer sweeps a line away. Once the request is done the free text on its lines is to be masked: the words of a note or a reply in `what`, and the body of a message. `Legal Intake \| Mask at completion` does this at the move into Done (dec.2026-10-29.masked-text-reads-masked-once-done). A member's name in `who` is not free text, so the decision keeps it, and q.obj-lb-request-member-name-erasure asks how a person could ever be taken out. | duty.intake-keep-request | pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:26 "the words a requester typed and the bodies of messages" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |

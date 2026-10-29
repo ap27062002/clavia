@@ -254,6 +254,11 @@ export interface UpdateFieldResult {
   ok?: boolean
   errors?: string[]
   request?: Record<string, unknown>
+  /** LB-95: what a move into Done masked (legal-request.r.names-stay-and-free-text-is-masked). */
+  masked?: { request?: number; lines?: number }
+  /** LB-95: set when the move into Done was written but the masking failed. `ok` stays true:
+   *  the move is kept and the masking can be run again (q.legal-request-mask-fails-half-way). */
+  maskError?: string
 }
 
 /**

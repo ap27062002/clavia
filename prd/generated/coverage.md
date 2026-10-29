@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 9. Actions: 15. Rules: 130 (decided 27, removed 83, today 19, unknown 1). Ripple rows: 27. Part-way rows: 5. Questions: 82.
+Things: 9. Actions: 15. Rules: 130 (decided 27, removed 83, today 19, unknown 1). Ripple rows: 27. Part-way rows: 5. Questions: 86.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 5 |
-| part-4-requests | 118 | 1 | 76 |
+| part-4-requests | 118 | 1 | 80 |
 | part-9-settings | 12 | 0 | 1 |
 
 ## Per page
@@ -32,7 +32,7 @@ Things: 9. Actions: 15. Rules: 130 (decided 27, removed 83, today 19, unknown 1)
 | part-4-requests/legal-activity/legal-intake-update-field.md | 17 | 0 | 2 |
 | part-4-requests/legal-comment/00-about.md | 0 | 0 | 2 |
 | part-4-requests/legal-document/00-about.md | 0 | 0 | 4 |
-| part-4-requests/legal-request/00-about.md | 3 | 1 | 7 |
+| part-4-requests/legal-request/00-about.md | 3 | 1 | 11 |
 | part-4-requests/legal-request/delete.md | 3 | 0 | 0 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 3 | 0 | 2 |
 | part-4-requests/obj-lb-request/00-about.md | 3 | 0 | 11 |
