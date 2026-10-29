@@ -6,8 +6,9 @@ import { useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { NavIcon, type NavIconName } from '@/clavia/icons'
-import { CURRENT_USER, Face } from '@/clavia/shared/Face'
+import { Face } from '@/clavia/shared/Face'
 import { useChatStore } from '@/clavia/chat/chatStore'
+import { useMemberIndex, useSignedInUser } from '@/data'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 
@@ -42,6 +43,12 @@ export default function Shell() {
   const artifact = useArtifactStore((s) => s.open)
   const expanded = useArtifactStore((s) => s.expanded)
   const artifactW = useArtifactStore((s) => s.width)
+  const me = useSignedInUser()
+  const index = useMemberIndex()
+  // `index.current` is the member row resolved from the session; `me.name` is what the
+  // platform itself calls them. Neither is guaranteed, so the fallback is honest rather
+  // than a guess at a person.
+  const signedInName = index.current?.full_name || me.name || 'Signed in'
 
   return (
     <div className="cv-app app" data-rail={collapsed ? 'collapsed' : undefined}>
@@ -119,10 +126,22 @@ export default function Shell() {
           </section>
         </div>
 
+        {/* THE SIGNED-IN PERSON, from the platform session — not `CURRENT_USER`, which is a
+            hardcoded "Roger Bennett" left over from the seeded prototype. LB-106 moved the
+            data layer onto the real session but missed this one, so the rail went on naming
+            Roger to everybody while the views below it had already been corrected. The
+            chrome is the one place a person checks who they are signed in as, so it being
+            wrong undermines every screen that is right.
+
+            Three readings, in order: the member row's full name when one is theirs, then the
+            name the platform session carries, then a neutral label. The last is not a
+            failure — 20 of the 24 member rows carry no platform user id, so resolving to no
+            member row is ordinary, and naming somebody else would be far worse than naming
+            nobody. */}
         <button className="rail-user" type="button" onClick={() => navigate('/settings')} title="Settings">
-          <Face name={CURRENT_USER} className="rail-user-avatar" />
+          <Face name={signedInName} className="rail-user-avatar" />
           <span className="rail-user-text">
-            <span className="rail-user-name">{CURRENT_USER}</span>
+            <span className="rail-user-name">{signedInName}</span>
           </span>
         </button>
       </nav>
