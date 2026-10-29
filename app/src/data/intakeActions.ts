@@ -69,24 +69,6 @@ function only(values: Record<string, unknown>) {
 
 // ─── Legal Intake | Create Request ───────────────────────────────────────────
 
-/**
- * What the screen decided by Settings › Routing rules (OBJ_lb_routing_rule) and hands to
- * Create Request. With `rule` set, the automation takes this as given and does not route
- * the request by its own rules — so a "nothing fits" answer still carries a rule name.
- */
-export interface LegalRoute {
-  rule: string
-  /** the person who has it, by NAME — the automation stores `assigneeName` */
-  assigneeName?: string
-  handling: 'ai' | 'ai_then_lawyer' | 'lawyer'
-  /** working days; absent means the settings' `defaultDueIn` */
-  dueIn?: number
-  /** the activity line that explains the routing */
-  say?: string
-  /** true when no rule fitted */
-  fell?: boolean
-}
-
 /** A file as Legal automations take it: the platform file descriptor of an upload. */
 export interface LegalFile {
   name: string
@@ -109,6 +91,26 @@ export interface CreateRequestResult {
   warnings?: string[]
   error?: string
   request?: Record<string, unknown>
+  /**
+   * How the server routed it (LB-113): `Legal Intake | Route Request`'s own answer. The
+   * gated wrapper runs it on every submission, after the row exists, so the screen no longer
+   * decides or sends a route. `fell: true` with `ruleName` "No routing rule fits" is a real
+   * outcome, not a failure.
+   */
+  route?: RouteRequestResult
+  /**
+   * Present only on a submission that broke part way (LB-93): what the run took back — the
+   * request it made (or the draft it put back), its thread lines, its documents, and
+   * whether its number was given back. `error` then says the submission failed.
+   */
+  undo?: {
+    requestId?: string
+    number?: string
+    request?: 'deleted' | 'restored' | 'not found'
+    activities?: number
+    documents?: number
+    numberReleased?: boolean
+  }
 }
 
 /**
@@ -142,10 +144,19 @@ type CreateRequestParams = Omit<LegalCreateRequestInput, 'type' | 'source'> & {
  * only way to gate it without editing it. LB-108 tracks getting the gate inside, which is
  * the real fix.
  *
- * The result shape is unchanged: the wrapper passes `id`, `number`, `documentCount`,
- * `warnings`, `error` and `request` straight back, and refuses the same way Create Request
- * does — with a non-empty `error` and no `ok` key — so the `if (result.error)` below reads
- * both the wrapper's refusal and the inner automation's own.
+ * The wrapper passes `id`, `number`, `documentCount`, `warnings`, `error` and `request`
+ * back, and refuses the same way Create Request does — with a non-empty `error` and no `ok`
+ * key — so the `if (result.error)` below reads both the wrapper's refusal and the inner
+ * automation's own.
+ *
+ * ROUTING IS THE SERVER'S (LB-113). No `route` is sent: the wrapper runs
+ * `Legal Intake | Route Request` on the new row and answers its result as `route`, so the
+ * form and every other caller get the same routing by Settings › Routing rules.
+ *
+ * A BROKEN RUN LEAVES NOTHING (LB-93). When a step fails after something is stored, the
+ * wrapper takes back what that run wrote and answers `error` ("The submission failed, so
+ * nothing was kept: …") with `undo` saying what it removed; that `error` throws below like
+ * any other refusal, so the screen tells the person it failed.
  *
  * `type` is the LABEL the legal object stores (`NDA`, `Contract review`); convert a code
  * with `requestTypeLabel` first. The submitter is the signed-in user. Files and templates
@@ -170,7 +181,6 @@ export function useCreateRequest() {
       address?: string
       dealName?: string
       urgent?: boolean
-      route?: LegalRoute
       /** submit this draft instead of making a new request */
       requestId?: string
     }) => {
@@ -189,8 +199,6 @@ export function useCreateRequest() {
         dealName: input.dealName,
         // boolean on the automation side — never String(b)
         urgent: input.urgent,
-        // an object on the automation side — never JSON.stringify'd
-        route: input.route,
         requestId: input.requestId,
       }
       const envelope = await mutateAsync({
@@ -769,12 +777,9 @@ export interface RouteRequestResult {
 /**
  * Run the routing rules over a request (LB-87).
  *
- * THIS IS THE DECISION LEAVING THE BROWSER. `routeByRules` in ./intakeRecords.ts still
- * evaluates `OBJ_lb_routing_rule` client-side for the submit form, which is the inversion
- * the book objects to — "the routing a screen was not to make up is now a screen's, and only
- * one screen does it". This automation is the server-side answer. The form is NOT repointed
- * here (that needs Create Request, which is not round-trippable — LB-113); this gives a
- * lawyer a re-route, which nothing offered at all.
+ * THE ROUTING DECISION IS THE SERVER'S. Since LB-113 the gated Create Request wrapper runs
+ * this automation on every submission, so the form no longer evaluates `OBJ_lb_routing_rule`
+ * in the browser. This hook is for a lawyer's deliberate re-route (`again: true`).
  *
  * `again` IS LOAD-BEARING. The decided rule `…r.refuses-a-second-run-on-a-triaged-request`
  * means a request already `triaged` is refused and NOTHING is written unless the caller asks

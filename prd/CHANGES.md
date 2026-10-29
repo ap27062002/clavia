@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-29: chg.2026-10-29.create-routes-on-the-server — LB-113 and LB-93: the gated Create Request runs Route Request on every submission, so the form no longer routes, and a submission that breaks part way is taken back
 - 2026-10-29: chg.2026-10-29.intake-moves-to-legal-objects — Intake reads and writes the legal_* records; the OBJ_lb_request pages are kept as removed history (LB-102)
 - 2026-10-29: chg.2026-10-29.request-page-clavia-look — the request page took the prototype's look (PRs #48, #50); 25 quotes re-pointed, and the Deal Team add and remove and the composer's kind switch say what the code now does.
 - 2026-10-29: chg.2026-10-29.requester-view-authority — LB-85 gave the requester view the authority

@@ -1,0 +1,813 @@
+{
+  "automation": "6ae307518ca2527ac1dab5bb",
+  "name": "Legal Intake | Create Request (gated)",
+  "note": "Inputs copy the app's own call (app/src/data/intakeActions.ts useCreateRequest, app/src/clavia/intake/RequestForm.tsx). Records are named 'QA ${run} <row> ...' and removed by Legal Intake | QA test records (test only), 6ae34f098ca2527ac107ac01. Proved by code read, not by a row: the route step failing (the same undo branch r6 reaches, entered from Route Request's ok false or a failed call), and the counter being moved back (a compare-and-set on nextNumber == number + 1; rows run 4 at a time, so the counter is not stable enough to assert).",
+  "rows": [
+    {
+      "id": "r1-routed-on-the-server",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+      "ticket": "LB-113",
+      "why": "the screen's route (QA screen rule, a lawyer, 9 days) is ignored; Route Request's first fit for an NDA on our paper decides",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r1 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            }
+          },
+          "expect": {
+            "error": "",
+            "number": {
+              "contains": "RQ-"
+            },
+            "route.ok": true,
+            "route.ruleName": "NDAs on our paper",
+            "route.handling": "ai",
+            "route.triaged": true
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "ruleName": "NDAs on our paper",
+            "handling": "ai",
+            "delegatedTo": "clavia",
+            "triaged": {
+              "one_of": [
+                true,
+                "true"
+              ]
+            },
+            "dueSource": "rule"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r2-nothing-fits-survives",
+      "rule": "feat.intake-triage.scope.no-rule-fits",
+      "ticket": "LB-113",
+      "why": "an Advice ask fits no rule; the screen claimed a rule, the server says nothing fits and leaves it for a lawyer",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r2 may we share the deck",
+            "type": "Advice",
+            "source": "form",
+            "paper": "ours",
+            "route": {
+              "rule": "QA screen rule",
+              "handling": "ai",
+              "fell": false
+            }
+          },
+          "expect": {
+            "error": "",
+            "route.matched": false,
+            "route.fell": true,
+            "route.ruleName": "No routing rule fits",
+            "route.handling": "lawyer"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "ruleName": "No routing rule fits",
+            "handling": "lawyer",
+            "triaged": {
+              "one_of": [
+                true,
+                "true"
+              ]
+            },
+            "delegatedTo": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r2 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r3-two-thread-lines",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+      "ticket": "LB-113",
+      "why": "the thread has exactly two lines: the ask, and the server's routing line (not a second, stale one)",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r3 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            }
+          },
+          "expect": {
+            "error": ""
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6adca357a9322f77ca4a339d",
+          "input": {
+            "id": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "activity": {
+              "length": 2
+            },
+            "activity.0.ev": "assign",
+            "activity.0.rule": {
+              "contains": "NDAs on our paper"
+            },
+            "activity.1.ev": "submit"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r3 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r4-no-second-routing",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request",
+      "ticket": "LB-113",
+      "why": "a submitted request is already triaged, so routing it again by accident is refused and nothing is written",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r4 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            }
+          },
+          "expect": {
+            "error": ""
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6ae3110f56c6807dc1e6dbdf",
+          "input": {
+            "id": "${id}"
+          },
+          "expect": {
+            "ok": false,
+            "errors.0": {
+              "contains": "already been triaged"
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r4 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r5-routing-leaves-status-new",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status",
+      "ticket": "LB-113",
+      "why": "routing at submission gives an owner and a handling and leaves the status New at the first rung",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r5 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            }
+          },
+          "expect": {
+            "error": ""
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "new",
+            "stage": 0,
+            "triaged": {
+              "one_of": [
+                true,
+                "true"
+              ]
+            },
+            "handling": "ai"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r5 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r6-failed-run-leaves-nothing",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind",
+      "ticket": "LB-93",
+      "why": "the template's first draft cannot be made on orbit UAT (no editable-docs API), so the run breaks after the request, its number and its thread lines exist; all of it is taken back and the person is told it failed",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r6 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "templateIds": [
+              "mutual-nda"
+            ]
+          },
+          "expect": {
+            "error": {
+              "contains": "failed"
+            },
+            "id": "",
+            "number": "",
+            "undo.request": "deleted",
+            "undo.activities": 2,
+            "undo.documents": 0
+          },
+          "save": {
+            "rid": "undo.requestId"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${rid}"
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_document",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${rid}"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r6 "
+          },
+          "expect": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r7-draft-is-routed",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+      "ticket": "LB-113",
+      "why": "a draft sent to legal through the same entry point is routed by the server too",
+      "steps": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "draft",
+            "draft": {
+              "title": "QA ${run} r7 can we share the roadmap",
+              "type": "Advice",
+              "detail": "QA: may we share the roadmap with a prospect?",
+              "paper": "ours"
+            }
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "did": "id"
+          }
+        },
+        {
+          "input": {
+            "requestId": "${did}"
+          },
+          "expect": {
+            "error": "",
+            "number": {
+              "contains": "RQ-"
+            },
+            "route.triaged": true,
+            "route.ruleName": "No routing rule fits"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${did}"
+          },
+          "expect": {
+            "status": "new",
+            "triaged": {
+              "one_of": [
+                true,
+                "true"
+              ]
+            },
+            "ruleName": "No routing rule fits"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r7 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${did}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r8-failed-draft-goes-back-to-draft",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind",
+      "ticket": "LB-93",
+      "why": "a draft (with a note on it from before) whose NDA first draft cannot be made: the draft existed before the run, so it is put back as it was (still a draft, no number), the lines this run wrote go, the older note stays, and nothing is deleted that the run did not write",
+      "steps": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "draft",
+            "draft": {
+              "title": "QA ${run} r8 mutual NDA with QA Co",
+              "type": "NDA",
+              "detail": "QA: a mutual NDA",
+              "paper": "ours",
+              "counterpartyName": "QA Co Ltd"
+            }
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "did": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${did}",
+            "text": "QA note written before the submission"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "requestId": "${did}"
+          },
+          "expect": {
+            "error": {
+              "contains": "failed"
+            },
+            "number": "",
+            "undo.request": "restored"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${did}"
+          },
+          "expect": {
+            "status": "draft",
+            "number": {
+              "exists": false
+            },
+            "triaged": {
+              "exists": false
+            },
+            "title": "QA ${run} r8 mutual NDA with QA Co"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${did}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "IN",
+                "values": [
+                  "submit",
+                  "clavia",
+                  "assign"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "missing": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${did}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": {
+              "exists": true
+            },
+            "requestId": "${did}"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r8 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${did}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r9-still-works-plain-submit",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.claims-the-next-number",
+      "ticket": "LB-113",
+      "why": "still works: a plain form submit (no route sent) gets a number, a New request and no documents",
+      "steps": [
+        {
+          "input": {
+            "title": "QA ${run} r9 plain submit",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "number": {
+              "contains": "RQ-"
+            },
+            "id": {
+              "exists": true
+            },
+            "documentCount": 0,
+            "request.status": "new",
+            "request.title": "QA ${run} r9 plain submit"
+          },
+          "save": {
+            "id": "id"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r9 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r10-still-works-not-ready-draft-kept",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready",
+      "ticket": "LB-93",
+      "why": "still works: a draft that is not ready is refused with what blocks it, and that refusal touches nothing (the undo never deletes a row this run did not create)",
+      "steps": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "draft",
+            "draft": {
+              "title": "QA ${run} r10 review their MSA",
+              "type": "Contract review",
+              "detail": "QA: review their MSA",
+              "paper": "theirs"
+            }
+          },
+          "expect": {
+            "ok": true
+          },
+          "save": {
+            "did": "id"
+          }
+        },
+        {
+          "input": {
+            "requestId": "${did}"
+          },
+          "expect": {
+            "error": {
+              "contains": "Before it can go to legal"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${did}"
+          },
+          "expect": {
+            "status": "draft",
+            "title": "QA ${run} r10 review their MSA",
+            "number": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r10 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${did}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r11-still-works-no-such-draft",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready",
+      "ticket": "LB-93",
+      "why": "still works: an unknown draft id is Create Request's own refusal that writes nothing, passed straight back with no undo",
+      "steps": [
+        {
+          "input": {
+            "requestId": "e_000000000000000000000000"
+          },
+          "expect": {
+            "error": "no such draft",
+            "number": "",
+            "undo": {
+              "exists": false
+            },
+            "route": {
+              "exists": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
