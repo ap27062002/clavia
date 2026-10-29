@@ -17,9 +17,11 @@ import {
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
   failureMessage,
+  followerId,
   labelOf,
   memberName,
   toLegalStatus,
+  toggleFollower,
   useRefresh,
   useUpdateRequestField,
   type MemberIndex,
@@ -172,6 +174,76 @@ export function useStatusMove(_index?: MemberIndex) {
   }
 
   return { move, isPending }
+}
+
+/**
+ * Follow and unfollow a request (LB-90). `legal_request.followers` was read and used as the
+ * Following view's server-side filter, and nothing wrote it — there was no control anywhere.
+ *
+ * A READ-MODIFY-WRITE, and it has to be: `Legal Intake | Update Field` takes `followers` as
+ * the WHOLE list and replaces it, so sending just your own id would unfollow everyone else.
+ * `toggleFollower` does that arithmetic and is unit-tested; this hook is the plumbing.
+ *
+ * The id written is `followerId(index)` — the same accessor the Following view filters on, so
+ * the button and the view cannot disagree. See its note for why it is the MEMBER ROW's
+ * platform user id and not the session's.
+ */
+export function useFollow(index: MemberIndex) {
+  const { updateField, isPending } = useUpdateRequestField()
+  const refresh = useRefresh()
+  const me = followerId(index)
+
+  const following = (r: RequestRow) => (me ? (r.followers ?? []).includes(me) : false)
+
+  const toggle = async (r: RequestRow) => {
+    // Without an id there is nothing to write and nothing the view could match, so say that
+    // rather than writing a list with an empty string in it.
+    if (!me) {
+      toast.error(
+        index.loading
+          ? 'Still working out who you are. Try again in a moment.'
+          : 'You have no member record with a platform user id, so following cannot be recorded for you. An administrator must add you to the team.',
+      )
+      return false
+    }
+    const was = following(r)
+    try {
+      await updateField({ id: r.id, field: 'followers', value: toggleFollower(r.followers, me) })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      toast.success(was ? `No longer following ${r.request_key}` : `Following ${r.request_key}`)
+      return true
+    } catch (failure) {
+      toast.error(
+        failureMessage(
+          failure,
+          was ? `${r.request_key} could not be unfollowed.` : `${r.request_key} could not be followed.`,
+        ),
+      )
+      return false
+    }
+  }
+
+  return { toggle, following, isPending, canFollow: !!me }
+}
+
+/** Follow / Following, as a button. Absent entirely when the person cannot follow. */
+export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }) {
+  const { toggle, following, isPending, canFollow } = useFollow(index)
+  // Nothing is offered to someone who has no id to record — a button that always refuses is
+  // worse than no button. The Following view says the same thing in words.
+  if (!canFollow) return null
+  const on = following(r)
+  return (
+    <button
+      className={`pb-btn${on ? ' pb-btn--primary' : ''}`}
+      type="button"
+      disabled={isPending}
+      aria-pressed={on}
+      onClick={() => void toggle(r)}
+    >
+      {on ? 'Following' : 'Follow'}
+    </button>
+  )
 }
 
 /** Where it stands, as a button that moves it and says so in Activity. */

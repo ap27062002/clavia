@@ -605,6 +605,46 @@ export function useMemberIndex(): MemberIndex {
   }, [data, loading, error, me])
 }
 
+/**
+ * The value that identifies the signed-in person IN `legal_request.followers`.
+ *
+ * ONE accessor, used by both the Following view's filter and the Follow control, because
+ * the two must not drift: if a follow were written under a different value from the one the
+ * view filters on, the button would report "Following" and the view would stay empty, and
+ * nothing would look broken.
+ *
+ * `followers` holds **platform user ids**, and the value taken is the one on the MEMBER ROW,
+ * not the one on the session. Those differ: `resolveSignedInMember` matches on
+ * `platform_user_id` first but falls back to the email, so a session can resolve to a member
+ * row whose stored id is not the id that session carries (an automation-editor run resolves
+ * `vinay-khatri` by email while carrying `87133`, where the row stores `106758`). The row's
+ * value is the one the filter compares, so the row's value is what gets written.
+ *
+ * `undefined` when the person resolves to no member row, or to one with no platform user id
+ * — they cannot follow anything, and cannot be shown as following anything either.
+ */
+export function followerId(index: MemberIndex): string | undefined {
+  return index.current?.platform_user_id?.trim() || undefined
+}
+
+/**
+ * `followers` with one id added or taken away. Pure, and the whole of the follow decision.
+ *
+ * A READ-MODIFY-WRITE, because `Legal Intake | Update Field` takes `followers` as the WHOLE
+ * list and replaces it (`{ field: 'followers'; value: string[] }`). So the caller must send
+ * the list it wants to end up with, and a caller that sent only its own id would silently
+ * unfollow everybody else.
+ *
+ * Duplicates are dropped rather than preserved: the list is a set in meaning, the filter is
+ * an `IN`, and a row that accumulated the same id twice would be a quiet mess to unpick.
+ */
+export function toggleFollower(followers: readonly string[] | undefined, id: string): string[] {
+  const kept = (followers ?? []).map((f) => f?.trim()).filter((f): f is string => !!f)
+  const without = kept.filter((f) => f !== id)
+  // already there -> this is an unfollow; dedupe on the way out either way
+  return without.length < kept.length ? [...new Set(without)] : [...new Set([...kept, id])]
+}
+
 /** A member's name from a row id or a member key, falling back to the raw value. */
 export function memberName(index: MemberIndex, ref: string | undefined | null) {
   if (!ref) return null
@@ -986,10 +1026,11 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
     })
   }
   if (filters.view === 'following') {
-    // followers holds platform USER ids; a member with none follows nothing
+    // The SAME accessor the Follow control writes with — see `followerId`. A member with no
+    // platform user id follows nothing, and `''` matches no row rather than every row.
     where.push({
       property: 'properties.followers',
-      filter: { operator: 'IN', value: [me?.platform_user_id ?? ''] },
+      filter: { operator: 'IN', value: [me?.platform_user_id?.trim() || ''] },
     })
   }
   if (filters.types?.length) {
