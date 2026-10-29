@@ -27,8 +27,10 @@ const initials = (name: string) =>
 
 export function Face({ name, className = '' }: { name: string; className?: string }) {
   const photo = PHOTOS[name]
+  // initials carry mx-ini, a photo does not (the reference's mxFace)
+  const ini = !photo && !/(^|\s)mx-ini(\s|$)/.test(className) ? ' mx-ini' : ''
   return (
-    <span className={`peer-av${className ? ` ${className}` : ''}`} data-tint={tintOf(name)} aria-hidden="true">
+    <span className={`peer-av${ini}${className ? ` ${className}` : ''}`} data-tint={tintOf(name)} aria-hidden="true">
       {photo ? <img src={photo} alt="" /> : initials(name)}
     </span>
   )

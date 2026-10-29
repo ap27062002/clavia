@@ -62,7 +62,7 @@ sources:
 ```
 
 #### obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today · A stakeholder is written into a list the request itself keeps, from a control on the Deal Team tab
-**While** Intake reads and writes the request the app keeps today rather than this object, **the system shall** hold a request's deal team as a list on the request itself, each entry carrying the person's platform user id, the title they hold on this deal and the side they are on, and **shall** offer on the Deal Team tab a picker of the members who carry a platform user id, a box for the title, a choice of side and an Add, with a Remove on every listed row the store kept an id for — so a stakeholder can be put on a request and taken off it from the screen, and the tab shows them beside the owner and the person who asked, each of those two only when that field is set, and says that nobody is on the request when there is nobody at all. dec.2026-10-28.stakeholder-is-a-person-row chose a record of its own instead of this list; q.obj-lb-request-person-rows-are-arrays replaced that choice with the list on 2026-10-29.
+**While** Intake reads and writes the request the app keeps today rather than this object, **the system shall** hold a request's deal team as a list on the request itself, each entry carrying the person's platform user id, the title they hold on this deal and the side they are on, and **shall** offer on the Deal Team tab an Add a stakeholder button that opens a searchable list of the members who carry a platform user id, adding the one picked in one click with the title and side copied from their own member row, and a ⋯ on every listed row whose Remove takes a deal-team member off, unassigns the person who has the request, and is shown but cannot be picked on the person who asked or on a row the store kept no id for — so a stakeholder can be put on a request and taken off it from the screen, and the tab shows them beside the owner and the person who asked, each of those two only when that field is set, and says that nobody is on the request when there is nobody at all. dec.2026-10-28.stakeholder-is-a-person-row chose a record of its own instead of this list; q.obj-lb-request-person-rows-are-arrays replaced that choice with the list on 2026-10-29.
 
 ```rule
 id: obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today
@@ -76,11 +76,13 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:615 "const teamNames: { name: string"
-  - fe:clavia/intake/RequestPage.tsx:616 "name: assignee, role: 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:617 "name: submitter, role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:906 "const teamNames: TeamRow[] = ["
+  - fe:clavia/intake/RequestPage.tsx:907 "role: memberTitle(r.assignee) || 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:909 "role: memberTitle(r.submitter) || `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:1194 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx:961 "They asked for this request, so they stay on it."
   - fe:clavia/intake/RequestPage.tsx:622 "...(r.deal_team ?? [])"
-  - fe:clavia/intake/RequestPage.tsx:630 "userId: p.user_id"
+  - fe:clavia/intake/RequestPage.tsx:916 "remove: p.user_id ? { userId: p.user_id } : null"
   - fe:clavia/intake/RequestPage.tsx:863 "Nobody is on this request yet."
   - fe:clavia/intake/RequestPage.tsx:865 "Add a stakeholder"
   - fe:clavia/intake/RequestPage.tsx:329 "!!m.platform_user_id?.trim()"

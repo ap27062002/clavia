@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-29: chg.2026-10-29.request-page-clavia-look — the request page took the prototype's look (PRs #48, #50); 25 quotes re-pointed, and the Deal Team add and remove and the composer's kind switch say what the code now does.
 - 2026-10-29: chg.2026-10-29.requester-view-authority — LB-85 gave the requester view the authority
   test it never had and moved the internal-note boundary from the browser into the read, so one
   `today` rule was re-written under a new id; and K26's two open-screen cases were answered for
