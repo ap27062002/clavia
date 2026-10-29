@@ -24,14 +24,17 @@ export default function TemplatesListScreen() {
   const duplicate = useTemplateStore((s) => s.duplicate)
   const remove = useTemplateStore((s) => s.remove)
   const navigate = useNavigate()
-  const [newOpen, setNewOpen] = useState(false)
+  const [newAt, setNewAt] = useState<HTMLElement | null>(null)
 
   return (
     <ListPage
       module
       title="Templates"
       newLabel="New Template"
-      onNew={() => setNewOpen(true)}
+      onNew={(e) => {
+        const el = e.currentTarget
+        setNewAt((a) => (a ? null : el))
+      }}
       items={templates}
       getId={(t) => t.id}
       columns={columns}
@@ -49,7 +52,7 @@ export default function TemplatesListScreen() {
         { label: 'Delete', onSelect: (row) => remove(row.id), danger: true, separator: true },
       ]}
     >
-      <NewTemplateDialog open={newOpen} onOpenChange={setNewOpen} />
+      <NewTemplateDialog anchor={newAt} onClose={() => setNewAt(null)} />
     </ListPage>
   )
 }

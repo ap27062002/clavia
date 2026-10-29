@@ -54,7 +54,7 @@ const STATUS_OF: Record<string, PlaybookStatus | undefined> = {
 export default function PlaybooksListScreen() {
   const navigate = useNavigate()
   const [tab, setTab] = useState('all')
-  const [newOpen, setNewOpen] = useState(false)
+  const [newAt, setNewAt] = useState<HTMLElement | null>(null)
   const [busy, setBusy] = useState(false)
 
   const { playbooks, loading, error } = usePlaybooks(STATUS_OF[tab])
@@ -220,7 +220,10 @@ export default function PlaybooksListScreen() {
     <ListPage
       title="Playbooks"
       newLabel="New Playbook"
-      onNew={() => setNewOpen(true)}
+      onNew={(e) => {
+        const el = e.currentTarget
+        setNewAt((a) => (a ? null : el))
+      }}
       items={rows}
       getId={(p) => p.playbook_key}
       columns={columns}
@@ -244,7 +247,7 @@ export default function PlaybooksListScreen() {
         { label: 'Delete', onSelect: (r) => void onDelete(r), danger: true, separator: true },
       ]}
     >
-      <NewPlaybookDialog open={newOpen} onOpenChange={setNewOpen} />
+      <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />
     </ListPage>
   )
 }
