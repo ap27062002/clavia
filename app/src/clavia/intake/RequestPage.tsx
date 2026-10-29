@@ -18,7 +18,7 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu from '@/clavia/chat/PopMenu'
@@ -55,6 +55,7 @@ import {
   useAddLegalDocument,
   useAddRequestNote,
   useChangeDealTeam,
+  useCheckDetails,
   useDocumentVersions,
   useIntakeUpload,
   useMemberIndex,
@@ -62,6 +63,7 @@ import {
   useRequest,
   useRequestActivity,
   useRequestDocuments,
+  type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
   type RequestActivityRow,
@@ -308,6 +310,44 @@ export default function RequestPage() {
   const [addUser, setAddUser] = useState('')
   const [addTitle, setAddTitle] = useState('')
   const [addSide, setAddSide] = useState<'business' | 'legal'>('business')
+
+  // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
+  // could not test can be shown — the stored row does not keep them.
+  const { checkDetails, isPending: checking } = useCheckDetails()
+  const [checked, setChecked] = useState<CheckDetailsResult | null>(null)
+
+  // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
+  // instance when only the param moves, so without this a check run on one request leaves
+  // its `notChecked` labels on screen for the next one — labels belonging to a different
+  // request, under its heading, reading as its own. The row's own fields re-read and are
+  // fine; this is the one piece of per-request state the row does not carry.
+  useEffect(() => setChecked(null), [r?.id])
+
+  const runCheck = async () => {
+    if (!r) return
+    try {
+      const result = await checkDetails({ id: r.id })
+      setChecked(result)
+      // Only refresh when the run actually wrote. On the `checkedNothing` path it wrote
+      // nothing, so there is nothing to re-read.
+      if (result.stored) refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      // THE TWO OUTCOMES MUST NOT READ ALIKE. `checkedNothing` means the run could test
+      // nothing and LEFT THE STORED LIST ALONE — so its `missing` is what was already
+      // there, and an empty one means "we could not look", not "nothing is missing".
+      // Saying "nothing is missing" there is the exact misreading the decided rule
+      // `…r.a-check-that-checked-nothing-leaves-the-list` was written to prevent.
+      toast.success(
+        result.checkedNothing
+          ? result.message || 'Nothing could be checked, so what was recorded is unchanged.'
+          : result.message ||
+              ((result.missing?.length ?? 0) === 0
+                ? 'Nothing is missing.'
+                : `${result.missing!.length} still missing.`),
+      )
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'The details could not be checked.'))
+    }
+  }
 
   /**
    * Who can be offered as a stakeholder.
@@ -592,6 +632,17 @@ export default function RequestPage() {
     <section className="rqv">
       <div className="rqv-hrow">
         <h3 className="rqv-h">What legal still needs</h3>
+        {/* Check again (LB-86). The list is written by `Legal Intake | Check Details`
+            against the workspace's checklist for this request's type; before this there
+            was no way to ask for it at all. */}
+        <button
+          className="rqv-all"
+          type="button"
+          disabled={checking}
+          onClick={() => void runCheck()}
+        >
+          {checking ? 'Checking…' : 'Check again'}
+        </button>
       </div>
       {missing.length > 0 ? (
         <ul className="rqp-ai-pts">
@@ -603,6 +654,15 @@ export default function RequestPage() {
       ) : (
         <p className="pb-empty mx-alt">
           Nothing recorded as missing.
+        </p>
+      )}
+      {/* WHAT THE LAST CHECK COULD NOT TEST. Not missing and not satisfied — a person has
+          to look. Flattening these into the list above would report a guess as a fact, and
+          dropping them would be the silence the decided rule exists to prevent. Shown only
+          after a check, because the stored row does not keep them. */}
+      {checked?.notChecked && checked.notChecked.length > 0 && (
+        <p className="rqcv-note">
+          Not checked automatically — someone needs to look: {checked.notChecked.join(', ')}
         </p>
       )}
     </section>

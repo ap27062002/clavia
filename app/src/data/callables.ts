@@ -498,3 +498,21 @@ export const LEGAL_CREATE_REQUEST_GATED = {
   overridable: ["title", "type", "detail", "submitterName", "submitterEmail", "team", "source", "where", "paper", "counterparty", "counterpartyName", "address", "deal", "dealName", "files", "templateIds", "thread", "urgent", "received", "route", "requestId"],
 } as const
 // <<< callable 6ae307518ca2527ac1dab5bb
+
+// >>> callable 6ae30f909f98372f255c3544
+export const LEGAL_CHECK_DETAILS = {
+  id: "e_6ae3114995bd7673ce7f5a32",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6ae30f909f98372f255c3544",
+  storedInputs: {
+  "automationId": "6ae30f909f98372f255c3544",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6ae30f909f98372f255c3544
