@@ -285,11 +285,17 @@ export default function RequestPage() {
 
   const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)
   const { data: versionRows } = useDocumentVersions(docRows)
+  // How far back the thread has been asked for. 1 is the most recent page; each press of
+  // "Show earlier" asks the server for one more page of history. See `useRequestActivity` —
+  // it reads newest-first and reverses, so growing this reaches BACKWARDS in time and the
+  // newest entry is always on screen.
+  const [activityPages, setActivityPages] = useState(1)
   const {
     data: activityRows,
     loading: activityLoading,
     error: activityError,
-  } = useRequestActivity(r?.id)
+    hasMore: moreActivity,
+  } = useRequestActivity(r?.id, activityPages)
   const { addNote, isPending: posting } = useAddRequestNote()
   const { addDocument, isPending: addingDoc } = useAddLegalDocument()
   const upload = useIntakeUpload('intake-request-page-documents')
@@ -632,7 +638,22 @@ export default function RequestPage() {
       ) : events.length === 0 ? (
         <p className="pb-empty mx-alt">Nothing has happened on this request yet.</p>
       ) : (
-        <ActivityList events={events} />
+        <>
+          {/* Only shown when something IS older — the point of the control is that a
+              shortened thread stops looking like a complete one, so offering it when
+              there is nothing more to fetch would put the doubt back. */}
+          {moreActivity && (
+            <button
+              className="pb-btn"
+              type="button"
+              disabled={activityLoading}
+              onClick={() => setActivityPages((p) => p + 1)}
+            >
+              {activityLoading ? 'Loading earlier activity…' : 'Show earlier activity'}
+            </button>
+          )}
+          <ActivityList events={events} />
+        </>
       )}
     </>
   )
