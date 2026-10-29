@@ -115,14 +115,19 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       const head = table.querySelector<HTMLElement>('.pb-thead')
       if (!head || !head.offsetWidth) return
       const lines = [head, ...table.querySelectorAll<HTMLElement>('.pb-row')]
-      const n = head.children.length
+      // Only the cells a line DRAWS take a grid track. A page may hide a column at a narrow
+      // width (Intake does, with container queries), and a hidden cell counted here would
+      // give the grid one track per hidden column too many, sliding every heading after it
+      // out from over its cells.
+      const drawn = (line: HTMLElement) => Array.from(line.children).filter((c) => getComputedStyle(c).display !== 'none')
+      const n = drawn(head).length
       if (n < 2) return
       table.style.setProperty('--pb-fit', `repeat(${n}, max-content)`)
       table.classList.add('is-measuring')
       table.classList.remove('is-fit')
       const w = new Array<number>(n).fill(0)
       for (const line of lines) {
-        Array.from(line.children).forEach((c, i) => {
+        drawn(line).forEach((c, i) => {
           if (i < n) w[i] = Math.max(w[i]!, Math.ceil(c.getBoundingClientRect().width))
         })
       }

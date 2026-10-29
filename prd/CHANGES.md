@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-29: chg.2026-10-29.submit-with-ai-opens-the-agent — LB-99 and LB-107: Submit with AI opens the Clavia Intake agent, so the conversation ends in a stored request, and Show earlier activity keeps the reader on their row
 - 2026-10-29: chg.2026-10-29.masking-at-done — LB-95: a request's free text (the ask, notes, replies, message bodies) is masked when it moves to Done; names stay, and the erase for a member's name is not built because the PM has not decided one
 - 2026-10-29: chg.2026-10-29.update-field-guards — LB-88 and LB-127: Update Field refuses moves off Done, stage jumps, a side outside Waiting and a change made from a stale copy, writes two lines on leaving Waiting, and every Intake control runs one call at a time
 - 2026-10-29: chg.2026-10-29.create-routes-on-the-server — LB-113 and LB-93: the gated Create Request runs Route Request on every submission, so the form no longer routes, and a submission that breaks part way is taken back

@@ -28,6 +28,7 @@ import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   AssigneeButton,
@@ -264,7 +265,8 @@ function Event({
   const ch = channelByKey(e.via)
   const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
-    <div className={`rqx${cont ? ' is-cont' : ''}${last ? ' is-last' : ''}${said ? ' is-said' : ''} is-${kind}`}>
+    // `data-anchor` is the row id "Show earlier activity" keeps the reader on (scrollAnchor.ts)
+    <div className={`rqx${cont ? ' is-cont' : ''}${last ? ' is-last' : ''}${said ? ' is-said' : ''} is-${kind}`} data-anchor={e.id}>
       <span className="rqx-face">
         {cont ? (
           <span className="rqx-pip" />
@@ -589,6 +591,25 @@ export default function RequestPage() {
     [docRows, versionRows, index],
   )
   const events = useMemo(() => readActivity(activityRows ?? [], index), [activityRows, index])
+
+  // "Show earlier activity" keeps the reader on the row they were reading (LB-107).
+  //
+  // Two things moved them before. A bigger page is a new read, so while it ran `activityRows`
+  // was empty and the whole thread was swapped for "Loading the activity…": the scroll box
+  // collapsed and the place was lost. And rows can land on either side of the reader's row.
+  // So the thread last drawn for THIS request stays on screen while the bigger page loads,
+  // and once it lands the scroll box is moved by however far the reader's row moved.
+  const leftRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<ScrollAnchor | null>(null)
+  const [kept, setKept] = useState<{ id: string | undefined; events: Said[] }>({ id: undefined, events: [] })
+  if (activityRows && (kept.events !== events || kept.id !== r?.id)) setKept({ id: r?.id, events })
+  const morePending = activityLoading && activityPages > 1 && kept.id === r?.id && kept.events.length > 0
+  const shownEvents = morePending ? kept.events : events
+  useLayoutEffect(() => {
+    if (!anchorRef.current || activityLoading) return
+    restoreAnchor(leftRef.current, anchorRef.current)
+    anchorRef.current = null
+  }, [activityRows, activityLoading])
 
   if (loading) {
     return (
@@ -1043,9 +1064,9 @@ export default function RequestPage() {
       </div>
       {activityError ? (
         <p className="rqp-empty">The activity on this request could not be loaded.</p>
-      ) : activityLoading ? (
+      ) : activityLoading && !morePending ? (
         <p className="rqp-empty">Loading the activity…</p>
-      ) : events.length === 0 ? (
+      ) : shownEvents.length === 0 ? (
         <p className="rqp-empty">Nothing has happened on this request yet.</p>
       ) : (
         <>
@@ -1053,25 +1074,24 @@ export default function RequestPage() {
               shortened thread stops looking like a complete one, so offering it when
               there is nothing more to fetch would put the doubt back.
 
-              KNOWN DEFECT: pressing this shifts whatever you were reading DOWN the page.
-              The older entries arrive at the TOP of the list and the scroll offset does not
-              move with them, so the reading position jumps by the height of what was added.
-              The fix is to restore the offset by the change in scroll height once the read
-              lands. Not done here: no request on this tenant has more than
-              `ACTIVITY_PAGE_SIZE` entries, so `hasMore` is false everywhere and this button
-              never renders — and scroll arithmetic that cannot be exercised against real
-              data is worse than a defect written down. Tracked as LB-107. */}
-          {moreActivity && (
+              The press notes the row the reader is on before asking for more, and the
+              layout effect beside `kept` puts that row back where it was once the bigger
+              page is drawn (LB-107). The thread stays on screen meanwhile, so this button
+              is what says it is loading. */}
+          {(moreActivity || morePending) && (
             <button
               className="pb-btn"
               type="button"
               disabled={activityLoading}
-              onClick={() => setActivityPages((p) => p + 1)}
+              onClick={() => {
+                anchorRef.current = captureAnchor(leftRef.current)
+                setActivityPages((p) => p + 1)
+              }}
             >
               {activityLoading ? 'Loading earlier activity…' : 'Show earlier activity'}
             </button>
           )}
-          <ActivityList events={events} ctx={eventCtx} />
+          <ActivityList events={shownEvents} ctx={eventCtx} />
         </>
       )}
     </>
@@ -1238,6 +1258,7 @@ export default function RequestPage() {
           </div>
           <div
             className="rqp-left-in"
+            ref={leftRef}
             onScroll={(e) => {
               const box = e.currentTarget
               const t = tabsRef.current
