@@ -194,6 +194,7 @@ None: adding a stakeholder does not touch the status, so nobody's wait starts or
 | obj-lb-request.add-stakeholder.k.outside | outside | obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own |
 | obj-lb-request.add-stakeholder.k.who-may | who-may | obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own |
 | obj-lb-request.add-stakeholder.k.time | time | n/a: adding a stakeholder takes effect at once and moves no date |
+| obj-lb-request.add-stakeholder.k.input-while-busy | input-while-busy | n/a: the whole Deal Team sub-form goes dead while the call runs — the person picker, the title box, the side and Add — so there is no input left to take |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

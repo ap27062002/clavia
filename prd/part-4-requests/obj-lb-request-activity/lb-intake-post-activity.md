@@ -12,7 +12,7 @@ writes_fields: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.
 writes_history: [kind.obj-lb-request-activity-kind.reply, kind.obj-lb-request-activity-kind.comment, kind.obj-lb-request-activity-kind.note]
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row]
 ---
 
 # Post a reply, a comment or an internal note on a request
@@ -269,10 +269,13 @@ caller with the request's `dealTeam` list, so somebody outside legal who is on t
 not submit the request, is refused by the code although this rule allows them. That remainder is
 `f.add-note-is-not-gated` in `prd-work/findings.md`, narrowed to the deal team and still raised to
 the developers under dec.2026-10-27.pm-is-the-reference rather than re-asked of the PM.
-`Legal Intake | Update Field`, which writes the other changes to a request, has no gate of any kind,
-and neither has the read that fills the requester's own view —
-`f.requester-view-leaks-every-request`, carried in the book on
-obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row.
+`Legal Intake | Update Field`, which writes the other changes to a request, still has no gate of any
+kind. The read that fills the requester's own view did not have one either, and now has two: LB-85
+asks who is looking before it draws the page and narrows the read on the mark, which is
+obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking and
+obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows. So
+`f.requester-view-leaks-every-request` in `prd-work/findings.md` is closed for that screen, and what
+is left of its class is the write above and every lawyer-facing read, which ask nobody anything.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
@@ -296,11 +299,75 @@ sources:
 
 **What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md:24 "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row · The requester view reads the whole timeline and hides most of it in the browser
-**While** the requester view of a request is open, **the system shall** read that request's rows with no condition on the flag — every one of them in the page the read asks for (obj-lb-request-activity.r.read-caps-at-200) — and keep the unmarked rows off the page in the browser, so a comment and an internal note are sent to the browser of whoever opens that view and are only hidden there.
+#### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking · The requester view asks who is looking, and tells a stranger nothing
+**If** the person who opens a request's requester view is neither a lawyer nor an admin nor the person who submitted that request, **then the system shall** refuse them the page and say nothing about the request — not its title, not who asked for it, not whether that number exists at all — and **shall** refuse a session it cannot put a name to in the same way.
 
 ```rule
-id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row
+id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking
+ears: unwanted
+uses: [obj-lb-request.c.may-touch, obj-lb-request.f.submitter]
+cases: [who-may]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks-who-is-looking]
+proofs: []
+sources:
+  - fe:clavia/intake/RequesterPortal.tsx:112 "maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)"
+  - fe:data/intakeRecords.ts:841 "if (role === 'admin' || role === 'lawyer') return true"
+  - fe:data/intakeRecords.ts:846 "return false"
+  - fe:clavia/intake/RequesterPortal.tsx:120 "This request is not yours to view."
+```
+
+**Until LB-85 there was no test here at all, and that absence is why actor.link-guesser is an actor
+of this book.** The address was the whole key. The test that now stands in its place is narrow on
+purpose: legal may always look, because opening the requester view from the request's own menu is a
+lawyer checking what the person who asked is being shown
+(screen.request-page.more-requester-view); otherwise only the submitter gets in.
+
+**The refusal is deliberately empty of the request.** It names no title, no submitter and no number,
+because confirming to somebody that a request exists is itself part of what a guessed address used to
+give them. The screen also waits for the two reads behind it — who is signed in, and that person's
+member row — before it refuses anything
+(`fe:clavia/intake/RequesterPortal.tsx:103 "if (me.loading || index.loading)"`), so the real
+requester is never shown a stranger's refusal in the moment before the answer lands. The role it
+tests is the one on the asker's own member row, not anything the browser passes.
+
+**It matches on platform user id or address, and it does not reuse samePerson, which sits beside it
+and compares the same shape.** samePerson is id-exclusive: when both sides carry an id it compares
+those and never looks at the address
+(`fe:data/intakeRecords.ts:794 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
+right where it is used, for deciding who wrote a thread entry, because two ids there mean two actors.
+It is wrong for letting somebody in on this tenant, where one person legitimately holds two ids
+(`fe:data/intakeRecords.ts:828 "ids: a session can carry"`), so
+id-exclusive matching would turn the actual requester away from their own request. Matching on id
+**or** address is a widening, and it is safe because an address names one person: it is the unique key
+on the member record and unique among platform users
+(`fe:data/intakeRecords.ts:833 "identifies one human: it is"`).
+It can let nobody new in — only the same person arriving under their other id. Two absent values are
+never a match either, so a request with no submitter recorded does not open to somebody with nothing
+recorded.
+
+**One person this rule turns away, the book says may come in.** A stakeholder is neither legal nor
+the submitter, so this test refuses them, while
+obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own has them reading and
+posting on the requester's side of the thread as freely as the person who asked, decided on a PM's
+own answer row. That rule stands; the code is behind it, and the shortfall is a gap for the
+developers under dec.2026-10-27.pm-is-the-reference, in the same way as the deal team's in
+obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post. Do not read
+the rule above as the product's rule for who may read a request.
+
+**And this is one screen, not the app.** It is the first read in Clavia that asks who is asking. The
+reads behind the lawyer-facing screens still go straight to the stored object with no test of any
+kind, which is what obj-lb-request.r.who-may and obj-lb-request.c.may-touch say and what LB-109
+carries. Nothing here says reading is guarded in general.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows · The requester view asks the server for the marked rows only
+**While** the requester view of a request is open, **the system shall** ask the store for that request's rows whose internal mark is exactly false — the rows marked for the requester — and for no others, so a comment and an internal note never leave the server, and **shall** keep the browser's own filter behind that clause as a second line of defence and not as the boundary.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows
 ears: state
 uses: [obj-lb-request-activity.c.requester-may-see, obj-lb-request-activity.f.portal, obj-lb-request-activity.r.read-caps-at-200]
 cases: [outside]
@@ -308,25 +375,46 @@ states: []
 status: today
 decision: none
 questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
-examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-every-row]
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:50 "useRequestActivity(r?.id)"
-  - fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'"
-  - fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx:61 "useRequestActivity(r?.id, 1, true)"
+  - fe:data/intakeRecords.ts:1243 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
+  - fe:clavia/intake/RequesterPortal.tsx:131 "filter((a) => a.portal === true)"
 ```
 
-**This rule survived the re-point unchanged, and that is the finding.** The read moved objects and
-kept its shape: `useRequestActivity` now reads `legal_activity`, and its only condition is still the
-request — there is no condition on the flag, so every row of the request is sent to the browser of
-whoever opens the requester view, capped at 200. The flag itself is now worked out in the browser too,
-from the stored `internal` field the automations write
-(`fe:data/intakeRecords.ts:849 "portal: row.internal === false"`), and the requester view still drops
-the unmarked rows after they have arrived (`:84` above). The new screen says so in its own words:
-`fe:clavia/intake/RequesterPortal.tsx:7 "every legal activity row the automations"`. So
-q.obj-lb-request-activity-portal-is-the-only-boundary is **not** closed by LB-72 — the boundary is
-still browser-side on the new layer, and the question carries over to legal-activity with the same
-recommended option.
+**This is the rule LB-72 left behind and LB-85 changed; it used to say the opposite.** Under its old
+id, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row, this read
+narrowed on the request alone, so every row of a request — comments and internal notes with it — was
+fetched into the browser of whoever opened that view and merely not drawn. The words were in the
+page's memory and in the network tab. The read now carries a second clause, and an unmarked row is
+never sent. The documents read moved the same way, from a browser filter on `shared` to a clause the
+server applies (`fe:clavia/intake/RequesterPortal.tsx:62 "useRequestDocuments(r?.id, true)"`).
+
+**The clause asks for the mark to be exactly false, and that is deliberate rather than careless.** It
+matches how the row the screens read is built, where the requester's mark *is* the stored mark being
+exactly false (`fe:data/intakeRecords.ts:982 "portal: row.internal === false"`), so a row whose mark
+is missing altogether stays back too. Asking instead for anything that is not true would widen the
+read and start sending rows the page then hides, which is the fault being closed and not a tidier
+spelling of it.
+
+**Nothing visible changed on the day, and that is worth recording.** Across the 32 rows the stored
+activity object holds, the mark is only ever true or missing, and never false, so no row that reached
+the page before is held back now. It also means the Messages area shows nothing at all until somebody
+posts a reply, because a reply is the one thing that writes the mark false
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"`). The
+boundary is in the right place and barely exercised.
+
+**The filter in the browser was kept on purpose, and a reader should not take it for a leftover.** It
+is no longer what holds the line; it is what keeps a mistake in the clause above from becoming an
+exposure instead of a glitch, and the screen says so where it stands
+(`fe:clavia/intake/RequesterPortal.tsx:63 "Kept as a SECOND line of defence, not as the boundary"`).
+
+q.obj-lb-request-activity-portal-is-the-only-boundary stays on this rule because the code has taken
+its recommended option — the read asks the server for marked rows only — without anybody choosing it
+as the product's rule, and because the option the question offers beyond that, a call of the view's
+own that returns only the fields and rows a requester may have, is not built. What is closed is the
+exposure; what is open is which of the four the product means.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number was read and then added to, so two posts could collide — superseded
 **When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment named ticket LB-52 as the open fix; nothing that ran named it, so the ticket was the comment's word, not the code's. What made the collision harmless here and not elsewhere was the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which was not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
@@ -609,8 +697,8 @@ proof: none
 ```
 
 ```example
-id: obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-every-row
-rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row]
+id: obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows]
 case: outside
 states: []
 given:
@@ -619,7 +707,26 @@ given:
 when: the page loads
 then:
   - the Messages area shows the reply and not the note
-  - the read that filled the page came back with both rows, so the note's words were in Roger's browser
+  - the read that filled the page came back with the reply alone, so the note's words were never in Roger's browser
+  - a third row whose internal mark was never written is held back as well, with the note
+  - the browser still drops anything unmarked that reached it, and on this load there is nothing for it to drop
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks-who-is-looking
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking]
+case: who-may
+states: []
+given:
+  - RQ-1052 was submitted by Roger, whose member row carries one platform user id and his address
+  - Ana is a lawyer; Mia is in sales and is neither on RQ-1052 nor the person who asked
+when: Roger, Ana and Mia each open the requester view of RQ-1052, and so does a browser nobody is signed in to
+then:
+  - Roger is let in, and is let in again on a day his session carries his other platform user id, because his address matches the one on the request
+  - Ana is let in, because legal may always see what the requester is being shown
+  - Mia is refused, and is told only that the request is not hers to view; she learns nothing of its title, of Roger, or of whether RQ-1052 exists
+  - the signed-out browser is refused the same way, and none of the four is told anything different from the others
 proof: none
 ```
 
@@ -728,12 +835,13 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post |
 | obj-lb-request-activity.lb-intake-post-activity.k.time | time | obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | q.obj-lb-request-activity-half-written |
+| obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy | input-while-busy | q.obj-lb-request-activity-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-request-activity.lb-intake-post-activity.t.send-the-reply | screen.request-page.say-send | Send the reply | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
-| obj-lb-request-activity.lb-intake-post-activity.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the page, not of the read behind it: the note is read into the browser of whoever opens the requester view and is kept off the page there | obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | exactly that since LB-85, and of the read and not only of the page: the requester view's read asks for the marked rows alone, so a note is never sent to it. Before LB-85 the sentence was true of the page only, because the note arrived and was dropped in the browser | obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows | yes |
 | obj-lb-request-activity.lb-intake-post-activity.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | neither sentence is ever read. Both are the fallback the screen holds for a run that comes back with no message, and the automation always sends one, so what a lawyer sees is Replied on RQ-1052. The requester can see it. or Commented on RQ-1052. It stays inside Clavia. The two differ in more than wording: the written one names the request, and it says Clavia where the screen says legal | obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.recorded-as | screen.request-page.say-send | Recorded as <name>. | exactly that: the name is the member the run resolved from the signed-in user, which is why it is worth saying | obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member | yes |
 | obj-lb-request-activity.lb-intake-post-activity.t.timeline-caps-at-200 | screen.request-page.tab-activity | the tab draws the newest 50 entries, with Show earlier activity above them while older ones exist | exactly that, since LB-97: the page comes off the newest end and the control is drawn only when something older is being held back, so the tab no longer hides part of a thread in silence. The row's id names the 200-row cap this replaced | obj-lb-request-activity.r.read-caps-at-200 | yes |
@@ -760,8 +868,8 @@ answer: only the people on a request may post to it, and the absence of any test
 
 ```question
 id: q.obj-lb-request-activity-portal-is-the-only-boundary
-blocks: [obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row, obj-lb-request-activity.c.requester-may-see]
-ask: "Internal notes are never sent" rests on one boolean on one row, and the requester view reads every row of the request and drops the unmarked ones in the browser. If that flag is ever written wrong, or the browser filter is ever skipped, a note reaches the person who asked. Should the boundary be moved to the read?
+blocks: [obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows, obj-lb-request-activity.c.requester-may-see]
+ask: "Internal notes are never sent" rests on one boolean on one row. LB-85 has since moved the requester view's read behind that boolean, so an unmarked row no longer leaves the server — the first of the options below is what the code does now, taken by the developers rather than chosen as the product's rule. What is still to settle is which of the four the product means, because the flag is written by several automations and only one of them reads a kind, and because the view is still served by the same general read as every other screen rather than by a call of its own. Should the mark plus that one clause be the whole boundary?
 options: [the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server (recommended); the flag stays the only test, and a proof is written that posts one note and checks it is not in the read; the requester view is served by its own call that returns only the fields and rows a requester may have; nothing changes: the flag and the browser filter are enough]
 recommended: the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server
 default_if_no_answer: the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server
