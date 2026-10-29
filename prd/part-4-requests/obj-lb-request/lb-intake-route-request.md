@@ -411,6 +411,8 @@ None: routing writes who owns a request and when it is due, and never writes whi
 | obj-lb-request.lb-intake-route-request.k.outside | outside | obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper |
 | obj-lb-request.lb-intake-route-request.k.who-may | who-may | obj-lb-request.r.who-may |
 | obj-lb-request.lb-intake-route-request.k.time | time | obj-lb-request.lb-intake-route-request.x.requester-date-kept |
+| obj-lb-request.lb-intake-route-request.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.lb-intake-route-request.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

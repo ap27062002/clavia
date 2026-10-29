@@ -149,6 +149,8 @@ None: picking an owner does not touch the status, so nobody's wait starts or end
 | obj-lb-request.assign.k.outside | outside | obj-lb-request.assign.x.picked-from-the-menu |
 | obj-lb-request.assign.k.who-may | who-may | obj-lb-request.assign.r.only-the-legal-side-may-be-picked |
 | obj-lb-request.assign.k.time | time | n/a: picking an owner takes effect at once and moves no date |
+| obj-lb-request.assign.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.assign.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

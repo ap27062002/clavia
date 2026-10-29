@@ -253,6 +253,8 @@ None: this run records what legal is waiting for in words, and never writes whic
 | obj-lb-request.lb-intake-check-details.k.outside | outside | obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose |
 | obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor |
 | obj-lb-request.lb-intake-check-details.k.time | time | obj-lb-request.lb-intake-check-details.x.when-it-is-needed |
+| obj-lb-request.lb-intake-check-details.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.lb-intake-check-details.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
