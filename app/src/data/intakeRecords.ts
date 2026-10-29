@@ -1164,6 +1164,22 @@ export function routeByRules(
   rules: RoutingRuleRow[],
   index: MemberIndex,
   facts: RouteFacts,
+  /**
+   * Whether the rule read was cut short — `hasMore` from `useRoutingRules`.
+   *
+   * It changes exactly ONE outcome, and only the words of it. Because the rules are tried
+   * in `rule_order` and the FIRST fit wins, reading the first N is already the right answer
+   * whenever any of those N fits: no unread rule could have won, since it sorts after one
+   * that did. The single case truncation can get wrong is "nothing fitted" — a rule past
+   * the cap might have fitted.
+   *
+   * The fallback itself stays the same, because it is the safe one either way: a human
+   * triages it. What must not stay the same is the sentence. "No routing rule fits" tells a
+   * lawyer the rules need a new entry; if the rules were simply not all read, that is a
+   * different problem with a different fix, and reporting the first as the second sends
+   * them to edit rules that may already be correct.
+   */
+  truncated = false,
 ): {
   rule: string
   assigneeName?: string
@@ -1202,12 +1218,20 @@ export function routeByRules(
     .sort((a, b) => (a.rule_order ?? 0) - (b.rule_order ?? 0))
     .find((r) => (r.conditions ?? []).every(holds))
   if (!hit) {
-    return {
-      rule: 'No routing rule fits',
-      handling: 'lawyer',
-      say: 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.',
-      fell: true,
-    }
+    // Same safe outcome, two different explanations — see `truncated` above.
+    return truncated
+      ? {
+          rule: 'The routing rules could not all be read',
+          handling: 'lawyer',
+          say: `More than ${ROUTING_RULE_LIMIT} routing rules exist, so not all of them were read, and none of the ones read fits this request. It waits unassigned for a lawyer to pick it up. The rules themselves may be fine.`,
+          fell: true,
+        }
+      : {
+          rule: 'No routing rule fits',
+          handling: 'lawyer',
+          say: 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.',
+          fell: true,
+        }
   }
   const assignee = hit.assign_to
     ? (index.byId.get(hit.assign_to) ?? index.byKey.get(hit.assign_to))
@@ -1279,6 +1303,21 @@ export function useWorkspace() {
 }
 
 /** The routing rules, in the order they are tried. */
+/**
+ * How many routing rules one read takes.
+ *
+ * TWO HUNDRED, because that is the number the decided rule
+ * `obj-lb-request.…r.reads-at-most-two-hundred-rules` states. The cap moved into the browser
+ * during LB-72 and HALVED on the way, to 100, which is the regression this restores.
+ *
+ * Why a cap and not a pager: the rules are tried in `rule_order` and the first fit wins, so
+ * reading the first N in order is the correct answer whenever any of them fits — an unread
+ * rule sorts after one that already won and could not have changed the outcome. A pager
+ * would add pages to a screen that has 8 rows and would not make routing more correct.
+ * `routeByRules` takes `hasMore` instead and uses it for the one outcome it can affect.
+ */
+export const ROUTING_RULE_LIMIT = 200
+
 export function useRoutingRules() {
   return useData<RoutingRuleRow[]>('routing-rules', 'storage', {
     object: ENTITY.routingRule,
@@ -1286,7 +1325,7 @@ export function useRoutingRules() {
       { field: 'properties.rule_order', order: 'ASC' },
       { field: 'id', order: 'ASC' },
     ],
-    limit: 100,
+    limit: ROUTING_RULE_LIMIT,
   })
 }
 
