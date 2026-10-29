@@ -20,6 +20,7 @@ import {
   followerId,
   labelOf,
   memberName,
+  movesBack,
   toLegalStatus,
   toggleFollower,
   useRefresh,
@@ -29,6 +30,18 @@ import {
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { PeopleMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { useState } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import teams from '@/clavia/icons/brand/teams.svg'
 import slack from '@/clavia/icons/brand/slack.svg'
@@ -149,26 +162,49 @@ const StatusIc = ({ k }: { k: RequestStatus }) => (
 
 /**
  * The one place a status move is made, so every screen says the same thing about it. The
- * UI status goes to Update Field as the LEGAL status (`progress` starts as `drafting`).
+ * UI status goes to Update Field as the LEGAL status (`progress` starts as `drafting`), as the
+ * book says (legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
+ *
+ * LB-127: the move carries `expected`, the stored status this screen last read. When somebody
+ * moved it meanwhile, Update Field refuses and stores nothing
+ * (legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it), and the
+ * screen re-reads so the person sees where it really stands. The screen no longer decides alone
+ * that a move is needed: a pick of the status it already shows sends nothing, but re-reads, so a
+ * stale screen catches up instead of quietly skipping the move.
+ *
+ * One move at a time (dec.2026-10-29.one-call-at-a-time-per-control): a second pick while the
+ * first runs is dropped, from the status menu and from a list row's Mark as Completed alike.
  */
 export function useStatusMove(_index?: MemberIndex) {
-  const { updateField, isPending } = useUpdateRequestField()
+  const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
+  const { run, busy } = useOneAtATime()
 
-  const move = async (r: RequestRow, status: RequestStatus) => {
-    if (statusOf(r) === status) return false
-    try {
-      await updateField({ id: r.id, field: 'status', value: toLegalStatus(status) })
-      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
-      return true
-    } catch (failure) {
-      toast.error(failureMessage(failure, `${r.request_key} could not be moved.`))
-      return false
-    }
-  }
+  const move = async (r: RequestRow, status: RequestStatus) =>
+    (await run(async () => {
+      if (statusOf(r) === status) {
+        refresh(ENTITY.legalRequest)
+        return false
+      }
+      try {
+        await updateField({
+          id: r.id,
+          field: 'status',
+          value: toLegalStatus(status),
+          expected: r.legal_status,
+        })
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+        toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
+        return true
+      } catch (failure) {
+        // a refusal may mean the screen is stale; read it again either way
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+        toast.error(failureMessage(failure, `${r.request_key} could not be moved.`))
+        return false
+      }
+    })) ?? false
 
-  return { move, isPending }
+  return { move, isPending: busy }
 }
 
 /**
@@ -184,13 +220,16 @@ export function useStatusMove(_index?: MemberIndex) {
  * platform user id and not the session's.
  */
 export function useFollow(index: MemberIndex) {
-  const { updateField, isPending } = useUpdateRequestField()
+  const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
+  const { run, busy } = useOneAtATime()
   const me = followerId(index)
 
   const following = (r: RequestRow) => (me ? (r.followers ?? []).includes(me) : false)
 
-  const toggle = async (r: RequestRow) => {
+  const toggle = async (r: RequestRow) => (await run(() => toggleOnce(r))) ?? false
+
+  const toggleOnce = async (r: RequestRow) => {
     // Without an id there is nothing to write and nothing the view could match, so say that
     // rather than writing a list with an empty string in it.
     if (!me) {
@@ -203,11 +242,20 @@ export function useFollow(index: MemberIndex) {
     }
     const was = following(r)
     try {
-      await updateField({ id: r.id, field: 'followers', value: toggleFollower(r.followers, me) })
+      // LB-127: `expected` is the list this screen built from. If anybody followed or unfollowed
+      // since it was read, Update Field refuses rather than writing a list that drops them
+      // (dec.2026-10-29.a-stale-write-is-refused); the re-read below then shows the real list.
+      await updateField({
+        id: r.id,
+        field: 'followers',
+        value: toggleFollower(r.followers, me),
+        expected: r.followers ?? [],
+      })
       refresh(ENTITY.legalRequest, ENTITY.legalActivity)
       toast.success(was ? `No longer following ${r.request_key}` : `Following ${r.request_key}`)
       return true
     } catch (failure) {
+      refresh(ENTITY.legalRequest)
       toast.error(
         failureMessage(
           failure,
@@ -218,7 +266,7 @@ export function useFollow(index: MemberIndex) {
     }
   }
 
-  return { toggle, following, isPending, canFollow: !!me }
+  return { toggle, following, isPending: busy, canFollow: !!me }
 }
 
 /** Follow / Following, as a button. Absent entirely when the person cannot follow. */
@@ -256,14 +304,24 @@ export function StatusButton({
   const { move, isPending } = useStatusMove(index)
   const { anchor, toggle, close } = useMenuAnchor()
   const st = statusOf(r)
+  // Done is the end (legal-activity.legal-intake-update-field.r.done-is-the-end): the status
+  // still shows, but there is nothing to pick, so the menu does not open.
+  const done = st === 'done'
+  // A move back warns first and stores nothing until the person goes on
+  // (legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first).
+  const [back, setBack] = useState<RequestStatus | null>(null)
+  const pick = (k: RequestStatus) => {
+    if (movesBack(r, k)) setBack(k)
+    else void move(r, k)
+  }
   return (
     <>
       <button
         className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
         type="button"
         aria-haspopup="menu"
-        title="Change Status"
-        disabled={isPending}
+        title={done ? 'Done is the end: this request cannot be moved' : 'Change Status'}
+        disabled={isPending || done}
         style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
         onClick={toggle}
       >
@@ -288,9 +346,33 @@ export function StatusButton({
             on: k === st,
             icon: <span className="mx-st-mi" style={{ color: STATUS_STYLE[k].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[k].svg }} />,
           }))}
-          onPick={(k) => void move(r, k as RequestStatus)}
+          onPick={(k) => pick(k as RequestStatus)}
         />
       )}
+      <AlertDialog open={!!back} onOpenChange={(o) => !o && setBack(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Move {r.request_key} back to {back ? labelOf(REQUEST_STATUS_LABEL, back) : ''}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              It is {labelOf(REQUEST_STATUS_LABEL, st)}{r.stage ? `, at ${r.stage}` : ''}. This moves it back
+              {back === 'new' ? ' to the start' : ' to an earlier stage'}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it where it is</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (back) void move(r, back)
+                setBack(null)
+              }}
+            >
+              Move it back
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }
@@ -301,10 +383,15 @@ export function StatusButton({
  * by name only, which Update Field supports and stores as `assigneeName`.
  */
 export function useAssign() {
-  const { updateField, isPending } = useUpdateRequestField()
+  const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
+  const { run, busy } = useOneAtATime()
 
-  const assign = async (r: RequestRow, member: MemberIndex['members'][number] | null) => {
+  // one assignment at a time (dec.2026-10-29.one-call-at-a-time-per-control)
+  const assign = (r: RequestRow, member: MemberIndex['members'][number] | null) =>
+    run(() => assignOnce(r, member))
+
+  const assignOnce = async (r: RequestRow, member: MemberIndex['members'][number] | null) => {
     try {
       await updateField({
         id: r.id,
@@ -323,7 +410,7 @@ export function useAssign() {
     }
   }
 
-  return { assign, isPending }
+  return { assign, isPending: busy }
 }
 
 /**

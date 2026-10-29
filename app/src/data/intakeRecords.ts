@@ -695,6 +695,27 @@ export const fromLegalStatus = (status: string | undefined) =>
   status ? (LEGAL_TO_UI_STATUS[status] ?? status) : undefined
 export const toLegalStatus = (status: string) => UI_TO_LEGAL_STATUS[status] ?? status
 
+/**
+ * Would moving `r` to the UI status `to` send it BACK (LB-88,
+ * legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first)? The screen warns first;
+ * the automation still allows the move.
+ *
+ * Back means an earlier status or an earlier stage. New is the earliest status, so any move to New
+ * from another status is back. Otherwise the stage decides, because the stage follows the status
+ * where the path has that step (r.status-and-stage-keep-in-step): In progress is sent as drafting,
+ * rung 1, so from Negotiation or Signing it moves the stage back. Waiting and Cancelled have no rung
+ * and move no stage, and Done is the last rung, so neither is ever back.
+ */
+export function movesBack(
+  r: { legal_status?: string; stage_index?: number },
+  to: string,
+): boolean {
+  const from = r.legal_status ?? ''
+  if (to === 'new') return from !== '' && from !== 'new'
+  const rung = to === 'progress' ? 1 : null
+  return rung !== null && rung < (r.stage_index ?? 0)
+}
+
 /** The legal statuses a request is still live in — what "Open" means on the list. */
 export const LEGAL_OPEN_STATUSES = ['new', 'drafting', 'negotiation', 'waiting', 'signature']
 

@@ -72,7 +72,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 2 | 0 | 3 |
 | [Post a note inside legal or a reply to the person who asked](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 3 | 0 | 1 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
-| [Change one field of a request, and say so on its thread](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 17 | 2 | 2 |
+| [Change one field of a request, and say so on its thread](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 17 | 0 | 2 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 0 | 0 | 2 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 0 | 0 | 4 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 2 | 0 | 5 |
@@ -115,7 +115,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A request's documents stay out until file storage lands](decisions/dec.2026-10-28.intake-documents-out.md) | dec.2026-10-28.intake-documents-out | decision | agreed | 0 | 0 | 0 |
 | [Where the prototype is ahead of the app, the prototype is the target](decisions/dec.2026-10-28.prototype-is-the-target.md) | dec.2026-10-28.prototype-is-the-target | decision | agreed | 0 | 0 | 0 |
 | [A stakeholder is a row of its own, one per person per request, in the record that also holds a follower](decisions/dec.2026-10-28.stakeholder-is-a-person-row.md) | dec.2026-10-28.stakeholder-is-a-person-row | decision | agreed | 0 | 0 | 0 |
+| [A change made from a stale copy of a request is refused by the server, and the screen then reads it again](decisions/dec.2026-10-29.a-stale-write-is-refused.md) | dec.2026-10-29.a-stale-write-is-refused | decision | agreed | 0 | 0 | 0 |
 | [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |
+| [Leaving Waiting clears whichever side was waited on, and the second line names it](decisions/dec.2026-10-29.leaving-waiting-clears-any-side.md) | dec.2026-10-29.leaving-waiting-clears-any-side | decision | agreed | 0 | 0 | 0 |
+| [Each Intake control runs one call at a time, and a second press while it runs is dropped](decisions/dec.2026-10-29.one-call-at-a-time-per-control.md) | dec.2026-10-29.one-call-at-a-time-per-control | decision | agreed | 0 | 0 | 0 |
 | [Only the people on a request may post to its thread, and the code reaches all but the deal team](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
 | [A follower and a deal-team member are entries in lists on the request itself](decisions/dec.2026-10-29.people-are-lists-on-the-request.md) | dec.2026-10-29.people-are-lists-on-the-request | decision | agreed | 0 | 0 | 0 |
 | [A thread is ordered by time then by row id, and two entries in one millisecond may read in the wrong order](decisions/dec.2026-10-29.thread-order-is-time-then-row-id.md) | dec.2026-10-29.thread-order-is-time-then-row-id | decision | agreed | 0 | 0 | 0 |

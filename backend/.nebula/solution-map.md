@@ -26,7 +26,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 0 | no |
 | automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 2 | no |
 | automation | `Legal Intake \| List Requests` | 6adca4087922217b4163b707 | 0 | no |
-| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 1 | no |
+| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 2 | no |
 | automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 1 | no |
 | automation | `Legal Intake \| Change Deal Team` | 6add009bf14ba609d4f885d9 | 0 | no |
 | automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 1 | no |
@@ -242,6 +242,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Read the request again just before the write` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |

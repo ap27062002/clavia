@@ -516,14 +516,14 @@ proof: none
 ```question
 id: q.obj-lb-request-activity-input-while-a-call-runs
 blocks: [obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy]
-ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1014 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1039 "disabled={!note.trim() || posting"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (before LB-127 the handler read `if (!body || isPending) return`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
 options: [the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended); the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable; the second send is held and posted when the first finishes, so nothing typed is lost; nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread]
 recommended: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
 default_if_no_answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the Intake screens
-status: open
-answer: none
+status: answered
+answer: "the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed. Decided as a two-way door in dec.2026-10-29.one-call-at-a-time-per-control"
 ```
 
 ```question

@@ -89,7 +89,7 @@ sources:
   - fe:data/intakeRecords.ts:638 "export function followerId(index: MemberIndex)"
   - fe:data/intakeRecords.ts:653 "export function toggleFollower(followers"
   - fe:data/intakeRecords.ts:1116 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:206 "field: 'followers', value: toggleFollower(r.followers, me)"
+  - fe:clavia/intake/common.tsx:251 "value: toggleFollower(r.followers, me),"
   - fe:clavia/intake/common.tsx:229 "if (!canFollow) return null"
   - fe:clavia/intake/RequestPage.tsx:1275 "<FollowButton r={r} index={index} />"
   - fe:clavia/intake/IntakeListScreen.tsx:47 "k: 'following', label: 'Following'"
@@ -172,8 +172,8 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 | obj-lb-request.follow.k.outside | outside | q.obj-lb-request-follow-what-arrives |
 | obj-lb-request.follow.k.who-may | who-may | obj-lb-request.follow.x.one-mark-shared |
 | obj-lb-request.follow.k.time | time | n/a: following takes effect at once, and nothing about it is timed |
-| obj-lb-request.follow.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
-| obj-lb-request.follow.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| obj-lb-request.follow.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.follow.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

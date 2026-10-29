@@ -28,6 +28,7 @@ import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   AssigneeButton,
   Due,
@@ -454,6 +455,15 @@ export default function RequestPage() {
   const addTeam = useMenuAnchor()
   const { assign, isPending: assigning } = useAssign()
 
+  // One call at a time per control (LB-127, dec.2026-10-29.one-call-at-a-time-per-control, and
+  // for the composer dec.2026-10-29.one-send-is-one-row): each control keeps its own busy state,
+  // and its handler goes through a gate set before the call starts, so a second press while the
+  // first call runs is dropped rather than sent. Declared here, above the early returns.
+  const teamGate = useOneAtATime()
+  const checkGate = useOneAtATime()
+  const routeGate = useOneAtATime()
+  const sayGate = useOneAtATime()
+
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
   const { checkDetails, isPending: checking } = useCheckDetails()
@@ -466,7 +476,9 @@ export default function RequestPage() {
   // fine; this is the one piece of per-request state the row does not carry.
   useEffect(() => setChecked(null), [r?.id])
 
-  const runCheck = async () => {
+  const runCheck = () => checkGate.run(runCheckOnce)
+
+  const runCheckOnce = async () => {
     if (!r) return
     try {
       const result = await checkDetails({ id: r.id })
@@ -517,10 +529,12 @@ export default function RequestPage() {
   // `route_request` and the request's own menu offered nothing in its place.
   const { routeRequest, isPending: routing } = useRouteRequest()
 
-  const reroute = async () => {
-    // The menu closes on select, so nothing on screen is disabled while this runs — the
-    // guard has to live here. Re-opening the menu and clicking again mid-run would
-    // otherwise start a second route of the same request.
+  // The menu closes on select, so nothing on screen is disabled while this runs — the
+  // guard has to live here. Re-opening the menu and clicking again mid-run would
+  // otherwise start a second route of the same request.
+  const reroute = () => routeGate.run(rerouteOnce)
+
+  const rerouteOnce = async () => {
     if (!r || routing) return
     try {
       // `again: true` is REQUIRED, not optional politeness. The decided rule
@@ -631,7 +645,9 @@ export default function RequestPage() {
     setDocHidden(false)
   }
 
-  const say = async () => {
+  const say = () => sayGate.run(sayOnce)
+
+  const sayOnce = async () => {
     const body = note.trim()
     if (!body) return
     try {
@@ -867,7 +883,7 @@ export default function RequestPage() {
         <button
           className="rqv-all"
           type="button"
-          disabled={checking}
+          disabled={checking || checkGate.busy}
           onClick={() => void runCheck()}
         >
           {checking ? 'Checking…' : 'Check again'}
@@ -918,6 +934,12 @@ export default function RequestPage() {
   ]
 
   const changeTeam = async (
+    op: 'add' | 'remove',
+    userId: string,
+    added?: { title?: string; side?: 'business' | 'legal' },
+  ) => teamGate.run(() => changeTeamOnce(op, userId, added))
+
+  const changeTeamOnce = async (
     op: 'add' | 'remove',
     userId: string,
     added?: { title?: string; side?: 'business' | 'legal' },
@@ -984,6 +1006,7 @@ export default function RequestPage() {
               type="button"
               role="radio"
               aria-checked={sayKind === k}
+              disabled={posting || sayGate.busy}
               onClick={() => {
                 setSayKind(k)
                 boxRef.current?.focus()
@@ -1003,6 +1026,8 @@ export default function RequestPage() {
             placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
             aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
+            readOnly={posting || sayGate.busy}
+            aria-busy={posting || sayGate.busy}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
@@ -1011,7 +1036,7 @@ export default function RequestPage() {
               }
             }}
           />
-          <button className="mx-rq-send" type="button" disabled={!note.trim() || posting} aria-label="Send" onClick={() => void say()}>
+          <button className="mx-rq-send" type="button" disabled={!note.trim() || posting || sayGate.busy} aria-label="Send" onClick={() => void say()}>
             <I d={SEND} size={13} />
           </button>
         </div>
@@ -1155,7 +1180,7 @@ export default function RequestPage() {
                 className="br-dots rqp-pc-dots"
                 type="button"
                 aria-label={`More for ${p.name}`}
-                disabled={teamPending || assigning}
+                disabled={teamPending || assigning || teamGate.busy}
                 onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'team', row: p })}
               >
                 {DOTS}
@@ -1168,7 +1193,7 @@ export default function RequestPage() {
             that opens the mx-ap people card, one click to add. Not a failure when nobody
             qualifies — most member rows carry no platform user id, the id the automation
             takes — so the pill still opens and says that instead of listing nobody. */}
-        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending} onClick={addTeam.toggle}>
+        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending || teamGate.busy} onClick={addTeam.toggle}>
           <span className="rqp-addsh-ic">
             <I d={PLUS} size={14} />
           </span>

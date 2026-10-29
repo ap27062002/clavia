@@ -144,7 +144,7 @@
       "kind": "automation",
       "id": "6adca4097922217b4163b717",
       "name": "Legal Intake | Update Field",
-      "version": 1,
+      "version": 2,
       "stale": false
     },
     {
@@ -3008,6 +3008,21 @@
         "kind": "object",
         "id": "OBJ_lb_member",
         "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4097922217b4163b717",
+        "name": "Legal Intake | Update Field",
+        "part": "node Read the request again just before the write"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
       },
       "via": "storage read",
       "fields": []

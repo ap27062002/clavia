@@ -28,6 +28,7 @@ import {
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
 const PLUS = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -118,7 +119,10 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const [tpls, setTpls] = useState<string[]>([])
   // their paper, as finished uploads — an upload that failed is never listed here
   const [files, setFiles] = useState<UploadedFile[]>([])
-  const isPending = creating || adding
+  // one submission at a time (dec.2026-10-29.one-call-at-a-time-per-control): the gate is set
+  // before the call, so a double click inside one frame cannot submit twice
+  const gate = useOneAtATime()
+  const isPending = creating || adding || gate.busy
   const [cp, setCp] = useState('')
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
@@ -133,8 +137,10 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
    * has it, how it is handled and the due date, by Settings › Routing rules. The
    * counterparty goes by the name typed — the legal request keeps it as text, not as a lookup.
    */
-  const submit = async (close: () => void) => {
-    if (!can || isPending) return
+  const submit = (close: () => void) => gate.run(() => submitOnce(close))
+
+  const submitOnce = async (close: () => void) => {
+    if (!can || creating || adding) return
     const chosen = tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean)
     // our type CODE; the legal object gets its label
     const type = !chosen.length
