@@ -24,12 +24,12 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `LB \| intake.create_request` | 6ae1a4eee88be842a1321ac6 | 3 | no |
 | automation | `LB \| intake.resolve_actor` | 6ae1ad46c683b83e43c3378f | 0 | no |
 | automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 0 | no |
-| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 1 | no |
+| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 2 | no |
 | automation | `Legal Intake \| List Requests` | 6adca4087922217b4163b707 | 0 | no |
-| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 0 | no |
+| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 1 | no |
 | automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 0 | no |
 | automation | `Legal Intake \| Change Deal Team` | 6add009bf14ba609d4f885d9 | 0 | no |
-| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 0 | no |
+| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 1 | no |
 | automation | `Legal Intake \| Change Comment` | 6add009cf14ba609d4f88640 | 0 | no |
 | automation | `Legal Intake \| Signing` | 6addd56ffabd1f57db884308 | 0 | no |
 | automation | `Legal Intake \| Settings` | 6adde3a9fabd1f57db8a6177 | 0 | no |
