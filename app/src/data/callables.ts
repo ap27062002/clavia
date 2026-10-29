@@ -516,3 +516,22 @@ export const LEGAL_CHECK_DETAILS = {
   overridable: ["id"],
 } as const
 // <<< callable 6ae30f909f98372f255c3544
+
+// >>> callable 6ae3110f56c6807dc1e6dbdf
+export const LEGAL_ROUTE_REQUEST = {
+  id: "e_6ae3129629ad2148064bf692",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6ae3110f56c6807dc1e6dbdf",
+  storedInputs: {
+  "automationId": "6ae3110f56c6807dc1e6dbdf",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "again": "{{again}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "again"],
+} as const
+// <<< callable 6ae3110f56c6807dc1e6dbdf
