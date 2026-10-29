@@ -27,7 +27,7 @@ import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
-import { ListFrom } from '@/clavia/shared/Menus'
+import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import {
   AssigneeButton,
   Due,
@@ -308,10 +308,12 @@ export default function RequestPage() {
 
   // Add-a-stakeholder (LB-92). `Legal Intake | Change Deal Team` identifies a person by
   // PLATFORM user id, so only a member row carrying one can be offered — see `teamCandidates`.
+  // Picked from the same mx-ap popover Clavia's prototype opens off its own "Add a
+  // stakeholder" pill (proto:src/modules-work.js:2349-2358) — `title`/`side` ride along
+  // from the member's own row, exactly as the prototype's pool carries them, rather than
+  // asking for them again on this screen.
   const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
-  const [addUser, setAddUser] = useState('')
-  const [addTitle, setAddTitle] = useState('')
-  const [addSide, setAddSide] = useState<'business' | 'legal'>('business')
+  const addTeam = useMenuAnchor()
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -723,7 +725,11 @@ export default function RequestPage() {
       })),
   ]
 
-  const changeTeam = async (op: 'add' | 'remove', userId: string) => {
+  const changeTeam = async (
+    op: 'add' | 'remove',
+    userId: string,
+    added?: { title?: string; side?: 'business' | 'legal' },
+  ) => {
     if (!r || !userId) return
     try {
       await changeDealTeam({
@@ -732,13 +738,9 @@ export default function RequestPage() {
         op,
         // `title` and `side` belong to an add; sending them on a remove would be noise the
         // automation has no use for.
-        ...(op === 'add' ? { title: addTitle.trim() || undefined, side: addSide } : {}),
+        ...(op === 'add' ? added : {}),
       })
       refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      if (op === 'add') {
-        setAddUser('')
-        setAddTitle('')
-      }
       toast.success(op === 'add' ? 'Added to the deal team.' : 'Removed from the deal team.')
     } catch (failure) {
       toast.error(
@@ -927,85 +929,66 @@ export default function RequestPage() {
     ),
     details,
     team: (
-      <div className="rqp-people rqp-people--flat">
-        {teamNames.map((p) => (
-          <div key={p.name} className="rqp-pc">
-            <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
-            <span className="rqp-person-t">
-              <span className="rqp-pc-n">{p.name}</span>
-              <span className="rqp-pc-r">{p.role}</span>
-            </span>
-            {/* Remove only where the store kept a user id: that id IS the handle the
-                automation takes, so a row without one cannot be removed and must not
-                offer a button that would fail. Who HAS the request and who ASKED for it
-                are not deal-team rows and carry no id, so neither gets a Remove — they
-                are changed with the assignee control, not here. */}
-            {p.userId && (
-              <button
-                className="pb-btn"
-                type="button"
-                disabled={teamPending}
-                onClick={() => void changeTeam('remove', p.userId!)}
-              >
-                Remove
-              </button>
-            )}
-          </div>
-        ))}
-        {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
-        <div className="rqv">
-          <h3 className="rqv-h">Add a stakeholder</h3>
-          {teamCandidates.length === 0 ? (
-            // Not a failure, and worth saying rather than showing an empty picker: the
-            // automation takes a platform user id and most member rows have none.
-            <p className="pb-empty mx-alt">
-              {index.loading
-                ? 'Loading the team…'
-                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'}
-            </p>
-          ) : (
-            <div className="rqx-c-row flex-wrap gap-2">
-              <select
-                className="mt-ask-in"
-                value={addUser}
-                disabled={teamPending}
-                onChange={(e) => setAddUser(e.target.value)}
-              >
-                <option value="">Choose someone…</option>
-                {teamCandidates.map((m) => (
-                  <option key={m.platform_user_id} value={m.platform_user_id}>
-                    {m.full_name || m.email || m.member_key}
-                  </option>
-                ))}
-              </select>
-              <input
-                className="mt-ask-in"
-                placeholder="What they do on this deal, e.g. Account Executive"
-                value={addTitle}
-                disabled={teamPending}
-                onChange={(e) => setAddTitle(e.target.value)}
-              />
-              <select
-                className="mt-ask-in"
-                value={addSide}
-                disabled={teamPending}
-                onChange={(e) => setAddSide(e.target.value === 'legal' ? 'legal' : 'business')}
-              >
-                <option value="business">Business</option>
-                <option value="legal">Legal</option>
-              </select>
-              <button
-                className="pb-btn pb-btn--primary"
-                type="button"
-                disabled={teamPending || !addUser}
-                onClick={() => void changeTeam('add', addUser)}
-              >
-                {teamPending ? 'Saving…' : 'Add'}
-              </button>
+      <>
+        <div className="rqp-people rqp-people--flat">
+          {teamNames.map((p) => (
+            <div key={p.name} className="rqp-pc">
+              <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
+              <span className="rqp-person-t">
+                <span className="rqp-pc-n">{p.name}</span>
+                <span className="rqp-pc-r">{p.role}</span>
+              </span>
+              {/* Remove only where the store kept a user id: that id IS the handle the
+                  automation takes, so a row without one cannot be removed and must not
+                  offer a button that would fail. Who HAS the request and who ASKED for it
+                  are not deal-team rows and carry no id, so neither gets a Remove — they
+                  are changed with the assignee control, not here. */}
+              {p.userId && (
+                <button
+                  className="pb-btn"
+                  type="button"
+                  disabled={teamPending}
+                  onClick={() => void changeTeam('remove', p.userId!)}
+                >
+                  Remove
+                </button>
+              )}
             </div>
-          )}
+          ))}
+          {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
         </div>
-      </div>
+        {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
+            that opens the mx-ap people card, one click to add. Not a failure when nobody
+            qualifies — most member rows carry no platform user id, the id the automation
+            takes — so the pill still opens and says that instead of listing nobody. */}
+        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending} onClick={addTeam.toggle}>
+          <span className="rqp-addsh-ic">
+            <S d={PLUS_D} />
+          </span>
+          Add a stakeholder
+        </button>
+        {addTeam.anchor && (
+          <PeopleMenu
+            anchor={addTeam.anchor}
+            onClose={addTeam.close}
+            label="Add a stakeholder"
+            head="Add a stakeholder"
+            empty={
+              index.loading
+                ? 'Loading the team…'
+                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'
+            }
+            rows={teamCandidates.map((m) => {
+              const n = m.full_name || m.email || m.member_key
+              return { key: m.platform_user_id!, name: n, face: <Face name={n} className="pb-av mx-ap-av" /> }
+            })}
+            onPick={(id) => {
+              const m = teamCandidates.find((c) => c.platform_user_id === id)
+              void changeTeam('add', id, { title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business' })
+            }}
+          />
+        )}
+      </>
     ),
     activity: activityBody,
   }
