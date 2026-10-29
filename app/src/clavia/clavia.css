@@ -2578,7 +2578,10 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
   height: 1px; background: var(--line);
 }
 .br-top-r { display: flex; align-items: center; gap: 6px; }
-.br-share, .br-dots {
+/* `.br-ask` is the request page's "Ask Clavia" control (LB-81). It joins this selector
+   rather than taking a block of its own: it sits in `.br-top-r` beside `.br-dots` and has
+   to be the same 30px pill, and a second definition of the same pill would drift. */
+.br-share, .br-ask, .br-dots {
   flex: none; appearance: none; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 30px; padding: 0 12px; border-radius: 10px;
