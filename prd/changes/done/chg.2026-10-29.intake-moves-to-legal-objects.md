@@ -315,7 +315,7 @@ names a rule that any of the 7 decisions changes, it goes in that decision's `ch
 was right about one page, wrong about one, and already out of date for two.*
 
 - **Assign** has code: the assignee menus call `Legal Intake | Update Field` with the `assignee`
-  field (`fe:clavia/intake/common.tsx:300 "export function useAssign()"`). It stores a user id and a
+  field (`fe:clavia/intake/common.tsx:387 "export function useAssign()"`). It stores a user id and a
   name, or a name alone, or clears both. Its rules are on legal-activity.legal-intake-update-field.
 - **Follow** and **Add a stakeholder** had already been carried on `main` before this note was
   applied (LB-90 and LB-92): neither page said `ours: no-code-yet` any more. Follow writes the

@@ -128,7 +128,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx:387 "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx:973 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - fe:clavia/intake/RequestPage.tsx:994 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 #### legal-activity.legal-intake-update-field.r.followers-is-the-whole-list · The follower list is replaced whole

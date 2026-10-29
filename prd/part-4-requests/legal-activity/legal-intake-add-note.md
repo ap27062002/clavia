@@ -44,8 +44,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "boolean reply = str(p.kind) == 'reply'"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"
-  - fe:clavia/intake/RequestPage.tsx:977 "['reply', `Reply to ${eventCtx.first}`]"
-  - fe:clavia/intake/RequestPage.tsx:978 "['note', 'Internal note']"
+  - fe:clavia/intake/RequestPage.tsx:1020 "['reply', `Reply to ${eventCtx.first}`]"
+  - fe:clavia/intake/RequestPage.tsx:1021 "['note', 'Internal note']"
 ```
 
 #### legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Legal may post on any request; a requester only on their own

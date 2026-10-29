@@ -88,11 +88,11 @@ sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
   - fe:data/intakeRecords.ts:638 "export function followerId(index: MemberIndex)"
   - fe:data/intakeRecords.ts:653 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1116 "property: 'properties.followers'"
+  - fe:data/intakeRecords.ts:1137 "property: 'properties.followers'"
   - fe:clavia/intake/common.tsx:253 "value: toggleFollower(r.followers, me),"
   - fe:clavia/intake/common.tsx:279 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:1275 "<FollowButton r={r} index={index} />"
-  - fe:clavia/intake/IntakeListScreen.tsx:47 "k: 'following', label: 'Following'"
+  - fe:clavia/intake/RequestPage.tsx:1321 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/IntakeListScreen.tsx:46 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 

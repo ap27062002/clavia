@@ -170,8 +170,8 @@ examples: [legal-activity.x.same-millisecond]
 proofs: []
 sources:
   - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
-  - fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"
-  - fe:data/intakeRecords.ts:1265 "{ field: 'id', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1285 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1286 "{ field: 'id', order: 'DESC' }"
 ```
 
 ```example
