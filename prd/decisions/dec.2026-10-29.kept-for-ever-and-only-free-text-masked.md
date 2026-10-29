@@ -22,7 +22,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
 answers: [q.intake-keep-years]
-changes: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request, legal-request.history.thread, legal-request.keep.for-ever, legal-activity.history.itself, legal-activity.keep.for-ever, legal-comment.history.event-lines]
+changes: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request, legal-request.history.thread, legal-request.keep.for-ever, legal-activity.history.itself, legal-activity.keep.for-ever, legal-comment.history.event-lines, legal-request.r.names-stay-and-free-text-is-masked, legal-activity.r.names-stay-and-free-text-is-masked]
 may_change_if: a records rule is named that requires a request to be destroyed at a date, or a staff erasure request has to be met and no erase exists to meet it with
 ```
 

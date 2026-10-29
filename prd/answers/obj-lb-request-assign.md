@@ -13,13 +13,15 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "one legal member's full name, or their member key when the row carries no name" on Intake list (the assignee menu, one item per member on the legal side, the one who has it already greyed out, and an Unassign item under them which is this same control choosing nobody (obj-lb-request.assign.r.unassign-is-the-same-control). **This has code now and is no longer a target**: LB-72 put the person picker in, where the menu used to offer re-routing and no person list, so the row no longer rests on dec.2026-10-28.prototype-is-the-target. There is no (You) mark and no search box; the picker does not search, so the walkthrough's searching picker is still a target of its own on the action page); "one legal member's full name, or their member key when the row carries no name" on Request page (the same assignee menu, reached from screen.request-page.assignee-button. **This has code now and is no longer a target**, on the same LB-72 change as screen.intake-list.assignee-option, so the row no longer rests on dec.2026-10-28.prototype-is-the-target. Picking a person calls `Legal Intake | Update Field` on the `assignee` field, which is the write the named action page describes being done by a retired automation).
+- **Started from:** nothing names it.
 - **Where the code starts it:** `screen.intake-list.assignee-option`, `screen.request-page.assignee-option`.
-- **Its own rules:** 3 (3 unknown).
+- **Its own rules:** 3 (3 removed).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request.l.assignee → new-for-all. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**Superseded: not what Intake does now.** The assignee menus give a request to a person through legal-activity.legal-intake-update-field, so this page has code at last, but on the new record. It is kept as removed history of the target it described.
 
 A target. The walkthrough showed a picker that searches the legal team and marks the signed-in person as You. The live app has no such picker: the assignee is shown and not picked, and the only item in the menu runs the routing rules again, which is the one way a request changes hands today. This page says what picking a person must do, and keeps it apart from obj-lb-request.lb-intake-route-request, which is how the rules decide an owner.
 
@@ -29,18 +31,18 @@ A target. The walkthrough showed a picker that searches the legal team and marks
 
 #### obj-lb-request.assign.r.points-it-at-the-person-picked · Picking a person points the request at them and logs it
 **When** somebody picks a member of the legal team for a request, **the system shall** point the request at that member, stamp the time of the write, and put one entry on the activity thread naming who gave it to whom.
-- Status: unknown; open: q.obj-lb-request-assign-beats-the-rules.
+- Status: removed; open: q.obj-lb-request-assign-beats-the-rules.
 - Example obj-lb-request.assign.x.picked-from-the-menu: Given RQ-1052 is owned by nobody, and its handling is a lawyer; Priya is a lawyer on the legal side. When Tom picks Priya in the assignee menu on RQ-1052. Then RQ-1052 is owned by Priya, and her name is shown in place of Unassigned; RQ-1052 appears in Priya's Assigned to Me view; the activity thread names Tom as the one who gave it to her.
 
 #### obj-lb-request.assign.r.only-the-legal-side-may-be-picked · Only somebody on the legal side may be given a request
 **If** the member picked is not on the legal side of the team, **then the system shall** refuse and leave the request where it was, so a request never sits with somebody who cannot work it; no code refuses this today, and the member record's own side column is the only thing that could be tested.
-- Status: unknown; open: q.obj-lb-request-assign-who-may-be-picked.
+- Status: removed; open: q.obj-lb-request-assign-who-may-be-picked.
 - Uses the test [obj-lb-request.c.may-touch](../part-4-requests/obj-lb-request/00-about.md) (the caller may touch this request): the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test was read off the retired layer, and one run on the new layer applies it.** It was read off the actor-resolving automation that the six `LB | intake.*` runs called, and the app no longer calls any of them. `Legal Intake | Add Note` has since been given the same test in its own words, under LB-84: it reads the request and the team, and refuses without writing when the signed-in person has no member row, or is a requester who did not submit the request. The run that changes a field still carries no role test of any kind. **One read has a test of its own since LB-85, and it is the only read that has.** The requester view asks who is looking before it draws anything, by this same shape of question but a narrower one: legal or the submitter and nobody else, with the submitter matched on platform user id **or** on the address, because on this tenant one person legitimately holds two ids — see obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking. Every other read, and every lawyer-facing screen, still goes straight to the stored object asking nothing. So everywhere but posting and that one screen the test is what the app must do rather than what any code does, and the missing test is a gap for the developers
 - Example obj-lb-request.assign.x.a-requester-cannot-be-given-it: Given Ana is a requester, not on the legal side; actor.link-guesser is signed in as a requester who did not submit RQ-1052. When either of them is picked for RQ-1052, or tries to pick somebody. Then the request is refused and RQ-1052 keeps the owner it had; the picker never offers a requester as somebody a request can be given to.
 
 #### obj-lb-request.assign.r.unassign-is-the-same-control · The same picker takes a request off somebody
 **When** somebody chooses nobody in the picker, **the system shall** empty the owner, leave the handling and the rule as they are, and log that the request was put back for anybody to pick up.
-- Status: unknown; open: q.obj-lb-request-assign-beats-the-rules.
+- Status: removed; open: q.obj-lb-request-assign-beats-the-rules.
 - Example obj-lb-request.assign.x.put-back-to-nobody: Given RQ-1052 is owned by Priya, who is away. When Tom chooses nobody in the picker. Then RQ-1052 has no owner and shows as Unassigned; RQ-1052 appears in the Unassigned view for anybody to pick up; the rule it was routed by, and its handling, are unchanged.
 
 ## 3. What happens to linked things
@@ -74,7 +76,7 @@ History types it writes, and the triggers that listen to them:
 - **outside**: [obj-lb-request.assign.x.picked-from-the-menu](../part-4-requests/obj-lb-request/assign.md). Given RQ-1052 is owned by nobody, and its handling is a lawyer; Priya is a lawyer on the legal side. When Tom picks Priya in the assignee menu on RQ-1052. Then RQ-1052 is owned by Priya, and her name is shown in place of Unassigned; RQ-1052 appears in Priya's Assigned to Me view; the activity thread names Tom as the one who gave it to her.
 - **same-time**: [q.obj-lb-request-assign-beats-the-rules](../part-4-requests/obj-lb-request/assign.md). Open question: The routing rules decide who owns a request, and a picker lets a person decide instead. When somebody picks an owner by hand and the routing rules are then run again, which wins? Today the routing run always wins: obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee answers new-for-all with status today, under obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins. Options 1 and 3 both overturn that row, so answering this question changes the route page as well as this one.
 - **time**: n/a, picking an owner takes effect at once and moves no date.
-- **who-may**: [obj-lb-request.assign.r.only-the-legal-side-may-be-picked](../part-4-requests/obj-lb-request/assign.md) · Only somebody on the legal side may be given a request (unknown; open: q.obj-lb-request-assign-who-may-be-picked).
+- **who-may**: [obj-lb-request.assign.r.only-the-legal-side-may-be-picked](../part-4-requests/obj-lb-request/assign.md) · Only somebody on the legal side may be given a request (removed; open: q.obj-lb-request-assign-who-may-be-picked).
 
 ## 8. Where the screen says something else
 

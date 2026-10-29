@@ -11,7 +11,7 @@ touches: []
 writes_fields: []
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 ---
 
@@ -22,6 +22,8 @@ old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** The Deal Team tab's Add and Remove call legal-activity.legal-intake-change-deal-team, which keeps each person as an entry on the request. This page and its rules, marked removed, record how the target looked against the old record.
+
 dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
 one per person per request, carrying the part the person plays, in the same record that holds a follower under
 dec.2026-10-28.follower-is-a-person-row. That record has not been built. What has been built, under LB-92,
@@ -51,7 +53,7 @@ ears: event
 uses: [obj-lb-request.f.assignee, obj-lb-request.f.submitter]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.stakeholder-is-a-person-row
 questions: []
 examples: [obj-lb-request.add-stakeholder.x.adds-the-sales-owner]
@@ -70,7 +72,7 @@ ears: state
 uses: [obj-lb-request.f.assignee, obj-lb-request.f.submitter]
 cases: []
 states: []
-status: today
+status: removed
 decision: dec.2026-10-28.stakeholder-is-a-person-row
 questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
@@ -116,7 +118,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch, obj-lb-request.f.assignee]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-request-stakeholder-boundary-first]
 examples: [obj-lb-request.add-stakeholder.x.a-stakeholder-may-read-it]

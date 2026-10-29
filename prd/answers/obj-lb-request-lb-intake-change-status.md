@@ -13,13 +13,15 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
-- **Started from:** "Mark as Completed" on Intake list (the row menu, while the request is not done); "Reopen" on Intake list (**gone from the code, and gone on purpose.** The PM answered q.obj-lb-request-reopen-a-done-request on 2026-10-28 with Done is the end, and LB-100 took the item off the menu; a closed row's menu now offers Open and nothing else, and the code says so where the item used to sit. It came off a **cancelled** request too, not only a done one, because the one test the item hung on is false for both — so the control that was offering to reopen a cancelled request has gone with it. There is nothing to press and nothing is called; the action id stays in this row because the row is now the record of an item that was); "New, In progress, Waiting or Done" on Intake list (the status menu, which the list and the request page share); "Mark as Completed" on Request page (target, no code yet: inside screen.request-page.more, the request menu, under dec.2026-10-28.prototype-is-the-target. That menu holds four items today and this is not one of them, so the only way to this move from the request page is the status menu. It is a shortcut to a move the app already makes, not a new one); "Cancelled" on Request page (target, no code yet, and a decided one: the PM answered on 2026-10-28 that the value is to be added. A fifth option inside screen.intake-list.status-option, the shared status menu, under dec.2026-10-28.prototype-is-the-target. The record declares four values only, so this needs a new stored value and not just a control. **The option is offered from New, In progress and Waiting only, and never on a request that is Done**, so the menu shows four options on a Done request and five on every other); the Status kind on Request activity kinds; Clavia (agent).
+- **Started from:** the Status kind on Request activity kinds.
 - **Where the code starts it:** `screen.intake-list.status-option`, `screen.intake-list.row-mark-completed`, `screen.intake-list.row-reopen`, `screen.request-page.more-mark-completed`, `screen.request-page.status-option-cancelled`.
-- **Its own rules:** 18 (9 decided, 9 today).
+- **Its own rules:** 18 (18 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 2 rows.
 - **At a glance:** people in obj-lb-request.s.waiting-for-legal → clear; people in obj-lb-request.s.waiting-for-requester → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**Superseded: not what Intake does now.** The status menu and Mark as Completed call legal-activity.legal-intake-update-field. The old status automation is in the repo and never called. All nine rules the PM decided here moved to the new page under new ids; what remains below is marked removed.
 
 Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed or Reopen on a list row. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
 
@@ -29,102 +31,102 @@ Somebody in legal picks a status from the menu on a request, or chooses Mark as 
 
 #### obj-lb-request.lb-intake-change-status.r.writes-the-move · An allowed move is written and logged
 **When** a move the allowed moves and the stage ladder both accept is asked for, **the system shall** store the new status, the new stage and its index, stamp the time of the write, and put one entry on the activity thread saying what moved.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.status-move-allowed](../part-4-requests/obj-lb-request/00-about.md) (the status move is allowed): New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not
 - Uses the test [obj-lb-request.c.stage-in-ladder](../part-4-requests/obj-lb-request/00-about.md) (the stage belongs to this pipeline): the asked-for stage is one of the rungs the request's own pipeline declares, and the pipeline itself is one of the five the ladder table holds; the test is membership only, and asks nothing about which rung the request is on now
 - Example obj-lb-request.lb-intake-change-status.x.marked-completed: Given RQ-1052 is In progress at stage Drafting in the draft pipeline; Tom is a lawyer. When Tom chooses Mark as Completed on the RQ-1052 row. Then RQ-1052 is Done, its finish time is stamped and the write time is stamped; one entry appears on its activity thread saying it moved to Done; the person who asked sees the change on their own view of the request.
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed · A move the list of allowed moves does not hold is refused
 **If** the asked-for status is not one the request's own status may move to, **then the system shall** refuse, name both statuses in its message and write nothing at all; a Done request may therefore move nowhere.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.status-move-allowed](../part-4-requests/obj-lb-request/00-about.md) (the status move is allowed): New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not
 - Example obj-lb-request.lb-intake-change-status.x.reopen-is-refused: Given RQ-1052 is Done. When Tom chooses Reopen on the RQ-1052 row, which asks for In progress. Then the run refuses and writes nothing; the message says RQ-1052 is Done and cannot move to In progress; RQ-1052 is still Done, and its finish time still stands.
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-a-stage-off-the-ladder · A stage that is not a rung of this pipeline is refused
 **If** the asked-for stage is not one of the rungs the request's pipeline declares, or the request's pipeline is not one of the five that have a ladder, **then the system shall** refuse, list the stages it would accept and write nothing.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.stage-in-ladder](../part-4-requests/obj-lb-request/00-about.md) (the stage belongs to this pipeline): the asked-for stage is one of the rungs the request's own pipeline declares, and the pipeline itself is one of the five the ladder table holds; the test is membership only, and asks nothing about which rung the request is on now
 - Example obj-lb-request.lb-intake-change-status.x.signing-on-an-advice-ask: Given RQ-1070 is an advice ask, so its pipeline is advice and its rungs are Intake, Research and Answered. When a caller asks for stage Signing on RQ-1070. Then the run refuses and writes nothing; the message lists intake, research and answered as the stages it would accept.
 
 #### obj-lb-request.lb-intake-change-status.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
 **When** Clavia begins work on a request a routing rule handed it, **the system shall** move that request's status to In progress itself, with nobody clicking anything, so the header stops saying New while the thread says Clavia has taken it on; where a lawyer handles the request instead, obj-lb-request.lb-intake-change-status.r.the-assignee-moves-it-by-hand is what moves it.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.clavia-moves-it-to-in-progress: Given RQ-1052 is New, and a routing rule has just handed it to Clavia end to end. When Clavia starts drafting it. Then RQ-1052 is In progress, moved by Clavia and not by a person; the thread and the header agree: both say the work has been taken on; Ana's own view stops saying it is waiting to be picked up by legal.
 
 #### obj-lb-request.lb-intake-change-status.r.the-assignee-moves-it-by-hand · On a request a lawyer handles, the assignee moves the status themselves
 **While** a request's handling gives the work to a lawyer rather than to Clavia, **the system shall** leave its status for the assignee to move with the status control when they start on it, so a lawyer-handled request does not sit at New with nothing to move it.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.the-assignee-moves-it-herself: Given RQ-1070 is New, and the rule that fitted set its handling to a lawyer and gave it to Priya. When Priya opens RQ-1070 and picks In progress from the status menu. Then RQ-1070 is In progress, moved by Priya through the control that exists today; no automation moved it, because Clavia never starts on a request a lawyer handles; until she does, RQ-1070 reads New, which is true of it: nobody has started.
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-when-the-status-moved-under-it · A move whose starting status changed while the run was deciding is refused
 **When** a move is about to be written, **the system shall** read the request again, and **if** its status is no longer the one the move was decided against, **then it shall** refuse and write nothing, so of two people moving one request at the same moment the second is told rather than silently overwriting the first.
-- Status: decided.
+- Status: removed.
 - Uses the test [obj-lb-request.c.status-move-allowed](../part-4-requests/obj-lb-request/00-about.md) (the status move is allowed): New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not
 - Example obj-lb-request.lb-intake-change-status.x.second-mover-is-refused: Given RQ-1052 is In progress, and Tom and Priya both open the status menu on it. When Tom moves it to Done and Priya, a moment later, moves it to Waiting. Then Tom's move is written; Priya's run reads the request again, finds it Done rather than In progress, and refuses; Priya is told the status moved under her, and one entry stands on the thread rather than two.
 
 #### obj-lb-request.lb-intake-change-status.r.a-stage-moves-one-rung-at-a-time · A stage moves one rung at a time, and the last rung is final
 **When** a stage move is asked for, **the system shall** accept only the rung after the one the request is on or the one before it, and **shall** refuse any move off the last rung of the ladder, so a stage is guarded the way a status already is.
-- Status: decided.
+- Status: removed.
 - Uses the test [obj-lb-request.c.stage-in-ladder](../part-4-requests/obj-lb-request/00-about.md) (the stage belongs to this pipeline): the asked-for stage is one of the rungs the request's own pipeline declares, and the pipeline itself is one of the five the ladder table holds; the test is membership only, and asks nothing about which rung the request is on now
 - Example obj-lb-request.lb-intake-change-status.x.signed-is-final-once-guarded: Given RQ-1052 is at stage Signing in the draft pipeline. When a caller asks for Signed, and then asks to go back to Negotiation. Then the move to Signed is accepted, because it is the next rung; the move off Signed is refused, because it is the last rung of that ladder; a request at Negotiation asked for Intake is also refused, because Intake is two rungs back.
 
 #### obj-lb-request.lb-intake-change-status.r.a-move-backwards-warns-first · Moving a request backwards warns the person first
 **When** a move would take a request to an earlier stage or back to an earlier status, **the system shall** warn the person that they are moving it back and let them stop, before anything is written.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.a-step-back-is-warned: Given RQ-1052 is In progress at stage Negotiation. When Tom moves it back to Drafting, and on another request moves the status from Waiting back to In progress. Then each time he is warned that he is moving it back, and can stop; nothing is written until he goes on; a forward move, and a move to Done, are written with no warning.
 
 #### obj-lb-request.lb-intake-change-status.r.a-stage-may-move-backwards · A stage may be set to any rung of its own ladder, in any direction
 **When** a stage on the request's own ladder is asked for, **the system shall** write it and its index whatever rung the request is on now, so a Signed request may be sent back to Intake and walk its ladder backwards with no warning; no screen can send a stage at all, because the only control that moves a request sends a status by itself. obj-lb-request.lb-intake-change-status.r.a-stage-moves-one-rung-at-a-time and obj-lb-request.lb-intake-change-status.r.a-move-backwards-warns-first are what must replace this.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.stage-in-ladder](../part-4-requests/obj-lb-request/00-about.md) (the stage belongs to this pipeline): the asked-for stage is one of the rungs the request's own pipeline declares, and the pipeline itself is one of the five the ladder table holds; the test is membership only, and asks nothing about which rung the request is on now
 - Example obj-lb-request.lb-intake-change-status.x.signed-sent-back-to-intake: Given RQ-1052 is at stage Signed in the draft pipeline, with a stage index of four. When a caller asks for stage Intake on RQ-1052, sending no status. Then the stage is written as Intake and the index as zero; one entry appears on the thread saying it moved to Intake; the requester view's tracker draws Intake again, as though the signing had not happened; no screen could have asked for this: the only control that moves a request sends a status.
 
 #### obj-lb-request.lb-intake-change-status.r.needs-something-to-change · A call that would change nothing writes nothing
 **If** no status, stage or waiting side is given, or every value given is the one already stored, **then the system shall** write nothing, write no activity entry, and say that nothing changed.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.same-status-again: Given RQ-1052 is In progress at stage Drafting. When a caller asks for In progress again. Then nothing is written and no activity entry is added; the message says the request is already In progress at stage Drafting.
 
 #### obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side · A side given is stored, and leaving Waiting clears it
 **When** a move names which side the work sits with, **the system shall** store that side, and **if** the same move takes the status out of Waiting, **then it shall** clear the stored side instead and ignore the side it was given.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.waiting-on-the-requester: Given RQ-1052 is In progress, and legal needs the purpose before it can draft. When Tom moves RQ-1052 to Waiting on the requester. Then RQ-1052 is Waiting and the stored side is the requester; the activity thread says it is waiting on the requester; Ana's own view of the request tells her legal is waiting on her.
 - Example obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared: Given RQ-1052 is Waiting with the stored side set to legal. When Tom moves RQ-1052 to In progress. Then the stored side is cleared, so nothing says the work is still held up; the activity thread says it moved to In progress, and never that it is no longer waiting; Ana's own view no longer says anybody is being waited on.
 
 #### obj-lb-request.lb-intake-change-status.r.a-side-needs-the-waiting-status · A side may only be stored on a request that is Waiting
 **If** a move names a side to wait on while the request is not Waiting and the same move does not put it into Waiting, **then the system shall** refuse the move and store nothing, so no request carries a side it is waiting on while nobody has started it.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.a-side-on-a-new-request-is-refused: Given RQ-1052 is New, with nobody on it. When a caller passes the requester as the side to wait on, and no status. Then the move is refused and nothing is written; the same call with the status set to Waiting is accepted, and stores the side; Ana is never told legal is waiting on her on work nobody has started.
 
 #### obj-lb-request.lb-intake-change-status.r.the-waiting-side-needs-no-waiting-status · Today a side can be stored on a request nobody has started
 **If** a move names a side to wait on without moving the status into Waiting, **then the system shall** store that side anyway, so a New request can carry a side it is waiting on, and the person who asked is told legal is waiting on them on work nobody has picked up; obj-lb-request.lb-intake-change-status.r.a-side-needs-the-waiting-status is what must replace this.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request: Given RQ-1052 is New, with nobody on it. When a caller passes the requester as the side to wait on, and no status. Then the stored side becomes the requester, and the status is still New; Ana's own view of RQ-1052 tells her legal is waiting on her, on work nobody has picked up; the Intake list still counts RQ-1052 as new and unstarted.
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two entries, the move and the side let go
 **When** a request leaves Waiting, **the system shall** write two entries on the activity thread: one saying which status it moved to, and one saying who is no longer being waited on.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.two-entries-on-leaving-waiting: Given RQ-1052 is Waiting with the stored side set to legal. When Tom moves RQ-1052 to In progress. Then one entry says it moved to In progress; a second entry says legal is no longer being waited on; Ana's own view shows the move and no longer says anybody is being waited on.
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-reads-as-the-new-status · Today leaving Waiting is logged as the status it moved to and nothing more
 **When** a request leaves Waiting, **the system shall** write the thread line for the status it moved to, and the line written for a cleared side is reached only when the status does not change, which the clearing itself requires, so no request's thread ever reads that it is no longer waiting.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared: Given RQ-1052 is Waiting with the stored side set to legal. When Tom moves RQ-1052 to In progress. Then the stored side is cleared, so nothing says the work is still held up; the activity thread says it moved to In progress, and never that it is no longer waiting; Ana's own view no longer says anybody is being waited on.
 
 #### obj-lb-request.lb-intake-change-status.r.stamps-the-finish-time · Becoming Done stamps the finish time
 **When** a request becomes Done from a status that was not Done, **the system shall** stamp the time it finished, and that stamp then stands, because the allowed moves give Done no onward move.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.status-move-allowed](../part-4-requests/obj-lb-request/00-about.md) (the status move is allowed): New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not
 - Example obj-lb-request.lb-intake-change-status.x.finish-time-stamped: Given RQ-1052 is Waiting and carries no finish time. When Tom moves RQ-1052 to Done. Then the finish time is stamped with the moment of the write; the Completed column on the list shows that moment.
 
 #### obj-lb-request.lb-intake-change-status.r.clearing-the-finish-time-is-unreachable · The branch that clears the finish time can never run
 **If** a request were to leave Done, **then the system shall** clear its finish time; no allowed move takes a request out of Done and q.obj-lb-request-reopen-a-done-request settled that none ever will, so this branch of the automation is dead code to be taken out rather than a gap to be filled.
-- Status: decided.
+- Status: removed.
 - Uses the test [obj-lb-request.c.status-move-allowed](../part-4-requests/obj-lb-request/00-about.md) (the status move is allowed): New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not
 - Example obj-lb-request.lb-intake-change-status.x.finish-time-never-cleared: Given RQ-1052 is Done and carries a finish time. When anybody asks for any of the other three statuses on it. Then every one of those moves is refused, so nothing is written; the finish time still stands, and the branch written to clear it never runs.
 
 #### obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target · Cancelling a request is a target, not something the store can hold
 **When** somebody cancels a request that is New, In progress or Waiting, **the system shall** store a cancelled status, clear the waiting side and log the cancellation on the activity thread, and **if** the request is Done, **then it shall** refuse; today it can do none of this, because the object declares four statuses and none of them is cancelled, so every such move is refused as a status that is not a status.
-- Status: decided.
+- Status: removed.
 - Uses the test [obj-lb-request.c.status-move-allowed](../part-4-requests/obj-lb-request/00-about.md) (the status move is allowed): New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not
 - Example obj-lb-request.lb-intake-change-status.x.cancel-today-is-refused: Given RQ-1052 is New, and the business has dropped the ask. When a caller asks for the status cancelled. Then the run refuses and writes nothing, because cancelled is not one of the four statuses the object declares; the request stays New, so the list still counts it as open work for legal.
 
@@ -161,9 +163,9 @@ History types it writes, and the triggers that listen to them:
 - **copy**: n/a, a request is never copied, so a move is never copied either.
 - **input-while-busy**: [q.obj-lb-request-input-while-a-call-runs](../part-4-requests/obj-lb-request/00-about.md). Open question: Every write from an Intake screen is a call that leaves the browser and takes time, and what the screen does with a second press meanwhile is not one answer but five. Nothing is ever locked record-wide or page-wide: each control holds its own busy flag, so a running follow leaves the status control, the assignee picker and the composer on the same request all live. Adding a stakeholder is the only place where a whole sub-form goes dead, text boxes included (`fe:clavia/intake/RequestPage.tsx:999 "disabled={teamPending || !addUser}"`). The submit form disables its button and tests the flag again in the handler before it calls (`fe:clavia/intake/RequestForm.tsx:142 "if (!can || isPending) return"`), while its own fields stay typeable and Cancel stays live. Follow, the assignee picker, the status control and Check again disable their own button only and test nothing in the handler, so a second route in through a dropdown's items is unguarded (`fe:clavia/intake/common.tsx:240 "disabled={isPending}"`). Re-routing disables nothing at all and guards in the handler alone, deliberately, because the menu closes on select and a label nobody can see is no label (`fe:clavia/intake/RequestPage.tsx:382 "if (!r || routing) return"`). And Mark as Completed on a list row throws its busy flag away altogether, so nothing on screen changes and a second press starts a second move (`fe:clavia/intake/IntakeListScreen.tsx:132 "const { move } = useStatusMove(index)"`). What should a screen do with new input while its own call is still running?
 - **outside**: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request](../part-4-requests/obj-lb-request/lb-intake-change-status.md). Given RQ-1052 is New, with nobody on it. When a caller passes the requester as the side to wait on, and no status. Then the stored side becomes the requester, and the status is still New; Ana's own view of RQ-1052 tells her legal is waiting on her, on work nobody has picked up; the Intake list still counts RQ-1052 as new and unstarted.
-- **same-time**: [obj-lb-request.lb-intake-change-status.r.refuses-when-the-status-moved-under-it](../part-4-requests/obj-lb-request/lb-intake-change-status.md) · A move whose starting status changed while the run was deciding is refused (decided).
+- **same-time**: [obj-lb-request.lb-intake-change-status.r.refuses-when-the-status-moved-under-it](../part-4-requests/obj-lb-request/lb-intake-change-status.md) · A move whose starting status changed while the run was deciding is refused (removed).
 - **time**: [obj-lb-request.lb-intake-change-status.x.finish-time-stamped](../part-4-requests/obj-lb-request/lb-intake-change-status.md). Given RQ-1052 is Waiting and carries no finish time. When Tom moves RQ-1052 to Done. Then the finish time is stamped with the moment of the write; the Completed column on the list shows that moment.
-- **who-may**: [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (today).
+- **who-may**: [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (removed).
 
 ## 8. Where the screen says something else
 
@@ -174,8 +176,8 @@ History types it writes, and the triggers that listen to them:
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-request-activity.r.names-stay-and-free-text-is-masked](../part-4-requests/obj-lb-request-activity/00-about.md) · A member's name stays for ever; the free text is masked once the request is done (decided; open: q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion).
-- [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (today).
+- [obj-lb-request-activity.r.names-stay-and-free-text-is-masked](../part-4-requests/obj-lb-request-activity/00-about.md) · A member's name stays for ever; the free text is masked once the request is done (removed; open: q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion).
+- [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (removed).
 
 ## 10. Open questions on the way
 

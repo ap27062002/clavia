@@ -7,12 +7,11 @@ title: Give a request to a lawyer
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.intake-list.assignee-option, screen.request-page.assignee-option]
 started_by: []
-ours: no-code-yet
 touches: [obj-lb-request.l.assignee]
 writes_fields: [obj-lb-request.f.assignee, obj-lb-request.f.updated-at]
 writes_history: [kind.obj-lb-request-activity-kind.assign]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -23,6 +22,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** The assignee menus give a request to a person through legal-activity.legal-intake-update-field, so this page has code at last, but on the new record. It is kept as removed history of the target it described.
+
 A target. The walkthrough showed a picker that searches the legal team and marks the signed-in person as You. The live app has no such picker: the assignee is shown and not picked, and the only item in the menu runs the routing rules again, which is the one way a request changes hands today. This page says what picking a person must do, and keeps it apart from obj-lb-request.lb-intake-route-request, which is how the rules decide an owner.
 
 ## 2. Rules
@@ -36,7 +37,7 @@ ears: event
 uses: [obj-lb-request.f.assignee, obj-lb-request.f.updated-at, obj-lb-request.l.assignee]
 cases: []
 states: []
-status: unknown
+status: removed
 decision: none
 questions: [q.obj-lb-request-assign-beats-the-rules]
 examples: [obj-lb-request.assign.x.picked-from-the-menu]
@@ -55,7 +56,7 @@ ears: unwanted
 uses: [obj-lb-request.f.assignee, obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: unknown
+status: removed
 decision: none
 questions: [q.obj-lb-request-assign-who-may-be-picked]
 examples: [obj-lb-request.assign.x.a-requester-cannot-be-given-it]
@@ -75,7 +76,7 @@ ears: event
 uses: [obj-lb-request.f.assignee, obj-lb-request.f.handling]
 cases: []
 states: []
-status: unknown
+status: removed
 decision: none
 questions: [q.obj-lb-request-assign-beats-the-rules]
 examples: [obj-lb-request.assign.x.put-back-to-nobody]

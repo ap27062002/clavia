@@ -34,6 +34,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
 
+## part-1-chat
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
+
 ## part-3-templates
 
 | page | id | kind | status | rules | open | questions |
@@ -63,27 +69,33 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
-| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 0 | 0 | 3 |
+| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 2 | 0 | 3 |
+| [Post a note inside legal or a reply to the person who asked](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 3 | 0 | 1 |
+| [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 2 |
+| [Change one field of a request, and say so on its thread](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 17 | 2 | 2 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 0 | 0 | 2 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 0 | 0 | 4 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 0 | 0 | 7 |
-| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 11 |
-| [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
-| [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 3 | 2 |
-| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 1 | 3 |
-| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | draft | 3 | 1 | 3 |
-| [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | draft | 18 | 0 | 4 |
-| [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | draft | 6 | 1 | 2 |
-| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | draft | 10 | 0 | 4 |
-| [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | draft | 9 | 0 | 6 |
-| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | draft | 7 | 0 | 6 |
-| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | draft | 17 | 1 | 6 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 2 | 0 | 5 |
+| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 0 |
+| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 3 | 0 | 2 |
+| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 3 | 0 | 11 |
+| [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
+| [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
+| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | removed | 4 | 0 | 3 |
+| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | removed | 3 | 0 | 3 |
+| [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | removed | 18 | 0 | 4 |
+| [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | removed | 6 | 0 | 2 |
+| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | removed | 10 | 0 | 4 |
+| [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | removed | 9 | 0 | 6 |
+| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 7 | 0 | 6 |
+| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 17 | 0 | 6 |
 
 ## part-9-settings
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 0 | 0 | 1 |
+| [Submit a request to legal](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 12 | 0 | 0 |
 
 ## screens
 
@@ -105,4 +117,5 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A stakeholder is a row of its own, one per person per request, in the record that also holds a follower](decisions/dec.2026-10-28.stakeholder-is-a-person-row.md) | dec.2026-10-28.stakeholder-is-a-person-row | decision | agreed | 0 | 0 | 0 |
 | [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |
 | [Only the people on a request may post to its thread, and the code reaches all but the deal team](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
+| [A follower and a deal-team member are entries in lists on the request itself](decisions/dec.2026-10-29.people-are-lists-on-the-request.md) | dec.2026-10-29.people-are-lists-on-the-request | decision | agreed | 0 | 0 | 0 |
 | [A thread is ordered by time then by row id, and two entries in one millisecond may read in the wrong order](decisions/dec.2026-10-29.thread-order-is-time-then-row-id.md) | dec.2026-10-29.thread-order-is-time-then-row-id | decision | agreed | 0 | 0 | 0 |

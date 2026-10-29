@@ -8,13 +8,15 @@ stored_as: OBJ_lb_request
 parent: none
 held_by: []
 runs: yes
-status: draft
+status: removed
 old_ids: [obj-lb-request.r.history-keeps-a-name-until-erasure, obj-lb-request.x.names-erased-at-the-end, obj-lb-request.keep.until-the-period-ends]
 ---
 
 # Request
 
 ## 1. What it is
+**Superseded: not what Intake does now.** Since LB-72 the screens read and write legal-request instead of `OBJ_lb_request`. The object and its automations are still in the repo, untouched, so a search finds them; nothing the app calls uses them. This page and its rows are kept with `status: removed` as the record of the old layer (chg.2026-10-29.intake-moves-to-legal-objects).
+
 One ask from the business to legal, stored as a row with a number people say out loud, a stage, an owner, a due date and a status. Every Intake screen reads it, and the five intake automations are the only things that write it. Its documents, its activity thread and its approvals are separate records that point back at it.
 
 ## 2. Fields
@@ -108,7 +110,7 @@ None: no link carries a wait from another thing into a request. The two waits ab
 | obj-lb-request.l.rule | n/a: one routing rule, stored in `OBJ_lb_routing_rule`, whose thing page is not written this run | `rule` | one | nothing | id only | n/a: routing rules are Settings records, and the Routing rules page is not written this run | n/a: routing rules are switched off rather than archived | n/a: routing rules are never merged | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:459 "rule" |
 | obj-lb-request.l.split-from | unknown | `split_ids[]` | many | nothing | id only | unknown q.intake-split-ids-target | unknown q.intake-split-ids-target | unknown q.intake-split-ids-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
 | obj-lb-request.l.thread | unknown | `thread_ref.thread_id` | one | nothing | id only | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:570 "thread_id" |
-| obj-lb-request.l.thread-message | unknown | `thread_ref.message_id` | one | nothing | id only | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:573 "message_id" |
+| obj-lb-request.l.thread-message | service-hub-message | `thread_ref.message_id` | one | nothing | id only | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:573 "message_id" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -133,7 +135,6 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | started by | runs | full answer |
 |---|---|---|
 | the Status kind on Request activity kinds (`kind.obj-lb-request-activity-kind.status`) | obj-lb-request.lb-intake-change-status | [open](../../answers/obj-lb-request-lb-intake-change-status.md) |
-| Clavia (agent) (`actor.clavia`) | obj-lb-request.lb-intake-change-status | [open](../../answers/obj-lb-request-lb-intake-change-status.md) |
 | the Requester gave a date, whether or not the date stored is theirs kind on Where a due date came from (`kind.obj-lb-request-due-source.requester`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Advice kind on Request types (`kind.obj-lb-request-type.advice`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Contract review kind on Request types (`kind.obj-lb-request-type.contract-review`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
@@ -142,7 +143,6 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Privacy kind on Request types (`kind.obj-lb-request-type.privacy`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Signature kind on Request types (`kind.obj-lb-request-type.signature`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Termination kind on Request types (`kind.obj-lb-request-type.termination`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
-| Clavia (agent) (`actor.clavia`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the action Submit a request (`obj-lb-request.lb-intake-create-request`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Event kind on Request activity kinds (`kind.obj-lb-request-activity-kind.event`) | obj-lb-request.lb-intake-create-request | [open](../../answers/obj-lb-request-lb-intake-create-request.md) |
 | the Default, nobody asked kind on Where a due date came from (`kind.obj-lb-request-due-source.default`) | obj-lb-request.lb-intake-create-request | [open](../../answers/obj-lb-request-lb-intake-create-request.md) |
@@ -164,7 +164,6 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Termination kind on Request types (`kind.obj-lb-request-type.termination`) | obj-lb-request.lb-intake-create-request | [open](../../answers/obj-lb-request-lb-intake-create-request.md) |
 | the Assignment kind on Request activity kinds (`kind.obj-lb-request-activity-kind.assign`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
 | the Set by a routing rule kind on Where a due date came from (`kind.obj-lb-request-due-source.rule`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
-| Clavia (agent) (`actor.clavia`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
 | the action Submit a request (`obj-lb-request.lb-intake-create-request`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
 
 <!-- made by build.py: end -->
@@ -187,7 +186,7 @@ ears: ubiquitous
 uses: [obj-lb-request.c.may-touch, obj-lb-request.f.submitter]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.x.no-member-row, obj-lb-request.lb-intake-change-status.x.link-guesser-refused]
@@ -225,7 +224,7 @@ ears: complex
 uses: [obj-lb-request.f.submitter, obj-lb-request.f.detail]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
 questions: [q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion]
 examples: [obj-lb-request.x.free-text-masked-names-stay]
@@ -260,7 +259,7 @@ ears: ubiquitous
 uses: [obj-lb-request.l.counterparty, obj-lb-request.l.deal, obj-lb-request.l.submitter, obj-lb-request.l.assignee, obj-lb-request.l.rule]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.x.a-made-up-counterparty-key-is-refused]

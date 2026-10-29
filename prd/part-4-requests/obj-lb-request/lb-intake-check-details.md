@@ -11,7 +11,7 @@ touches: [obj-lb-request.l.deal]
 writes_fields: [obj-lb-request.f.missing-details, obj-lb-request.f.updated-at]
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** What a request still lacks is now worked out by legal-request.legal-intake-update-draft as the assistant fills a draft, and no button checks again. This automation remains saved but unreachable, and its rules are kept as removed history.
+
 Each request type has its own checklist of details legal must have before the work starts, kept in the workspace's settings. This run reads that checklist, tests the request against the ones it knows how to test, and stores the labels it still does not have. The create automation calls it once; a lawyer calls it again from the request menu or from Check again beside "What legal still needs".
 
 ## 2. Rules
@@ -35,7 +37,7 @@ ears: event
 uses: [obj-lb-request.f.missing-details, obj-lb-request.f.type]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose]
@@ -57,7 +59,7 @@ ears: state
 uses: [obj-lb-request.f.due-source, obj-lb-request.f.due]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.when-it-is-needed]
@@ -76,7 +78,7 @@ ears: unwanted
 uses: [obj-lb-request.f.missing-details]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.who-signs-for-them]
@@ -95,7 +97,7 @@ ears: unwanted
 uses: [obj-lb-request.f.missing-details]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.settings-cannot-be-read]
@@ -114,7 +116,7 @@ ears: unwanted
 uses: [obj-lb-request.f.missing-details]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.a-check-that-checked-nothing]
@@ -132,7 +134,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: conflict
+status: removed
 decision: none
 questions: [q.obj-lb-request-check-details-gate]
 examples: [obj-lb-request.lb-intake-check-details.x.guesser-can-run-it]

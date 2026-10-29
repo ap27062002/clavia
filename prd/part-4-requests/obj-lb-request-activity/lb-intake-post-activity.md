@@ -11,7 +11,7 @@ touches: [obj-lb-request-activity.l.request, obj-lb-request-activity.l.who]
 writes_fields: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.request, obj-lb-request-activity.f.seq, obj-lb-request-activity.f.kind, obj-lb-request-activity.f.what, obj-lb-request-activity.f.who, obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.message-subject, obj-lb-request-activity.f.via, obj-lb-request-activity.f.to-name, obj-lb-request-activity.f.links, obj-lb-request-activity.f.at, obj-lb-request-activity.f.portal, obj-lb-request.f.updated-at]
 writes_history: [kind.obj-lb-request-activity-kind.reply, kind.obj-lb-request-activity-kind.comment, kind.obj-lb-request-activity-kind.note]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row]
 ---
 
@@ -22,6 +22,8 @@ old_ids: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** The composer and the requester view's answer box post through legal-activity.legal-intake-add-note. The retired posting automation still exists and is not called. Its rules are marked removed; the one the PM decided is carried on the new page.
+
 A lawyer picks one of three things to say on a request — a reply the person who asked will
 read, a comment for legal, or an internal note — types it and sends it; the person who asked
 can do the same from their own view of the request, where the only thing they can post is a
@@ -48,7 +50,7 @@ ears: event
 uses: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.seq, obj-lb-request-activity.f.what, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.at, obj-lb-request.f.updated-at]
 cases: [time]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row]
@@ -113,7 +115,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.f.message-body]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words]
@@ -133,7 +135,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.f.via]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel]
@@ -152,7 +154,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.l.request]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing]
@@ -171,7 +173,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.who, obj-lb-request-activity.f.who-label]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member]
@@ -241,7 +243,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.f.who, obj-lb-request-activity.l.request]
 cases: [who-may]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-29.only-people-on-the-request-may-post
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.only-people-on-the-request-may-post]
@@ -286,7 +288,7 @@ ears: event
 uses: [obj-lb-request-activity.f.portal, obj-lb-request-activity.c.requester-may-see]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind]
@@ -308,7 +310,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch, obj-lb-request.f.submitter]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks-who-is-looking]
@@ -376,7 +378,7 @@ ears: state
 uses: [obj-lb-request-activity.c.requester-may-see, obj-lb-request-activity.f.portal, obj-lb-request-activity.r.read-caps-at-200]
 cases: [outside]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows]
@@ -467,7 +469,7 @@ ears: event
 uses: [obj-lb-request-activity.f.portal]
 cases: [outside]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-reply-goes-back-to-the-thread]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward]
@@ -486,7 +488,7 @@ ears: event
 uses: [obj-lb-request-activity.f.kind]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-posts-a-reply]
@@ -511,7 +513,7 @@ ears: complex
 uses: [obj-lb-request-activity.f.message-body]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
@@ -530,7 +532,7 @@ ears: complex
 uses: [obj-lb-request-activity.f.message-body]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button]
@@ -550,7 +552,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.f.message-body]
 cases: []
 states: []
-status: unknown
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-mentions]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.mentions]

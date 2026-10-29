@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-29: chg.2026-10-29.intake-moves-to-legal-objects — Intake reads and writes the legal_* records; the OBJ_lb_request pages are kept as removed history (LB-102)
 - 2026-10-29: chg.2026-10-29.requester-view-authority — LB-85 gave the requester view the authority
   test it never had and moved the internal-note boundary from the browser into the read, so one
   `today` rule was re-written under a new id; and K26's two open-screen cases were answered for

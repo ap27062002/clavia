@@ -15,9 +15,9 @@ The closed list of sides a request can be held up on. The value is stored on a r
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
-| kind.legal-request-waiting-on.requester | `requester` | Requester | built | n/a: a stored value calls nothing; the action pages that read it come in part 2 of LB-102 | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:408 "requester" |
-| kind.legal-request-waiting-on.counterparty | `counterparty` | Counterparty | built | n/a: a stored value calls nothing; the action pages that read it come in part 2 of LB-102 | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:412 "counterparty" |
-| kind.legal-request-waiting-on.legal | `legal` | Legal | built | n/a: a stored value calls nothing; the action pages that read it come in part 2 of LB-102 | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:416 "legal" |
+| kind.legal-request-waiting-on.requester | `requester` | Requester | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:408 "requester" |
+| kind.legal-request-waiting-on.counterparty | `counterparty` | Counterparty | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:412 "counterparty" |
+| kind.legal-request-waiting-on.legal | `legal` | Legal | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:416 "legal" |
 
 ## 3. Open questions
 None: the list is closed: the store declares every value in its pick list.

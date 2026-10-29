@@ -36,7 +36,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
 answers: [q.obj-lb-request-activity-write-order]
-changes: [obj-lb-request-activity.r.ordered-by-time-then-row-id]
+changes: [obj-lb-request-activity.r.ordered-by-time-then-row-id, legal-activity.r.ordered-by-time-then-row-id]
 may_change_if: a thread has to be replayed as evidence of what was said in what order, where two entries in one millisecond reading the wrong way round would misrepresent what happened
 ```
 

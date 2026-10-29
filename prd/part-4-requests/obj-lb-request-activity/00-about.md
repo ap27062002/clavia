@@ -8,13 +8,15 @@ stored_as: OBJ_lb_request_activity
 parent: none
 held_by: []
 runs: no
-status: draft
+status: removed
 old_ids: [obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.x.names-are-kept-then-erased]
 ---
 
 # Request activity
 
 ## 1. What it is
+**Superseded: not what Intake does now.** A request's thread is now legal-activity. `OBJ_lb_request_activity` still exists, with every row it ever held, and no screen reads it. Its rules here are marked removed and stay readable as history under chg.2026-10-29.intake-moves-to-legal-objects.
+
 One entry in the timeline of one request: what was asked, what Clavia did, a reply to or from
 the person who asked, a comment or an internal note between lawyers, a status move, an
 assignment, or a document version. A request's whole history is these rows, and nothing else
@@ -93,7 +95,6 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Comment kind on Request activity kinds (`kind.obj-lb-request-activity-kind.comment`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
 | the Internal note kind on Request activity kinds (`kind.obj-lb-request-activity-kind.note`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
 | the Reply kind on Request activity kinds (`kind.obj-lb-request-activity-kind.reply`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
-| Clavia (agent) (`actor.clavia`) | obj-lb-request-activity.lb-intake-post-activity | [open](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
 
 <!-- made by build.py: end -->
 
@@ -114,7 +115,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.request, obj-lb-request-activity.f.contract]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.x.one-owner]
@@ -134,7 +135,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.at]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.x.written-once]
@@ -200,7 +201,7 @@ ears: event
 uses: [obj-lb-request-activity.f.at]
 cases: [same-time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-29.thread-order-is-time-then-row-id
 questions: []
 examples: [obj-lb-request-activity.x.ordered-by-time-then-row-id]
@@ -243,7 +244,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.rule-text, obj-lb-request-activity.f.message-body]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
 questions: [q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion]
 examples: [obj-lb-request-activity.x.names-stay-and-free-text-is-masked]
@@ -337,7 +338,7 @@ ears: event
 uses: [obj-lb-request-activity.f.at]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-read-cap]
 examples: [obj-lb-request-activity.x.read-caps-at-200]

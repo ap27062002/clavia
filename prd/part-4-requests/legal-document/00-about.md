@@ -50,7 +50,7 @@ None: no link carries a wait into a document.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-document.l.request | legal-request | `requestId` | one | nothing | id only | n/a: no automation deletes a request; deleting one sets its `removed` flag and keeps the row, so its documents stay. See legal-request.conflict.soft-delete | n/a: a request has no archived state | n/a: requests are never merged | n/a: the actions that write a document are not written; see the Not written table on part-0-front/features.md | be:entities/ENTITY_TYPE/legal_document_4.json:62 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_document_4.json:64 "foreignKeyConstraintEnforced" |
+| legal-document.l.request | legal-request | `requestId` | one | nothing | id only | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | n/a: a request has no archived state | n/a: requests are never merged | n/a: the actions that write a document are not written; see the Not written table on part-0-front/features.md | be:entities/ENTITY_TYPE/legal_document_4.json:62 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_document_4.json:64 "foreignKeyConstraintEnforced" |
 | legal-document.l.last-edited-by | unknown | `lastEdited.userId` | one | nothing | id only | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:141 "userId" |
 | legal-document.l.signing-envelope | unknown | `signing.envelopeId` | one | nothing | id only | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:118 "envelopeId" |
 | legal-document.l.artifact | unknown | `artifactId` | one | nothing | id only | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:129 "artifactId" |
@@ -68,7 +68,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
-Nothing on another thing reaches it.
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | A deleted request's documents and comments go with it, and a contract opened from it blocks the delete | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
+| legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
 
 <!-- made by build.py: end -->
 

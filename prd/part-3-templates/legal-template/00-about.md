@@ -58,7 +58,13 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-request). The answer and its rule live on the page in the last column.
 
-Nothing on another thing reaches it.
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| legal-intake-settings.legal-intake-create-request (Submit a request to legal) | legal-request.l.templates | keep | the templates picked are named on the request and are not changed | legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-request.legal-intake-update-draft (Make and fill the assistant's draft request in a chat) | legal-request.l.templates | keep | the templates named are stored on the draft and are not changed | legal-request.legal-intake-update-draft.r.stores-the-facts-and-what-is-missing | [open](../../answers/legal-request-legal-intake-update-draft.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request, and say so on its thread) | legal-request.s.waiting-on-counterparty | unknown | the same: a wait on the other side outlives the Waiting status | q.legal-activity-update-field-other-waits | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request, and say so on its thread) | legal-request.s.waiting-on-legal | unknown | a wait on legal is not cleared when the status leaves Waiting, because only a wait on the person who asked is; what the PM asked for is two lines on leaving, which says nothing of the stored side | q.legal-activity-update-field-other-waits | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request, and say so on its thread) | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting, and taken out of it when the status leaves Waiting | legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 
 <!-- made by build.py: end -->
 

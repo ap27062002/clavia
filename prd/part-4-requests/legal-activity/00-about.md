@@ -51,7 +51,7 @@ None: no link carries a wait into a line.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-activity.l.request | legal-request | `requestId` | one | nothing | id only | n/a: no automation deletes a request; deleting one sets its `removed` flag and keeps the row, so its lines stay. See legal-request.conflict.soft-delete | n/a: a request has no archived state | n/a: requests are never merged | n/a: no automation in the export updates or copies a line | be:entities/ENTITY_TYPE/legal_activity_1.json:63 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_activity_1.json:65 "foreignKeyConstraintEnforced" |
+| legal-activity.l.request | legal-request | `requestId` | one | nothing | id only | cascade legal-request.delete.r.takes-the-thread | n/a: a request has no archived state | n/a: requests are never merged | n/a: no automation in the export updates or copies a line | be:entities/ENTITY_TYPE/legal_activity_1.json:63 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_activity_1.json:65 "foreignKeyConstraintEnforced" |
 | legal-activity.l.who | unknown | `who.userId` | one | nothing | id only | unknown q.legal-activity-person-ids | unknown q.legal-activity-person-ids | unknown q.legal-activity-person-ids | n/a: no automation in the export updates or copies a line | be:entities/ENTITY_TYPE/legal_activity_1.json:72 "userId" |
 | legal-activity.l.document | unknown | `ref.docId` | one | nothing | id only | unknown q.legal-activity-doc-ref | unknown q.legal-activity-doc-ref | unknown q.legal-activity-doc-ref | n/a: no automation in the export updates or copies a line | be:entities/ENTITY_TYPE/legal_activity_1.json:171 "docId" |
 | legal-activity.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId` | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation in the export updates or copies a line | be:entities/ENTITY_TYPE/legal_activity_1.json:255 "ENTITY_ID:OBJ_lb_contract" |
@@ -60,24 +60,138 @@ None: no link carries a wait into a line.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Post a note inside legal or a reply to the person who asked](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request, and say so on its thread](../../answers/legal-activity-legal-intake-update-field.md).
+
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
-Nothing on another thing reaches it.
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| legal-request.delete (Delete a request for good) | legal-activity.l.request | cascade | Deleting a request takes its whole thread | legal-request.delete.r.takes-the-thread | [open](../../answers/legal-request-delete.md) |
+| legal-intake-settings.legal-intake-create-request (Submit a request to legal) | legal-activity.l.request | keep | the new request gets its first two thread lines | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-request.delete (Delete a request for good) | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | [open](../../answers/legal-request-delete.md) |
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| the Comparison kind on Legal document kinds (`kind.legal-document-kind.comparison`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Document kind on Legal document kinds (`kind.legal-document-kind.document`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Clavia, end to end kind on Who handles a legal request (`kind.legal-request-handling.ai`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Clavia first, then a lawyer kind on Who handles a legal request (`kind.legal-request-handling.ai-then-lawyer`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the A lawyer kind on Who handles a legal request (`kind.legal-request-handling.lawyer`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Ours kind on Whose paper a legal request is on (`kind.legal-request-paper.ours`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Theirs kind on Whose paper a legal request is on (`kind.legal-request-paper.theirs`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Advice kind on Legal request paths (`kind.legal-request-pipe.advice`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Draft kind on Legal request paths (`kind.legal-request-pipe.draft`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Notice kind on Legal request paths (`kind.legal-request-pipe.notice`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Review kind on Legal request paths (`kind.legal-request-pipe.review`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Sign kind on Legal request paths (`kind.legal-request-pipe.sign`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Chat kind on Where a legal request arrived from (`kind.legal-request-source.chat`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Form kind on Where a legal request arrived from (`kind.legal-request-source.form`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Gmail kind on Where a legal request arrived from (`kind.legal-request-source.gmail`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Jira kind on Where a legal request arrived from (`kind.legal-request-source.jira`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Manual kind on Where a legal request arrived from (`kind.legal-request-source.manual`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Outlook kind on Where a legal request arrived from (`kind.legal-request-source.outlook`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Salesforce kind on Where a legal request arrived from (`kind.legal-request-source.salesforce`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the ServiceNow kind on Where a legal request arrived from (`kind.legal-request-source.servicenow`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Slack kind on Where a legal request arrived from (`kind.legal-request-source.slack`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Teams kind on Where a legal request arrived from (`kind.legal-request-source.teams`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Advice kind on Legal request types (`kind.legal-request-type.advice`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Contract review kind on Legal request types (`kind.legal-request-type.contract-review`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Drafting kind on Legal request types (`kind.legal-request-type.drafting`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the NDA kind on Legal request types (`kind.legal-request-type.nda`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Privacy kind on Legal request types (`kind.legal-request-type.privacy`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Signature kind on Legal request types (`kind.legal-request-type.signature`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Termination kind on Legal request types (`kind.legal-request-type.termination`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Addendum kind on Legal template kinds (`kind.legal-template-kind.addendum`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Agreement kind on Legal template kinds (`kind.legal-template-kind.agreement`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Letter kind on Legal template kinds (`kind.legal-template-kind.letter`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Order form kind on Legal template kinds (`kind.legal-template-kind.order-form`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 
 <!-- made by build.py: end -->
 
 ## 8. Conditions
-None: the tests that rules share are written with the action pages part 2 adds.
+None: no test is shared by two rules about a line.
 
 ## 9. Always-true rules
-None: the rules about a line are about the action that writes it, and live on those pages, which part 2 adds.
+
+#### legal-activity.r.names-stay-and-free-text-is-masked · A line keeps its names for ever; its free text is masked once the request is done
+**The system shall** keep every line for as long as its request, which is for ever, and **when** the request is done mask the free text on it — the words of a note or a reply, and the body of a message — while a member's name in `who`, and inside the routing sentence, stays readable.
+
+```rule
+id: legal-activity.r.names-stay-and-free-text-is-masked
+ears: ubiquitous
+uses: [legal-activity.f.who, legal-activity.f.what, legal-activity.f.msg, legal-activity.f.rule]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
+questions: []
+examples: [legal-activity.x.names-stay]
+proofs: []
+sources:
+  - pm:answers.md:26 "kept for ever and nothing sweeps them away"
+  - pm:answers.md:26 "the name of a member stays, because a member is staff"
+```
+
+```example
+id: legal-activity.x.names-stay
+rules: [legal-activity.r.names-stay-and-free-text-is-masked]
+case: time
+states: []
+given:
+  - RQ-1052 has a note from Ana that reads "chasing Northwind for the signatory", and a routing line naming Priya
+when: RQ-1052 is done, and a year passes
+then:
+  - the words of Ana's note are masked
+  - Ana's name on the note, and Priya's inside the routing sentence, still read back
+  - no line is swept away at any date
+proof: none
+```
+
+#### legal-activity.r.ordered-by-time-then-row-id · A thread is ordered by the clock, then by the row id
+**When** a request's thread is read, **the system shall** order it by the moment each line was written and then by the row's own id, and keep no field recording the order lines were written in, so two lines written in the same millisecond may read the wrong way round.
+
+```rule
+id: legal-activity.r.ordered-by-time-then-row-id
+ears: event
+uses: [legal-activity.f.at]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-10-29.thread-order-is-time-then-row-id
+questions: []
+examples: [legal-activity.x.same-millisecond]
+proofs: []
+sources:
+  - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
+  - fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1265 "{ field: 'id', order: 'DESC' }"
+```
+
+```example
+id: legal-activity.x.same-millisecond
+rules: [legal-activity.r.ordered-by-time-then-row-id]
+case: same-time
+states: []
+given:
+  - a note from Ana and a reply from Roger were written in the same millisecond, Ana's first
+when: a lawyer opens the thread twice
+then:
+  - both reads give the same order, because the row id breaks the tie the same way each time
+  - that order may put Roger's reply above Ana's note, and nothing says so
+proof: none
+```
 
 ## 10. Actions
-Three of the automations that write a line change nothing else but the request, so part 2 of chg.2026-10-29.intake-moves-to-legal-objects puts their pages here: `Legal Intake | Update Field`, `Legal Intake | Add Note` and `Legal Intake | Change Deal Team`.
+Three of the automations that write a line change nothing else but the request, so their pages are here.
 
 | verb | action | source |
 |---|---|---|
-| create | n/a: not written yet. A line is written by whichever automation made the change it records; its page comes in part 2 | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
+| create | n/a: a line is written by whichever action made the change it records; legal-activity.legal-intake-add-note is the one whose whole job is a line | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
 | update | n/a: no automation in the export updates a line; every one only creates it | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
 | delete | n/a: no automation in the export deletes a line | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
 | archive | n/a: a line has no archived state | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
@@ -85,14 +199,14 @@ Three of the automations that write a line change nothing else but the request, 
 | move | n/a: a line is written with its request and never moved to another | be:entities/ENTITY_TYPE/legal_activity_1.json:55 "requestId" |
 | copy | n/a: no automation writes a line from another line | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
 | merge | n/a: lines are never merged | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" |
-| change a field | n/a: not written yet. `Legal Intake \| Update Field`; its page goes here in part 2 | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:131 "Legal Intake \| Update Field" |
-| add a note or a reply | n/a: not written yet. `Legal Intake \| Add Note`; its page goes here in part 2 | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 "Legal Intake \| Add Note" |
-| change the deal team | n/a: not written yet. `Legal Intake \| Change Deal Team`; its page goes here in part 2 | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:101 "Legal Intake \| Change Deal Team" |
+| change a field | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:131 "Legal Intake \| Update Field" |
+| add a note or a reply | legal-activity.legal-intake-add-note | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 "Legal Intake \| Add Note" |
+| change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:101 "Legal Intake \| Change Deal Team" |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-activity.history.itself | n/a: the writers' pages come in part 2; today they are every `Legal Intake \| …` and `Legal Document \| …` automation that changes a request, a document or a comment | the line itself: this thing is the request's history | legal-activity.f.who · legal-activity.f.what · legal-activity.f.to · legal-activity.f.msg · legal-activity.f.rule · legal-activity.f.mentions · dec.2026-10-29.kept-for-ever-and-only-free-text-masked | yes, for ever: the line keeps the person map, the sentence and the words it was written with. Under dec.2026-10-29.kept-for-ever-and-only-free-text-masked a member's name stays and only free text is masked once the request is done | for ever, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" · pm:answers.md:26 "kept for ever and nothing sweeps them away" |
+| legal-activity.history.itself | legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team | the line itself: this thing is the request's history | legal-activity.f.who · legal-activity.f.what · legal-activity.f.to · legal-activity.f.msg · legal-activity.f.rule · legal-activity.f.mentions · dec.2026-10-29.kept-for-ever-and-only-free-text-masked | yes, for ever: the line keeps the person map, the sentence and the words it was written with. Under dec.2026-10-29.kept-for-ever-and-only-free-text-masked a member's name stays and only free text is masked once the request is done | for ever, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history" · pm:answers.md:26 "kept for ever and nothing sweeps them away" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |

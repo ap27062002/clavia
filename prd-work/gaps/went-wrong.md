@@ -14,3 +14,5 @@ slice: gaps
 | write-prd | INV1 | todo.6 |
 | write-prd | K65 | todo.7 |
 | write-prd | readers/unifyapps | todo.8 |
+| write-prd | K42 | todo.9 |
+| write-prd | K03 / INV3 | todo.10 |

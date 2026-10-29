@@ -17,7 +17,7 @@ old_ids: []
 ## 1. What it is
 The one settings record Intake reads: whether an ask is acknowledged and in what words, what Clavia does with an ask, working days and holidays, the default due date, what each request type must say, signing, and the counter that numbers requests. The Clavia Settings window reads and saves it through `Legal Intake | Settings`; the Settings screens in the app only read it today (`fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now"`).
 
-`Legal Intake | Create Request` takes each new request's number from this row's counter and moves the counter on, which is why chg.2026-10-29.intake-moves-to-legal-objects puts that automation's page under this thing. Both pages come in part 2.
+`Legal Intake | Create Request` takes each new request's number from this row's counter and moves the counter on, which is why its page, legal-intake-settings.legal-intake-create-request, is under this thing. `Legal Intake | Settings`, the other writer, has no caller in the app and is listed as not written.
 
 ## 2. Fields
 The store declares 22 fields, every one optional.
@@ -63,35 +63,79 @@ None: the store declares no key on this row. Whether `automationIds`, `signing`,
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Submit a request to legal](../../answers/legal-intake-settings-legal-intake-create-request.md).
+
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
 Nothing on another thing reaches it.
 
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| the Comparison kind on Legal document kinds (`kind.legal-document-kind.comparison`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Document kind on Legal document kinds (`kind.legal-document-kind.document`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Clavia, end to end kind on Who handles a legal request (`kind.legal-request-handling.ai`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Clavia first, then a lawyer kind on Who handles a legal request (`kind.legal-request-handling.ai-then-lawyer`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the A lawyer kind on Who handles a legal request (`kind.legal-request-handling.lawyer`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Ours kind on Whose paper a legal request is on (`kind.legal-request-paper.ours`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Theirs kind on Whose paper a legal request is on (`kind.legal-request-paper.theirs`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Advice kind on Legal request paths (`kind.legal-request-pipe.advice`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Draft kind on Legal request paths (`kind.legal-request-pipe.draft`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Notice kind on Legal request paths (`kind.legal-request-pipe.notice`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Review kind on Legal request paths (`kind.legal-request-pipe.review`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Sign kind on Legal request paths (`kind.legal-request-pipe.sign`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Chat kind on Where a legal request arrived from (`kind.legal-request-source.chat`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Form kind on Where a legal request arrived from (`kind.legal-request-source.form`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Gmail kind on Where a legal request arrived from (`kind.legal-request-source.gmail`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Jira kind on Where a legal request arrived from (`kind.legal-request-source.jira`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Manual kind on Where a legal request arrived from (`kind.legal-request-source.manual`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Outlook kind on Where a legal request arrived from (`kind.legal-request-source.outlook`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Salesforce kind on Where a legal request arrived from (`kind.legal-request-source.salesforce`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the ServiceNow kind on Where a legal request arrived from (`kind.legal-request-source.servicenow`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Slack kind on Where a legal request arrived from (`kind.legal-request-source.slack`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Teams kind on Where a legal request arrived from (`kind.legal-request-source.teams`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Advice kind on Legal request types (`kind.legal-request-type.advice`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Contract review kind on Legal request types (`kind.legal-request-type.contract-review`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Drafting kind on Legal request types (`kind.legal-request-type.drafting`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the NDA kind on Legal request types (`kind.legal-request-type.nda`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Privacy kind on Legal request types (`kind.legal-request-type.privacy`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Signature kind on Legal request types (`kind.legal-request-type.signature`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Termination kind on Legal request types (`kind.legal-request-type.termination`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Addendum kind on Legal template kinds (`kind.legal-template-kind.addendum`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Agreement kind on Legal template kinds (`kind.legal-template-kind.agreement`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Letter kind on Legal template kinds (`kind.legal-template-kind.letter`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the Order form kind on Legal template kinds (`kind.legal-template-kind.order-form`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| Clavia (agent) (`actor.clavia`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+
 <!-- made by build.py: end -->
 
 ## 8. Conditions
-None: the tests that rules share are written with the action pages part 2 adds.
+None: no rule about the settings row shares a test.
 
 ## 9. Always-true rules
-None: the rules about the settings row are about the two automations that write it, whose pages part 2 adds.
+None: the rules about the settings row are on legal-intake-settings.legal-intake-create-request, the one action that writes it.
 
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: there is one settings row; whether `Legal Intake \| Settings` makes it when it is missing is read with that automation's page in part 2 | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
-| update | n/a: not written yet. `Legal Intake \| Settings` reads and saves the row; its page goes here in part 2 | be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json:85 "Legal Intake \| Settings" |
+| create | n/a: there is one settings row, and the seed writes it; `Legal Intake \| Settings` refuses when it is missing | be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json:247 "no settings record (legal_seed.py writes it)" |
+| update | n/a: not written: `Legal Intake \| Settings` saves one part of `design`, and nothing in the app calls it; see the Not written table on part-0-front/features.md | fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now" |
 | delete | n/a: no automation in the export deletes the settings row | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 | archive | n/a: the settings row has no archived state | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 | restore | n/a: nothing takes the row away, so nothing puts it back | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 | move | n/a: there is one row and nowhere to move it | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 | copy | n/a: there is one row, never copied | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 | merge | n/a: there is one row, so nothing to merge | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
-| submit a request | n/a: not written yet. `Legal Intake \| Create Request` takes the next number from this row and moves the counter on; its page goes here in part 2 | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:369 "Legal Intake \| Create Request" |
+| submit a request | legal-intake-settings.legal-intake-create-request | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:369 "Legal Intake \| Create Request" |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-intake-settings.history.none | n/a: the writers' pages come in part 2; today they are `Legal Intake \| Settings` and `Legal Intake \| Create Request` | none: neither writes a line anywhere when the settings row changes. The store marks the object auditable, and what the platform's own audit keeps is not read here | none | n/a: nothing is copied | n/a: nothing is written | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:224 "auditable" |
+| legal-intake-settings.history.none | legal-intake-settings.legal-intake-create-request | none about the settings row: moving the counter on writes no line of its own, and the lines a submission writes are the request's (legal-request.history.thread). The store marks the object auditable, and what the platform's own audit keeps is not read here | none | n/a: nothing is copied | n/a: nothing is written | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:224 "auditable" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
