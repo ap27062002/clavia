@@ -75,7 +75,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request, and say so on its thread](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 17 | 0 | 2 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 0 | 0 | 2 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 0 | 0 | 4 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 3 | 1 | 7 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 3 | 1 | 11 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 0 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 3 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 3 | 0 | 11 |
@@ -118,6 +118,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A change made from a stale copy of a request is refused by the server, and the screen then reads it again](decisions/dec.2026-10-29.a-stale-write-is-refused.md) | dec.2026-10-29.a-stale-write-is-refused | decision | agreed | 0 | 0 | 0 |
 | [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |
 | [Leaving Waiting clears whichever side was waited on, and the second line names it](decisions/dec.2026-10-29.leaving-waiting-clears-any-side.md) | dec.2026-10-29.leaving-waiting-clears-any-side | decision | agreed | 0 | 0 | 0 |
+| [Masked free text is replaced, whole, by one fixed sentence](decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md) | dec.2026-10-29.masked-text-reads-masked-once-done | decision | agreed | 0 | 0 | 0 |
 | [Each Intake control runs one call at a time, and a second press while it runs is dropped](decisions/dec.2026-10-29.one-call-at-a-time-per-control.md) | dec.2026-10-29.one-call-at-a-time-per-control | decision | agreed | 0 | 0 | 0 |
 | [Only the people on a request may post to its thread, and the code reaches all but the deal team](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
 | [A follower and a deal-team member are entries in lists on the request itself](decisions/dec.2026-10-29.people-are-lists-on-the-request.md) | dec.2026-10-29.people-are-lists-on-the-request | decision | agreed | 0 | 0 | 0 |
