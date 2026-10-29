@@ -50,6 +50,7 @@ import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
   LEGAL_CHANGE_DEAL_TEAM,
+  LEGAL_CHECK_DETAILS,
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_UPDATE_FIELD,
@@ -660,4 +661,78 @@ export function useChangeDealTeam() {
   )
 
   return { changeDealTeam, isPending, error, reset }
+}
+
+// ─── Legal Intake | Check Details ────────────────────────────────────────────
+
+export interface CheckDetailsResult {
+  ok?: boolean
+  errors?: string[]
+  requestId?: string
+  type?: string
+  message?: string
+  /** the workspace's own labels for what is still missing, word for word */
+  missing?: string[]
+  checked?: string[]
+  /** labels this run has no test for — a lawyer must look at these */
+  notChecked?: string[]
+  ready?: boolean
+  /** true when the run could test nothing, so the stored list was LEFT ALONE */
+  checkedNothing?: boolean
+  /** true when this run wrote its result onto the request */
+  stored?: boolean
+  }
+
+/**
+ * Check which required details are still missing (LB-86).
+ *
+ * `checkedNothing` IS THE FIELD THAT MATTERS, and a caller that ignores it reports the
+ * opposite of the truth. When the run could test nothing — no type on the request, no
+ * checklist for its type, settings unreadable — it writes NOTHING, leaves the stored list
+ * exactly as it was, and echoes that stored list back in `missing`. So `missing` on a
+ * `checkedNothing` reply is *what was already there*, not a fresh answer, and an empty
+ * `missing` beside `checkedNothing: true` means "we could not look", never "nothing is
+ * missing".
+ *
+ * That distinction is the decided rule `…r.a-check-that-checked-nothing-leaves-the-list`:
+ * the PM chose preserving the list over clearing it, explicitly so nobody reads silence as
+ * an answer. The automation's own first version returned `missing: []` on this path and was
+ * rewritten for exactly this reason.
+ *
+ * `notChecked` is the other half: labels the run has no test for. They are NOT missing and
+ * NOT satisfied — a person has to look. Reporting them as either would be a guess.
+ *
+ * `stored` says whether the request was written, which is what decides whether a caller
+ * needs to refresh.
+ */
+export function useCheckDetails() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const checkDetails = useCallback(
+    async (input: { id: string }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_CHECK_DETAILS.context,
+          id: LEGAL_CHECK_DETAILS.id,
+          inputs: {
+            ...LEGAL_CHECK_DETAILS.storedInputs,
+            parameters: { __internals__: internals(), ...only({ id: input.id }) },
+          },
+          options: {},
+        },
+      })
+      // `ok: false` on an HTTP 200, as the rest of the legal family refuses. Both the
+      // authority gate's refusal and the blank-id guard arrive this way.
+      const result = responseOf<CheckDetailsResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') || 'The details could not be checked.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { checkDetails, isPending, error, reset }
 }
