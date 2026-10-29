@@ -182,8 +182,43 @@ because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
 timeline has not caught up with this: its own header comment still says the server ordered the list by
 `(seq, at)` (`fe:clavia/intake/RequestPage.tsx:243 "ordered by (seq, at)"`), which is a stale comment
-over a read that no longer sorts on `seq` — a defect for the developers, and the rule that replaces
-this one belongs on legal-activity, an added row of chg.2026-10-29.intake-moves-to-legal-objects.
+over a read that no longer sorts on `seq` — a defect for the developers, raised as
+`f.stale-seq-comment-over-the-thread-read`. What replaces this rule is the next one, which the PM
+settled on 2026-10-29.
+
+#### obj-lb-request-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round
+**When** a request's timeline is read, **the system shall** order it by the moment each entry was written and then by the row's own id, and **shall** keep no field recording the order in which entries were written — so the thread reads the same way on every read, and two entries written in the same millisecond may read in the wrong order.
+
+```rule
+id: obj-lb-request-activity.r.ordered-by-time-then-row-id
+ears: event
+uses: [obj-lb-request-activity.f.at]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-10-29.thread-order-is-time-then-row-id
+questions: []
+examples: [obj-lb-request-activity.x.ordered-by-time-then-row-id]
+proofs: []
+sources:
+  - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
+  - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
+  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
+  - fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"
+```
+
+**The second half of that sentence is part of the decision, not a caveat on it.** The PM chose this
+knowing what it costs and asked that the book say so rather than imply the order is dependable
+(`pm:answers.md:31 "the book says so rather than pretending otherwise"`). What survives is
+**stability**: the row id is a total tiebreak, so no entry moves between two reads. What does not
+survive is **fidelity to the order of writing** inside one millisecond, because the row id is the
+store's own handle and records nothing about when the write landed. Since the thread is the whole of a
+request's history and nothing else keeps it (obj-lb-request-activity.r.written-once), that
+imperfection sits in the record itself and not merely in a view of it.
+
+The door is one-way. Rows are being written now with no order field, so if a sequence were ever added
+later, the order of writing for everything already in a thread could not be recovered — the clock is
+all that was kept, and inside a millisecond it does not separate two entries.
 
 #### obj-lb-request-activity.r.names-stay-and-free-text-is-masked · A member's name stays for ever; the free text is masked once the request is done
 **The system shall** keep every activity row for as long as its request, which is for ever, and **shall** mask the free text in it once the request is done — the words a person typed and the body of a message — while leaving a member's own name, in the field that holds it and inside the routing sentence it is composed into, readable for as long as the row exists.
@@ -383,6 +418,22 @@ proof: none
 ```
 
 ```example
+id: obj-lb-request-activity.x.ordered-by-time-then-row-id
+rules: [obj-lb-request-activity.r.ordered-by-time-then-row-id]
+case: same-time
+states: []
+given:
+  - RQ-1052's thread has an internal note from Ana and a reply from Roger, both written in the same millisecond
+  - Roger's reply answers Ana's note, so Ana's was written first
+when: a lawyer opens the Activity tab, closes it and opens it again
+then:
+  - both reads put the two entries in the same order as each other, because the row id breaks the tie the same way every time
+  - that order may be Roger's reply above Ana's note, which is the wrong way round, and nothing on the page says so
+  - no field anywhere records that Ana's was written first, so the true order cannot be recovered from the thread
+proof: none
+```
+
+```example
 id: obj-lb-request-activity.x.ordered-by-seq
 rules: [obj-lb-request-activity.r.ordered-by-seq]
 case: n/a: an always-true rule, not a case
@@ -426,6 +477,19 @@ proof: none
 | obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs used the contract key with `-act-` instead, so three of the seven writers built a key the declared shape does not describe. Those three have since moved to `legal_activity` and compose no key, which leaves two of the four remaining writers still undescribed by the declared shape — and neither of the four is called any more, so the disagreement stands in the code and is unreachable from the product | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
 
 ## 14. Open questions
+
+```question
+id: q.obj-lb-request-activity-write-order
+blocks: [obj-lb-request-activity.r.ordered-by-time-then-row-id]
+ask: The thread used to carry an order number, allocated by each writer and sorted on first. The new object has no such field, so the read now sorts by the clock and then by the row's own id, and nothing records which of two writes landed first. Ticket LB-52, which the old code named as the fix for two posts sharing a number, was answered by deletion rather than by a fix. What orders a thread now, and should a field record the order in which entries were written?
+options: [ordering a thread by time and then by the row's own id is enough, no field records write order, and the book says plainly that two entries landing in the same millisecond may read in the wrong order; an order number is restored on legal_activity and every writer allocates it, so the order of writing is always recoverable; the store hands out a counter per request and the thread is ordered by it, so no writer has to allocate anything; ordering by time alone, with two entries in one millisecond left in whatever order the store returns them]
+recommended: ordering a thread by time and then by the row's own id is enough, no field records write order, and the book says plainly that two entries landing in the same millisecond may read in the wrong order
+default_if_no_answer: ordering a thread by time and then by the row's own id is enough, no field records write order, and the book says plainly that two entries landing in the same millisecond may read in the wrong order
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: time then row id is enough and no field records write order, with the imperfection stated rather than hidden (pm:answers.md:31 "the book says so rather than pretending otherwise"). Carried by dec.2026-10-29.thread-order-is-time-then-row-id
+```
 
 ```question
 id: q.obj-lb-request-activity-links-target

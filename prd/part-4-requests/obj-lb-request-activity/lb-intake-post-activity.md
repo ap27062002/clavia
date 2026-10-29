@@ -88,7 +88,19 @@ refused for being an unknown kind: the run asks one question of it and treats ev
 a reply as a note
 (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"`),
 so a kind outside the two is written silently rather than refused. Its only refusal is an empty note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`). The closed
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`).
+
+**That silent fallback fails safe, and it is worth saying which way.** The flag that decides who may
+read a row is computed from the very same boolean as the kind
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"`), in one
+expression, so the kind and the flag can never disagree. A row is marked for the requester **only**
+when the kind asked for is exactly `reply`; every other value — a mislabelled kind, a typo, a kind
+from the old nine, an empty one — lands as a note and is therefore held back from the person who asked.
+So the loss of the refusal costs a caller a clear error, and a mislabelled row is hidden rather than
+leaked. It is not an exposure. The opposite default would have been, which is why it is recorded here
+rather than left to be re-derived.
+
+The closed
 list this rule rests on, obj-lb-request-activity.c.postable-kind, belongs to the superseded layer
 with it; what the new layer's values are is kind.legal-activity-ev, which this run does not write.
 
@@ -201,9 +213,43 @@ user from the platform and ignores any actor the caller passes
 (`fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"`), which is the half of the old
 behaviour that survived — see obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member.
 So a person who may not act on a request is no longer stopped from posting on it by this automation.
-**That is a widening of what the old layer allowed, and no rule in this book covers it**, because the
-page that would is legal-activity.legal-intake-add-note, an added row of
-chg.2026-10-29.intake-moves-to-legal-objects that this run does not write.
+**That is a widening of what the old layer allowed**, and the PM has since ruled on what should happen
+instead: the rule below, obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post,
+carries it, and the missing test is raised for the developers rather than written as behaviour.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post · Only the people on a request may post to it
+**If** the person signed in is not one of the people on the request — the person who asked, the person it is assigned to, the deal team, or legal — **then the system shall** refuse the post and write nothing. **Nothing in the code tests this**, so this rule is what the app must do and not a reading of what it does.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post
+ears: unwanted
+uses: [obj-lb-request-activity.f.who, obj-lb-request-activity.l.request]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-29.only-people-on-the-request-may-post
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.only-people-on-the-request-may-post]
+proofs: []
+sources:
+  - pm:answers.md:30 "only the people on a request may post to it"
+  - pm:answers.md:30 "the person who asked, the person it is assigned to, the deal team, and legal"
+  - pm:answers.md:30 "the missing test is a gap for the developers"
+```
+
+**What the code does instead, named exactly.** `Legal Intake | Add Note` never loads the request it is
+posting on, so it has nothing to test a person against, and its write node simply posts the row that
+one expression built
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:307 "legal_activity"`).
+`Legal Intake | Update Field`, which writes the other changes to a request, tests nobody either. So
+anybody signed in to the workspace can post on any request whose id they have. The one thing the new
+layer does settle is **who the author is recorded as** — the signed-in user, never an actor the caller
+passes — so a post cannot be attributed to somebody else; it is only not refused.
+
+The gap is `f.add-note-is-not-gated` in `prd-work/findings.md`, raised to the developers under
+dec.2026-10-27.pm-is-the-reference rather than re-asked of the PM. It is the write half of a pair: the
+read half is `f.requester-view-leaks-every-request`, carried in the book on
+obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
@@ -507,6 +553,23 @@ proof: none
 ```
 
 ```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.only-people-on-the-request-may-post
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post]
+case: who-may
+states: []
+given:
+  - RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team
+  - Mia is signed in; she is in sales, is not on the deal team, and RQ-1052 is nothing to do with her
+  - Mia has the id of RQ-1052, which she read in a message somebody forwarded her
+when: Mia posts an internal note on RQ-1052
+then:
+  - the post is refused and nothing is written on RQ-1052
+  - Roger, Ana and Dev could each have posted on it, and so could anybody in legal
+  - today the opposite happens: the note is written, recorded as Mia, because nothing asks whether she is on the request
+proof: none
+```
+
+```example
 id: obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind
 rules: [obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind]
 case: n/a: named by the screen text rows, not by one of the six cases
@@ -638,7 +701,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.k.same-time | same-time | obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one |
 | obj-lb-request-activity.lb-intake-post-activity.k.copy | copy | n/a: an activity row is never copied, and the request it sits on is never copied either |
 | obj-lb-request-activity.lb-intake-post-activity.k.outside | outside | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward |
-| obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act |
+| obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post |
 | obj-lb-request-activity.lb-intake-post-activity.k.time | time | obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | q.obj-lb-request-activity-half-written |
 
@@ -657,6 +720,19 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.t.enter-does-not-send | screen.requester-portal.answer-box | Your answer | the box takes Enter as a new line, unlike the request composer's box, where Enter sends | obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button | yes |
 
 ## 8. Open questions
+
+```question
+id: q.obj-lb-request-activity-who-may-post
+blocks: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post, obj-lb-request-activity.lb-intake-post-activity.k.who-may]
+ask: The automation that posts on a request never reads the request, so it cannot ask who is acting on it. Its only question before writing is whether there are any words. The automation it replaced did resolve the actor and refuse, so the re-point widened who may write to a thread — anybody signed in can post on any request whose id they have, and the thread is where legal talks to itself. Who may post on a request?
+options: [only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused; anybody signed in to the workspace may post on any request, which is what the code does today; legal may post on any request, and the person who asked may post only on their own, with the deal team left out; only the person a request is assigned to, and legal admins, may post, so a requester answers through their own view alone]
+recommended: only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused
+default_if_no_answer: only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: only the people on a request may post to it, and the absence of any test for it is a developer gap rather than a reason to write the code's behaviour as the rule (pm:answers.md:30 "the missing test is a gap for the developers"). Carried by dec.2026-10-29.only-people-on-the-request-may-post
+```
 
 ```question
 id: q.obj-lb-request-activity-portal-is-the-only-boundary
