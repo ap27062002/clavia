@@ -347,7 +347,8 @@ sources:
   - fe:data/intakeRecords.ts:1211 "export const ACTIVITY_PAGE_SIZE = 50"
   - fe:data/intakeRecords.ts:1267 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
   - fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"
-  - fe:clavia/intake/RequestPage.tsx:1039 "{moreActivity && ("
+  - fe:clavia/intake/RequestPage.tsx:1081 "{(moreActivity || morePending) && ("
+  - fe:clavia/intake/RequestPage.tsx:1087 "anchorRef.current = captureAnchor(leftRef.current)"
   - fe:clavia/intake/RequestPage.tsx:1046 "Show earlier activity"
 ```
 
@@ -368,6 +369,9 @@ screen's own state, which is deliberate: an entry posted between two presses can
 shown twice, as it could with a limit and an offset over a list that is being appended to. Nothing
 pages forward: there is no way to ask for less than the newest 50 again once more has been asked for,
 short of leaving the page.
+Since LB-107 a press keeps the reader on the row they were reading: the thread already drawn stays on
+screen while the bigger page loads, and once it lands the scroll moves by however far that row moved,
+whichever side of it the new entries arrived on.
 
 **q.obj-lb-request-activity-read-cap is still open, and the code has taken its recommended option
 without waiting for the answer.** The question's recommendation was to page through the whole

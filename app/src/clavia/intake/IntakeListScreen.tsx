@@ -28,7 +28,6 @@ import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { Face } from '@/clavia/shared/Face'
-import { useChatStore } from '@/clavia/chat/chatStore'
 import RequestForm from '@/clavia/intake/RequestForm'
 import {
   AssigneeButton,
@@ -94,7 +93,6 @@ export default function IntakeListScreen() {
   const [pop, setPop] = useState<{ key: string; anchor: HTMLElement } | null>(null)
   const closePop = () => setPop(null)
 
-  const requestThread = useChatStore((s) => s.requestThread)
   const [form, setForm] = useState(false)
 
   const index = useMemberIndex()
@@ -203,7 +201,13 @@ export default function IntakeListScreen() {
             { key: 'ai', name: 'Submit with AI', desc: 'Say what you need in your own words, and Clavia fills in the request.', icon: <ClaviaQuill tone="paper" className="pb-way-quill" /> },
             { key: 'form', name: 'Fill in a form', desc: 'Answer a few short questions about the work and the deal.', icon: FORM_IC },
           ]}
-          onPick={(k) => (k === 'ai' ? navigate(`/chat/${requestThread()}`) : setForm(true))}
+          // Submit with AI opens the Clavia Intake agent (LB-99, dec.2026-10-29.submit-with-ai-opens-the-agent).
+          // It used to open a /chat thread whose request turn was a simulation: it filled a
+          // draft in the browser and added the "request" to a browser store, so nothing was
+          // stored and the number it showed was gone on reload. The agent writes a real draft
+          // row (Legal Intake | Update Draft) and submits it through Legal Intake | Create
+          // Request, so the number it gives back is the stored one.
+          onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}
         />
       )
     if (pop.key === 'view')
@@ -271,7 +275,8 @@ export default function IntakeListScreen() {
     ) : null
 
   return (
-    <div className="pb mx is-list">
+    // `lb-intake`: the columns that step out at narrower widths (clavia.css, "Intake list at narrower widths")
+    <div className="pb mx is-list lb-intake">
       <header className="lib-head pb-head">
         <h1 className="view-title">Intake</h1>
         <div className="mx-head-ctas">

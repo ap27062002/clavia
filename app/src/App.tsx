@@ -72,9 +72,9 @@ export default function App() {
             <Route index element={<HomeScreen />} />
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
             {/* Submit with AI: the real Clavia Intake agent, through the platform's own
-                copilot block. Mounted alongside /chat rather than replacing it — /chat is
-                the prototype's simulated assistant, and which one survives is a product
-                call, not a side effect of this route. */}
+                copilot block. Intake's "Submit with AI" opens this route since LB-99
+                (dec.2026-10-29.submit-with-ai-opens-the-agent); /chat stays for the other
+                chats, and its simulated request turn is no longer reached from Intake. */}
             <Route
               path="/assistant"
               element={
