@@ -63,6 +63,7 @@ import {
   useRequest,
   useRequestActivity,
   useRequestDocuments,
+  useRouteRequest,
   type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
@@ -369,6 +370,36 @@ export default function RequestPage() {
       (m) => !!m.platform_user_id?.trim() && !already.has(m.platform_user_id.trim()),
     )
   }, [index.members, r?.deal_team])
+
+  // Re-route (LB-87). Nothing re-routed a request before this: LB-72 retired
+  // `route_request` and the request's own menu offered nothing in its place.
+  const { routeRequest, isPending: routing } = useRouteRequest()
+
+  const reroute = async () => {
+    // The menu closes on select, so nothing on screen is disabled while this runs — the
+    // guard has to live here. Re-opening the menu and clicking again mid-run would
+    // otherwise start a second route of the same request.
+    if (!r || routing) return
+    try {
+      // `again: true` is REQUIRED, not optional politeness. The decided rule
+      // `…r.refuses-a-second-run-on-a-triaged-request` refuses a triaged request and writes
+      // nothing unless the caller asks on purpose — and every request that has ever been
+      // routed is triaged, so without this the control would refuse almost every time.
+      const result = await routeRequest({ id: r.id, again: true })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      // `fell` is a real OUTCOME, not a failure: no rule fitting leaves the request for a
+      // lawyer and the answer still carries a rule name, which
+      // `feat.intake-triage.scope.no-rule-fits` requires the screen to be able to say. So it
+      // reports as a success, in the automation's own sentence, never as an error.
+      toast.success(result.say || (result.fell ? 'No routing rule fits.' : 'Routed.'))
+      // What the run could NOT read is its own message. It does not make the answer wrong —
+      // it makes it worth less, and dropping it would present a partial reading of the rules
+      // as a complete one.
+      if (result.warnings?.length) toast.warning(result.warnings.filter(Boolean).join(' · '))
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'This request could not be routed.'))
+    }
+  }
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
@@ -1145,6 +1176,15 @@ export default function RequestPage() {
           onClose={() => setMenu(null)}
           items={[
             { label: 'Open requester view', run: () => navigate(`/intake/${r.request_key}/requester`) },
+            // Re-route (LB-87). Nothing could re-route a request before this. The label
+            // says "again" because the automation refuses a triaged request unless the
+            // caller asks on purpose, and this control is that asking.
+            //
+            // NO PENDING LABEL HERE, deliberately: the menu closes on select, so a
+            // "Running…" label would never be on screen to read. The toast is the
+            // feedback, and `reroute` guards on `routing` so a second click cannot start a
+            // second run.
+            { label: 'Run the routing rules again', run: () => void reroute() },
             { label: 'Copy link', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied.')) },
           ]}
         />
