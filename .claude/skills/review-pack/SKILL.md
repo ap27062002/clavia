@@ -56,7 +56,7 @@ review-pack reads only the parts below. Extra columns and sections are fine.
 | decisions | S3 | `<book>/decisions/*.md`: the ones `chg.md` names, any `dec.` id in the slice files, and any that answer a slice question |
 | `proofs.md` | S4 | a table with `id`, `rule`, `kind`, `expected`. `kind` is `new` (a rule the change adds or changes) or `ripple` (an old rule the change could break). The `Open findings` section (`finding \| what \| why left open`, or `None:`): proof review findings the writer left for the person; the page shows them in section 1 |
 | `tasks.md` | S5 | a table with an `id` column; counted |
-| `nebula-brief.md` | S6 | `##` headings, one per Nebula agent; counted |
+| `nebula-brief.md` | S6 | `##` headings, one per UnifyApps Headless agent; counted |
 | `release.md` | S7 | see the next section |
 | `proof-results.md` | S8 | a table with `proof`, `result` (`pass`, `fail`, `not-run`), `evidence` (a path inside the slice folder, or a link). The prove step's full header is `proof \| round \| result \| evidence \| kind \| rule \| bug`. When a proof has several rounds, only the highest round counts. `not-run` is accepted; it makes the page say "Ready to go live: no". An old proof that prove found in the book, not in `proofs.md`, appears only here with `kind: ripple` and its `rule`; the page shows it in section 6 |
 | `write-back-start.json` | S9 | `proofs`: the proof ids when write-back started. A proof in `proofs.md` that is not in this list and has no result was added by write-back after prove ran. The page lists it as "added after prove, run next slice"; it does not block |
@@ -71,7 +71,7 @@ S7 is not built here. The page shows these facts, so `release.md` must hold them
 - **`## 2. Old data moved`:** a table with a `what` column: rows before, rows moved, rows left, and how the counts were checked. Or one line `None: <reason>`.
 - **`## 3. How to undo`:** numbered steps. One step per released item, one per old data move, and one for data the new version wrote while it was live. Then the proof to run after the undo.
 - **`## 4. Watch after release`:** a table with a `what` column: the number to watch, when it is an alarm, who looks. Or `None: <reason>`.
-- **`## 5. Run log`:** every Nebula call in time order (this exact heading, LINE.md).
+- **`## 5. Run log`:** every UnifyApps Headless call in time order (this exact heading, LINE.md).
 
 ## Step 1. Check the folder is complete
 

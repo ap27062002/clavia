@@ -10,7 +10,7 @@ Do not start without these.
 - A first build of the page: `python3 <plugin>/skills/review-pack/scripts/build_review.py <slice-dir> --stdout`. Read sections 1, 5, 6 and 7 before you write a word. Section 1 also lists the bugs, their class and the similar misses.
 - The book pages of the rows in `chg.md`, only to find the plain words for them.
 
-Do not read the build code or the Nebula briefs. The person reads what the app does, not how it was built.
+Do not read the build code or the UnifyApps Headless briefs. The person reads what the app does, not how it was built.
 
 ## 3. Method
 1. **Find the before.** One sentence from `today.md`: what was wrong or missing, as a user or a customer would see it.

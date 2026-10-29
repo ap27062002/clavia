@@ -1,15 +1,15 @@
 ---
 name: hand-to-nebula
-description: Use when a slice of the line has its tasks.md and locked proofs.md, and the work must be handed to the Nebula builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per Nebula agent call, in build order - and checks it before anything is sent to Nebula.
+description: Use when a slice of the line has its tasks.md and locked proofs.md, and the work must be handed to the UnifyApps Headless builder agents (objects, automations, code app or pages, UI tests). Writes nebula-brief.md in the slice folder - one brief per UnifyApps Headless agent call, in build order - and checks it before anything is sent to UnifyApps Headless.
 ---
 
 # hand-to-nebula (line step S6)
 
-This skill turns a slice's tasks into briefs that Nebula's builder agents can build from.
-One brief is one Nebula agent call. Each brief says what to build, how to think about it, what to take care of, what not to touch, the proofs it must pass, and the read-back Nebula must return.
+This skill turns a slice's tasks into briefs that UnifyApps Headless's builder agents can build from.
+One brief is one UnifyApps Headless agent call. Each brief says what to build, how to think about it, what to take care of, what not to touch, the proofs it must pass, and the read-back UnifyApps Headless must return.
 
 In three sentences:
-1. `draft.py` picks the Nebula agent of each task, groups the tasks into briefs in build order, and copies in every book row and proof each brief must quote, word for word.
+1. `draft.py` picks the UnifyApps Headless agent of each task, groups the tasks into briefs in build order, and copies in every book row and proof each brief must quote, word for word.
 2. One brief-writer agent fills the parts a script cannot judge; a fresh brief-reviewer then tries to build each brief in its head and reports what a builder would get wrong.
 3. `check.py` blocks until every task has one brief, every brief names its proofs, every quoted id is in the book, and no brief mixes frontend and backend agents.
 
@@ -18,19 +18,19 @@ In three sentences:
 ## What it reuses
 
 - **write-prd's book reader.** `<plugin>/skills/hand-to-nebula/scripts/common.py` imports `parse.py`, `ids.py` and `md.py` from `<plugin>/skills/write-prd/book/scripts/`. Rule text is read the way write-prd's answer pages read it: the sentence just above the rule block.
-- **Nebula's own task kinds and read-backs.** The agent for each kind, and the read each agent may use to prove its work, come from the Nebula plugin (3.57.0): `skills/nebula-change/references/task-kinds.md`. If Nebula changes them, change `AGENT_FOR_ENTITY`, `KINDS_OF_AGENT` and `READS_OF_AGENT` in `scripts/common.py`.
-- **Nebula's builder report.** Nebula builders already return `{"tasks":[{"id","status","readBack",...}]}`. This skill saves those reports and checks them. It invents no second report shape.
+- **UnifyApps Headless's own task kinds and read-backs.** The agent for each kind, and the read each agent may use to prove its work, come from the UnifyApps Headless plugin (3.57.0): `skills/ua-change/references/task-kinds.md`. If UnifyApps Headless changes them, change `AGENT_FOR_ENTITY`, `KINDS_OF_AGENT` and `READS_OF_AGENT` in `scripts/common.py`.
+- **UnifyApps Headless's builder report.** UnifyApps Headless builders already return `{"tasks":[{"id","status","readBack",...}]}`. This skill saves those reports and checks them. It invents no second report shape.
 - **Agent cards in 8 parts**, and a fresh reviewer who wrote nothing, as in write-prd and scan-gaps.
 
-One new thing: the **brief**. Nebula's router writes its own builder messages from a Nebula plan. A brief is what goes in before that: the book rules, ripple rows and part-way rows the build must keep, which a Nebula plan does not hold.
+One new thing: the **brief**. UnifyApps Headless's router writes its own builder messages from a UnifyApps Headless plan. A brief is what goes in before that: the book rules, ripple rows and part-way rows the build must keep, which a UnifyApps Headless plan does not hold.
 
 ## What is in this folder
 
 | Path | What it is |
 |---|---|
 | `scripts/draft.py` | writes the first draft of `nebula-brief.md`, with `<fill: ...>` marks |
-| `scripts/check.py` | checks `nebula-brief.md`; with `--results`, also the saved Nebula reports |
-| `scripts/common.py` | reads the book, tasks.md, proofs.md, chg.md and the brief; holds the Nebula facts. It imports the test agent rule (`test_agents`) and the proofs.md reader from plan-tasks' `scripts/common.py`; it has no copy of its own |
+| `scripts/check.py` | checks `nebula-brief.md`; with `--results`, also the saved UnifyApps Headless reports |
+| `scripts/common.py` | reads the book, tasks.md, proofs.md, chg.md and the brief; holds the UnifyApps Headless facts. It imports the test agent rule (`test_agents`) and the proofs.md reader from plan-tasks' `scripts/common.py`; it has no copy of its own |
 | `scripts/test_check.py` | plants faults in a tiny fixture and fails unless each is caught |
 | `scripts/fixtures/` | a one-thing billing book and one slice (`slice.invoice-void`) |
 | `templates/nebula-brief.md` | the shape of the brief file |
@@ -62,45 +62,45 @@ Column rules for `tasks.md`:
 - front matter with `slice: <slice-id>`;
 - a build order table and a task map, under bold labels, not headings;
 - a `Known hazards` table (`id | hazard | search`) when something is known to go wrong before the split. Every brief carries every hazard, not only the briefs whose files are thought to have it;
-- **one `## brief.<n> · <title>` heading per Nebula agent call.** Every `##` heading in the file is a brief, so review-pack can count calls;
+- **one `## brief.<n> · <title>` heading per UnifyApps Headless agent call.** Every `##` heading in the file is a brief, so review-pack can count calls;
 - under each brief, a ```brief block (id, agent, side, wave, tasks, proofs, waits_on, and `questions` when a task waits on a person's answer) and six `###` sections, in this order: What to build, How to think about it, What to take care of, What not to touch, Proofs it must pass, Read-back evidence to return.
 
-Also `brief-review.md` (the reviewer) and, after the build, `build/<brief-id>.json` (each Nebula report as it came back).
+Also `brief-review.md` (the reviewer) and, after the build, `build/<brief-id>.json` (each UnifyApps Headless report as it came back).
 
 ### How tasks become briefs (draft.py, no judgement)
 
-| Entity kind | Nebula agent | Side |
+| Entity kind | UnifyApps Headless agent | Side |
 |---|---|---|
-| object, record, env-variable, api, connector, governance | nebula:fde-agent | backend |
-| automation | nebula:automation-agent | backend |
-| ai-agent, dataset, metric, experiment | nebula:agent-builder | backend |
-| code-app | nebula:code-app-agent | frontend |
-| app, page | nebula:app-agent | frontend |
-| test, the screen | nebula:test-author-agent, Nebula kind `test-scenario` | test |
-| test, a test run | nebula:automation-agent, Nebula kind `test-run` | test |
+| object, record, env-variable, api, connector, governance | ua:fde-agent | backend |
+| automation | ua:automation-agent | backend |
+| ai-agent, dataset, metric, experiment | ua:agent-builder | backend |
+| code-app | ua:code-app-agent | frontend |
+| app, page | ua:app-agent | frontend |
+| test, the screen | ua:test-author-agent, UnifyApps Headless kind `test-scenario` | test |
+| test, a test run | ua:automation-agent, UnifyApps Headless kind `test-run` | test |
 
 #### Which agent runs a test
 
 A test task goes to the `agent` its tasks.md row names. plan-tasks picked it and its P04 checked it. With no `agent` cell, draft.py picks by the same rule, from plan-tasks' `test_agents`. Split the proof's `oracle` cell on commas (write-proofs joins parts, as in `api, stored, screen`). Then:
 
-1. Only a `screen` part, and a setup a person can make on the screen: `nebula:test-author-agent`.
-2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `nebula:automation-agent`, as a test run.
+1. Only a `screen` part, and a setup a person can make on the screen: `ua:test-author-agent`.
+2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `ua:automation-agent`, as a test run.
 3. Both: two test tasks, one per agent, each naming the proof. Or one automation-agent task, when the screen part only reads a value the API also returns.
 
 A UI test author cannot write rows, start a rebuild or put people part way through a flow. A proof that needs both agents and has no `agent` cell goes back to plan-tasks.
 
 - A task waits one wave for every task of **another** agent it needs. Tasks of the same agent may share a wave and a brief, because one agent does its list in order.
-- One brief per (wave, agent). A code app brief holds one app. A test brief holds one test task, because Nebula starts one test-author-agent per scenario, and a test run proves one proof.
+- One brief per (wave, agent). A code app brief holds one app. A test brief holds one test task, because UnifyApps Headless starts one test-author-agent per scenario, and a test run proves one proof.
 - A task's `waits on` cell (the `q.` ids of a person's answer) goes into its brief's `questions` key, with one line under "What to build": do not build it until the answer is in the book.
 - Under "How to think about it", every row a task names is a `build` row. Every other ripple and part-way row of each action those rows belong to is added as a `keep` row: the build must not break it (P14).
 
-The backend is the Nebula solution folder `<backend>/`. If the frontend `<frontend>/` is a Code Builder code app (it has `src/data/bindings.ts` and `callables.ts`), frontend tasks go to `nebula:code-app-agent`, never to `app-agent`.
+The backend is the UnifyApps Headless solution folder `<backend>/`. If the frontend `<frontend>/` is a Code Builder code app (it has `src/data/bindings.ts` and `callables.ts`), frontend tasks go to `ua:code-app-agent`, never to `app-agent`.
 
 ## Step 1. Check the inputs are ready
 
 - `proofs.md` front matter says `status: locked`. If not, stop: proofs must be locked before a build (S4).
 - Every decision `chg.md` names exists. A one-way door with no person's answer stops here.
-- Run the code reader again if the inventory is older than the slice's `today.md`. A brief built on old code tells Nebula wrong facts.
+- Run the code reader again if the inventory is older than the slice's `today.md`. A brief built on old code tells UnifyApps Headless wrong facts.
 
 ## Step 2. Draft
 
@@ -138,7 +138,7 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 | H05 | yes | every id under "How to think about it" is in the book, chg.md or cases.md, and its text is quoted word for word |
 | H06 | yes | every row a task names is in its brief as `build`; a task that builds an action (names it, or one of its own rows) brings every ripple and part-way row of it; a task that names only `<action>~<holder>` rows brings only the action's rows at those holders |
 | H07 | yes | one agent per brief; every task's side is the brief's side, and one the agent takes (frontend-only work never goes to a backend agent; the automation agent also takes test briefs) |
-| H08 | yes | each Nebula kind is one the agent builds; no deploy, publish or code-publish (release-to-test does those) |
+| H08 | yes | each UnifyApps Headless kind is one the agent builds; no deploy, publish or code-publish (release-to-test does those) |
 | H09 | yes | a brief comes in a later wave than every brief it needs, and `waits_on` names them |
 | H10 | yes | the six cares are answered; a care that is not `n/a: <reason>` has a code quote or `see <book id>` |
 | H11 | yes | every task has a read-back row, read with a tool its own agent has; a read-back made only of `deliver_steps` or `get_element` never says the proof passed, and never stands for a stored, api or run proof (`deliver_steps` is a write: it shows the test case is saved) |
@@ -148,7 +148,7 @@ python3 <plugin>/skills/hand-to-nebula/scripts/check.py <work>/slices/<slice-id>
 | H17 | yes | every `q.` id a task waits on (tasks.md `waits on`) is in its brief's `questions` |
 | H18 | yes | every brief carries every row of the file's `Known hazards` table as a care row: the hazard id, its text word for word, and `search: <the exact search>` |
 | H14 | yes | the build order table and task map match the brief blocks |
-| H15 | yes, with `--results` | every build task (side backend, frontend or move) has a saved Nebula report, saved with our task id, with status ok, a read-back line and an answer for each known hazard (`hazards: {<id>: <what the search returned>}`); a move task's read-back never says rows were moved. Test tasks only with `--after-release` |
+| H15 | yes, with `--results` | every build task (side backend, frontend or move) has a saved UnifyApps Headless report, saved with our task id, with status ok, a read-back line and an answer for each known hazard (`hazards: {<id>: <what the search returned>}`); a move task's read-back never says rows were moved. Test tasks only with `--after-release` |
 | R01 | report | proofs no brief names (plan-tasks left them without a task) |
 | R02 | report | backend briefs where every care is n/a |
 | R03 | report | build rows whose book status is unknown or conflict |
@@ -163,29 +163,29 @@ It writes `brief-review.md`. Each blocking finding goes back to the writer (or t
 When no round 2 runs, the writer closes each finding it fixed: status `fixed by writer: <brief, row, what changed>`. A finding that went back to an earlier step gets `sent to <step>: <why>`. Only a reviewer writes a bare `fixed`. R04 counts every other blocking row as open.
 If round 1 has more than 1 blocking finding per 3 briefs, run round 2 with a new reviewer. At most 3 rounds. After round 3, open blocking findings go to the person with their evidence.
 
-## Step 6. Hand over to Nebula
+## Step 6. Hand over to UnifyApps Headless
 
 This skill never calls the tenant itself. The main session sends the briefs, wave by wave.
 
 **The order is fixed:**
-1. Build briefs (side `backend` or `frontend`) go to Nebula now. `check.py --results` must exit 0 for them.
+1. Build briefs (side `backend` or `frontend`) go to UnifyApps Headless now. `check.py --results` must exit 0 for them.
 2. release-to-test (S7) puts the build on the test tenant. It needs only the build reports.
-3. Test briefs (side `test`) go to Nebula after S7. Then run `check.py --results <build dir> --after-release`. It must exit 0 before prove (S8).
+3. Test briefs (side `test`) go to UnifyApps Headless after S7. Then run `check.py --results <build dir> --after-release`. It must exit 0 before prove (S8).
 
 A builder may not deploy here, and a callable runs its deployed version. So a builder test-runs each changed automation on its own. A read-back that goes through a call from one automation to another (for example, a Task delete automation calling a new Task used by automation) waits for S7. The brief asks for it as a test brief, or S7 asks for it after the release; a build brief never asks for it.
 
 Steps:
 
-1. Open the Nebula solution folder `<backend>/`. Load `nebula:nebula-change`.
-2. For each brief of the wave (all briefs of one wave at once), give nebula-change this text:
+1. Open the UnifyApps Headless solution folder `<backend>/`. Load `ua:ua-change`.
+2. For each brief of the wave (all briefs of one wave at once), give ua-change this text:
    ```
-   Build brief <brief id> of <slice folder>/nebula-brief.md with <agent>, one Nebula task per row of its "What to build" table.
+   Build brief <brief id> of <slice folder>/nebula-brief.md with <agent>, one UnifyApps Headless task per row of its "What to build" table.
    Copy into each task, word for word: its "done when", the brief's "How to think about it" table and sentences,
    "What to take care of", "What not to touch", its proofs, and its read-back row as the task's proof.
    Do not deploy or publish. Return each builder report as JSON.
    ```
 3. Save each report as it came back to `<slice folder>/build/<brief id>.json`, with each entry's `id` set to our task id.
-4. A test brief for `nebula:test-author-agent` goes through `nebula:app-test-author`, which starts one test-author-agent per scenario. A test brief for `nebula:automation-agent` asks for a test run that makes the setup, does the action and reads the locked result. Send test briefs only after release-to-test (S7) has put the build on the test tenant.
+4. A test brief for `ua:test-author-agent` goes through `ua:app-test-author`, which starts one test-author-agent per scenario. A test brief for `ua:automation-agent` asks for a test run that makes the setup, does the action and reads the locked result. Send test briefs only after release-to-test (S7) has put the build on the test tenant.
 5. When a wave of build briefs is back, run `check.py ... --results <slice folder>/build`. After the test briefs, add `--after-release`. A failed task goes back to its brief once with its error in `Last attempt`; a second failure goes to the person.
 
 ## Done
@@ -211,7 +211,7 @@ Also give the person: the build order (waves and agents), every care that is not
 
 - **Scripts decide:** the agent of each task, the waves, the grouping, which book rows and proofs each brief quotes, and "done".
 - **Agents decide alone:** how each row reads for this build, the cares and their sources, what not to touch, the read-back line to ask for, and brief titles.
-- **The person decides:** any deploy, publish or delete (Nebula asks for their yes; release-to-test sends releases); any change to stored data shape, sends to real people, changes for people part way through, money, law, privacy or permissions that a brief turns out to need but no decision covers. Then stop and send it back to make-decisions (S3). Never write such a choice into a brief.
+- **The person decides:** any deploy, publish or delete (UnifyApps Headless asks for their yes; release-to-test sends releases); any change to stored data shape, sends to real people, changes for people part way through, money, law, privacy or permissions that a brief turns out to need but no decision covers. Then stop and send it back to make-decisions (S3). Never write such a choice into a brief.
 
 ## Rules for every agent
 
@@ -223,7 +223,7 @@ Also give the person: the build order (waves and agents), every care that is not
 
 ## Time and the skill version
 
-`draft.py` and `check.py` take under a minute. Each Nebula call: up to 15 minutes. The brief reviewer: about 2 minutes per brief; it writes `brief-review.md` first, with its front matter and `status: started`. If a script may hang: `perl -e 'alarm shift; exec @ARGV' 300 python3 <plugin>/skills/hand-to-nebula/scripts/<script>.py ...` (macOS has no `timeout`).
+`draft.py` and `check.py` take under a minute. Each UnifyApps Headless call: up to 15 minutes. The brief reviewer: about 2 minutes per brief; it writes `brief-review.md` first, with its front matter and `status: started`. If a script may hang: `perl -e 'alarm shift; exec @ARGV' 300 python3 <plugin>/skills/hand-to-nebula/scripts/<script>.py ...` (macOS has no `timeout`).
 Before you hand on: `python3 <plugin>/skills/check-today/scripts/skill_version.py stamp <slice-dir>/nebula-brief.md <slice-dir>/brief-review.md`.
 
 ## Last step. What went wrong in this run

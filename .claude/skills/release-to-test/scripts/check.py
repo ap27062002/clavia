@@ -1,8 +1,8 @@
 """Check release.md and release-brief.md of one slice (line step S7).
 
-Run:  python3 check.py <slice-dir> [--book <book-dir>] [--test-tenant <host>] [--backend <nebula folder>] [--plan]
+Run:  python3 check.py <slice-dir> [--book <book-dir>] [--test-tenant <host>] [--backend <solution folder>] [--plan]
 
---plan checks the plan's shape only, before any Nebula call runs: L01 (headings, keys, columns; fill marks and
+--plan checks the plan's shape only, before any UnifyApps Headless call runs: L01 (headings, keys, columns; fill marks and
 blank cells allowed), L02, L03, L08, L11, L12, L19 (move tasks), and L18 as a report. The other checks need runs.
 
 Prints one line per check: <CHECK-ID> <block|report> <count> <first 5 failing items>.
@@ -27,11 +27,11 @@ from common import (AGENTS, COUNTED_KINDS, ENTITY_KINDS, LINE_KEYS, MOVED_HEADER
 
 PLAN_CHECKS = {"L01", "L02", "L03", "L08", "L11", "L12", "L18", "L19"}
 # R03: an undo step that tells an agent to delete rows: the delete_records tool, or "delete" as the verb at the
-# start of a sentence (or after "then", "and", "Nebula", "the agent") with rows or records as its object.
+# start of a sentence (or after "then", "and", "UnifyApps Headless", "the agent") with rows or records as its object.
 # Not the bare word: "Email deletes that went through", "a deleted campaign", "Do not delete" (e2e2.34).
 DELETE_STEP = re.compile(
     r"delete_records?"
-    r"|(?:^|[.;:]\s+|\b(?i:then|and)\s+|\b(?:Nebula|the agent|fde-agent|automation-agent)\s+)"
+    r"|(?:^|[.;:]\s+|\b(?i:then|and)\s+|\b(?:UnifyApps Headless|the agent|fde-agent|automation-agent)\s+)"
     r"[Dd]eletes?\s+(?:the\s+|every\s+|all\s+|each\s+|those\s+|these\s+)?"
     r"(?:[\w,-]+\s+){0,5}?(?:rows?|records?)\b")
 
@@ -188,7 +188,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
         rid = r.get("id", "")
         kind = r.get("kind", "").strip()
         if kind not in ENTITY_KINDS:
-            bad.append(f"{rid}: kind {kind} is not a Nebula entity kind")
+            bad.append(f"{rid}: kind {kind} is not a UnifyApps Headless entity kind")
         for tid in id_list(r.get("tasks")):
             if tid in tasks and task_kind(tasks[tid]) not in (kind, ""):
                 bad.append(f"{rid}: {tid} is a {task_kind(tasks[tid])} task, the row says {kind}")
@@ -280,7 +280,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
         rep = x.get("report", "").strip()
         entries = S["release_reports"].get(rep)
         if entries is None:
-            bad.append(f"{run}: report {rep or 'none'} is not a saved Nebula report in release/")
+            bad.append(f"{run}: report {rep or 'none'} is not a saved UnifyApps Headless report in release/")
             continue
         e = entries.get(run)
         if not e:
@@ -469,7 +469,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
         if blk.get("id") != rb:
             bad.append(f"{rb}: its release-brief block says id {blk.get('id') or 'none'}")
         if blk.get("agent") not in AGENTS:
-            bad.append(f"{rb}: agent {blk.get('agent') or 'none'} is not a Nebula builder agent")
+            bad.append(f"{rb}: agent {blk.get('agent') or 'none'} is not a UnifyApps Headless builder agent")
         mine = id_list(blk.get("runs"))
         if not mine:
             bad.append(f"{rb}: names no runs")
@@ -493,7 +493,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
             bad.append(f"{x.get('run')}: its report {m.group(1)} is no brief in release-brief.md")
         elif m and x.get("run") not in id_list(S["briefs"][m.group(1)]["block"].get("runs")):
             bad.append(f"{x.get('run')}: {m.group(1)} does not list it under runs")
-    add("L13", True, "release briefs: one per Nebula call, a builder agent, the same tenant; a dry run never shares "
+    add("L13", True, "release briefs: one per UnifyApps Headless call, a builder agent, the same tenant; a dry run never shares "
                      "a call with its move", bad)
 
     # ---- L14 the released automation code is in backend/, so write-back (S9) quotes the new version
@@ -506,7 +506,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
     if fm.get("status") == "ready" and fm.get("made_up") != "yes":
         if autos and not m:
             bad.append(f"{', '.join(autos)}: automation released, but backend_refreshed is not 'yes <time>'; "
-                       "run 'solution refresh' in the Nebula folder (Step 9)")
+                       "run 'solution refresh' in the UnifyApps Headless folder (Step 9)")
         rel_at = [parse_at(x.get("at")) for x in runs if x.get("kind") == "release" and parse_at(x.get("at"))]
         if m and rel_at and parse_at(m.group(1)) < max(rel_at):
             bad.append(f"backend_refreshed {m.group(1)} is before the last release run; refresh again")
@@ -612,7 +612,7 @@ def check(S, test_tenant=None, backend=None, plan=False):
         [f"{r.get('id')}: {r.get('left')}" for r in moved if (to_int(r.get("left")) or 0) > 0])
     add("R02", False, "rows that left the filter during the move (section 2 'gone')",
         [f"{r.get('id')}: {r.get('gone')}" for r in moved if (to_int(r.get("gone")) or 0) > 0])
-    add("R03", False, "undo steps that delete rows (each needs the person's yes in Nebula's dialog)",
+    add("R03", False, "undo steps that delete rows (each needs the person's yes in UnifyApps Headless's dialog)",
         [f"step {n}" for n, (_, txt) in sorted(steps.items()) if DELETE_STEP.search(txt)])
     diff = []
     for r in moved:
@@ -634,7 +634,7 @@ def main():
     ap.add_argument("--book")
     ap.add_argument("--test-tenant")
     ap.add_argument("--plan", action="store_true", help="shape only, before any run")
-    ap.add_argument("--backend", help="the Nebula solution folder (the folder in folders.backend); L14 reads "
+    ap.add_argument("--backend", help="the UnifyApps Headless solution folder (the folder in folders.backend); L14 reads "
                                       "its .nebula/sync.json")
     a = ap.parse_args()
     S = load_slice(a.slice_dir, a.book)

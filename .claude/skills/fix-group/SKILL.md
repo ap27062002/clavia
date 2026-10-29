@@ -1,6 +1,6 @@
 ---
 name: fix-group
-description: Use when a module's gaps (or a named list of slices, or an Atlas project's issues) must be fixed for real, not one slice at a time by hand. Resolves the input to slices, puts the module and its slices and PM questions in Atlas, runs the line (skills/LINE.md S1-S10) once per slice that needs no PM answer, hands frontend tasks to a PR and backend tasks to the Nebula builder agents, and writes every result back to the book, the gaps list and Atlas. It is the batch wrapper for the way PMs and devs work from the book — it is not a new line, it is the loop that runs the existing line over many slices and keeps Atlas in step.
+description: Use when a module's gaps (or a named list of slices, or an Atlas project's issues) must be fixed for real, not one slice at a time by hand. Resolves the input to slices, puts the module and its slices and PM questions in Atlas, runs the line (skills/LINE.md S1-S10) once per slice that needs no PM answer, hands frontend tasks to a PR and backend tasks to the UnifyApps Headless builder agents, and writes every result back to the book, the gaps list and Atlas. It is the batch wrapper for the way PMs and devs work from the book — it is not a new line, it is the loop that runs the existing line over many slices and keeps Atlas in step.
 ---
 
 # fix-group
@@ -67,8 +67,8 @@ slice: done, blocked, or waiting on the PM.
      (S9). Each step reads only the files the step before it wrote (LINE.md rule 5/L3).
    - A `side: frontend` task becomes one PR against `<frontend>/` per slice (draft, to `main`), after
      S7/S8 pass on it.
-   - A `side: backend` task goes to the Nebula builder agents through `hand-to-nebula`'s own
-     briefs. If a Nebula tool refuses (privacy check, no tenant, a guard), **stop that slice at
+   - A `side: backend` task goes to the UnifyApps Headless builder agents through `hand-to-nebula`'s own
+     briefs. If a UnifyApps Headless tool refuses (privacy check, no tenant, a guard), **stop that slice at
      S6**: keep its briefs, do not retry around the refusal, mark its Atlas issue Dev Blocked
      with a comment naming the exact refusal, and report it.
 5. **Class every check failure before a second round.** A failing proof or check is either
@@ -80,7 +80,7 @@ slice: done, blocked, or waiting on the PM.
    already updates the book; `scan-gaps`'s own row for each of the slice's gaps is marked
    `fixed` with the slice id (not rewritten by hand — `gaps.json` is scan-gaps' file); then
    `sync_atlas.py` (or the same `fetch_issues`/`update_issue` calls `plan` would make) moves
-   the Atlas sub-issue to Dev Review (with the PR or Nebula report link) or Done, with a
+   the Atlas sub-issue to Dev Review (with the PR or UnifyApps Headless report link) or Done, with a
    comment linking the proofs and the review-pack page. A slice stopped at S6 moves to Dev
    Blocked instead, never Done.
 7. **Report.** One line per slice: done / blocked (why) / waiting on PM (which question).
@@ -95,8 +95,8 @@ slice: done, blocked, or waiting on the PM.
   (LINE.md: "the person decides one-way doors", and a part-way door reaches every rule change
   the slice makes, not just the one gap that named it).
 - **A backend task that cannot be built here.** `slice.task-export-people` needs a new
-  backend job and a new screen control. If the Nebula tenant for this task is unreachable (no
-  tenant configured, or `nebula:privacy-check` refuses), fix-group does not simulate the build
+  backend job and a new screen control. If the UnifyApps Headless tenant for this task is unreachable (no
+  tenant configured, or `ua:privacy-check` refuses), fix-group does not simulate the build
   or mark it done on a "made up" report — `release.md`'s own `made_up: yes` rule exists for a
   test run with no real build, not for skipping a refusal. It stops at S6, keeps the brief, and
   tells the person exactly which guard refused and why, the same as LINE.md's existing "no
@@ -104,7 +104,7 @@ slice: done, blocked, or waiting on the PM.
 - **A gap fixed by a slice already in flight.** Two gaps in `<work>/gaps/gaps.json` can point
   at the same slice (`slice.task-rule-differs` holds 5). fix-group runs that slice once,
   not once per gap — plan-tasks already guarantees every row has a task and every task names
-  its rows (LINE.md), so running the slice twice would double the Nebula calls for no new
+  its rows (LINE.md), so running the slice twice would double the UnifyApps Headless calls for no new
   coverage. `slices_for.py` groups by slice before fix-group starts a single line run.
 
 ## Writes
@@ -128,13 +128,13 @@ pass without its check.
 
 Which slices in a group are ready to run (two-way: no door word, or its door is already
 answered); how to group a module's gaps into the slices `scan-gaps` already assigned (no new
-grouping is invented here); which Nebula builder agent a backend task needs (reused from
+grouping is invented here); which UnifyApps Headless builder agent a backend task needs (reused from
 `hand-to-nebula`, never re-decided).
 
 ## Must ask
 
 Any slice whose severity is `law`, `one-way-door`, `privacy` or `part-way` with no matching
-`answered` decision yet — filed as a Product sub-issue in Atlas, never guessed. A Nebula
+`answered` decision yet — filed as a Product sub-issue in Atlas, never guessed. A UnifyApps Headless
 refusal (privacy check, no tenant, a guard) is reported, never worked around.
 
 ## What is in this folder

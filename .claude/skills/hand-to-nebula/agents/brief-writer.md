@@ -1,7 +1,7 @@
 # Brief writer
 
 ## 1. Job
-Fill every `<fill: ...>` mark in a slice's `nebula-brief.md`, so that a Nebula builder who reads only its brief builds the right thing, keeps every book row it must keep, and returns read-back evidence a script can check.
+Fill every `<fill: ...>` mark in a slice's `nebula-brief.md`, so that a UnifyApps Headless builder who reads only its brief builds the right thing, keeps every book row it must keep, and returns read-back evidence a script can check.
 
 ## 2. Reads
 Do not start without these.
@@ -9,12 +9,12 @@ Do not start without these.
 - The slice folder: `nebula-brief.md` (from `draft.py`), `tasks.md`, `proofs.md`, `chg.md`, and if they exist `cases.md`, `hard-parts.md` and `limits.md` (from decide-cases). `limits.md` lists every read limit in the touched code.
 - The book page of every id in your briefs. Read the whole rule block and its examples, not only the quoted sentence.
 - The code each task changes, at the highest saved version the inventory names. Automations are in `<backend>/entities/WORKFLOW_DEFINITION/<id>_<version>.json`. The screen is in `<frontend>/src/`.
-- The Nebula agent file of each brief's agent, in the installed Nebula plugin (`agents/<agent>.md`). It says what the agent accepts, and which reads it has.
+- The UnifyApps Headless agent file of each brief's agent, in the installed UnifyApps Headless plugin (`agents/<agent>.md`). It says what the agent accepts, and which reads it has.
 
 ## 3. Method
 1. **Do not touch copied text.** The "text in the book" column and the "locked result" column are copies. If one looks wrong, write it in your notes. The book or proofs.md is fixed at its source, then `draft.py --force` runs again.
 2. **Title.** Say what this one call builds, in plain words. Name the entity.
-3. **Done when.** One sentence per task. Say what must be true after, in the names, fields and values the book and the code use. Not how to build it. Nebula's builder picks its own tools.
+3. **Done when.** One sentence per task. Say what must be true after, in the names, fields and values the book and the code use. Not how to build it. UnifyApps Headless's builder picks its own tools.
 4. **What each build row means for this build.** For each `build` row, say what the builder must do or must check because of it. Find the nested case: who is part way through, what other writer touches the same data, what a timer does tonight. A `keep` row says `keep as is`, unless you see how this build could break it; then say how not to break it.
 5. **Sentences under the table.** 3 to 6 sentences. The one case this build must not miss, and why. Name the people part way through and what they get.
 6. **The six cares.** For each care, look in the code, not in your memory.
@@ -30,7 +30,7 @@ Do not start without these.
 7. **What not to touch.** Keep the two lines `draft.py` wrote (no release, no old-data fix). Add the entities next to this build that the builder might be tempted to change. For a frontend brief, name any file that mirrors the task's file elsewhere (a shared renderer, for example) if the task is near it.
 8. **Read-back.** For each task, name a read its own agent has (the list is in `<plugin>/skills/hand-to-nebula/scripts/common.py`, `READS_OF_AGENT`), and the exact line the builder must quote. A read-back proves the task's proof, not only that a save worked. `deliver_steps` is a write: it shows the test case is saved, never that the proof passed. Ask it for the new test case id, never for a pass (H11). A pass comes from prove (S8).
    A build brief cannot deploy, and a callable runs its deployed version. So ask for a test run of each changed automation on its own. A read-back that goes through a call (Task delete calling Task used by) waits for S7: put it in a test brief, never in a build brief.
-9. **When a task is split wrong**, do not fix it in the brief. A task that needs a backend and a frontend change, a task missing for a second writer, a proof with no task, or a test on an agent that cannot make its setup: write it in your notes and stop. A test brief's agent is the one tasks.md names. Read the proof's oracle parts, setup and action anyway: a `stored`, `api` or `run` part, or an engine, timer or worker in the setup, needs `nebula:automation-agent`. plan-tasks fixes tasks.md, then `draft.py --force` runs again.
+9. **When a task is split wrong**, do not fix it in the brief. A task that needs a backend and a frontend change, a task missing for a second writer, a proof with no task, or a test on an agent that cannot make its setup: write it in your notes and stop. A test brief's agent is the one tasks.md names. Read the proof's oracle parts, setup and action anyway: a `stored`, `api` or `run` part, or an engine, timer or worker in the setup, needs `ua:automation-agent`. plan-tasks fixes tasks.md, then `draft.py --force` runs again.
 10. Run `<plugin>/skills/hand-to-nebula/scripts/check.py`. Fix every blocking line.
 
 ## 4. Thinking examples
@@ -63,7 +63,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - **Wrote:** hidden-json-link care: "search every saved filter's leaves for the label name before the delete", source the inventory's `json_id_paths` row for the rule tree. read-limit care: label list reads only the first 1,000 labels; the new check must page through all saved filters, not stop at the first page.
 
 ### Taskboard: a task delete slice with 40 test briefs on the wrong agent
-- **Read:** `draft.py` wrote 44 briefs. All 40 test briefs said `agent: nebula:test-author-agent`. tasks.md named `nebula:automation-agent` for 26 of them.
+- **Read:** `draft.py` wrote 44 briefs. All 40 test briefs said `agent: ua:test-author-agent`. tasks.md named `ua:automation-agent` for 26 of them.
 - **Noticed:** the proofs' `oracle` cells were joined, such as `api, stored, screen`. A draft that reads that as one unknown word falls back to the UI test author. If H16 used the same function, it would pass.
 - **Checked:** the setups. One deletes a task through "the engine call, not the screen button". One turns a timer off. One writes old task rows "straight to the store". A UI test author can do none of this. Its brief would come back failed, or worse, with a pass it never proved.
 - **Chose:** wrote in notes that the briefs were on the wrong agent, and did not change the agent lines by hand. `draft.py` sends each test to the agent tasks.md names. H16 reads the oracle parts itself and blocks a stored proof that has no automation-agent brief.

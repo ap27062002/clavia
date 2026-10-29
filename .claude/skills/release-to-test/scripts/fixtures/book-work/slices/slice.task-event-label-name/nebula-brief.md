@@ -5,7 +5,7 @@ slice: slice.task-event-label-name
 status: draft
 ---
 
-# Nebula briefs: slice.task-event-label-name
+# UnifyApps Headless briefs: slice.task-event-label-name
 
 ## brief.1 · Remove label copies the label name
 

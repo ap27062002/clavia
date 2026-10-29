@@ -163,7 +163,7 @@ def run(book, slice_dir, final=False, inventory=None):
                        f"not {BACKEND_TEST_AGENT}")
         if len(agents) == 2 and len(set(agents)) != 2:
             bad.append(f"{pid}: two test tasks with the same agent {agents[0]}; two tasks are one per agent")
-    add("P04", True, "every task has a layer, its side, an entity kind for that layer, and the Nebula agent of "
+    add("P04", True, "every task has a layer, its side, an entity kind for that layer, and the UnifyApps Headless agent of "
         "that kind; each proof's test tasks go to the test agents its oracle parts and setup need", bad)
 
     # P05 proofs

@@ -23,10 +23,10 @@ status: draft
        rows, proofs, needs: ids split by ", ", or "none". Every task names at least one proof, and that proof
        locks one of its rows. needs: task ids only.
        layer: object, automation, page, data move, test.
-       agent, by entity kind: object and record nebula:fde-agent; automation nebula:automation-agent;
-       code-app nebula:code-app-agent (the code under <frontend>/src); app and page nebula:app-agent;
-       test: split the proof's oracle cell on commas. Only screen: nebula:test-author-agent.
-         A stored, api or run part, or a setup needing the engine, a timer or a worker: nebula:automation-agent (a test run).
+       agent, by entity kind: object and record ua:fde-agent; automation ua:automation-agent;
+       code-app ua:code-app-agent (the code under <frontend>/src); app and page ua:app-agent;
+       test: split the proof's oracle cell on commas. Only screen: ua:test-author-agent.
+         A stored, api or run part, or a setup needing the engine, a timer or a worker: ua:automation-agent (a test run).
          Both: two test tasks, one per agent; or one automation-agent task when the screen only reads what the API returns.
        scale: paging, tree read, a limit number and what replaces it, or "none: <reason>".
        waits on: q. ids of a person's answer the task waits for, or "none".
@@ -68,8 +68,8 @@ status: draft
 <!-- EXAMPLE ROWS below. -->
 | id | task | side | entity | rows | proofs | needs | layer | agent | scale | waits on |
 |---|---|---|---|---|---|---|---|---|---|---|
-| task:archive-cancels-reminders | archive cancels every waiting reminder of the project's tasks | backend | automation: Project CRUD | project.archive~task.s.reminder-due, project.archive.r.stop-reminders | proof.archive-stops-reminder | none | automation | nebula:automation-agent | paging: read the project's tasks 200 at a time until a page is short | none |
-| task:test-archive-stops-reminder | a screen test proves an archived project's task sends no reminder | test | test: archive a project with waiting reminders | project.archive.r.stop-reminders | proof.archive-stops-reminder | task:archive-cancels-reminders | test | nebula:test-author-agent | none: one project, one task | none |
+| task:archive-cancels-reminders | archive cancels every waiting reminder of the project's tasks | backend | automation: Project CRUD | project.archive~task.s.reminder-due, project.archive.r.stop-reminders | proof.archive-stops-reminder | none | automation | ua:automation-agent | paging: read the project's tasks 200 at a time until a page is short | none |
+| task:test-archive-stops-reminder | a screen test proves an archived project's task sends no reminder | test | test: archive a project with waiting reminders | project.archive.r.stop-reminders | proof.archive-stops-reminder | task:archive-cancels-reminders | test | ua:test-author-agent | none: one project, one task | none |
 
 ## 4. Rows that need no build
 <!-- EXAMPLE ROW below. -->

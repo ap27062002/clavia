@@ -6,17 +6,17 @@ book: book
 status: draft
 ---
 
-# Nebula briefs: slice.invoice-void
+# UnifyApps Headless briefs: slice.invoice-void
 
-One ## heading per Nebula agent call. Send them wave by wave. A brief waits for every brief it names.
+One ## heading per UnifyApps Headless agent call. Send them wave by wave. A brief waits for every brief it names.
 
 **Build order**
 
 | wave | brief | agent | side | tasks | waits on |
 |---|---|---|---|---|---|
-| 1 | brief.1 | nebula:automation-agent | backend | task.1 | nothing |
-| 2 | brief.2 | nebula:code-app-agent | frontend | task.2 | brief.1 |
-| 3 | brief.3 | nebula:test-author-agent | test | task.3 | brief.2 |
+| 1 | brief.1 | ua:automation-agent | backend | task.1 | nothing |
+| 2 | brief.2 | ua:code-app-agent | frontend | task.2 | brief.1 |
+| 3 | brief.3 | ua:test-author-agent | test | task.3 | brief.2 |
 
 **Every task and its brief**
 
@@ -30,7 +30,7 @@ One ## heading per Nebula agent call. Send them wave by wave. A brief waits for 
 
 ```brief
 id: brief.1
-agent: nebula:automation-agent
+agent: ua:automation-agent
 side: backend
 wave: 1
 tasks: [task.1]
@@ -91,7 +91,7 @@ A customer can have three reminders waiting for one invoice. Cancelling only the
 
 ```brief
 id: brief.2
-agent: nebula:code-app-agent
+agent: ua:code-app-agent
 side: frontend
 wave: 2
 tasks: [task.2]
@@ -148,7 +148,7 @@ The dialog text is the only change. The backend already does what the new words 
 
 ```brief
 id: brief.3
-agent: nebula:test-author-agent
+agent: ua:test-author-agent
 side: test
 wave: 3
 tasks: [task.3]

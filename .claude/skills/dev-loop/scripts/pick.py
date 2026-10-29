@@ -57,7 +57,7 @@ reason listed, so a ticket is never half-entered into a batch (some rows grouped
 silently dropped). A ticket with zero gap rows for its slice, or a bad Book id, also goes to
 `ungrouped`. So does a ticket with a row on an automation that another person's In Dev ticket
 also builds (`--in-dev`, rows the caller read from Atlas), naming that ticket: two builds of one
-automation from two versions overwrite each other. The real fix is on the platform (Nebula
+automation from two versions overwrite each other. The real fix is on the platform (UnifyApps Headless
 issue #389: refuse a save made from an old version); until then this is the only guard across
 people.
 

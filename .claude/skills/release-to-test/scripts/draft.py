@@ -120,10 +120,10 @@ def main():
 
     B = ["---", f"id: release-brief.{slug}", "kind: release-brief", f"slice: {sid}", "status: draft", "---", "",
          f"# Release briefs: {sid}", "",
-         "One ## heading per Nebula agent call, in run order. Send one, read its report, then send the next.", ""]
+         "One ## heading per UnifyApps Headless agent call, in run order. Send one, read its report, then send the next.", ""]
     if moved:   # counts and dry runs come first only when there is old data to move
         B += ["## rb.1 · Count the rows each move will change, and dry-run each move", "",
-              "```release-brief", "id: rb.1", "agent: nebula:fde-agent", f"tenant: {a.tenant}",
+              "```release-brief", "id: rb.1", "agent: ua:fde-agent", f"tenant: {a.tenant}",
               "runs: [<fill: run ids>]", "writes: no", "```", "", "### What to do", "<fill>", "",
               "### What not to touch", f"- Production: never. The tenant is {a.tenant} only.",
               "- Every row outside the move's filter.", "", "### Read-back to return", "<fill>", ""]

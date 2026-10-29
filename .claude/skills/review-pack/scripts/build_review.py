@@ -204,7 +204,7 @@ def render(S):
     L += ["## 2. What changed", "", (summ.get("what_changed") or "").strip(), "",
           f"Book rows: {len(ch['added'])} added, {len(ch['changed'])} changed, {len(ch['removed'])} removed "
           f"([chg.md](chg.md)). Tasks: {len(S['tasks'])} ([tasks.md](tasks.md)). "
-          f"Nebula briefs: {len(S['briefs'])} ([nebula-brief.md](nebula-brief.md)).", ""]
+          f"UnifyApps Headless briefs: {len(S['briefs'])} ([nebula-brief.md](nebula-brief.md)).", ""]
     if ch["added"] or ch["changed"] or ch["removed"]:
         L += table(["row", "change"], [[i, "added"] for i in ch["added"]] + [[i, "changed"] for i in ch["changed"]]
                    + [[i, "removed"] for i in ch["removed"]])

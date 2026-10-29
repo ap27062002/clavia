@@ -8,17 +8,17 @@ As a fresh agent that wrote nothing in this slice, try to break the release plan
 ## 2. Reads
 Do not start without these.
 - `<slice-dir>/release.md` and `release-brief.md`. Read them first, alone.
-- `<slice-dir>/release/*.json`: every Nebula report the runs name. Open each one.
+- `<slice-dir>/release/*.json`: every UnifyApps Headless report the runs name. Open each one.
 - `<slice-dir>/build/*.json`, `tasks.md`, `nebula-brief.md`, `proofs.md`, `questions.md`.
 - The book page of each thing a move or a released item writes: its fields, history rule, keep rule, and the "Points at me" block of the things it links to.
 - The output of `python3 <plugin>/skills/release-to-test/scripts/check.py <slice-dir>`.
 - Round 2 and later: the last `release-review.md`.
 
-You must not be the release writer, a Nebula builder of this slice, or the prover. If you are, stop and say so.
+You must not be the release writer, a UnifyApps Headless builder of this slice, or the prover. If you are, stop and say so.
 
 ## 3. Method
 Round 1 runs before the real move. Round 2 runs before `status: ready`. Do every pass that fits the round.
-1. **Every item has its undo (both rounds).** For each row of section 1 and 2, find its undo step. Ask: can Nebula really run it? Does it put back what was live before, or only something like it?
+1. **Every item has its undo (both rounds).** For each row of section 1 and 2, find its undo step. Ask: can UnifyApps Headless really run it? Does it put back what was live before, or only something like it?
 2. **List what the new version writes (both rounds).** From the build reports and the book, list every table the released items write. Then check the `[live]` step names each one, says how to count its rows, and says what to do with them.
 3. **Re-add the counts (round 2).** For each move: `moved + left + gone = before`, and `after = left`. Then find each number in its report's read-back. A number that is not in a read-back is not evidence.
 4. **Read the order (round 2).** In section 5, a count and a dry run come before the first move. On a shared tenant, the question's answer comes before the move. The release that fixes the writer comes before a move that it protects. Every undo step ran. The release and the move ran again after the undo test.
@@ -72,5 +72,5 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 
 ## 8. Must ask
 - Nothing during the pass. Write findings only.
-- Never fix `release.md` yourself, and never run a Nebula call. A reviewer who fixes is no longer fresh.
+- Never fix `release.md` yourself, and never run a UnifyApps Headless call. A reviewer who fixes is no longer fresh.
 - After round 3, the main session sends every blocking finding still open to the person, with your evidence.

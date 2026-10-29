@@ -7,13 +7,13 @@ status: draft
 
 # Release briefs: slice.task-event-label-name
 
-One ## heading per Nebula agent call, in run order. Send one, read its report, then send the next.
+One ## heading per UnifyApps Headless agent call, in run order. Send one, read its report, then send the next.
 
 ## rb.1 · Count the old events and dry-run the move
 
 ```release-brief
 id: rb.1
-agent: nebula:fde-agent
+agent: ua:fde-agent
 tenant: test.tasks.example
 runs: [r1, r2]
 writes: no
@@ -33,7 +33,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.2
-agent: nebula:automation-agent
+agent: ua:automation-agent
 tenant: test.tasks.example
 runs: [r3]
 writes: yes
@@ -53,7 +53,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.3
-agent: nebula:fde-agent
+agent: ua:fde-agent
 tenant: test.tasks.example
 runs: [r4, r5]
 writes: yes
@@ -73,7 +73,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.4
-agent: nebula:automation-agent
+agent: ua:automation-agent
 tenant: test.tasks.example
 runs: [r6, r7]
 writes: yes
@@ -93,7 +93,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.5
-agent: nebula:fde-agent
+agent: ua:fde-agent
 tenant: test.tasks.example
 runs: [r8, r9, r10]
 writes: yes
@@ -113,7 +113,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.6
-agent: nebula:automation-agent
+agent: ua:automation-agent
 tenant: test.tasks.example
 runs: [r11]
 writes: yes
@@ -133,7 +133,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.7
-agent: nebula:automation-agent
+agent: ua:automation-agent
 tenant: test.tasks.example
 runs: [r12]
 writes: yes
@@ -153,7 +153,7 @@ Each run's count, read with get_records limit 1, or the deploy state from search
 
 ```release-brief
 id: rb.8
-agent: nebula:fde-agent
+agent: ua:fde-agent
 tenant: test.tasks.example
 runs: [r13, r14, r15]
 writes: yes

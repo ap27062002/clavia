@@ -38,7 +38,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 
 ## Who runs it
 
-- **The prover must be a fresh agent that built nothing in this slice.** It did not write a Nebula brief, and it was not a Nebula builder agent. Its name goes in `run_by`. The names of the builders go in `built_by`. `check.py` fails if they meet.
+- **The prover must be a fresh agent that built nothing in this slice.** It did not write a UnifyApps Headless brief, and it was not a UnifyApps Headless builder agent. Its name goes in `run_by`. The names of the builders go in `built_by`. `check.py` fails if they meet.
 - The main session only starts agents, runs scripts, and runs the Test Studio loop for screen proofs (it asks questions, so it cannot run inside an agent).
 - Nothing in this skill changes the app. The prover reads. The only writes on the tenant are test data the proof's setup names, and Test Studio cases for screen proofs.
 
@@ -48,7 +48,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 
 The slice folder is `<work>/slices/<slice-id>/`. It must hold `proofs.md` (S4), `cases.md` (S2), `chg.md` (S1) and `release.md` (S7).
 Stop if `release.md` is missing, its front matter is not `status: ready`, or it does not say the build is on the test tenant (`start.py` refuses these). Proofs run against a build that is not there prove nothing.
-Stop if the tenant in `release.md` is a live tenant. Nebula refuses production (`PRODUCTION_BLOCKED`); so does this skill.
+Stop if the tenant in `release.md` is a live tenant. UnifyApps Headless refuses production (`PRODUCTION_BLOCKED`); so does this skill.
 
 ### Step 2. Check the lock and write the first results file
 
@@ -76,7 +76,7 @@ Return: counts of pass, fail and not-run, and the screen proofs you need the mai
 
 The prover runs `stored`, `api` and `run` proofs itself, with the read tools in its card.
 For `screen` proofs it writes one scenario per proof into `<slice-dir>/screen-scenarios.md`, with the proof's words unchanged.
-The main session then runs `/nebula:app-test-author-run` with those scenarios as the whole scope. Each becomes a Test Studio case. The main session puts the cases in a suite named `<slice-id> proofs`, runs it with `run_test_suite`, and gives the prover the case ids and execution ids.
+The main session then runs `/ua:app-test-create-loop` with those scenarios as the whole scope. Each becomes a Test Studio case. The main session puts the cases in a suite named `<slice-id> proofs`, runs it with `run_test_suite`, and gives the prover the case ids and execution ids.
 The prover reads each execution (`get_test_suite_execution`, `fetch_test_case_last_execution`) and writes the evidence.
 Old screen proofs already have a Test Studio case id in the book's `proofs.md`. Put them in a suite `<slice-id> old proofs` and run it the same way.
 

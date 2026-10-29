@@ -8,9 +8,9 @@ status: draft
 <!-- TEMPLATE for <work>/slices/<slice-id>/nebula-brief.md.
      draft.py writes the first draft of this file. Agents fill every "<fill: ...>" mark. check.py fails while one is left.
      Do not retype a book text or a proof text. draft.py copies them, and check.py compares them word for word.
-     agent: one of nebula:fde-agent, nebula:automation-agent, nebula:agent-builder (backend);
-            nebula:code-app-agent, nebula:app-agent, nebula:page-reviewer (frontend);
-            nebula:test-author-agent or nebula:automation-agent (test): the agent the tasks.md row names.
+     agent: one of ua:fde-agent, ua:automation-agent, ua:agent-builder (backend);
+            ua:code-app-agent, ua:app-agent, ua:page-reviewer (frontend);
+            ua:test-author-agent or ua:automation-agent (test): the agent the tasks.md row names.
      questions: the q. ids of a person's answer the brief's tasks wait on (tasks.md "waits on"). Leave the key out when none.
      nebula kind: what the agent builds (object, record, automation, automation-shell, code-app, page-layout, page-bind,
             test-scenario, ...). Never deploy, publish or code-publish: release-to-test (S7) does those.
@@ -24,17 +24,17 @@ status: draft
      read with: a read the brief's own agent has (check.py holds the list per agent).
      Lines after an "EXAMPLE" note are made up (a billing app). Replace them. -->
 
-# Nebula briefs: slice.<thing>-<slug>
+# UnifyApps Headless briefs: slice.<thing>-<slug>
 
-One ## heading per Nebula agent call. Send them wave by wave. A brief waits for every brief it names.
+One ## heading per UnifyApps Headless agent call. Send them wave by wave. A brief waits for every brief it names.
 
 **Build order**
 
 <!-- EXAMPLE ROWS below. -->
 | wave | brief | agent | side | tasks | waits on |
 |---|---|---|---|---|---|
-| 1 | brief.1 | nebula:automation-agent | backend | task.1 | nothing |
-| 2 | brief.2 | nebula:code-app-agent | frontend | task.2 | brief.1 |
+| 1 | brief.1 | ua:automation-agent | backend | task.1 | nothing |
+| 2 | brief.2 | ua:code-app-agent | frontend | task.2 | brief.1 |
 
 **Known hazards**
 
@@ -51,13 +51,13 @@ One ## heading per Nebula agent call. Send them wave by wave. A brief waits for 
 | task.1 | backend | brief.1 |
 | task.2 | frontend | brief.2 |
 
-<!-- EXAMPLE BRIEF below. One "## brief.<n> · <title>" heading per Nebula agent call, with these six ### sections in this order.
+<!-- EXAMPLE BRIEF below. One "## brief.<n> · <title>" heading per UnifyApps Headless agent call, with these six ### sections in this order.
      Every ## heading in this file is a brief: review-pack counts them as agent calls. -->
 ## brief.1 · Invoice void refuses paid invoices and stops reminders
 
 ```brief
 id: brief.1
-agent: nebula:automation-agent
+agent: ua:automation-agent
 side: backend
 wave: 1
 tasks: [task.1]

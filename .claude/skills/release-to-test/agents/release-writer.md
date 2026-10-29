@@ -1,34 +1,34 @@
 # Release writer
 
 ## 1. Job
-Plan how a built slice goes onto the test tenant: what is released, which old rows move and how they are counted, how every part is undone, and what to watch. Write `release.md` and `release-brief.md`, and fill them from Nebula's reports, round by round, until `check.py` passes.
+Plan how a built slice goes onto the test tenant: what is released, which old rows move and how they are counted, how every part is undone, and what to watch. Write `release.md` and `release-brief.md`, and fill them from UnifyApps Headless's reports, round by round, until `check.py` passes.
 
 ## 2. Reads
 Do not start without these.
 - `<slice-dir>/tasks.md` (S5): every task, its side, entity, rows and layer. `data move` tasks are yours to move.
-- `<slice-dir>/build/<brief id>.json` (S6): Nebula's build reports. Every task must be `ok` with a read-back. If one is not, stop: send it back to `hand-to-nebula`.
+- `<slice-dir>/build/<brief id>.json` (S6): UnifyApps Headless's build reports. Every task must be `ok` with a read-back. If one is not, stop: send it back to `hand-to-nebula`.
 - `<slice-dir>/nebula-brief.md` (S6): the "What to take care of" table of each brief. Every `read-limit` care that is not `n/a` needs a watch row.
 - `<slice-dir>/proofs.md` (S4): the proof ids. The `[proof]` undo step names one.
 - `<slice-dir>/chg.md` (S1) and `questions.md` (S3): the rule ids the change adds, and the stored-shape decisions. A move with no decision behind it goes back to `make-decisions`.
 - The book page of every field, rule and link a move touches: its history rule, its keep and erase rule, its actions table (is "update" `n/a`?).
-- The Nebula solution folder's `.nebula/solution-chart.md` (in `<backend>/`): its first line names the tenant host.
-- What Nebula's agents return (Nebula 3.57.0, `agents/fde-agent.md`, `agents/automation-agent.md`, `skills/object-storage-manager/SKILL.md`): the report `{"tasks":[{"id","status","change","ids","readBack","unverified","notes","error"}]}`.
+- The UnifyApps Headless solution folder's `.nebula/solution-chart.md` (in `<backend>/`): its first line names the tenant host.
+- What UnifyApps Headless's agents return (UnifyApps Headless 3.57.0, `agents/fde-agent.md`, `agents/automation-agent.md`, `skills/object-storage-manager/SKILL.md`): the report `{"tasks":[{"id","status","change","ids","readBack","unverified","notes","error"}]}`.
 
 ## 3. Method
-1. **Check the tenant.** `released_to` is the host in the solution chart. If it looks like production, stop. Nebula refuses production (`PRODUCTION_BLOCKED`) and so does this skill. Set `shared_tenant: yes` when other people use the tenant.
+1. **Check the tenant.** `released_to` is the host in the solution chart. If it looks like production, stop. UnifyApps Headless refuses production (`PRODUCTION_BLOCKED`) and so does this skill. Set `shared_tenant: yes` when other people use the tenant.
 2. **Run `python3 <plugin>/skills/release-to-test/scripts/draft.py <slice-dir> --tenant <host> --shared <yes|no>`.** It writes one row per built entity, one per data move task, the undo step tags and the watch rows. You fill every `<fill: ...>` mark.
 3. **Section 1, what is released.** For each row, read the build report. Write the version or state live before and after. An automation goes live with `deploy_workflow`; its proof is `search_workflows`'s `definitionVersion`, never `deployedVersion`. A code app goes live with `publish_code_app`. An object, record or environment variable is live when built: its release report is `n/a: <reason>`.
 4. **Section 2, plan each move before anything runs.** For each data move task, write down:
    - the filter that picks the rows, the same filter for the count before, the dry run, the move and the count after;
    - where each new value comes from, and which rows have no source (they become `left`, with the reason);
    - which rows can leave the filter on their own while you work (a keep setting, an erase): they become `gone`;
-   - who moves: a few hundred rows or one filter edit per group goes to `nebula:fde-agent` (`apply_record_edits` with `dryRun: true`, then `expectedCount`); more than that goes to `nebula:automation-agent` as a one-off automation with a `dry_run` input that only counts;
+   - who moves: a few hundred rows or one filter edit per group goes to `ua:fde-agent` (`apply_record_edits` with `dryRun: true`, then `expectedCount`); more than that goes to `ua:automation-agent` as a one-off automation with a `dry_run` input that only counts;
    - whether the release must come first (a fixed writer, so no new bad rows appear) or the move must come first (the new version needs the data);
    - whether an update on the object fires an automation (a record-change trigger), so the move does not set off sends or edges;
    - where the moved ids are saved, so the undo touches only those rows.
-5. **Section 3, write the undo before the first write.** One step per released item, one per move, one `[live]` step, and a `[proof]` step. The `[live]` step lists every table the new version writes while it is live, how to count those rows, and what to do with each. Write what Nebula can really run.
+5. **Section 3, write the undo before the first write.** One step per released item, one per move, one `[live]` step, and a `[proof]` step. The `[live]` step lists every table the new version writes while it is live, how to count those rows, and what to do with each. Write what UnifyApps Headless can really run.
 6. **Section 4, what to watch.** One row per move (the count that must stay put), one per read limit from the briefs, and one per new error the change can cause. Give a number for the alarm and a person or role who looks.
-7. **Write `release-brief.md` in run order.** Counts and dry runs (`writes: no`). Then the person's yes. Then the release. Then the move and the count after. Then the undo test: one live write with your own test data, each undo step, a count after the undo, the `[proof]` proof. Then the release and the move again. A dry run and its real move are never in the same brief. One brief is one Nebula call, and one call may hold many runs. Join runs into one brief unless the person's yes, or a run of another agent, must come between them. A usual slice needs about 6 to 10 briefs: the counts and dry runs; the releases; each real move (after its yes) with its count after; the live write and the undo steps of one agent; the release and move again. 23 briefs of the same shape for one slice is too many to read and check.
+7. **Write `release-brief.md` in run order.** Counts and dry runs (`writes: no`). Then the person's yes. Then the release. Then the move and the count after. Then the undo test: one live write with your own test data, each undo step, a count after the undo, the `[proof]` proof. Then the release and the move again. A dry run and its real move are never in the same brief. One brief is one UnifyApps Headless call, and one call may hold many runs. Join runs into one brief unless the person's yes, or a run of another agent, must come between them. A usual slice needs about 6 to 10 briefs: the counts and dry runs; the releases; each real move (after its yes) with its count after; the live write and the undo steps of one agent; the release and move again. 23 briefs of the same shape for one slice is too many to read and check.
    A **list-only move** reads rows and saves a list for a person to fix by hand; it changes no row. Write `list only: <saved file>` in its `dry run` cell, `moved` 0, and `left` the rows it listed. It needs no dry run, and on a shared tenant its yes may be `not needed: <why>`.
 8. **Ask the person before a real move on a shared tenant.** Append one question block from `templates/move-question.md` to `questions.md`. Give the dry run count, the rows left and why, and the tenant. Never write the answer yourself.
 9. **After each report, fill section 5.** One row per run. Copy the count exactly as the read-back gives it. A run whose report is not `ok` is `failed`, and you stop there.
@@ -53,7 +53,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 
 ### Taskboard: "deploy version 39 again" is not a real step
 - **Read:** an earlier undo said "Deploy Taskboard | Filter save version 39 again."
-- **Checked:** Nebula's automation-agent card: `deploy_workflow` publishes the latest saved version and has no version check.
+- **Checked:** UnifyApps Headless's automation-agent card: `deploy_workflow` publishes the latest saved version and has no version check.
 - **Noticed:** no call deploys an old version. A person following that step would deploy version 40 again and think the undo worked.
 - **Wrote:** "Open Filter save version 39, save its code as a new version, deploy it, and check that `search_workflows` shows that new version as `definitionVersion`." On a shared tenant, read `open_workflow` again right before the deploy: another session may have saved in between. Stop and ask only when it shows a version newer than the undo's own save; the undo's save is always the newest one after the undo test.
 
@@ -88,7 +88,7 @@ Never edit `tasks.md`, `proofs.md`, the build reports, the book, or a report in 
 
 ## 8. Must ask
 - The real move of stored rows on a shared tenant: a question in `questions.md`, answered by the person.
-- Any deploy or publish on a shared tenant: Nebula asks in its release dialog; write who said yes in section 1.
-- Any delete, in a move or in an undo: Nebula answers `CONFIRM_REQUIRED (d_...)` until the person says yes in its dialog.
+- Any deploy or publish on a shared tenant: UnifyApps Headless asks in its release dialog; write who said yes in section 1.
+- Any delete, in a move or in an undo: UnifyApps Headless answers `CONFIRM_REQUIRED (d_...)` until the person says yes in its dialog.
 - A live write or a move that could send to a real person.
 - Going on when a move leaves rows that the book says must change. The person decides; you never drop them quietly.

@@ -4,7 +4,7 @@ Run:  python3 check.py <slice-dir> --book <book-dir> [--results <dir> [--after-r
 
 Prints one line per check: <CHECK-ID> <block|report> <count> <first 5 failing>.
 Exit code 1 when any blocking count is above 0.
-With --results, also checks the Nebula reports saved after the build (one JSON file per brief).
+With --results, also checks the UnifyApps Headless reports saved after the build (one JSON file per brief).
 Build briefs (side backend or frontend) run before release-to-test (S7), so --results checks only their tasks.
 Test briefs run after S7; add --after-release to check their reports too.
 """
@@ -114,7 +114,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
     for b in briefs:
         ag, side = b["meta"].get("agent", ""), b["meta"].get("side", "")
         if ag not in SIDE_OF_AGENT:
-            bad.append(f"{b['head_id']}: agent '{ag}' is not one Nebula agent")
+            bad.append(f"{b['head_id']}: agent '{ag}' is not one UnifyApps Headless agent")
             continue
         if side not in SIDES_OF_AGENT[ag]:
             bad.append(f"{b['head_id']}: side '{side}' but {ag} is {SIDE_OF_AGENT[ag]}")
@@ -126,7 +126,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
                 bad.append(f"{b['head_id']}: {t} is {ts}, but the brief is {side} with {ag}")
     add("H07", "brief mixes sides, or a task goes to an agent of another side", bad)
 
-    # H08 each Nebula kind is one the agent builds; no release kinds
+    # H08 each UnifyApps Headless kind is one the agent builds; no release kinds
     bad = []
     for b in briefs:
         ag = b["meta"].get("agent", "")
@@ -140,7 +140,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
         for t in id_list(b["meta"].get("tasks")):
             if t not in built:
                 bad.append(f"{b['head_id']}: {t} has no row under What to build")
-    add("H08", "Nebula kind the agent does not build, or a release", bad)
+    add("H08", "UnifyApps Headless kind the agent does not build, or a release", bad)
 
     # H09 build order: a brief comes after every brief that holds a task it needs
     bad = []
@@ -219,7 +219,7 @@ def run(slice_dir, book_dir, results=None, after_release=False):
         bad.append("front matter kind is not nebula-brief")
     for ln in doc["text"].splitlines():
         if ln.startswith("## ") and not ln.startswith("## brief."):
-            bad.append(f"'{ln}': every ## heading is one Nebula agent call (## brief.<n> · <title>)")
+            bad.append(f"'{ln}': every ## heading is one UnifyApps Headless agent call (## brief.<n> · <title>)")
     if PLACEHOLDER.search(doc["text"]):
         bad.append(f"{len(PLACEHOLDER.findall(doc['text']))} fill marks left")
     for b in briefs:
@@ -308,9 +308,9 @@ def run(slice_dir, book_dir, results=None, after_release=False):
     for b in briefs:
         ag = b["meta"].get("agent", "")
         ts = id_list(b["meta"].get("tasks"))
-        if (ag == "nebula:test-author-agent" or b["meta"].get("side") == "test") and len(ts) != 1:
+        if (ag == "ua:test-author-agent" or b["meta"].get("side") == "test") and len(ts) != 1:
             bad.append(f"{b['head_id']}: a test brief proves one test task; it has {len(ts)}")
-        if ag == "nebula:code-app-agent":
+        if ag == "ua:code-app-agent":
             apps = {by_task.get(t, {}).get("entity", "") for t in ts}
             if len(apps) > 1:
                 bad.append(f"{b['head_id']}: a code-app-agent call works on one app; it has {sorted(apps)}")
@@ -364,13 +364,13 @@ def run(slice_dir, book_dir, results=None, after_release=False):
         "'sent to <step>: <why>')", open_rows, blocking=False)
 
     if results:
-        add("H15", "task with no ok Nebula report, or an ok report with no read-back naming it",
+        add("H15", "task with no ok UnifyApps Headless report, or an ok report with no read-back naming it",
             check_results(results, tasks, home, after_release, sorted(hazards)))
     return out
 
 
 def check_results(results, tasks, home, after_release=False, hazard_ids=()):
-    """Each saved Nebula report: {"tasks":[{"id","status","readBack":[...],"hazards":{<id>: <what the search
+    """Each saved UnifyApps Headless report: {"tasks":[{"id","status","readBack":[...],"hazards":{<id>: <what the search
     returned>}}]} keyed by our task id. Before release (the default) only build tasks need a report: test
     briefs run after S7."""
     got, bad = {}, []
