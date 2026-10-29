@@ -4854,3 +4854,13 @@ body[data-bare] .br-pane { display: none; }
 .sx-rolepop-g { width: 18px; height: 20px; }
 .sx-rolepop-g svg { width: 18px; height: 18px; }
 .sx-rolepop { width: 344px; }
+
+/* the reply / internal-note switch (modules.css mx-seg) */
+.mx-seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: #F1EFEB; font-weight: 400; }
+.mx-seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: var(--surface); box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 0 0 .5px rgba(20,20,19,.06); transition: transform 240ms var(--pb-open); }
+.mx-seg[data-on="upload"] .mx-seg-thumb { transform: translateX(100%); }
+.mx-seg-b { position: relative; z-index: 1; height: 26px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer; white-space: nowrap; transition: color var(--fast) var(--ease); }
+.mx-seg-b[aria-checked="true"] { color: var(--text); font-weight: 500; }
+.mx-seg--sm .mx-seg-b { height: 24px; padding: 0 10px; font-size: 12px; }
+.mx-seg[data-on="note"] .mx-seg-thumb { transform: translateX(100%); }
+.rqx-say { margin-bottom: 8px; }

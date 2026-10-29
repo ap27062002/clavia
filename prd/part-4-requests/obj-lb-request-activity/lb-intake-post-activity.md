@@ -558,7 +558,7 @@ proofs: []
 sources:
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:598 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/RequestPage.tsx:1006 "onChange={(e) => setNote(e.target.value)}"
 ```
 
 ## 3. Examples
@@ -844,8 +844,8 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request-activity.lb-intake-post-activity.t.send-the-reply | screen.request-page.say-send | Send the reply | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
-| obj-lb-request-activity.lb-intake-post-activity.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | exactly that since LB-85, and of the read and not only of the page: the requester view's read asks for the marked rows alone, so a note is never sent to it. Before LB-85 the sentence was true of the page only, because the note arrived and was dropped in the browser | obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows | yes |
+| obj-lb-request-activity.lb-intake-post-activity.t.send-the-reply | screen.request-page.say-send | Send (aria-label), under the Reply to <first name> switch | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.never-shown-a-note | screen.request-page.say-note | Internal note, the second side of the switch. The sentence that once said who sees it is gone from the composer; the toast after posting, Posted. This stays inside legal., is the only words left that say so | exactly that since LB-85, and of the read and not only of the page: the requester view's read asks for the marked rows alone, so a note is never sent to it. Before LB-85 the sentence was true of the page only, because the note arrived and was dropped in the browser | obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows | yes |
 | obj-lb-request-activity.lb-intake-post-activity.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | neither sentence is ever read. Both are the fallback the screen holds for a run that comes back with no message, and the automation always sends one, so what a lawyer sees is Replied on RQ-1052. The requester can see it. or Commented on RQ-1052. It stays inside Clavia. The two differ in more than wording: the written one names the request, and it says Clavia where the screen says legal | obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.recorded-as | screen.request-page.say-send | Recorded as <name>. | exactly that: the name is the member the run resolved from the signed-in user, which is why it is worth saying | obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member | yes |
 | obj-lb-request-activity.lb-intake-post-activity.t.timeline-caps-at-200 | screen.request-page.tab-activity | the tab draws the newest 50 entries, with Show earlier activity above them while older ones exist | exactly that, since LB-97: the page comes off the newest end and the control is drawn only when something older is being held back, so the tab no longer hides part of a thread in silence. The row's id names the 200-row cap this replaced | obj-lb-request-activity.r.read-caps-at-200 | yes |

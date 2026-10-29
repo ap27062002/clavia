@@ -12,3 +12,4 @@ slice: gaps
 | write-prd | K63 | todo.4 |
 | write-prd | K64 | todo.5 |
 | write-prd | INV1 | todo.6 |
+| write-prd | K24 | todo.7 |

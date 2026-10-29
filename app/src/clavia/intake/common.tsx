@@ -41,7 +41,7 @@ export type RequestStatus = 'new' | 'progress' | 'waiting' | 'done' | 'cancelled
 export const REQUEST_STATUSES: RequestStatus[] = ['new', 'progress', 'waiting', 'done', 'cancelled']
 
 /** The ring each status is drawn with (the reference's status glyphs). */
-const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
+export const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
   new: {
     color: '#9A968E',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
@@ -123,7 +123,9 @@ const CHANNEL: Record<string, { name: string; logo: string }> = {
   salesforce: { name: 'Salesforce', logo: salesforce },
   gmail: { name: 'Gmail', logo: gmail },
 }
-const channelOf = (r: RequestRow) => (r.source && CHANNEL[r.source]) || null
+/** A channel's name and logo by its key (`outlook`, `slack`…), or null for one with no logo. */
+export const channelByKey = (key?: string | null) => (key && CHANNEL[key.toLowerCase()]) || null
+export const channelOf = (r: RequestRow) => channelByKey(r.source)
 export const sourceName = (r: RequestRow) => labelOf(SOURCE_LABEL, r.source) || 'Manual'
 
 export function Source({ r }: { r: RequestRow }) {
@@ -229,7 +231,7 @@ export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }
   const on = following(r)
   return (
     <button
-      className={`pb-btn${on ? ' pb-btn--primary' : ''}`}
+      className="rqp-sg-ok"
       type="button"
       disabled={isPending}
       aria-pressed={on}
@@ -400,6 +402,7 @@ export function StatusButton({
         className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
         type="button"
         aria-haspopup="menu"
+        title="Change Status"
         disabled={isPending}
         style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
         onClick={toggle}
@@ -408,8 +411,8 @@ export function StatusButton({
         {labelOf(REQUEST_STATUS_LABEL, st)}
         {chev && (
           <span className="rqp-stage-chev">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4.5 6.5 8 10l3.5-3.5" />
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m7 10 5 5 5-5" />
             </svg>
           </span>
         )}
@@ -475,9 +478,16 @@ export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
-      <button className="mx-atty" type="button" aria-haspopup="dialog" disabled={isPending} onClick={toggle}>
+      <button
+        className={`mx-atty${name ? '' : ' is-none'}`}
+        type="button"
+        aria-haspopup="listbox"
+        aria-label={name ? `Assigned to ${name}. Change` : 'Assign an attorney'}
+        disabled={isPending}
+        onClick={toggle}
+      >
         {name ? <Face name={name} className="pb-av" /> : null}
-        <span className="pb-owner-n">{name ?? 'Unassigned'}</span>
+        {name ? <span className="pb-owner-n">{name}</span> : <span className="mx-atty-t">Unassigned</span>}
         <span className="mx-atty-chev">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4.5 6.5 8 10l3.5-3.5" />

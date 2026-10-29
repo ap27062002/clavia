@@ -18,7 +18,7 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
@@ -90,32 +90,26 @@ const TABS: [Tab, string][] = [
   ['activity', 'Activity'],
 ]
 
-/** What the composer is about to post, and who will be able to see it. */
-const SAY_KINDS = [
-  {
-    k: 'reply' as const,
-    label: 'Reply to the requester',
-    who: 'The requester sees this in their own view of the request.',
-    placeholder: 'Write a reply the requester will see…',
-  },
-  {
-    k: 'note' as const,
-    label: 'Internal note',
-    who: 'Only people in legal see this. The requester is never shown a note.',
-    placeholder: 'Note for legal only…',
-  },
-]
-
 const S = ({ d, vb = '0 0 16 16', w = 1.4, size = 12 }: { d: string; vb?: string; w?: number; size?: number }) => (
   <svg width={size} height={size} viewBox={vb} fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
 )
+/** A line icon on the reference's 24 grid, as its ICON() draws one. */
+const I = ({ d, size = 16 }: { d: string; size?: number }) => <S d={d} vb="0 0 24 24" w={1.7} size={size} />
+const SPARK_ONE = (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.6l1.9 6 6 1.9-6 1.9-1.9 6-1.9-6-6-1.9 6-1.9z" />
+  </svg>
+)
+const DOWN = '<path d="m7 10 5 5 5-5"/>'
+const RIGHT = '<path d="M9 6l6 6-6 6"/>'
+const BACK = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+const PLUS = '<path d="M12 6v12M6 12h12"/>'
+const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
+const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>'
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const CHEV_R = '<path d="M6 3.5 10.5 8 6 12.5"/>'
-const BACK_D = '<path d="M10 3.5 5.5 8l4.5 4.5"/>'
 const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" /></svg>
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
-const FOLD_D = '<rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M9.8 2.5v11"/>'
-const PLUS_D = '<path d="M8 3.5v9M3.5 8h9"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
@@ -133,7 +127,7 @@ const dayLabel = (epoch: number) => {
     ? 'Today'
     : diff === -1
       ? 'Yesterday'
-      : new Date(epoch).toLocaleDateString('en-GB', { weekday: diff > -7 ? 'long' : undefined, day: 'numeric', month: 'long' })
+      : new Date(epoch).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 /** An activity row, with every id already resolved to something a person can read. */
@@ -151,6 +145,11 @@ interface Said {
   toName?: string
   via?: string
   portal?: boolean
+  subject?: string
+  rule?: string
+  links?: string[]
+  /** several people added to (or taken off) the deal team in one go, read as one line */
+  team?: { verb: string; names: string[] }
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -174,6 +173,9 @@ function readActivity(rows: RequestActivityRow[], index: MemberIndex): Said[] {
       toName: row.to_name ?? undefined,
       via: row.via ?? undefined,
       portal: row.portal,
+      subject: row.message_subject ?? undefined,
+      rule: row.rule_text ?? undefined,
+      links: row.links?.length ? row.links : undefined,
     }
   })
 }
@@ -212,59 +214,135 @@ function readDocuments(
   })
 }
 
-/* ── an event on Activity ── */
-function Event({ e, last }: { e: Said; last: boolean }) {
+/* ── an event on Activity: a face, who and what, when; what someone said underneath ── */
+const quiet = (e: Said) => !SAID_KINDS.includes(e.kind) && !e.isClavia
+
+/** Several people added (or taken off) by one person on one day read as one line. */
+function gather(list: Said[]): Said[] {
+  const out: Said[] = []
+  for (const e of list) {
+    const m = /^(added|removed) (.+?) (?:to|from) the deal team$/.exec(e.what)
+    const p = out[out.length - 1]
+    if (m && p?.team && p.who === e.who && p.team.verb === m[1] && dayLabel(p.at) === dayLabel(e.at)) {
+      p.team = { ...p.team, names: [...p.team.names, m[2]!] }
+      continue
+    }
+    out.push(m ? { ...e, team: { verb: m[1]!, names: [m[2]!] } } : e)
+  }
+  return out
+}
+
+function Event({
+  e,
+  cont,
+  last,
+  time,
+  ctx,
+}: {
+  e: Said
+  cont: boolean
+  last: boolean
+  time: string
+  ctx: { me?: string; first: string; here: string; go: (key: string) => void }
+}) {
   const said = SAID_KINDS.includes(e.kind)
-  const cls = said ? `is-said is-${e.kind}` : `is-${e.kind}`
-  const body = said ? e.body || e.what : e.body
-  const didWhat = said
+  const mine = !!ctx.me && e.who === ctx.me
+  const name = e.isClavia ? 'Clavia' : mine ? 'You' : e.who
+  const fromThem = said && !mine && !e.isLegal
+  const mv = !said && /^moved this to (.+)$/.exec(e.what)
+  const what = said
     ? e.kind === 'reply'
-      ? e.toName
-        ? `replied to ${e.toName}`
-        : 'replied to the requester'
-      : e.kind === 'note'
-        ? 'added an internal note'
-        : 'commented'
-    : e.what
+      ? fromThem
+        ? 'replied'
+        : `wrote to ${e.toName ?? ctx.first}`
+      : 'commented'
+    : e.team
+      ? `${e.team.verb} ${e.team.names.length === 1 ? e.team.names[0] : `${e.team.names.length} people`} ${e.team.verb === 'added' ? 'to' : 'from'} the deal team`
+      : mv
+        ? 'moved this to'
+        : e.what
+  const ch = channelByKey(e.via)
+  const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
-    <div className={`rqx${last ? ' is-last' : ''} ${cls}`}>
+    <div className={`rqx${cont ? ' is-cont' : ''}${last ? ' is-last' : ''}${said ? ' is-said' : ''} is-${kind}`}>
       <span className="rqx-face">
-        {e.isClavia ? (
-          <span className="peer-av rqx-av rqx-av--clavia">
-            <ClaviaQuill tone="paper" />
+        {cont ? (
+          <span className="rqx-pip" />
+        ) : e.isClavia ? (
+          <span className="rqx-av rqx-av--clavia">
+            <ClaviaQuill tone="paper" className="rqx-q" />
           </span>
         ) : (
-          <Face name={e.who} className="mx-ini rqx-av" />
+          <Face name={e.who} className="rqx-av" />
         )}
       </span>
       <div className="rqx-b">
         <div className="rqx-h">
-          <span className="rqx-who">{e.who}</span> <span className="rqx-what">{didWhat}</span>
-          {e.via && <span className="rqx-what"> via {e.via}</span>}
-          <span className="rqx-time">{e.at ? hm(e.at) : ''}</span>
+          <span className="rqx-who">{name}</span> <span className="rqx-what">{what}</span>
+          {ch ? <img className="rqx-via" src={ch.logo} alt="" /> : e.via ? <span className="rqx-what"> via {e.via}</span> : null}
+          {mv && <span className="rqx-stage">{mv[1]}</span>}
+          {e.team && e.team.names.length > 1 && (
+            <span className="rqx-faces" title={e.team.names.join(', ')}>
+              {e.team.names.slice(0, 5).map((n) => (
+                <Face key={n} name={n} className="rqx-fc" />
+              ))}
+            </span>
+          )}
+          {e.links && (
+            <span className="rqx-links">
+              {e.links.map((id, i) => (
+                <Fragment key={id}>
+                  {i > 0 && <span className="rqx-links-sep">·</span>}
+                  {id === ctx.here ? (
+                    <span className="rqx-link is-here">{id} (this one)</span>
+                  ) : (
+                    <button className="rqx-link" type="button" onClick={() => ctx.go(id)}>
+                      {id}
+                    </button>
+                  )}
+                </Fragment>
+              ))}
+            </span>
+          )}
+          <span className="rqx-time">{time}</span>
         </div>
-        {body && (
-          <div className={`rqx-t${e.kind === 'note' ? ' is-note' : !e.isLegal ? ' is-them' : ''}`}>{body}</div>
-        )}
+        {said ? (
+          <div className={`rqx-t${e.kind === 'note' ? ' is-note' : fromThem ? ' is-them' : ''}`}>{e.body || e.what}</div>
+        ) : e.subject || e.body ? (
+          <div className="rqx-t is-them rqx-msg">
+            {e.subject && <div className="rqx-msg-s">{e.subject}</div>}
+            {e.body}
+          </div>
+        ) : null}
+        {e.rule && <span className="rqx-rule">{e.rule}</span>}
       </div>
     </div>
   )
 }
 
-function ActivityList({ events }: { events: Said[] }) {
+/**
+ * The thread, newest first. In full (Activity) it is said day by day, the line broken only
+ * between days; `recent` (Overview) is the newest five with no day headings and each time
+ * said in full.
+ */
+function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters<typeof Event>[0]['ctx']; recent?: boolean }) {
   // newest first for reading, from a list the SERVER ordered by (seq, at)
-  const list = [...events].reverse()
+  const all = gather([...events].reverse())
+  const list = recent ? all.slice(0, 5) : all
   return (
-    <div className="rqa">
+    <div className={`rqa${recent ? ' rqv-acts' : ''}`}>
       {list.map((e, i) => {
         const day = dayLabel(e.at)
-        const prevDay = i ? dayLabel(list[i - 1]!.at) : null
+        const prev = list[i - 1]
         const next = list[i + 1]
-        const last = !next || dayLabel(next.at) !== day || next.who !== e.who
+        const newDay = !recent && (!prev || dayLabel(prev.at) !== day)
+        const cont = !!prev && !newDay && prev.who === e.who && quiet(prev) && quiet(e)
+        const last = recent ? !next : !next || dayLabel(next.at) !== day
+        const time = !e.at ? '' : recent ? pbWhen(new Date(e.at).toISOString()) : hm(e.at)
         return (
           <Fragment key={e.id}>
-            {day !== prevDay && <div className="rqa-day">{day}</div>}
-            <Event e={e} last={last} />
+            {newDay && <div className="rqa-day">{day}</div>}
+            <Event e={e} cont={cont} last={last} time={time} ctx={ctx} />
           </Fragment>
         )
       })}
@@ -272,17 +350,71 @@ function ActivityList({ events }: { events: Said[] }) {
   )
 }
 
-/* ── a document row ── */
-function DocRow({ d, cpName, on, onOpen }: { d: IntakeDocument; cpName: string | null; on: boolean; onOpen: () => void }) {
+/* ── a document row: its tile, name and when, the version (a click lists the others), ⋯ ── */
+function DocRow({
+  d,
+  cpName,
+  on,
+  onOpen,
+  onVersions,
+  onMore,
+}: {
+  d: IntakeDocument
+  cpName: string | null
+  on: boolean
+  onOpen: () => void
+  onVersions: (anchor: HTMLElement) => void
+  onMore: (anchor: HTMLElement) => void
+}) {
   const v = d.versions[d.versions.length - 1]
+  const when = v ? pbWhen(v.when) : null
   return (
-    <div className={`rqp-dc${on ? ' is-on' : ''}`} data-doc={d.id} onClick={onOpen}>
-      <Tile kind="file" ext={/\.pdf$/i.test(d.title) ? 'pdf' : 'doc'} />
-      <span className="rqp-person-t">
+    <div
+      className={`rqp-dc${on ? ' is-on' : ''}`}
+      role="button"
+      tabIndex={0}
+      data-doc={d.id}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen()
+        }
+      }}
+    >
+      <Tile kind="file" ext={extOf(v?.file || d.title)} />
+      <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
-        <span className="rqp-pc-r">{v ? pbWhen(v.when) : 'No version yet'}</span>
+        <span className="rqp-pc-r">{when ? (/,/.test(when) ? when : `${when}, ${hm(new Date(v!.when).getTime())}`) : 'No version yet'}</span>
       </span>
-      {d.versions.length > 0 && <button className="rqp-dc-ver" type="button">v{d.versions.length}</button>}
+      {d.versions.length > 0 && (
+        <button
+          className="rqp-dc-ver"
+          type="button"
+          aria-haspopup="menu"
+          aria-label={`Versions of ${d.title}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onVersions(e.currentTarget)
+          }}
+        >
+          v{d.versions.length}
+          <span className="rqp-dc-chev">
+            <I d={DOWN} size={12} />
+          </span>
+        </button>
+      )}
+      <button
+        className="br-dots rqp-dc-dots"
+        type="button"
+        aria-label={`More for ${d.title}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onMore(e.currentTarget)
+        }}
+      >
+        {DOTS}
+      </button>
     </div>
   )
 }
@@ -420,11 +552,28 @@ export default function RequestPage() {
   const [docId, setDocId] = useState<string | null>(null)
   const [vi, setVi] = useState<number | null>(null)
   const [docHidden, setDocHidden] = useState(false)
-  const [aiOpen, setAiOpen] = useState(true)
+  const [aiFold, setAiFold] = useState(false)
   const [note, setNote] = useState('')
+  // reply and internal note are kept apart on purpose (feat.intake-work.scope.say)
   const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' | 'team'; row?: TeamRow } | null>(null)
+  const [menu, setMenu] = useState<{
+    anchor: HTMLElement
+    kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
+    row?: TeamRow
+    d?: IntakeDocument
+  } | null>(null)
+  // the rule under the tab you are on, and the soft edge once the tabs hold at the top
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLTextAreaElement>(null)
+  const inkRef = useRef<HTMLSpanElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useLayoutEffect(() => {
+    const on = tabsRef.current?.querySelector<HTMLElement>(`[data-k="${tab}"]`)
+    if (!on?.offsetWidth || !inkRef.current) return
+    inkRef.current.style.setProperty('--w', `${on.offsetWidth}px`)
+    inkRef.current.style.setProperty('--x', `${on.offsetLeft}px`)
+  })
 
   const docs = useMemo(
     () => readDocuments(docRows ?? [], versionRows ?? [], index),
@@ -469,6 +618,7 @@ export default function RequestPage() {
   const status = statusOf(r)
   const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
   const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
+  const channel = channelByKey(r.source)
   // counterparty and deal are kept ON the legal request, not looked up
   const cp = r.counterparty_info
   const deal = r.deal_info
@@ -490,7 +640,7 @@ export default function RequestPage() {
     const body = note.trim()
     if (!body) return
     try {
-      const result = await addNote({ id: r.id, kind: sayKind, text: body })
+      const result = await addNote({ id: r.id, kind: sayKind, text: body[0]!.toUpperCase() + body.slice(1) })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       toast.success(
@@ -572,16 +722,35 @@ export default function RequestPage() {
   }
 
   /* ── Details: every field, in groups ── */
-  const cell = (label: string, value: ReactNode | null) => (
-    <div className="rqd-c" key={label}>
-      <span className="rqd-l">{label}</span>
-      <span className="rqd-v">{value ?? <span className="rqv-none">—</span>}</span>
-    </div>
-  )
+  // a fact we do not have is left out, not dashed (the reference's cell)
+  const cell = (label: string, value: ReactNode | null, run?: () => void) =>
+    value == null || value === '' ? null : (
+      <div className="rqd-c" key={label}>
+        <span className="rqd-l">{label}</span>
+        {run ? (
+          <span
+            className="rqd-v is-act"
+            role="button"
+            tabIndex={0}
+            onClick={run}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                run()
+              }
+            }}
+          >
+            {value}
+          </span>
+        ) : (
+          <span className="rqd-v">{value}</span>
+        )}
+      </div>
+    )
   const who = (name: string | null, sub?: string) =>
     name ? (
       <span className="rqv-who">
-        <Face name={name} className="mx-ini pb-av rqv-av" />
+        <Face name={name} className="pb-av rqv-av" />
         <span>{name}</span>
         {sub && <span className="rqv-faint">{sub}</span>}
       </span>
@@ -638,17 +807,17 @@ export default function RequestPage() {
             longDate(r.due) ? (
               <span className="rqv-who">
                 {longDate(r.due)}
-                <span className="rqv-faint">
-                  {dueDays === null
-                    ? ''
-                    : dueDays === 0
+                {dueDays !== null && isOpen(r) && (
+                  <span className={`rqv-faint${dueDays < 0 ? ' is-late' : ''}`}>
+                    {dueDays === 0
                       ? 'today'
                       : dueDays === 1
                         ? 'tomorrow'
                         : dueDays > 1
                           ? `in ${dueDays} days`
                           : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
-                </span>
+                  </span>
+                )}
               </span>
             ) : null,
           )}
@@ -698,7 +867,7 @@ export default function RequestPage() {
             {cell('Name', cp.legal_name || cp.name || null)}
             {cell('Company type', cp.company_type ?? null)}
             {cell('Registered in', cp.registered_in ?? null)}
-            {cell('Company no.', cp.registration_no ?? null)}
+            {cell('Company no.', cp.registration_no?.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '') ?? null)}
             {cell('Registered office', r.address ?? cp.registered_office ?? null)}
             {cell('Governing law', r.governing_law ?? null)}
           </div>
@@ -716,25 +885,38 @@ export default function RequestPage() {
       <section className="rqv">
         <h3 className="rqv-h">Paper</h3>
         <div className="rqv-rows">
-          {cell('Whose paper', labelOf(PAPER_LABEL, r.paper) || null)}
+          {cell('Starts from', labelOf(PAPER_LABEL, r.paper) || null)}
           {cell('Routed by', r.rule_name ?? null)}
-          {cell(
-            'Documents',
-            docs.length ? (
-              <button className="mx-link" type="button" onClick={() => setTab('docs')}>
-                {plural(docs.length, 'document')}
-              </button>
-            ) : null,
-          )}
+          {cell('Documents', docs.length ? plural(docs.length, 'document') : null, () => setTab('docs'))}
         </div>
       </section>
     </>
   )
 
+  // the documents most recently worked on, newest version first
+  const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
+  const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
+  const eventCtx = {
+    me: index.current?.full_name,
+    first: (submitter ?? 'the requester').split(/\s+/)[0]!,
+    here: r.request_key,
+    go: (key: string) => navigate(`/intake/${key}`),
+  }
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
       {list.map((d) => (
-        <DocRow key={d.id} d={d} cpName={cpName} on={doc?.id === d.id && !docHidden} onOpen={() => openDoc(d.id)} />
+        <DocRow
+          key={d.id}
+          d={d}
+          cpName={cpName}
+          on={doc?.id === d.id && !docHidden}
+          onOpen={() => openDoc(d.id)}
+          onVersions={(anchor) => {
+            openDoc(d.id)
+            setMenu({ anchor, kind: 'ver' })
+          }}
+          onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
+        />
       ))}
     </div>
   )
@@ -763,9 +945,7 @@ export default function RequestPage() {
           ))}
         </ul>
       ) : (
-        <p className="pb-empty mx-alt">
-          Nothing recorded as missing.
-        </p>
+        <p className="rqp-empty">Nothing recorded as missing.</p>
       )}
       {/* WHAT THE LAST CHECK COULD NOT TEST. Not missing and not satisfied — a person has
           to look. Flattening these into the list above would report a guess as a fact, and
@@ -850,28 +1030,42 @@ export default function RequestPage() {
 
   const activityBody = (
     <>
-      <div className="mx-rq-composer rqx-compose rqx-compose--rich">
-        <div className="rqx-c-row flex-wrap gap-2">
-          {SAY_KINDS.map((k) => (
+      {/* Who sees it is chosen before the text (feat.intake-work.step.pick-reply), on the
+          reference's own switch (mx-seg); then its one line: write, send. No @: naming a
+          colleague waits on q.obj-lb-request-activity-mentions. */}
+      <div className="rqx-say">
+        <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
+          <span className="mx-seg-thumb" aria-hidden="true" />
+          {(
+            [
+              ['reply', `Reply to ${eventCtx.first}`],
+              ['note', 'Internal note'],
+            ] as const
+          ).map(([k, label]) => (
             <button
-              key={k.k}
+              key={k}
+              className="mx-seg-b"
               type="button"
-              className={`pb-btn${sayKind === k.k ? ' pb-btn--primary' : ''}`}
-              aria-pressed={sayKind === k.k}
-              onClick={() => setSayKind(k.k)}
+              role="radio"
+              aria-checked={sayKind === k}
+              onClick={() => {
+                setSayKind(k)
+                boxRef.current?.focus()
+              }}
             >
-              {k.label}
+              {label}
             </button>
           ))}
         </div>
-        <p className={`rqx-t my-1.5 ${sayKind === 'reply' ? 'is-them' : 'is-note'}`}>
-          {SAY_KINDS.find((k) => k.k === sayKind)!.who}
-        </p>
+      </div>
+      <div className="mx-rq-composer rqx-compose rqx-compose--rich">
         <div className="rqx-c-row">
           <textarea
+            ref={boxRef}
             className="mx-reply-in"
             rows={1}
-            placeholder={SAY_KINDS.find((k) => k.k === sayKind)!.placeholder}
+            placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
+            aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
@@ -881,23 +1075,17 @@ export default function RequestPage() {
               }
             }}
           />
-          <button
-            className="mx-rq-send"
-            type="button"
-            disabled={!note.trim() || posting}
-            aria-label={sayKind === 'reply' ? 'Send the reply' : 'Post it'}
-            onClick={() => void say()}
-          >
-            <S d='<path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7"/>' w={1.6} />
+          <button className="mx-rq-send" type="button" disabled={!note.trim() || posting} aria-label="Send" onClick={() => void say()}>
+            <I d={SEND} size={13} />
           </button>
         </div>
       </div>
       {activityError ? (
-        <p className="pb-empty mx-alt">The activity on this request could not be loaded.</p>
+        <p className="rqp-empty">The activity on this request could not be loaded.</p>
       ) : activityLoading ? (
-        <p className="pb-empty mx-alt">Loading the activity…</p>
+        <p className="rqp-empty">Loading the activity…</p>
       ) : events.length === 0 ? (
-        <p className="pb-empty mx-alt">Nothing has happened on this request yet.</p>
+        <p className="rqp-empty">Nothing has happened on this request yet.</p>
       ) : (
         <>
           {/* Only shown when something IS older — the point of the control is that a
@@ -922,7 +1110,7 @@ export default function RequestPage() {
               {activityLoading ? 'Loading earlier activity…' : 'Show earlier activity'}
             </button>
           )}
-          <ActivityList events={events} />
+          <ActivityList events={events} ctx={eventCtx} />
         </>
       )}
     </>
@@ -932,14 +1120,15 @@ export default function RequestPage() {
     summary: (
       <>
         {r.ai_summary_intro && (
-          <section className="rqp-ai">
-            <button className="rqp-ai-h" type="button" aria-expanded={aiOpen} onClick={() => setAiOpen((o) => !o)}>
+          <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
+            <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
+              <span className="rqp-ai-star">{SPARK_ONE}</span>
               <span>AI Summary</span>
               <span className="rqp-ai-chev">
-                <S d={CHEV_D} />
+                <I d={DOWN} size={14} />
               </span>
             </button>
-            <div className="rqp-ai-body" hidden={!aiOpen}>
+            <div className="rqp-ai-body">
               <div className="rqp-ai-t">
                 <p className="rqp-ai-intro">{r.ai_summary_intro}</p>
                 <ul className="rqp-ai-pts">
@@ -954,58 +1143,52 @@ export default function RequestPage() {
           </section>
         )}
         {missingBlock}
-        {docsLoading ? (
-          <p className="pb-empty mx-alt">Loading the documents…</p>
-        ) : docs.length > 0 ? (
+        {recentDocs.length > 0 && (
           <section className="rqv rqv-recent">
             <div className="rqv-hrow">
               <h3 className="rqv-h">Recent Documents</h3>
               <button className="rqv-all" type="button" onClick={() => setTab('docs')}>
                 View all
                 <span>
-                  <S d={CHEV_R} />
+                  <I d={RIGHT} size={12} />
                 </span>
               </button>
             </div>
-            {docList(docs.slice(0, 3))}
+            {docList(recentDocs)}
+          </section>
+        )}
+        {activityError ? (
+          <p className="rqp-empty">The activity on this request could not be loaded.</p>
+        ) : events.length > 0 ? (
+          <section className="rqv rqv-recent">
+            <div className="rqv-hrow">
+              <h3 className="rqv-h">Recent Activity</h3>
+              <button className="rqv-all" type="button" onClick={() => setTab('activity')}>
+                View all
+                <span>
+                  <I d={RIGHT} size={12} />
+                </span>
+              </button>
+            </div>
+            <ActivityList events={events} ctx={eventCtx} recent />
           </section>
         ) : null}
-        <section className="rqv rqv-recent">
-          <div className="rqv-hrow">
-            <h3 className="rqv-h">Recent Activity</h3>
-            <button className="rqv-all" type="button" onClick={() => setTab('activity')}>
-              View all
-              <span>
-                <S d={CHEV_R} />
-              </span>
-            </button>
-          </div>
-          {activityError ? (
-            <p className="pb-empty mx-alt">The activity on this request could not be loaded.</p>
-          ) : activityLoading ? (
-            <p className="pb-empty mx-alt">Loading the activity…</p>
-          ) : events.length === 0 ? (
-            <p className="pb-empty mx-alt">Nothing has happened on this request yet.</p>
-          ) : (
-            <ActivityList events={events.slice(-4)} />
-          )}
-        </section>
       </>
     ),
     docs: (
       <>
         {docsLoading ? (
-          <p className="pb-empty mx-alt">Loading the documents…</p>
+          <p className="rqp-empty">Loading the documents…</p>
         ) : docs.length === 0 ? (
-          <p className="pb-empty mx-alt">No document has come in on this request yet.</p>
+          <p className="rqp-empty">No documents yet.</p>
         ) : (
           docList(docs)
         )}
-        <label className="rqp-addsh" aria-disabled={upload.isUploading || addingDoc}>
+        <label className="rqp-addsh rqp-addsh--drop" aria-disabled={upload.isUploading || addingDoc}>
           <span className="rqp-addsh-ic">
-            <S d={PLUS_D} />
+            <I d={PLUS} size={14} />
           </span>
-          {upload.isUploading ? 'Uploading…' : addingDoc ? 'Adding…' : 'Upload a document'}
+          <span>{upload.isUploading ? 'Uploading…' : addingDoc ? 'Adding…' : 'Upload a document'}</span>
           <input
             type="file"
             hidden
@@ -1051,9 +1234,9 @@ export default function RequestPage() {
             takes — so the pill still opens and says that instead of listing nobody. */}
         <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending} onClick={addTeam.toggle}>
           <span className="rqp-addsh-ic">
-            <S d={PLUS_D} />
+            <I d={PLUS} size={14} />
           </span>
-          Add a stakeholder
+          <span>Add a stakeholder</span>
         </button>
         {addTeam.anchor && (
           <PeopleMenu
@@ -1086,17 +1269,25 @@ export default function RequestPage() {
       <div className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}`}>
         <div className="rqp-left">
           <div className="br-panes rqp-panes">
-            <button className="br-pane rqp-doc-open" type="button" aria-label="Show the document" title="Show Document" onClick={() => setDocHidden(false)}>
+            <button className="br-pane rqp-doc-open" type="button" aria-label="Show document" title="Show document" onClick={() => setDocHidden(false)}>
               <span className="br-pane-ic">
-                <S d={FOLD_D} w={1.3} size={15} />
+                <I d={PAGE} size={16} />
               </span>
             </button>
           </div>
-          <div className="rqp-left-in">
+          <div
+            className="rqp-left-in"
+            onScroll={(e) => {
+              const box = e.currentTarget
+              const t = tabsRef.current
+              if (!t) return
+              setStuck(t.getBoundingClientRect().top - box.getBoundingClientRect().top <= 0.5 && box.scrollTop > 0)
+            }}
+          >
             <div className="br-top">
               <button className="br-back" type="button" onClick={() => navigate('/intake')}>
                 <span className="br-back-a">
-                  <S d={BACK_D} w={1.6} size={15} />
+                  <I d={BACK} size={15} />
                 </span>
                 Intake
               </button>
@@ -1107,7 +1298,7 @@ export default function RequestPage() {
                     person looks for it — so LB-81 repointed THAT at the real agent instead
                     of adding a second control beside this one. Two ask affordances a lawyer
                     could not tell apart, one real and one simulated, is worse than either. */}
-                <button className="br-dots" type="button" aria-label="More" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'dots' })}>
+                <button className="br-dots" type="button" aria-label="More actions" title="More Actions" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'dots' })}>
                   {DOTS}
                 </button>
               </div>
@@ -1116,11 +1307,26 @@ export default function RequestPage() {
             <div className="br-meta rqp-meta">
               <span className="rqp-id">{r.request_key}</span>
               <span className="mt-sep">·</span>
-              <span className="rqp-from">From {submitter ?? 'someone in the business'}</span>
+              <span className="rqp-from">
+                From {submitter ?? 'someone in the business'}
+                {channel && (
+                  <>
+                    {' via '}
+                    <img className="rqp-via" src={channel.logo} alt="" />
+                    {channel.name}
+                  </>
+                )}
+              </span>
               <span className="mt-sep">·</span>
               <span className="rqp-due" title={dueSourceSaid(r.due_source)}>
                 Due <Due due={r.due} done={!isOpen(r)} />
               </span>
+              {r.waiting_on === 'requester' && isOpen(r) && (
+                <span className="rqp-wait-w">
+                  <span className="mt-sep">·</span>
+                  <span className="rqp-wait">Waiting on {eventCtx.first}</span>
+                </span>
+              )}
               <span className="mt-sep">·</span>
               <span className="rqp-from">{dueSourceSaid(r.due_source)}</span>
             </div>
@@ -1132,24 +1338,25 @@ export default function RequestPage() {
                   could only ever refuse. */}
               <FollowButton r={r} index={index} />
             </div>
-            <div className="br-tabs" role="tablist">
+            <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
               {TABS.map(([k, label]) => (
                 <button key={k} className="br-tab" type="button" role="tab" data-k={k} aria-selected={tab === k} onClick={() => setTab(k)}>
                   {label}
                 </button>
               ))}
+              <span ref={inkRef} className="br-ink" aria-hidden="true" />
             </div>
             <div className="rqp-body" data-tab={tab}>
               {body[tab]}
             </div>
           </div>
-          <div className="rqp-dock">
+          <div className="rqp-dock" hidden={tab === 'activity'}>
             <div className="mt-ask rqp-ask-bar">
-              <span className="rqp-ask-ic">
-                <S d={PLUS_D} />
-              </span>
+              <span className="rqp-ask-ic">{SPARK_ONE}</span>
               <input
                 className="mt-ask-in"
+                type="text"
+                aria-label={`Ask about ${r.request_key}`}
                 placeholder={`Ask about ${r.request_key}`}
                 value={ask}
                 onChange={(e) => setAsk(e.target.value)}
@@ -1269,12 +1476,31 @@ export default function RequestPage() {
           items={[teamRemove(menu.row)]}
         />
       )}
+      {menu?.kind === 'docdots' && menu.d && (
+        <PopMenu
+          anchor={menu.anchor}
+          onClose={() => setMenu(null)}
+          items={(() => {
+            const d = menu.d
+            const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
+            return [
+              { label: 'Open in Word', img: word, disabled: !v, run: () => v && download(d, v) },
+              {
+                label: 'Download',
+                icon: 'download' as const,
+                disabled: !v,
+                run: () => v && download(d, v),
+              },
+            ]
+          })()}
+        />
+      )}
       {menu?.kind === 'dots' && (
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
           items={[
-            { label: 'Open requester view', run: () => navigate(`/intake/${r.request_key}/requester`) },
+            { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`) },
             // Re-route (LB-87). Nothing could re-route a request before this. The label
             // says "again" because the automation refuses a triaged request unless the
             // caller asks on purpose, and this control is that asking.
@@ -1283,8 +1509,8 @@ export default function RequestPage() {
             // "Running…" label would never be on screen to read. The toast is the
             // feedback, and `reroute` guards on `routing` so a second click cannot start a
             // second run.
-            { label: 'Run the routing rules again', run: () => void reroute() },
-            { label: 'Copy link', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied.')) },
+            { label: 'Run the Routing Rules Again', icon: 'retry', run: () => void reroute() },
+            { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },
           ]}
         />
       )}
