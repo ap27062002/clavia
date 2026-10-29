@@ -57,13 +57,25 @@ export default function AskAboutRequest() {
   const { data: found, loading, error: readError } = useRequest(requestId)
   const r = found?.[0]
 
-  // The request page's ask bar already collected the question and handed it over as `?q=`,
-  // so arriving that way should not ask for it again.
-  const [searchParams] = useSearchParams()
+  // THE URL IS THE STATE, and it has to be, because a copilot case is created BY sending
+  // its first message — so anything that re-mounts this screen with a question still in the
+  // query string creates a SECOND case, a second billed agent turn, and silently abandons
+  // the conversation the person was having.
+  //
+  // A ref guard does not cover that: it only survives a re-render, not a reload. Measured —
+  // with `?q=` left in the URL, one reload created one new case, every time.
+  //
+  // So the two parameters are a handover and a resume:
+  //   ?q=…     a question to ask, from the request page's ask bar. Consumed once.
+  //   ?case=…  a conversation that already exists. Reload-safe; this is what the URL holds
+  //            for the rest of the visit, so refreshing resumes the thread instead of
+  //            starting a new one.
+  const [searchParams, setSearchParams] = useSearchParams()
   const handedOver = searchParams.get('q')?.trim() ?? ''
+  const resuming = searchParams.get('case')?.trim() ?? ''
 
   const [question, setQuestion] = useState(handedOver)
-  const [caseId, setCaseId] = useState<string | null>(null)
+  const [caseId, setCaseId] = useState<string | null>(resuming || null)
   const [failed, setFailed] = useState<string | null>(null)
   const { startRequestChat, isPending, isLoadingConfig, isConfigured } = useStartRequestChat()
 
@@ -76,7 +88,11 @@ export default function AskAboutRequest() {
         // against the legal_request row, and an `RQ-` number finds nothing — the agent
         // would then answer about no request at all, which reads as a working chat giving
         // wrong answers.
-        setCaseId(await startRequestChat({ legalRequestId: rowId, message: text }))
+        const id = await startRequestChat({ legalRequestId: rowId, message: text })
+        setCaseId(id)
+        // Swap the question out of the URL for the conversation, replacing rather than
+        // pushing so Back still returns to the request rather than to a spent `?q=`.
+        setSearchParams({ case: id }, { replace: true })
       } catch (failure) {
         // The real sentence, not a generic one: `failureMessage` prefers the platform's
         // human-readable payload message over the raw `[UAFetchError] … : [id]` log line.
@@ -86,19 +102,20 @@ export default function AskAboutRequest() {
         )
       }
     },
-    [startRequestChat],
+    [startRequestChat, setSearchParams],
   )
 
-  // Fires once, and the guard is the point: a copilot case is created BY sending a message,
-  // so a second run would mean a second case and a second agent turn — paid for, and
-  // orphaning the first conversation. `isPending` alone would not hold, because the config
-  // query settling re-renders this before the request is in flight.
+  // Starts the handed-over question once. The ref covers a re-render — the config query
+  // settling re-renders this before the request is in flight, so `isPending` alone would
+  // not hold — and `resuming` covers a reload, since by then the URL names a case instead
+  // of a question.
   const sent = useRef(false)
   useEffect(() => {
-    if (sent.current || !handedOver || !r || caseId || isLoadingConfig || !isConfigured) return
+    if (sent.current || resuming || !handedOver || !r || caseId || isLoadingConfig || !isConfigured)
+      return
     sent.current = true
     void startWith(handedOver, r.id)
-  }, [handedOver, r, caseId, isLoadingConfig, isConfigured, startWith])
+  }, [handedOver, resuming, r, caseId, isLoadingConfig, isConfigured, startWith])
 
   if (loading) {
     return (
