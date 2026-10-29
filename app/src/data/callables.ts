@@ -461,3 +461,40 @@ export const LEGAL_CHANGE_DEAL_TEAM = {
   overridable: ["id", "userId", "op", "side", "title"],
 } as const
 // <<< callable 6add009bf14ba609d4f885d9
+// >>> callable 6ae307518ca2527ac1dab5bb
+export const LEGAL_CREATE_REQUEST_GATED = {
+  id: "e_6ae3096c95bd7673ce7d68a2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6ae307518ca2527ac1dab5bb",
+  storedInputs: {
+  "automationId": "6ae307518ca2527ac1dab5bb",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "title": "{{title}}",
+    "type": "{{type}}",
+    "detail": "{{detail}}",
+    "submitterName": "{{submitterName}}",
+    "submitterEmail": "{{submitterEmail}}",
+    "team": "{{team}}",
+    "source": "{{source}}",
+    "where": "{{where}}",
+    "paper": "{{paper}}",
+    "counterparty": "{{counterparty}}",
+    "counterpartyName": "{{counterpartyName}}",
+    "address": "{{address}}",
+    "deal": "{{deal}}",
+    "dealName": "{{dealName}}",
+    "files": "{{files}}",
+    "templateIds": "{{templateIds}}",
+    "thread": "{{thread}}",
+    "urgent": "{{urgent}}",
+    "received": "{{received}}",
+    "route": "{{route}}",
+    "requestId": "{{requestId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["title", "type", "detail", "submitterName", "submitterEmail", "team", "source", "where", "paper", "counterparty", "counterpartyName", "address", "deal", "dealName", "files", "templateIds", "thread", "urgent", "received", "route", "requestId"],
+} as const
+// <<< callable 6ae307518ca2527ac1dab5bb

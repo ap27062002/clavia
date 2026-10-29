@@ -50,7 +50,7 @@ import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
   LEGAL_CHANGE_DEAL_TEAM,
-  LEGAL_CREATE_REQUEST,
+  LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_UPDATE_FIELD,
 } from './callables'
@@ -126,7 +126,24 @@ type CreateRequestParams = Omit<LegalCreateRequestInput, 'type' | 'source'> & {
 }
 
 /**
- * Submit a new request through Legal Intake | Create Request.
+ * Submit a new request.
+ *
+ * THIS CALLS THE GATED WRAPPER, NOT `Legal Intake | Create Request` (LB-108).
+ * `Legal Intake | Create Request (gated)` (`6ae307518ca2527ac1dab5bb`) resolves the signed-in
+ * member, refuses a caller with no member row, and only then calls the real Create Request
+ * with every parameter forwarded untouched.
+ *
+ * Why a wrapper and not a gate inside the automation: `Legal Intake | Create Request` is
+ * `not-round-trippable` — `open_workflow` refuses it over
+ * `variable_by_unifyapps_create_variables`, so its 35 nodes cannot be read as code, and
+ * saving any reconstruction would destroy the parts that cannot be read. The wrapper was the
+ * only way to gate it without editing it. LB-108 tracks getting the gate inside, which is
+ * the real fix.
+ *
+ * The result shape is unchanged: the wrapper passes `id`, `number`, `documentCount`,
+ * `warnings`, `error` and `request` straight back, and refuses the same way Create Request
+ * does — with a non-empty `error` and no `ok` key — so the `if (result.error)` below reads
+ * both the wrapper's refusal and the inner automation's own.
  *
  * `type` is the LABEL the legal object stores (`NDA`, `Contract review`); convert a code
  * with `requestTypeLabel` first. The submitter is the signed-in user. Files and templates
@@ -176,10 +193,10 @@ export function useCreateRequest() {
       }
       const envelope = await mutateAsync({
         data: {
-          context: LEGAL_CREATE_REQUEST.context,
-          id: LEGAL_CREATE_REQUEST.id,
+          context: LEGAL_CREATE_REQUEST_GATED.context,
+          id: LEGAL_CREATE_REQUEST_GATED.id,
           inputs: {
-            ...LEGAL_CREATE_REQUEST.storedInputs,
+            ...LEGAL_CREATE_REQUEST_GATED.storedInputs,
             parameters: {
               __internals__: internals(),
               // `only` still drops the keys left undefined, so a stored `{{ }}` template
