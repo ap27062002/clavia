@@ -98,7 +98,7 @@ export interface ListTableProps<T> {
 interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
   title: string
   newLabel: string
-  onNew?: () => void
+  onNew?: (e: React.MouseEvent<HTMLButtonElement>) => void
   /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
   module?: boolean
   children?: ReactNode
