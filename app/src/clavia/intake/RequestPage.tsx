@@ -104,7 +104,6 @@ const RIGHT = '<path d="M9 6l6 6-6 6"/>'
 const BACK = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
 const PLUS = '<path d="M12 6v12M6 12h12"/>'
 const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
-const AT = '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>'
 const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>'
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const CHEV_R = '<path d="M6 3.5 10.5 8 6 12.5"/>'
@@ -555,7 +554,7 @@ export default function RequestPage() {
   const [ask, setAsk] = useState('')
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
-    kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots' | 'at'
+    kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
     row?: TeamRow
     d?: IntakeDocument
   } | null>(null)
@@ -833,17 +832,6 @@ export default function RequestPage() {
   // the documents most recently worked on, newest version first
   const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
   const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
-  // who can be @mentioned: legal and the deal team, not you (the reference's people())
-  const mentionable = [
-    ...new Set(
-      [
-        ...index.members.filter((m) => m.side === 'legal').map((m) => m.full_name ?? ''),
-        ...(r.deal_team ?? []).map((p) => p.name),
-        assignee ?? '',
-        submitter ?? '',
-      ].filter((n) => n && n !== index.current?.full_name),
-    ),
-  ]
   const eventCtx = {
     me: index.current?.full_name,
     first: (submitter ?? 'the requester').split(/\s+/)[0]!,
@@ -979,7 +967,8 @@ export default function RequestPage() {
   const activityBody = (
     <>
       {/* Who sees it is chosen before the text (feat.intake-work.step.pick-reply), on the
-          reference's own switch (mx-seg); then its one line: write, @ someone, send. */}
+          reference's own switch (mx-seg); then its one line: write, send. No @: naming a
+          colleague waits on q.obj-lb-request-activity-mentions. */}
       <div className="rqx-say">
         <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
           <span className="mx-seg-thumb" aria-hidden="true" />
@@ -1014,10 +1003,7 @@ export default function RequestPage() {
             placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
             aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
-            onChange={(e) => {
-              setNote(e.target.value)
-              if ((e.nativeEvent as InputEvent).data === '@') setMenu({ anchor: e.currentTarget, kind: 'at' })
-            }}
+            onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault()
@@ -1025,18 +1011,6 @@ export default function RequestPage() {
               }
             }}
           />
-          <button
-            className="rqx-c-b"
-            type="button"
-            aria-label="Mention someone"
-            title="Mention Someone"
-            onClick={(e) => {
-              e.stopPropagation()
-              setMenu({ anchor: e.currentTarget, kind: 'at' })
-            }}
-          >
-            <I d={AT} size={15} />
-          </button>
           <button className="mx-rq-send" type="button" disabled={!note.trim() || posting} aria-label="Send" onClick={() => void say()}>
             <I d={SEND} size={13} />
           </button>
@@ -1455,27 +1429,6 @@ export default function RequestPage() {
               },
             ]
           })()}
-        />
-      )}
-      {menu?.kind === 'at' && (
-        <PopMenu
-          anchor={menu.anchor}
-          onClose={() => setMenu(null)}
-          items={mentionable.map((n) => ({
-            label: n,
-            run: () => {
-              const box = boxRef.current
-              const at = box ? box.selectionStart : note.length
-              const before = note.slice(0, at).replace(/@$/, '')
-              const next = `${before}@${n} ${note.slice(at)}`
-              setNote(next)
-              requestAnimationFrame(() => {
-                const c = before.length + n.length + 2
-                box?.focus()
-                box?.setSelectionRange(c, c)
-              })
-            },
-          }))}
         />
       )}
       {menu?.kind === 'dots' && (
