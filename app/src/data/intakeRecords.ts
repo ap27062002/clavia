@@ -1309,125 +1309,6 @@ export function useDocumentVersions(docs: RequestDocumentRow[] | undefined) {
   return { data }
 }
 
-// ─── Routing — Settings › Routing rules, evaluated by the screen ─────────────
-
-/** What a rule's conditions read about a new request. Codes, as the rules store them. */
-export interface RouteFacts {
-  type?: string
-  team?: string
-  paper?: string
-  source?: string
-  where?: string
-  title?: string
-  detail?: string
-  dealValue?: number
-}
-
-/**
- * The first rule that is on and whose every condition fits decides who has the request,
- * how it is handled and in how many working days it is due — the same reading as our
- * `intake.route_request`, plus the `on` switch Settings shows. Nothing fits: nobody has
- * it, a lawyer handles it, and the settings' default due days apply.
- *
- * The answer goes to Legal Intake | Create Request as its `route`, in the legal words.
- */
-export function routeByRules(
-  rules: RoutingRuleRow[],
-  index: MemberIndex,
-  facts: RouteFacts,
-  /**
-   * Whether the rule read was cut short — `hasMore` from `useRoutingRules`.
-   *
-   * It changes exactly ONE outcome, and only the words of it. Because the rules are tried
-   * in `rule_order` and the FIRST fit wins, reading the first N is already the right answer
-   * whenever any of those N fits: no unread rule could have won, since it sorts after one
-   * that did. The single case truncation can get wrong is "nothing fitted" — a rule past
-   * the cap might have fitted.
-   *
-   * The fallback itself stays the same, because it is the safe one either way: a human
-   * triages it. What must not stay the same is the sentence. "No routing rule fits" tells a
-   * lawyer the rules need a new entry; if the rules were simply not all read, that is a
-   * different problem with a different fix, and reporting the first as the second sends
-   * them to edit rules that may already be correct.
-   */
-  truncated = false,
-): {
-  rule: string
-  assigneeName?: string
-  handling: 'ai' | 'ai_then_lawyer' | 'lawyer'
-  dueIn?: number
-  say: string
-  fell: boolean
-} {
-  const has = (v: string | undefined, vals: string[]) => !!v && vals.some((x) => lc(x) === lc(v))
-  const words = lc(`${facts.title ?? ''} ${facts.detail ?? ''}`)
-  const holds = (c: RoutingRuleCondition) => {
-    const vals = (c.values ?? []).map((v) => String(v).trim()).filter(Boolean)
-    switch (lc(c.field)) {
-      case 'type':
-        return has(facts.type, vals)
-      case 'team':
-        return has(facts.team, vals)
-      case 'paper':
-        return has(facts.paper, vals)
-      case 'source':
-        return has(facts.source, vals)
-      case 'where':
-        return has(facts.where, vals)
-      case 'mentions':
-        return words !== '' && vals.some((v) => words.includes(lc(v)))
-      case 'value': {
-        const threshold = Number(vals[0])
-        return typeof facts.dealValue === 'number' && Number.isFinite(threshold) && facts.dealValue >= threshold
-      }
-      default:
-        return false
-    }
-  }
-  const hit = [...rules]
-    .filter((r) => r.on !== false)
-    .sort((a, b) => (a.rule_order ?? 0) - (b.rule_order ?? 0))
-    .find((r) => (r.conditions ?? []).every(holds))
-  if (!hit) {
-    // Same safe outcome, two different explanations — see `truncated` above.
-    return truncated
-      ? {
-          rule: 'The routing rules could not all be read',
-          handling: 'lawyer',
-          say: `More than ${ROUTING_RULE_LIMIT} routing rules exist, so not all of them were read, and none of the ones read fits this request. It waits unassigned for a lawyer to pick it up. The rules themselves may be fine.`,
-          fell: true,
-        }
-      : {
-          rule: 'No routing rule fits',
-          handling: 'lawyer',
-          say: 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.',
-          fell: true,
-        }
-  }
-  const assignee = hit.assign_to
-    ? (index.byId.get(hit.assign_to) ?? index.byKey.get(hit.assign_to))
-    : undefined
-  const assigneeName = assignee?.full_name ?? undefined
-  const dueIn = typeof hit.due_days === 'number' && hit.due_days > 0 ? hit.due_days : undefined
-  const name = hit.name ?? hit.rule_key
-  const said = [
-    `Routed by the “${name}” rule`,
-    assigneeName ? `assigned to ${assigneeName}` : 'left unassigned',
-    HANDLING_LABEL[hit.handling as keyof typeof HANDLING_LABEL]?.toLowerCase(),
-    dueIn ? `due in ${dueIn} working day${dueIn === 1 ? '' : 's'}` : undefined,
-  ]
-    .filter(Boolean)
-    .join(', ')
-  return {
-    rule: name,
-    assigneeName,
-    handling: toLegalHandling(hit.handling),
-    dueIn,
-    say: said,
-    fell: false,
-  }
-}
-
 /** The parties, for a request's Counterparty block and the list's search. */
 export function useCounterparties() {
   return useData<CounterpartyRow[]>('counterparties', 'storage', {
@@ -1485,7 +1366,9 @@ export function useWorkspace() {
  * reading the first N in order is the correct answer whenever any of them fits — an unread
  * rule sorts after one that already won and could not have changed the outcome. A pager
  * would add pages to a screen that has 8 rows and would not make routing more correct.
- * `routeByRules` takes `hasMore` instead and uses it for the one outcome it can affect.
+ * Routing itself is the server's since LB-113 (`Legal Intake | Route Request`, run by
+ * `Legal Intake | Create Request (gated)` on every submission); these rows are what the
+ * Settings and Channels screens show.
  */
 export const ROUTING_RULE_LIMIT = 200
 

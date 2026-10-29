@@ -22,7 +22,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-`Legal Intake | Create Request` makes a request from the New request form, or sends the assistant's chat draft to legal. It reads the type and the path, runs the routing rules, takes the next number from the settings row's counter, and writes the first two lines of the thread. Its page sits under legal-intake-settings because it writes that row's counter. It took over from the retired create and route pages (chg.2026-10-29.intake-moves-to-legal-objects); the rules the PM decided on those follow below with new ids.
+`Legal Intake | Create Request` makes a request from the New request form, or sends the assistant's chat draft to legal. It reads the type and the path, takes the next number from the settings row's counter, and writes the first two lines of the thread. Since LB-113 the app calls it through `Legal Intake | Create Request (gated)`, which then runs `Legal Intake | Route Request` on the new row, so the routing rules are run on the server and a route the screen sends is ignored; since LB-93 that wrapper also takes back a run that breaks part way. The assistant's own submit tool still calls `Legal Intake | Create Request` directly, so a chat draft submitted there is not routed this way. Its page sits under legal-intake-settings because it writes that row's counter. It took over from the retired create and route pages (chg.2026-10-29.intake-moves-to-legal-objects); the rules the PM decided on those follow below with new ids.
 
 ## 2. Rules
 
@@ -66,7 +66,7 @@ sources:
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits · The first routing rule that fits decides the owner, the handling and the due date
-**When** a request is submitted, **the system shall** take the first rule that is on and whose conditions all fit, or Everything else when none fits, and store who has it by name, how Clavia handles it, the rule's name, and a due date that many working days after it arrived, at five in the afternoon in the settings time zone.
+**When** a request is submitted, **the system shall** take the first routing rule that is on and whose conditions all fit, or leave it unassigned for a lawyer under the name No routing rule fits when none fits, and store who has it, how Clavia handles it, the rule's name, and a due date that many working days on, at five in the afternoon in the settings time zone. The screen's own route is not used.
 
 ```rule
 id: legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits
@@ -80,9 +80,10 @@ questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.an-nda-on-our-paper]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "The first rule that is"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "long due = dueAfter(received, dueIn, st)"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "req.ruleName = str(rt.rule)"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1966 "6ae3110f56c6807dc1e6dbdf"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1564 "Routing at submission"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:1030 "String NO_FIT = 'No routing rule fits'"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:1030 "the first fit in rule order wins"
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready · A chat draft goes to legal only when nothing blocks it
@@ -124,7 +125,7 @@ sources:
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.writes-two-lines · Submitting writes two lines: the ask and the routing
-**When** a request is submitted, **the system shall** write two thread lines: the person who asked submitting it, and Clavia's routing line.
+**When** a request is submitted, **the system shall** write two thread lines: the person who asked submitting it, and the routing line that names the rule. Create Request's own first routing line is taken out once Route Request has written the real one.
 
 ```rule
 id: legal-intake-settings.legal-intake-create-request.r.writes-two-lines
@@ -139,11 +140,12 @@ examples: [legal-intake-settings.legal-intake-create-request.x.an-nda-on-our-pap
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "acts << [who: submitter, ev: 'submit'"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "ruleLine = given.rule"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:1030 "ev: 'assign'"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:2345 "clavia"
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind · A run that cannot finish leaves nothing stored
-**If** a submission breaks part way, after something is already stored, **then the system shall** take back all of it — the request, its documents, its lines and its number — and tell the person it failed. Today the steps are separate writes and nothing undoes them.
+**If** a submission breaks part way, after something is already stored, **then the system shall** take back all of it — the request, its documents, its lines and its number — and tell the person it failed. Today the gated wrapper does this: it deletes the documents and lines that run wrote and the request it made, puts a submitted draft back as it was, and gives the number back when no later submission has taken the next one; a number claimed by a run that stopped before its row was stored is not given back.
 
 ```rule
 id: legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind
@@ -158,6 +160,8 @@ examples: [legal-intake-settings.legal-intake-create-request.x.a-failed-run]
 proofs: []
 sources:
   - pm:answers.md:18 "undo everything and tell the person the submission failed"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3798 "The submission failed, so nothing was kept"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3531 "properties_nextNumber"
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.a-date-the-person-asked-for-must-be-captured · A date the person asked for is resolved to a working day and kept as theirs
@@ -198,7 +202,7 @@ sources:
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request · A request already routed is not routed again by accident
-**If** routing is asked for again on a request it has already placed, **then the system shall** refuse and store nothing, unless a person asks for it again on purpose. Today routing runs once, inside the submission, and nothing sets `triaged`.
+**If** routing is asked for again on a request it has already placed, **then the system shall** refuse and store nothing, unless a person asks for it again on purpose. Today Route Request sets `triaged` and refuses a second run without `again`; the gated wrapper runs it once per submission, without `again`, and Create Request never sets `triaged`, so the first run is never refused.
 
 ```rule
 id: legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request
@@ -213,6 +217,7 @@ examples: [legal-intake-settings.legal-intake-create-request.x.two-at-once]
 proofs: []
 sources:
   - pm:answers.md:17 "a second run on a request that is already triaged refuses unless somebody asks for it again on purpose"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1971 "again"
 ```
 
 #### legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported · A threshold that is not a number is caught at the builder and at the run

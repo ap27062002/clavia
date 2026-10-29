@@ -151,7 +151,7 @@
       "kind": "automation",
       "id": "6adcfd7f230de622dde3affc",
       "name": "Legal Intake | Update Draft",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
@@ -262,23 +262,30 @@
     {
       "kind": "automation",
       "id": "6ae307518ca2527ac1dab5bb",
-      "name": null,
-      "version": null,
-      "stale": true
+      "name": "Legal Intake | Create Request (gated)",
+      "version": 6,
+      "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae30f909f98372f255c3544",
-      "name": null,
-      "version": null,
-      "stale": true
+      "name": "Legal Intake | Check Details",
+      "version": 1,
+      "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae3110f56c6807dc1e6dbdf",
-      "name": null,
-      "version": null,
-      "stale": true
+      "name": "Legal Intake | Route Request",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae34f098ca2527ac107ac01",
+      "name": "Legal Intake | QA test records (test only)",
+      "version": 0,
+      "stale": false
     },
     {
       "kind": "object",
@@ -4464,26 +4471,664 @@
       },
       "via": "storage write",
       "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the draft as it is before the submission"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the chat's draft as it is before the submission"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the draft's activity lines before the submission"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the draft's documents before the submission"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Create the request through Legal Intake | Create Request; routing is left to Route Request"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request"
+      },
+      "via": "call node",
+      "fields": [
+        "documentCount",
+        "error",
+        "id",
+        "number",
+        "request",
+        "warnings"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the documents now on the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Route the request on the server with Legal Intake | Route Request"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request"
+      },
+      "via": "call node",
+      "fields": [
+        "activity",
+        "assignee",
+        "assigneeName",
+        "due",
+        "dueIn",
+        "dueSource",
+        "errors",
+        "fell",
+        "handling",
+        "matched",
+        "number",
+        "ok",
+        "requestId",
+        "ruleKey",
+        "ruleName",
+        "say",
+        "triaged",
+        "truncated",
+        "warnings"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Find the request this run stored, by its received time"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read Create Request's provisional routing lines"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Delete the provisional routing line"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Mark who the request is delegated to"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the provisional routing lines after the clean-up"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the routed request to check delegatedTo"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the request as the broken run left it"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the request's activity lines"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the request's documents"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Delete the document"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Delete the activity line"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Write the draft's properties back as they were"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Remove the properties the run added"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Delete the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Give the number back, only if no later request has taken the next one"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the activity lines after the undo"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the documents after the undo"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae307518ca2527ac1dab5bb",
+        "name": "Legal Intake | Create Request (gated)",
+        "part": "node Read the request after the undo"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae30f909f98372f255c3544",
+        "name": "Legal Intake | Check Details",
+        "part": "node Read the request being acted on"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae30f909f98372f255c3544",
+        "name": "Legal Intake | Check Details",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae30f909f98372f255c3544",
+        "name": "Legal Intake | Check Details",
+        "part": "node Read the workspace request detail settings"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae30f909f98372f255c3544",
+        "name": "Legal Intake | Check Details",
+        "part": "node Read the documents already on the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae30f909f98372f255c3544",
+        "name": "Legal Intake | Check Details",
+        "part": "node Store what is still missing on the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request",
+        "part": "node Read the request being routed"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request",
+        "part": "node Read the intake settings, for the working-day arithmetic"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request",
+        "part": "node Read the rules that are switched on, in rule order, at most two hundred of them"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_routing_rule",
+        "name": "LB Routing Rule"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request",
+        "part": "node Write the owner, handling, rule and due date, and mark it triaged"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae3110f56c6807dc1e6dbdf",
+        "name": "Legal Intake | Route Request",
+        "part": "node Add the assign entry to the activity thread"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae34f098ca2527ac107ac01",
+        "name": "Legal Intake | QA test records (test only)",
+        "part": "node Create the QA draft request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae34f098ca2527ac107ac01",
+        "name": "Legal Intake | QA test records (test only)",
+        "part": "node Find the QA requests with this title prefix"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae34f098ca2527ac107ac01",
+        "name": "Legal Intake | QA test records (test only)",
+        "part": "node Delete its activity rows"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae34f098ca2527ac107ac01",
+        "name": "Legal Intake | QA test records (test only)",
+        "part": "node Delete its document rows"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae34f098ca2527ac107ac01",
+        "name": "Legal Intake | QA test records (test only)",
+        "part": "node Delete the request itself"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
     }
   ],
-  "unknown": [
-    {
-      "kind": "automation",
-      "id": "6ae307518ca2527ac1dab5bb",
-      "name": null,
-      "reason": "entity-not-cached"
-    },
-    {
-      "kind": "automation",
-      "id": "6ae30f909f98372f255c3544",
-      "name": null,
-      "reason": "entity-not-cached"
-    },
-    {
-      "kind": "automation",
-      "id": "6ae3110f56c6807dc1e6dbdf",
-      "name": null,
-      "reason": "entity-not-cached"
-    }
-  ]
+  "unknown": []
 }
