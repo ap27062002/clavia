@@ -21,16 +21,17 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import PopMenu from '@/clavia/chat/PopMenu'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
-import { ListFrom } from '@/clavia/shared/Menus'
+import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import {
   AssigneeButton,
   Due,
+  useAssign,
   FollowButton,
   StatusButton,
   daysUntil,
@@ -75,6 +76,9 @@ import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 
 type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
+
+/** A Deal Team row, and what its ⋯ Remove does: a deal-team remove, an unassign, or nothing. */
+type TeamRow = { name: string; role: string; remove: { userId: string } | 'assignee' | null }
 const TABS: [Tab, string][] = [
   ['summary', 'Overview'],
   ['docs', 'Documents'],
@@ -308,10 +312,13 @@ export default function RequestPage() {
 
   // Add-a-stakeholder (LB-92). `Legal Intake | Change Deal Team` identifies a person by
   // PLATFORM user id, so only a member row carrying one can be offered — see `teamCandidates`.
+  // Picked from the same mx-ap popover Clavia's prototype opens off its own "Add a
+  // stakeholder" pill (proto:src/modules-work.js:2349-2358) — `title`/`side` ride along
+  // from the member's own row, exactly as the prototype's pool carries them, rather than
+  // asking for them again on this screen.
   const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
-  const [addUser, setAddUser] = useState('')
-  const [addTitle, setAddTitle] = useState('')
-  const [addSide, setAddSide] = useState<'business' | 'legal'>('business')
+  const addTeam = useMenuAnchor()
+  const { assign, isPending: assigning } = useAssign()
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -410,7 +417,7 @@ export default function RequestPage() {
   const [note, setNote] = useState('')
   const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' } | null>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' | 'team'; row?: TeamRow } | null>(null)
 
   const docs = useMemo(
     () => readDocuments(docRows ?? [], versionRows ?? [], index),
@@ -700,30 +707,33 @@ export default function RequestPage() {
     </section>
   )
 
-  // One shape for every row, including `userId`. The assignee and the submitter deliberately
-  // carry none: they are not deal-team rows, nothing in `dealTeam` holds them, and
-  // `Change Deal Team` could not remove them. That absence is what decides whether a Remove
-  // is offered, so it is stated here rather than left to a union the renderer has to narrow.
-  const teamNames: { name: string; role: string; userId?: string }[] = [
-    ...(assignee ? [{ name: assignee, role: 'Has this request' }] : []),
-    ...(submitter ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}` }] : []),
-    // The deal team the legal request keeps, beside who has it and who asked.
-    // `title` and `side` are separate fields since LB-92, so both are shown: the title is
-    // what they do on this deal, the side is which side they are on, and collapsing them
-    // into one line lost which of the two you were looking at.
+  // Every row reads as Clavia's teamOf() does — name, then title — and every row has a ⋯.
+  // What its Remove can do differs, because the store keeps the three kinds apart:
+  //   * a deal-team row with a `user_id` → `Change Deal Team` remove
+  //   * the assignee → unassign, as Clavia's Remove does for the attorney
+  //     (proto:src/modules-work.js:2369 "removed … as assignee")
+  //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
+  //     Remove is shown but not pickable, with the reason as its tooltip
+  const memberTitle = (ref?: string | null) => (ref ? (index.byId.get(ref) ?? index.byKey.get(ref))?.title : undefined)
+  const teamNames: TeamRow[] = [
+    ...(assignee ? [{ name: assignee, role: memberTitle(r.assignee) || 'Has this request', remove: 'assignee' as const }] : []),
+    ...(submitter
+      ? [{ name: submitter, role: memberTitle(r.submitter) || `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}`, remove: null }]
+      : []),
     ...(r.deal_team ?? [])
       .filter((p) => p.name !== assignee && p.name !== submitter)
       .map((p) => ({
         name: p.name,
-        role: [p.title, p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : undefined]
-          .filter(Boolean)
-          .join(' · ') || 'Deal team',
-        // the handle a remove needs; absent on a row the store kept without one
-        userId: p.user_id,
+        role: p.title || (p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : 'Deal team'),
+        remove: p.user_id ? { userId: p.user_id } : null,
       })),
   ]
 
-  const changeTeam = async (op: 'add' | 'remove', userId: string) => {
+  const changeTeam = async (
+    op: 'add' | 'remove',
+    userId: string,
+    added?: { title?: string; side?: 'business' | 'legal' },
+  ) => {
     if (!r || !userId) return
     try {
       await changeDealTeam({
@@ -732,13 +742,9 @@ export default function RequestPage() {
         op,
         // `title` and `side` belong to an add; sending them on a remove would be noise the
         // automation has no use for.
-        ...(op === 'add' ? { title: addTitle.trim() || undefined, side: addSide } : {}),
+        ...(op === 'add' ? added : {}),
       })
       refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      if (op === 'add') {
-        setAddUser('')
-        setAddTitle('')
-      }
       toast.success(op === 'add' ? 'Added to the deal team.' : 'Removed from the deal team.')
     } catch (failure) {
       toast.error(
@@ -749,6 +755,24 @@ export default function RequestPage() {
             : 'They could not be removed from the deal team.',
         ),
       )
+    }
+  }
+
+  const teamRemove = (row: TeamRow): MenuEntry => {
+    const base = { label: 'Remove', icon: 'trash' as const, danger: true }
+    if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }
+    if (row.remove) {
+      const { userId } = row.remove
+      return { ...base, run: () => void changeTeam('remove', userId) }
+    }
+    return {
+      ...base,
+      disabled: true,
+      why:
+        row.name === submitter
+          ? 'They asked for this request, so they stay on it.'
+          : 'This person was saved without a user id, so they cannot be removed here.',
+      run: () => {},
     }
   }
 
@@ -927,85 +951,60 @@ export default function RequestPage() {
     ),
     details,
     team: (
-      <div className="rqp-people rqp-people--flat">
-        {teamNames.map((p) => (
-          <div key={p.name} className="rqp-pc">
-            <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
-            <span className="rqp-person-t">
-              <span className="rqp-pc-n">{p.name}</span>
-              <span className="rqp-pc-r">{p.role}</span>
-            </span>
-            {/* Remove only where the store kept a user id: that id IS the handle the
-                automation takes, so a row without one cannot be removed and must not
-                offer a button that would fail. Who HAS the request and who ASKED for it
-                are not deal-team rows and carry no id, so neither gets a Remove — they
-                are changed with the assignee control, not here. */}
-            {p.userId && (
+      <>
+        <div className="rqp-people rqp-people--flat">
+          {teamNames.map((p) => (
+            <div key={p.name} className="rqp-pc">
+              <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
+              <span className="rqp-person-t">
+                <span className="rqp-pc-n">{p.name}</span>
+                <span className="rqp-pc-r">{p.role}</span>
+              </span>
               <button
-                className="pb-btn"
+                className="br-dots rqp-pc-dots"
                 type="button"
-                disabled={teamPending}
-                onClick={() => void changeTeam('remove', p.userId!)}
+                aria-label={`More for ${p.name}`}
+                disabled={teamPending || assigning}
+                onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'team', row: p })}
               >
-                Remove
-              </button>
-            )}
-          </div>
-        ))}
-        {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
-        <div className="rqv">
-          <h3 className="rqv-h">Add a stakeholder</h3>
-          {teamCandidates.length === 0 ? (
-            // Not a failure, and worth saying rather than showing an empty picker: the
-            // automation takes a platform user id and most member rows have none.
-            <p className="pb-empty mx-alt">
-              {index.loading
-                ? 'Loading the team…'
-                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'}
-            </p>
-          ) : (
-            <div className="rqx-c-row flex-wrap gap-2">
-              <select
-                className="mt-ask-in"
-                value={addUser}
-                disabled={teamPending}
-                onChange={(e) => setAddUser(e.target.value)}
-              >
-                <option value="">Choose someone…</option>
-                {teamCandidates.map((m) => (
-                  <option key={m.platform_user_id} value={m.platform_user_id}>
-                    {m.full_name || m.email || m.member_key}
-                  </option>
-                ))}
-              </select>
-              <input
-                className="mt-ask-in"
-                placeholder="What they do on this deal, e.g. Account Executive"
-                value={addTitle}
-                disabled={teamPending}
-                onChange={(e) => setAddTitle(e.target.value)}
-              />
-              <select
-                className="mt-ask-in"
-                value={addSide}
-                disabled={teamPending}
-                onChange={(e) => setAddSide(e.target.value === 'legal' ? 'legal' : 'business')}
-              >
-                <option value="business">Business</option>
-                <option value="legal">Legal</option>
-              </select>
-              <button
-                className="pb-btn pb-btn--primary"
-                type="button"
-                disabled={teamPending || !addUser}
-                onClick={() => void changeTeam('add', addUser)}
-              >
-                {teamPending ? 'Saving…' : 'Add'}
+                {DOTS}
               </button>
             </div>
-          )}
+          ))}
+          {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
         </div>
-      </div>
+        {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
+            that opens the mx-ap people card, one click to add. Not a failure when nobody
+            qualifies — most member rows carry no platform user id, the id the automation
+            takes — so the pill still opens and says that instead of listing nobody. */}
+        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending} onClick={addTeam.toggle}>
+          <span className="rqp-addsh-ic">
+            <S d={PLUS_D} />
+          </span>
+          Add a stakeholder
+        </button>
+        {addTeam.anchor && (
+          <PeopleMenu
+            anchor={addTeam.anchor}
+            onClose={addTeam.close}
+            label="Add a stakeholder"
+            search="Find someone…"
+            empty={
+              index.loading
+                ? 'Loading the team…'
+                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'
+            }
+            rows={teamCandidates.map((m) => {
+              const n = m.full_name || m.email || m.member_key
+              return { key: m.platform_user_id!, name: n, sub: m.title, face: <Face name={n} className="pb-av mx-ap-av" /> }
+            })}
+            onPick={(id) => {
+              const m = teamCandidates.find((c) => c.platform_user_id === id)
+              void changeTeam('add', id, { title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business' })
+            }}
+          />
+        )}
+      </>
     ),
     activity: activityBody,
   }
@@ -1189,6 +1188,13 @@ export default function RequestPage() {
               run: () => setVi(i === latestI ? null : i),
             }))
             .reverse()}
+        />
+      )}
+      {menu?.kind === 'team' && menu.row && (
+        <PopMenu
+          anchor={menu.anchor}
+          onClose={() => setMenu(null)}
+          items={[teamRemove(menu.row)]}
         />
       )}
       {menu?.kind === 'dots' && (
