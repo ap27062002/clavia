@@ -37,7 +37,18 @@ export const MI = ({ g }: { g: GlyphKey }) => (
 
 export type MenuEntry =
   | { rule: true }
-  | { label: string; icon?: GlyphKey; keyHint?: string; danger?: boolean; more?: boolean; tick?: boolean; run: () => void }
+  | {
+      label: string
+      icon?: GlyphKey
+      keyHint?: string
+      danger?: boolean
+      more?: boolean
+      tick?: boolean
+      /** Shown but not pickable; `why` says what stops it, as the item's tooltip. */
+      disabled?: boolean
+      why?: string
+      run: () => void
+    }
 
 export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElement; items: MenuEntry[]; onClose: () => void }) {
   const el = useRef<HTMLDivElement>(null)
@@ -76,7 +87,10 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
             className={`menu-item${it.danger ? ' danger' : ''}`}
             type="button"
             role="menuitem"
+            aria-disabled={it.disabled || undefined}
+            title={it.why}
             onClick={() => {
+              if (it.disabled) return
               onClose()
               it.run()
             }}

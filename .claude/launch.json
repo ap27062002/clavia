@@ -8,6 +8,18 @@
         "prototype/dev-server.mjs"
       ],
       "port": 4325
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "app", "run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "clavia-main",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/Users/sujal.aggarwal/Desktop/clavia-main/dev-server.mjs", "4326"],
+      "port": 4326
     }
   ]
 }

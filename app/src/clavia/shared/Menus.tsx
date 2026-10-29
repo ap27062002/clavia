@@ -142,13 +142,21 @@ export interface PersonRow {
   face: ReactNode
   /** The one who has it: ticked, and not offered again. */
   on?: boolean
+  /** Shown under the name (mx-ap-r) and matched by `search` — a title or role, e.g. mxPersonPicker's `p.role`. */
+  sub?: string
 }
 
-/** The people card (mx-ap): a heading, one row per person, and a way to take it off them. */
+/**
+ * The people card (mx-ap): either a fixed heading (`head`/`sub`, mxAssignPicker's shape)
+ * or, with `search` set, the find-someone box mxPersonPicker opens instead
+ * (proto:src/modules-work.js:483-518) — no heading, a glass-icon input that filters `rows`
+ * by name and `sub` as you type. One row per person, and a way to take one off.
+ */
 export function PeopleMenu({
   anchor,
   head,
   sub,
+  search,
   rows,
   empty,
   remove,
@@ -157,8 +165,10 @@ export function PeopleMenu({
   label,
 }: {
   anchor: HTMLElement
-  head: string
+  head?: string
   sub?: string
+  /** Placeholder for the search box; set this to get mxPersonPicker's searchable shape. */
+  search?: string
   rows: PersonRow[]
   empty: string
   remove?: { label: string; run: () => void }
@@ -167,6 +177,9 @@ export function PeopleMenu({
   label: string
 }) {
   const el = usePopover(anchor, onClose, false)
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const shown = !search || !q ? rows : rows.filter((p) => `${p.name} ${p.sub ?? ''}`.toLowerCase().includes(q))
   return createPortal(
     <div
       ref={el}
@@ -176,17 +189,38 @@ export function PeopleMenu({
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => arrowKeys(e, '.mx-ap-row')}
     >
-      <div className="mx-ap-head">
-        <span className="mx-ap-t">
-          <span className="mx-ap-n">{head}</span>
-          {sub ? <span className="mx-ap-r">{sub}</span> : null}
-        </span>
-      </div>
+      {search ? (
+        <div className="mx-ap-head">
+          <span className="mx-ap-glass">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="M10.5 10.5 14 14" />
+            </svg>
+          </span>
+          <input
+            className="mx-ap-q"
+            type="text"
+            placeholder={search}
+            aria-label={search}
+            autoComplete="off"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+      ) : head ? (
+        <div className="mx-ap-head">
+          <span className="mx-ap-t">
+            <span className="mx-ap-n">{head}</span>
+            {sub ? <span className="mx-ap-r">{sub}</span> : null}
+          </span>
+        </div>
+      ) : null}
       <div className="mx-ap-list" role="listbox">
-        {rows.length === 0 ? (
-          <div className="mx-ap-none">{empty}</div>
+        {shown.length === 0 ? (
+          <div className="mx-ap-none">{rows.length === 0 ? empty : `No one matches “${query.trim()}”`}</div>
         ) : (
-          rows.map((p) => (
+          shown.map((p) => (
             <button
               key={p.key}
               className={`mx-ap-row${p.on ? ' is-on' : ''}`}
@@ -202,6 +236,7 @@ export function PeopleMenu({
               {p.face}
               <span className="mx-ap-t">
                 <span className="mx-ap-n">{p.name}</span>
+                {p.sub ? <span className="mx-ap-r">{p.sub}</span> : null}
               </span>
               <span className="mx-ap-tick">{p.on ? TICK : null}</span>
             </button>
