@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { ST_CONNECTORS, ST_HOW } from '@/clavia/data/settings'
 import { useConnectorStore } from '@/clavia/settings/connectorStore'
 import { Button } from '@/components/ui/button'
+import { useState } from 'react'
+import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { ArrowLeft, PlugZap } from 'lucide-react'
 
 export default function ConnectorDetailPage() {
@@ -56,11 +58,7 @@ export default function ConnectorDetailPage() {
           )}
         </div>
         <div className="flex-none">
-          {isOn && (
-            <Button variant="outline" onClick={() => disconnect(connector.id)}>
-              Disconnect
-            </Button>
-          )}
+          {isOn && <MoreMenu items={[{ label: `Disconnect ${connector.name}`, icon: 'trash', danger: true, run: () => disconnect(connector.id) }]} />}
           {isFix && <Button onClick={connect}>Reconnect {connector.name}</Button>}
           {isWait && <Button onClick={connect}>IT has done it · Sign in</Button>}
           {!isOn && !isWait && !isFix && <Button onClick={connect}>Connect {connector.name}</Button>}
@@ -130,5 +128,29 @@ function List({ label, items, muted }: { label: string; items: string[]; muted?:
         ))}
       </ul>
     </div>
+  )
+}
+
+/* a connected connector's actions, under the prototype's dots (settings.js: br-dots sx-more → menu()) */
+function MoreMenu({ items }: { items: MenuEntry[] }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <>
+      <button
+        className="br-dots sx-more"
+        type="button"
+        aria-label="More"
+        title="More Actions"
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        onClick={(e) => {
+          const el = e.currentTarget
+          setAnchor((a) => (a ? null : el))
+        }}
+      >
+        <MI g="dots" />
+      </button>
+      {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
+    </>
   )
 }

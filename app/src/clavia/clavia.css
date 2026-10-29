@@ -4817,3 +4817,38 @@ body[data-bare] .br-pane { display: none; }
 .mx-fpop-opt.is-zero .mx-fpop-t, .mx-fpop-opt.is-zero .mx-fpop-n { color: var(--text-faint); }
 .mx-fpop.is-one .mx-fpop-secs { padding-top: 6px; }
 .mx-fpop [hidden] { display: none !important; }
+
+/* ---- the role button and card (settings/MembersPage RoleButton): stRolePop, from settings.css ---- */
+.sx-role { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.sx-role:hover { background: var(--bg-sunk); color: var(--text); }
+.sx-role .mx-rule-pick-c { width: 12px; height: 12px; }
+.sx-rolepop { width: 320px; padding: 6px; }
+.sx-rolepop-o { display: grid; gap: 3px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.sx-rolepop-o:hover { background: var(--bg-sunk); }
+.sx-rolepop-o.is-on:hover { background: none; cursor: default; }
+.sx-rolepop-t { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.sx-rolepop-tick { display: grid; width: 15px; height: 15px; color: var(--text); }
+.sx-rolepop-tick svg { width: 15px; height: 15px; }
+.sx-rolepop-s { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+.sx-rolepop-l { display: grid; gap: 2px; }
+.sx-rolepop-a { display: grid; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.sx-rolepop-x { height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; color: var(--text); text-align: left; cursor: pointer; }
+.sx-rolepop-x:hover { background: var(--bg-sunk); }
+.sx-rolepop-x.is-danger { color: #B42318; }
+.sx-rolepop { width: 300px; }
+.sx-rolepop-o { display: flex; align-items: center; gap: 12px; padding: 9px 10px; }
+.sx-rolepop-g { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1px solid #E6E2DB; border-radius: 8px; color: var(--text); }
+.sx-rolepop-g .ico, .sx-rolepop-g svg { width: 16px; height: 16px; }
+.sx-rolepop-m { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.sx-rolepop-o .sx-rolepop-tick { flex: none; }
+.sx-rolepop-x { padding: 0 10px; }
+.sx-rolepop { width: 330px; }
+.sx-rolepop-o { align-items: flex-start; gap: 12px; padding: 10px 12px; }
+.sx-rolepop-g { width: 18px; height: 20px; border: 0; border-radius: 0; place-items: center; color: var(--text); }
+.sx-rolepop-g svg { width: 17px; height: 17px; }
+.sx-rolepop-o .sx-rolepop-tick { margin-top: 2px; }
+.sx-rolepop-x { padding: 0 12px; }
+.sx-rolepop-tick.is-off { visibility: hidden; }
+.sx-rolepop-g { width: 18px; height: 20px; }
+.sx-rolepop-g svg { width: 18px; height: 18px; }
+.sx-rolepop { width: 344px; }
