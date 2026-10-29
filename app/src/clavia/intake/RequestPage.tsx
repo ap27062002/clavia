@@ -412,7 +412,7 @@ export default function RequestPage() {
   const [note, setNote] = useState('')
   const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' } | null>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' | 'team'; userId?: string } | null>(null)
 
   const docs = useMemo(
     () => readDocuments(docRows ?? [], versionRows ?? [], index),
@@ -942,15 +942,17 @@ export default function RequestPage() {
                   automation takes, so a row without one cannot be removed and must not
                   offer a button that would fail. Who HAS the request and who ASKED for it
                   are not deal-team rows and carry no id, so neither gets a Remove — they
-                  are changed with the assignee control, not here. */}
+                  are changed with the assignee control, not here. The dots+menu shape
+                  (rqp-pc-dots) is Clavia's own (proto:src/modules-work.js:2365-2374). */}
               {p.userId && (
                 <button
-                  className="pb-btn"
+                  className="br-dots rqp-pc-dots"
                   type="button"
+                  aria-label={`More for ${p.name}`}
                   disabled={teamPending}
-                  onClick={() => void changeTeam('remove', p.userId!)}
+                  onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'team', userId: p.userId })}
                 >
-                  Remove
+                  {DOTS}
                 </button>
               )}
             </div>
@@ -1172,6 +1174,13 @@ export default function RequestPage() {
               run: () => setVi(i === latestI ? null : i),
             }))
             .reverse()}
+        />
+      )}
+      {menu?.kind === 'team' && menu.userId && (
+        <PopMenu
+          anchor={menu.anchor}
+          onClose={() => setMenu(null)}
+          items={[{ label: 'Remove', icon: 'trash', danger: true, run: () => void changeTeam('remove', menu.userId!) }]}
         />
       )}
       {menu?.kind === 'dots' && (
