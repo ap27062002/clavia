@@ -111,7 +111,10 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
   const { createRequest, isPending: creating } = useCreateRequest()
   const { addDocument, isPending: adding } = useAddLegalDocument()
-  const { data: rules, loading: rulesLoading } = useRoutingRules()
+  // `hasMore` is handed on to `routeByRules`. It cannot change WHICH rule wins — the first
+  // fit in `rule_order` wins and an unread rule sorts after it — but it does change what a
+  // "nothing fitted" answer is allowed to claim. See the `truncated` note on that function.
+  const { data: rules, loading: rulesLoading, hasMore: moreRules } = useRoutingRules()
   const index = useMemberIndex()
   const upload = useIntakeUpload('intake-request-form-their-paper')
   const refresh = useRefresh()
@@ -146,13 +149,18 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
         : 'drafting'
     const paper = files.length ? 'theirs' : 'ours'
     const me = index.current
-    const route = routeByRules(rules ?? [], index, {
-      type,
-      team: me?.team,
-      paper,
-      source: 'form',
-      title: title.trim(),
-    })
+    const route = routeByRules(
+      rules ?? [],
+      index,
+      {
+        type,
+        team: me?.team,
+        paper,
+        source: 'form',
+        title: title.trim(),
+      },
+      moreRules === true,
+    )
     let created
     try {
       created = await createRequest({

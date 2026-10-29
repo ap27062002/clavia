@@ -24,10 +24,14 @@ import {
   readRequestDetails,
   requestTypeCode,
   requestTypeLabel,
+  routeByRules,
   toLegalStatus,
   writeChannels,
   writeRequestDetails,
   LEGAL_OPEN_STATUSES,
+  ROUTING_RULE_LIMIT,
+  type MemberIndex,
+  type RoutingRuleRow,
 } from '@/data/intakeRecords'
 
 describe('parseJsonColumn', () => {
@@ -258,5 +262,69 @@ describe('the request type bridge', () => {
 
   it('hands back an unknown value rather than losing it', () => {
     expect(requestTypeCode('Something new')).toBe('Something new')
+  })
+})
+
+describe('routeByRules', () => {
+  // The index is consulted only to turn a rule's `assign_to` into a name, so an empty one
+  // covers every case below.
+  const noMembers: MemberIndex = {
+    byId: new Map(),
+    byKey: new Map(),
+    members: [],
+    loading: false,
+    error: undefined,
+  }
+  const rule = (over: Partial<RoutingRuleRow> & { rule_key: string }): RoutingRuleRow => ({
+    id: over.rule_key,
+    ...over,
+  })
+
+  it('takes the first rule in order that fits, not the first in the array', () => {
+    const rules = [
+      rule({ rule_key: 'late', rule_order: 9, conditions: [{ field: 'type', values: ['nda'] }] }),
+      rule({ rule_key: 'early', rule_order: 1, conditions: [{ field: 'type', values: ['nda'] }] }),
+    ]
+    expect(routeByRules(rules, noMembers, { type: 'nda' }).rule).toBe('early')
+  })
+
+  it('skips a rule that is switched off', () => {
+    const rules = [
+      rule({ rule_key: 'off', rule_order: 1, on: false, conditions: [{ field: 'type', values: ['nda'] }] }),
+      rule({ rule_key: 'on', rule_order: 2, conditions: [{ field: 'type', values: ['nda'] }] }),
+    ]
+    expect(routeByRules(rules, noMembers, { type: 'nda' }).rule).toBe('on')
+  })
+
+  it('falls back to a lawyer when nothing fits', () => {
+    const answer = routeByRules([], noMembers, { type: 'nda' })
+    expect(answer.fell).toBe(true)
+    expect(answer.handling).toBe('lawyer')
+    expect(answer.rule).toBe('No routing rule fits')
+  })
+
+  // The cap matters only here. A truncated read cannot change WHICH rule wins, because the
+  // first fit in `rule_order` wins and an unread rule sorts after it — so a hit reads the
+  // same either way. A MISS is the one answer a cut-short read can get wrong, and the two
+  // must not be worded alike: sending a lawyer off to edit rules that are already correct
+  // is the failure this guards.
+  it('reports a hit identically whether or not the read was cut short', () => {
+    const rules = [rule({ rule_key: 'nda', rule_order: 1, conditions: [{ field: 'type', values: ['nda'] }] })]
+    const whole = routeByRules(rules, noMembers, { type: 'nda' }, false)
+    const cut = routeByRules(rules, noMembers, { type: 'nda' }, true)
+    expect(cut).toEqual(whole)
+    expect(cut.fell).toBe(false)
+  })
+
+  it('does not claim no rule fits when the rules were not all read', () => {
+    const answer = routeByRules([], noMembers, { type: 'nda' }, true)
+    // still the safe outcome — a human triages it
+    expect(answer.fell).toBe(true)
+    expect(answer.handling).toBe('lawyer')
+    // but not the same claim
+    expect(answer.rule).not.toBe('No routing rule fits')
+    expect(answer.rule).toBe('The routing rules could not all be read')
+    expect(answer.say).toContain(String(ROUTING_RULE_LIMIT))
+    expect(answer.say).toContain('may be fine')
   })
 })
