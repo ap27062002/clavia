@@ -31,8 +31,8 @@ When I need something from legal and do not know what legal needs from me, I wan
 | id | step | screen control | action |
 |---|---|---|---|
 | feat.intake-submit.step.choose-way | choose how to ask | screen.intake-list.new-request | n/a: it opens one of the two ways and writes nothing |
-| feat.intake-submit.step.say-it | say what you need in your own words, or pick a starter | screen.intake-list.new-with-ai | n/a: the conversation fills a draft, and nothing is stored until it is submitted |
-| feat.intake-submit.step.submit-draft | submit the draft from the preview beside the conversation | screen.request-artifact.submit | n/a: it sends the words into the chat thread, and the turn that follows writes nothing stored, which is feat.intake-submit.scope.ai-path-writes-nothing-real |
+| feat.intake-submit.step.say-it | say what you need in your own words, or pick a starter | screen.intake-list.new-with-ai | chat-thread.request-thread |
+| feat.intake-submit.step.submit-draft | submit the draft from the preview beside the conversation, which sends a message into the conversation and does not itself file anything: feat.intake-submit.scope.ai-path-writes-nothing-real is why | screen.request-artifact.submit | chat-thread.ask |
 | feat.intake-submit.step.fill-form | fill the form in: title, paper, the other side and their address | screen.request-form.counterparty | n/a: nothing is stored until Submit |
 | feat.intake-submit.step.submit-form | submit the form | screen.request-form.submit | obj-lb-request.lb-intake-create-request |
 

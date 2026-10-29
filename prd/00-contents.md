@@ -29,10 +29,38 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 3 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 4 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
+
+## part-1-chat
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
+| [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
+| [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
+| [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
+| [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
+| [What a card under a reply leads to](part-1-chat/kinds-chat-artifact.md) | kind.chat-artifact | kinds | draft | 0 | 0 | 0 |
+| [Where a step, a result row or a citation says it went](part-1-chat/kinds-trace-source.md) | kind.trace-source | kinds | draft | 0 | 0 | 0 |
+| [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 9 | 2 | 3 |
+| [Close the canvas](part-1-chat/canvas/close.md) | canvas.close | action | draft | 4 | 0 | 0 |
+| [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 4 | 0 | 0 |
+| [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 3 | 0 | 0 |
+| [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 4 | 0 | 1 |
+| [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 6 | 1 | 0 |
+| [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 4 | 0 | 1 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 4 | 0 | 3 |
+| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 17 | 0 | 2 |
+| [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 3 | 0 | 0 |
+| [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
+| [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 6 | 0 | 0 |
+| [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | draft | 2 | 0 | 0 |
+| [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 0 | 0 |
+| [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 5 | 0 | 0 |
+| [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 2 |
 
 ## part-4-requests
 
@@ -64,6 +92,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
+| ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
 
 ## decisions
@@ -78,6 +107,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A request's documents stay out until file storage lands](decisions/dec.2026-10-28.intake-documents-out.md) | dec.2026-10-28.intake-documents-out | decision | agreed | 0 | 0 | 0 |
 | [Where the prototype is ahead of the app, the prototype is the target](decisions/dec.2026-10-28.prototype-is-the-target.md) | dec.2026-10-28.prototype-is-the-target | decision | agreed | 0 | 0 | 0 |
 | [A stakeholder is a row of its own, one per person per request, in the record that also holds a follower](decisions/dec.2026-10-28.stakeholder-is-a-person-row.md) | dec.2026-10-28.stakeholder-is-a-person-row | decision | agreed | 0 | 0 | 0 |
+| [A thing with no stored table gets a folder, and its id comes from the shape the code declares](decisions/dec.2026-10-29.a-thing-with-no-table.md) | dec.2026-10-29.a-thing-with-no-table | decision | agreed | 0 | 0 | 0 |
 | [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |
 | [Only the people on a request may post to its thread, and no code tests it](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
 | [A thread is ordered by time then by row id, and two entries in one millisecond may read in the wrong order](decisions/dec.2026-10-29.thread-order-is-time-then-row-id.md) | dec.2026-10-29.thread-order-is-time-then-row-id | decision | agreed | 0 | 0 | 0 |
+
+## conventions
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [How a money figure is shown, and what is behind it](conventions/money.md) | conv.money | conventions | draft | 4 | 1 | 0 |
+| [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |

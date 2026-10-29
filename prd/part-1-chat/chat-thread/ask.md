@@ -1,0 +1,825 @@
+---
+id: chat-thread.ask
+kind: action
+thing: chat-thread
+verb: domain
+title: Send a message in a conversation, and get the turn it runs
+who_may: [actor.lawyer, actor.requester]
+started_from: [screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit]
+started_by: []
+touches: []
+writes_fields: [chat-thread.f.messages, chat-thread.f.title]
+writes_history: []
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Send a message in a conversation, and get the turn it runs
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/chat-thread-ask.md](../../answers/chat-thread-ask.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Somebody sends a message into a conversation that is already open: it goes on the end of the turns,
+an empty reply goes on after it, and that reply is filled in over the next few seconds. **This is
+the one action in the book that chooses between the three AI flows**, and it chooses from the
+conversation's handle and nothing else (chat-thread.ask.r.dispatch-is-by-prefix). Two of the three
+flows write records that belong to other parts of this book; the third writes nothing but the reply
+it is drawing.
+
+Three controls start it. One is the box docked under the conversation. Another is a suggestion under
+a reply. The third is the Submit button on the request sitting in the canvas, which sends the words
+`Submit the request` as though somebody had typed them
+(`fe:clavia/intake/RequestArtifact.tsx:30 "ask(threadId, 'Submit the request')"`).
+
+Where the flows go. The playbook flow bumps a version on the prototype's playbook store and marks a
+clause in the canvas; what a playbook, a version and a clause change are belongs to part-2-playbooks,
+which is not written. The intake flow reads what was said into a request draft, looks the company
+up, asks for what is missing and in the end adds a request; the request itself and the action that
+creates it are part-4-requests' (obj-lb-request.lb-intake-create-request), and this page does not
+restate them. Neither flow's writes land in a record this book has a link row for, which is why
+section 4 has no rows.
+
+## 2. Rules
+
+#### chat-thread.ask.r.appends-and-runs · The message goes on the end, and a reply is started under it
+**When** somebody sends a message into an open conversation, **the system shall** add it to the end of that conversation's turns, add an empty reply after it marked as running, and begin filling that reply in.
+
+```rule
+id: chat-thread.ask.r.appends-and-runs
+ears: event
+uses: [chat-thread.f.messages]
+cases: []
+states: [chat-turn.s.running]
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.appends-and-runs]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:232 "append(threadId, { role: 'user', text })"
+  - fe:clavia/chat/chatStore.ts:233 "run(threadId, text)"
+  - fe:clavia/chat/chatStore.ts:185 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }"
+```
+
+#### chat-thread.ask.r.dispatch-is-by-prefix · Which flow answers is decided by the first letters of the handle
+**When** a turn runs, **the system shall** choose the flow that answers it from the conversation's handle alone: a handle beginning `pb-ses-` runs the playbook flow, a handle beginning `rq-ses-` runs the intake flow, and every other handle is answered by the written planner — and **shall** test nothing else, not what was asked, not what screen the conversation was started from, and not what the conversation already holds.
+
+```rule
+id: chat-thread.ask.r.dispatch-is-by-prefix
+ears: event
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.dispatch-is-by-prefix]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:188 "const pbId = pbIdOfThread(threadId)"
+  - fe:clavia/chat/chatStore.ts:190 "const draftId = draftIdOfThread(threadId)"
+  - fe:clavia/playbooks/playbookChat.ts:9 "export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)"
+  - fe:clavia/intake/draftStore.ts:41 "export const draftIdOfThread = (threadId: string) => (threadId.startsWith('rq-ses-') ? threadId.slice(7) : null)"
+```
+
+**The test is a string, in three places, and nobody chose it as a design.** Each of the two prefix
+tests is one line in the helper beside the flow it belongs to, and the request conversation's
+prefix is tested a third time, on its own, by the screen that puts the request in the canvas
+(`fe:clavia/chat/ThreadScreen.tsx:318 "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
+Two of those three cut seven characters off the front by a written number rather than by the length
+of the prefix, so a prefix could not be renamed without finding all three. Both the prefix and the
+number of characters are the kind of thing a reader would expect to find declared once, and they
+are not declared anywhere.
+
+#### chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever · A playbook conversation whose playbook is gone leaves the reply spinning
+**If** a turn runs in a playbook conversation and no playbook in the store has that id, **then the system shall** abandon the turn after the empty reply has already been added — leaving a reply marked as running with no step, no answer and no timer that will ever land, and no message to say so.
+
+```rule
+id: chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever
+ears: unwanted
+uses: [chat-turn.f.thinking]
+cases: [same-time]
+states: [chat-turn.s.running]
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:186 "set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, messages: [...x.messages, thinking] } : x)) }))"
+  - fe:clavia/chat/chatStore.ts:58 "const pb = usePlaybookStore.getState().playbooks.find((p) => p.id === pbId)"
+  - fe:clavia/chat/chatStore.ts:59 "if (!pb) return"
+```
+
+**The order is what makes this a trap rather than a refusal.** The empty reply is added before the
+flow is chosen, so by the time the playbook flow discovers it has no playbook the conversation
+already shows a turn in progress. Nothing clears it: the flag is only ever cleared by a timer that
+this path never sets. And because the box refuses a typed message while any reply in the
+conversation is running (chat-thread.ask.r.one-typed-message-at-a-time), that conversation becomes
+unusable by typing from then on — the only way to send anything else into it is a suggestion under
+an earlier reply.
+
+#### chat-thread.ask.r.a-project-or-template-conversation-has-no-flow · A project's chat and a template's draft look like flows and are not
+**When** a turn runs in a conversation opened from a project or from a template, **the system shall** answer it with the written planner, which reads nothing of that project and nothing of that template — because only two prefixes are tested, and neither of those two conversations carries one of them.
+
+```rule
+id: chat-thread.ask.r.a-project-or-template-conversation-has-no-flow
+ears: event
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.a-project-or-template-conversation-has-no-flow]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:193 "const turn = planTurn(prompt)"
+  - fe:clavia/projects/ProjectPage.tsx:45 "id: `proj-ses-${p.id}-${c.id}`,"
+  - fe:clavia/templates/TemplatePage.tsx:265 "id: `tpl-ses-${pbUid('draft')}`,"
+```
+
+Both conversations arrive with an opening exchange their own screen wrote, which reads as though
+the project or the template had been taken in. The second question asked in either is answered by
+the written planner on the words alone, so a follow-up about a project's own documents is answered
+out of the planner's eight written plans or its written fallback. This is filed for the developers
+as `f.chat-project-and-template-threads-have-no-flow`; what the book records is that the two
+prefixes look like flow prefixes and are not.
+
+#### chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches · The written planner picks the first plan whose pattern matches
+**When** the written planner answers a turn, **the system shall** put the message into lower case, take the first of eight written plans whose pattern it matches, and use a ninth written answer when it matches none.
+
+```rule
+id: chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches
+ears: event
+uses: [chat-thread.f.messages]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.the-plan-is-the-first-written-one-that-matches]
+proofs: []
+sources:
+  - fe:clavia/chat/planner.ts:228 "const q = prompt.toLowerCase()"
+  - fe:clavia/chat/planner.ts:229 "return (PLANS.find((p) => p.match.test(q))?.turn ?? FALLBACK)"
+  - fe:clavia/chat/planner.ts:40 "const PLANS: { match: RegExp; turn: Turn }[] = ["
+```
+
+Order decides, and the patterns overlap. A message naming Acme matches the first plan if it also
+names replying and the second otherwise; a message naming a renewal notice matches the notice plan
+unless it names signing first, which the plan above it takes. So the answer a person gets can turn
+on which of two words they used and in which order they put them, and nothing on screen suggests
+that is what happened.
+
+#### chat-thread.ask.r.the-trace-is-written-into-the-code · Every step, result and citation in a planned reply is a sentence somebody typed
+**When** the written planner answers a turn, **the system shall** show a trace whose every step, every result row, every count, every citation and every suggestion is a value written into the code beside that plan, and **shall** make no call of any kind — nothing is searched, nothing is read, and no system named in the trace is reached.
+
+```rule
+id: chat-thread.ask.r.the-trace-is-written-into-the-code
+ears: event
+uses: [chat-turn.f.steps, chat-turn.f.cites, chat-turn.f.suggest]
+cases: [outside]
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.the-trace-is-written-into-the-code]
+proofs: []
+sources:
+  - fe:clavia/chat/planner.ts:2 "// planFor / answerFor (app.js). There is no model behind this yet: a plan is"
+  - fe:clavia/chat/planner.ts:21 "rows: ["
+  - fe:clavia/chat/planner.ts:27 "{ source: 'skill', query: 'Negotiation reply — position first, one offer, no new promises', count: 'applied' },"
+  - fe:clavia/chat/planner.ts:80 "cites: [{ source: 'sharepoint', title: 'Signing authority matrix 2026.xlsx', label: 'Signing matrix' }],"
+```
+
+This is the rule that keeps the rest of the part honest, so it is worth being exact about what the
+trace is. It is a true record of nothing: a step that says it searched iManage names iManage, draws
+iManage's logo, lists three documents and says how many it found, and iManage was not contacted.
+Twenty-two systems can be named this way and every one of them is unreachable — see
+[kind.trace-source](../kinds-trace-source.md). The code gives its own reason for the trace looking
+like work rather than like one fixed list: *one fixed trace under every answer is the tell that
+nothing was looked up* (`fe:clavia/chat/planner.ts:4 "things, because one fixed trace under every answer is the tell that nothing"`).
+
+#### chat-thread.ask.r.the-fallback-says-it-found-nothing · An unmatched message is answered by an answer that admits it found nothing
+**When** a message matches none of the written plans, **the system shall** answer it with the written fallback, which says that nothing in the company's own playbooks or vaults answers the question directly, names the one playbook it always names, and asks for a contract or a counterparty.
+
+```rule
+id: chat-thread.ask.r.the-fallback-says-it-found-nothing
+ears: event
+uses: [chat-thread.f.messages]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.the-fallback-says-it-found-nothing]
+proofs: []
+sources:
+  - fe:clavia/chat/planner.ts:207 "const FALLBACK: Turn = {"
+  - fe:clavia/chat/planner.ts:222 "Nothing in our playbooks or vaults answers that directly."
+  - fe:clavia/chat/planner.ts:219 "{ source: 'think', query: 'Nothing in our paper answers it directly.' },"
+```
+
+It is the most truthful reply in the part, and it is still a written one: the three steps above it
+claim a search of the company's own paper, a search of the web and a piece of reasoning, and the
+playbook it names is always the same one.
+
+#### chat-thread.ask.r.one-typed-message-at-a-time · A typed message is refused while the reply is still running
+**While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+
+```rule
+id: chat-thread.ask.r.one-typed-message-at-a-time
+ears: complex
+uses: [chat-turn.f.thinking]
+cases: [same-time]
+states: [chat-turn.s.running]
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.one-typed-message-at-a-time]
+proofs: []
+sources:
+  - fe:clavia/chat/ThreadScreen.tsx:342 "const busy = thread.messages.some((m)"
+  - fe:clavia/chat/ThreadScreen.tsx:418 "toast('Clavia is still answering — send that once it lands.')"
+  - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
+```
+
+#### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
+**While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
+
+```rule
+id: chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs
+ears: complex
+uses: [chat-turn.f.suggest, chat-turn.f.thinking]
+cases: [same-time]
+states: [chat-turn.s.running]
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
+proofs: []
+sources:
+  - fe:clavia/chat/ThreadScreen.tsx:321 "const onAsk = (t: string) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:324 "if (thread) ask(thread.id, t)"
+  - fe:clavia/chat/ThreadScreen.tsx:187 "{m.suggest?.length && !suggestUsed ? ("
+```
+
+Suggestions are not cleared from older replies when a newer turn starts: each reply keeps its own
+set until one of that set is pressed, and then the whole set goes. So what bounds the number of
+replies that can run together is not how many chips are on screen but how many **earlier replies
+still have an unpressed set** — one extra run per reply, never two from the same one. The timed runs
+then draw into different positions of the same list at once, which nothing prevents and nothing
+explains on screen.
+
+#### chat-thread.ask.r.the-pace-is-a-display-decision · The reply is spread out on a clock that starts nothing
+**When** the written planner answers a turn, **the system shall** space the reply out on four fixed waits — before the first step goes out, while it is out, after it lands, and before the answer — and **shall** do nothing at each wait but draw the next line, since there is nothing running for it to wait on.
+
+```rule
+id: chat-thread.ask.r.the-pace-is-a-display-decision
+ears: event
+uses: [chat-turn.f.steps, chat-turn.f.thinking]
+cases: [time]
+states: [chat-turn.s.running]
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.the-pace-is-a-display-decision]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:19 "the pace is a design decision: a run you cannot read is not a trace. */"
+  - fe:clavia/chat/chatStore.ts:21 "lead: 1400, // before the first call goes out"
+  - fe:clavia/chat/chatStore.ts:195 "turn.steps.forEach((step, i) => {"
+  - fe:clavia/chat/chatStore.ts:204 "at += PACE.answer"
+```
+
+The waits are 1400, 2800 and 1500 milliseconds per step and 1200 before the answer, so a reply with
+three steps takes about fifteen and a half seconds from the moment somebody presses send. No actor of this
+book is a timer because of this: the four schedules do not start any work, and nothing is waiting on
+them but the drawing.
+
+#### chat-thread.ask.r.pills-are-flattened-into-the-text · The pills above the box become words in front of the message
+**When** a message is sent with pills set above the box, **the system shall** join their labels in a fixed order into one line, put that line in front of the typed words, send the two as a single message, and keep no record of what any pill was.
+
+```rule
+id: chat-thread.ask.r.pills-are-flattened-into-the-text
+ears: event
+uses: [chat-turn.f.text]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
+proofs: []
+sources:
+  - fe:clavia/chat/Composer.tsx:240 "const m = sorted.length ? sorted.map((p) => p.label).join"
+  - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
+  - fe:clavia/chat/Composer.tsx:243 "setPills([])"
+  - fe:clavia/chat/Composer.tsx:113 "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
+```
+
+A pill is one of five kinds — something to make, a colleague or agent, a skill, a project, or a
+source such as the web — and none of the five is a thing or even a field of one, because after this
+line is composed they are all thrown away. The two source pills are no exception: ticking Web search
+or Deep research puts `Web search` or `Deep research` into that same line of labels and does nothing
+else at all, and both ticks are cleared with the pills once the message has gone
+(`fe:clavia/chat/Composer.tsx:158 "(['web', 'deep'] as const).filter((k) => srcs[k])"`,
+`fe:clavia/chat/Composer.tsx:244 "setSrcs({ web: false, deep: false })"`). What is left of a choice of agent or skill is its name in
+the first few words of what the person is recorded as having said. The names a pill can carry are
+written lists in the box itself: six skills, seven agents and the seeded projects.
+
+#### chat-thread.ask.r.pills-with-an-empty-box-still-send · Pills alone are a message, with nothing after the dash
+**If** the box holds no words but at least one pill is set, **then the system shall** send the message anyway, as the pill line followed by a dash and nothing else, and **shall** pass that to the flow as the whole of what was asked.
+
+```rule
+id: chat-thread.ask.r.pills-with-an-empty-box-still-send
+ears: unwanted
+uses: [chat-turn.f.text]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.pills-with-an-empty-box-still-send]
+proofs: []
+sources:
+  - fe:clavia/chat/Composer.tsx:239 "if (!t && !sorted.length) return"
+  - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
+  - fe:clavia/chat/Composer.tsx:162 "const canSend = !!text.trim() || sorted.length > 0"
+```
+
+So a person who picks an agent from the plus menu and presses send without typing has asked
+`NDA Reviewer — `, and the written planner matches that against its eight patterns like any other
+message. The box's send is enabled in exactly this state, so nothing on screen discourages it.
+
+#### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Picking a model changes the button and nothing else
+**When** somebody picks one of the six models offered beside the box, **the system shall** change the words on the button and **shall** carry the choice no further, because the code that sends a message does not read it and no turn records which model answered.
+
+```rule
+id: chat-thread.ask.r.the-model-choice-never-reaches-the-turn
+ears: event
+uses: [chat-turn.f.text]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.chat-model-picker-does-nothing]
+examples: [chat-thread.ask.x.the-model-choice-never-reaches-the-turn]
+proofs: []
+sources:
+  - fe:clavia/chat/Composer.tsx:146 "const [model, setModel] = useState('auto')"
+  - fe:clavia/chat/Composer.tsx:499 "{MODELS.find((m) => m.id === model)!.n}"
+  - fe:clavia/chat/Composer.tsx:237 "const submit = () => {"
+```
+
+Some boxes offer no model at all. The menu is drawn only when the box was not asked to leave it
+out, and a project's own ask box is asked to leave it out, on the grounds that one thing is
+answering there (`fe:clavia/chat/Composer.tsx:486 "{!noModel && <div"`,
+`fe:clavia/chat/Composer.tsx:129 "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
+What answers a project's conversation is the written planner either way, so the box that hides the
+picker is the honest one.
+
+The choice dies with the box, which is thrown away and built again whenever a different conversation
+is opened (`fe:clavia/chat/ThreadScreen.tsx:412 "key={thread.id}"`), so it does not even last
+across conversations. Meanwhile the chip under every reply prices that reply at one of two written
+tiers (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and one of the two carries
+the name of a model this picker offers — which turns an inert control into a misleading one, for the
+reason set out on conv.money.r.nothing-meters-a-money-figure-in-the-chat.
+
+#### chat-thread.ask.r.the-apps-menu-connects-nothing · Ticking an app in the box connects nothing and scopes nothing
+**When** somebody ticks or unticks one of the five apps in the box's Apps menu, **the system shall** change the tick and the count of connected apps beside it and nothing else — the tick is read by nothing outside that menu, it reaches no message, and it is forgotten when the box is thrown away.
+
+```rule
+id: chat-thread.ask.r.the-apps-menu-connects-nothing
+ears: event
+uses: [chat-turn.f.text]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.chat-apps-toggles-connect-nothing]
+examples: [chat-thread.ask.x.the-apps-menu-connects-nothing]
+proofs: []
+sources:
+  - fe:clavia/chat/Composer.tsx:142 "const [apps, setApps] = useState(APPS)"
+  - fe:clavia/chat/Composer.tsx:327 "onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}"
+  - fe:clavia/chat/Composer.tsx:374 "const appCount = apps.filter((a) => a.on).length"
+  - fe:clavia/chat/Composer.tsx:465 "{appCount ? `${appCount} connected` : ''}"
+```
+
+The word on screen is the problem rather than the tick. *Connected* is a claim about the workspace,
+and four of the five apps begin ticked, so a person reading the menu is told the company is
+connected to four systems that nothing in the app has ever reached. The same five names appear in
+the trace of a written reply as systems that were searched, which makes the claim read as confirmed.
+
+#### chat-thread.ask.r.a-create-pill-only-changes-the-words · Choosing something to create adds words and a prompt, and makes nothing
+**When** somebody chooses Document, Presentation, Sheet, App or Routine from the box, **the system shall** add a pill saying what is to be made and change the box's prompt to ask for the detail it would need, and **shall** make nothing and reserve nothing — the choice reaches the turn only as the words in front of the message.
+
+```rule
+id: chat-thread.ask.r.a-create-pill-only-changes-the-words
+ears: event
+uses: [chat-turn.f.text]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.a-create-pill-only-changes-the-words]
+proofs: []
+sources:
+  - fe:clavia/chat/Composer.tsx:479 "addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })"
+  - fe:clavia/chat/Composer.tsx:96 "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
+  - fe:clavia/chat/Composer.tsx:393 "placeholder={hinted?.hint ?? placeholder}"
+```
+
+#### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation
+**If** a suggestion reads the word open followed by a request number, **then the system shall** go to that request's page instead of sending the suggestion as a message, so no turn is added and no reply runs.
+
+```rule
+id: chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead
+ears: unwanted
+uses: [chat-turn.f.suggest]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead]
+proofs: []
+sources:
+  - fe:clavia/chat/ThreadScreen.tsx:322 "const open = /^open (rq-\d+)$/i.exec(t.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:323 "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
+  - fe:clavia/chat/chatStore.ts:116 "Submitted. **${id}** is with legal now"
+```
+
+The test is on the words of the suggestion and not on what produced it, so it is the one place in
+the part where what a reply says changes what pressing it does. The intake flow is what produces
+such suggestions, and the request it names is in a browser store that nothing outside this visit can
+read, so the page it leads to is a page for a record that will not be there after a reload.
+
+#### chat-thread.ask.r.the-intake-flow-renames-the-conversation · The intake flow writes the draft's own title over the conversation's name
+**When** a turn in a request conversation works out a title for the draft, **the system shall** write that title over the conversation's name, so the name in the header and in the rail changes part way through the conversation without anybody renaming it.
+
+```rule
+id: chat-thread.ask.r.the-intake-flow-renames-the-conversation
+ears: event
+uses: [chat-thread.f.title]
+cases: [part-done]
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.ask.x.the-intake-flow-renames-the-conversation]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:177 "if (d.title) set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, title: d.title! } : x)) }))"
+  - fe:clavia/chat/chatStore.ts:240 "title: 'New request',"
+```
+
+## 3. Examples
+
+```example
+id: chat-thread.ask.x.appends-and-runs
+rules: [chat-thread.ask.r.appends-and-runs]
+case: n/a: a plain behaviour, not a case
+states: [chat-turn.s.running]
+given:
+  - Ana has a conversation with four turns in it
+when: Ana sends "and what about termination?"
+then:
+  - her message is the fifth turn
+  - an empty reply is the sixth, marked as running, with its trace open
+  - the conversation scrolls to the bottom
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.dispatch-is-by-prefix
+rules: [chat-thread.ask.r.dispatch-is-by-prefix]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has three conversations open in turn: one handled pb-ses-dpa, one handled rq-ses-request-draft-k31, and one handled live-2
+when: Ana sends the words "what is our position on audits?" into each of the three
+then:
+  - the first is answered by the playbook flow, which looks for a change to make to the DPA playbook
+  - the second is answered by the intake flow, which reads the words into the draft and asks for the next thing
+  - the third is answered by the written planner, which matches the word audit and gives its written DPA answer
+  - the same words got three different answers, and the only thing that differed was the handle
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-project-or-template-conversation-has-no-flow
+rules: [chat-thread.ask.r.a-project-or-template-conversation-has-no-flow]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana opens a chat inside the Northwind project, which arrives with an opening exchange about the project
+when: Ana asks "which of these documents is the riskiest?"
+then:
+  - the answer comes from the written planner, which matched none of its plans and used the fallback
+  - the reply says nothing in the playbooks or vaults answers that directly
+  - nothing of the Northwind project was read, and the project's own documents were never looked at
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-plan-is-the-first-written-one-that-matches
+rules: [chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana is in a conversation with no flow prefix
+when: Ana sends "write back to Dana about the cap", and then, separately, "what does Acme's cap say?"
+then:
+  - the first gets the drafted-reply answer, because it names writing back and names the cap
+  - the second gets the four-changes answer, because it names Acme but not writing back
+  - neither question was read: each matched a pattern, and the pattern decided the whole reply
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-trace-is-written-into-the-code
+rules: [chat-thread.ask.r.the-trace-is-written-into-the-code]
+case: outside
+states: []
+given:
+  - the company has no connector to iManage set up anywhere, and the browser is offline
+when: Ana asks about Brightline's renewal
+then:
+  - the trace shows a step that searched iManage, with its logo, and lists three documents and their dates
+  - the reply names a notice deadline of 16 October 2026
+  - no request left the browser, so none of it came from iManage, and being offline changed nothing
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-fallback-says-it-found-nothing
+rules: [chat-thread.ask.r.the-fallback-says-it-found-nothing]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana is in a conversation with no flow prefix
+when: Ana asks "what is our policy on employee share options?"
+then:
+  - the reply says nothing in the playbooks or vaults answers that directly, and names the SaaS playbook
+  - it asks her to name the contract or the counterparty
+  - the trace above it still claims a search of the company's paper and a search of the web
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.one-typed-message-at-a-time
+rules: [chat-thread.ask.r.one-typed-message-at-a-time]
+case: same-time
+states: [chat-turn.s.running]
+given:
+  - Ana has just sent a message and the reply is three seconds into its run
+when: Ana types a second message and presses send
+then:
+  - nothing is added to the conversation
+  - her words are still in the box, so she does not have to type them again
+  - a message says Clavia is still answering
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs
+rules: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs]
+case: same-time
+states: [chat-turn.s.running]
+given:
+  - Ana's conversation has an earlier reply whose two suggestions are still on screen
+  - she has just sent a new message, and its reply is running
+when: Ana presses one of the older reply's suggestions
+then:
+  - it is taken, added as the next turn, and a second reply starts under it
+  - two replies are now running in the same conversation, drawing into two different positions
+  - the box would have refused the same words, and the suggestion did not
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-pace-is-a-display-decision
+rules: [chat-thread.ask.r.the-pace-is-a-display-decision]
+case: time
+states: [chat-turn.s.running]
+given:
+  - Ana asks something that matches a plan with three steps
+when: Ana presses send and watches
+then:
+  - the first step appears after about a second and a half and sits there as if it were working
+  - each step takes about four and a half seconds in all, and the answer lands about fifteen and a half seconds after she pressed send
+  - nothing was waiting on anything: every one of those waits was only a wait before the next line was drawn
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.pills-are-flattened-into-the-text
+rules: [chat-thread.ask.r.pills-are-flattened-into-the-text]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has set a skill pill reading Negotiation reply and an agent pill reading NDA Reviewer
+when: Ana types "the Kestrel cap" and presses send
+then:
+  - her turn reads as the two pill names, then a dash, then the words she typed
+  - nothing anywhere records that one of them was a skill and the other an agent
+  - the box is emptied of both pills, and the next message carries neither
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever
+rules: [chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever]
+case: same-time
+states: [chat-turn.s.running]
+given:
+  - Ana is in a playbook conversation whose playbook is not in the seeded store the flow searches
+when: Ana sends "drop the audit clause" and waits, then types something else and presses send
+then:
+  - an empty reply appears under her message, marked as running, and stays that way for as long as the tab is open
+  - no step is ever drawn and no answer ever lands, and nothing says anything went wrong
+  - her second message is refused, because the box refuses while that reply is running
+  - the only way she can send anything else into that conversation is a suggestion under an earlier reply
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.pills-with-an-empty-box-still-send
+rules: [chat-thread.ask.r.pills-with-an-empty-box-still-send]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana picks NDA Reviewer from the plus menu, so one pill sits above an empty box
+when: Ana presses send without typing anything
+then:
+  - the message is taken, and her turn reads NDA Reviewer followed by a dash and nothing
+  - that whole string is what the written planner matches its patterns against
+  - the send button was enabled the moment the pill was added, so nothing warned her
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-model-choice-never-reaches-the-turn
+rules: [chat-thread.ask.r.the-model-choice-never-reaches-the-turn]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana picks Qwen 3 in the box, which the menu describes as staying inside her own network
+when: Ana sends a message, reads the reply, and opens a different conversation
+then:
+  - the reply is the same written one she would have got on any other choice
+  - nothing on the turn says which model answered
+  - the button in the other conversation reads Auto again, because the choice went with the box
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-apps-menu-connects-nothing
+rules: [chat-thread.ask.r.the-apps-menu-connects-nothing]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - the Apps menu shows four of its five apps ticked and reads 4 connected
+when: Ana unticks SharePoint, sends a message, and opens the menu again in another conversation
+then:
+  - the menu read 3 connected while she was there
+  - her message and its reply are the same as they would have been with SharePoint ticked
+  - the menu in the other conversation reads 4 connected again
+  - nothing in Settings changed, and no system was ever connected or disconnected
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-create-pill-only-changes-the-words
+rules: [chat-thread.ask.r.a-create-pill-only-changes-the-words]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana chooses Document from the box's Create list
+when: Ana reads the box, types "a side letter for Kestrel" and sends it
+then:
+  - the box had asked her what the document was about and who reads it
+  - her turn reads as the words Create document, then a dash, then what she typed
+  - no document exists anywhere afterwards, and the reply is whichever written plan her words matched
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead
+rules: [chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has submitted a request in a chat and the reply offers a suggestion reading Open RQ-1053
+when: Ana presses it
+then:
+  - the conversation is left for that request's page, and nothing is added to the conversation
+  - after a reload the same press lands on a page for a request that is not there
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.the-intake-flow-renames-the-conversation
+rules: [chat-thread.ask.r.the-intake-flow-renames-the-conversation]
+case: part-done
+states: []
+given:
+  - Roger started Submit with AI, so the conversation is called New request
+when: Roger describes an NDA with Northwind and the turn works out a title for the draft
+then:
+  - the conversation is called by the draft's title in the header and in the rail
+  - Roger did not rename it and was not told it had been renamed
+  - a name he had typed himself earlier would have been written over in the same way
+proof: none
+```
+
+## 4. Ripple
+None: this action changes no link row of this book. What its two flows write lands outside the part
+and outside any link it has: the playbook flow writes a playbook version, which is part-2-playbooks
+and not written, and the intake flow writes a request draft and then a request, whose own records and
+actions are part-4-requests'. The one link the conversation holds into a draft,
+chat-thread.l.draft, is written when the conversation is made and never again, so no turn changes it.
+
+## 5. People part way through
+| id | state or kind | answer | what happens to the person | rule | status | source |
+|---|---|---|---|---|---|---|
+| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | somebody who sends a typed message while the reply is still running is refused, keeps their words and is told to wait; the same words pressed as a suggestion under an older reply are taken instead, and two replies then run together | chat-thread.ask.r.one-typed-message-at-a-time | today | see chat-thread.ask.r.one-typed-message-at-a-time |
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| chat-thread.ask.k.same-time | same-time | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs |
+| chat-thread.ask.k.copy | copy | n/a: nothing copies a turn or a conversation, so there is nothing for a copy to carry |
+| chat-thread.ask.k.outside | outside | chat-thread.ask.x.the-trace-is-written-into-the-code |
+| chat-thread.ask.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.ask.k.time | time | chat-thread.ask.r.the-pace-is-a-display-decision |
+| chat-thread.ask.k.part-done | part-done | chat-thread.ask.r.the-intake-flow-renames-the-conversation |
+
+A half-finished turn is worth naming even though every field this action writes is the
+conversation's own. The two flows reach further than that: a run of the intake flow renames the
+conversation, patches the draft and may add a request, and a run of the playbook flow bumps a
+version and marks a clause, all of them on separate timers. Nothing holds those together and nothing
+rolls any of them back, so a conversation deleted or a page closed part way through leaves whichever
+of them had already fired — with the one certainty that the reply they were drawing into is gone
+(chat-thread.remove.r.takes-its-turns).
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | true of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
+| chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
+| chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have | chat-thread.r.nothing-is-stored | no |
+| chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
+
+## 8. Open questions
+
+```question
+id: q.chat-model-picker-does-nothing
+blocks: [chat-thread.ask.r.the-model-choice-never-reaches-the-turn, chat-thread.ask.t.model-name]
+ask: Six models are offered beside the box, each with a sentence about what it is for, and the one chosen is never used: the code that sends a message does not read the choice, no turn records which model answered, and the choice is forgotten when a different conversation is opened. Worse than inert, it is confirmable: one of the two tiers the price chip prices a reply at carries the name of one of the six, so somebody who picks that model, asks something short and sees the cheaper figure has every reason to conclude their pick did it — and the tier was decided by whether the reply produced a card or claimed more than four result rows. Should the choice reach the turn, or should the picker go?
+options: [carry the chosen model with the message and record it on the turn, so what answered is on the record; keep the picker, let the automatic choice always win, and say on screen that it does; take the picker out until a model really answers]
+recommended: carry the chosen model with the message and record it on the turn, so what answered is on the record
+default_if_no_answer: take the picker out until a model really answers
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+This is the only place in the product where a person says which model should answer their work, and
+one of the six is described as keeping the work inside the company's own network — a choice somebody
+may make for a reason they would have to defend. That is why the recommendation is to carry it.
+
+**The default is deliberately not the recommendation, and the reason is the door.** A model cannot
+be recorded on a turn that has no id, and whether a turn gets one is q.chat-is-not-stored, whose own
+default is to wait. So a default of recording it on the turn would instruct a build to write a
+record against something that has deliberately not been given a handle. Taking the picker out is the
+one option that can be carried out on its own, settles nothing the door settles, and ends the
+confirmable reading in the ask meanwhile. If the door is answered first, the recommendation becomes
+available and should be taken.
+
+```question
+id: q.chat-apps-toggles-connect-nothing
+blocks: [chat-thread.ask.r.the-apps-menu-connects-nothing, chat-thread.ask.t.apps-connected]
+ask: The box's Apps menu lists five apps, arrives with four of them ticked, and reads "{n} connected". Nothing outside that menu reads the ticks, they reach no message, and they are forgotten when the box is thrown away — while the same five names appear in replies as systems that were searched. What should a tick mean?
+options: [the menu reads the workspace's own connectors and shows them, and connecting or disconnecting happens in Settings; the menu keeps one ask to the apps chosen, without claiming anything about what is connected; take the menu out of the box until there is something behind it]
+recommended: the menu reads the workspace's own connectors and shows them, and connecting or disconnecting happens in Settings
+default_if_no_answer: the menu reads the workspace's own connectors and shows them, and connecting or disconnecting happens in Settings
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+Connected is a claim about the company, not about one box in one conversation, and the record that
+holds it already exists: the connector record is a Settings one, in the Not written table on
+[part-0-front/features.md](../../part-0-front/features.md). Scoping a single ask to chosen apps is a
+real and separate wish, and it needs its own name on screen so that nobody reads it as the state of
+the company's connections.

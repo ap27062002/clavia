@@ -1,0 +1,228 @@
+---
+id: canvas.set-width
+kind: action
+thing: canvas
+verb: domain
+title: Resize the canvas
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.canvas.resize]
+started_by: []
+touches: []
+writes_fields: [canvas.f.width]
+writes_history: []
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Resize the canvas
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/canvas-set-width.md](../../answers/canvas-set-width.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Drags the line between the conversation and the canvas, so one is read wider and the other
+narrower. The line follows the pointer while the drag lasts; the width is kept once it ends, and
+then applies to every canvas afterwards until it is dragged again or the page is reloaded.
+
+## 2. Rules
+
+#### canvas.set-width.r.the-width-is-kept-when-the-drag-ends · The line follows the pointer, and the width is kept when the drag ends
+**When** somebody drags the line between the conversation and the canvas, **the system shall** move it with the pointer as they drag, and **shall** keep the width it ended at once they let go — so nothing is kept from a drag in progress, and letting go anywhere on the screen ends it.
+
+```rule
+id: canvas.set-width.r.the-width-is-kept-when-the-drag-ends
+ears: event
+uses: [canvas.f.width]
+cases: []
+states: [canvas.s.beside]
+status: today
+decision: none
+questions: []
+examples: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends]
+proofs: []
+sources:
+  - fe:clavia/artifact/ArtifactPanel.tsx:637 "main.style.setProperty('--artifact-w'"
+  - fe:clavia/artifact/ArtifactPanel.tsx:641 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/artifactStore.ts:51 "setWidth: (w) => set({ width: w })"
+```
+
+Keeping it only at the end is what makes the drag cheap: while it lasts, the layout's own width is
+written straight onto the element and nothing else is told, so neither the canvas nor the
+conversation is rebuilt on every pointer move. The width that is finally kept is worked out the same
+way as every step of the drag, from the same two limits, so the line does not jump when it is let go.
+
+#### canvas.set-width.r.neither-side-may-be-squeezed-away · Neither side can be dragged away: 380 pixels for the canvas, 360 for the conversation
+**When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels, so a drag cannot hide either side.
+
+```rule
+id: canvas.set-width.r.neither-side-may-be-squeezed-away
+ears: event
+uses: [canvas.f.width]
+cases: []
+states: [canvas.s.beside]
+status: today
+decision: none
+questions: []
+examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
+proofs: []
+sources:
+  - fe:clavia/artifact/ArtifactPanel.tsx:636 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
+  - fe:clavia/artifact/ArtifactPanel.tsx:641 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+```
+
+The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
+the conversation's floor is taken off the main area's own width, so on a narrow window the second
+limit is the one that bites. Below 1000 pixels neither matters, because the canvas covers the
+conversation at that width and the line takes no pointer
+(canvas.r.on-a-narrow-window-it-covers-the-conversation).
+
+#### canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen · The line cannot be dragged with nothing open, or while the canvas is full screen
+**While** nothing is open in the canvas, or the canvas is full screen, **the system shall** leave the line on the screen but take no pointer on it, so there is nothing to drag and no width is written.
+
+```rule
+id: canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen
+ears: state
+uses: [canvas.f.width, canvas.f.expanded]
+cases: []
+states: [canvas.s.closed, canvas.s.full-screen]
+status: today
+decision: none
+questions: []
+examples: [canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen]
+proofs: []
+sources:
+  - fe:clavia/Shell.tsx:132 "data-artifact={artifact ? 'open' : 'closed'}"
+  - fe:clavia/clavia.css:1443 ".split { pointer-events: none; }"
+  - fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag} />"
+```
+
+**Two states and no more.** The second source is a substring of a rule written across two lines, one
+selector for each of the two states this rule names, and it must not be read as taking the pointer
+off the separator always: with the canvas open and not full screen the separator keeps the pointer,
+including on a window narrow enough to hide the conversation anyway
+(canvas.r.on-a-narrow-window-it-covers-the-conversation).
+
+#### canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it · The line can be tabbed to and cannot be moved from the keyboard
+**If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it.
+
+```rule
+id: canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it
+ears: unwanted
+uses: [canvas.f.width]
+cases: []
+states: [canvas.s.beside]
+status: today
+decision: none
+questions: [q.canvas-the-resize-line-answers-no-key]
+examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
+proofs: []
+sources:
+  - fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:629 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
+```
+
+The line is given a focus stop, the separator role and a name that says what it is for, and the only
+handler on it answers a pointer going down. There is no key handler anywhere on it and no other
+control that writes the width, so the width cannot be changed without a pointer.
+
+## 3. Examples
+
+```example
+id: canvas.set-width.x.the-width-is-kept-when-the-drag-ends
+rules: [canvas.set-width.r.the-width-is-kept-when-the-drag-ends]
+case: outside
+states: [canvas.s.beside]
+given:
+  - Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%
+when: Priya drags the line left and lets go with the pointer over the conversation
+then:
+  - the line follows her pointer the whole way, with both sides redrawing as it moves
+  - the width it ended at is kept, and PB-1 stays at it
+  - a canvas she opens in another conversation afterwards opens at that same width
+proof: none
+```
+
+```example
+id: canvas.set-width.x.neither-side-may-be-squeezed-away
+rules: [canvas.set-width.r.neither-side-may-be-squeezed-away]
+case: outside
+states: [canvas.s.beside]
+given:
+  - Priya has a canvas open beside a conversation on a 1600-pixel window
+when: Priya drags the line as far right as the pointer will go, and then as far left
+then:
+  - dragging right stops with the canvas 380 pixels wide, with the rest to the conversation
+  - dragging left stops with 360 pixels left for the conversation, with the rest to the canvas
+  - neither side is ever hidden by a drag, however far the pointer goes past the line
+proof: none
+```
+
+```example
+id: canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen
+rules: [canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen]
+case: outside
+states: [canvas.s.closed, canvas.s.full-screen]
+given:
+  - Priya has a conversation open with no canvas beside it
+when: Priya presses where the line would be, and then opens a canvas, puts it full screen and tries again
+then:
+  - neither press starts a drag and no width is written
+  - the width kept from an earlier drag is untouched, so putting the canvas back beside the conversation brings it back at that width
+proof: none
+```
+
+```example
+id: canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it
+rules: [canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
+case: who-may
+states: [canvas.s.beside]
+given:
+  - Priya has a canvas open beside a conversation and is working without a pointer
+when: Priya tabs to the line and presses the left and right arrows, Home, End, Page Up and Page Down
+then:
+  - the line takes the focus and is announced as a separator for resizing the canvas
+  - not one of the keys moves it, and no width is written
+  - the canvas stays at whatever width the last pointer drag left it at, which may be a width Priya never chose
+proof: none
+```
+
+## 4. Ripple
+None: how wide the canvas is drawn is a fact about the frame's own layout and about nothing else.
+The number it writes names no record, and no link row anywhere reads it, which is why `touches` on
+this page is empty.
+
+## 5. People part way through
+None: the canvas has no part-way state and reaches none, so resizing it starts and ends nobody's
+wait.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| canvas.set-width.k.same-time | same-time | n/a: one pointer, one browser, one value. Nothing else writes the width, and nothing outside this browser can see it |
+| canvas.set-width.k.copy | copy | n/a: a canvas is never copied. The width is carried to the next canvas anyway, which is canvas.r.the-width-and-the-hidden-clause-list-outlive-it and is not a copy of anything |
+| canvas.set-width.k.outside | outside | canvas.set-width.x.the-width-is-kept-when-the-drag-ends |
+| canvas.set-width.k.who-may | who-may | canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it |
+| canvas.set-width.k.time | time | n/a: the width is kept the moment the drag ends, and nothing about it is timed |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| canvas.set-width.t.separator | screen.canvas.resize | Resize artifact panel, announced as a separator the person can focus | the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it | canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it | no |
+| canvas.set-width.t.no-limit-shown | screen.canvas.resize | nothing: the line stops and says nothing | the drag stops at 380 pixels for the canvas and 360 for the conversation, and the only sign of either limit is the line refusing to move further. That is the right amount to say for a drag, and it is written here so the limits are not read as a bug | canvas.set-width.r.neither-side-may-be-squeezed-away | yes |
+
+## 8. Open questions
+
+```question
+id: q.canvas-the-resize-line-answers-no-key
+blocks: [canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it, canvas.set-width.t.separator]
+ask: The line between the conversation and the canvas is given a focus stop and is announced as a separator for resizing the canvas, and the only handler on it answers a pointer going down. So a person working without a pointer is told the canvas can be resized and has no way to resize it. What should the keyboard do with it?
+options: [the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises (recommended); the line is taken out of the focus order and stops claiming to be a separator, so nothing is promised that cannot be done; the full-screen control is the keyboard's answer to reading the canvas wider, and the line keeps its focus stop with a name that says a pointer is needed]
+recommended: the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises
+default_if_no_answer: the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the design system
+status: open
+answer: none
+```

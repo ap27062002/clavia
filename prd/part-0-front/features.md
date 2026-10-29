@@ -9,10 +9,14 @@ status: draft
 
 Every feature of the app, with its depth and whether it is in. Depth: small (the happy path), medium (plus refusals and links), full (every case answered for every action).
 
-Five features are in and one is out. Every depth below is set by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and the one feature that is out is set by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md).
+Nine features are in and one is out, across two parts. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and the one that is out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md). part-1's four are **proposed and not decided**: q.chat-depth below is where the PM sets them.
 
 | feature | name | part | depth | in or out | chapter | one-line job | why this depth |
 |---|---|---|---|---|---|---|---|
+| feat.chat-ask | Ask Clavia | part-1-chat | medium | in | [feature-chat-ask.md](../part-1-chat/feature-chat-ask.md) | ask a question in your own words and see what was read to answer it | mostly a read with one write, but what a reader must not take on trust is the trace, so the refusals and the links are where the work is |
+| feat.chat-threads | Your conversations | part-1-chat | medium | in | [feature-chat-threads.md](../part-1-chat/feature-chat-threads.md) | keep, find, rename and delete your conversations | only renaming and deleting do anything; every other item in its menus shows a message and changes nothing, so medium is what it takes to write which is which without writing a happy path for each stub |
+| feat.chat-flows | Every AI flow starts here | part-1-chat | full | in | [feature-chat-flows.md](../part-1-chat/feature-chat-flows.md) | every AI flow starts in one surface, and the right one picks the job up | this is the PM's own sentence for the part; which flow runs turns on how a handle begins, and one flow tells a person their work is filed when nothing holds it |
+| feat.chat-canvas | The canvas beside the conversation | part-1-chat | medium | in | [feature-chat-canvas.md](../part-1-chat/feature-chat-canvas.md) | watch the thing a flow is working on, beside the conversation | the frame only, and three of the five things a reply can card cannot go in it, which is the one case worth the extra depth |
 | feat.intake-list | Find a request | part-4-requests | medium | in | [feature-intake-list.md](../part-4-requests/feature-intake-list.md) | find the request you need among all of them | mostly a read, but the row menu moves a status, so its refusals matter; dec.2026-10-28.intake-depth |
 | feat.intake-submit | Submit a request | part-4-requests | full | in | [feature-intake-submit.md](../part-4-requests/feature-intake-submit.md) | turn an ask into a tracked request, in a conversation or on a form | it makes the record every other part of this book reads, and one of its two ways writes nothing real today; dec.2026-10-28.intake-depth |
 | feat.intake-triage | Route it and chase what is missing | part-4-requests | full | in | [feature-intake-triage.md](../part-4-requests/feature-intake-triage.md) | decide who owns a request and chase what is missing | routing decides who sees confidential work, how much Clavia does alone, and when it is due; dec.2026-10-28.intake-depth |
@@ -23,7 +27,7 @@ Five features are in and one is out. Every depth below is set by [dec.2026-10-28
 ## Not written
 
 ### Whole parts
-Eight of the nine parts beside this one hold no pages: `part-1-chat`, `part-2-playbooks`, `part-3-templates`, `part-5-agents`, `part-6-vault`, `part-7-contracts`, `part-8-projects` and `part-9-settings`. Every one of them is empty for the same reason, which is that it was not in the 2026-10-28 run; this run wrote part-4-requests only. A part name is not an inventory id, so none of them has a row in the table below.
+Seven of the nine parts beside this one hold no pages: `part-2-playbooks`, `part-3-templates`, `part-5-agents`, `part-6-vault`, `part-7-contracts`, `part-8-projects` and `part-9-settings`. Every one of the seven is empty for the same reason, which is that no run has reached it yet: the run of 2026-10-28 wrote part-4-requests and the run of 2026-10-29 wrote part-1-chat. A part name is not an inventory id, so none of the seven has a row in the table below.
 
 ### Things and actions
 Things and actions the code has that this book leaves out on purpose. The build copies this table into generated/coverage.md, and the inventory check accepts each row in place of a page.
@@ -44,7 +48,10 @@ Things and actions the code has that this book leaves out on purpose. The build 
 | obj-lb-playbook-clause | one clause of a playbook | not-written: a Playbooks record, outside this run |
 | obj-lb-playbook-version | one published version of a playbook | not-written: a Playbooks record, outside this run |
 | e-playbook | the playbook shape an import reads | not-written: an import-only shape in Playbooks, outside this run |
-| e-artifact-detail | the artifact shape an import reads | not-written: an import-only shape in Playbooks, outside this run |
+| service-hub-case | the platform's own stored chat conversation | not-written: it is the other chat surface's, not the master chat's. Nothing in this app's code names it; one Legal automation renames the case after the draft request it belongs to. The master chat has no stored conversation of any kind, which is q.chat-is-not-stored |
+| service-hub-message | the turns stored against one of those conversations | not-written: the other chat surface's too, keyed by its case. A Legal automation reads the ten newest; the turns themselves are written by a platform automation and never by this app |
+| e-ai-agent-conversation-state | the platform's record of which agent is answering in a chat | not-written: two Legal automations read one field of it to ask whether the agent is in that chat, and nothing writes the row. The master chat answers under a name with nothing behind it |
+| e-artifact-detail | the platform's stored canvas record, for a document editor and a playbook viewer | not-written: it is the other chat surface's canvas, read by an Intake automation as well as by the playbook import, so it is neither import-only nor only Playbooks'. The master chat's own canvas stores nothing |
 | obj-lb-contract.lb-contract-open-from-request | open a contract from a request | not-written: it writes a Contracts record, outside this run |
 | obj-lb-contract.lb-playbook-match-contract | match a contract to a playbook | not-written: it writes a Contracts record, outside this run |
 | obj-lb-contract-review-clause.lb-review-start | start a clause-by-clause review | not-written: a Contracts action, outside this run |
@@ -98,4 +105,17 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: dec.2026-10-28.prototype-is-the-target
+```
+
+```question
+id: q.chat-depth
+blocks: [feat.chat-ask, feat.chat-threads, feat.chat-flows, feat.chat-canvas]
+ask: How deep should each of the four Chat features be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). One thing is worth knowing before answering: the conversation itself reaches nothing — no model, no automation, nothing stored — so for three of the four features most of what there is to write is what the surface does not do yet. The fourth is not like that: the canvas frames a panel that does call real automations and does write records, so what is open there is how much of the frame's own behaviour to write down.
+options: [as proposed: full for Every AI flow starts here, medium for the other three; full for all four; medium for all four; small for all four, because nothing behind the surface is built yet]
+recommended: as proposed: full for Every AI flow starts here, medium for the other three
+default_if_no_answer: as proposed: full for Every AI flow starts here, medium for the other three, and every depth stays open
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```

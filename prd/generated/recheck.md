@@ -13,6 +13,11 @@ When the first column changes, re-read the rows in the last column.
 
 | changed | when | re-read |
 |---|---|---|
+| canvas.c.kind-opens-beside | when this condition changes | none |
+| canvas.c.on-its-own-page | when this condition changes | none |
+| chat-thread.c.runs-a-flow | when this condition changes | none |
+| chat-thread.c.there-is-something-to-send | when this condition changes | none |
+| chat-turn.c.card-opens-beside-the-chat | when this condition changes | none |
 | obj-lb-request-activity.c.postable-kind | when this condition changes | obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds |
 | obj-lb-request-activity.c.requester-may-see | when this condition changes | obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row |
 | obj-lb-request.c.may-touch | when this condition changes | obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act, obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own, obj-lb-request.assign.r.only-the-legal-side-may-be-picked, obj-lb-request.delete.r.only-an-admin-deletes, obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor, obj-lb-request.lb-intake-create-request.r.requester-files-for-themselves, obj-lb-request.r.who-may |

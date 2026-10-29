@@ -21,15 +21,36 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:30 "{ to: '/request
 
 | control | words shown | answer page |
 |---|---|---|
+| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.back-to-latest | Back to latest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.canvas.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.edit-with-chat | Edit with Chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.canvas.escape | Escape | [answers/canvas-close.md](../answers/canvas-close.md) or [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | [answers/canvas-set-width.md](../answers/canvas-set-width.md) |
+| screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.version-pick | one version, by its number | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.composer.enter | Enter, without Shift | [answers/chat-thread-start.md](../answers/chat-thread-start.md) or [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-start.md](../answers/chat-thread-start.md) or [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.home-screen.send | no words of its own: this is what the ask box's send does on the greeting | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
 | screen.intake-list.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/obj-lb-request-assign.md](../answers/obj-lb-request-assign.md) |
 | screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.intake-list.new-with-ai | Submit with AI | [answers/chat-thread-request-thread.md](../answers/chat-thread-request-thread.md) |
 | screen.intake-list.row-delete | Delete | [answers/obj-lb-request-delete.md](../answers/obj-lb-request-delete.md) |
 | screen.intake-list.row-follow | Follow | [answers/obj-lb-request-follow.md](../answers/obj-lb-request-follow.md) |
 | screen.intake-list.row-mark-completed | Mark as Completed | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
 | screen.intake-list.row-reopen | Reopen | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
 | screen.intake-list.status-option | New, In progress, Waiting or Done | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
+| screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/obj-lb-request-lb-intake-create-request.md](../answers/obj-lb-request-lb-intake-create-request.md) |
 | screen.request-page.add-stakeholder | Add a stakeholder | [answers/obj-lb-request-add-stakeholder.md](../answers/obj-lb-request-add-stakeholder.md) |
+| screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
 | screen.request-page.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/obj-lb-request-assign.md](../answers/obj-lb-request-assign.md) |
 | screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
 | screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
@@ -40,6 +61,13 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:30 "{ to: '/request
 | screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/obj-lb-request-activity-lb-intake-post-activity.md](../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
 | screen.request-page.status-option-cancelled | Cancelled | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
 | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/obj-lb-request-activity-lb-intake-post-activity.md](../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
+| screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.thread-rename.commit | Conversation name (the aria-label); the name is in it, selected, when it opens | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
+| screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
+| screen.vault-file.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
+| screen.vault-page.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
 
 <!-- made by build.py: end -->
 
@@ -85,7 +113,7 @@ is a start with no control, so this index holds no row for it; the action page c
 |---|---|---|---|---|---|
 | screen.intake-list.intake-settings | Intake settings (the aria-label of the cog) | top right, beside New Request | no action: navigates to /settings/rules, the Intake settings area, which is part-9 and not written this run | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:328 "Intake settings" |
 | screen.intake-list.new-request | New Request | top right of the list | no action: opens the two-ways menu under it | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:340 "New Request" |
-| screen.intake-list.new-with-ai | Submit with AI | first item of the New Request menu | no action: navigates to a new chat thread. The conversation fills a draft and writes nothing stored, which is the scope row feat.intake-submit.scope.ai-path-writes-nothing-real | actor.requester, actor.lawyer | fe:clavia/intake/IntakeListScreen.tsx:219 "Submit with AI" |
+| screen.intake-list.new-with-ai | Submit with AI | first item of the New Request menu. The conversation it opens fills a draft and writes nothing stored, which is the scope row feat.intake-submit.scope.ai-path-writes-nothing-real. The action it starts belongs to part-1-chat, and until that part was written this row said `no action:` | chat-thread.request-thread | actor.requester, actor.lawyer | fe:clavia/intake/IntakeListScreen.tsx:219 "Submit with AI" |
 | screen.intake-list.new-with-form | Fill in a form | second item of the New Request menu | no action: opens screen.request-form | actor.requester, actor.lawyer | fe:clavia/intake/IntakeListScreen.tsx:220 "Fill in a form" |
 | screen.intake-list.view-picker | the current view's name, for example Open | top left of the list | no action: opens the view menu | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:181 "{VIEWS.find((v) => v.k === view)!.label}" |
 | screen.intake-list.view-open | Open | the view menu | no action: sets the server view filter to open | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:42 "k: 'open', label: 'Open'" |
@@ -167,7 +195,7 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.request-page.say-note | Internal note | the composer's kind picker | no action: picks what the composer will post | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:91 "label: 'Internal note'," |
 | screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | the composer, under the Activity tab | obj-lb-request-activity.lb-intake-post-activity | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:596 "placeholder={SAY_KINDS.find((k) => k.k === sayKind)!.placeholder}" |
 | screen.request-page.say-send | Send the reply, or Post it (aria-label) | the composer's send button | obj-lb-request-activity.lb-intake-post-activity | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:610 "aria-label={sayKind === 'reply' ? 'Send the reply' : 'Post it'}" |
-| screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | the chat box at the bottom of the page | no action: navigates to a chat thread on Enter | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:799 "placeholder={`Ask about ${r.request_key}`}" |
+| screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | the chat box at the bottom of the page. Enter is what starts the conversation, and the request's key and title are put in front of what was typed (chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it). The action belongs to part-1-chat | chat-thread.start | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:799 "placeholder={`Ask about ${r.request_key}`}" |
 | screen.request-page.doc-switcher | the open document's short title | the toolbar of the document pane | no action: opens the document list menu | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:812 "setMenu({ anchor: e.currentTarget, kind: 'doc' })" |
 | screen.request-page.doc-menu-item | <title> · v<n> | the document list menu | no action: shows that document in the pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:880 "label: `${shortTitle(d, cpName)}" |
 | screen.request-page.version-switcher | v<n> | the toolbar of the document pane | no action: opens the version list menu | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:819 "v{at + 1}" |
@@ -196,7 +224,7 @@ is a start with no control, so this index holds no row for it; the action page c
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | the bottom of the preview panel | no action: sends the words Submit the request into the chat thread. The chat turn that follows is what reaches the automation, and that turn belongs to part-1-chat | actor.requester, actor.lawyer | fe:clavia/intake/RequestArtifact.tsx:37 "{st.done ? `Open ${st.done}` : 'Submit Request'}" |
+| screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | the bottom of the preview panel. It sends the literal words Submit the request into the conversation, and the chat turn that follows is what reaches the automation. The action belongs to part-1-chat | chat-thread.ask | actor.requester, actor.lawyer | fe:clavia/intake/RequestArtifact.tsx:37 "{st.done ? `Open ${st.done}` : 'Submit Request'}" |
 | screen.request-artifact.open-request | Open <request key> | the same button, once the draft has been sent | no action: navigates to /intake/:requestKey | actor.requester, actor.lawyer | fe:clavia/intake/RequestArtifact.tsx:30 "st.done ? navigate(`/intake/${st.done}`)" |
 
 ### The two stubs, with their exact words

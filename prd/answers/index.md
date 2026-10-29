@@ -11,6 +11,29 @@ Made by `build.py`. Do not edit by hand.
 One page per action. Each page joins every rule, linked thing, person part way through, kind, trigger, history row and open question that the action reaches.
 Find the thing, then the action. The question "what happens when someone deletes a <thing>" is answered on `<thing>-delete.md`.
 
+## canvas
+
+Thing page: [part-1-chat/canvas/00-about.md](../part-1-chat/canvas/00-about.md)
+
+- [Close the canvas](canvas-close.md) (`canvas.close`)
+- [Open a playbook in the canvas](canvas-open-playbook.md) (`canvas.open-playbook`)
+- [Open a request draft in the canvas](canvas-open-request.md) (`canvas.open-request`)
+- [Put the canvas full screen, or beside the conversation again](canvas-set-expanded.md) (`canvas.set-expanded`)
+- [Read an older version in the canvas](canvas-set-version.md) (`canvas.set-version`)
+- [Resize the canvas](canvas-set-width.md) (`canvas.set-width`)
+
+## chat-thread
+
+Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-about.md)
+
+- [Send a message in a conversation, and get the turn it runs](chat-thread-ask.md) (`chat-thread.ask`)
+- [Open the conversation a playbook is changed in](chat-thread-playbook-thread.md) (`chat-thread.playbook-thread`)
+- [Delete a conversation](chat-thread-remove.md) (`chat-thread.remove`)
+- [Rename a conversation](chat-thread-rename.md) (`chat-thread.rename`)
+- [Start Submit with AI](chat-thread-request-thread.md) (`chat-thread.request-thread`)
+- [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
+- [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
+
 ## obj-lb-request-activity
 
 Thing page: [part-4-requests/obj-lb-request-activity/00-about.md](../part-4-requests/obj-lb-request-activity/00-about.md)

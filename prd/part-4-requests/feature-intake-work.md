@@ -45,7 +45,7 @@ When a request is mine, I want everything about it on one page and one place to 
 | feat.intake-work.step.assign | hand it to a named lawyer | screen.request-page.assignee-option | obj-lb-request.assign |
 | feat.intake-work.step.add-stakeholder | add somebody who needs to take part in it without owning it, which from 2026-10-28 means reading and replying as freely as the person who asked | screen.request-page.add-stakeholder | obj-lb-request.add-stakeholder |
 | feat.intake-work.step.delete | delete the request | screen.request-page.more-delete | obj-lb-request.delete |
-| feat.intake-work.step.ask-clavia | ask Clavia about this request | screen.request-page.ask-clavia | n/a: it opens a conversation and writes nothing to the request |
+| feat.intake-work.step.ask-clavia | ask Clavia about this request | screen.request-page.ask-clavia | chat-thread.start |
 
 ## 4. Work with no screen
 None: every write on this page is started by a person at it; Clavia's own entries on the timeline are written by the actions above.

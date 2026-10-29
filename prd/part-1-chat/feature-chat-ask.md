@@ -1,0 +1,53 @@
+---
+id: feat.chat-ask
+kind: feature
+title: Ask Clavia
+part: part-1-chat
+depth: medium
+status: draft
+actors: [actor.lawyer, actor.clavia]
+---
+
+# Ask Clavia
+
+## 1. Job
+When I have a legal question and do not know which of our playbooks, templates or vaults holds the answer, I want to ask it in my own words and see what was read to answer it, so I can trust the answer enough to act on it or spot that I cannot.
+
+## 2. In and out
+| id | in or out | what | reason | source |
+|---|---|---|---|---|
+| feat.chat-ask.scope.no-model | in | that there is nothing answering: a reply is one of eight written-out turns picked by the first regular expression that matches the lowercased message, and the ninth is a written fallback | this is the single most important fact about the surface, and the code says it in its own words. A reader who takes a reply for a model's answer will trust a sentence nobody wrote for their question | fe:clavia/chat/chatStore.ts:18 "There is no model behind this" · fe:clavia/chat/planner.ts:229 "PLANS.find((p) => p.match.test(q))?.turn ?? FALLBACK" |
+| feat.chat-ask.scope.trace | in | the steps under a reply, each naming where it looked and how many results it found, and the citations that point back into them | the trace is what the surface offers instead of an answer you have to take on faith, and it is the reason to prefer this over a general chat | fe:clavia/chat/types.ts:6 "export type SourceKey =" · fe:clavia/chat/types.ts:69 "steps: TraceStep[]" |
+| feat.chat-ask.scope.trace-is-written-out | in | that every step, count and citation in a trace is a literal in the same file as the reply it belongs to, so it describes nothing that was read | a count that looks measured and is typed is worse than no count, and chat-thread.ask.r.the-trace-is-written-into-the-code is where the book says so | fe:clavia/chat/planner.ts:229 "PLANS.find((p) => p.match.test(q))?.turn ?? FALLBACK" |
+| feat.chat-ask.scope.composer | in | the composer: what you type, the pills a menu adds in front of it, and sending with the button or with Enter | one place to say a thing, on the home screen and inside a conversation, from one component | fe:clavia/chat/Composer.tsx:140 "const [pills, setPills] = useState<Pill[]>([])" |
+| feat.chat-ask.scope.pills-are-only-words | in | that a pill is flattened into the message's own text and then thrown away, so nothing downstream knows a skill or an agent was picked | the menus read as routing and are decoration; chat-thread.ask.r.pills-are-flattened-into-the-text carries it | fe:clavia/chat/Composer.tsx:140 "const [pills, setPills] = useState<Pill[]>([])" |
+| feat.chat-ask.scope.suggestions | in | the follow-up suggestions under a reply, and that pressing one asks it | they are how a person who does not know the words gets to a second question | fe:clavia/chat/ThreadScreen.tsx:196 "setSuggestUsed(true)" |
+| feat.chat-ask.scope.two-at-once | in | that two replies can be running at once | the guard that refuses a second message while one is answering is in the composer alone, and every suggestion button goes straight to the ask around it | fe:clavia/chat/ThreadScreen.tsx:418 "toast('Clavia is still answering — send that once it lands.')" · fe:clavia/chat/ThreadScreen.tsx:197 "onAsk(t)" |
+| feat.chat-ask.scope.nothing-survives | in | that nothing of this is stored: close the tab and the question, the reply and the trace are gone | it is the first thing a person discovers and the last thing the screen admits; q.chat-is-not-stored is the one-way door under it | fe:clavia/chat/chatStore.ts:45 "export const useChatStore = create<ChatStore>((set, get) => {" |
+| feat.chat-ask.scope.cost | unknown (q.chat-cost-is-invented) | the price shown against a turn and the running total against a chat's budget | both are arithmetic over the length of a written-out sentence, against a rate table of two tiers, and which two is the trap: the cheaper tier is named sonnet, which is one of the six models a person really can pick, while opus is offered nowhere. Picking Sonnet changes nothing, which is q.chat-model-picker-does-nothing, and the cheaper tier is the default branch, taken unless the reply carded something or claimed more than four rows — so the commonest case prices at the tier whose name the person just chose, and confirms a belief that the choice took effect. Whether a money figure belongs on screen at all is the question this row waits on | fe:clavia/chat/cost.ts:8 "sonnet: { in: 3, out: 15 }" · fe:clavia/chat/Composer.tsx:89 "id: 'sonnet', n: 'Claude Sonnet 5'" · fe:clavia/chat/cost.ts:21 "? TIER.opus : TIER.sonnet" · fe:clavia/chat/cost.ts:34 "Under $2 is well inside the $5 a chat gets" |
+| feat.chat-ask.scope.model-picker | unknown (q.chat-model-picker-does-nothing) | the model picker beside the composer | six models are offered and the choice is never read when the message is sent, so the picker is a claim the surface does not keep | fe:clavia/chat/Composer.tsx:146 "const [model, setModel] = useState" |
+| feat.chat-ask.scope.apps | unknown (q.chat-apps-toggles-connect-nothing) | the Apps menu and its "connected" count | nothing outside the menu reads a toggle and the state dies with the component, so a tick claims something about the workspace that no record backs | fe:clavia/chat/Composer.tsx:142 "const [apps, setApps] = useState" |
+| feat.chat-ask.scope.create-targets | out | the composer's Create a document, presentation, sheet, app and routine | out of scope: picking one adds a pill with a placeholder hint and nothing else, and all five are surfaces this book does not contain | fe:clavia/chat/Composer.tsx:140 "const [pills, setPills] = useState<Pill[]>([])" |
+| feat.chat-ask.scope.copilot | out | the other chat screen, the one at /assistant that does save a conversation | out of scope: the PM confirmed the master chat is the target. Which of the two survives is still an open product decision in the code, and feat.chat-flows carries that as its own row | fe:App.tsx:62 "which one survives is a product" |
+
+## 3. How a user does it
+| id | step | screen control | action |
+|---|---|---|---|
+| feat.chat-ask.step.ask-from-home | type the question on the home screen and send it | screen.home-screen.send | chat-thread.start |
+| feat.chat-ask.step.ask-again | ask the next question inside the conversation | screen.composer.send | chat-thread.ask |
+| feat.chat-ask.step.read-the-trace | open the steps under the reply to see what was looked at | screen.trace.toggle | n/a: the trace opens and closes on the screen and writes nothing |
+| feat.chat-ask.step.follow-a-suggestion | press one of the suggested follow-ups | screen.bot-turn.suggestion | chat-thread.ask |
+| feat.chat-ask.step.pick-a-model | choose which model should answer | screen.composer.model | n/a: the choice is held in the composer and never read again, which is q.chat-model-picker-does-nothing |
+| feat.chat-ask.step.scope-to-apps | tick the apps the question should reach | screen.composer.apps | n/a: the tick is held in the composer and reaches nothing, which is q.chat-apps-toggles-connect-nothing |
+
+## 4. Work with no screen
+None: nothing answers on its own. The pace a reply appears at is a display decision inside one turn, not a timer that starts anything, which is chat-thread.ask.r.the-pace-is-a-display-decision.
+
+## 5. Targets
+None: no target is written for part-1 this run. The page that holds them, part-0-front/goals-duties-cost.md, is not in the 2026-10-29 run, and no number on this surface is worth a target while nothing measured produces one.
+
+## 6. Slices
+None: no slice is written yet; the slices page is not part of the 2026-10-29 run.
+
+## 7. Questions about scope
+How deep this feature is written, and whether it is in at all, is q.chat-depth on [features.md](../part-0-front/features.md); medium is the proposal and not the answer. Three rows above wait on a question of their own, each one defined on the page of the first row it blocks: q.chat-cost-is-invented on [chat-turn/00-about.md](chat-turn/00-about.md), and q.chat-model-picker-does-nothing and q.chat-apps-toggles-connect-nothing on [chat-thread/ask.md](chat-thread/ask.md).

@@ -9,21 +9,39 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 2. Actions: 9. Rules: 82 (conflict 1, decided 27, removed 5, today 43, unknown 6). Ripple rows: 13. Part-way rows: 2. Questions: 54.
+Things: 5. Actions: 22. Rules: 173 (conflict 4, decided 27, removed 5, today 130, unknown 7). Ripple rows: 21. Part-way rows: 9. Questions: 69.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 5 |
+| part-0-front | 0 | 0 | 6 |
+| part-1-chat | 83 | 3 | 12 |
 | part-4-requests | 82 | 7 | 49 |
+| conventions | 8 | 1 | 2 |
 
 ## Per page
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 3 |
+| part-0-front/features.md | 0 | 0 | 4 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
+| part-1-chat/canvas/00-about.md | 9 | 2 | 3 |
+| part-1-chat/canvas/close.md | 4 | 0 | 0 |
+| part-1-chat/canvas/open-playbook.md | 4 | 0 | 0 |
+| part-1-chat/canvas/open-request.md | 3 | 0 | 0 |
+| part-1-chat/canvas/set-expanded.md | 4 | 0 | 1 |
+| part-1-chat/canvas/set-version.md | 6 | 1 | 0 |
+| part-1-chat/canvas/set-width.md | 4 | 0 | 1 |
+| part-1-chat/chat-thread/00-about.md | 4 | 0 | 3 |
+| part-1-chat/chat-thread/ask.md | 17 | 0 | 2 |
+| part-1-chat/chat-thread/playbook-thread.md | 3 | 0 | 0 |
+| part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |
+| part-1-chat/chat-thread/rename.md | 6 | 0 | 0 |
+| part-1-chat/chat-thread/request-thread.md | 2 | 0 | 0 |
+| part-1-chat/chat-thread/seed.md | 3 | 0 | 0 |
+| part-1-chat/chat-thread/start.md | 5 | 0 | 0 |
+| part-1-chat/chat-turn/00-about.md | 5 | 0 | 2 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/obj-lb-request/00-about.md | 3 | 0 | 9 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
@@ -36,6 +54,8 @@ Things: 2. Actions: 9. Rules: 82 (conflict 1, decided 27, removed 5, today 43, u
 | part-4-requests/obj-lb-request/lb-intake-route-request.md | 9 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/00-about.md | 7 | 0 | 5 |
 | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 16 | 1 | 6 |
+| conventions/money.md | 4 | 1 | 0 |
+| conventions/not-built-yet.md | 4 | 0 | 2 |
 
 ## Not written
 
@@ -43,7 +63,8 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 
 | id | what | reason | page |
 |---|---|---|---|
-| e-artifact-detail | the artifact shape an import reads | not-written: an import-only shape in Playbooks, outside this run | part-0-front/features.md |
+| e-ai-agent-conversation-state | the platform's record of which agent is answering in a chat | not-written: two Legal automations read one field of it to ask whether the agent is in that chat, and nothing writes the row. The master chat answers under a name with nothing behind it | part-0-front/features.md |
+| e-artifact-detail | the platform's stored canvas record, for a document editor and a playbook viewer | not-written: it is the other chat surface's canvas, read by an Intake automation as well as by the playbook import, so it is neither import-only nor only Playbooks'. The master chat's own canvas stores nothing | part-0-front/features.md |
 | e-playbook | the playbook shape an import reads | not-written: an import-only shape in Playbooks, outside this run | part-0-front/features.md |
 | obj-lb-connector | the channels asks arrive on, and whether each is listening | not-written: the channel record belongs to Settings, with the five steps that happen to every ask | part-0-front/features.md |
 | obj-lb-contract | a contract once a request turns into one | not-written: a Contracts record, outside this run | part-0-front/features.md |
@@ -71,3 +92,5 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 | obj-lb-request-document | a document on a request, with its versions | not-written: documents are out this run, as feat.intake-documents says. The table is still written: `LB \| intake.create_request` inserts one row of it per attachment, which is described on [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md) | part-0-front/features.md |
 | obj-lb-routing-rule | the ordered rules that decide owner, handling and due date | not-written: the rule record belongs to Settings; this run writes only the action that runs the rules over a request | part-0-front/features.md |
 | obj-lb-workspace | the one row that holds the workspace's own defaults | not-written: a Settings record; nothing in this run writes it | part-0-front/features.md |
+| service-hub-case | the platform's own stored chat conversation | not-written: it is the other chat surface's, not the master chat's. Nothing in this app's code names it; one Legal automation renames the case after the draft request it belongs to. The master chat has no stored conversation of any kind, which is q.chat-is-not-stored | part-0-front/features.md |
+| service-hub-message | the turns stored against one of those conversations | not-written: the other chat surface's too, keyed by its case. A Legal automation reads the ten newest; the turns themselves are written by a platform automation and never by this app | part-0-front/features.md |

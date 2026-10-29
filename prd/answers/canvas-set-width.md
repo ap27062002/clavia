@@ -1,0 +1,88 @@
+---
+id: book.answer-canvas-set-width
+kind: generated
+title: What happens when someone does this: Resize the canvas
+status: generated
+---
+
+# What happens when: Resize the canvas
+
+Action `canvas.set-width`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-1-chat/canvas/set-width.md](../part-1-chat/canvas/set-width.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
+- **Started from:** "Resize artifact panel (the aria-label); it shows no words" on The canvas (the split line between the conversation and the canvas).
+- **Where the code starts it:** `screen.canvas.resize`.
+- **Its own rules:** 4 (4 today).
+- **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
+
+## 1. What it does
+
+Drags the line between the conversation and the canvas, so one is read wider and the other
+narrower. The line follows the pointer while the drag lasts; the width is kept once it ends, and
+then applies to every canvas afterwards until it is dragged again or the page is reloaded.
+
+(from [part-1-chat/canvas/set-width.md](../part-1-chat/canvas/set-width.md))
+
+## 2. Rules it follows
+
+#### canvas.set-width.r.the-width-is-kept-when-the-drag-ends · The line follows the pointer, and the width is kept when the drag ends
+**When** somebody drags the line between the conversation and the canvas, **the system shall** move it with the pointer as they drag, and **shall** keep the width it ended at once they let go — so nothing is kept from a drag in progress, and letting go anywhere on the screen ends it.
+- Status: today.
+- Example canvas.set-width.x.the-width-is-kept-when-the-drag-ends: Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; a canvas she opens in another conversation afterwards opens at that same width.
+
+#### canvas.set-width.r.neither-side-may-be-squeezed-away · Neither side can be dragged away: 380 pixels for the canvas, 360 for the conversation
+**When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels, so a drag cannot hide either side.
+- Status: today.
+- Example canvas.set-width.x.neither-side-may-be-squeezed-away: Given Priya has a canvas open beside a conversation on a 1600-pixel window. When Priya drags the line as far right as the pointer will go, and then as far left. Then dragging right stops with the canvas 380 pixels wide, with the rest to the conversation; dragging left stops with 360 pixels left for the conversation, with the rest to the canvas; neither side is ever hidden by a drag, however far the pointer goes past the line.
+
+#### canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen · The line cannot be dragged with nothing open, or while the canvas is full screen
+**While** nothing is open in the canvas, or the canvas is full screen, **the system shall** leave the line on the screen but take no pointer on it, so there is nothing to drag and no width is written.
+- Status: today.
+- Example canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen: Given Priya has a conversation open with no canvas beside it. When Priya presses where the line would be, and then opens a canvas, puts it full screen and tries again. Then neither press starts a drag and no width is written; the width kept from an earlier drag is untouched, so putting the canvas back beside the conversation brings it back at that width.
+
+#### canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it · The line can be tabbed to and cannot be moved from the keyboard
+**If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it.
+- Status: today; open: q.canvas-the-resize-line-answers-no-key.
+- Example canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it: Given Priya has a canvas open beside a conversation and is working without a pointer. When Priya tabs to the line and presses the left and right arrows, Home, End, Page Up and Page Down. Then the line takes the focus and is announced as a separator for resizing the canvas; not one of the keys moves it, and no width is written; the canvas stays at whatever width the last pointer drag left it at, which may be a width Priya never chose.
+
+## 3. What happens to linked things
+
+None: it changes no link, and no end-of-life or copy answer applies.
+
+## 4. People part way through
+
+None: no part-way state reaches this action.
+
+
+## 5. Step kinds and triggers it reaches
+
+None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+
+## 6. History rows it writes
+
+- [canvas.history.none](../part-1-chat/canvas/00-about.md): none: not one of the six writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone. Copies: n/a: no history row is written, so no field is copied into one. Name readable after the target is deleted: n/a: no history row is written, so there is no copied name to read back. Kept for: n/a: nothing is kept; see the keep rule below.
+
+## 7. Other cases
+
+- **copy**: n/a, a canvas is never copied. The width is carried to the next canvas anyway, which is canvas.r.the-width-and-the-hidden-clause-list-outlive-it and is not a copy of anything.
+- **outside**: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends](../part-1-chat/canvas/set-width.md). Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; a canvas she opens in another conversation afterwards opens at that same width.
+- **same-time**: n/a, one pointer, one browser, one value. Nothing else writes the width, and nothing outside this browser can see it.
+- **time**: n/a, the width is kept the moment the drag ends, and nothing about it is timed.
+- **who-may**: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it](../part-1-chat/canvas/set-width.md). Given Priya has a canvas open beside a conversation and is working without a pointer. When Priya tabs to the line and presses the left and right arrows, Home, End, Page Up and Page Down. Then the line takes the focus and is announced as a separator for resizing the canvas; not one of the keys moves it, and no width is written; the canvas stays at whatever width the last pointer drag left it at, which may be a width Priya never chose.
+
+## 8. Where the screen says something else
+
+- screen.canvas.resize shows: Resize artifact panel, announced as a separator the person can focus. What really happens: the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it (rule [canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it](../part-1-chat/canvas/set-width.md)).
+
+## 9. Rules on other pages that decide part of this
+
+- [canvas.r.the-width-and-the-hidden-clause-list-outlive-it](../part-1-chat/canvas/00-about.md) · Closing a canvas puts back what is open and nothing else (today).
+
+## 10. Open questions on the way
+
+- [q.canvas-the-resize-line-answers-no-key](../part-1-chat/canvas/set-width.md) (two-way door, open): The line between the conversation and the canvas is given a focus stop and is announced as a separator for resizing the canvas, and the only handler on it answers a pointer going down. So a person working without a pointer is told the canvas can be resized and has no way to resize it. What should the keyboard do with it? If no answer: the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises.
+
+See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
