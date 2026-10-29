@@ -550,6 +550,8 @@ export default function RequestPage() {
   const [docHidden, setDocHidden] = useState(false)
   const [aiFold, setAiFold] = useState(false)
   const [note, setNote] = useState('')
+  // reply and internal note are kept apart on purpose (feat.intake-work.scope.say)
+  const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
@@ -634,9 +636,7 @@ export default function RequestPage() {
     const body = note.trim()
     if (!body) return
     try {
-      // The reference's box posts a comment that stays in legal; there is no reply-to-the-
-      // requester choice on it (decided with the product owner, Oct 2026).
-      const result = await addNote({ id: r.id, kind: 'note', text: body[0]!.toUpperCase() + body.slice(1) })
+      const result = await addNote({ id: r.id, kind: sayKind, text: body[0]!.toUpperCase() + body.slice(1) })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       toast.success(
@@ -978,15 +978,41 @@ export default function RequestPage() {
 
   const activityBody = (
     <>
-      {/* The reference's one line: write, @ someone, send. A comment stays in legal. */}
+      {/* Who sees it is chosen before the text (feat.intake-work.step.pick-reply), on the
+          reference's own switch (mx-seg); then its one line: write, @ someone, send. */}
+      <div className="rqx-say">
+        <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
+          <span className="mx-seg-thumb" aria-hidden="true" />
+          {(
+            [
+              ['reply', `Reply to ${eventCtx.first}`],
+              ['note', 'Internal note'],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              className="mx-seg-b"
+              type="button"
+              role="radio"
+              aria-checked={sayKind === k}
+              onClick={() => {
+                setSayKind(k)
+                boxRef.current?.focus()
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="mx-rq-composer rqx-compose rqx-compose--rich">
         <div className="rqx-c-row">
           <textarea
             ref={boxRef}
             className="mx-reply-in"
             rows={1}
-            placeholder="Add a comment"
-            aria-label="Add a comment"
+            placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
+            aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
             onChange={(e) => {
               setNote(e.target.value)
