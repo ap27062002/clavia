@@ -1,0 +1,609 @@
+# front-pages notes (2026-10-28)
+
+Way 2, part-4-requests only. The PM team is the reference (`dec.2026-10-27.pm-is-the-reference`).
+
+## What I wrote
+- `prd/part-0-front/overview.md`, `glossary.md`, `actors.md`, `features.md`, `goals-duties-cost.md`
+- `prd/part-4-requests/feature-intake-list.md`, `feature-intake-submit.md`, `feature-intake-triage.md`,
+  `feature-intake-work.md`, `feature-intake-requester-view.md`, `feature-intake-documents.md`
+- One added paragraph in `prd/README.md` (the four alias rows are untouched)
+- New rows in `prd-work/findings.md`
+
+## Ids I invented, for the planner to keep
+Features: `feat.intake-list`, `feat.intake-submit`, `feat.intake-triage`, `feat.intake-work`,
+`feat.intake-requester-view`, `feat.intake-documents`.
+
+Actors: `actor.requester`, `actor.lawyer`, `actor.legal-admin`, `actor.clavia`, `actor.channel`,
+`actor.link-guesser` (attacker).
+
+Targets: `target.intake-list-page`, `target.intake-search-pause`, `target.intake-acknowledge`.
+Duties: `duty.intake-keep-request`, `duty.intake-note-never-reaches-requester`.
+Cost: `cost.intake-first-pass`.
+
+Questions: `q.intake-depth`, `q.intake-documents-in-or-out`, `q.intake-prototype-is-the-target`
+(all on `features.md`), `q.intake-keep-years`, `q.intake-due-date-winner`
+(both on `goals-duties-cost.md`).
+
+## Screen control ids the journey tables name
+These are the exact ids the screens-page owner has to define, from `fe:` quotes. Nothing else in my
+pages depends on how they are grouped.
+
+`screen.intake-list`: `.view`, `.filter-type`, `.search`, `.page-next`, `.row-open`,
+`.row-complete`, `.assignee-reroute`, `.new-request`, `.new-with-ai`.
+`screen.request-form`: `.counterparty`, `.submit`.
+`screen.request-artifact`: `.answer`, `.submit`.
+`screen.request-page`: `.status`, `.tab-summary`, `.tab-docs`, `.say-kind`, `.say`, `.ask-clavia`,
+`.check-all`, `.dots-reroute`, `.dots-check`, `.dots-requester-view`, `.version`, `.download`
+(`.download` is already in the inventory, marked browser only).
+`screen.requester-portal`: `.open`, `.send-answer`, `.exit`.
+
+## Why the feature cut came out this way
+The inventory has five live intake actions. I did not cut features to match them one for one: a
+feature is a job somebody has, and two of the five actions (`route_request`, `check_details`) are
+one job — triage — while `change_status` is reached from two jobs, the list and the request page.
+
+- `feat.intake-list` — one write (`change_status` from the row menu), everything else a read.
+- `feat.intake-submit` — `create_request`. The only feature with an action that does not exist on
+  one of its two paths (see `f.ai-path-never-reaches-the-automation`).
+- `feat.intake-triage` — `route_request` and `check_details`. The routing RULE record and the
+  CHANNEL record are part-9; the action that runs the rules is here, as the PM decided.
+- `feat.intake-work` — `change_status` and `post_activity`.
+- `feat.intake-requester-view` — `post_activity` only, from the requester's side.
+- `feat.intake-documents` — proposed out; no action of its own.
+
+The per-request-type required-details checklist stayed on `feat.intake-triage` (PM decision 3):
+`check_details` writes `OBJ_lb_request`, so the checklist shapes the request record.
+
+## Wave 2 (2026-10-28): the 15 screen-control renames
+
+`prd/screens/part-4-requests.md` is the authoritative control list, not the map in `plan.md` §8. The
+two agree on all 15 renames; every target id was checked against the screens page before use. Three
+places where the screens page settled something the map did not:
+
+1. `screen.request-page.status` → the map says `screen.request-page.status-button`, and that row's
+   action cell is `no action: opens the status menu, whose options are screen.intake-list.status-option`.
+   The rename alone would have left the journey with no step reaching `change_status`. The step table
+   now has two rows: open the menu (`status-button`, n/a) and pick a status
+   (`screen.intake-list.status-option`, `change_status`). Cancelled is its own control,
+   `screen.request-page.status-option-cancelled`.
+2. `screen.requester-portal.open` → `screen.request-page.more-requester-view`. Taken literally this
+   left the requester-view page with two journey steps naming one control, because `step.preview`
+   already used the id that `dots-requester-view` renames to. The two are merged into one
+   `feat.intake-requester-view.step.preview`, whose text says legal reaches the page from the
+   request's menu and the requester from the link in the acknowledgement. No control id is lost.
+3. `screen.request-artifact.submit` kept its id, but the screens page gives it
+   `no action: sends the words Submit the request into the chat thread`, not `create_request`. My
+   journey step's action cell was wrong and is now `n/a:`, pointing at
+   `feat.intake-submit.scope.ai-path-writes-nothing-real`. Only the form path reaches the automation.
+
+`screen.request-artifact.answer` was deleted, not renamed: the step row for answering Clavia's
+questions is gone from `feature-intake-submit.md`.
+
+## Wave 2: target controls now in the journeys
+
+`dec.2026-10-28.prototype-is-the-target` made the prototype's controls targets, and wave 1 wrote four
+target action pages (`obj-lb-request.follow`, `.delete`, `.assign`, `.add-stakeholder`). The journey
+tables now reach all four: `screen.intake-list.row-follow`, `.row-delete` and `.assignee-option` on
+the list, and `screen.request-page.assignee-option`, `.add-stakeholder`, `.more-delete` and
+`.status-option-cancelled` on the request page, plus `screen.requester-portal.tracker-step` on the
+requester view. The two target controls with no action of their own
+(`screen.intake-list.view-needs-my-approval` and `.filter-due`) stay as scope rows only: they narrow
+a read and write nothing, so neither is worth a journey row.
+
+## Wave 2: the review-complete default
+
+`obj-lb-request-activity.lb-review-complete` stays not-written. Its reason now says it writes a
+part-4 table from a part-7 job, points at `obj-lb-request-activity/00-about.md` for the row it
+writes, and records that the planner's own named default was taken rather than spent as a PM
+question.
+
+## The delegated scope calls of 2026-10-28
+
+The three decision pages dated 2026-10-28 rest on this and on nothing else. Recorded here because the
+reviewer was right that a reader could not check it (r1.31).
+
+The project owner was asked for five answers at the end of the first pass and instead handed the
+scope calls over, in chat on 2026-10-28, with: *"keep going, just give me the questions at the end"*.
+Under that, three of the five were taken by the skill's delegation step 1 — the option the question
+itself marked recommended — and two were kept back for the PM, because they are not scope calls:
+
+| question | door | taken or kept | by what |
+|---|---|---|---|
+| `q.intake-depth` | two-way | taken | `dec.2026-10-28.intake-depth`, step: recommended |
+| `q.intake-documents-in-or-out` | two-way | taken | `dec.2026-10-28.intake-documents-out`, step: recommended |
+| `q.intake-prototype-is-the-target` | two-way | taken | `dec.2026-10-28.prototype-is-the-target`, step: recommended |
+| `q.intake-due-date-winner` | two-way | kept for the PM | a product rule about whose date wins, not a scope call |
+| `q.intake-keep-years` | one-way | kept for the PM | a one-way door about law and personal data; the skill reserves those for a person |
+
+No row of `prd-work/pm/answers.md` was written for any of them, and no rule anywhere in the book is
+`decided` on the strength of one. All three doors are two-way, so the PM can reopen any of them
+without unpicking anything.
+
+## Round-1 review: what I fixed
+
+Nine findings name `front-pages`. All nine are fixed.
+
+| finding | fix |
+|---|---|
+| r1.03 | `actor.link-guesser`'s "may" cell said "nothing". It now says what the attacker really gets today and names the two book rules that say so, `...post-activity.r.requester-view-reads-every-row` and `...check-details.r.runs-without-resolving-the-actor`. The layout source `fe:App.tsx:47` is gone, replaced by the route line `:48` and the activity read's own filter |
+| r1.09 | Share came out of `feat.intake-work.scope.prototype-controls` (four controls now, not five) and became its own `out` row, `feat.intake-work.scope.share`, because `dec.2026-10-28.prototype-is-the-target`'s list never held it. The decision's choice is untouched; the row was what was wrong |
+| r1.10 | New `out` row `feat.intake-list.scope.status-filter`. Same reasoning: the PM saw it, the code declares four filter keys and none is status, and the decision's list omits it, so it is neither code nor a target |
+| r1.11 | `duty.intake-note-never-reaches-requester` now names `r.portal-comes-from-the-kind` as the row that follows it and `r.requester-view-reads-every-row` as the one that qualifies it |
+| r1.12 | `duty.intake-keep-request` now names `obj-lb-request.keep.until-the-period-ends` and `obj-lb-request-activity.keep.with-request` |
+| r1.23 | `q.intake-due-date-winner`'s `ask` no longer reports an inference as something the walkthrough said. It names the `today` rule that already keeps a requester date, and says the real gap is that the conversation path records no date for the rule to defer to. `default_if_no_answer` moved to today's behaviour, "the date asked for always wins". Still open, still `recommended: the earlier of the two wins` |
+| r1.24 | `scope.row-actions` lists two things again, matching its own "the two things" reason |
+| r1.26 | New `out` row `feat.intake-list.scope.option-counts`, with the cost reason: a count per option is a second read per option, which one paged read does not give |
+| r1.31 | The section above this one, plus a paragraph on each of the three decision pages pointing at it |
+
+### Done is terminal, folded in
+`feat.intake-list.scope.row-actions` no longer lists Reopen, and the new `out` row
+`feat.intake-list.scope.reopen` says why: the control is on the menu but can only ever be refused, by
+`obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed`. `word.status` in the
+glossary now says Done is the end of the road and names `obj-lb-request.c.status-move-allowed`.
+Nothing else of mine implied a request can come back from Done; `feat.intake-work.step.move-status`
+already read "Completed at the end".
+
+### Overview: the honest mental model
+A reader of `overview.md` alone would have thought every ask becomes a stored request. One sentence
+now says two lines of that paragraph are promises the code has still to keep — an ask raised in the
+conversation, and the drafts on a request — and sends the reader to the feature pages for both. I did
+not put either in "What it is not": neither is out of scope, and a row there would have told the
+reader the opposite of what the book decided.
+
+## Round-2 review: what I fixed
+
+Three findings name `front-pages`: r2.11 (blocking), r2.10 and r2.13.
+
+| finding | fix |
+|---|---|
+| r2.11 | `dec.2026-10-28.prototype-is-the-target` §3 told whoever wrote the route and check pages to mark them `ours: no-code-yet`. That was wrong, and the reviewer is right that it must not be done: both are live saved automations with starts in the inventory. §3 now separates the two shapes. Follow, Delete, the assignee picker and Add a stakeholder have no code at all, so each is an `ours: no-code-yet` page — the four `R23` lists. Clavia's unattended first pass is not a missing **action**, it is a missing **start**: every start of both actions today is a screen control or the create automation, and nothing fires either on its own. The target is carried in two places only, `actor.clavia`'s "starts actions" cell and `feat.intake-triage`'s "Work with no screen" rows, and §3 now says in so many words that neither action page should claim a start the code does not have |
+| r2.10 | `feat.intake-list.scope.reopen` was `out`, which asserted the **default** of an open question as though it were settled, and §7 then called the whole page settled. The row is now `unknown (q.obj-lb-request-reopen-a-done-request)` and says why the answer changes the scope: the question's recommended answer makes Reopen a real journey step of this feature, its default makes it nothing. §7 now names the one open row and where its question lives |
+| r2.13 | `scope.status-filter`'s "four filter keys" claim cited `:195`, which names two. It now cites `:49`, the line that declares all four, with a sub-quote that holds no table pipe (`"type FilterKey = 'types'"`); a reader who opens line 49 sees the four |
+
+### word.stage: the ladder is not one-way
+Round 1 had me fix `word.status` for Done being terminal. `word.stage` carried the opposite error by
+implication: it read as a forward ladder ("Intake, then Drafting, then Negotiation..."). The only test
+a stage move makes is `obj-lb-request.c.stage-in-ladder` — membership of this request's own ladder,
+never direction — so a Signed request can be set back to Intake. The meaning cell now says a stage is
+a position and not a point of no return, and the "not the same as" cell names both ways the two words
+differ: a request can be In progress at any stage, **and** status stops at Done while no stage is an
+end a request cannot leave. That pair is what the glossary exists to keep apart.
+
+### Two things I checked and am leaving alone, with the reason
+- **`f.rule-text` becoming `personal: yes`.** Neither of my duty rows enumerates the personal fields.
+  `duty.intake-keep-request` says only "the personal values in them are erased when it ends", and
+  `duty.intake-note-never-reaches-requester` is about the portal mark, not about fields. So
+  activity-writer's change cannot leave either row understating a list, and adding a list here would
+  make a second home for a fact that lives on the thing pages. If R14 rises from 3 to 4, no row of
+  mine moves.
+- **What Delete promises.** `q.obj-lb-request-delete-is-really-a-delete`'s options mention no document
+  and no contract (r2.04), so the question as written cannot settle the ripple. Nothing of mine
+  promises it can: the two journey steps say only "delete one that should never have been raised" and
+  "delete the request", and `feat.intake-list.scope.prototype-controls` names Delete as a target
+  without saying what it reaches. I deliberately did not add a sentence about documents or contracts —
+  that fact's one home is the ripple table on `obj-lb-request/delete.md`, and request-writer is
+  rewriting the options.
+
+### K36 and the build
+`check.py` reports `K36 block 3` (`answers/obj-lb-request-lb-intake-change-status.md`,
+`generated/action-index.md`, `screens/part-4-requests.md`): the generated book trailing the hand pages
+while three of us edit in parallel. The build is the coordinator's to run, and none of the three is a
+page I own.
+
+## Round-3 review: narrowing q.intake-keep-years
+
+r3.01 (blocking). One finding, two defects, both fixed on `goals-duties-cost.md`. This was the
+coordinated fix: activity-writer repointed `obj-lb-request-activity.conflict.history-personal` at
+`q.obj-lb-request-history-personal`, request-writer broadened that question into the one home for the
+store-a-name decision, and I narrowed mine to the duration.
+
+**Defect 1 — the `blocks` list.** It named one row while eight rows named it, and the eighth was a
+privacy conflict no duration could settle. It now names seven, every one of which genuinely turns on
+*how long*:
+
+| row | why it turns on the duration |
+|---|---|
+| `duty.intake-keep-request` | the duty itself; its "link to rule text" is `unknown (q.intake-keep-years)` |
+| `obj-lb-request.keep.until-the-period-ends` | names the period it cannot state |
+| `obj-lb-request-activity.keep.with-request` | names the erase it has no trigger for |
+| `obj-lb-request.history.submitted` | its `kept for` cell is `unknown (q.intake-keep-years)` |
+| `obj-lb-request.history.status-moves` | same |
+| `obj-lb-request.history.routed` | same |
+| `obj-lb-request-activity.history.timeline` | same |
+
+What is deliberately **not** in the list is `obj-lb-request-activity.conflict.history-personal`. Its
+`question` cell now reads `q.obj-lb-request-history-personal`, so F2's route for `history.timeline`
+runs through the question that can actually resolve it. I checked the route rather than the count:
+`F2 block 0`, `R14 report 4`, and the conflict's own reason cell now spells out that the period and
+the whether are two decisions.
+
+**Defect 2 — option 4.** "Unknown until legal names a rule, and the book writes no keeping period
+yet" was a non-answer on a one-way door: choosing it would have marked the question `answered` while
+every row it blocks stayed `unknown`, and it duplicated the door's own `default_if_no_answer: wait`.
+It is gone, replaced by a fourth real position — *12 months from the day the request is done, with
+anything that must outlive it carried on the contract the request produced*. Four options now, all
+four periods a records policy could actually set. `recommended` and `default_if_no_answer: wait` are
+unchanged.
+
+The `ask` now says in its own words that this question settles the period and nothing else, and names
+`q.obj-lb-request-history-personal` as the home of the other half, so a PM reading the question alone
+cannot think they have answered both.
+
+### The two person-per-request doors
+`q.obj-lb-request-follow-per-person` and `q.intake-stakeholder-store` both recommend minting one row
+per person per request (r3.10). Two rows of mine are touched by either, and both now name both:
+
+- `duty.intake-keep-request`'s sentence covers it — "a per-person record minted against a request, by
+  following it or by joining its deal team, is erased with it" — and its "rows that follow it" cell
+  says no such record exists yet and names both doors as what decides whether one is minted.
+- New row `cost.intake-person-per-request`: rows of a per-person record, one per follower plus one
+  per deal-team member, `per` request, ceiling `unknown` naming both questions, "who set it" nobody
+  yet. It is the one cost on this page that scales with people rather than with requests, and nothing
+  recorded it before.
+
+### Re-checked after the narrowing
+`duty.intake-keep-request` is the only row on the page that names `q.intake-keep-years`, and it now
+means only the period. The three targets and `cost.intake-first-pass` name no question at all, which
+is right: all four rest on code or on the PM's own number.
+
+## The PM's answers of 2026-10-28, and the tension they created
+
+Four of the five one-way doors came back answered (`prd-work/pm/answers.md:7-10`, Apoorva Ankit).
+`q.intake-keep-years` on `goals-duties-cost.md` is the fifth and stays open: `pm_questions.py` now
+reports **1 one-way door**, and it is mine.
+
+### The tension, written where it can be seen
+The PM's Delete answer — take the request, its thread, its documents and their versions away for good
+at once — collides with whatever period `q.intake-keep-years` eventually sets. They were offered two
+ways out, restricting Delete to error-correction or a soft delete that purges at the end of the
+period, and chose neither: **Delete wins over retention, and the collision is to be recorded.**
+
+They asked for it to be visible rather than buried, so it is not only a table cell. It is a named
+subsection under the Duties table, *"A known tension: Delete ends a record before the keeping period
+does"*, and it says in plain words that the period is unset and is the last open one-way door, that
+`obj-lb-request.delete` under `dec.2026-10-28.delete-is-a-hard-delete` can end the record before the
+period runs, that the choice was made with the collision in view, and that it is deliberate. It
+quotes the PM's own answer row, `pm:answers.md:8`. The last paragraph is the part that earns the
+record: the period will describe what the app keeps *when nobody deletes it*, not what it guarantees
+to hold, so if the records rule being quoted does guarantee the latter, it is Delete that has to
+change, and that is a new decision rather than a reading of this one.
+
+`duty.intake-keep-request` carries the same tension in its own cells: the duty name now says a person
+may end a record sooner and points at the subsection, the rule sentence ends "and Delete ends all of
+it at once, whether or not the period has run", and "rows that follow it" names
+`obj-lb-request.delete` under its decision as what stands against all of them. I wrote it as a
+choice, not as a defect — no "may need review" anywhere.
+
+### Rows that assumed a request survives its period
+I re-read all six. Only `duty.intake-keep-request` assumed it, and it no longer does. The three
+targets are about a list read, a keystroke pause and an acknowledgement, none of which outlives a
+request. `cost.intake-first-pass` is one pass per request however long the request lasts.
+`cost.intake-person-per-request` now says the hard delete takes its rows too, "so the count falls as
+well as rises".
+
+### The two person-per-request doors, now one record
+Both were answered the same way, so `cost.intake-person-per-request` is rewritten: one record, one row
+per person per request, with a column for the part the person plays, storing a follower and a
+deal-team member alike. It names `dec.2026-10-28.follower-is-a-person-row` and
+`dec.2026-10-28.stakeholder-is-a-person-row`, says the shape is settled and the ceiling is not, and
+cites `pm:answers.md:10`. `duty.intake-keep-request` no longer names two open questions; it names the
+decided shape and the two decisions, with `pm:answers.md:9` as its source.
+
+### q.intake-keep-years is now load-bearing twice
+`q.obj-lb-request-history-personal` was answered with "keep every name until the keeping period ends,
+then erase the names and the composed routing sentence". So the erasure of people's names waits on a
+period nobody has set. The `ask` now says so: two things wait on it and not one, the records duty and
+the erasure of names, and until the period has a number nothing erases anybody's name. It names
+`dec.2026-10-28.history-keeps-a-name-until-erasure` as the decision now riding on it, and points at
+the Delete tension on the same page. The question is still `status: open`, `answer: none`,
+`door: one-way`, `default_if_no_answer: wait`.
+
+## The PM's two-way answers of 2026-10-28: front-page knock-ons
+
+`prd-work/pm/answers.md` now holds 18 rows (lines 7-24). Four reach my pages, and **three of the four
+are not the recommended option**, so each was read off the answer row rather than assumed.
+
+### Rows that came off `unknown` — two, and both now cite the PM's own row
+| row | was | now | authority |
+|---|---|---|---|
+| `feat.intake-triage.scope.due-date` | `unknown (q.intake-due-date-winner)` | **in** | `pm:answers.md:11 "the date asked for always wins"` |
+| `feat.intake-list.scope.reopen` | `unknown (q.obj-lb-request-reopen-a-done-request)` | **out** | `pm:answers.md:12 "no: Done is the end, and Reopen is taken off the row menu"` |
+
+No `unknown` is left on any page of mine.
+
+The due-date row carries the consequence the coordinator flagged: the answer **reverses** what the PM
+saw on RQ-1052, where the rule's two working days beat their "Next week". The row says so — that run
+is now a defect measured against this row, not evidence for it.
+
+The Reopen row is the pleasing one. Last round I refused to write it `out`, because `out` was the
+question's *default* while its *recommendation* said the opposite, and asserting a default is what
+r2.10 was about. The PM has now chosen the default on purpose, so `out` is finally the honest cell,
+and the reason says in words that it went against the recommendation the row was holding open for.
+`word.status`'s "Done is the end of the road" is confirmed rather than changed.
+
+### The glossary: status and stage came closer without becoming the same word
+- `word.status` gains Cancelled as a fifth value, reachable from New, In progress and Waiting and
+  never from Done (`pm:answers.md:14`), and the backward-move warning.
+- `word.stage` now separates **what the code does** from **what was decided**, which it had to,
+  because the two no longer agree. Decided: next rung or back one, last rung final, and a backward
+  move warns first. Today: the only test is `obj-lb-request.c.stage-in-ladder`, membership of the
+  request's own ladder, so a Signed request can still be put back to Intake in one hop.
+- The "not the same as" cell is where the work is. Both words now have a final value and both warn on
+  a move backwards, so I wrote the three things that still separate them: a request can be In
+  progress at any stage; status is one ladder while a stage's ladder depends on the request's
+  pipeline; and status is what legal reads while a stage is what the person who asked is shown.
+
+### A new actor, because the widest option was chosen
+`q.obj-lb-request-stakeholder-may-read` went to **read, reply and take part freely**, so a stakeholder
+is a participant and not a reader. New row `actor.stakeholder` on `actors.md`: may read the request
+and post a reply the person who asked can see, and go on taking part as freely as the requester does;
+must not read a comment or an internal note, because only rows marked for the requester's side are
+theirs. It starts its actions from the requester view's own screens, which is the point —
+`feat.intake-requester-view` now lists the actor, has a journey step for the stakeholder's reply, and
+its `scope.visibility` row says the mark separates three parties and not two.
+
+`duty.intake-note-never-reaches-requester` is retitled from "never reaches the person who asked" to
+"never reaches anybody outside legal, and that is now more than one person", and its rows cell says a
+third party now sits inside a boundary policed by nothing but the `portal` mark, on a page that
+carries no authority check of its own. That is the same hole `actor.link-guesser` names, now with an
+invited person standing in it.
+
+### q.intake-keep-years: mechanism recorded, period still open
+The PM settled **how** the period is held — a setting each customer sets for itself, not a number in
+the product — and left the shipped default open. I first put that in a `mechanism:` key and checked
+what `pm_questions.py` does with it: **it drops it**, so the PM would never have seen it. It is in the
+`ask` instead, which `questions.md` does carry (verified). The question is still `status: open`,
+`answer: none`, `door: one-way`, `default_if_no_answer: wait`, and no answer row was written. It is
+the only one-way door left: `pm_questions.py` reports **1**. D1 failing on it is correct — the book
+cannot be signed off until a period exists, and `dec.2026-10-28.history-keeps-a-name-until-erasure`
+has no date to fire on until then.
+
+### K06, the one blocking fault of mine
+`cost.intake-person-per-request`'s ceiling was `unknown` with no question id. There is no question
+that would set it and I did not mint one to manufacture an answer: the cell is now
+`n/a: there is no ceiling`, with the reason — both person-row decisions settled the record's shape and
+neither capped how many people may hang off one request, and nothing in the app counts them, so there
+is no number here a test could fail. `K06 block 0`.
+
+## The four revised answer rows (2026-10-28, second pass)
+
+The coordinator went back to the PM on ambiguities in their own answers and four rows of
+`prd-work/pm/answers.md` were rewritten **in place**, same line numbers. Two of my quotes went stale
+with them and both are replaced.
+
+| line | question | effect on me |
+|---|---|---|
+| 11 | `q.intake-due-date-winner` | material. Quote replaced, scope row redone, question marked answered |
+| 13 | `q.obj-lb-request-routed-status` | extended. `actor.clavia` gains a fourth action; `actor.lawyer` reworded |
+| 21 | `q.obj-lb-request-stakeholder-may-read` | narrowed. Quote replaced; the duty's overstatement undone |
+| 22 | `q.obj-lb-request-counterparty-enforced` | none. Checked and no row of mine assumes a counterparty |
+
+### D3: the due-date question is answered, against the revised row
+`q.intake-due-date-winner` was still `status: open` with a PM answer sitting on line 11, which is
+exactly what D3 catches. It is now `status: answered`, and its `answer` quotes the **revised** wording
+and then says what the shape actually is: the date asked for wins, a relative phrase is resolved to a
+definite working day at submission, and the rule's working days are a floor under it, so a requester
+may ask for more time than the rule gives and never for less. The `answer` also records that this is
+**neither option as it was offered** — a floor is not winner-takes-all — so nobody reads the chosen
+option off the list and gets it wrong. `D3 block 0`.
+
+### The due-date scope row, rebuilt on a floor
+`feat.intake-triage.scope.due-date` had gone `in` on "the date asked for always wins", which made the
+rule's days a fallback. It now says the due date is the **later** of the two — the date asked for, and
+the rule's working days counted from today — and that a phrase like "next week" is turned into a
+definite working day at the moment of submission.
+
+I also corrected what I had written about RQ-1052. I was told last round that the answer reversed it
+and wrote that into the row; that was wrong, and under a floor the rule's two working days beating
+"Next week" was the **right** outcome. The row now says RQ-1052 is not a counter-example, and names
+what did go wrong there: the conversation path never recorded the date asked for, so there were never
+two numbers to compare. That is the other half of the same row, and it is the half still unbuilt.
+
+### actor.clavia writes a status now
+Routing was settled to leave the status alone and Clavia to move it itself when it starts work, so
+`obj-lb-request.lb-intake-change-status` joins its `starts actions` cell — four actions, all still
+targets under `dec.2026-10-28.prototype-is-the-target`, with the cell saying the status move is the
+new one and why. `actor.lawyer`'s "may" now reads "move its status by hand with the status control,
+which is how a request Clavia never starts gets moved at all", which is the PM's own second clause.
+
+### The stakeholder narrowing vindicated the conservative reading
+"Freely" turned out to mean freedom of participation, not breadth of visibility, which is how
+`actor.stakeholder` was already written — read and post on the requester-visible layer, never a
+comment or a note. Only the quote changed, to `pm:answers.md:21 "read and post on the
+requester-visible layer only"`.
+
+What did need undoing was my own overstatement on `duty.intake-note-never-reaches-requester`. I had
+written that a third party now sits **inside** the boundary. They do not: they stand on the
+requester's side of it. The duty is retitled "never reaches anybody on the other side of the boundary,
+and there is now more than one person there", and the rows cell says the duty covers two people
+rather than one while the mark is what it always was. The hole underneath stays
+`actor.link-guesser`'s — the requester view has no authority check — and the cell now says in words
+that **nobody was invited into it**. `feat.intake-requester-view.scope.visibility` lost the same
+"three parties and not two" phrasing.
+
+The lesson worth keeping: I wrote "inside the boundary" from a one-word summary of an answer
+("freely") instead of from the answer's own sentence. The narrowing did not change the facts, it
+revealed that I had over-read them.
+
+## The due-date floor, read the third time (and the right way round)
+
+I wrote the RQ-1052 sentence twice from a gloss of the PM's answer rather than from the answer's own
+words, and both times it was wrong in the opposite direction. request-writer caught it by reading
+line 11.
+
+The sentence is: the rule's working days are a floor, "so a requester may ask for **more** time than
+the rule gives and never for less". More time is a **later** date. So the floor is a floor on the time
+legal gets, not a ceiling on the due date, and **the stored date is the later of the two**. Asking for
+a later date than the rule allows is granted; asking for a sooner one is where the floor bites.
+
+Applied to RQ-1052: "Next week" is later than the rule's 30 October, so it was more time, so the
+requester's date should have been stored and the 30th was wrong. **RQ-1052 is a counter-example on
+both counts** — the wrong date was stored, and the date asked for was never recorded. The row now
+says exactly that. The second half survives unchanged and request-writer confirmed it: the
+conversation path recorded no date, so there were never two numbers to compare, which is why the
+tighter one was stored.
+
+### What else had quietly picked up the rule-wins reading
+The RQ-1052 sentence was the only outright error, but three other places said a routing rule *sets*
+the due date, which under a floor is no longer true and leans the same way. All three are corrected
+to the floor:
+
+| page | now reads |
+|---|---|
+| `overview.md`, the main-flow sentence | a routing rule decides who owns it, how much Clavia does alone and **the soonest it may be due** |
+| `glossary.md`, `word.routing-rule` | sets its owner and its handling, and **puts a floor under its due date rather than fixing it**: the rule's working days are the soonest it may be due, and a requester who asks for longer gets the longer date |
+| `feat.intake-triage.scope.route` | sets the owner, how much Clavia does alone, and **the floor under the due date**, pointing at `scope.due-date` |
+
+`word.status` needed nothing — it carries no due-date content. No journey step of mine sets a due
+date. No duty or target of mine mentions a due source, so request-writer's new
+`q.obj-lb-request-due-source-when-the-floor-wins` does not reach this page; `word.due-source` in the
+glossary states the three stored values and stays true whichever way that question goes.
+
+The question's own `answer` kept the clause that was fine and gained one line, because this is the
+sentence the next reader will re-gloss: **"In one line: the stored date is the later of the two."**
+
+### The lesson, written down because it cost three rounds
+Every one of my three wrong versions came from a summary of the PM's answer — "always wins", "not a
+counter-example" — and never from the answer's own sentence, which was on disk and unambiguous the
+whole time. A one-word gloss of a decision ("freely", "floor") is not the decision. The only reading
+that held was request-writer's, and the only thing it did differently was open `answers.md`.
+
+## word.due-source: the field names the answerer, not the number
+
+The last hand-off from request-writer, and the fourth place a reader looks. The entry promised the
+one thing the field cannot do.
+
+It read "where the due date came from ... which of three things set the due date". After the PM's
+answer on `answers.md:25`, that is false in exactly one case and it is the case that matters: when the
+person asks for a date **sooner** than the matched rule allows, the floor bites, the rule's date is
+stored, and `due_source` still reads `requester` — because they did answer, and only their number was
+overridden.
+
+So the entry is rebuilt around what the value actually is:
+
+- the **word** is no longer "where the due date came from", which was the misleading claim sitting in
+  the heading. It is "who answered on timing".
+- the **meaning** keeps all three stored values, as asked, and then says to read it as the answerer
+  and never as the provenance of the date on screen, with the sooner-date case spelled out.
+- the **not the same as** cell carries the sharp end: not the due date itself, and *"not a stamp
+  saying where that date came from, which is what the field's name suggests and the one thing it
+  cannot be trusted for"*. That is the sentence a reader needs, and the glossary is the right home
+  for it, because the trap is the field's own name.
+- `pm:answers.md:25 "the source records the requester"` is added beside the code source, so the
+  caveat rests on the decision rather than on my reading of it.
+
+I wrote it in my own words and checked theirs first to stay clear of all three: the kind row's
+"whether or not the date stored is theirs", the kinds page's "who decided this due date", and the
+field's "except that it records the requester whenever the person asked for one". `K42 block 0`.
+
+### The new question is named, because the entry turns on it
+`q.obj-lb-request-due-source-hides-the-real-origin` is named in the meaning cell, as what decides
+"whether the date that person really asked for survives anywhere". It belongs there: the recommended
+option is a second field holding the date actually asked for, and if that lands the gap this caveat
+describes closes and the entry gets shorter. No duty row of mine reads differently either way, so it
+is named once, here, and nowhere else on my pages.
+
+## q.intake-keep-years answered: for ever, and only Delete erases (2026-10-29)
+
+The last one-way door. I read `answers.md:26` rather than the summary, which my own notes already
+said was the only reading that has held this run.
+
+What the row says: a request and its thread are kept **for ever** and nothing sweeps them away; what
+is masked once the request is done is the **free text only**, the words a requester typed and the
+bodies of messages; **a member's name stays**, because a member is staff acting in their job, so the
+name a status row holds and the name composed into the routing sentence both stay for ever. It
+supersedes `dec.2026-10-28.history-keeps-a-name-until-erasure`.
+
+### The question
+`status: answered`, with the `answer` quoting the row twice — once for "kept for ever" and once for
+"the name of a member stays" — and recording that it is **none of the four options as written**,
+because every option I had offered made something expire. The `ask`'s sentence about names being
+erased at the end of a period was the thing the answer overturned, so it is reworded to the neutral
+form it should have had: the period decides "whether people's names are ever erased at all". The
+per-customer mechanism recorded earlier still holds and is untouched; this is the default a customer
+who sets nothing gets. `D1 block 0`, `R06 0`.
+
+### What the duty now says the period is
+**For ever, with nothing sweeping.** The duty reads "Keep a request and its activity thread for ever,
+mask the free text once the request is done, and accept that Delete is the only thing that ever
+removes one", and its rule sentence spells out the three parts: everything stays readable for ever;
+free text is masked at completion; a member's name is not free text, stays on both the status row and
+inside the routing sentence, and **has no erasure path at all**.
+
+The "link to rule text" cell was `unknown (q.intake-keep-years)` with the question now closed behind
+it, which K50 exists to catch. It is now `n/a:` with the real reason — the answer names no outside
+rule, keeping for ever is the customer's own choice, and the period is a per-customer setting of
+which this is the shipped default.
+
+### The tension re-worded, because it was not a tension any more
+It was "A known tension: Delete ends a record before the keeping period does", written when a period
+was expected to expire. There is no expiry, so the two were never rivals. It is now **"Two recorded
+choices: nothing expires, and only Delete erases"**:
+
+1. Retention never removes anything, so there is exactly one route by which a request, its thread,
+   its documents and their versions ever leave the store, and it is a person pressing Delete. The
+   paragraph says in so many words that Delete is not beating retention, it is **standing in for
+   it**, and that a legal admin's hand is the whole of the erasure story.
+2. A member's name is kept for ever with nothing able to erase it — "a former employee's name sits in
+   every request they ever touched, and there is no operation in the book or the code that takes it
+   out". Stated as the PM's express choice of 2026-10-29, not as an oversight, and it records that
+   the rows carrying it are left to **fail** the checks that look for an erase path rather than
+   worded until the checks pass.
+
+The closing logic is kept and sharpened: the period no longer says when things go, it says they do
+not, so a records rule demanding destruction at a date or removal of a name on request cannot be met
+by setting a period — there is nothing to set. Delete would have to change or a new erase be built,
+and either is a fresh decision.
+
+### Swept for the superseded promise
+Nothing of mine still says names are erased when a period ends. The only two places that said it were
+the duty's rule sentence and the question's `ask`, both rewritten. `word.due-source` was already
+clean, and no other glossary entry speaks about keeping. `cost.intake-person-per-request` gained one
+clause: since nothing expires, a hard delete is now **the only way the count ever falls**.
+
+### Both hanging items closed (2026-10-29)
+- `dec.2026-10-29.kept-for-ever-and-only-free-text-masked` exists, so it is named in the duty's
+  "rows that follow it" cell beside `dec.2026-10-28.delete-is-a-hard-delete`, as "the whole of it was
+  settled by". `pm:answers.md:26` stays in the source cell: the decision and the PM's own row are
+  both worth having, and the row is the thing a reader can check.
+- `obj-lb-request.keep.until-the-period-ends` is now `obj-lb-request.keep.for-ever`. I had the id in
+  two places, not the one R15 named: the duty's rows cell **and** the question's `blocks` list.
+  Both swapped. `R15` is down from 2 to 1, and the one left is request-writer's.
+
+### Correcting my own wording about K63 and K64
+I had written, in both the duty's rows cell and the tension subsection, that the rows carrying the
+name exposure "are left to fail the checks that look for an erase path rather than worded until the
+checks pass". That was my inference from how the fix was being planned, and it is wrong: the checks
+**pass**. K63 is satisfied because the keep row names a real erase, `obj-lb-request.delete`, which is
+literally what it asks for; K64 never gates at all, because its trigger looks for "kept forever" as
+one word while the row says "kept for ever", and this book has no `person` thing for its cascade test.
+
+So both sentences are rewritten to say what is true: no check will raise this, the keep row satisfies
+the erase-path check by naming a real erase, and destroying an entire business record is not something
+a person asking to be forgotten can be offered — so the check passing says nothing about the
+obligation. **This duty and its subsection are the only record of the exposure in the repo.** That is
+now stated on the page rather than implied, which is the point of it being there.
+
+It is the same mistake in miniature as the three due-date rounds: I wrote a claim about the checks
+from how the work was described to me instead of from the checks' own behaviour. The difference this
+time is that it was caught before anyone relied on it.
+
+### The two new questions are named
+Both touch the duty, so both are in it:
+- `q.obj-lb-request-member-name-erasure` — how a member's name leaves the record when that member must
+  be erased. Named in the rows cell and in the subsection, because the duty asserts there is no path.
+- `q.obj-lb-request-what-else-is-masked-at-completion` — the duty says the masking covers typed words
+  and message bodies; that question asks whether it reaches the four other personal values,
+  `source_json` among them. The duty's own claim about what is masked turns on it, so it is named
+  beside it.
+Neither is a one-way door, so `D1` stays 0.
+
+## Still open for other agents
+- `K03` is 0. Every `screen.*` and action id my pages name is now defined.
+- `INV1` fails on 3 actions. Not mine: it is a defect in the check itself, logged as skills-todo
+  todo.1 and raised to the devs.
+- `prd/decisions/dec.2026-10-27.pm-is-the-reference.md:11` still says "no real backend yet"
+  (`f.decision-premise-stale`). Not mine to fix.
+- `R06` now lists three open one-way doors: mine is `q.intake-keep-years`; the other two,
+  `q.intake-stakeholder-store` and `q.obj-lb-request-delete-is-really-a-delete`, came with wave 1's
+  target action pages and are the request-writer's.

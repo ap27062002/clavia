@@ -24,8 +24,58 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Changes](CHANGES.md) | book.changes | front | draft | 0 | 0 | 0 |
 
+## part-0-front
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 3 |
+| [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
+| [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
+| [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
+
+## part-4-requests
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
+| [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 0 |
+| [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 0 |
+| [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
+| [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
+| [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
+| [Request activity kinds](part-4-requests/kinds-request-activity-kind.md) | kind.obj-lb-request-activity-kind | kinds | draft | 0 | 0 | 2 |
+| [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | draft | 0 | 0 | 0 |
+| [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | draft | 0 | 0 | 0 |
+| [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | draft | 0 | 0 | 0 |
+| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 8 |
+| [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
+| [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 3 | 2 |
+| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 1 | 3 |
+| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | draft | 3 | 1 | 3 |
+| [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | draft | 18 | 0 | 4 |
+| [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | draft | 6 | 1 | 2 |
+| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | draft | 10 | 0 | 4 |
+| [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | draft | 9 | 0 | 6 |
+| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | draft | 6 | 0 | 4 |
+| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | draft | 15 | 1 | 5 |
+
+## screens
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
+
 ## decisions
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [The PM team confirms what Legal Brain must do](decisions/dec.2026-10-27.pm-is-the-reference.md) | dec.2026-10-27.pm-is-the-reference | decision | agreed | 0 | 0 | 0 |
+| [Deleting a request takes it away for good, at once, and the number is never handed out again](decisions/dec.2026-10-28.delete-is-a-hard-delete.md) | dec.2026-10-28.delete-is-a-hard-delete | decision | agreed | 0 | 0 | 0 |
+| [A follower is a row of its own, one per person per request, in the record that also holds a stakeholder](decisions/dec.2026-10-28.follower-is-a-person-row.md) | dec.2026-10-28.follower-is-a-person-row | decision | agreed | 0 | 0 | 0 |
+| [A history row keeps a person's name until the keeping period ends, and then it is erased](decisions/dec.2026-10-28.history-keeps-a-name-until-erasure.md) | dec.2026-10-28.history-keeps-a-name-until-erasure | decision | agreed | 0 | 0 | 0 |
+| [How deep each of the five Intake features is written](decisions/dec.2026-10-28.intake-depth.md) | dec.2026-10-28.intake-depth | decision | agreed | 0 | 0 | 0 |
+| [A request's documents stay out until file storage lands](decisions/dec.2026-10-28.intake-documents-out.md) | dec.2026-10-28.intake-documents-out | decision | agreed | 0 | 0 | 0 |
+| [Where the prototype is ahead of the app, the prototype is the target](decisions/dec.2026-10-28.prototype-is-the-target.md) | dec.2026-10-28.prototype-is-the-target | decision | agreed | 0 | 0 | 0 |
+| [A stakeholder is a row of its own, one per person per request, in the record that also holds a follower](decisions/dec.2026-10-28.stakeholder-is-a-person-row.md) | dec.2026-10-28.stakeholder-is-a-person-row | decision | agreed | 0 | 0 | 0 |
+| [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |
