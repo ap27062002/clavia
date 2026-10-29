@@ -3,13 +3,7 @@ import { SEED_MEMBERS, ST_ROLES, type Member, type MemberRole } from '@/clavia/d
 import PageHeader from '@/clavia/settings/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Popover, useMenuAnchor } from '@/clavia/shared/Menus'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 const TABS: { key: string; label: string; filter: (m: Member) => boolean }[] = [
@@ -84,23 +78,68 @@ export default function MembersPage() {
               {m.invited ? (
                 <span className="text-xs text-[var(--cv-text-soft)]">{ST_ROLES[m.role].label}</span>
               ) : (
-                <Select value={m.role} onValueChange={(v) => setRole(m.email, v as MemberRole)}>
-                  <SelectTrigger className="w-36">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(ST_ROLES).map(([k, r]) => (
-                      <SelectItem key={k} value={k}>
-                        {r.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <RoleButton role={m.role} onPick={(k) => setRole(m.email, k)} />
               )}
             </div>
           ))}
         </div>
       </div>
     </div>
+  )
+}
+
+/* each role's mark, all three on one 16px box (settings-members.js ST_ROLE_GLYPH) */
+const ROLE_GLYPH: Record<MemberRole, string> = {
+  admin: '<path d="M12 4 5.5 6.5v5c0 3.9 2.7 7.1 6.5 8.5 3.8-1.4 6.5-4.6 6.5-8.5v-5z"/><path d="m9.3 12 1.9 1.9 3.5-3.6"/>',
+  lawyer:
+    '<path d="M12 4.5V19.5"/><path d="M8.5 19.5h7"/><path d="M5.5 7h13"/><path d="M4 13.5 6.5 7 9 13.5"/><path d="M4 13.5a2.5 2.5 0 0 0 5 0"/><path d="M15 13.5 17.5 7l2.5 6.5"/><path d="M15 13.5a2.5 2.5 0 0 0 5 0"/>',
+  requester: '<rect x="4" y="7.5" width="16" height="12" rx="2"/><path d="M9.5 7.5V6a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 6v1.5"/><path d="M4 12.5h16"/>',
+}
+const ROLE_ORDER: MemberRole[] = ['admin', 'lawyer', 'requester']
+
+/** A member's role, as the prototype's role button and card (settings-members.js stRolePop). */
+function RoleButton({ role, onPick }: { role: MemberRole; onPick: (k: MemberRole) => void }) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  return (
+    <>
+      <button className="sx-role" type="button" aria-haspopup="dialog" onClick={toggle}>
+        {ST_ROLES[role].label}
+        <svg className="mx-rule-pick-c" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4.5 6.5 8 10l3.5-3.5" />
+        </svg>
+      </button>
+      {anchor && (
+        <Popover anchor={anchor} onClose={close} className="mx-fpop sx-rolepop" label="Role" alignRight>
+          <div className="sx-rolepop-l">
+            {ROLE_ORDER.map((k) => (
+              <button
+                key={k}
+                className={`sx-rolepop-o${k === role ? ' is-on' : ''}`}
+                type="button"
+                role="menuitemradio"
+                aria-checked={k === role}
+                onClick={() => {
+                  close()
+                  if (k !== role) onPick(k)
+                }}
+              >
+                <span className="sx-rolepop-g">
+                  <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ROLE_GLYPH[k] }} />
+                </span>
+                <span className="sx-rolepop-m">
+                  <span className="sx-rolepop-t">{ST_ROLES[k].label}</span>
+                  <span className="sx-rolepop-s">{ST_ROLES[k].say}</span>
+                </span>
+                <span className={`sx-rolepop-tick${k === role ? '' : ' is-off'}`}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m4 8.3 2.6 2.6L12 5.4" />
+                  </svg>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Popover>
+      )}
+    </>
   )
 }
