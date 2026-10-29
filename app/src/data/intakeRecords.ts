@@ -245,7 +245,19 @@ export interface RequestRow {
   deal_info?: { name?: string; value_text?: string }
   /** platform USER ids */
   followers?: string[]
-  deal_team?: { name: string; role?: string }[]
+  /**
+   * The stakeholders on this request, as `legal_request.dealTeam` stores them.
+   *
+   * `title` and `side` are kept APART (LB-92). They were collapsed into one `role` field,
+   * which lost the distinction the store draws and the automation writes: `title` is what a
+   * person does on this deal ("Account Executive"), `side` is which side they are on
+   * (`business` | `legal`). One field could hold either, so a screen could not tell which it
+   * had, and `Legal Intake | Change Deal Team` takes them as two separate parameters.
+   *
+   * `user_id` is kept because it is the HANDLE: `Change Deal Team` identifies a person by
+   * platform user id, so dropping it meant a stakeholder could be listed and never removed.
+   */
+  deal_team?: { user_id?: string; name: string; title?: string; side?: string }[]
   removed?: boolean
   ai_summary_intro?: string
   ai_summary_points?: { lead?: string; text?: string }[]
@@ -875,8 +887,13 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
         : undefined,
     deal_info: dealName || row.deal ? { name: dealName, value_text: valueText(row.deal) } : undefined,
     followers: row.followers,
+    // Every field the store holds, kept as the store holds it — see `deal_team`'s note.
+    // A row with neither a name nor a user id is nothing a screen can draw or act on, so it
+    // is dropped; a row with only a user id is kept, since it can still be removed.
     deal_team: (row.dealTeam ?? []).flatMap((p) =>
-      p?.name ? [{ name: p.name, role: p.title ?? p.side }] : [],
+      p?.name || p?.userId
+        ? [{ user_id: p.userId, name: p.name ?? p.userId ?? '', title: p.title, side: p.side }]
+        : [],
     ),
     removed: row.removed,
     thread_ref: row.thread,

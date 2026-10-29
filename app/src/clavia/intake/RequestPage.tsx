@@ -54,6 +54,7 @@ import {
   toLegalFile,
   useAddLegalDocument,
   useAddRequestNote,
+  useChangeDealTeam,
   useDocumentVersions,
   useIntakeUpload,
   useMemberIndex,
@@ -300,6 +301,34 @@ export default function RequestPage() {
   const { addNote, isPending: posting } = useAddRequestNote()
   const { addDocument, isPending: addingDoc } = useAddLegalDocument()
   const upload = useIntakeUpload('intake-request-page-documents')
+
+  // Add-a-stakeholder (LB-92). `Legal Intake | Change Deal Team` identifies a person by
+  // PLATFORM user id, so only a member row carrying one can be offered — see `teamCandidates`.
+  const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
+  const [addUser, setAddUser] = useState('')
+  const [addTitle, setAddTitle] = useState('')
+  const [addSide, setAddSide] = useState<'business' | 'legal'>('business')
+
+  /**
+   * Who can be offered as a stakeholder.
+   *
+   * ONLY members carrying a `platform_user_id`, because that id is what `Change Deal Team`
+   * takes — a member row without one cannot be added at all, so offering it would be
+   * offering a choice that always fails. On this tenant that leaves 4 of 24 rows, which is
+   * why the empty case says what is missing rather than just showing nothing.
+   *
+   * Anyone already on the deal team is dropped: an `add` on someone already there is not
+   * something this screen should be asking for.
+   *
+   * DECLARED HERE, above the loading and not-found returns, because it is a hook and the
+   * order hooks run in cannot depend on a branch. `r` is read with `?.` for the same reason.
+   */
+  const teamCandidates = useMemo(() => {
+    const already = new Set((r?.deal_team ?? []).flatMap((p) => (p.user_id ? [p.user_id] : [])))
+    return index.members.filter(
+      (m) => !!m.platform_user_id?.trim() && !already.has(m.platform_user_id.trim()),
+    )
+  }, [index.members, r?.deal_team])
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
@@ -579,14 +608,57 @@ export default function RequestPage() {
     </section>
   )
 
-  const teamNames = [
+  // One shape for every row, including `userId`. The assignee and the submitter deliberately
+  // carry none: they are not deal-team rows, nothing in `dealTeam` holds them, and
+  // `Change Deal Team` could not remove them. That absence is what decides whether a Remove
+  // is offered, so it is stated here rather than left to a union the renderer has to narrow.
+  const teamNames: { name: string; role: string; userId?: string }[] = [
     ...(assignee ? [{ name: assignee, role: 'Has this request' }] : []),
     ...(submitter ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}` }] : []),
-    // the deal team the legal request keeps, beside who has it and who asked
+    // The deal team the legal request keeps, beside who has it and who asked.
+    // `title` and `side` are separate fields since LB-92, so both are shown: the title is
+    // what they do on this deal, the side is which side they are on, and collapsing them
+    // into one line lost which of the two you were looking at.
     ...(r.deal_team ?? [])
       .filter((p) => p.name !== assignee && p.name !== submitter)
-      .map((p) => ({ name: p.name, role: p.role ?? 'Deal team' })),
+      .map((p) => ({
+        name: p.name,
+        role: [p.title, p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : undefined]
+          .filter(Boolean)
+          .join(' · ') || 'Deal team',
+        // the handle a remove needs; absent on a row the store kept without one
+        userId: p.user_id,
+      })),
   ]
+
+  const changeTeam = async (op: 'add' | 'remove', userId: string) => {
+    if (!r || !userId) return
+    try {
+      await changeDealTeam({
+        id: r.id,
+        userId,
+        op,
+        // `title` and `side` belong to an add; sending them on a remove would be noise the
+        // automation has no use for.
+        ...(op === 'add' ? { title: addTitle.trim() || undefined, side: addSide } : {}),
+      })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      if (op === 'add') {
+        setAddUser('')
+        setAddTitle('')
+      }
+      toast.success(op === 'add' ? 'Added to the deal team.' : 'Removed from the deal team.')
+    } catch (failure) {
+      toast.error(
+        failureMessage(
+          failure,
+          op === 'add'
+            ? 'They could not be added to the deal team.'
+            : 'They could not be removed from the deal team.',
+        ),
+      )
+    }
+  }
 
   const activityBody = (
     <>
@@ -771,9 +843,76 @@ export default function RequestPage() {
               <span className="rqp-pc-n">{p.name}</span>
               <span className="rqp-pc-r">{p.role}</span>
             </span>
+            {/* Remove only where the store kept a user id: that id IS the handle the
+                automation takes, so a row without one cannot be removed and must not
+                offer a button that would fail. Who HAS the request and who ASKED for it
+                are not deal-team rows and carry no id, so neither gets a Remove — they
+                are changed with the assignee control, not here. */}
+            {p.userId && (
+              <button
+                className="pb-btn"
+                type="button"
+                disabled={teamPending}
+                onClick={() => void changeTeam('remove', p.userId!)}
+              >
+                Remove
+              </button>
+            )}
           </div>
         ))}
         {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
+        <div className="rqv">
+          <h3 className="rqv-h">Add a stakeholder</h3>
+          {teamCandidates.length === 0 ? (
+            // Not a failure, and worth saying rather than showing an empty picker: the
+            // automation takes a platform user id and most member rows have none.
+            <p className="pb-empty mx-alt">
+              {index.loading
+                ? 'Loading the team…'
+                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'}
+            </p>
+          ) : (
+            <div className="rqx-c-row flex-wrap gap-2">
+              <select
+                className="mt-ask-in"
+                value={addUser}
+                disabled={teamPending}
+                onChange={(e) => setAddUser(e.target.value)}
+              >
+                <option value="">Choose someone…</option>
+                {teamCandidates.map((m) => (
+                  <option key={m.platform_user_id} value={m.platform_user_id}>
+                    {m.full_name || m.email || m.member_key}
+                  </option>
+                ))}
+              </select>
+              <input
+                className="mt-ask-in"
+                placeholder="What they do on this deal, e.g. Account Executive"
+                value={addTitle}
+                disabled={teamPending}
+                onChange={(e) => setAddTitle(e.target.value)}
+              />
+              <select
+                className="mt-ask-in"
+                value={addSide}
+                disabled={teamPending}
+                onChange={(e) => setAddSide(e.target.value === 'legal' ? 'legal' : 'business')}
+              >
+                <option value="business">Business</option>
+                <option value="legal">Legal</option>
+              </select>
+              <button
+                className="pb-btn pb-btn--primary"
+                type="button"
+                disabled={teamPending || !addUser}
+                onClick={() => void changeTeam('add', addUser)}
+              >
+                {teamPending ? 'Saving…' : 'Add'}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     ),
     activity: activityBody,
