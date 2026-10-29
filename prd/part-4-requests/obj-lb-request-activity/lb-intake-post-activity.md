@@ -78,14 +78,14 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "cannot be posted from the composer"
-  - fe:data/intakeActions.ts:339 "Those are the only two kinds the automation knows"
+  - fe:data/intakeActions.ts:359 "Those are the only two kinds the automation knows"
 ```
 
 **Why this is removed and not re-cited: it is wrong twice over against the code that runs.** The
 composer now calls `Legal Intake | Add Note`, which knows **two** kinds and not three — comment is
 gone, and the wrapper takes `reply` or `note` only
-(`fe:data/intakeActions.ts:348 "kind: 'reply' | 'note'"`, and the composer offers just those two,
-`fe:clavia/intake/RequestPage.tsx:144 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
+(`fe:data/intakeActions.ts:368 "kind: 'reply' | 'note'"`, and the composer offers just those two,
+`fe:clavia/intake/RequestPage.tsx:149 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
 (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"`),
@@ -296,7 +296,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:920 "n_pb8ew.outputs.result.portal"
-  - fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx:144 "filter((a) => a.portal === true)"
 ```
 
 **What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md:24 "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
@@ -316,10 +316,10 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks-who-is-looking]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:112 "maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)"
-  - fe:data/intakeRecords.ts:841 "if (role === 'admin' || role === 'lawyer') return true"
-  - fe:data/intakeRecords.ts:846 "return false"
-  - fe:clavia/intake/RequesterPortal.tsx:120 "This request is not yours to view."
+  - fe:clavia/intake/RequesterPortal.tsx:137 "maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)"
+  - fe:data/intakeRecords.ts:845 "if (role === 'admin' || role === 'lawyer') return true"
+  - fe:data/intakeRecords.ts:796 "return false"
+  - fe:clavia/intake/RequesterPortal.tsx:80 "This request is not yours to view."
 ```
 
 **Until LB-85 there was no test here at all, and that absence is why actor.link-guesser is an actor
@@ -336,7 +336,7 @@ request exists is itself part of what a guessed address used to give them — an
 the way to find out which requests are real. Only legal is told that a number does not exist, since
 legal may see any request and so learns nothing from it. The screen also waits for the two reads
 behind it — who is signed in, and that person's member row — before it refuses anything
-(`fe:clavia/intake/RequesterPortal.tsx:94 "if (loading || me.loading || index.loading)"`), so the real
+(`fe:clavia/intake/RequesterPortal.tsx:96 "if (loading || me.loading || index.loading)"`), so the real
 requester is never shown a stranger's refusal in the moment before the answer lands. The role it
 tests is the one on the asker's own member row, not anything the browser passes.
 
@@ -384,9 +384,9 @@ questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:61 "useRequestActivity(r?.id, 1, true)"
-  - fe:data/intakeRecords.ts:1243 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
-  - fe:clavia/intake/RequesterPortal.tsx:131 "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx:63 "useRequestActivity(r?.id, 1, true)"
+  - fe:data/intakeRecords.ts:1260 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
+  - fe:clavia/intake/RequesterPortal.tsx:144 "filter((a) => a.portal === true)"
 ```
 
 **This is the rule LB-72 left behind and LB-85 changed; it used to say the opposite.** Under its old
@@ -395,11 +395,11 @@ narrowed on the request alone, so every row of a request — comments and intern
 fetched into the browser of whoever opened that view and merely not drawn. The words were in the
 page's memory and in the network tab. The read now carries a second clause, and an unmarked row is
 never sent. The documents read moved the same way, from a browser filter on `shared` to a clause the
-server applies (`fe:clavia/intake/RequesterPortal.tsx:62 "useRequestDocuments(r?.id, true)"`).
+server applies (`fe:clavia/intake/RequesterPortal.tsx:64 "useRequestDocuments(r?.id, true)"`).
 
 **The clause asks for the mark to be exactly false, and that is deliberate rather than careless.** It
 matches how the row the screens read is built, where the requester's mark *is* the stored mark being
-exactly false (`fe:data/intakeRecords.ts:982 "portal: row.internal === false"`), so a row whose mark
+exactly false (`fe:data/intakeRecords.ts:999 "portal: row.internal === false"`), so a row whose mark
 is missing altogether stays back too. Asking instead for anything that is not true would widen the
 read and start sending rows the page then hides, which is the fault being closed and not a tidier
 spelling of it.
@@ -414,7 +414,7 @@ boundary is in the right place and barely exercised.
 **The filter in the browser was kept on purpose, and a reader should not take it for a leftover.** It
 is no longer what holds the line; it is what keeps a mistake in the clause above from becoming an
 exposure instead of a glitch, and the screen says so where it stands
-(`fe:clavia/intake/RequesterPortal.tsx:63 "Kept as a SECOND line of defence, not as the boundary"`).
+(`fe:clavia/intake/RequesterPortal.tsx:65 "Kept as a SECOND line of defence, not as the boundary"`).
 
 q.obj-lb-request-activity-portal-is-the-only-boundary stays on this rule because the code has taken
 its recommended option — the read asks the server for marked rows only — without anybody choosing it
@@ -445,7 +445,7 @@ sources:
 **Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
 no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
 platform id as its key and composes nothing
-(`fe:data/intakeRecords.ts:830 "activity_key: row.id"`). That the allocation itself is gone is not an
+(`fe:data/intakeRecords.ts:980 "activity_key: row.id"`). That the allocation itself is gone is not an
 absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
 sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
 the same words on `LB | review.decide_clause`
@@ -476,7 +476,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outwa
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:27 "Sends nothing outward."
-  - fe:clavia/intake/RequesterPortal.tsx:161 "Or reply to the"
+  - fe:clavia/intake/RequesterPortal.tsx:221 "Or reply to the"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply · From the requester view, the only thing postable is a reply
@@ -494,8 +494,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-posts-a-reply]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:98 "kind: 'reply', text: body })"
-  - fe:clavia/intake/RequesterPortal.tsx:91 "r.waiting_on === 'requester'"
+  - fe:clavia/intake/RequesterPortal.tsx:158 "kind: 'reply', text: body })"
+  - fe:clavia/intake/RequesterPortal.tsx:151 "r.waiting_on === 'requester'"
 ```
 
 This rule survived the re-point with only the call under it changed: the requester view's one send
@@ -519,8 +519,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:600 "if (e.key === 'Enter' && !e.shiftKey) {"
-  - fe:clavia/intake/RequestPage.tsx:609 "disabled={!note.trim() || posting}"
+  - fe:clavia/intake/RequestPage.tsx:782 "if (e.key === 'Enter' && !e.shiftKey) {"
+  - fe:clavia/intake/RequestPage.tsx:791 "disabled={!note.trim() || posting}"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
@@ -538,9 +538,9 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:159 "onChange={(e) => setAnswer(e.target.value)}"
-  - fe:clavia/intake/RequesterPortal.tsx:162 "disabled={!answer.trim() || isPending}"
-  - fe:clavia/intake/RequesterPortal.tsx:96 "if (!body || isPending) return"
+  - fe:clavia/intake/RequesterPortal.tsx:219 "onChange={(e) => setAnswer(e.target.value)}"
+  - fe:clavia/intake/RequesterPortal.tsx:222 "disabled={!answer.trim() || isPending}"
+  - fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague in a note is not settled
@@ -560,7 +560,7 @@ proofs: []
 sources:
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:598 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/RequestPage.tsx:780 "onChange={(e) => setNote(e.target.value)}"
 ```
 
 ## 3. Examples

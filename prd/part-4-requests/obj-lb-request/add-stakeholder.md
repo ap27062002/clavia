@@ -78,15 +78,15 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:615 "const teamNames: { name: string"
-  - fe:clavia/intake/RequestPage.tsx:616 "name: assignee, role: 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:617 "name: submitter, role: `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:622 "...(r.deal_team ?? [])"
-  - fe:clavia/intake/RequestPage.tsx:630 "userId: p.user_id"
-  - fe:clavia/intake/RequestPage.tsx:863 "Nobody is on this request yet."
-  - fe:clavia/intake/RequestPage.tsx:865 "Add a stakeholder"
-  - fe:clavia/intake/RequestPage.tsx:329 "!!m.platform_user_id?.trim()"
-  - fe:data/intakeActions.ts:611 "export function useChangeDealTeam()"
+  - fe:clavia/intake/RequestPage.tsx:707 "const teamNames: { name: string"
+  - fe:clavia/intake/RequestPage.tsx:708 "name: assignee, role: 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:709 "name: submitter, role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:714 "...(r.deal_team ?? [])"
+  - fe:clavia/intake/RequestPage.tsx:722 "userId: p.user_id"
+  - fe:clavia/intake/RequestPage.tsx:955 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:957 "Add a stakeholder"
+  - fe:clavia/intake/RequestPage.tsx:371 "!!m.platform_user_id?.trim()"
+  - fe:data/intakeActions.ts:613 "export function useChangeDealTeam()"
   - fe:data/callables.ts:444 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
 
