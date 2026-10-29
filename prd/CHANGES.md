@@ -13,6 +13,10 @@ One line per merged change note, newest first.
 - 2026-10-29: chg.2026-10-29.create-routes-on-the-server — LB-113 and LB-93: the gated Create Request runs Route Request on every submission, so the form no longer routes, and a submission that breaks part way is taken back
 - 2026-10-29: chg.2026-10-29.intake-moves-to-legal-objects — Intake reads and writes the legal_* records; the OBJ_lb_request pages are kept as removed history (LB-102)
 - 2026-10-29: chg.2026-10-29.request-page-clavia-look — the request page took the prototype's look (PRs #48, #50); 25 quotes re-pointed, and the Deal Team add and remove and the composer's kind switch say what the code now does.
+- 2026-10-29: chg.2026-10-29.reads-have-no-server-gate — LB-109 found that no read of a request asks
+  who is reading and that the app's general data sources let anybody signed in read and write the
+  legal objects by hand, so a new `unknown` rule waits on two one-way questions (who may read, and
+  object permissions), and the requester view's clause is no longer called a server boundary.
 - 2026-10-29: chg.2026-10-29.requester-view-authority — LB-85 gave the requester view the authority
   test it never had and moved the internal-note boundary from the browser into the read, so one
   `today` rule was re-written under a new id; and K26's two open-screen cases were answered for
