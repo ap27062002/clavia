@@ -362,3 +362,28 @@ const TICK15 = (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </svg>
 )
+
+/** Any card that hangs from a control, for a picker with markup of its own (the role card). */
+export function Popover({
+  anchor,
+  onClose,
+  className,
+  label,
+  alignRight = false,
+  children,
+}: {
+  anchor: HTMLElement
+  onClose: () => void
+  className: string
+  label: string
+  alignRight?: boolean
+  children: ReactNode
+}) {
+  const el = usePopover(anchor, onClose, alignRight)
+  return createPortal(
+    <div ref={el} className={`cv-app ${className}`} role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
+      {children}
+    </div>,
+    document.body,
+  )
+}
