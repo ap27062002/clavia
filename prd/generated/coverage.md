@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 2. Actions: 9. Rules: 80 (conflict 1, decided 25, removed 5, today 43, unknown 6). Ripple rows: 13. Part-way rows: 2. Questions: 51.
+Things: 2. Actions: 9. Rules: 82 (conflict 1, decided 27, removed 5, today 43, unknown 6). Ripple rows: 13. Part-way rows: 2. Questions: 54.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 5 |
-| part-4-requests | 80 | 7 | 46 |
+| part-4-requests | 82 | 7 | 49 |
 
 ## Per page
 
@@ -25,7 +25,7 @@ Things: 2. Actions: 9. Rules: 80 (conflict 1, decided 25, removed 5, today 43, u
 | part-0-front/features.md | 0 | 0 | 3 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
-| part-4-requests/obj-lb-request/00-about.md | 3 | 0 | 8 |
+| part-4-requests/obj-lb-request/00-about.md | 3 | 0 | 9 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
 | part-4-requests/obj-lb-request/assign.md | 3 | 3 | 2 |
 | part-4-requests/obj-lb-request/delete.md | 4 | 1 | 3 |
@@ -34,8 +34,8 @@ Things: 2. Actions: 9. Rules: 80 (conflict 1, decided 25, removed 5, today 43, u
 | part-4-requests/obj-lb-request/lb-intake-check-details.md | 6 | 1 | 2 |
 | part-4-requests/obj-lb-request/lb-intake-create-request.md | 10 | 0 | 4 |
 | part-4-requests/obj-lb-request/lb-intake-route-request.md | 9 | 0 | 6 |
-| part-4-requests/obj-lb-request-activity/00-about.md | 6 | 0 | 4 |
-| part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 15 | 1 | 5 |
+| part-4-requests/obj-lb-request-activity/00-about.md | 7 | 0 | 5 |
+| part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 16 | 1 | 6 |
 
 ## Not written
 
