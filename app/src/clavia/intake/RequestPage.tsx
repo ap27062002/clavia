@@ -972,7 +972,7 @@ export default function RequestPage() {
             anchor={addTeam.anchor}
             onClose={addTeam.close}
             label="Add a stakeholder"
-            head="Add a stakeholder"
+            search="Find someone…"
             empty={
               index.loading
                 ? 'Loading the team…'
@@ -980,7 +980,7 @@ export default function RequestPage() {
             }
             rows={teamCandidates.map((m) => {
               const n = m.full_name || m.email || m.member_key
-              return { key: m.platform_user_id!, name: n, face: <Face name={n} className="pb-av mx-ap-av" /> }
+              return { key: m.platform_user_id!, name: n, sub: m.title, face: <Face name={n} className="pb-av mx-ap-av" /> }
             })}
             onPick={(id) => {
               const m = teamCandidates.find((c) => c.platform_user_id === id)
