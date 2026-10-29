@@ -102,7 +102,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | id | name | test, in plain words | source |
 |---|---|---|---|
 | obj-lb-request-activity.c.postable-kind | may be posted from a composer | the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" |
-| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:data/intakeRecords.ts:999 "portal: row.internal === false" · fe:data/intakeRecords.ts:1260 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }" |
+| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:data/intakeRecords.ts:1020 "portal: row.internal === false" · fe:data/intakeRecords.ts:1281 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }" |
 
 ## 9. Always-true rules
 
@@ -143,7 +143,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record"
   - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled"
-  - fe:data/intakeRecords.ts:1255 "intake-request-activity"
+  - fe:data/intakeRecords.ts:1276 "intake-request-activity"
 ```
 
 #### obj-lb-request-activity.r.ordered-by-seq · The order was `seq`, then `at`, then the row id — superseded
@@ -169,11 +169,11 @@ sources:
 **The ordering fact itself moved, and it lost a rung.** The timeline is now read from
 `legal_activity`, which has no `seq` field, so the first of the three keys is simply not there to sort
 on. What is left is two: the clock, then the row's own id
-(`fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"` and
-`fe:data/intakeRecords.ts:1265 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
-words as `fe:data/intakeRecords.ts:1214 "A request's activity, oldest first on screen"`. Both keys
+(`fe:data/intakeRecords.ts:1285 "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts:1286 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
+words as `fe:data/intakeRecords.ts:1235 "A request's activity, oldest first on screen"`. Both keys
 read **descending** and the adapted list is then turned round
-(`fe:data/intakeRecords.ts:1271 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
+(`fe:data/intakeRecords.ts:1292 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
 two in the same order and the thread still reaches the screen oldest-first; the descent is how the
 newest page is taken, not a change of ordering. LB-97 made it so, for the reason the cap rule below
 carries.
@@ -187,7 +187,7 @@ writing** for two rows inside one millisecond. Nothing on the new layer records 
 because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
 timeline has not caught up with this: its own header comment still says the server ordered the list by
-`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:328 "ordered by (seq, at)"`), which is a stale comment
+`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:331 "ordered by (seq, at)"`), which is a stale comment
 over a read that no longer sorts on `seq` — a defect for the developers, raised as
 `f.stale-seq-comment-over-the-thread-read`, and LB-97 left it untouched. What replaces this rule is
 the next one, which the PM settled on 2026-10-29.
@@ -209,10 +209,10 @@ proofs: []
 sources:
   - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
   - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
-  - fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"
-  - fe:data/intakeRecords.ts:1265 "{ field: 'id', order: 'DESC' }"
-  - fe:data/intakeRecords.ts:1271 "adaptActivity(r, index)).reverse()"
-  - fe:data/intakeRecords.ts:1214 "A request's activity, oldest first on screen"
+  - fe:data/intakeRecords.ts:1285 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1286 "{ field: 'id', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1292 "adaptActivity(r, index)).reverse()"
+  - fe:data/intakeRecords.ts:1235 "A request's activity, oldest first on screen"
 ```
 
 **The second half of that sentence is part of the decision, not a caveat on it.** The PM chose this
@@ -321,7 +321,7 @@ with no clock, which two runs at once compute the same — is still unsafe and s
 creation and routing runs. But nothing calls either of them, so the collision can no longer be
 reached from the product. **It was not fixed; it was stranded.** And the new layer does not inherit it:
 there is no composed key to collide, because the store gives each row its own id and the adapter uses
-that (`fe:data/intakeRecords.ts:980 "activity_key: row.id"`). So
+that (`fe:data/intakeRecords.ts:1001 "activity_key: row.id"`). So
 q.obj-lb-request-activity-key-shape has lost its subject along with
 q.obj-lb-request-activity-seq-collides and q.obj-lb-request-route-same-time — the three that had to be
 answered together are now all three about code the app does not run. None of them should be answered
@@ -344,12 +344,12 @@ questions: [q.obj-lb-request-activity-read-cap]
 examples: [obj-lb-request-activity.x.read-caps-at-200]
 proofs: []
 sources:
-  - fe:data/intakeRecords.ts:1211 "export const ACTIVITY_PAGE_SIZE = 50"
-  - fe:data/intakeRecords.ts:1267 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
-  - fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1232 "export const ACTIVITY_PAGE_SIZE = 50"
+  - fe:data/intakeRecords.ts:1288 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
+  - fe:data/intakeRecords.ts:1285 "{ field: 'properties.at', order: 'DESC' }"
   - fe:clavia/intake/RequestPage.tsx:1081 "{(moreActivity || morePending) && ("
   - fe:clavia/intake/RequestPage.tsx:1087 "anchorRef.current = captureAnchor(leftRef.current)"
-  - fe:clavia/intake/RequestPage.tsx:1046 "Show earlier activity"
+  - fe:clavia/intake/RequestPage.tsx:1091 "Show earlier activity"
 ```
 
 **The heading and the id name the thing this rule used to say, and the behaviour behind it has been
@@ -520,7 +520,7 @@ proof: none
 ```question
 id: q.obj-lb-request-activity-input-while-a-call-runs
 blocks: [obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy]
-ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1039 "disabled={!note.trim() || posting"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (before LB-127 the handler read `if (!body || isPending) return`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1060 "disabled={!note.trim() || posting"`, `fe:clavia/intake/RequestPage.tsx:1054 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (before LB-127 the handler read `if (!body || isPending) return`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
 options: [the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended); the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable; the second send is held and posted when the first finishes, so nothing typed is lost; nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread]
 recommended: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
 default_if_no_answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
