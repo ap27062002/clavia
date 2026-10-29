@@ -5,7 +5,7 @@ description: Use at the end of every loop run (pm-loop, design-loop, dev-loop, l
 
 # improve-loop
 
-`/improve-loop [--from <files or dirs>]`
+`/improve-loop [--from <files or dirs>] [--mode merged-prs]`
 
 Folders in this file (`<book>/`, `<work>/`) come from `product-book.json`, as `<plugin>/SETTINGS.md`
 says. Run commands from the app repo root. `<plugin>` is this plugin's folder.
@@ -43,6 +43,7 @@ line nobody returns to.
 | what went wrong in a real run | every `<work>/pilots/*.md` file's "What went wrong" / "Problems found" / "What the pilot found" section |
 | a slice's own evidence | `<work>/slices/<slice-id>/evidence.md` (CLAUDE.md: the one slice file that survives — real proof a step failed or was blocked) |
 | human corrections | `<work>/findings/`'s doubts, and any PR review call-out named in `CLAUDE.md`'s own "Reviews judge how we work" examples |
+| merged pull requests (with `--mode merged-prs`) | `gh pr list --state merged --json number,title,body,url,author,files,additions,deletions`, one night's window. Each PR that says the book missed its work is one row; see "From merged PRs, nightly" below |
 | existing GitHub issues | `gh issue list --search "improve-loop" --state all --json number,title,body,state` — never guessed, always searched fresh before filing |
 
 ## Method
@@ -200,6 +201,31 @@ Each of `pm-loop`, `design-loop`, `dev-loop` ends its last stage with a call to
 or the pilot report just written. `lead-loop`'s stage 6 ("learn") already runs this over
 `notes/skills-todo.md` as a whole, nightly.
 
+## From merged PRs, nightly
+
+`/improve-loop --mode merged-prs` is for a cloud schedule on the app repo, with no person
+there. Every PR must say if the book found or missed its work (`pr_answer.py` reads that
+answer). A missed PR is a real miss with real evidence, so it is read like a skills-todo row.
+It files issues and opens skill PRs at night; it never changes the app's code or its book.
+
+Scratch files go in `<work>/nightly/<date>/improve/`, never committed. `<skills repo>` is
+this plugin's own repo (`triage.py` sets it as a skill cause's `repo`).
+
+| # | Step | What runs |
+|---|---|---|
+| M0 | list | `gh pr list --state merged --limit 200 --search "merged:<yesterday>T00:00:00Z..<today>T00:00:00Z" --json number,title,body,url,author,files,additions,deletions > prs.json`. The window is one UTC day, so each PR is read on one night only |
+| M1 | gather | `collect.py --work <work> --pilots <work>/pilots --prs prs.json > evidence.json`. A missed PR is row `pr.<n>`. A found PR, a bot's PR and a PR that changes only `.claude/` make no row. `prs.no_answer` and `prs.missed_no_fix` list the PRs that break the PR rule |
+| M2 | which step missed it | 1 agent per 10 `pr.*` rows reads each PR's title, body and diff (`gh pr diff <n> --name-only`, then the parts it needs). For each row it names the skill and step that should have caught the miss, or says "not a skill miss" and why. It writes that into the row's `fix_hint` |
+| M3 | group | Stage 2 above. First `gh issue list --repo <skills repo> --label self-improve --state all --json number,title,body` so the agent reuses a slug when the cause is the same as an old issue's. Then `triage.py` |
+| M4 | only sure causes | 1 fresh agent re-reads each cause against its PRs. It keeps a cause only when it is sure the cause is true, and the fix would catch the same kind of miss again in any app. Each dropped cause goes in the report with its reason, never an issue |
+| M5 | file | Stage 3 and 4 above. `gh issue list ... --json number,title,body,state,comments > existing.json`, then `dedupe.py --existing existing.json --slug <slug> --ids <the cause's evidence ids>`. `create`: a new issue. `comment <n> <ids>`: one comment with only the new ids. `nothing <n>`: no write; this night was already filed |
+| M6 | fix PR | For each cause filed as new in M5, when its fix lives in one skill: 1 agent in a fresh clone of `<skills repo>` writes the fix in general words and a planted test with the skill's own sample app, then runs every `test_*.py`. All pass: a PR with `Fixes #<n>`, labelled `self-improve`. Any fail: no PR, and a comment on the issue with the failing test. At most 3 PRs a night |
+| M7 | PR rule | The PRs in `prs.no_answer` and `prs.missed_no_fix` go on one issue in the app repo, slug `pr-answer-missing`, through the same `dedupe.py --ids` (ids `pr.<n>`). With the "found or missed" PR check on (`improve.pr_answer_check`), this list should stay empty |
+| M8 | report | Print: PRs read, skipped, found, missed, no answer, missed with no fix, causes kept, causes dropped (why), issues filed, comments, PRs opened, `remainder_count` |
+
+A crash in one step is written in the report and the next step still runs, except that M5
+needs M4's output and M6 needs M5's.
+
 ## Thinking examples
 
 - **Two symptoms, one cause.** `todo.1` ("a deleted link shows a blank cell") and `todo.2`
@@ -230,6 +256,7 @@ or the pilot report just written. `lead-loop`'s stage 6 ("learn") already runs t
 | a GitHub issue, labelled `self-improve` + `area:<where>` | stage 4, by `gh issue create` |
 | a comment on an existing issue | stage 4, when `dedupe.py` found a fingerprint match |
 | `notes/skills-todo.md`'s matching row, `-> #<n>` appended | stage 5, `write_back.py` (never deletes a line) |
+| a skill fix PR in this plugin's repo, `Fixes #<n>` | M6, only when every `test_*.py` passes |
 | `<work>/pilots/improve-loop.md` | the first real run, once: every issue filed, its number, title, root cause, area, and which skills-todo/pilot lines it covers |
 
 ## Judged by
@@ -244,7 +271,11 @@ table reported, not invisible; a row no cause covers and no issue links showing 
 the remainder, and a linked or covered row never double-counted in it; the renderer
 accepting `triage.py`'s own wrapper file unreshaped, refusing to guess among several causes
 with no `--slug`, and refusing an occurrence with no symptom or file reference instead of
-rendering a placeholder.
+rendering a placeholder. For merged PRs: a missed PR becomes one row and a found one does
+not; a PR with no answer, and a missed PR that names no system fix, are reported and never
+guessed; a bot's PR and a skills-copy PR are skipped; the answer is read the same way in each
+of its written shapes; the issue body lists its evidence ids; and a second run of the same night
+adds no comment.
 
 ## Decides alone
 
@@ -271,5 +302,7 @@ code changes; improve-loop only ever files the issue that says so, it never make
 | `scripts/dedupe.py` | stage 3: fingerprint search over existing issues — comment vs. create |
 | `scripts/body.py` | stage 4: builds the fixed-shape issue body from a checked cause |
 | `scripts/write_back.py` | stage 5: appends the issue link to the matching skills-todo.md row, idempotently, never deleting it |
+| `scripts/pr_answer.py` | reads a PR's "found or missed" answer and its system fix. Used by `collect.py --prs` and by the "found or missed" PR check in `templates/pr-check.yml` |
 | `scripts/test_improve_loop.py` | the four planted-fault tests plus the real passing shapes; it sets `PRODUCT_BOOK_SETTINGS` to `fixtures/taskboard.product-book.json` |
+| `fixtures/merged-prs.json` | 7 sample Taskboard PRs: missed, found, no answer, missed with no fix, a skills copy, a bot, a skills-todo link |
 | `fixtures/skills-todo.md`, `fixtures/pilots/widget-loop.md` | a tiny, app-agnostic sample (a "widget" loop, not a real app) with two rows sharing one cause, one row with no evidence, and one already-fixed row |

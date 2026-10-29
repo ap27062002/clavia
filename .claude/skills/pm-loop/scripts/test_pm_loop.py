@@ -456,6 +456,32 @@ def test_intake():
           "FIX-3" in data["no_book_id"])
     check("intake's counts add up to the input row count",
           data["counts"]["total"] == 3)
+    check("intake with no --book adds no book-question lists (old calls unchanged)",
+          "nothing_owed" not in data and "open_not_on_ticket" not in data)
+
+    # #34 planted fault: a rule keeps its `questions:` link after the question is answered.
+    # Intake read only the ticket's own text, so a ticket whose one question was answered
+    # still sat with the PM, and an open question on no ticket was never seen.
+    issues = os.path.join(FIXTURES, "issues-book-questions.json")
+    details = [os.path.join(FIXTURES, "ticket-fix-20-answered.json"),
+               os.path.join(FIXTURES, "ticket-fix-21-open.json")]
+    without = json.loads(run_capturing(intake.cmd_run, Args(issues=issues, details=details)))
+    check("planted: without --book, the answered ticket is wrongly still in has_question",
+          any(e["identifier"] == "FIX-20" for e in without["has_question"]))
+    data = json.loads(run_capturing(intake.cmd_run, Args(issues=issues, details=details,
+                                                         book=os.path.join(FIXTURES, "book"))))
+    check("with --book, a ticket whose rule links one answered question is nothing owed",
+          [e["identifier"] for e in data["nothing_owed"]] == ["FIX-20"]
+          and not any(e["identifier"] == "FIX-20" for e in data["has_question"]))
+    check("with --book, a ticket with a really open question still counts as having a question",
+          [e["identifier"] for e in data["has_question"]] == ["FIX-21"]
+          and data["has_question"][0]["book_questions"] == {"q.task-archive-tell-watchers": "open"})
+    check("with --book, an open question no ticket carries is listed",
+          "q.task-archive-project-closed" in data["open_not_on_ticket"])
+    check("with --book, an open question a ticket carries is not listed as on no ticket",
+          "q.task-archive-tell-watchers" not in data["open_not_on_ticket"])
+    check("with --book, an answered question is never listed as open",
+          "q.task-archive-open-comments" not in data["open_not_on_ticket"])
 
 
 def test_is_ready():

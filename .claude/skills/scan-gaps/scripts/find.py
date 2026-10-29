@@ -76,6 +76,54 @@ SIBLING_CONCERNS = {
 }
 
 
+# A field's `required` cell saying `when <mode field id> = <value>` means a mode field picks
+# whether this field holds the content. Fields picked by the same mode field are the shapes of
+# one stored value, and every reader must handle every shape a writer makes (issue #32).
+_WHEN_MODE = re.compile(r"^\s*when\s+([a-z][\w-]*\.f\.[\w-]+)\s*(?:=|is)\s*`?([^`\s,;]+)", re.I)
+_CODE_EXTS = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
+_SKIP_DIRS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv"}
+
+
+def stored_name(field_row):
+    """The key a field is stored under, last part only: `body.html` -> html."""
+    v = (field_row.get("stored as") or "").strip().strip("`").strip()
+    return re.split(r"[.\s]", v)[-1] if v else ""
+
+
+def field_uses(line, name):
+    """'write', 'read' or None: how one line of code uses a stored key, by its text alone.
+    A write is a key in an object or dict (`"name":`, `name:`) or an assignment (`x.name =`,
+    `x["name"] =`). Any other use is a read. A guess from text, so its rows are only leads."""
+    found = None
+    for m in re.finditer(rf"(?<![\w$]){re.escape(name)}(?![\w$])", line):
+        before, after = line[:m.start()], line[m.end():]
+        quoted = before[-1:] in "\"'`" and after[:1] in "\"'`"
+        rest = after[1:] if quoted else after
+        if quoted and not before[:-1].rstrip().endswith("[") and re.match(r"\s*:", rest):
+            return "write"
+        if not quoted and not before.endswith(".") and re.match(r"\s*:(?!:)", rest):
+            return "write"
+        if re.match(r"\]?\s*[-+*/|&]?=(?!=)", rest):
+            return "write"
+        found = "read"
+    return found
+
+
+def code_files(alias_map, code_aliases):
+    """(alias, path, lines) for every code file under the code roots."""
+    for alias in sorted(code_aliases):
+        base = alias_map.get(alias)
+        if not base or not os.path.isdir(base):
+            continue
+        for root, dirs, files in os.walk(base):
+            dirs[:] = sorted(d for d in dirs if d not in _SKIP_DIRS)
+            for f in sorted(files):
+                if f.endswith(_CODE_EXTS):
+                    full = os.path.join(root, f)
+                    with open(full, errors="ignore") as fh:
+                        yield alias, os.path.relpath(full, base), fh.read().splitlines()
+
+
 class Finder:
     def __init__(self, book, inv, as_built=None, alias_map=None):
         self.book = os.path.abspath(book)
@@ -598,6 +646,60 @@ class Finder:
                              f"its sibling and nobody wrote that down, or the rule is missing",
                              rid=f"sibling-differs:{aid}.{concern}")
 
+    def stored_shapes(self):
+        """A reader that handles one shape of a stored value, when a writer makes another.
+
+        A stored value can come in more than one shape: a mode field picks which field holds
+        the content. A writer that fills field B when the mode is b, and a reader that reads
+        only field A, give an empty screen with no error anywhere. No other pass here ever
+        put the writers and the readers of one value side by side.
+
+        The book says the shapes: a field whose `required` cell is `when <mode field> = <value>`.
+        For each mode field, every code file is read for those fields' stored keys. A file that
+        reads some of them but not one that some writer fills is a candidate. A confirmer drops
+        it when one fill step makes the value whole before any reader runs.
+        """
+        groups = {}
+        for fid, f in sorted(self.T.get("fields", {}).items()):
+            m = _WHEN_MODE.match(f.get("required") or "")
+            name = stored_name(f)
+            if m and name:
+                groups.setdefault(m.group(1), []).append((fid, name, m.group(2)))
+        groups = {k: v for k, v in groups.items() if len(v) >= 2}
+        if not groups:
+            return
+        code_aliases = {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
+        files = list(code_files(self.alias_map, code_aliases))
+        for mode_fid, shapes in sorted(groups.items()):
+            reads, writes = {}, {}             # file -> {field id: first line number}
+            for alias, path, lines in files:
+                for n, line in enumerate(lines, 1):
+                    for fid, name, _value in shapes:
+                        use = field_uses(line, name)
+                        if use:
+                            (writes if use == "write" else reads).setdefault((alias, path), {}).setdefault(fid, (n, line))
+            written = {fid: where for where, got in sorted(writes.items()) for fid in got}
+            for where, got in sorted(reads.items()):
+                missed = sorted(fid for fid in written if fid not in got)
+                if not missed:
+                    continue
+                alias, path = where
+                fid, (n, line) = sorted(got.items())[0]
+                name = next(nm for f, nm, _v in shapes if f == fid)
+                plain = line.strip()
+                quote = plain[:60] if '"' not in plain and plain else name
+                for miss in missed:
+                    value = next(v for f, _nm, v in shapes if f == miss)
+                    w_alias, w_path = written[miss]
+                    w_n = writes[written[miss]][miss][0]
+                    self.new("reader-misses-shape", miss,
+                             f"{mode_fid} picks which field holds the content; when it is {value}, "
+                             f"the content is in {miss}. Every reader handles every shape.",
+                             f"{alias}:{path} reads {fid} but never {miss}, which "
+                             f"{w_alias}:{w_path}:{w_n} fills -- so a value in that shape reads as empty here",
+                             source=f'{alias}:{path}:{n} "{quote}"',
+                             rid=f"reader-misses-shape:{miss}@{alias}:{path}")
+
     def run(self):
         self.missing_actions()
         self.not_built_pages()
@@ -608,6 +710,7 @@ class Finder:
         self.screen_text_mismatches()
         self.screen_texts_built()
         self.sibling_concerns()
+        self.stored_shapes()
         if self.A:
             self.rules()
             self.table_rows("ripple", "ripple-differs")

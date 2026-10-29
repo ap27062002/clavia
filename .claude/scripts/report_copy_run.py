@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 LABEL = "copy-failed"
 JOB_PREFIX = "copy"  # the matrix job is named "copy (<owner>/<repo>)"
@@ -28,7 +29,25 @@ HINTS = {
     "Not Found": "The token cannot see this repo. It must list the repo and have Contents, "
                  "Pull requests and Workflows set to read and write.",
     "Bad credentials": "The token has expired or was deleted. Make a new one and save it as the secret.",
+    "`workflow` scope": "The token cannot change workflow files in this repo. Set its Workflows "
+                        "permission to read and write (a classic token needs the workflow scope).",
 }
+
+# Lines in a job log that say why git failed. The step's own error is often only
+# "git failed with exit code 1", so the real reason must be read from the log.
+LOG_REASON = re.compile(r"\[remote rejected\]|\bfatal: |^error: ")
+
+
+def reasons_in_log(log, most=3):
+    found = []
+    for line in log.splitlines():
+        line = re.sub(r"^\S+Z ", "", line.split("\t")[-1]).strip()
+        # the PR step first fetches its branch, which is gone after each merge: not a reason
+        if "couldn't find remote ref" in line:
+            continue
+        if LOG_REASON.search(line) and line not in found:
+            found.append(line)
+    return found[:most]
 
 
 def repo_of(job_name):
@@ -79,6 +98,27 @@ def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
+def read_log(repo, job_id, tries=4, wait=15):
+    """A job's log can be missing for a few seconds after the job ends, so try again.
+    Returns "" when it never comes, and prints why, so the step's own error is still shown."""
+    for n in range(tries):
+        try:
+            # A job log has colour codes. A newer gh refuses to print them unless asked;
+            # an older gh does not know the flag, so try without it next.
+            try:
+                return gh("api", "--allow-escape-sequences", f"repos/{repo}/actions/jobs/{job_id}/logs")
+            except subprocess.CalledProcessError as e:
+                if "unknown flag" not in (e.stderr or ""):
+                    raise
+                return gh("api", f"repos/{repo}/actions/jobs/{job_id}/logs")
+        except subprocess.CalledProcessError as e:
+            why = (e.stderr or "").strip()
+            if n < tries - 1:
+                time.sleep(wait)
+    print(f"could not read the log of job {job_id}: {why}", file=sys.stderr)
+    return ""
+
+
 def read_jobs(repo, run_id):
     jobs = json.loads(gh("api", f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"))["jobs"]
     for job in jobs:
@@ -86,6 +126,7 @@ def read_jobs(repo, run_id):
         if job.get("conclusion") == "failure":
             notes = json.loads(gh("api", f"repos/{repo}/check-runs/{job['id']}/annotations"))
             job["errors"] = [n["message"] for n in notes if n.get("annotation_level") == "failure"]
+            job["errors"] += reasons_in_log(read_log(repo, job["id"]))
     return jobs
 
 

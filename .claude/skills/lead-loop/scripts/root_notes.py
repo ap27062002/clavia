@@ -2,17 +2,23 @@
 """N5.2 of the nightly run: notes at the repo root move into the notes folder.
 
     python3 root_notes.py list
-    python3 root_notes.py move <NOTE.md> --to <notes folder>
+    python3 root_notes.py move <NOTE.md> --to <notes folder> [--report <report.json>]
 
 `move` runs git mv, rewrites every pointer git grep finds, and checks again. If a pointer is
 left, it puts everything back as it was and says where. It also says whether the notes
 folder's README.md has a row for the note; an agent writes that row, this script only checks it.
+
+It never edits a file under nightly.do_not_edit (default: the backend folder, whose files are
+synced from outside). A note pointed at only from such files is kept at the root. That is
+expected, not a failure: --report adds it to counts.notes_kept and to the kept list, with the
+files that point at it. Any other refusal goes to failures, and the CLI exits 1.
 """
 import argparse
 import importlib.util
 import os
 import re
 import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 DEFAULT_ALLOWED = ["README.md", "CLAUDE.md", "AGENTS.md", "PRODUCT.md"]
@@ -22,11 +28,28 @@ def _git(repo, *args, check=True):
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, errors="replace", check=check).stdout
 
 
-def _allowed():
+def _settings():
     spec = importlib.util.spec_from_file_location("pb_settings", os.path.join(HERE, "..", "..", "..", "scripts", "settings.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.load().get("nightly.root_files_allowed") or DEFAULT_ALLOWED
+    return mod.load()
+
+
+def _allowed():
+    return _settings().get("nightly.root_files_allowed") or DEFAULT_ALLOWED
+
+
+def no_edit_folders():
+    """Folders the night may not edit: nightly.do_not_edit, else the backend folder."""
+    s = _settings()
+    got = s.get("nightly.do_not_edit")
+    if got is None:
+        got = [s.get("folders.backend")] if s.get("folders.backend") else []
+    return [g.strip("/") for g in got if g]
+
+
+def _in(path, folders):
+    return any(path == f or path.startswith(f + "/") for f in folders)
 
 
 def loose(repo, allowed=None):
@@ -59,7 +82,8 @@ def _pointers(repo, name, new_path, readme):
     return left
 
 
-def move(repo, name, to_dir):
+def move(repo, name, to_dir, no_edit=None):
+    no_edit = no_edit_folders() if no_edit is None else [f.strip("/") for f in no_edit]
     to_dir = to_dir.rstrip("/")
     new_path = f"{to_dir}/{name}"
     if "/" in name or name not in _git(repo, "ls-files", "--", name).splitlines():
@@ -85,7 +109,7 @@ def move(repo, name, to_dir):
         files = set(l.split(":", 1)[0] for l in _git(repo, "grep", "-n", "-I", "-F", "-e", name, "--", check=False).splitlines())
         try:
             for f in sorted(files):
-                if f == readme_rel or f == new_path:
+                if f == readme_rel or f == new_path or _in(f, no_edit):
                     continue
                 with open(os.path.join(repo, f), encoding="utf-8", newline="") as fh:
                     text = fh.read()
@@ -100,6 +124,10 @@ def move(repo, name, to_dir):
         left = _pointers(repo, name, new_path, readme_rel)
         if left:
             undo()
+            citing = sorted(set(l.split(":", 1)[0] for l in left))
+            if all(_in(f, no_edit) for f in citing):
+                return {"moved": False, "kept": True, "left": left, "cited_by": citing, "readme_row": False,
+                        "why": "pointed at from files the night may not edit"}
             return {"moved": False, "left": left, "readme_row": False, "why": "pointers the script cannot rewrite are left"}
     except subprocess.CalledProcessError as e:
         undo()
@@ -117,12 +145,28 @@ if __name__ == "__main__":
     m = sub.add_parser("move")
     m.add_argument("name")
     m.add_argument("--to", required=True)
+    m.add_argument("--report")
     a = ap.parse_args()
     repo = os.getcwd()
     if a.cmd == "list":
         print("\n".join(loose(repo)) or "no loose notes")
     else:
         got = move(repo, a.name, a.to)
+        if a.report:
+            sys.path.insert(0, HERE)
+            import report_json
+            try:
+                if got.get("kept"):
+                    report_json.add(a.report, counts={"notes_kept": 1}, kept=[
+                        {"step": "N5.2", "file": a.name, "why": got["why"], "cited_by": got["cited_by"]}])
+                elif not got["moved"]:
+                    report_json.add(a.report, failures=[{"step": "N5.2", "what": f"{a.name} not moved: {got['why']}"}])
+            except (OSError, ValueError) as e:
+                print(f"refused: cannot write the report {a.report}: {e}")
+                raise SystemExit(1)
+        if got.get("kept"):
+            print(f"kept {a.name} at the root: {got['why']} ({', '.join(got['cited_by'])})")
+            raise SystemExit(0)
         if not got["moved"]:
             print(f"refused: {got['why']}", flush=True)
             for l in got["left"]:

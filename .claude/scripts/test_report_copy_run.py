@@ -53,6 +53,52 @@ check("a run where every repo passed closes the open issue", action == "close")
 action, _ = r.plan(r.failures(all_passed), None, "RUN", "a" * 40)
 check("a passing run with no open issue does nothing", action == "none")
 
+LOG = """2026-10-28T19:34:20.00Z fatal: couldn't find remote ref x
+2026-10-28T19:34:22.54Z [command]/usr/bin/git push --force-with-lease origin x
+2026-10-28T19:34:24.06Z  ! [remote rejected] x -> x (refusing to allow a Personal Access Token to create or update workflow `.github/workflows/check.yml` without `workflow` scope)
+2026-10-28T19:34:24.06Z error: failed to push some refs to 'https://github.com/acme/notes'
+2026-10-28T19:34:24.06Z ##[error]The process '/usr/bin/git' failed with exit code 1
+"""
+reasons = r.reasons_in_log(LOG)
+check("PLANTED FAULT caught: the log's real reason is found when the step only says exit code 1",
+      len(reasons) == 2 and reasons[0].startswith("! [remote rejected]"))
+_, text = r.plan(r.failures([job("acme/notes", "failure", "Open or update the PR",
+                                 ["The process '/usr/bin/git' failed with exit code 1"] + reasons)]),
+                 None, "RUN", "a" * 40)
+check("a refused workflow file gets the Workflows hint", "Workflows permission" in text)
+
+calls = []
+def fake_gh(*args):
+    calls.append(args)
+    if len(calls) < 3:
+        raise subprocess.CalledProcessError(1, "gh", stderr="HTTP 404: Not Found")
+    return LOG
+real_gh, r.gh = r.gh, fake_gh
+got = r.read_log("acme/app", 1, tries=4, wait=0)
+check("PLANTED FAULT caught: a log that is not ready on the first read is read again",
+      len(calls) == 3 and "remote rejected" in got)
+calls.clear()
+r.gh = lambda *a: (_ for _ in ()).throw(subprocess.CalledProcessError(1, "gh", stderr="HTTP 404"))
+check("a log that never comes gives no reason, not a crash", r.read_log("acme/app", 1, tries=2, wait=0) == "")
+
+# a newer gh refuses a log with colour codes unless asked; an older gh does not know the flag
+seen = []
+def new_gh(*args):
+    seen.append(args)
+    if "--allow-escape-sequences" not in args:
+        raise subprocess.CalledProcessError(1, "gh", stderr="the response contains terminal escape sequences")
+    return LOG
+r.gh = new_gh
+check("PLANTED FAULT caught: a log with colour codes is read on a gh that refuses them by default",
+      "remote rejected" in r.read_log("acme/app", 1, tries=1, wait=0))
+def old_gh(*args):
+    if "--allow-escape-sequences" in args:
+        raise subprocess.CalledProcessError(1, "gh", stderr="unknown flag: --allow-escape-sequences")
+    return LOG
+r.gh = old_gh
+check("a gh that does not know the flag still reads the log", "remote rejected" in r.read_log("acme/app", 1, tries=1, wait=0))
+r.gh = real_gh
+
 check("a cancelled job is not a copy failure",
       r.failures([job("acme/notes", "cancelled")]) == [])
 

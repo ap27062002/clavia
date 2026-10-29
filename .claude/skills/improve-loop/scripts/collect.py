@@ -36,6 +36,13 @@ does report one, by line, in "unstructured_open_lines", the same "report, never 
 rule as duplicate_ids and orphan_rows. A person turns one into a real row by hand; a bullet
 whose own text marks it already closed ("DONE", "fixed: ...") is left out, same as a closed
 table row.
+
+With --prs, it also reads the app repo's merged pull requests (a `gh pr list --json
+number,title,body,url,author,files,additions,deletions` file). Each PR that says the book
+MISSED its work becomes one row `pr.<number>`, read by pr_answer.py. A PR that says "found",
+or one from a bot or one that changes only the skills copy, makes no row. The output's "prs"
+part counts every PR and lists the ones that break the PR rule: no answer at all, or "missed"
+with no system fix named. Those are reported, never guessed into a row.
 """
 import argparse
 import glob
@@ -50,6 +57,8 @@ sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
 import md  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
 import settings  # noqa: E402
+sys.path.insert(0, HERE)
+import pr_answer  # noqa: E402
 
 
 def _work_default():
@@ -202,25 +211,70 @@ def from_pilots(pilots_dir):
     return rows
 
 
-def collect(work, pilots_dir):
+def from_prs(prs_path):
+    """(rows, summary) from a `gh pr list --json ...` file of merged PRs."""
+    with open(prs_path, encoding="utf-8") as fh:
+        prs = json.load(fh)
+    rows = []
+    summary = {"read": len(prs), "skipped": [], "found": [], "missed": [], "no_answer": [],
+               "missed_no_fix": []}
+    for pr in prs:
+        n = pr.get("number")
+        files = [f.get("path", "") if isinstance(f, dict) else str(f) for f in pr.get("files") or []]
+        author = (pr.get("author") or {}).get("login", "")
+        why = pr_answer.skip_reason(author, files)
+        if why:
+            summary["skipped"].append({"number": n, "why": why})
+            continue
+        r = pr_answer.read_answer(pr.get("body") or "")
+        if r["answer"] == "found":
+            summary["found"].append(n)
+            continue
+        if r["answer"] != "missed":
+            summary["no_answer"].append(n)
+            continue
+        summary["missed"].append(n)
+        if not r["system_fix"]:
+            summary["missed_no_fix"].append(n)
+        shown = ", ".join(files[:5]) + (f" (+{len(files) - 5} more)" if len(files) > 5 else "")
+        rows.append({
+            "id": f"pr.{n}",
+            "source": "merged-pr",
+            "where": f"{pr.get('url') or '#' + str(n)} +{pr.get('additions', 0)}/-{pr.get('deletions', 0)}: {shown}",
+            "what": f"{pr.get('title', '').strip()}: {r['text']}",
+            "fix_hint": ", ".join(r["system_fix"]),
+            "status": "open",
+        })
+    return rows, summary
+
+
+def collect(work, pilots_dir, prs_path=None):
     todo_rows, duplicate_ids, orphan_rows, unstructured_open_lines = from_skills_todo(work)
     rows = todo_rows + from_pilots(pilots_dir)
+    pr_summary = None
+    if prs_path:
+        pr_rows, pr_summary = from_prs(prs_path)
+        rows += pr_rows
     kept, skipped = [], []
     for r in rows:
         if str(r.get("what", "")).strip() and str(r.get("where", "")).strip():
             kept.append(r)
         else:
             skipped.append(r.get("id", "?"))
-    return {"rows": kept, "skipped": skipped, "duplicate_ids": duplicate_ids, "orphan_rows": orphan_rows,
-            "unstructured_open_lines": unstructured_open_lines}
+    out = {"rows": kept, "skipped": skipped, "duplicate_ids": duplicate_ids, "orphan_rows": orphan_rows,
+           "unstructured_open_lines": unstructured_open_lines}
+    if pr_summary is not None:
+        out["prs"] = pr_summary
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", default=_work_default())
     ap.add_argument("--pilots", default=os.path.join(_work_default(), "pilots"))
+    ap.add_argument("--prs", help="a `gh pr list --json ...` file of merged pull requests")
     args = ap.parse_args()
-    print(json.dumps(collect(args.work, args.pilots), indent=2))
+    print(json.dumps(collect(args.work, args.pilots, args.prs), indent=2))
 
 
 if __name__ == "__main__":

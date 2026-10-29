@@ -98,7 +98,10 @@ proof: none
 <!-- Five cases, always: same-time, copy, outside, who-may, time. A 6th, part-done, is also
      required when writes_fields names fields on more than one thing (this one, plus at least one
      other): what state a half-finished run leaves, and what version the record it already wrote
-     now stands at (check K26). Each names a rule, an example, a question, or "n/a: <reason>". Add
+     now stands at (check K26). When started_from names a screen control, also: changed-while-open
+     if another action writes fields of this thing (what the open screen shows after that write,
+     with and without unsaved edits), and input-while-busy if the outside case is not n/a (what
+     the screen does with new input while the call still runs). Each names a rule, an example, a question, or "n/a: <reason>". Add
      "<action>.k.fires-again" when a trigger listens to a history row this action writes (check
      F1). EXAMPLE ROWS below. -->
 | id | case | rule, example or reason |
@@ -108,6 +111,8 @@ proof: none
 | project.archive.k.outside | outside | project.archive.x.reminder-cancelled |
 | project.archive.k.who-may | who-may | project.r.who-may |
 | project.archive.k.time | time | n/a: the archive takes effect at once |
+| project.archive.k.changed-while-open | changed-while-open | n/a: the project list reloads the row after any write, and the row has no edits to lose |
+| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |
 
 ## 7. Screen text that must match
 <!-- Every place the screen says something about this action. match: yes or no. EXAMPLE ROW below. -->

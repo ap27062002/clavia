@@ -111,6 +111,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 | `access` | who may do it differs from the target, or a check is missing |
 | `stale-code` | code that nothing starts, or that the target does not want |
 | `missing-automation-file` | the frontend calls an automation that has no saved file |
+| `reader-misses-shape` | a stored value has more than one shape, a writer makes one, and a reader handles only another |
 
 ### Severity (worst first)
 
@@ -176,10 +177,17 @@ It prints the count by kind and by part. What it joins:
 | ripple row whose answer differs, or a `decided` row the as-built book lacks (a `keep` row the as-built book lacks is not a candidate when the action never writes the linked table) | `ripple-differs` |
 | part-way row whose answer differs, or a `decided` row the as-built book lacks | `part-way-differs` |
 | a cross-cutting concern (rollback of a half-finished write, duplicate or repeated call, reach outside the caller's workspace, an allowed-list gate, token or HTML escaping) settled on one action of a verb and never mentioned on a sibling action of the same verb; a single mention anywhere in the silent page's own text, including one line of prose saying why it does not apply, clears it | `sibling-differs` |
+| a field whose `required` cell is `when <mode field id> = <value>` (a mode field picks which field holds the content): a code file that reads some of that mode's fields but not one that some code file writes | `reader-misses-shape` |
 | action whose `who_may` differs | `access` |
 | as-built history row that copies a personal field the target does not let it copy; keep-and-erase rule that differs, for a thing that has a personal field | `privacy` |
 
 `sibling-differs` is the one join that reads no code: it compares two pages of the book with each other. It exists because every other join here works a page at a time, and two sibling create paths once disagreed on rollback and on workspace reach without a single page being wrong on its own. It compares named concerns rather than diffing rule-id tails, because two actions on different things are SUPPOSED to have different rules.
+
+`reader-misses-shape` is the writer-against-reader pass. A stored value can come in more than one shape: a mode field picks which field holds the content, or a nested part may be left out. A writer that makes one shape and a reader that handles only another give an empty screen or a crash, with no error from the writer. The script reads the shapes from the book's fields table and finds writers and readers by the stored key's text in the code roots (a key in an object, or an assignment, is a write; any other use is a read). It is a text guess, so each row is only a lead:
+- the row names the reader, the writer it was compared with, and the shape the reader misses;
+- the confirmer drops it when one fill step makes the value whole before any reader runs (it fills the missing field or the missing nested part), with that step's quote as the reason;
+- the confirmer also lists, by hand, the readers of every field marked `required: no` that holds a nested part (a `json` field, or `stored as` with a `.`): a reader that uses the nested part with no check for a missing part is a confirmed `reader-misses-shape` row. The script does not find these; the confirmer reads the code for them;
+- automation code inside saved automation files is not read by the script; the confirmer reads it with `show_code.py`.
 
 It skips rules with status `conflict`: those are book questions, not code gaps.
 A rule with `ours: yes` (ours, beyond the reference) is still compared, status and all, even when its sentence did not change. The second run lost `email.delete.r.check-again` because it was skipped.

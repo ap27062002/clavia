@@ -7,17 +7,25 @@
 # file in .github/workflows/ unless the token has the Workflows permission (unify-apps/CP-Marketwise#751).
 # Then make "product-book check" a required check on main, so a failure blocks the merge.
 #
-# Three checks, each one a script the loops already run by hand:
+# Four checks, each one a script:
 #   1. every JSON file this PR adds or changes parses, and no file it adds or changes holds a git
 #      conflict marker
 #   2. one_version.py: every backend item has exactly one export file
 #   3. the book check (check.py) narrowed to this PR: 0 blocking on the pages it changed, the pages
 #      that link to them, and the pages that quote code it changed
+#   4. check_findings_folder.py: the old single file <work>/findings.md is not back beside the
+#      <work>/findings/ folder (a branch made before the folder existed can re-add it)
+#
+# And one more job, "found or missed", only when product-book.json sets
+# improve.pr_answer_check to true: the PR description must say if the book found or missed its
+# work, and a missed PR must name its system fix (improve-loop/scripts/pr_answer.py). It runs
+# again when the description is edited. A bot's PR and a PR that changes only .claude/ pass.
 name: product-book check
 
 on:
   pull_request:
     branches: [main]
+    types: [opened, edited, synchronize, reopened]
 
 jobs:
   check:
@@ -51,6 +59,9 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
 
+      - name: Findings have one home
+        run: python3 .claude/scripts/check_findings_folder.py
+
       - name: One export file per backend item
         run: python3 .claude/skills/dev-loop/scripts/one_version.py
 
@@ -58,3 +69,25 @@ jobs:
         run: |
           book="$(python3 .claude/scripts/settings.py get folders.book)"
           python3 .claude/skills/write-prd/book/scripts/check.py "$book" --changed-since origin/main
+
+  found-or-missed:
+    name: found or missed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The PR says if the book found or missed its work
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$(python3 .claude/scripts/settings.py get improve.pr_answer_check 2>/dev/null)" != "True" ]; then
+            echo "Off: product-book.json does not set improve.pr_answer_check to true."
+            exit 0
+          fi
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          git diff --name-only origin/main...HEAD > "$RUNNER_TEMP/files.txt"
+          python3 .claude/skills/improve-loop/scripts/pr_answer.py check \
+            --body-file "$RUNNER_TEMP/body.md" --author "$PR_AUTHOR" --files-file "$RUNNER_TEMP/files.txt"

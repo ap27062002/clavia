@@ -42,7 +42,7 @@ import prose  # noqa: E402
 from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
-                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, EARS, SRC)
+                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, EARS, SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has"),
               ("INV2", "every inventory action has an action page or a not-written row"),
@@ -790,11 +790,44 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 out.add(thing_of(f))
         return out
 
+    def own_thing_writers():
+        """thing -> the actions whose writes_fields name a field of that thing."""
+        out = {}
+        for a, x in actions.items():
+            for f in x["writes_fields"]:
+                if shape(f) == "field":
+                    out.setdefault(thing_of(f), set()).add(a)
+        return out
+
+    def open_screen_cases_needed(a, x, writers):
+        """Which of the two open-screen cases this action must answer (#33). Both read only the
+        page's own facts, so an action that never starts from a screen is never asked.
+        changed-while-open: started from a screen, not a create (a create has no record on the
+        screen yet), and another action also writes a field of this action's own thing -- so the
+        record on screen has a second writer. input-while-busy: started from a screen, and the
+        action's own `outside` case names a rule, example or question (not n/a) -- a call that
+        leaves the app takes time, and the person can act again before it ends."""
+        if not any(s.startswith("screen.") for s in x["started_from"]):
+            return []
+        need = []
+        own = thing_of(a)
+        if x["verb"] != "create" and any(thing_of(f) == own for f in x["writes_fields"]
+                                         if shape(f) == "field") \
+                and writers.get(own, set()) - {a}:
+            need.append("changed-while-open")
+        out_row = cases.get(f"{a}.k.outside")
+        if out_row and not is_na(out_row["rule, example or reason"].strip()):
+            need.append("input-while-busy")
+        return need
+
     def k26():
         bad = []
+        writers = own_thing_writers()
         for a, x in actions.items():
-            needed = CASE_KINDS if len(stored_things_written(a, x)) > 1 \
-                else [c for c in CASE_KINDS if c not in MULTI_WRITE_ONLY_CASES]
+            base = [c for c in CASE_KINDS if c not in OPEN_SCREEN_CASES]
+            needed = base if len(stored_things_written(a, x)) > 1 \
+                else [c for c in base if c not in MULTI_WRITE_ONLY_CASES]
+            needed = needed + open_screen_cases_needed(a, x, writers)
             for c in needed:
                 if f"{a}.k.{c}" not in cases:
                     bad.append(f"{a}.k.{c} missing")
@@ -806,7 +839,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 bad.append(f"{k} '{v}' is not a rule, example, question or n/a: reason")
         return bad
     add("K26", "every action answers the other cases (same-time, copy, outside, who-may, time, "
-               "and part-done when its writes reach more than one stored thing)", k26)
+               "part-done when its writes reach more than one stored thing, changed-while-open when "
+               "a screen action's record has another writer, input-while-busy when a screen action "
+               "calls outside the app)", k26)
 
     def k27():
         bad = []
@@ -2135,6 +2170,64 @@ def first_id(item):
     return tok.rstrip(":,")
 
 
+KNOWN_FILE = "known-faults.json"
+
+
+def read_known(root):
+    """`<book>/known-faults.json`: {check id: [item, ...]}. Items listed there were failing when a
+    person wrote the list (a new or stricter check met an old book). They are reported, not blocking.
+    Any item not on the list still blocks, so the list can only stop old faults, never new ones."""
+    path = os.path.join(root, KNOWN_FILE)
+    if not os.path.isfile(path):
+        return {}
+    with open(path) as f:
+        data = json.load(f)
+    return {k: list(v) for k, v in data.items() if not k.startswith("_")}
+
+
+def apply_known(res, known, full_run=True):
+    """Moves listed items out of `items` into `known`. In a full run, an entry that no longer fails
+    goes in `fixed`; a narrow run cannot tell fixed from out of scope, so it lists none."""
+    for cid, listed in known.items():
+        r = res.get(cid)
+        if not r or r.get("skipped"):
+            continue
+        listed_set = set(listed)
+        r["known"] = [i for i in r["items"] if i in listed_set]
+        r["items"] = [i for i in r["items"] if i not in listed_set]
+        now = set(r["known"])
+        r["fixed"] = [i for i in listed if i not in now] if full_run else []
+
+
+def write_known(root, res, cids):
+    """Writes the failing items of `cids` to the known list. The first write of a check lists what
+    fails now. After that a write only drops fixed items: a new failure is refused, so the list can
+    only shrink. Returns the refused items."""
+    known = read_known(root)
+    refused = []
+    for cid in cids:
+        r = res.get(cid)
+        if not r or r.get("skipped"):
+            refused.append(f"{cid}: did not run")
+            continue
+        failing = r["items"] + r.get("known", [])
+        if cid in known:
+            new = [i for i in failing if i not in set(known[cid])]
+            refused += [f"{cid}: {i}" for i in new]
+            if new:
+                continue
+        known[cid] = sorted(set(failing))
+    if not refused:
+        data = {"_about": "Faults that were failing when a person wrote this list. check.py reports them "
+                          "and does not block on them. Fix them and run --write-known again to drop them; "
+                          "a new fault is never added here. Made by check.py --write-known."}
+        data.update({k: known[k] for k in sorted(known) if known[k]})
+        with open(os.path.join(root, KNOWN_FILE), "w") as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+    return refused
+
+
 def show(res, full=False, stream=sys.stdout):
     for cid, r in res.items():
         kind = "block" if r["blocking"] else "report"
@@ -2146,6 +2239,10 @@ def show(res, full=False, stream=sys.stdout):
         if full:
             for it in r["items"]:
                 print(f"    {it}", file=stream)
+        if r.get("known") or r.get("fixed"):
+            print(f"{cid} known {len(r.get('known', []))} listed in {KNOWN_FILE}, not blocking; "
+                  f"{len(r.get('fixed', []))} listed are fixed now"
+                  + (f" (drop them: --write-known {cid})" if r.get("fixed") else ""), file=stream)
 
 
 def git_changed_since(ref, root):
@@ -2201,6 +2298,10 @@ def main(argv=None):
     ap.add_argument("--changed-since", metavar="REF",
                     help="use 'git diff --name-only' against this git ref to find the changed files "
                          "(pages, and code the pages quote), instead of listing them with --changed")
+    ap.add_argument("--write-known", metavar="IDS",
+                    help="comma list of check ids: write their failing items to <book>/known-faults.json, "
+                         "so they report and do not block. A full run only. The first write lists what "
+                         "fails now; later writes only drop fixed items and refuse any new one")
     a = ap.parse_args(argv)
     if not os.path.isdir(a.book):
         print(f"no such folder: {a.book}", file=sys.stderr)
@@ -2239,6 +2340,25 @@ def main(argv=None):
 
     res = run(root, inv, build_check=build_check, done=a.done, only=only, changed_pages=changed_pages,
               specs=a.specs)
+    try:
+        known = read_known(root)
+    except (OSError, ValueError) as e:
+        print(f"cannot read {KNOWN_FILE}: {e}", file=sys.stderr)
+        return 2
+    full_run = changed_pages is None and only is None
+    apply_known(res, known, full_run)
+    if a.write_known:
+        if not full_run:
+            print("--write-known needs a full run: no --changed, --changed-since or --only", file=sys.stderr)
+            return 2
+        refused = write_known(root, res, [c.strip() for c in a.write_known.split(",") if c.strip()])
+        if refused:
+            print(f"{KNOWN_FILE} not written; a later write may only drop fixed items. Refused:", file=sys.stderr)
+            for x in refused:
+                print(f"    {x}", file=sys.stderr)
+            return 1
+        apply_known(res, read_known(root))
+        print(f"wrote {KNOWN_FILE}", file=sys.stderr)
     show(res, a.full)
     return 1 if any(r["blocking"] and r["items"] for r in res.values()) else 0
 

@@ -1,0 +1,7 @@
+{
+ "issue": {
+  "identifier": "FIX-20",
+  "title": "[slice.task-archive] archive with open comments",
+  "description": "What it should do\ntask.task-archive.r.open-comments\n\nPM question\nMay a task with open comments be archived?\nA. Yes, keep the comments. (book's answer)\nB. No, refuse the archive.\n"
+ }
+}

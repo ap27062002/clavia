@@ -8,6 +8,11 @@
 4. a cause written in app-specific words (our product name, a ticket id) is flagged, never
    let through to become an issue body.
 
+And for merged PRs (collect.py --prs, pr_answer.py, dedupe.py --ids): a missed PR becomes one
+row, a found PR does not, a PR with no answer is reported and never guessed, a missed PR with
+no system fix is reported, a bot's PR and a skills-copy PR are skipped, and a second run of
+the same night adds no comment.
+
     python3 test_improve_loop.py
 
 Exit 0 only when every real behaviour holds AND every planted fault is caught.
@@ -40,6 +45,7 @@ triage = _load("improve_loop_triage", os.path.join(HERE, "triage.py"))
 dedupe = _load("improve_loop_dedupe", os.path.join(HERE, "dedupe.py"))
 body = _load("improve_loop_body", os.path.join(HERE, "body.py"))
 write_back = _load("improve_loop_write_back", os.path.join(HERE, "write_back.py"))
+pr_answer = _load("improve_loop_pr_answer", os.path.join(HERE, "pr_answer.py"))
 
 FAILS = []
 
@@ -189,11 +195,11 @@ def main():
         {"number": 7, "title": "old cause", "body": common.fingerprint("no-frontend-render-pass") + "\nbody text",
          "state": "CLOSED"},
     ]
-    action, number = dedupe.decide(existing, "no-frontend-render-pass")
+    action, number, _ = dedupe.decide(existing, "no-frontend-render-pass")
     check("PLANTED FAULT 2 caught: an existing (even closed) issue with this cause's "
           "fingerprint makes dedupe say 'comment' on #7, never 'create' a duplicate",
           action == "comment" and number == 7)
-    action2, number2 = dedupe.decide(existing, "a-brand-new-cause")
+    action2, number2, _ = dedupe.decide(existing, "a-brand-new-cause")
     check("a cause with no matching fingerprint anywhere says 'create'",
           action2 == "create" and number2 is None)
 
@@ -275,11 +281,64 @@ def main():
     check("write_back run twice on the same todo does not duplicate the link",
           twice.count("-> #123") == 1)
 
+    test_merged_prs(work)
+
     print()
     if FAILS:
         print(f"{len(FAILS)} FAILED: {FAILS}")
         sys.exit(1)
     print("all improve-loop tests passed")
+
+
+def test_merged_prs(work):
+    out = collect.collect(work, os.path.join(FIXTURES, "pilots"), os.path.join(FIXTURES, "merged-prs.json"))
+    prs = out["prs"]
+    ids = {r["id"] for r in out["rows"] if r["source"] == "merged-pr"}
+    check("a PR that says missed becomes one row, keeping its system fix",
+          "pr.101" in ids and any(r["id"] == "pr.101" and "product-book#9" in r["fix_hint"]
+                                  for r in out["rows"]))
+    check("a PR that says found makes no row", "pr.102" not in ids and prs["found"] == [102])
+    check("PLANTED FAULT caught: a PR with no answer is reported, never guessed into a row",
+          "pr.103" not in ids and prs["no_answer"] == [103])
+    check("PLANTED FAULT caught: a missed PR that names no system fix is reported",
+          prs["missed_no_fix"] == [104] and "pr.104" in ids)
+    check("a skills-copy PR and a bot's PR are skipped, with the reason",
+          sorted(x["number"] for x in prs["skipped"]) == [105, 106] and not ids & {"pr.105", "pr.106"})
+    check("every PR is counted once", prs["read"] == 7)
+    check("a skills-todo link counts as a system fix", "pr.107" in ids and 107 not in prs["missed_no_fix"])
+
+    # The answer's many shapes, all read the same way.
+    shapes = {
+        "## Found or missed?\n\n**Missed.** x": "missed",
+        "**Found or missed:** missed. The client found it.": "missed",
+        "**Found or missed?** The book missed it.": "missed",
+        "**Found or missed by the book?** Found. The gap rows are x": "found",
+        "Missed by the book (layout), found by QA.": "missed",
+        "## Found by the book, or missed?\nMostly missed.": "missed",
+        "QA found one more filter.": "none",
+        "**Found or missed:** not sure yet": "unclear",
+        "Adds the \"found or missed\" job.\n\n**Found or missed:** missed. x": "missed",
+        "Adds the found or missed job, and Found by the book: gap row x": "found",
+        "It says if the book found or missed the work. It also fails a missed PR.": "unclear",
+    }
+    for text, want in shapes.items():
+        check(f"the answer in {text[:40]!r} reads as {want}", pr_answer.read_answer(text)["answer"] == want)
+
+    t, b = body.render({"slug": "no-deleted-link-check", "cause": "c", "fix_lives_in": "f",
+                        "evidence_ids": ["pr.101", "todo.1"]})
+    check("the issue body lists its evidence ids, so dedupe --ids can find them later",
+          "Evidence ids: pr.101, todo.1" in b
+          and dedupe.decide([{"number": 1, "body": b}], "no-deleted-link-check", ["pr.101"])[0] == "nothing")
+
+    # dedupe --ids: a second run of the same night adds nothing.
+    issue = [{"number": 9, "body": common.fingerprint("no-deleted-link-check") + "\nfrom pr.101",
+              "comments": [{"body": "New evidence: pr.104"}]}]
+    check("an id already in the issue body or a comment is not added again",
+          dedupe.decide(issue, "no-deleted-link-check", ["pr.101", "pr.104"]) == ("nothing", 9, []))
+    check("a new id is still added as a comment",
+          dedupe.decide(issue, "no-deleted-link-check", ["pr.101", "pr.107"]) == ("comment", 9, ["pr.107"]))
+    check("pr.10 is not read as listed when only pr.101 is there",
+          dedupe.decide(issue, "no-deleted-link-check", ["pr.10"]) == ("comment", 9, ["pr.10"]))
 
 
 if __name__ == "__main__":

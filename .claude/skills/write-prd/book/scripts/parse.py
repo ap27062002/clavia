@@ -20,11 +20,21 @@ END_COLS = {"delete": "if target deleted", "archive": "if target archived", "mer
 ANSWERS = {"block", "cascade", "clear", "keep", "copy", "old-for-started", "new-for-all", "unknown"}
 STATUSES = {"today", "decided", "unknown", "conflict"}
 RULE_STATUSES = STATUSES | {"removed"}   # a rule kept for its history; no live row may name it
-CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done"]
+CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done",
+              "changed-while-open", "input-while-busy"]
 # "part-done" is only required of an action whose writes reach more than one stored thing
 # (check.py's K26 decides that from writes_fields/touches, not from this list) -- an action
 # with a single stored write has nothing a half-finished run could leave in two different states.
 MULTI_WRITE_ONLY_CASES = {"part-done"}
+# Two cases about a screen that stays open while things change (check.py's K26 decides when):
+# "changed-while-open": what the open screen shows after another writer changes the record on it,
+#   with and without unsaved edits. Needed when the action starts from a screen, is not a create,
+#   and some other action also writes fields of the same thing (so a second writer exists).
+# "input-while-busy": what the screen does with new input while this action's call still runs
+#   (block it, hold and send it, or refuse with a reason). Needed when the action starts from a
+#   screen and its own "outside" case is answered (not n/a): a call that leaves the app takes time.
+# "same-time" is two calls at once in storage; these two are what the person sees on the screen.
+OPEN_SCREEN_CASES = {"changed-while-open", "input-while-busy"}
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
 SRC = re.compile(r'([a-z]+):([^\s:"]+):(\d+) "([^"]+)"')
@@ -352,7 +362,13 @@ def parse(root):
                 continue
             for line, raw in tb["bad"]:
                 blank.append(f"{rel}:{line} row has the wrong number of cells")
+            # A table with the wrong header still gives every row the columns its template expects,
+            # left blank, so each check reports a blank cell (and K05 the header) instead of crashing.
+            want = (T.get(fm.get("kind"), {}) or {}).get(sec)
+            want_cols = [c.strip() for c in want.split("|")] if want else []
             for r in tb["rows"]:
+                for c in want_cols:
+                    r.setdefault(c, "")
                 rid = r.get("id", "") if h[0] == "id" else ""
                 if rid:
                     defs[rid].append(rel)

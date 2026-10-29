@@ -1,0 +1,7 @@
+{
+ "issue": {
+  "identifier": "FIX-21",
+  "title": "[slice.task-archive] tell watchers",
+  "description": "What it should do\ntask.task-archive.r.tell-watchers\n\nPM question\nShould watchers hear when a task is archived?\nA. Yes, tell each watcher. (book's answer)\nB. No, tell nobody.\n"
+ }
+}

@@ -67,6 +67,12 @@ def render(cause, title=None):
     if not occ_lines:
         occ_lines = [f"- {e['where']} — {e['what']}" for e in cause.get("evidence", [])]
 
+    # The ids let dedupe.py --ids skip evidence a later run would add again.
+    ids = cause.get("evidence_ids") or []
+    if ids:
+        occ_lines.append("")
+        occ_lines.append("Evidence ids: " + ", ".join(ids))
+
     done_when = cause.get("done_when") or ["the planted test below fails on old code and passes after the fix"]
     fix_steps = cause.get("fix_steps") or ["(fill in before filing)"]
     out_of_scope = cause.get("out_of_scope") or ["(none named)"]

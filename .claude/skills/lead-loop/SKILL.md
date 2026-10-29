@@ -29,6 +29,7 @@ to check.
 
 | # | Stage | What runs | New or reused |
 |---|---|---|---|
+| 0 | after merge | `scripts/after_merge.py` (`--mode now` only) | **new** |
 | 1 | rescan | `scan-gaps` (`../scan-gaps/scripts/find.py`, `join.py`, `check.py`) | reused, unchanged |
 | 2 | sync | `../fix-group/scripts/sync_atlas.py plan` (and `plan --update` for old tickets) | reused; the only ticket loader |
 | 3 | reconcile | `scripts/reconcile.py` | **new** |
@@ -39,6 +40,14 @@ to check.
 Each stage reads only what the stage before it wrote, same as the line (`../LINE.md` rule 5).
 A stage that finds nothing to do still prints its empty report — a silent skip is
 indistinguishable from a bug.
+
+### Stage 0 — after merge (`--mode now` only)
+
+`python3 <plugin>/skills/lead-loop/scripts/after_merge.py`, from the repo root, before stage 1.
+It runs each command in `nightly.after_merge` (SETTINGS.md), in order, and prints its output.
+These are steps the night may not run, such as a command that writes to an outside system with
+a person's sign-in. Each command that exits non-zero is a `failure:` line; copy each one into
+this run's report. The run goes on. With no commands set, it says so.
 
 ### Stage 1 — rescan
 
@@ -135,27 +144,37 @@ person merges the night's PR.
 
 All scratch files go in `<work>/nightly/<date>/`, which is never committed.
 
+`improve-loop --mode merged-prs` is a different night job, on its own schedule. It reads the
+app's merged PRs and files `self-improve` issues and skill PRs at night. The rule above is for
+lead-loop's own stages only.
+
 | # | Step | What runs |
 |---|---|---|
 | N0 | pick the part | `python3 <plugin>/skills/lead-loop/scripts/pick_part.py --book <book> --date <today> --report <work>/nightly/<date>/report.json` (add `--part <part>` when `--part` is given). It prints the part, or `cleanup-only`, and creates `report.json` with `date`, `part` and empty `counts`, `failures` and `not_written`. An existing report keeps its counts. `cleanup-only` skips N1-N3 |
-| N1 | rescan | stage 1 above, narrowed to the part, into a scratch folder. First `python3 <plugin>/skills/lead-loop/scripts/new_candidates.py only --book <book> --part <part>`: it prints `--only <thing> ...`, one per thing folder under `<book>/<part>/` (a folder name is the thing's id, the prefix of every id on its pages). Then `python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --inventory <inventory.json> --as-built <as-built book> --out <work>/nightly/<date>/gaps --seed <work>/findings <the --only list>`. Then `new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --report <report.json>`: it sets `counts.new_candidates`, the candidates whose id is not in `gaps.json`. N1 never writes `<work>/gaps/`; a person confirms new candidates with a full scan-gaps run |
+| N1 | rescan | stage 1 above, narrowed to the part, into a scratch folder. First `python3 <plugin>/skills/lead-loop/scripts/new_candidates.py only --book <book> --part <part>`: it prints `--only <thing> ...`, one per thing folder under `<book>/<part>/` (a folder name is the thing's id, the prefix of every id on its pages). Then `python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --inventory <inventory.json> --as-built <as-built book> --out <work>/nightly/<date>/gaps --seed <work>/findings <the --only list>`. Then `new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --report <report.json>`: it sets `counts.new_candidates`, the candidates whose id is not in `gaps.json`. Then confirm them, with scan-gaps' own steps 2 to 4 on the scratch folder: `new_candidates.py todo --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part>` (the todo/ folder then holds only the new candidates), scan-gaps' `chunk.py` on the scratch folder, one agent per todo file with scan-gaps' `agents/gap-confirmer.md` (all in one message, writing to the scratch `done/`), `join.py` and `check.py --draft` on the scratch folder, then 1 fresh agent with scan-gaps' `agents/gap-reviewer.md` on `pick_sample.py <scratch> --round 1` (refuted rows go back once, then `join.py` again). Then `new_candidates.py keep --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part> --work <work> --date <date> --report <report.json>`: it copies the new rows that were checked (confirmed or dropped) into `<work>/gaps/done/<part>-nightly-<date>-confirmed.json` and sets `counts.confirmed_gaps`, `counts.dropped_candidates` and `counts.candidates_left`. Then scan-gaps' `join.py <work>/gaps`. A row still `candidate` is never copied; the PR names how many are left |
 | N2 | code review | 3 agents with `agents/code-finder.md`, one per job (`edge-cases`, `mirrors`, `repeated-code`), started in one message. Then 1 fresh agent with `agents/code-judge.md`; it runs `code_findings.py --work <work> --part <part> --date <date> --judged <judged.json> --report <report.json>`. A re-run for the same night adds nothing ("already written"), and adds 0 to `counts.gap_rows`. One bad finding (even one with no `id`) is refused and listed; the rest are written. Then scan-gaps' `join.py` |
 | N3 | book review | 1 fresh agent with write-prd's `agents/reviewer.md`, passes 1-6 and 11, on `<book>/<part>/` only. A fact it can quote becomes a rule; anything else becomes a `q.<slug>` question with the rule `unknown`. A one-way door is always a question. Then `build.py <book>` |
 | N4 | checks | `check.py <book>` with no flags (0 blocking, or the PR is a draft); `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --repoint` when the app has a backend |
 | N5 | cleanup | See below. Each one is its own commit |
 | N6 | learn | `python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --slice gaps --skill lead-loop --step <N-step> --what "..." --fix "..."` for each step that hit a problem; one line per book error from N2, naming its `missed_by` step |
-| N7 | PR | `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, then `draft` or `ready`, then the body. A report missing date, part or counts is a draft. A `cleanup-only` night is titled "Nightly review: cleanup only, <date>". Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
+| N7 | PR | First `python3 <plugin>/skills/lead-loop/scripts/merge_main.py --book <book> --report <work>/nightly/<date>/report.json`: it runs `git fetch origin <default branch>` and merges it, so the PR is not stale. When only built files conflict (`<book>/generated/`, `<book>/answers/`, `<book>/00-contents.md`), it takes main's version, reruns `build.py` and commits. When any other file conflicts, it aborts the merge and adds a failure naming the files; go on and open the PR as before. Then `python3 <plugin>/skills/lead-loop/scripts/pr_body.py --report <work>/nightly/<date>/report.json`. It prints the title, then `draft` or `ready`, then the body. A report missing date, part or counts is a draft. A `cleanup-only` night is titled "Nightly review: cleanup only, <date>". Kept items are "kept" lines, never a draft. The commands in `nightly.after_merge` are listed under "After merge, run". The body ends with a `**Found or missed:** found.` line, so the app's "found or missed" PR check passes. Then `git push` and `gh pr create` (add `--draft` when line 2 says draft), on branch `nightly/<date>` |
 
 N5, in order:
 1. `python3 <plugin>/skills/lead-loop/scripts/close_findings.py --findings <work>/findings --date <date> --close <id>=<commit or ticket> --report <report.json>`.
    1 agent matches open findings to commits from the last 7 days, at most 50. It exits 1 on any refusal.
    An open finding is a bullet whose first line starts with its id: `- <id> · ...` or `- **<words>** <id> · ...`.
-2. `python3 <plugin>/skills/lead-loop/scripts/root_notes.py list`, then `root_notes.py move <NOTE.md> --to <notes dir>` for each.
-   The agent writes the notes README row. `move` exits 1 when a pointer it cannot rewrite is left
-   (it never rewrites `./NAME` or `../NAME` pointers). The agent then leaves that note at the root
-   and lists it in `report.json` failures.
-3. `python3 <plugin>/skills/lead-loop/scripts/slice_scratch.py --work <work> --remove`.
+2. `python3 <plugin>/skills/lead-loop/scripts/root_notes.py list`, then
+   `root_notes.py move <NOTE.md> --to <notes dir> --report <report.json>` for each.
+   The agent writes the notes README row. It never edits a file under `nightly.do_not_edit`
+   (default: the backend folder). A note pointed at only from those files stays at the root:
+   that is expected. `move` prints `kept`, exits 0, and adds it to `counts.notes_kept` and the
+   `kept` list with the files that point at it. `move` exits 1, and adds a failure, when any
+   other pointer it cannot rewrite is left (it never rewrites `./NAME` or `../NAME` pointers).
+3. `python3 <plugin>/skills/lead-loop/scripts/slice_scratch.py --work <work> --remove --report <report.json>`.
+   A slice file that another file still cites stays, so the citation does not break: that is
+   expected. It goes to `counts.slice_files_kept` and the `kept` list, with the citing files.
 
+A kept item is never a failure. Only `failures` make the PR a draft.
 Each step adds its counts and failures to `report.json`. A failed step is written there, and
 the run goes on. A crash before N7 opens no PR.
 
@@ -172,6 +191,9 @@ found (how many rows, what kind)`.
 | `scripts/reconcile.py` | stage 3: the 3-copy drift report, reads only, writes nothing |
 | `scripts/close_done.py` | stage 4: the one script allowed to turn an Atlas Done into a `gaps.json` row closed |
 | `scripts/dispatch.py` | stage 5: ready-to-assign list, grouped by Area, suggests only |
+| `scripts/after_merge.py` | stage 0 of `--mode now`: runs the `nightly.after_merge` commands |
+| `scripts/merge_main.py` | N7: merges the default branch before push; built-file conflicts are rebuilt, any other conflict aborts |
+| `scripts/report_json.py` | adds counts, kept items and failures to the night's `report.json` |
 | `scripts/test_lead_loop.py` | fixture tests for `reconcile.py` and `close_done.py`, with planted faults |
 | `fixtures/` | a tiny `widget` module: 4 slices covering missing-in-Atlas, ticket-no-gap-row, status drift, and a clean match, laid out the same way `fix-group`'s own fixtures are (`candidates.json` + `done/*.json`, joined by `join.py`) |
 | `fixtures/book/` | a tiny fixture book (one `widget.delete` page with an `old_ids` entry and a decided rule, one decision page) for `ticket_text_drift` |

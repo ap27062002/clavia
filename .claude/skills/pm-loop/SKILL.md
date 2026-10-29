@@ -55,9 +55,14 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
 1. `fetch_issues` on the project, `statusKey IN [awaiting_customer]`, sorted oldest first.
 2. `fetch_issue_details` on each row (a `fetch_issues` row carries no description), then Stage 0
    (`read_ticket.py`) for each one.
-3. `python3 <plugin>/skills/pm-loop/scripts/intake.py --issues issues.json --details ticket1.json ticket2.json ...`
+3. `python3 <plugin>/skills/pm-loop/scripts/intake.py --issues issues.json --details ticket1.json ticket2.json ... --book <book>`
    groups every ticket into `has_question` (its own text already carries a "PM question"
    section with lettered options) or `no_question` (it does not).
+   With `--book`, intake also reads the status of each book question the ticket names (through
+   its rule ids). A rule keeps its question link after the question is answered, so the link
+   alone never means the ticket waits. A ticket whose questions are all answered goes to
+   `nothing_owed`: carry the answer in, do not ask the PM again. Every open question that no
+   ticket carries is listed in `open_not_on_ticket`: put it on a ticket, or ask it.
 4. A ticket with no Book id field at all is reported in `no_book_id`, never silently dropped.
 
 ### `answer <TICKET>`
@@ -224,7 +229,7 @@ real ticket is fixed by hand).
 | `scripts/common.py` | shared constants and readers; loads `fix-group`'s own `common.py` under a distinct module name so neither skill's plain `import common` ever resolves to the other's file |
 | `scripts/read_ticket.py` | Stage 0 -- turns a `fetch_issue_details` result into the ticket file every step below reads |
 | `scripts/pm_question.py` | reads every PM question a ticket's text carries, each with the book id it is about, or returns `[]` |
-| `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id |
+| `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id; with `--book`, lists tickets owed nothing and open questions on no ticket |
 | `scripts/ask.py` | `ask` -- drafts lettered options onto a hand-filed ticket that states its question only as prose |
 | `scripts/answer.py` | `answer show` / `answer record` -- Stage 1 |
 | `scripts/is_ready.py` | `is-ready` -- the 9 ready points, by script where one exists |
