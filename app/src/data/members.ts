@@ -13,6 +13,7 @@ import { useMemo } from 'react'
 import { useData } from '@/lib/data'
 
 import { ENTITY } from './bindings'
+import { resolveSignedInMember, useSignedInUser } from './signedInUser'
 
 export interface MemberRow {
   id: string
@@ -25,6 +26,17 @@ export interface MemberRow {
   team?: string
   photo_url?: string
   status?: string
+  /** the platform user id, when the row carries one — how the signed-in person is matched */
+  platform_user_id?: string
+  /**
+   * STORED, AND NOT READ ANY MORE. It answers "is this row the person looking?", which is a
+   * per-viewer question held as a per-row fact, so one row answers it for everybody — on
+   * this tenant `roger-bennett`, which made every user of the app Roger (LB-106). The
+   * signed-in member now comes from the platform session via `resolveSignedInMember`.
+   *
+   * Kept on the type only because the column still exists on `OBJ_lb_member` and a reader
+   * would otherwise not know what it is. Do not resolve anybody with it.
+   */
   is_current_user?: boolean
   createdTime?: number
   modifiedTime?: number
@@ -66,10 +78,21 @@ export function useMemberNames() {
     return map
   }, [members])
 
-  /** The signed-in person, when a member row claims them. Automations take their key. */
-  const currentMember = useMemo(() => members.find((row) => row.is_current_user), [members])
+  /**
+   * The signed-in person's member row, when one is theirs. Automations take their key.
+   *
+   * Resolved from the PLATFORM SESSION, matched the same way LB-84's authority gate matches
+   * it — not from the stored `is_current_user` flag, which made this whichever single row
+   * carried it for every user of the app (LB-106). `undefined` when no row is theirs, which
+   * is the common case: only 4 of 24 rows carry a `platform_user_id`.
+   */
+  const me = useSignedInUser()
+  const currentMember = useMemo(
+    () => resolveSignedInMember(members, me.userId, me.email),
+    [members, me.userId, me.email],
+  )
 
-  return { names, members, currentMember, loading, error }
+  return { names, members, currentMember, loading: loading || me.loading, error: error ?? me.error }
 }
 
 // A name for one stored key used to live here as `memberName(names, key)`. It was

@@ -32,6 +32,7 @@ import { useMemo } from 'react'
 import type { MemberRow } from './members'
 import { ENTITY } from './bindings'
 import type { LeafFilter } from './bindings'
+import { resolveSignedInMember, useSignedInUser } from './signedInUser'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { UseDataResult } from '@/lib/data'
 
@@ -562,7 +563,15 @@ export type IntakeMember = MemberRow & { platform_user_id?: string }
 export interface MemberIndex {
   byId: Map<string, IntakeMember>
   byKey: Map<string, IntakeMember>
-  /** the signed-in person's member row, when the workspace marks one */
+  /**
+   * The signed-in person's member row, resolved from the PLATFORM SESSION — not from the
+   * stored `is_current_user` flag, which answered a per-viewer question with a per-row fact
+   * and made every user of the app whichever member carried it (LB-106).
+   *
+   * ABSENT IS A REAL ANSWER. Only 4 of 24 member rows carry a `platform_user_id`, so most
+   * sessions resolve to nobody. A consumer must narrow to nothing rather than widen to
+   * everyone — see `requestWhere`'s `mine` and `following` branches.
+   */
   current?: IntakeMember
   members: IntakeMember[]
   loading: boolean
@@ -576,17 +585,24 @@ export interface MemberIndex {
  */
 export function useMemberIndex(): MemberIndex {
   const { data, loading, error } = useMemberRows()
+  const me = useSignedInUser()
   return useMemo(() => {
     const members = data ?? []
     return {
       byId: new Map(members.map((m) => [m.id, m])),
       byKey: new Map(members.map((m) => [m.member_key, m])),
-      current: members.find((m) => m.is_current_user === true),
+      // The platform session decides this, matched exactly as LB-84's authority gate
+      // matches it. `is_current_user` is NOT consulted — see the field's note on
+      // `MemberIndex.current`.
+      current: resolveSignedInMember(members, me.userId, me.email),
       members,
-      loading,
-      error,
+      // The member rows and the session are two reads and the caller cares about both:
+      // reporting ready while the session is still in flight would show an empty "mine"
+      // for a moment and read as "nothing is assigned to you".
+      loading: loading || me.loading,
+      error: error ?? me.error,
     }
-  }, [data, loading, error])
+  }, [data, loading, error, me])
 }
 
 /** A member's name from a row id or a member key, falling back to the raw value. */
