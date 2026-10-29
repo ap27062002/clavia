@@ -30,6 +30,7 @@ import { Tile } from '@/clavia/shared/cells'
 import {
   AssigneeButton,
   Due,
+  FollowButton,
   StatusButton,
   daysUntil,
   dueSourceSaid,
@@ -823,6 +824,11 @@ export default function RequestPage() {
             </div>
             <div className="rqp-ctl">
               <AssigneeButton r={r} index={index} />
+              {/* Follow (LB-90). Beside the assignee because the two answer neighbouring
+                  questions — who owns this, and who is watching it. Renders nothing at all
+                  for a person with no platform user id to record, rather than a button that
+                  could only ever refuse. */}
+              <FollowButton r={r} index={index} />
             </div>
             <div className="br-tabs" role="tablist">
               {TABS.map(([k, label]) => (

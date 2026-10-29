@@ -22,9 +22,11 @@ import {
   readChannels,
   readRequestDetailOptions,
   readRequestDetails,
+  followerId,
   requestTypeCode,
   requestTypeLabel,
   routeByRules,
+  toggleFollower,
   toLegalStatus,
   writeChannels,
   writeRequestDetails,
@@ -262,6 +264,66 @@ describe('the request type bridge', () => {
 
   it('hands back an unknown value rather than losing it', () => {
     expect(requestTypeCode('Something new')).toBe('Something new')
+  })
+})
+
+describe('toggleFollower', () => {
+  // `Legal Intake | Update Field` takes `followers` as the WHOLE list and replaces it, so
+  // this function's output IS what gets stored. Everything below is about not destroying
+  // other people's follows on the way.
+  it('adds an id that is not there', () => {
+    expect(toggleFollower(['106758'], '109625')).toEqual(['106758', '109625'])
+  })
+
+  it('removes an id that is there', () => {
+    expect(toggleFollower(['106758', '109625'], '106758')).toEqual(['109625'])
+  })
+
+  it('adds to an absent or empty list', () => {
+    expect(toggleFollower(undefined, '106758')).toEqual(['106758'])
+    expect(toggleFollower([], '106758')).toEqual(['106758'])
+  })
+
+  // THE ONE THAT MATTERS. A caller that sent only its own id would unfollow everybody else,
+  // silently, on a successful write.
+  it('keeps every other follower on both an add and a remove', () => {
+    const others = ['111', '222', '333']
+    expect(toggleFollower(others, '444')).toEqual(['111', '222', '333', '444'])
+    expect(toggleFollower([...others, '444'], '444')).toEqual(others)
+  })
+
+  it('unfollowing the only follower leaves an empty list, not undefined', () => {
+    expect(toggleFollower(['106758'], '106758')).toEqual([])
+  })
+
+  // A row that accumulated the same id twice would be a quiet mess: the view's filter is an
+  // `IN`, so it would still match, and the duplicate would only show up as an unfollow that
+  // appears not to work.
+  it('drops duplicates rather than carrying them', () => {
+    expect(toggleFollower(['106758', '106758'], '109625')).toEqual(['106758', '109625'])
+    expect(toggleFollower(['106758', '106758'], '106758')).toEqual([])
+  })
+
+  it('drops blank and whitespace entries the row may already carry', () => {
+    expect(toggleFollower(['', '  ', '106758'], '109625')).toEqual(['106758', '109625'])
+  })
+})
+
+describe('followerId', () => {
+  const index = (current?: { platform_user_id?: string }) =>
+    ({ byId: new Map(), byKey: new Map(), members: [], loading: false, error: undefined, current }) as unknown as MemberIndex
+
+  it('is the member row’s platform user id', () => {
+    expect(followerId(index({ platform_user_id: '106758' }))).toBe('106758')
+  })
+
+  // Absent is the common case — 20 of 24 member rows have no platform user id — and it must
+  // not become `''`, which an `IN` filter would compare against every row.
+  it('is undefined with no member row, no id, or a blank id', () => {
+    expect(followerId(index(undefined))).toBeUndefined()
+    expect(followerId(index({}))).toBeUndefined()
+    expect(followerId(index({ platform_user_id: '' }))).toBeUndefined()
+    expect(followerId(index({ platform_user_id: '   ' }))).toBeUndefined()
   })
 })
 
