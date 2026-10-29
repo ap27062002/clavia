@@ -72,6 +72,26 @@ function Review({ contract }: { contract: ContractRow }) {
   const { playbook } = usePlaybook(playbookKey)
   const index = useMemberIndex()
   const me = index.current?.member_key
+
+  /**
+   * Every review write is recorded against the person who made it, so none of them may run
+   * without one. Before LB-106 this was unreachable: the member came from a stored flag that
+   * one row always carried, so `me` was always set — and the `if (!me) return` guards below
+   * were dead code. The member is now resolved from the platform session, so an absent one
+   * is a real state, both briefly while the session read is in flight and permanently for a
+   * session no member row claims.
+   *
+   * It has to SAY something. A bare `return` was tolerable while it could not happen; now it
+   * would mean a grade or an Apply that does nothing at all, with no sign why, which reads
+   * as a broken button. The words match the authority gate's, because the cause and the
+   * remedy are the same.
+   */
+  const noMember = () =>
+    toast(
+      index.loading
+        ? 'Still working out who you are. Try again in a moment.'
+        : 'You have no member record in this workspace, so this could not be recorded against you. An administrator must add you to the team.',
+    )
   const refresh = useRefresh()
 
   const { startReview, isPending: starting } = useStartReview()
@@ -90,7 +110,7 @@ function Review({ contract }: { contract: ContractRow }) {
     change: { decision?: ApplyMode; status?: Exclude<ClauseStatus, 'unscored'>; note?: string },
     done: string,
   ) => {
-    if (!me) return
+    if (!me) return noMember()
     try {
       await decideClause({
         clauseKeys: targets.map((c) => c.clause_key),
@@ -128,6 +148,7 @@ function Review({ contract }: { contract: ContractRow }) {
     void decide(targets, { decision: 'tracked' }, `Applied ${targets.length} clauses as tracked changes`)
 
   const start = async () => {
+    if (!me) return noMember()
     try {
       const result = await startReview({ contractKey: key, byMemberKey: me })
       reread()
@@ -138,6 +159,7 @@ function Review({ contract }: { contract: ContractRow }) {
   }
 
   const complete = async () => {
+    if (!me) return noMember()
     try {
       const result = await completeReview({ contractKey: key, byMemberKey: me })
       reread()

@@ -356,15 +356,23 @@ export default function IntakeListScreen() {
         loading={loading}
         errorLabel={error ? 'Intake could not be loaded. Try again in a moment.' : undefined}
         emptyLabel={
-          view === 'open'
-            ? 'No open requests. Everything the business asked for is done.'
-            : view === 'mine'
-              ? 'Nothing is with you right now.'
-              : view === 'unassigned'
-                ? 'Every open request has someone on it.'
-                : view === 'following'
-                  ? 'You are not following any request.'
-                  : 'No requests yet. The first ask from the business will show up here.'
+          // The two personal views cannot say anything about "you" when we do not know who
+          // you are. Since LB-106 the member comes from the platform session, so a session
+          // no member row claims resolves to nobody and `requestWhere` correctly narrows
+          // both views to nothing — but "Nothing is with you right now" would report that
+          // as an empty workload rather than as an unknown person, and the two call for
+          // different actions.
+          !index.current && !index.loading && (view === 'mine' || view === 'following')
+            ? 'You have no member record in this workspace, so there is nothing to show here. An administrator must add you to the team.'
+            : view === 'open'
+              ? 'No open requests. Everything the business asked for is done.'
+              : view === 'mine'
+                ? 'Nothing is with you right now.'
+                : view === 'unassigned'
+                  ? 'Every open request has someone on it.'
+                  : view === 'following'
+                    ? 'You are not following any request.'
+                    : 'No requests yet. The first ask from the business will show up here.'
         }
         footer={pager}
         rowMenu={(r) => [
