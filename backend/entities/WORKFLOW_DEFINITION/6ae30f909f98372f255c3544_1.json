@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae30f909f98372f255c3544",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae30f909f98372f255c3544",
+  "version": 1,
+  "cachedAt": "2026-10-29T12:41:37.889Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae30f909f98372f255c3544",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793265552933,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793265816248,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae3109856c6807dc1e6bef6",
+      "deploymentNotes": "LB-86: new gated detail-check on legal_request. Reads legal_intake_settings.detailsByType for the request's type, tests the labels it can test, and stores the workspace's own labels for what is still missing on legal_request.missing (plus ready). A date label counts only when dueSource is requester. A label with no test is reported as notChecked, never as missing. A run that could test nothing leaves the stored list alone and replies checkedNothing with the preserved labels. Authority gate is byte-identical to the deployed Legal Intake | Add Note gate (sha256 5bad8dfa63f5da2fa78df3ecaee381cdef441dc985f6d6d9091c546a383262eb), need_request true. Refusals are ok:false with reasons in errors.",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
+    "description": "Request page > What legal still needs: reads the checklist the workspace holds for this request's type, tests the request against the labels it knows how to test, and stores the labels it still does not have on the request. A date label counts as given only when the due source is the requester. A label it has no test for is reported as not checked, never as missing. A run that could test nothing leaves the stored list exactly as it found it and says nothing was checked. Gated: it resolves the acting member and refuses a caller who may not touch the request.",
+    "edges": [
+      {
+        "fromNodeId": "n_66cqj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u81od",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u81od",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iim0m",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_u81od",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tuic3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iim0m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tuic3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tuic3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rtqxy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rtqxy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mnb7j",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mnb7j",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2vbtl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2vbtl",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qrdj7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_2vbtl",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t33pq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qrdj7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t33pq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t33pq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l8bf9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l8bf9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kxx8z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kxx8z",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6br5e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6br5e",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lycw7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_6br5e",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iph2k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lycw7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iph2k",
+        "type": "next"
+      }
+    ],
+    "id": "6ae30f909f98372f255c3544",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793265816249,
+    "lcName": "legal intake | check details",
+    "modifiedTime": 1793265816249,
+    "name": "Legal Intake | Check Details",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_66cqj",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "checked": {
+                "description": "The labels this run was able to test",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Checked",
+                "type": "array"
+              },
+              "checkedNothing": {
+                "description": "true when the run could test nothing, so the stored list was left alone",
+                "title": "Nothing was checked",
+                "type": "boolean"
+              },
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Errors",
+                "type": "array"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "missing": {
+                "description": "The workspace's own labels for what is still missing, word for word",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Still missing",
+                "type": "array"
+              },
+              "notChecked": {
+                "description": "Checklist labels this run has no test for; a lawyer must look at these",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Not checked",
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "ready": {
+                "title": "Ready",
+                "type": "boolean"
+              },
+              "requestId": {
+                "title": "Request",
+                "type": "string"
+              },
+              "stored": {
+                "description": "true when this run wrote the result onto the request",
+                "title": "Stored",
+                "type": "boolean"
+              },
+              "type": {
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "title": "Request",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_u81od",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_66cqj.outputs.id }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ n_66cqj.outputs.id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Reject a blank request id",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_u81od@ilsgm-1@y",
+        "id": "n_iim0m",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "checked": [],
+            "checkedNothing": true,
+            "errors": [
+              "id is required"
+            ],
+            "message": "No request was named, so nothing was checked.",
+            "missing": [],
+            "notChecked": [],
+            "ok": false,
+            "ready": false,
+            "requestId": "=\"\"",
+            "stored": false,
+            "type": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the missing input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ilsgm-1",
+        "id": "n_tuic3",
+        "index": 4,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_66cqj.outputs.id }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the request being acted on",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_rtqxy",
+        "index": 5,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_member",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 500,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the team, to match the signed-in user against a member record",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_mnb7j",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "full_name": {
+                "type": "string"
+              },
+              "may_act": {
+                "type": "boolean"
+              },
+              "member_key": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "resolved_by": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "members": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "need_request": {
+                "type": "string"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "user_email": {
+                "type": "string"
+              },
+              "user_id": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef lower = { v -> text(v).toLowerCase() }\ndef label = { String nm, String key -> nm != '' ? nm : key }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\ndef members = (value('members') ?: []) as List\ndef uid = text(value('user_id'))\ndef email = lower(value('user_email'))\nboolean needRequest = text(value('need_request')) == 'true'\nMap req = asMap(value('request'))\nMap reqProps = asMap(req.properties)\nString reqId = text(req.id)\n\ndef ids = []\nif (uid != '' && uid != '0' && uid != '-1') { ids << uid }\n\ndef actor = null\ndef resolvedBy = ''\nfor (id in ids) {\n  def found = members.find { m -> text(m?.platform_user_id) != '' && text(m?.platform_user_id) == id }\n  if (found != null) { actor = found; resolvedBy = 'platform_user_id'; break }\n}\nif (actor == null && email != '') {\n  def found = members.find { m -> lower(m?.email) == email }\n  if (found != null) { actor = found; resolvedBy = 'email' }\n}\n\nboolean mayAct = false\nString message = ''\nString memberKey = ''\nString fullName = ''\nString role = ''\n\nif (actor == null) {\n  def seen = ids.isEmpty() ? (email == '' ? 'no signed-in user id or email' : 'email ' + email) : ('platform user id ' + ids.join(' or ') + (email == '' ? '' : ' and email ' + email))\n  message = 'You have no member record in this workspace (' + seen + '), so nothing can be recorded for you. An administrator must add you to the team and set your Platform User ID.'\n} else {\n  memberKey = text(actor.member_key)\n  fullName = text(actor.full_name)\n  role = lower(actor.role)\n  String who = label(fullName, memberKey)\n  if (!needRequest) {\n    if (role == 'admin' || role == 'lawyer' || role == 'requester') {\n      mayAct = true\n      message = 'Acting as ' + who + ' (' + role + ').'\n    } else {\n      message = 'Role ' + (role == '' ? '(blank)' : role) + ' may not do this. Nothing was recorded.'\n    }\n  } else if (reqId == '') {\n    message = 'That request could not be read, so nothing was done.'\n  } else if (role == 'admin' || role == 'lawyer') {\n    mayAct = true\n    message = 'Acting as ' + who + ' (' + role + ').'\n  } else if (role == 'requester') {\n    String owner = text(asMap(reqProps.submitter).userId)\n    String ownerEmail = lower(asMap(reqProps.submitter).email)\n    mayAct = (owner != '' && owner == uid) || (owner == '' && ownerEmail != '' && ownerEmail == email)\n    if (mayAct) {\n      message = 'Acting as ' + who + ' (requester) on their own request.'\n    } else {\n      message = who + ' is a requester and did not submit this request, so they may not act on it. Nothing was recorded.'\n    }\n  } else {\n    message = 'Role ' + (role == '' ? '(blank)' : role) + ' may not act on this request. Nothing was recorded.'\n  }\n}\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message.toString(),\n  member_key: memberKey.toString(),\n  full_name: fullName.toString(),\n  role: role.toString(),\n  resolved_by: resolvedBy.toString()\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_rtqxy.outputs.objects }}",
+              "items": {
+                "member_key": "{{ n_rtqxy.outputs.objects[0].properties.member_key }}",
+                "full_name": "{{ n_rtqxy.outputs.objects[0].properties.full_name }}",
+                "email": "{{ n_rtqxy.outputs.objects[0].properties.email }}",
+                "role": "{{ n_rtqxy.outputs.objects[0].properties.role }}",
+                "side": "{{ n_rtqxy.outputs.objects[0].properties.side }}",
+                "platform_user_id": "{{ n_rtqxy.outputs.objects[0].properties.platform_user_id }}",
+                "status": "{{ n_rtqxy.outputs.objects[0].properties.status }}"
+              }
+            },
+            "need_request": "true",
+            "request": "{{ n_tuic3.outputs }}",
+            "user_email": "{{ __USER__.outputs.contactDetails.email }}",
+            "user_id": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_2vbtl",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_mnb7j.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "deny"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not allowed to act?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2vbtl@ilsgm-1@y",
+        "id": "n_qrdj7",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "checked": [],
+            "checkedNothing": true,
+            "errors": [
+              "{{ n_mnb7j.outputs.result.message }}"
+            ],
+            "message": "{{ n_mnb7j.outputs.result.message }}",
+            "missing": [],
+            "notChecked": [],
+            "ok": false,
+            "ready": false,
+            "requestId": "{{ n_66cqj.outputs.id }}",
+            "stored": false,
+            "type": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_t33pq",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the workspace request detail settings",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_l8bf9",
+        "index": 10,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_66cqj.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 100,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the documents already on the request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_kxx8z",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "checked": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "checked_nothing": {
+                "type": "boolean"
+              },
+              "did_check": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "missing": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "not_checked": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "string"
+              },
+              "ready": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string"
+              },
+              "write_missing": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "write_ready": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings_rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef CURLY = String.valueOf((char) 8217)\n// labels are compared case-insensitively, with a curly apostrophe read as a straight one,\n// so the stored and returned labels stay word for word what the workspace wrote\ndef key = { v -> text(v).replace(CURLY, \"'\").toLowerCase().replace('_', ' ').replaceAll(/\\s+/, ' ') }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString typeRaw = text(p.type)\nList settingsRows = asList(value('settings_rows'))\nList docs = asList(value('docs'))\n\n// ---- the checklist the workspace holds for this request's type\nList wanted = []\nString note = ''\nString typeLabel = typeRaw\nif (typeRaw == '') {\n  note = 'This request has no type, so there is no detail list for it and nothing was checked.'\n} else if (settingsRows.isEmpty()) {\n  note = 'The workspace has no request detail settings, so nothing was checked.'\n} else {\n  def byType = asMap(settingsRows[0]).detailsByType\n  if (!(byType instanceof List)) {\n    note = 'The workspace request detail settings could not be read, so nothing was checked.'\n  } else {\n    def row = asList(byType).find { it instanceof Map && key(asMap(it).type) == key(typeRaw) }\n    if (row == null) {\n      note = 'The workspace settings list no details for ' + typeRaw + ', so nothing was checked.'\n    } else {\n      typeLabel = text(asMap(row).type) ?: typeRaw\n      def fields = asMap(row).fields\n      if (!(fields instanceof List)) {\n        note = 'The workspace settings list no details for ' + typeLabel + ', so nothing was checked.'\n      } else {\n        wanted = asList(fields).collect { text(it) }.findAll { it != '' }\n        if (wanted.isEmpty()) {\n          note = 'The workspace settings list no details for ' + typeLabel + ', so nothing was checked.'\n        }\n      }\n    }\n  }\n}\n\n// ---- what the request itself says\ndef liveDocs = docs.findAll { it != null && asMap(it).removed != true }\nboolean anyDoc = text(p.mainDocumentId) != '' || !liveDocs.isEmpty()\nboolean theirDoc = liveDocs.any { d ->\n  asList(asMap(d).versions).any { v -> ['theirs', 'their', 'them'].contains(key(asMap(v).whose)) }\n}\n// a date detail counts as given only when the due source is the requester, because every\n// request carries a provisional date the run worked out for itself\nboolean dueByRequester = key(p.dueSource) == 'requester' && (text(p.neededBy) != '' || text(p.due) != '')\ndef dealValue = asMap(p.deal).value\nboolean hasDealValue = dealValue != null && text(dealValue) != ''\nboolean hasCounterparty = text(p.counterpartyName) != '' || text(asMap(p.counterparty).name) != ''\n\ndef satisfied = [:]\nsatisfied['counterparty'] = hasCounterparty\nsatisfied['their document'] = theirDoc\nsatisfied['deal value'] = hasDealValue\nsatisfied[\"when it's needed\"] = dueByRequester\nsatisfied['notice deadline'] = dueByRequester\nsatisfied['the question'] = text(p.detail) != ''\nsatisfied['the final document'] = anyDoc\nsatisfied[\"what it's for\"] = text(p.purpose) != ''\n\n// ---- test each label the run knows how to test; the rest are reported as not checked, never as missing\ndef missingList = []\ndef checkedList = []\ndef notCheckedList = []\nwanted.each { lbl ->\n  def k = key(lbl)\n  if (satisfied.containsKey(k)) {\n    checkedList << lbl\n    if (!satisfied[k]) { missingList << lbl }\n  } else {\n    notCheckedList << lbl\n  }\n}\n\n// a run that tested nothing leaves the stored list alone\nboolean didCheck = !checkedList.isEmpty()\nif (!didCheck && note == '') {\n  note = 'None of the ' + wanted.size() + ' detail(s) the workspace lists for ' + typeLabel + ' is one this run can test, so nothing was checked.'\n}\n\ndef msg\nif (!didCheck) {\n  msg = note\n} else if (missingList.isEmpty()) {\n  msg = 'Nothing missing. Checked ' + checkedList.size() + ' of ' + wanted.size() + ' details for ' + typeLabel + '.'\n} else {\n  msg = missingList.size() + ' detail(s) still missing for ' + typeLabel + ': ' + missingList.join(', ') + '.'\n}\nif (!notCheckedList.isEmpty()) {\n  msg = msg + ' Not checked automatically: ' + notCheckedList.join(', ') + '.'\n}\n\n// when nothing was checked the stored list is left alone, so the reply echoes what is\n// still stored: the panel shows those labels and says nothing was checked\nList storedMissing = asList(p.missing).collect { text(it) }.findAll { it != '' }\nboolean storedReady = (p.ready == true)\n\nresult = [\n  did_check: didCheck,\n  checked_nothing: !didCheck,\n  missing: (didCheck ? missingList : storedMissing).collect { it.toString() },\n  checked: checkedList.collect { it.toString() },\n  not_checked: notCheckedList.collect { it.toString() },\n  write_missing: missingList.collect { it.toString() },\n  write_ready: didCheck && missingList.isEmpty(),\n  ready: didCheck ? (missingList.isEmpty()) : storedReady,\n  message: msg.toString(),\n  type: typeLabel.toString(),\n  note: note.toString()\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_l8bf9.outputs.objects }}",
+              "items": {
+                "id": "{{ n_l8bf9.outputs.objects[0].id }}",
+                "removed": "{{ n_l8bf9.outputs.objects[0].properties.removed }}",
+                "versions": "{{ n_l8bf9.outputs.objects[0].properties.versions }}"
+              }
+            },
+            "request": "{{ n_tuic3.outputs }}",
+            "settings_rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_t33pq.outputs.objects }}",
+              "items": {
+                "key": "{{ n_t33pq.outputs.objects[0].properties.key }}",
+                "detailsByType": "{{ n_t33pq.outputs.objects[0].properties.detailsByType }}"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Work out which of the type's required details are still missing",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_6br5e",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_kxx8z.outputs.result.did_check }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Did the run actually check anything?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6br5e@ilsgm-1@y",
+        "id": "n_lycw7",
+        "index": 13,
+        "inputs": {
+          "recordId": "{{ n_66cqj.outputs.id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.missing",
+              "setValue": "{{ n_kxx8z.outputs.result.write_missing }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.ready",
+              "setValue": "{{ n_kxx8z.outputs.result.write_ready }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Store what is still missing on the request",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_iph2k",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "checked": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_kxx8z.outputs.result.checked }}",
+              "items": "{{ n_kxx8z.outputs.result.checked[0] }}"
+            },
+            "checkedNothing": "{{ n_kxx8z.outputs.result.checked_nothing }}",
+            "errors": [],
+            "message": "{{ n_kxx8z.outputs.result.message }}",
+            "missing": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_kxx8z.outputs.result.missing }}",
+              "items": "{{ n_kxx8z.outputs.result.missing[0] }}"
+            },
+            "notChecked": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_kxx8z.outputs.result.not_checked }}",
+              "items": "{{ n_kxx8z.outputs.result.not_checked[0] }}"
+            },
+            "ok": true,
+            "ready": "{{ n_kxx8z.outputs.result.ready }}",
+            "requestId": "{{ n_66cqj.outputs.id }}",
+            "stored": "{{ n_kxx8z.outputs.result.did_check }}",
+            "type": "{{ n_kxx8z.outputs.result.type }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return what is missing, or say nothing was checked",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 87133,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

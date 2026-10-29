@@ -43,6 +43,9 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `Legal Document \| Compare` | 6add049d4c0e205463f2d4de | 0 | no |
 | automation | `Legal Document \| Export` | 6add049f4c0e205463f2d4f5 | 0 | no |
 | automation | `Legal Document \| Approval` | 6addd575fabd1f57db8843f2 | 0 | no |
+| automation |  | 6ae307518ca2527ac1dab5bb |  | yes |
+| automation |  | 6ae30f909f98372f255c3544 |  | yes |
+| automation |  | 6ae3110f56c6807dc1e6dbdf |  | yes |
 | object | `LB Member` | OBJ_lb_member | 2 | no |
 | object | `LB Counterparty` | OBJ_lb_counterparty | 1 | no |
 | object | `LB Workspace` | OBJ_lb_workspace | 1 | no |
@@ -225,6 +228,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Create Request` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}` | call node |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Document` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Activity` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Comment` | storage read |  |
@@ -236,6 +240,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
@@ -250,6 +255,8 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Add Note` | `node Read the request being acted on` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Add Note` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Document` | storage read |  |
@@ -333,4 +340,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 
 ## Not checked
 
-- none
+- automation `6ae307518ca2527ac1dab5bb` (6ae307518ca2527ac1dab5bb): entity-not-cached
+- automation `6ae30f909f98372f255c3544` (6ae30f909f98372f255c3544): entity-not-cached
+- automation `6ae3110f56c6807dc1e6dbdf` (6ae3110f56c6807dc1e6dbdf): entity-not-cached
