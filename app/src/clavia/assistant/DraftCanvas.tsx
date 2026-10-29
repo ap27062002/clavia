@@ -10,9 +10,11 @@
 //   * THE HANDLE IS THE ROW ID, not `RQ-…`. A draft has no number until `Legal Intake |
 //     Create Request` allocates one, so `useRequest` — which filters on
 //     `properties.number` — cannot find one. `useLegalRequestById` is the read for it.
-//   * WHAT IS STILL MISSING IS THE POINT. The agent writes `missing` as it learns what it
-//     does not know, and that list is what tells the person why the draft is not a request
-//     yet. It leads the screen; the field values are there to be checked against it.
+//   * WHAT IS STILL OUTSTANDING IS THE POINT. The agent writes `missing` as it learns what
+//     it does not know, and that list is what tells the person what the agent still needs.
+//     It leads the screen; the field values are there to be checked against it. Its heading
+//     is driven by `ready`, because `missing` alone does not say whether the draft can be
+//     submitted — see the note on that section.
 //
 // Nothing here says the request was submitted, because a draft was not: the badge says
 // Draft, and a row whose stored status is something else says that status instead rather
@@ -90,27 +92,56 @@ export default function DraftCanvas() {
       {/* the agent names a draft as soon as it knows the type; until then it has none */}
       <h2 className="rqb-title">{r.title ?? 'Untitled request'}</h2>
       <section className="rqv">
+        {/* `missing` and `ready` LOOK as though they contradict each other, and do not.
+            `Legal Intake | Update Draft` computes:
+
+              List blocking = missing.findAll { BLOCKING_LABELS.contains(it) }
+              set.ready     = n.blocking.isEmpty()
+
+            with BLOCKING_LABELS = ['Their document', 'The final document',
+            'Their DPA or questions']. So `missing` is every required detail not yet
+            supplied, and only document uploads actually hold a draft back — an NDA, whose
+            required details are Counterparty / Mutual or one-way / Who signs for them /
+            What it's for, is `ready` as soon as it has a type, however much is missing.
+
+            An earlier version of this screen printed "ready to submit" under a heading
+            reading "What is still missing", which is a flat contradiction to anyone
+            reading it, and "ready to submit" is a thing a person acts on. The two facts
+            are reconciled here instead, because together they say something true and
+            separately they say something misleading.
+
+            `blocking` is NOT stored on the row — Update Draft writes only `missing` and
+            `ready` — so this cannot name WHICH items hold the draft back, and must phrase
+            from `ready` alone. */}
         <div className="rqv-hrow">
-          <h3 className="rqv-h">What is still missing</h3>
+          <h3 className="rqv-h">
+            {missing.length === 0
+              ? 'Nothing outstanding'
+              : r.ready === true
+                ? 'Still to add'
+                : r.ready === false
+                  ? 'Needed before this can go to legal'
+                  : 'What is still missing'}
+          </h3>
         </div>
-        {missing.length > 0 ? (
+        {missing.length > 0 && (
           <ul className="rqp-ai-pts">
             {/* the settings' own labels, verbatim */}
             {missing.map((label) => (
               <li key={label}>{label}</li>
             ))}
           </ul>
-        ) : (
-          <p className="pb-empty mx-alt">Nothing recorded as missing.</p>
         )}
-        {/* the agent's own flag, as stored — it can disagree with the list above, and
-            reconciling the two here would hide one of the two facts */}
         <p className="rqcv-note">
-          {r.ready === true
-            ? 'The agent has marked this draft ready to submit.'
-            : r.ready === false
-              ? 'The agent has not marked this draft ready to submit.'
-              : 'Whether this draft is ready to submit is not recorded.'}
+          {missing.length === 0
+            ? r.ready === true
+              ? 'This draft can be submitted.'
+              : 'Nothing is recorded as missing.'
+            : r.ready === true
+              ? 'None of these hold the draft back — it can be submitted now. Filling them in lets legal start faster.'
+              : r.ready === false
+                ? 'The draft cannot go to legal until these are filled in.'
+                : 'Whether this draft can be submitted is not recorded.'}
         </p>
       </section>
       <section className="rqv">
