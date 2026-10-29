@@ -641,7 +641,16 @@ export default function RequestPage() {
         <>
           {/* Only shown when something IS older — the point of the control is that a
               shortened thread stops looking like a complete one, so offering it when
-              there is nothing more to fetch would put the doubt back. */}
+              there is nothing more to fetch would put the doubt back.
+
+              KNOWN DEFECT: pressing this shifts whatever you were reading DOWN the page.
+              The older entries arrive at the TOP of the list and the scroll offset does not
+              move with them, so the reading position jumps by the height of what was added.
+              The fix is to restore the offset by the change in scroll height once the read
+              lands. Not done here: no request on this tenant has more than
+              `ACTIVITY_PAGE_SIZE` entries, so `hasMore` is false everywhere and this button
+              never renders — and scroll arithmetic that cannot be exercised against real
+              data is worse than a defect written down. Tracked as LB-107. */}
           {moreActivity && (
             <button
               className="pb-btn"
