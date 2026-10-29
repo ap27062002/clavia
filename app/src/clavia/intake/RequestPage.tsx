@@ -26,7 +26,8 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
-import { Tile } from '@/clavia/shared/cells'
+import { Tile, extOf } from '@/clavia/shared/cells'
+import { ListFrom } from '@/clavia/shared/Menus'
 import {
   AssigneeButton,
   Due,
@@ -1159,14 +1160,34 @@ export default function RequestPage() {
       </div>
 
       {menu?.kind === 'doc' && (
-        <PopMenu anchor={menu.anchor} onClose={() => setMenu(null)} items={docs.map((d) => ({ label: `${shortTitle(d, cpName)} · v${d.versions.length}`, run: () => openDoc(d.id) }))} />
+        <ListFrom
+          anchor={menu.anchor}
+          label="Documents"
+          onClose={() => setMenu(null)}
+          rows={docs.map((d) => ({
+            key: d.id,
+            on: d.id === doc?.id,
+            lead: <Tile kind="file" ext={extOf(d.title)} />,
+            name: shortTitle(d, cpName),
+            sub: d.versions.length ? `v${d.versions.length} · ${pbWhen(d.versions[d.versions.length - 1]!.when)}` : undefined,
+            run: () => openDoc(d.id),
+          }))}
+        />
       )}
       {menu?.kind === 'ver' && doc && (
-        <PopMenu
+        <ListFrom
           anchor={menu.anchor}
+          label="Versions"
           onClose={() => setMenu(null)}
-          items={doc.versions
-            .map((v, i) => ({ label: `v${i + 1} · ${v.name} · ${v.by}, ${pbWhen(v.when)}`, run: () => setVi(i === latestI ? null : i) }))
+          rows={doc.versions
+            .map((v, i) => ({
+              key: String(i),
+              on: i === at,
+              lead: <span className="rqp-ver-v">v{i + 1}</span>,
+              name: `${v.name}${i === latestI ? ' · Latest' : ''}`,
+              sub: `${pbWhen(v.when)} · ${v.by}`,
+              run: () => setVi(i === latestI ? null : i),
+            }))
             .reverse()}
         />
       )}
