@@ -78,7 +78,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "cannot be posted from the composer"
-  - fe:data/intakeActions.ts:359 "Those are the only two kinds the automation knows"
+  - fe:data/intakeActions.ts:377 "Those are the only two kinds the automation knows"
 ```
 
 **Why this is removed and not re-cited: it is wrong twice over against the code that runs.** The

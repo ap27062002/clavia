@@ -88,7 +88,7 @@ sources:
   - fe:clavia/intake/RequestPage.tsx:1165 "Nobody is on this request yet."
   - fe:clavia/intake/RequestPage.tsx:1175 "Add a stakeholder"
   - fe:clavia/intake/RequestPage.tsx:512 "!!m.platform_user_id?.trim()"
-  - fe:data/intakeActions.ts:613 "export function useChangeDealTeam()"
+  - fe:data/intakeActions.ts:631 "export function useChangeDealTeam()"
   - fe:data/callables.ts:444 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
 

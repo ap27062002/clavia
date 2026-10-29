@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6addd56ffabd1f57db884308",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6addd56ffabd1f57db884308",
-  "version": 0,
-  "cachedAt": "2026-10-29T12:42:44.400Z",
+  "version": 2,
+  "cachedAt": "2026-10-29T17:18:48.287Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,20 +14,20 @@
     "appsUsed": [],
     "createdTime": 1793182473883,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1793182475149,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae1cb0add4a2e2af47f091e",
+      "deployedAt": 1793293809489,
+      "deployedBy": 109625,
+      "deployedDefinitionId": "6ae37df0272f45409e9354f9",
+      "deploymentNotes": "LB-95: Signing v2 calls Mask at completion when signing completes the request.",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 2,
+      "workflowVersion": 2
     },
     "description": "Send for signature, sign or record a signature, record a decline, void, remind, resend, change a signer: each send an envelope of documents at the version sent and its signers level by level; keeps the documents' locks, the request's signed count and status, the Activity lines and the signed copies.",
     "edges": [
       {
         "fromNodeId": "n_start",
-        "id": "next@n_start@n_settings",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_settings",
@@ -35,7 +35,6 @@
       },
       {
         "fromNodeId": "n_settings",
-        "id": "next@n_settings@n_req",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_req",
@@ -43,7 +42,6 @@
       },
       {
         "fromNodeId": "n_req",
-        "id": "next@n_req@n_docs",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_docs",
@@ -51,7 +49,6 @@
       },
       {
         "fromNodeId": "n_docs",
-        "id": "next@n_docs@n_plan",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_plan",
@@ -59,15 +56,13 @@
       },
       {
         "fromNodeId": "n_plan",
-        "id": "next@n_plan@n_ok",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_ok",
+        "toNodeId": "n_ds71x",
         "type": "next"
       },
       {
-        "fromNodeId": "n_ok",
-        "id": "if@n_ok@n_write",
+        "fromNodeId": "n_ds71x",
         "name": "yes",
         "priority": 0,
         "skip": false,
@@ -75,8 +70,7 @@
         "type": "if"
       },
       {
-        "fromNodeId": "n_ok",
-        "id": "next@n_ok@n_stopE",
+        "fromNodeId": "n_ds71x",
         "name": "no",
         "priority": 0,
         "skip": false,
@@ -85,7 +79,6 @@
       },
       {
         "fromNodeId": "n_write",
-        "id": "next@n_write@n_eachD",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_eachD",
@@ -93,39 +86,79 @@
       },
       {
         "fromNodeId": "n_eachD",
-        "id": "loop@n_eachD@n_docW",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_docW",
         "type": "loop"
       },
       {
+        "fromNodeId": "n_eachD",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bqqfu",
+        "type": "next"
+      },
+      {
         "fromNodeId": "n_docW",
-        "id": "next@n_docW@n_eachD",
+        "name": "loopback",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_eachD",
         "type": "next"
       },
       {
-        "fromNodeId": "n_eachD",
-        "id": "next@n_eachD@n_acts",
+        "fromNodeId": "n_bqqfu",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_acts",
+        "toNodeId": "n_y58p6",
         "type": "next"
       },
       {
-        "fromNodeId": "n_acts",
-        "id": "next@n_acts@n_hasCopies",
+        "fromNodeId": "n_y58p6",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_hasCopies",
+        "toNodeId": "n_lv8h4",
         "type": "next"
       },
       {
-        "fromNodeId": "n_hasCopies",
-        "id": "if@n_hasCopies@n_eachC",
+        "fromNodeId": "n_lv8h4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3515p",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_lv8h4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_66qa1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3515p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_52y43",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_52y43",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pgnwx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pgnwx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_66qa1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_66qa1",
         "name": "yes",
         "priority": 0,
         "skip": false,
@@ -133,25 +166,29 @@
         "type": "if"
       },
       {
-        "fromNodeId": "n_hasCopies",
-        "id": "next@n_hasCopies@n_after",
+        "fromNodeId": "n_66qa1",
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_after",
+        "toNodeId": "n_9fg8u",
         "type": "next"
       },
       {
         "fromNodeId": "n_eachC",
-        "id": "loop@n_eachC@n_cdoc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cdoc",
         "type": "loop"
       },
       {
+        "fromNodeId": "n_eachC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9fg8u",
+        "type": "next"
+      },
+      {
         "fromNodeId": "n_cdoc",
-        "id": "next@n_cdoc@n_cpick",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cpick",
@@ -159,15 +196,13 @@
       },
       {
         "fromNodeId": "n_cpick",
-        "id": "next@n_cpick@n_cText",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_cText",
+        "toNodeId": "n_v9a38",
         "type": "next"
       },
       {
-        "fromNodeId": "n_cText",
-        "id": "if@n_cText@n_cread",
+        "fromNodeId": "n_v9a38",
         "name": "yes",
         "priority": 0,
         "skip": false,
@@ -175,8 +210,7 @@
         "type": "if"
       },
       {
-        "fromNodeId": "n_cText",
-        "id": "next@n_cText@n_cfile",
+        "fromNodeId": "n_v9a38",
         "name": "no",
         "priority": 0,
         "skip": false,
@@ -185,7 +219,6 @@
       },
       {
         "fromNodeId": "n_cread",
-        "id": "next@n_cread@n_chtml",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_chtml",
@@ -193,7 +226,6 @@
       },
       {
         "fromNodeId": "n_chtml",
-        "id": "next@n_chtml@n_cpdf",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cpdf",
@@ -201,7 +233,6 @@
       },
       {
         "fromNodeId": "n_cpdf",
-        "id": "next@n_cpdf@n_cfile",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cfile",
@@ -209,7 +240,6 @@
       },
       {
         "fromNodeId": "n_cfile",
-        "id": "next@n_cfile@n_crec",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_crec",
@@ -217,15 +247,13 @@
       },
       {
         "fromNodeId": "n_crec",
-        "id": "next@n_crec@n_cisUpd",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_cisUpd",
+        "toNodeId": "n_cnbpa",
         "type": "next"
       },
       {
-        "fromNodeId": "n_cisUpd",
-        "id": "if@n_cisUpd@n_cupd",
+        "fromNodeId": "n_cnbpa",
         "name": "yes",
         "priority": 0,
         "skip": false,
@@ -233,8 +261,7 @@
         "type": "if"
       },
       {
-        "fromNodeId": "n_cisUpd",
-        "id": "next@n_cisUpd@n_cnew",
+        "fromNodeId": "n_cnbpa",
         "name": "no",
         "priority": 0,
         "skip": false,
@@ -243,7 +270,6 @@
       },
       {
         "fromNodeId": "n_cupd",
-        "id": "next@n_cupd@n_cact",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cact",
@@ -251,7 +277,6 @@
       },
       {
         "fromNodeId": "n_cnew",
-        "id": "next@n_cnew@n_cact",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cact",
@@ -259,7 +284,6 @@
       },
       {
         "fromNodeId": "n_cact",
-        "id": "next@n_cact@n_cid",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_cid",
@@ -267,23 +291,37 @@
       },
       {
         "fromNodeId": "n_cid",
-        "id": "next@n_cid@n_eachC",
+        "name": "loopback",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_eachC",
         "type": "next"
       },
       {
-        "fromNodeId": "n_eachC",
-        "id": "next@n_eachC@n_after",
+        "fromNodeId": "n_9fg8u",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_after",
+        "toNodeId": "n_60f76",
         "type": "next"
       },
       {
-        "fromNodeId": "n_after",
-        "id": "next@n_after@n_stop",
+        "fromNodeId": "n_60f76",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a9u28",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_60f76",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_a9u28",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_stop",
@@ -291,11 +329,11 @@
       }
     ],
     "id": "6addd56ffabd1f57db884308",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793182475176,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793293809490,
     "lcName": "legal intake | signing",
-    "modifiedTime": 1793182475176,
+    "modifiedTime": 1793293809490,
     "name": "Legal Intake | Signing",
     "nodes": [
       {
@@ -319,6 +357,13 @@
               },
               "error": {
                 "type": "string"
+              },
+              "maskError": {
+                "type": "string"
+              },
+              "masked": {
+                "additionalProperties": true,
+                "type": "object"
               },
               "ok": {
                 "type": "boolean"
@@ -414,6 +459,11 @@
             "type": "object"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Callable",
         "title": "Trigger via automation",
@@ -437,16 +487,16 @@
         "index": 2,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                },
-                "property": "properties_key"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -460,6 +510,11 @@
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -487,6 +542,11 @@
           "id": "{{ n_start.outputs.requestId }}",
           "readThroughSessionVariables": false
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Storage",
         "title": "The request",
@@ -507,16 +567,16 @@
         "index": 4,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_start.outputs.requestId }}"
-                },
-                "property": "properties_requestId"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -530,6 +590,11 @@
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -583,6 +648,9 @@
               "hasCopies": {
                 "type": "boolean"
               },
+              "becameDone": {
+                "type": "boolean"
+              },
               "ok": {
                 "type": "boolean"
               },
@@ -628,17 +696,26 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nMap r = row(binding.hasVariable('request') ? request : null)\n\nString pipe0 = str(r.pipe) ?: 'draft'\nMap PIPES = [draft: ['Intake','Drafting','Negotiation','Signing','Signed'], review: ['Intake','Review','Negotiation','Signing','Signed'],\n             advice: ['Intake','Research','Answered'], notice: ['Intake','Drafting','Notice Sent'], sign: ['Intake','Signing','Signed']]\nList stages = PIPES[pipe0] ?: PIPES.draft\nMap LABEL = [new: 'New', drafting: 'Drafting', negotiation: 'Negotiation', waiting: 'Waiting', signature: 'Out for signature',\n             done: pipe0 == 'advice' ? 'Answered' : pipe0 == 'notice' ? 'Sent' : 'Signed', cancelled: 'Cancelled']\ndef docName = { Map named -> (str(named.title) ?: 'the document').replaceAll(/\\.\\w+$/, '') }\ndef CLAVIA = [name: 'Clavia']\n\nList docRows = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nlong now = nowMs()\ndef fail = { String e -> [ok: false, error: e, requestUpdates: [], docUpdates: [], activities: [], copies: [], hasCopies: false, envelopeId: ''] }\nif (!r.id) return fail('no such request')\nString op = str(p.op)\n// a copy of every envelope, its signers copied too, so the plan changes them and writes the list back whole\nList envs = asList(r.envelopes).collect { Object o -> Map e = [:] + asMap(o); e.signers = asList(e.signers).collect { [:] + asMap(it) }; e }\nMap byId = docRows.collectEntries { [(it.id): it] }\nList acts = []\n// a millisecond apart, so the lines of one change read in the order they were written\ndef act = { Map who, String ev, String what, Map ref = null -> Map a = [requestId: r.id, who: who, ev: ev, what: what, at: now + acts.size()]; if (ref) a.ref = ref; acts << a }\ndef lvl = { Map x -> (num(x.level) ?: 0) as int }\ndef levelsOf = { Map e -> asList(e.levels) ?: [[rule: 'all']] }\ndef levelDone = { Map e, int i -> List xs = asList(e.signers).findAll { lvl(it) == i }\n    String rule = str(asMap(levelsOf(e)[i]).rule) ?: 'all'\n    xs && (rule == 'any' ? xs.any { str(it.state) == 'signed' } : xs.every { str(it.state) == 'signed' }) }\n// the level being asked now: in order, the first not complete (-1 once all are); at the same time, all of them (-1)\ndef envNow = { Map e -> if (str(e.order) != 'sequential') return -1\n    List open = (0..<levelsOf(e).size()).findAll { !levelDone(e, it) }; open ? open[0] : -1 }\ndef canSign = { Map e, Map x -> int at = envNow(e); str(x.state) != 'signed' && !levelDone(e, lvl(x)) && (at < 0 || at == lvl(x)) }\ndef complete = { Map e -> (0..<levelsOf(e).size()).every { levelDone(e, it) } }\ndef names = { List xs -> xs.collect { str(it.who) }.findAll { it }.join(' and ') }\ndef envOf = { String id -> envs.find { str(it.id) == id } }\ndef signerOf = { Map e -> int i = num(p.signer) != null ? (num(p.signer) as int) : -1; (i >= 0 && i < asList(e.signers).size()) ? e.signers[i] : null }\nMap docSet = [:]   // documentId -> [signing, locked]\nList copies = []\nString envId = str(p.envelopeId)\n\nif (op == 'send') {\n    List items = asList(p.documents).collect { asMap(it) }\n    List people = asList(p.signers).collect { asMap(it) }\n    if (!items) return fail('which documents? give documents [{documentId, v}]')\n    if (!people) return fail('who signs? give signers [{name, email, side, level}]')\n    for (Map it : items) {\n        Map d = byId[str(it.documentId)]\n        if (!d) return fail('document ' + str(it.documentId) + ' is not on this request')\n        String st = str(asMap(d.signing).state)\n        if (d.locked == true && st in ['out', 'signed']) return fail(docName(d) + ' is ' + (st == 'signed' ? 'signed' : 'out for signature') + ' already')\n        int n = asList(d.versions).size(), v = num(it.v) != null ? (num(it.v) as int) : n\n        if (v < 1 || v > n) return fail(docName(d) + ' has no version ' + v)\n        it.v = v\n    }\n    for (Map x : people) if (!str(x.name) || !str(x.email)) return fail('every signer needs a name and an email')\n    envId = 'env_' + Long.toString(now, 36) + Integer.toString((int) (Math.random() * 46656), 36)\n    Map e = [id: envId, state: 'out', sent: now, by: me, provider: str(p.provider) ?: 'clavia', order: str(p.order) ?: 'sequential',\n             levels: asList(p.levels).collect { Map l = asMap(it); [side: str(l.side), rule: str(l.rule) == 'any' ? 'any' : 'all'] } ?: [[rule: 'all']],\n             docs: items.collect { [documentId: str(it.documentId), v: it.v] },\n             signers: people.collect { [who: str(it.name), title: str(it.title), email: str(it.email), side: str(it.side) == 'them' ? 'them' : 'us',\n                                        level: (num(it.level) ?: 0) as int, state: 'sent', at: null] }]\n    envs << e\n    items.each { Map it -> Map d = byId[str(it.documentId)]\n        act(me, 'email', 'sent v' + it.v + ' of ' + docName(d) + ' for signature to ' + names(e.signers), [docId: d.id, v: it.v])\n        docSet[d.id] = [signing: [state: 'out', envelopeId: envId], locked: true] }\n} else {\n    Map e = envOf(envId)\n    if (!e) return fail('no signature request ' + envId + ' on this request')\n    if (!(op in ['sign', 'decline', 'void', 'remind', 'resend', 'change_signer'])) return fail('op must be send, sign, decline, void, remind, resend or change_signer')\n    if (str(e.state) != 'out') return fail('that signature request is ' + str(e.state) + ', not out')\n    Map x = signerOf(e)\n    if (op in ['sign', 'decline', 'change_signer'] && !x) return fail('which signer? give signer, their place in the list from 0')\n    if (op == 'sign') {\n        if (str(x.state) == 'signed') return fail(str(x.who) + ' has signed already')\n        if (!canSign(e, x)) return fail(str(x.who) + ' is not being asked to sign yet')\n        x.state = 'signed'; x.at = now\n        act(me, 'status', (p.self == true || str(p.self) == 'true') ? 'signed for us' : ('recorded ' + str(x.who) + '’s signature'))\n        // a level of \"any one\" is done with this signature: the others there are no longer asked\n        if (levelDone(e, lvl(x))) e.signers.each { Map y -> if (lvl(y) == lvl(x) && str(y.state) != 'signed') y.state = 'skipped' }\n        if (complete(e)) {\n            e.state = 'signed'; e.ended = now\n            String meta = e.signers.findAll { str(it.state) == 'signed' }.collect { Map y ->\n                'SIGNED BY ' + str(y.who).toUpperCase() + (str(y.title) ? ', ' + str(y.title).toUpperCase() : '') + ' ON ' +\n                java.time.Instant.ofEpochMilli((num(y.at) ?: now) as long).atZone(java.time.ZoneId.of('Asia/Kolkata')).toLocalDate()\n                    .format(java.time.format.DateTimeFormatter.ofPattern('d MMMM yyyy', Locale.ENGLISH)).toUpperCase() }.join(' · ') +\n                ' · ENVELOPE ' + str(e.id).toUpperCase()\n            asList(e.docs).each { Object it -> Map y = asMap(it); Map d = byId[str(y.documentId)]; if (!d) return\n                copies << [documentId: d.id, artifactId: str(d.artifactId), requestId: r.id, v: (num(y.v) ?: asList(d.versions).size()) as int, title: str(d.title), meta: meta, envelopeId: e.id]\n                docSet[d.id] = [signing: [state: 'signed', envelopeId: e.id], locked: true] }\n            act(CLAVIA, 'version', 'everyone has signed: saved ' + (asList(e.docs).size() > 1 ? 'the signed copies' : 'the signed copy'))\n        }\n    } else if (op == 'decline') {\n        x.state = 'declined'; x.at = now; e.state = 'declined'; e.ended = now; e.reason = str(p.reason)\n        act(me, 'status', 'recorded that ' + str(x.who) + ' declined to sign' + (str(p.reason) ? (': “' + str(p.reason) + '”') : ''))\n        asList(e.docs).each { Object it -> String id = str(asMap(it).documentId); if (byId[id]) docSet[id] = [signing: [state: 'declined', envelopeId: e.id], locked: false] }\n    } else if (op == 'void') {\n        e.state = 'voided'; e.ended = now\n        act(me, 'status', 'voided the signature request and told ' + names(e.signers))\n        asList(e.docs).each { Object it -> String id = str(asMap(it).documentId); if (byId[id]) docSet[id] = [signing: [state: 'voided', envelopeId: e.id], locked: false] }\n    } else if (op == 'remind') {\n        List left = x ? [x] : e.signers.findAll { canSign(e, it) }\n        if (!left) return fail('nobody is being asked to sign right now')\n        left.each { it.reminded = now }\n        act(me, 'email', 'reminded ' + names(left) + ' to sign')\n    } else if (op == 'resend') {\n        e.sent = now\n        e.signers.each { Map y -> if (str(y.state) != 'signed' && !levelDone(e, lvl(y))) { y.state = 'sent'; y.reminded = null } }\n        act(me, 'email', 'sent the signature request again to ' + names(e.signers.findAll { str(it.state) != 'signed' }))\n    } else if (op == 'change_signer') {\n        Map to = asMap(p.to)\n        if (str(x.state) == 'signed') return fail(str(x.who) + ' has signed already')\n        if (!str(to.name) || !str(to.email)) return fail('the new signer needs a name and an email')\n        String was = str(x.who)\n        x.who = str(to.name); x.title = str(to.title); x.email = str(to.email); x.state = 'sent'; x.at = null; x.reminded = null\n        act(me, 'assign', 'changed a signer from ' + was + ' to ' + str(to.name))\n    }\n}\n\n// the request follows its least advanced document that has to be signed, once anything has been sent\ndef lastEnvOf = { String docId -> envs.reverse().find { Map e -> asList(e.docs).any { str(asMap(it).documentId) == docId } } }\ndef envState = { Map e -> str(e.state) != 'out' ? str(e.state) : (asList(e.signers).any { str(it.state) == 'signed' } ? 'partial' : 'out') }\ndef relevant = { Map d -> List vs = asList(d.versions); String last = vs ? str(asMap(vs[-1]).name) : ''\n    str(d.kind) != 'comparison' && !vs.any { asMap(it).cmp } && !((str(d.title) + ' ' + last) =~ /(?i)\\bv\\d+\\s+vs\\s+v\\d+|comparison/) }\nList toSign = docRows.findAll { relevant(it) || lastEnvOf(str(it.id)) }\nint n = toSign.size()\nint signed = toSign.count { Map d -> Map e = lastEnvOf(str(d.id)); e && envState(e) == 'signed' }\nint outN = toSign.count { Map d -> Map e = lastEnvOf(str(d.id)); e && envState(e) in ['out', 'partial', 'signed'] }\nList ups = [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs],\n            [actionType: 'SET', fieldName: 'properties.signedCount', setValue: [signed: signed, of: n]],\n            [actionType: 'SET', fieldName: 'properties.lastActivityAt', setValue: now]]\nString st = str(r.status)\nif (envs && st != 'cancelled' && n) {\n    String k = signed == n ? 'done' : outN == n ? 'signature' : st == 'waiting' ? 'waiting' : 'negotiation'\n    if (k != st) {\n        ups << [actionType: 'SET', fieldName: 'properties.status', setValue: k]\n        String sn = k == 'done' ? stages[-1] : k == 'signature' ? 'Signing' : k == 'negotiation' ? 'Negotiation' : null\n        if (sn != null && stages.indexOf(sn) >= 0) ups << [actionType: 'SET', fieldName: 'properties.stage', setValue: stages.indexOf(sn)]\n        act(CLAVIA, 'status', 'moved this to ' + LABEL[k])\n    }\n}\nList docUps = docSet.collect { String id, Map v -> [id: id, updates: [[actionType: 'SET', fieldName: 'properties.signing', setValue: v.signing],\n                                                                    [actionType: 'SET', fieldName: 'properties.locked', setValue: v.locked]]] }\nreturn [ok: true, error: '', requestUpdates: ups, docUpdates: docUps, activities: acts, copies: copies, hasCopies: !copies.isEmpty(), envelopeId: envId]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nMap r = row(binding.hasVariable('request') ? request : null)\n\nString pipe0 = str(r.pipe) ?: 'draft'\nMap PIPES = [draft: ['Intake','Drafting','Negotiation','Signing','Signed'], review: ['Intake','Review','Negotiation','Signing','Signed'],\n             advice: ['Intake','Research','Answered'], notice: ['Intake','Drafting','Notice Sent'], sign: ['Intake','Signing','Signed']]\nList stages = PIPES[pipe0] ?: PIPES.draft\nMap LABEL = [new: 'New', drafting: 'Drafting', negotiation: 'Negotiation', waiting: 'Waiting', signature: 'Out for signature',\n             done: pipe0 == 'advice' ? 'Answered' : pipe0 == 'notice' ? 'Sent' : 'Signed', cancelled: 'Cancelled']\ndef docName = { Map named -> (str(named.title) ?: 'the document').replaceAll(/\\.\\w+$/, '') }\ndef CLAVIA = [name: 'Clavia']\n\nList docRows = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nlong now = nowMs()\ndef fail = { String e -> [ok: false, error: e, requestUpdates: [], docUpdates: [], activities: [], copies: [], hasCopies: false, envelopeId: ''] }\nif (!r.id) return fail('no such request')\nString op = str(p.op)\n// a copy of every envelope, its signers copied too, so the plan changes them and writes the list back whole\nList envs = asList(r.envelopes).collect { Object o -> Map e = [:] + asMap(o); e.signers = asList(e.signers).collect { [:] + asMap(it) }; e }\nMap byId = docRows.collectEntries { [(it.id): it] }\nList acts = []\n// a millisecond apart, so the lines of one change read in the order they were written\ndef act = { Map who, String ev, String what, Map ref = null -> Map a = [requestId: r.id, who: who, ev: ev, what: what, at: now + acts.size()]; if (ref) a.ref = ref; acts << a }\ndef lvl = { Map x -> (num(x.level) ?: 0) as int }\ndef levelsOf = { Map e -> asList(e.levels) ?: [[rule: 'all']] }\ndef levelDone = { Map e, int i -> List xs = asList(e.signers).findAll { lvl(it) == i }\n    String rule = str(asMap(levelsOf(e)[i]).rule) ?: 'all'\n    xs && (rule == 'any' ? xs.any { str(it.state) == 'signed' } : xs.every { str(it.state) == 'signed' }) }\n// the level being asked now: in order, the first not complete (-1 once all are); at the same time, all of them (-1)\ndef envNow = { Map e -> if (str(e.order) != 'sequential') return -1\n    List open = (0..<levelsOf(e).size()).findAll { !levelDone(e, it) }; open ? open[0] : -1 }\ndef canSign = { Map e, Map x -> int at = envNow(e); str(x.state) != 'signed' && !levelDone(e, lvl(x)) && (at < 0 || at == lvl(x)) }\ndef complete = { Map e -> (0..<levelsOf(e).size()).every { levelDone(e, it) } }\ndef names = { List xs -> xs.collect { str(it.who) }.findAll { it }.join(' and ') }\ndef envOf = { String id -> envs.find { str(it.id) == id } }\ndef signerOf = { Map e -> int i = num(p.signer) != null ? (num(p.signer) as int) : -1; (i >= 0 && i < asList(e.signers).size()) ? e.signers[i] : null }\nMap docSet = [:]   // documentId -> [signing, locked]\nList copies = []\nString envId = str(p.envelopeId)\n\nif (op == 'send') {\n    List items = asList(p.documents).collect { asMap(it) }\n    List people = asList(p.signers).collect { asMap(it) }\n    if (!items) return fail('which documents? give documents [{documentId, v}]')\n    if (!people) return fail('who signs? give signers [{name, email, side, level}]')\n    for (Map it : items) {\n        Map d = byId[str(it.documentId)]\n        if (!d) return fail('document ' + str(it.documentId) + ' is not on this request')\n        String st = str(asMap(d.signing).state)\n        if (d.locked == true && st in ['out', 'signed']) return fail(docName(d) + ' is ' + (st == 'signed' ? 'signed' : 'out for signature') + ' already')\n        int n = asList(d.versions).size(), v = num(it.v) != null ? (num(it.v) as int) : n\n        if (v < 1 || v > n) return fail(docName(d) + ' has no version ' + v)\n        it.v = v\n    }\n    for (Map x : people) if (!str(x.name) || !str(x.email)) return fail('every signer needs a name and an email')\n    envId = 'env_' + Long.toString(now, 36) + Integer.toString((int) (Math.random() * 46656), 36)\n    Map e = [id: envId, state: 'out', sent: now, by: me, provider: str(p.provider) ?: 'clavia', order: str(p.order) ?: 'sequential',\n             levels: asList(p.levels).collect { Map l = asMap(it); [side: str(l.side), rule: str(l.rule) == 'any' ? 'any' : 'all'] } ?: [[rule: 'all']],\n             docs: items.collect { [documentId: str(it.documentId), v: it.v] },\n             signers: people.collect { [who: str(it.name), title: str(it.title), email: str(it.email), side: str(it.side) == 'them' ? 'them' : 'us',\n                                        level: (num(it.level) ?: 0) as int, state: 'sent', at: null] }]\n    envs << e\n    items.each { Map it -> Map d = byId[str(it.documentId)]\n        act(me, 'email', 'sent v' + it.v + ' of ' + docName(d) + ' for signature to ' + names(e.signers), [docId: d.id, v: it.v])\n        docSet[d.id] = [signing: [state: 'out', envelopeId: envId], locked: true] }\n} else {\n    Map e = envOf(envId)\n    if (!e) return fail('no signature request ' + envId + ' on this request')\n    if (!(op in ['sign', 'decline', 'void', 'remind', 'resend', 'change_signer'])) return fail('op must be send, sign, decline, void, remind, resend or change_signer')\n    if (str(e.state) != 'out') return fail('that signature request is ' + str(e.state) + ', not out')\n    Map x = signerOf(e)\n    if (op in ['sign', 'decline', 'change_signer'] && !x) return fail('which signer? give signer, their place in the list from 0')\n    if (op == 'sign') {\n        if (str(x.state) == 'signed') return fail(str(x.who) + ' has signed already')\n        if (!canSign(e, x)) return fail(str(x.who) + ' is not being asked to sign yet')\n        x.state = 'signed'; x.at = now\n        act(me, 'status', (p.self == true || str(p.self) == 'true') ? 'signed for us' : ('recorded ' + str(x.who) + '’s signature'))\n        // a level of \"any one\" is done with this signature: the others there are no longer asked\n        if (levelDone(e, lvl(x))) e.signers.each { Map y -> if (lvl(y) == lvl(x) && str(y.state) != 'signed') y.state = 'skipped' }\n        if (complete(e)) {\n            e.state = 'signed'; e.ended = now\n            String meta = e.signers.findAll { str(it.state) == 'signed' }.collect { Map y ->\n                'SIGNED BY ' + str(y.who).toUpperCase() + (str(y.title) ? ', ' + str(y.title).toUpperCase() : '') + ' ON ' +\n                java.time.Instant.ofEpochMilli((num(y.at) ?: now) as long).atZone(java.time.ZoneId.of('Asia/Kolkata')).toLocalDate()\n                    .format(java.time.format.DateTimeFormatter.ofPattern('d MMMM yyyy', Locale.ENGLISH)).toUpperCase() }.join(' · ') +\n                ' · ENVELOPE ' + str(e.id).toUpperCase()\n            asList(e.docs).each { Object it -> Map y = asMap(it); Map d = byId[str(y.documentId)]; if (!d) return\n                copies << [documentId: d.id, artifactId: str(d.artifactId), requestId: r.id, v: (num(y.v) ?: asList(d.versions).size()) as int, title: str(d.title), meta: meta, envelopeId: e.id]\n                docSet[d.id] = [signing: [state: 'signed', envelopeId: e.id], locked: true] }\n            act(CLAVIA, 'version', 'everyone has signed: saved ' + (asList(e.docs).size() > 1 ? 'the signed copies' : 'the signed copy'))\n        }\n    } else if (op == 'decline') {\n        x.state = 'declined'; x.at = now; e.state = 'declined'; e.ended = now; e.reason = str(p.reason)\n        act(me, 'status', 'recorded that ' + str(x.who) + ' declined to sign' + (str(p.reason) ? (': “' + str(p.reason) + '”') : ''))\n        asList(e.docs).each { Object it -> String id = str(asMap(it).documentId); if (byId[id]) docSet[id] = [signing: [state: 'declined', envelopeId: e.id], locked: false] }\n    } else if (op == 'void') {\n        e.state = 'voided'; e.ended = now\n        act(me, 'status', 'voided the signature request and told ' + names(e.signers))\n        asList(e.docs).each { Object it -> String id = str(asMap(it).documentId); if (byId[id]) docSet[id] = [signing: [state: 'voided', envelopeId: e.id], locked: false] }\n    } else if (op == 'remind') {\n        List left = x ? [x] : e.signers.findAll { canSign(e, it) }\n        if (!left) return fail('nobody is being asked to sign right now')\n        left.each { it.reminded = now }\n        act(me, 'email', 'reminded ' + names(left) + ' to sign')\n    } else if (op == 'resend') {\n        e.sent = now\n        e.signers.each { Map y -> if (str(y.state) != 'signed' && !levelDone(e, lvl(y))) { y.state = 'sent'; y.reminded = null } }\n        act(me, 'email', 'sent the signature request again to ' + names(e.signers.findAll { str(it.state) != 'signed' }))\n    } else if (op == 'change_signer') {\n        Map to = asMap(p.to)\n        if (str(x.state) == 'signed') return fail(str(x.who) + ' has signed already')\n        if (!str(to.name) || !str(to.email)) return fail('the new signer needs a name and an email')\n        String was = str(x.who)\n        x.who = str(to.name); x.title = str(to.title); x.email = str(to.email); x.state = 'sent'; x.at = null; x.reminded = null\n        act(me, 'assign', 'changed a signer from ' + was + ' to ' + str(to.name))\n    }\n}\n\n// the request follows its least advanced document that has to be signed, once anything has been sent\ndef lastEnvOf = { String docId -> envs.reverse().find { Map e -> asList(e.docs).any { str(asMap(it).documentId) == docId } } }\ndef envState = { Map e -> str(e.state) != 'out' ? str(e.state) : (asList(e.signers).any { str(it.state) == 'signed' } ? 'partial' : 'out') }\ndef relevant = { Map d -> List vs = asList(d.versions); String last = vs ? str(asMap(vs[-1]).name) : ''\n    str(d.kind) != 'comparison' && !vs.any { asMap(it).cmp } && !((str(d.title) + ' ' + last) =~ /(?i)\\bv\\d+\\s+vs\\s+v\\d+|comparison/) }\nList toSign = docRows.findAll { relevant(it) || lastEnvOf(str(it.id)) }\nint n = toSign.size()\nint signed = toSign.count { Map d -> Map e = lastEnvOf(str(d.id)); e && envState(e) == 'signed' }\nint outN = toSign.count { Map d -> Map e = lastEnvOf(str(d.id)); e && envState(e) in ['out', 'partial', 'signed'] }\nList ups = [[actionType: 'SET', fieldName: 'properties.envelopes', setValue: envs],\n            [actionType: 'SET', fieldName: 'properties.signedCount', setValue: [signed: signed, of: n]],\n            [actionType: 'SET', fieldName: 'properties.lastActivityAt', setValue: now]]\nString st = str(r.status)\n// LB-95: true when this call moves the status into done from any other status\nboolean becameDone = false\nif (envs && st != 'cancelled' && n) {\n    String k = signed == n ? 'done' : outN == n ? 'signature' : st == 'waiting' ? 'waiting' : 'negotiation'\n    if (k != st) {\n        ups << [actionType: 'SET', fieldName: 'properties.status', setValue: k]\n        if (k == 'done' && st != 'done') becameDone = true\n        String sn = k == 'done' ? stages[-1] : k == 'signature' ? 'Signing' : k == 'negotiation' ? 'Negotiation' : null\n        if (sn != null && stages.indexOf(sn) >= 0) ups << [actionType: 'SET', fieldName: 'properties.stage', setValue: stages.indexOf(sn)]\n        act(CLAVIA, 'status', 'moved this to ' + LABEL[k])\n    }\n}\nList docUps = docSet.collect { String id, Map v -> [id: id, updates: [[actionType: 'SET', fieldName: 'properties.signing', setValue: v.signing],\n                                                                    [actionType: 'SET', fieldName: 'properties.locked', setValue: v.locked]]] }\nreturn [ok: true, error: '', requestUpdates: ups, docUpdates: docUps, activities: acts, copies: copies, hasCopies: !copies.isEmpty(), envelopeId: envId, becameDone: becameDone]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "documents": "{{ n_docs.outputs.objects }}",
+            "documents": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_docs.outputs.objects }}",
+              "items": "{{ n_docs.outputs.objects[0] }}"
+            },
             "params": "{{ n_start.outputs }}",
             "request": "{{ n_req.outputs }}",
             "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
             "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}"
           }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Groovy",
@@ -647,8 +724,7 @@
       },
       {
         "context": {
-          "appName": "conditions",
-          "resourceVersion": 195,
+          "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
         },
@@ -656,23 +732,28 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
-        "id": "n_ok",
+        "id": "n_ds71x",
         "index": 6,
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_plan.outputs.result.ok }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_plan.outputs.result.ok }}"
+              }
             }
           ],
           "operator": "AND"
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Condition",
-        "title": "Allowed?",
+        "title": "Condition",
         "type": "IF_ELSE"
       },
       {
@@ -685,7 +766,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
+        "groupId": "n_ds71x@_rr-1@y",
         "id": "n_write",
         "index": 7,
         "inputs": {
@@ -694,9 +775,22 @@
           "object_type": "legal_request",
           "skipIfBlank": false,
           "skipPermissionCheck": false,
-          "updateFields": "{{ n_plan.outputs.result.requestUpdates }}",
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_plan.outputs.result.requestUpdates }}",
+            "items": {
+              "fieldName": "{{ n_plan.outputs.result.requestUpdates[0].fieldName }}",
+              "actionType": "{{ n_plan.outputs.result.requestUpdates[0].actionType }}",
+              "setValue": "{{ n_plan.outputs.result.requestUpdates[0].setValue }}"
+            }
+          },
           "skipSchemaValidation": true,
           "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -713,13 +807,18 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
+        "groupId": "n_ds71x@_rr-1@y",
         "id": "n_eachD",
         "index": 8,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_plan.outputs.result.docUpdates }}",
-          "captureIterations": false
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Loop",
@@ -736,7 +835,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachD@n_ok@_rr-1@y@l",
+        "groupId": "n_eachD@n_ds71x@_rr-1@y@l",
         "id": "n_docW",
         "index": 9,
         "inputs": {
@@ -745,9 +844,22 @@
           "object_type": "legal_document",
           "skipIfBlank": false,
           "skipPermissionCheck": false,
-          "updateFields": "{{ n_eachD.outputs.item.updates }}",
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_eachD.outputs.item.updates }}",
+            "items": {
+              "fieldName": "{{ n_eachD.outputs.item.updates[0].fieldName }}",
+              "actionType": "{{ n_eachD.outputs.item.updates[0].actionType }}",
+              "setValue": "{{ n_eachD.outputs.item.updates[0].setValue }}"
+            }
+          },
           "skipSchemaValidation": true,
           "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -757,53 +869,295 @@
       {
         "context": {
           "appName": "storage_by_unifyapps",
-          "resourceVersion": 4806,
           "resourceName": "storage_by_unifyapps_bulk_create_records",
           "type": "APPLICATION"
         },
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
-        "id": "n_acts",
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_bqqfu",
         "index": 10,
         "inputs": {
+          "useRawPayload": false,
           "object_type": "legal_activity",
-          "records": "{{ n_plan.outputs.result.activities }}"
+          "skipIfBlank": false,
+          "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_plan.outputs.result.activities }}",
+            "items": "{{ n_plan.outputs.result.activities[0] }}"
+          },
+          "skipUpdate": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
-        "title": "Activity",
+        "title": "Create or update records in bulk",
         "type": "ACTION"
       },
       {
         "context": {
-          "appName": "conditions",
-          "resourceVersion": 195,
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_y58p6",
+        "index": 11,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "maskFailed": {
+                "type": "string",
+                "default": "no",
+                "title": "Mask Failed"
+              },
+              "maskError": {
+                "type": "string",
+                "default": "",
+                "title": "Mask Error"
+              }
+            },
+            "required": [
+              "maskFailed",
+              "maskError"
+            ]
+          }
+        },
+        "inputs": {
+          "maskError": "=\"\"",
+          "maskFailed": "no"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "maskFailed": {
+                "type": "string",
+                "default": "no",
+                "title": "Mask Failed"
+              },
+              "maskError": {
+                "type": "string",
+                "default": "",
+                "title": "Mask Error"
+              }
+            },
+            "required": [
+              "maskFailed",
+              "maskError"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "LB-95: whether the mask step failed, and why (stays \"no\" when there was no move into Done)",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
         },
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
-        "id": "n_hasCopies",
-        "index": 11,
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_lv8h4",
+        "index": 12,
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_plan.outputs.result.becameDone }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_plan.outputs.result.hasCopies }}"
+              }
             }
           ],
           "operator": "AND"
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-95: this call moved the request into Done?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_lv8h4@n_ds71x@_rr-1@y@y",
+        "id": "n_3515p",
+        "index": 13,
+        "inputs": {
+          "automationId": "6ae378a375c9f421854882ed",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "requestId": "{{ n_start.outputs.requestId }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Mask the request's free text now it is done (a failure keeps the signing)",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lv8h4@n_ds71x@_rr-1@y@y",
+        "id": "n_52y43",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "failed": {
+                "type": "string"
+              },
+              "maskError": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nMap a = asMap(binding.hasVariable('answer') ? binding.getVariable('answer') : null)\nboolean ok = a.ok == true || str(a.ok) == 'true'\nif (ok) return [failed: 'no', maskError: '']\nString why = str(a.error) ?: 'the mask step did not answer'\nreturn [failed: 'yes', maskError: 'The request is done, but its free text could not be masked: ' + why]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "answer": "{{ n_3515p.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-95: read the mask step's answer: failed or ok:false becomes a maskError",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lv8h4@n_ds71x@_rr-1@y@y",
+        "id": "n_pgnwx",
+        "index": 15,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_y58p6.outputs.maskFailed }}",
+              "value": "{{ n_52y43.outputs.result.failed }}"
+            },
+            {
+              "source": "{{ n_y58p6.outputs.maskError }}",
+              "value": "{{ n_52y43.outputs.result.maskError }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-95: keep the mask outcome for the answer",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_66qa1",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_plan.outputs.result.hasCopies }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Condition",
-        "title": "Everyone signed?",
+        "title": "Condition",
         "type": "IF_ELSE"
       },
       {
@@ -816,94 +1170,23 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_hasCopies@n_ok@_rr-1@y@y",
+        "groupId": "n_66qa1@n_ds71x@_rr-1@y@y",
         "id": "n_eachC",
-        "index": 12,
+        "index": 17,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_plan.outputs.result.copies }}",
-          "captureIterations": false
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Loop",
         "title": "Each signed document",
         "type": "LOOP"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 3072,
-          "resourceName": "storage_by_unifyapps_get_record_by_id",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
-        "id": "n_after",
-        "index": 13,
-        "inputs": {
-          "object_type": "legal_request",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "id": "{{ n_start.outputs.requestId }}",
-          "readThroughSessionVariables": false
-        },
-        "skip": false,
-        "subTitle": "Storage",
-        "title": "Read it back",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "callables",
-          "resourceVersion": 1395,
-          "resourceName": "callables_return_to_automation",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
-        "id": "n_stop",
-        "index": 14,
-        "inputs": {
-          "result": {
-            "envelopeId": "{{ n_plan.outputs.result.envelopeId }}",
-            "error": "",
-            "ok": true,
-            "request": "{{ n_after.outputs.properties }}"
-          }
-        },
-        "skip": false,
-        "subTitle": "Callable",
-        "title": "Respond to automation",
-        "type": "STOP"
-      },
-      {
-        "context": {
-          "appName": "callables",
-          "resourceVersion": 1395,
-          "resourceName": "callables_return_to_automation",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@n",
-        "id": "n_stopE",
-        "index": 15,
-        "inputs": {
-          "result": {
-            "error": "{{ n_plan.outputs.result.error }}",
-            "ok": false
-          }
-        },
-        "skip": false,
-        "subTitle": "Callable",
-        "title": "Respond to automation",
-        "type": "STOP"
       },
       {
         "context": {
@@ -915,21 +1198,21 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cdoc",
-        "index": 16,
+        "index": 18,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_eachC.outputs.item.documentId }}"
-                },
-                "property": "id"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -943,6 +1226,11 @@
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -959,9 +1247,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cpick",
-        "index": 17,
+        "index": 19,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1006,6 +1294,11 @@
             "item": "{{ n_eachC.outputs.item }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "The version signed",
@@ -1013,32 +1306,36 @@
       },
       {
         "context": {
-          "appName": "conditions",
-          "resourceVersion": 195,
+          "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
         },
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
-        "id": "n_cText",
-        "index": 18,
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
+        "id": "n_v9a38",
+        "index": 20,
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_cpick.outputs.result.isText }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_cpick.outputs.result.isText }}"
+              }
             }
           ],
           "operator": "AND"
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Condition",
-        "title": "Its text?",
+        "title": "Condition",
         "type": "IF_ELSE"
       },
       {
@@ -1051,9 +1348,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cText@n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l@y",
+        "groupId": "n_v9a38@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_cread",
-        "index": 19,
+        "index": 21,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1065,6 +1362,11 @@
           },
           "version": "-1",
           "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Callable",
@@ -1081,9 +1383,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cText@n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l@y",
+        "groupId": "n_v9a38@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_chtml",
-        "index": 20,
+        "index": 22,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1121,6 +1423,11 @@
             "title": "{{ n_cpick.outputs.result.title }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "With who signed it",
@@ -1136,14 +1443,19 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "CONTINUE",
-        "groupId": "n_cText@n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l@y",
+        "groupId": "n_v9a38@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_cpdf",
-        "index": 21,
+        "index": 23,
         "inputs": {
           "fileName": "{{ n_cpick.outputs.result.title }}.pdf",
           "usePlaywright": false,
           "keepExactFileName": true,
           "htmlString": "{{ n_chtml.outputs.result.html }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
         },
         "skip": false,
         "subTitle": "Utility",
@@ -1160,9 +1472,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cfile",
-        "index": 22,
+        "index": 24,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1198,6 +1510,11 @@
             "own": "{{ n_cpick.outputs.result.file }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "The signed copy's file",
@@ -1213,9 +1530,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_crec",
-        "index": 23,
+        "index": 25,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1283,8 +1600,12 @@
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "docs": "{{ n_cdoc.outputs.objects }}",
-            "named": "{}",
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_cdoc.outputs.objects }}",
+              "items": "{{ n_cdoc.outputs.objects[0] }}"
+            },
+            "named": {},
             "params": {
               "file": "{{ n_cfile.outputs.result.file }}",
               "name": "Signed copy",
@@ -1297,6 +1618,11 @@
             "userName": "{{ __USER__.outputs.name }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "The version",
@@ -1304,32 +1630,36 @@
       },
       {
         "context": {
-          "appName": "conditions",
-          "resourceVersion": 195,
+          "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
         },
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
-        "id": "n_cisUpd",
-        "index": 24,
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
+        "id": "n_cnbpa",
+        "index": 26,
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_crec.outputs.result.action }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "update"
-              },
-              "property": "{{ n_crec.outputs.result.action }}"
+              }
             }
           ],
           "operator": "AND"
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Condition",
-        "title": "A version of a document it has?",
+        "title": "Condition",
         "type": "IF_ELSE"
       },
       {
@@ -1342,18 +1672,31 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cisUpd@n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l@y",
+        "groupId": "n_cnbpa@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_cupd",
-        "index": 25,
+        "index": 27,
         "inputs": {
           "recordId": "{{ n_crec.outputs.result.documentId }}",
           "writeThroughSessionVariables": false,
           "object_type": "legal_document",
           "skipIfBlank": false,
           "skipPermissionCheck": false,
-          "updateFields": "{{ n_crec.outputs.result.updates }}",
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_crec.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_crec.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_crec.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_crec.outputs.result.updates[0].setValue }}"
+            }
+          },
           "skipSchemaValidation": true,
           "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1370,9 +1713,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_cisUpd@n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l@n",
+        "groupId": "n_cnbpa@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@n",
         "id": "n_cnew",
-        "index": 26,
+        "index": 28,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_crec.outputs.result.create }}",
@@ -1382,6 +1725,11 @@
           "skipIfBlank": false,
           "useUuid": false,
           "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1398,12 +1746,24 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cact",
-        "index": 27,
+        "index": 29,
         "inputs": {
+          "useRawPayload": false,
           "object_type": "legal_activity",
-          "records": "{{ n_crec.outputs.result.activities }}"
+          "skipIfBlank": false,
+          "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_crec.outputs.result.activities }}",
+            "items": "{{ n_crec.outputs.result.activities[0] }}"
+          },
+          "skipUpdate": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1420,9 +1780,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_eachC@n_hasCopies@n_ok@_rr-1@y@y@l",
+        "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cid",
-        "index": 28,
+        "index": 30,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1455,14 +1815,174 @@
             "existing": "{{ n_crec.outputs.result.documentId }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "The document",
         "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_9fg8u",
+        "index": 31,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_60f76",
+        "index": 32,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_y58p6.outputs.maskFailed }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-95: the mask step failed or answered ok:false?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_60f76@n_ds71x@_rr-1@y@y",
+        "id": "n_a9u28",
+        "index": 33,
+        "inputs": {
+          "result": {
+            "envelopeId": "{{ n_plan.outputs.result.envelopeId }}",
+            "error": "=\"\"",
+            "ok": true,
+            "request": "{{ n_9fg8u.outputs.properties }}",
+            "maskError": "{{ n_y58p6.outputs.maskError }}",
+            "masked": "{{ n_3515p.outputs.masked }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable: signed and done, with the mask failure named",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ds71x@_rr-1@y",
+        "id": "n_stop",
+        "index": 34,
+        "inputs": {
+          "result": {
+            "envelopeId": "{{ n_plan.outputs.result.envelopeId }}",
+            "error": "=\"\"",
+            "ok": true,
+            "request": "{{ n_9fg8u.outputs.properties }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ds71x@_rr-1@n",
+        "id": "n_stopE",
+        "index": 35,
+        "inputs": {
+          "result": {
+            "error": "{{ n_plan.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
       }
     ],
     "ownerUserId": 86073,
-    "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -1473,7 +1993,10 @@
       }
     },
     "standard": false,
-    "version": 0,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

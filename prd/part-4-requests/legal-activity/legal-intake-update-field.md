@@ -45,9 +45,9 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:390 "role == 'admin' || role == 'lawyer'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:390 "is a requester and did not submit this request"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:390 "You have no member record in this workspace"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:452 "role == 'admin' || role == 'lawyer'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:452 "is a requester and did not submit this request"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:452 "You have no member record in this workspace"
 ```
 
 #### legal-activity.legal-intake-update-field.r.one-named-field-and-a-line · One call changes one named field and writes the line that says so
@@ -65,9 +65,9 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.urgent-is-marked]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "default: errors << 'field ' + field + ' cannot be changed here'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (!errors) set('lastActivityAt', now)"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "case 'mainDocumentId': set('mainDocumentId', str(value)); break"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "default: errors << 'field ' + field + ' cannot be changed here'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!errors) set('lastActivityAt', now)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "case 'mainDocumentId': set('mainDocumentId', str(value)); break"
 ```
 
 #### legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step · A status sets its stage, and a stage sets its status
@@ -85,10 +85,10 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.waiting-names-the-requester]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the stage follows the status where the path has that step"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "String st2 = STAGE_STATUS[stages[i]] ?: 'drafting'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "stage must be 0.."
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the stage follows the status where the path has that step"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "String st2 = STAGE_STATUS[stages[i]] ?: 'drafting'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "stage must be 0.."
 ```
 
 #### legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused · Done with unsigned documents is refused unless forced
@@ -106,7 +106,7 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.done-with-one-unsigned]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "unsigned documents; pass force=true"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "unsigned documents; pass force=true"
 ```
 
 #### legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name · A request is given to a user, to a name, or to nobody
@@ -124,10 +124,10 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.given-to-a-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "someone on the legal team the tenant has no user for yet"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "Clavia stops working it alone"
-  - fe:clavia/intake/common.tsx:385 "export function useAssign()"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "someone on the legal team the tenant has no user for yet"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Clavia stops working it alone"
+  - fe:clavia/intake/common.tsx:387 "export function useAssign()"
   - fe:clavia/intake/RequestPage.tsx:973 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
@@ -146,10 +146,10 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.follow-adds-tom]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "set('followers', f); act('changed who follows this', 'field')"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the followers changed under you since the page was read"
-  - fe:clavia/intake/common.tsx:251 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:252 "expected: r.followers ?? []"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "set('followers', f); act('changed who follows this', 'field')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the followers changed under you since the page was read"
+  - fe:clavia/intake/common.tsx:253 "value: toggleFollower(r.followers, me),"
+  - fe:clavia/intake/common.tsx:254 "expected: r.followers ?? []"
 ```
 
 #### legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps · The deleted flag hides a request and keeps it
@@ -167,7 +167,7 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.the-flag-is-set]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "a soft delete the list stops showing"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "a soft delete the list stops showing"
 ```
 
 #### legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
@@ -205,7 +205,7 @@ examples: [legal-activity.legal-intake-update-field.x.priya-moves-it]
 proofs: []
 sources:
   - pm:answers.md:13 "the assignee moves it by hand with the status control"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "act(uid == userId ? 'took this on' : ('assigned this to ' + aname), 'assign')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "act(uid == userId ? 'took this on' : ('assigned this to ' + aname), 'assign')"
 ```
 
 #### legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it · A move whose starting status changed meanwhile is refused
@@ -224,8 +224,8 @@ examples: [legal-activity.legal-intake-update-field.x.second-mover-refused]
 proofs: []
 sources:
   - pm:answers.md:16 "the second run reads the request again just before it writes and refuses when the status has moved under it"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the status moved under you: it is now"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:686 "the status moved under you while this change ran"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the status moved under you: it is now"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:751 "the status moved under you while this change ran"
   - fe:clavia/intake/common.tsx:194 "expected: r.legal_status"
 ```
 
@@ -245,8 +245,8 @@ examples: [legal-activity.legal-intake-update-field.x.two-rungs-refused]
 proofs: []
 sources:
   - pm:answers.md:20 "a stage may move to the next rung, or back one rung, and the last rung of a ladder is final"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "a stage moves one rung at a time: from "
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the last rung, which is final"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "a stage moves one rung at a time: from "
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the last rung, which is final"
 ```
 
 #### legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first · Moving a request backwards warns first
@@ -265,7 +265,7 @@ examples: [legal-activity.legal-intake-update-field.x.a-step-back-warned]
 proofs: []
 sources:
   - pm:answers.md:20 "any move backwards, of a stage or of a status, warns the person first that they are moving it back"
-  - fe:clavia/intake/common.tsx:314 "if (movesBack(r, k)) setBack(k)"
+  - fe:clavia/intake/common.tsx:316 "if (movesBack(r, k)) setBack(k)"
   - fe:data/intakeRecords.ts:709 "export function movesBack("
 ```
 
@@ -285,7 +285,7 @@ examples: [legal-activity.legal-intake-update-field.x.a-side-on-a-new-request]
 proofs: []
 sources:
   - pm:answers.md:15 "refuse a side unless the same move puts the status into Waiting, or the status is already Waiting"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "a side to wait on needs the Waiting status"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "a side to wait on needs the Waiting status"
 ```
 
 #### legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two lines
@@ -304,7 +304,7 @@ examples: [legal-activity.legal-intake-update-field.x.two-lines-on-leaving-waiti
 proofs: []
 sources:
   - pm:answers.md:24 "say both, as two entries: one for the status move and one saying who is no longer being waited on"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"
 ```
 
 #### legal-activity.legal-intake-update-field.r.done-is-the-end · Done is the end
@@ -323,8 +323,8 @@ examples: [legal-activity.legal-intake-update-field.x.done-stays-done]
 proofs: []
 sources:
   - pm:answers.md:12 "Done is the end, and Reopen is taken off the row menu"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "and Done is the end: it cannot be moved to "
-  - fe:clavia/intake/common.tsx:324 "disabled={isPending || done}"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "and Done is the end: it cannot be moved to "
+  - fe:clavia/intake/common.tsx:326 "disabled={isPending || done}"
 ```
 
 #### legal-activity.legal-intake-update-field.r.cancelled-from-open-only · A request may be cancelled while it is open, and never once done
@@ -343,7 +343,7 @@ examples: [legal-activity.legal-intake-update-field.x.cancel-a-new-request]
 proofs: []
 sources:
   - pm:answers.md:14 "allow it from New, In progress and Waiting but not from Done"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (curStatus == 'done')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (curStatus == 'done')"
 ```
 
 #### legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list · Following puts the person on the request's own list

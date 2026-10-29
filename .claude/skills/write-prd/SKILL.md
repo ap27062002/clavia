@@ -258,6 +258,7 @@ Differences:
    - a one-way door also gets a decision page, `decided_by: <the PM's name>`, with the row quoted in its reason. The same owner writes it. One file per decision, so two owners never share a file.
    - so every confirmed rule names the PM who confirmed it: in the `who` cell of its quoted row (K47 checks it), or in `decided_by`. A rule no PM confirmed stays a question for the PM. Never write `decided_by: agent` on a new app's rule.
 4. Run the script again. Its last part lists answers not yet carried in. Repeat until the PM has no more answers to give.
+   To let the PM answer many questions without waiting, use `/pm-loop session`: the PM answers one card at a time, and a background run does sub-step 3 for each batch of 5 answers.
 
 ### Step 5. Build, check, review
 
