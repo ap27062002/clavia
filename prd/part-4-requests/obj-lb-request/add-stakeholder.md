@@ -11,7 +11,7 @@ touches: []
 writes_fields: []
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 ---
 
@@ -22,6 +22,8 @@ old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** The Deal Team tab's Add and Remove call legal-activity.legal-intake-change-deal-team, which keeps each person as an entry on the request. This page and its rules, marked removed, record how the target looked against the old record.
+
 dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
 one per person per request, carrying the part the person plays, in the same record that holds a follower under
 dec.2026-10-28.follower-is-a-person-row. That record has not been built. What has been built, under LB-92,
@@ -51,7 +53,7 @@ ears: event
 uses: [obj-lb-request.f.assignee, obj-lb-request.f.submitter]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.stakeholder-is-a-person-row
 questions: []
 examples: [obj-lb-request.add-stakeholder.x.adds-the-sales-owner]
@@ -70,7 +72,7 @@ ears: state
 uses: [obj-lb-request.f.assignee, obj-lb-request.f.submitter]
 cases: []
 states: []
-status: today
+status: removed
 decision: dec.2026-10-28.stakeholder-is-a-person-row
 questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
@@ -81,12 +83,12 @@ sources:
   - fe:clavia/intake/RequestPage.tsx:909 "role: memberTitle(r.submitter) || `Asked for it"
   - fe:clavia/intake/RequestPage.tsx:1194 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
   - fe:clavia/intake/RequestPage.tsx:961 "They asked for this request, so they stay on it."
-  - fe:clavia/intake/RequestPage.tsx:622 "...(r.deal_team ?? [])"
+  - fe:clavia/intake/RequestPage.tsx:911 "...(r.deal_team ?? [])"
   - fe:clavia/intake/RequestPage.tsx:916 "remove: p.user_id ? { userId: p.user_id } : null"
-  - fe:clavia/intake/RequestPage.tsx:863 "Nobody is on this request yet."
-  - fe:clavia/intake/RequestPage.tsx:865 "Add a stakeholder"
-  - fe:clavia/intake/RequestPage.tsx:329 "!!m.platform_user_id?.trim()"
-  - fe:data/intakeActions.ts:611 "export function useChangeDealTeam()"
+  - fe:clavia/intake/RequestPage.tsx:1165 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:1175 "Add a stakeholder"
+  - fe:clavia/intake/RequestPage.tsx:512 "!!m.platform_user_id?.trim()"
+  - fe:data/intakeActions.ts:613 "export function useChangeDealTeam()"
   - fe:data/callables.ts:444 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
 
@@ -118,7 +120,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch, obj-lb-request.f.assignee]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-request-stakeholder-boundary-first]
 examples: [obj-lb-request.add-stakeholder.x.a-stakeholder-may-read-it]

@@ -1,0 +1,29 @@
+---
+id: kind.legal-request-type
+kind: kinds
+title: Legal request types
+of: legal_request.type
+closed: yes
+status: draft
+---
+
+# Legal request types
+
+## 1. What the list is
+The closed list of kinds of work a legal request can be. The value is stored on a request in `type`, and a template names the same seven values in `requestType`. The store declares these values as the field's pick list, and `Legal Intake | Update Field` refuses any other. Unlike the retired list, kind.obj-lb-request-type, the stored value is the label itself: `NDA`, not `nda`.
+
+## 2. Kinds
+| id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
+|---|---|---|---|---|---|---|---|---|
+| kind.legal-request-type.nda | `NDA` | NDA | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:122 "NDA" |
+| kind.legal-request-type.contract-review | `Contract review` | Contract review | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:126 "Contract review" |
+| kind.legal-request-type.drafting | `Drafting` | Drafting | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:130 "Drafting" |
+| kind.legal-request-type.advice | `Advice` | Advice | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:134 "Advice" |
+| kind.legal-request-type.termination | `Termination` | Termination | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:138 "Termination" |
+| kind.legal-request-type.privacy | `Privacy` | Privacy | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:142 "Privacy" |
+| kind.legal-request-type.signature | `Signature` | Signature | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:146 "Signature" |
+
+Which path a type walks is picked when the request is submitted: advice for Advice, notice for Termination, sign for Signature, review for their paper, and draft otherwise (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "type == 'Termination' ? 'notice'"`). The paths are kind.legal-request-pipe.
+
+## 3. Open questions
+None: the list is closed: the store declares every value in its pick list.

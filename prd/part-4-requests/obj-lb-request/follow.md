@@ -11,7 +11,7 @@ touches: []
 writes_fields: [obj-lb-request.f.followed]
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** Follow writes the request's own followers list through legal-activity.legal-intake-update-field, and dec.2026-10-29.people-are-lists-on-the-request settles that shape. This page was written against the retired record and is kept, marked removed.
+
 The stored shape is still a target. dec.2026-10-28.follower-is-a-person-row settles where a follower is stored: a row of its own, one
 per person per request, in the same record that holds a deal-team stakeholder, with a column for the part the
 person plays. dec.2026-10-28.stakeholder-is-a-person-row is the other half of that one shape. The single
@@ -40,7 +42,7 @@ ears: event
 uses: [obj-lb-request.f.followed]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.follower-is-a-person-row
 questions: []
 examples: [obj-lb-request.follow.x.follow-from-the-row-menu]
@@ -59,7 +61,7 @@ ears: event
 uses: [obj-lb-request.f.followed]
 cases: []
 states: []
-status: unknown
+status: removed
 decision: dec.2026-10-28.follower-is-a-person-row
 questions: [q.obj-lb-request-follow-what-arrives]
 examples: [obj-lb-request.follow.x.stop-following]
@@ -77,7 +79,7 @@ ears: state
 uses: [obj-lb-request.f.followed]
 cases: []
 states: []
-status: today
+status: removed
 decision: dec.2026-10-28.follower-is-a-person-row
 questions: []
 examples: [obj-lb-request.follow.x.one-mark-shared]
@@ -86,11 +88,11 @@ sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
   - fe:data/intakeRecords.ts:638 "export function followerId(index: MemberIndex)"
   - fe:data/intakeRecords.ts:653 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1049 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:211 "field: 'followers', value: toggleFollower(r.followers, me)"
-  - fe:clavia/intake/common.tsx:234 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:970 "<FollowButton r={r} index={index} />"
-  - fe:clavia/intake/IntakeListScreen.tsx:45 "k: 'following', label: 'Following'"
+  - fe:data/intakeRecords.ts:1116 "property: 'properties.followers'"
+  - fe:clavia/intake/common.tsx:206 "field: 'followers', value: toggleFollower(r.followers, me)"
+  - fe:clavia/intake/common.tsx:229 "if (!canFollow) return null"
+  - fe:clavia/intake/RequestPage.tsx:1275 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/IntakeListScreen.tsx:47 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 
@@ -204,7 +206,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the lists on the request are right and both decisions are replaced (pm:answers.md:28 "the code is right and the two decisions change"). A follower and a deal-team member are held as lists on the request itself, not as rows of a record of their own, and a hard delete then takes both lists with the request because they are fields of it. The decision page that records the replacing shape is owed by the re-point plan, which writes the legal-request pages those fields live on; until it lands this answer row is the authority, and both older decision pages point forward to it.
+answer: the lists on the request are right and both decisions are replaced (pm:answers.md:28 "the code is right and the two decisions change"). A follower and a deal-team member are held as lists on the request itself, not as rows of a record of their own, and a hard delete then takes both lists with the request because they are fields of it. The decision page that records the replacing shape is dec.2026-10-29.people-are-lists-on-the-request, and both older decision pages point forward to it.
 ```
 
 ```question

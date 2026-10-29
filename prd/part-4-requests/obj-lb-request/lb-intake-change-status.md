@@ -11,7 +11,7 @@ touches: []
 writes_fields: [obj-lb-request.f.status, obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.f.updated-at, obj-lb-request.f.waiting-on, obj-lb-request.f.completed-at]
 writes_history: [kind.obj-lb-request-activity-kind.status]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-time]
 ---
 
@@ -22,6 +22,8 @@ old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** The status menu and Mark as Completed call legal-activity.legal-intake-update-field. The old status automation is in the repo and never called. All nine rules the PM decided here moved to the new page under new ids; what remains below is marked removed.
+
 Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed or Reopen on a list row. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
 
 ## 2. Rules
@@ -35,7 +37,7 @@ ears: event
 uses: [obj-lb-request.f.status, obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.f.updated-at, obj-lb-request.c.status-move-allowed, obj-lb-request.c.stage-in-ladder]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.marked-completed]
@@ -55,7 +57,7 @@ ears: unwanted
 uses: [obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.reopen-is-refused]
@@ -74,7 +76,7 @@ ears: unwanted
 uses: [obj-lb-request.c.stage-in-ladder, obj-lb-request.f.pipeline]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signing-on-an-advice-ask]
@@ -93,7 +95,7 @@ ears: event
 uses: [obj-lb-request.f.status, obj-lb-request.f.handling]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.clavia-moves-it-to-in-progress]
@@ -111,7 +113,7 @@ ears: state
 uses: [obj-lb-request.f.status, obj-lb-request.f.handling, obj-lb-request.f.assignee]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.the-assignee-moves-it-herself]
@@ -129,7 +131,7 @@ ears: complex
 uses: [obj-lb-request.f.status, obj-lb-request.c.status-move-allowed]
 cases: [same-time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.second-mover-is-refused]
@@ -147,7 +149,7 @@ ears: event
 uses: [obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.c.stage-in-ladder]
 cases: []
 states: [obj-lb-request.s.stage-signed]
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-is-final-once-guarded]
@@ -165,7 +167,7 @@ ears: event
 uses: [obj-lb-request.f.stage, obj-lb-request.f.status]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.a-step-back-is-warned]
@@ -183,7 +185,7 @@ ears: event
 uses: [obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.c.stage-in-ladder]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-sent-back-to-intake]
@@ -191,7 +193,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "newIndex = (ladder.indexOf(wantStage)) as Long"
-  - fe:clavia/intake/common.tsx:161 "const move = async (r: RequestRow, status: RequestStatus)"
+  - fe:clavia/intake/common.tsx:158 "const move = async (r: RequestRow, status: RequestStatus)"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.needs-something-to-change · A call that would change nothing writes nothing
@@ -203,7 +205,7 @@ ears: unwanted
 uses: [obj-lb-request.f.status]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.same-status-again]
@@ -222,7 +224,7 @@ ears: complex
 uses: [obj-lb-request.f.waiting-on]
 cases: []
 states: [obj-lb-request.s.waiting-for-requester, obj-lb-request.s.waiting-for-legal]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-the-requester, obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
@@ -242,7 +244,7 @@ ears: unwanted
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.a-side-on-a-new-request-is-refused]
@@ -260,14 +262,14 @@ ears: unwanted
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: [obj-lb-request.s.waiting-for-requester]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantWaiting.isEmpty()) {"
-  - fe:clavia/intake/RequesterPortal.tsx:91 "waiting_on === 'requester'"
+  - fe:clavia/intake/RequesterPortal.tsx:151 "waiting_on === 'requester'"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two entries, the move and the side let go
@@ -279,7 +281,7 @@ ears: event
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: [obj-lb-request.s.waiting-for-legal]
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.two-entries-on-leaving-waiting]
@@ -297,7 +299,7 @@ ears: event
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: [obj-lb-request.s.waiting-for-legal]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
@@ -317,7 +319,7 @@ ears: event
 uses: [obj-lb-request.f.completed-at, obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-stamped]
@@ -337,7 +339,7 @@ ears: unwanted
 uses: [obj-lb-request.f.completed-at, obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-never-cleared]
@@ -357,7 +359,7 @@ ears: complex
 uses: [obj-lb-request.f.status, obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.cancel-today-is-refused]
