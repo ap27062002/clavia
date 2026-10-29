@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 32. Full grid (every action x every link of its thing, in or out): 110 pairs, 89 not answered anywhere. The full grid is only counted.
+Required pairs: 51. Full grid (every action x every link of its thing, in or out): 132 pairs, 101 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -23,6 +23,22 @@ Required pairs: 32. Full grid (every action x every link of its thing, in or out
 | chat-thread.playbook-thread | chat-thread.l.playbook | touches | new-for-all chat-thread.playbook-thread.r.one-conversation-for-each-playbook |
 | chat-thread.remove | chat-turn.l.artifact-thread | touches | cascade chat-thread.remove.r.takes-its-turns |
 | chat-thread.request-thread | chat-thread.l.draft | touches | new-for-all chat-thread.request-thread.r.the-draft-comes-first-and-names-the-conversation |
+| legal-activity.legal-intake-add-note | legal-activity.l.document | touches | keep legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen |
+| legal-activity.legal-intake-add-note | legal-activity.l.request | touches | keep legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active |
+| legal-activity.legal-intake-add-note | legal-activity.l.who | touches | copy legal-activity.legal-intake-add-note.r.the-author-is-the-signed-in-person-or-clavia-on-their-behalf |
+| legal-activity.legal-intake-update-field | legal-activity.l.request | touches | keep n/a: the request row is not touched by the pointer; the columns it does get are in writes_fields |
+| legal-activity.legal-intake-update-field | legal-activity.l.who | touches | copy legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line |
+| legal-activity.legal-intake-update-field | legal-request.l.assignee | touches | keep n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
+| legal-activity.legal-intake-update-field | legal-request.l.main-document | touches | keep n/a: the document row itself is not touched, and documents are out of this run under dec.2026-10-28.intake-documents-out |
+| legal-intake-settings.legal-intake-create-request | legal-activity.l.request | touches | keep n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields |
+| legal-intake-settings.legal-intake-create-request | legal-activity.l.who | touches | copy legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines |
+| legal-intake-settings.legal-intake-create-request | legal-request.l.submitter | touches | keep n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
+| legal-intake-settings.legal-intake-create-request | legal-request.l.templates | touches | keep n/a: the template row itself is not touched |
+| legal-request.legal-intake-update-draft | legal-request.l.contact-crm | touches | keep legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported |
+| legal-request.legal-intake-update-draft | legal-request.l.deal-crm | touches | keep legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported |
+| legal-request.legal-intake-update-draft | legal-request.l.draft-case | touches | keep legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
+| legal-request.legal-intake-update-draft | legal-request.l.submitter | touches | copy legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling |
+| legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request | touches | keep obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.who | touches | copy obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member |
 | obj-lb-request.assign | obj-lb-request.l.assignee | touches | new-for-all obj-lb-request.assign.r.points-it-at-the-person-picked |
@@ -43,5 +59,8 @@ Required pairs: 32. Full grid (every action x every link of its thing, in or out
 | chat-thread.request-thread | chat-turn.s.running | part-way | keep n/a: this action puts a finished reply in a new conversation and reads no turn of any other |
 | chat-thread.seed | chat-turn.s.running | part-way | keep n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
 | chat-thread.start | chat-turn.s.running | part-way | keep n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
+| legal-activity.legal-intake-update-field | legal-request.s.waiting-for-counterparty | part-way | keep legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
+| legal-activity.legal-intake-update-field | legal-request.s.waiting-for-legal | part-way | keep legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
+| legal-activity.legal-intake-update-field | legal-request.s.waiting-for-requester | part-way | clear legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-legal | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-requester | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |

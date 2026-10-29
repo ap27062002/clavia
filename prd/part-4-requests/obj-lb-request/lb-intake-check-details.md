@@ -11,7 +11,7 @@ touches: [obj-lb-request.l.deal]
 writes_fields: [obj-lb-request.f.missing-details, obj-lb-request.f.updated-at]
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,21 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Nothing here was deleted; the detail check simply has nobody left to call it.** The workflow file
+this page quotes throughout is still in the repo, and the version it declares live
+(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:25 "workflowVersion"`) is the same
+1 the file name carries, so every quote below still lands on the definition it was read from. The
+three starts it had are gone from the frontend: the
+two menu controls were not rewritten, and the create run that called it is retired with it
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`). Intake's writes now go to
+the Legal set (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), where
+`legal_request.missing` and `legal_request.ready` are the fields that carry what is still wanted.
+
+Read `status: removed` as **no screen and no run reaches this check now**. That matters for one rule
+in particular: this run never resolved who was calling it, which was an open hole. It was not closed;
+it was stranded, because the control that reached it is no longer on any screen. Which is a different
+claim from "fixed", and the difference is why this page is kept.
+
 Each request type has its own checklist of details legal must have before the work starts, kept in the workspace's settings. This run reads that checklist, tests the request against the ones it knows how to test, and stores the labels it still does not have. The create automation calls it once; a lawyer calls it again from the request menu or from Check again beside "What legal still needs".
 
 ## 2. Rules
@@ -35,7 +50,7 @@ ears: event
 uses: [obj-lb-request.f.missing-details, obj-lb-request.f.type]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose]
@@ -57,7 +72,7 @@ ears: state
 uses: [obj-lb-request.f.due-source, obj-lb-request.f.due]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.when-it-is-needed]
@@ -76,7 +91,7 @@ ears: unwanted
 uses: [obj-lb-request.f.missing-details]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.who-signs-for-them]
@@ -95,7 +110,7 @@ ears: unwanted
 uses: [obj-lb-request.f.missing-details]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.settings-cannot-be-read]
@@ -150,7 +165,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.guesser-can-run-it]

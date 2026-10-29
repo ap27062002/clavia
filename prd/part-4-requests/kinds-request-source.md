@@ -4,25 +4,39 @@ kind: kinds
 title: Where an ask arrived from
 of: OBJ_lb_request.source
 closed: yes
-status: draft
+status: removed
 ---
 
 # Where an ask arrived from
 
 ## 1. What the list is
+**Retired, and nothing about it has been removed from the store.** The eight values below are still
+declared on `OBJ_lb_request_2.json`, which is in the repo at version 2
+(`be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:6 "version"`), and the create run that refused a
+value off the list is still on disk too, unchanged
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`). What changed is that the
+Source filter and every other reader of this field now read `legal_request`
+(`fe:data/intakeRecords.ts:5 "LB-72: requests, their activity and their documents are read from the agent team"`).
+
+Read `status: removed` here as **this is not the list a request's arrival place comes from now**. The
+list that replaced it is kind.legal-request-source, under
+chg.2026-10-29.intake-moves-to-legal-objects, and it is **longer than this one**: it adds two places
+this list never had. So a row-for-row mapping is not enough; whoever writes it has to say what the
+new places are and who sends from them.
+
 The closed list of places an ask can reach legal from. The value is stored on the request in `source`, beside the one channel or mailbox inside it. The list's Source filter reads it. The routing rules may test it as a condition. The thread reference stored next to it says where to answer the person who asked. The create automation refuses a value that is not on this list, and falls back to the manual one when the caller gives none.
 
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
-| kind.obj-lb-request-source.teams | `teams` | Teams | built | obj-lb-request.lb-intake-create-request | n/a: the channel handle is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:337 "teams" |
-| kind.obj-lb-request-source.slack | `slack` | Slack | built | obj-lb-request.lb-intake-create-request | n/a: the channel handle is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:341 "slack" |
-| kind.obj-lb-request-source.outlook | `outlook` | Outlook | built | obj-lb-request.lb-intake-create-request | n/a: the mailbox is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:345 "outlook" |
-| kind.obj-lb-request-source.gmail | `gmail` | Gmail | gated | obj-lb-request.lb-intake-create-request | n/a: the mailbox is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:349 "gmail" · pm:request-2026-10-28.md:121 "Gmail needs setting up" |
-| kind.obj-lb-request-source.jira | `jira` | Jira | gated | obj-lb-request.lb-intake-create-request | n/a: the issue is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:353 "jira" · pm:request-2026-10-28.md:121 "Jira needs reconnecting" |
-| kind.obj-lb-request-source.servicenow | `servicenow` | ServiceNow | gated | obj-lb-request.lb-intake-create-request | n/a: the ticket is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:357 "servicenow" · pm:request-2026-10-28.md:121 "ServiceNow is waiting on IT" |
-| kind.obj-lb-request-source.salesforce | `salesforce` | Salesforce | built | obj-lb-request.lb-intake-create-request | n/a: the deal the ask came from is stored on the request; see obj-lb-request.l.deal | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:361 "salesforce" |
-| kind.obj-lb-request-source.manual | `manual` | Manual | built | obj-lb-request.lb-intake-create-request | n/a: nothing outside is named, so no handle is stored | no | n/a: a person pressing Submit Request is not a trigger kind | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:365 "manual" |
+| kind.obj-lb-request-source.teams | `teams` | Teams | removed | obj-lb-request.lb-intake-create-request | n/a: the channel handle is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:337 "teams" |
+| kind.obj-lb-request-source.slack | `slack` | Slack | removed | obj-lb-request.lb-intake-create-request | n/a: the channel handle is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:341 "slack" |
+| kind.obj-lb-request-source.outlook | `outlook` | Outlook | removed | obj-lb-request.lb-intake-create-request | n/a: the mailbox is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:345 "outlook" |
+| kind.obj-lb-request-source.gmail | `gmail` | Gmail | removed | obj-lb-request.lb-intake-create-request | n/a: the mailbox is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:349 "gmail" · pm:request-2026-10-28.md:121 "Gmail needs setting up" |
+| kind.obj-lb-request-source.jira | `jira` | Jira | removed | obj-lb-request.lb-intake-create-request | n/a: the issue is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:353 "jira" · pm:request-2026-10-28.md:121 "Jira needs reconnecting" |
+| kind.obj-lb-request-source.servicenow | `servicenow` | ServiceNow | removed | obj-lb-request.lb-intake-create-request | n/a: the ticket is stored on the request's own thread reference; see obj-lb-request.l.thread | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:357 "servicenow" · pm:request-2026-10-28.md:121 "ServiceNow is waiting on IT" |
+| kind.obj-lb-request-source.salesforce | `salesforce` | Salesforce | removed | obj-lb-request.lb-intake-create-request | n/a: the deal the ask came from is stored on the request; see obj-lb-request.l.deal | yes | n/a: the connector that listens is a Settings record, not written this run | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:361 "salesforce" |
+| kind.obj-lb-request-source.manual | `manual` | Manual | removed | obj-lb-request.lb-intake-create-request | n/a: nothing outside is named, so no handle is stored | no | n/a: a person pressing Submit Request is not a trigger kind | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:365 "manual" |
 
 No screen sends the manual one any more: the form on Submit Request now sends `form`, which is not a value this object declares at all — `fe:clavia/intake/RequestForm.tsx:161 "source: 'form'"`. So nothing in the app writes any of the eight values on this page today, and `manual` is the value a request raised inside the app carried while this object was the one being written. The other seven could only ever be set by a caller that brings an ask in from outside, which is the Channels part of Settings and is not written this run.
 

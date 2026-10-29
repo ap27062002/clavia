@@ -83,10 +83,10 @@ Intake does now. This note is the plan for that.
 | legal-intake-settings.legal-intake-create-request | added | part-9-settings/legal-intake-settings/legal-intake-create-request.md | `Legal Intake | Create Request`, automation `6adca356a9322f77ca4a336b`; writes `legal_activity`, `legal_intake_settings`, `legal_request`. It owns the number allocator, which is why its thing is the settings row |
 | legal-activity.legal-intake-update-field | added | part-4-requests/legal-activity/legal-intake-update-field.md | `Legal Intake | Update Field`, `6adca4097922217b4163b717`; writes `legal_activity`, `legal_request`. One action that changes any one of 20 named fields, each with its own activity line |
 | legal-activity.legal-intake-add-note | added | part-4-requests/legal-activity/legal-intake-add-note.md | `Legal Intake | Add Note`, `6add009a4c0e205463f23018`; writes `legal_activity`, `legal_request`. Two kinds only: `ev: reply ? 'reply' : 'note'`, with `internal: !reply` |
-| legal-activity.legal-intake-change-deal-team | added | part-4-requests/legal-activity/legal-intake-change-deal-team.md | `Legal Intake | Change Deal Team`, `6add009bf14ba609d4f885d9`; writes `legal_activity`, `legal_request`. **This is what add-stakeholder now has code for** (see §3.5) |
-| legal-comment.legal-intake-change-comment | added | part-4-requests/legal-comment/legal-intake-change-comment.md | `Legal Intake | Change Comment`, `6add009cf14ba609d4f88640`; writes `legal_activity`, `legal_comment` |
-| legal-request.legal-intake-update-draft | added | part-4-requests/legal-request/legal-intake-update-draft.md | `Legal Intake | Update Draft`, `6adcfd7f230de622dde3affc`; writes `legal_request`, `service_hub_case`. The assistant's draft push (`fe:clavia/assistant/AssistantScreen.tsx:61`) |
-| legal-intake-settings.update | added | part-9-settings/legal-intake-settings/update.md | `Legal Intake | Settings`, `6adde3a9fabd1f57db8a6177`; writes `legal_intake_settings` only. The frontend is read-only for now (`fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now"`) |
+| legal-activity.legal-intake-change-deal-team | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row, not a page, and the claim in this cell was wrong.** `Legal Intake \| Change Deal Team`, `6add009bf14ba609d4f885d9`, writes `legal_activity` and `legal_request` and nothing calls it, which §3.5 corrects below. The page was written and then taken out again under K13; it is held word for word in `prd-work/notes/uncalled-legal-automations.md` |
+| legal-comment.legal-intake-change-comment | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row, not a page.** `Legal Intake \| Change Comment`, `6add009cf14ba609d4f88640`, writes `legal_activity` and `legal_comment`, and no callable the frontend imports names it, so no operation on a comment thread can be reached. Held with the one above in `prd-work/notes/uncalled-legal-automations.md` |
+| legal-request.legal-intake-update-draft | added | part-4-requests/legal-request/legal-intake-update-draft.md | **APPLIED 2026-10-30.** `Legal Intake \| Update Draft`, `6adcfd7f230de622dde3affc`; writes `legal_request`, `service_hub_case`. No code calls it and the agent does: its only starter is actor.clavia, which is why that row of part-0-front/actors.md gained it. The assistant screen's claim about the canvas was checked at both ends before any rule was written from it (`fe:clavia/assistant/AssistantScreen.tsx:61`) |
+| legal-intake-settings.update | not written | part-0-front/features.md | **APPLIED 2026-10-30 as a not-written row; no page was written.** `Legal Intake \| Settings`, `6adde3a9fabd1f57db8a6177`, writes `legal_intake_settings` only, and nothing calls it — the two screens that show these values hold no control that writes (`fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now"`). The verb row for it on the thing page became `n/a` with that reason |
 | legal-document.add | added | part-0-front/features.md | not-written row: documents are out, `dec.2026-10-28.intake-documents-out`. The table is still written — `Legal Intake | Create Request` adds a document per attachment |
 | legal-document.change | added | part-0-front/features.md | not-written row: documents are out |
 | legal-document.compare | added | part-0-front/features.md | not-written row: documents are out |
@@ -103,19 +103,19 @@ Intake does now. This note is the plan for that.
 | kind.legal-request-handling | added | part-4-requests/kinds-legal-request-handling.md | 3 rows: ai, ai_then_lawyer, lawyer. Not in the inventory; same reader gap |
 | kind.legal-request-waiting-on | added | part-4-requests/kinds-legal-request-waiting-on.md | 3 rows: requester, counterparty, legal. Not in the inventory; same reader gap |
 | kind.legal-request-paper | added | part-4-requests/kinds-legal-request-paper.md | 2 rows: ours, theirs. Not in the inventory; same reader gap |
-| kind.legal-activity-ev | added | part-4-requests/kinds-legal-activity-ev.md | 11 rows, every one quoted from a line I opened: submit, clavia, files (Create Request); field, status, assign, event, requester (Update Field); team (Change Deal Team); note, reply (Add Note); version (the Document set). `legal_activity.ev` is a free string, so the reader produced no list — do not add a value no automation writes |
-| screen.* on the Intake screens | added | screens/part-4-requests.md | **the new inventory gives no Intake control at all.** All 26 `screen_controls` in it are browser-only (6) or Playbooks/Review (20). The 96 control ids on this page must each be re-verified against the rewritten files and re-pointed at the new action ids. See §3.6 |
-| obj-lb-request | changed | part-4-requests/obj-lb-request/00-about.md | `status: removed`. The object still exists (`be:entities/ENTITY_TYPE/OBJ_lb_request_2.json`); the Intake frontend no longer reads it. All 94 rows on the page go `status: removed` with it |
-| obj-lb-request-activity | changed | part-4-requests/obj-lb-request-activity/00-about.md | `status: removed`. 47 rows |
-| obj-lb-request.lb-intake-create-request | changed | part-4-requests/obj-lb-request/lb-intake-create-request.md | `status: removed`. The automation still exists at version 3 and is unchanged; nothing in the frontend calls it. 41 rows |
-| obj-lb-request.lb-intake-change-status | changed | part-4-requests/obj-lb-request/lb-intake-change-status.md | `status: removed`. 53 rows |
-| obj-lb-request.lb-intake-route-request | changed | part-4-requests/obj-lb-request/lb-intake-route-request.md | `status: removed`. 39 rows |
-| obj-lb-request.lb-intake-check-details | changed | part-4-requests/obj-lb-request/lb-intake-check-details.md | `status: removed`. 24 rows |
-| obj-lb-request-activity.lb-intake-post-activity | changed | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | `status: removed`. 54 rows |
-| kind.obj-lb-request-type | changed | part-4-requests/kinds-request-type.md | `status: removed`; superseded by `kind.legal-request-type`. 8 rows |
-| kind.obj-lb-request-source | changed | part-4-requests/kinds-request-source.md | `status: removed`; superseded by `kind.legal-request-source`. 9 rows |
-| kind.obj-lb-request-due-source | changed | part-4-requests/kinds-request-due-source.md | `status: removed`. `legal_request.dueSource` is a plain string with its values in a description, not a pick list: the new page is a conflict row and a question, not a kinds page |
-| kind.obj-lb-request-activity-kind | changed | part-4-requests/kinds-request-activity-kind.md | `status: removed`; superseded by `kind.legal-activity-ev`. 12 rows |
+| kind.legal-activity-ev | added | part-4-requests/kinds-legal-activity-ev.md | **APPLIED 2026-10-29, and this row was wrong.** `ev` is a declared `single-select` with eleven `oneOf` values, not a free string. The eleven written: submit, clavia, assign, version, status, email, team, event, reply, note, field — each with a line that writes it. This row proposed `files` and `requester`, which nothing writes, and omitted `email`, which two automations write. See §3.8 |
+| screen.* on the Intake screens | added | screens/part-4-requests.md | **APPLIED 2026-10-29.** 95 controls, not 96 — see §3.6. The citations were already true (115 of 115 resolve); 9 action cells were re-pointed, 6 deliberately kept and 4 left naming a retired automation. See §3.6 |
+| obj-lb-request | changed | part-4-requests/obj-lb-request/00-about.md | **APPLIED 2026-10-29.** Page `status: removed`. 88 rows, not 94 — the page grew while the plan sat. Of them 1 rule went `today` to `removed`; 3 stay `decided` as PM targets that outlive the object; the other 84 rows are fields, states, links, conditions, history, keep, conflict and example rows, none of which has a status to set (see §3.2, consequence 3). Heading 1 now says the object is still on disk at version 2 and that only the frontend's reads moved |
+| obj-lb-request-activity | changed | part-4-requests/obj-lb-request-activity/00-about.md | **APPLIED 2026-10-29.** Page `status: removed`. 46 rows, not 47. 2 rules went `today` to `removed`, joining the 2 already removed; `r.read-caps-at-200` stays `today` because the new read caps at the same 200; 4 stay `decided`. Heading 1 says the table is still on disk at version 1 |
+| obj-lb-request.lb-intake-create-request | changed | part-4-requests/obj-lb-request/lb-intake-create-request.md | **APPLIED 2026-10-29.** Page `status: removed`. 38 rows, not 41. 7 rules went `today` to `removed`; `r.conversation-stores-nothing` stays `today` (it is about the chat screens, which still behave that way); 3 stay `decided`. The automation is still at version 3, unchanged, and `workflowVersion` at `:25` confirms 3 is what runs |
+| obj-lb-request.lb-intake-change-status | changed | part-4-requests/obj-lb-request/lb-intake-change-status.md | **APPLIED 2026-10-29.** Page `status: removed`. 48 rows, not 53. All 9 `today` rules went `removed`; 9 stay `decided` — this page carries more PM rulings than any other, which is why it is kept rather than thinned |
+| obj-lb-request.lb-intake-route-request | changed | part-4-requests/obj-lb-request/lb-intake-route-request.md | **APPLIED 2026-10-29.** Page `status: removed`. 36 rows, not 39. All 5 `today` rules went `removed`; 6 stay `decided`. Heading 1 names this page as one of the three INV1 rows: both its hand controls are gone from the frontend, so no code can give it a start again |
+| obj-lb-request.lb-intake-check-details | changed | part-4-requests/obj-lb-request/lb-intake-check-details.md | **APPLIED 2026-10-29.** Page `status: removed`. 23 rows, not 24. All 5 `today` rules went `removed`; 2 stay `decided`. Heading 1 says the unresolved-actor hole was stranded, not fixed — the run still never asks who is calling it, and nothing can call it |
+| obj-lb-request-activity.lb-intake-post-activity | changed | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | **APPLIED 2026-10-29.** Page `status: removed`. 58 rows, not 54 — this page grew most. 7 rules went `today` to `removed`, joining the 3 already removed; 4 stay `today` because they are screen rules the rewritten screens still obey (the composer's Enter key, the requester view's send button, what a requester may post, and the requester view reading every row); 6 stay `decided` |
+| kind.obj-lb-request-type | changed | part-4-requests/kinds-request-type.md | **APPLIED 2026-10-29.** Page `status: removed` and all 7 kind rows' status cells `removed` — 7, not 8; the 8th was the page's own id. Superseded by `kind.legal-request-type`, which has the same seven kinds of work written down differently, so the two lists must be compared value by value |
+| kind.obj-lb-request-source | changed | part-4-requests/kinds-request-source.md | **APPLIED 2026-10-29.** Page `status: removed` and all 8 kind rows `removed` — 8, not 9. Superseded by `kind.legal-request-source`, which is longer: `legal_request_1.json` declares ten values, adding `form` and `chat` |
+| kind.obj-lb-request-due-source | changed | part-4-requests/kinds-request-due-source.md | **APPLIED 2026-10-29.** Page `status: removed` and all 3 kind rows `removed`. Confirmed on disk: `legal_request.dueSource` is a plain string whose four answers live only in its description (`legal_request_1.json:863`), so nothing in the store stops a fifth value. The new page is a conflict row and a question, not a kinds page, and none of these three value names carries across |
+| kind.obj-lb-request-activity-kind | changed | part-4-requests/kinds-request-activity-kind.md | **APPLIED 2026-10-29.** Page `status: removed` and all 9 kind rows `removed` — 9, not 12; the list has nine values and the page always said so. The three rows that read `planned` (version, email, clavia) went `removed` with the rest, and heading 1 now says the PM ruling that all three stay has moved to `kind.legal-activity-ev` rather than lapsed |
 | obj-lb-request.l.thread-message | changed | part-4-requests/obj-lb-request/00-about.md | `to:` becomes `service-hub-message`. The row says `unknown` with a question; the new reader resolved it (`thread_ref.message_id -> service-hub-message`). INV3 blocks until it is changed, and the question it names can be answered from the inventory |
 | obj-lb-request.f.followed | changed | part-4-requests/obj-lb-request/00-about.md | the meaning names what replaced it: `legal_request.followers`, a list of user keys, which `Legal Intake | Update Field` `case 'followers'` writes |
 | obj-lb-request.follow | changed | part-4-requests/obj-lb-request/follow.md | drop `ours: no-code-yet`: Follow has code now. See §3.5 |
@@ -190,7 +190,7 @@ Intake does now. This note is the plan for that.
 id: chg.2026-10-29.intake-moves-to-legal-objects
 why: LB-72 re-pointed the Intake frontend at the legal_* objects and the Legal Intake automations; the PM decided on 2026-10-29 to document both layers and mark the OBJ_lb_* one superseded
 decisions: [dec.2026-10-27.pm-is-the-reference, dec.2026-10-28.delete-is-a-hard-delete, dec.2026-10-28.follower-is-a-person-row, dec.2026-10-28.stakeholder-is-a-person-row, dec.2026-10-28.prototype-is-the-target, dec.2026-10-28.intake-documents-out, dec.2026-10-29.kept-for-ever-and-only-free-text-masked]
-added: [legal-request, legal-activity, legal-document, legal-comment, legal-intake-settings, legal-template, legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team, legal-comment.legal-intake-change-comment, legal-request.legal-intake-update-draft, legal-intake-settings.update]
+added: [legal-request, legal-activity, legal-document, legal-comment, legal-intake-settings, legal-template, legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note, legal-request.legal-intake-update-draft, legal-activity.r.the-thread-must-page-to-its-end]
 changed: [obj-lb-request, obj-lb-request-activity, obj-lb-request.lb-intake-create-request, obj-lb-request.lb-intake-change-status, obj-lb-request.lb-intake-route-request, obj-lb-request.lb-intake-check-details, obj-lb-request-activity.lb-intake-post-activity, obj-lb-request.follow, obj-lb-request.delete, obj-lb-request.assign, obj-lb-request.add-stakeholder, obj-lb-request.l.thread-message, obj-lb-request.f.followed, obj-lb-request.delete.t.menu-item, obj-lb-request.delete.t.no-warning, obj-lb-request.delete.t.row-item, obj-lb-request.follow.t.row-item, obj-lb-request.add-stakeholder.t.tab, obj-lb-request.delete.r.takes-the-documents-and-the-contract, obj-lb-request-activity.r.key-is-built-three-ways, obj-lb-request-activity.f.first-pass, obj-lb-request-activity.f.contract, obj-lb-request-activity.r.ordered-by-seq, obj-lb-request-activity.r.read-caps-at-200, obj-lb-request.follow.r.one-mark-for-everybody-today, obj-lb-request.lb-intake-change-status.r.a-stage-may-move-backwards, obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor, obj-lb-request.lb-intake-create-request.r.a-date-the-person-asked-for-must-be-captured, obj-lb-request.lb-intake-route-request.r.status-is-left-alone, obj-lb-request.conflict.counterparty-foreign-key, kind.obj-lb-request-type, kind.obj-lb-request-source, kind.obj-lb-request-due-source, kind.obj-lb-request-activity-kind, book.features, book.screens-part-4-requests, book.glossary, book.actors, book.goals-duties-cost, feat.intake-list, feat.intake-submit, feat.intake-triage, feat.intake-work, feat.intake-requester-view, feat.intake-documents]
 removed: []
 ```
@@ -202,7 +202,7 @@ removed: []
 | added rows, named by id or by a field block with its count | 248 (6 things, 132 field rows, 8 state rows, 9 kinds pages with 47 kind rows, 25 link rows, 12 history and keep rows, 7 action pages, 11 not-written rows) |
 | added rows that follow from those pages and are counted when written | the rules, examples, ripple rows, part-way rows, the 6 other-case rows per action page (42) and the screen-text rows |
 | changed rows | 265 (55 K24 citations, 151 R02 quotes, 5 K68 screen-text rows, 7 R17 rows, 2 R15 rows, 1 R26 row, 1 INV3 link row, 1 superseded field row, 4 front-matter flags on the target pages, 11 page statuses, 9 decision `changes` lists, 13 not-written rows, 5 feature pages) |
-| rows that go `status: removed` | 385 (352 on the 7 superseded pages, 33 on the 4 superseded kinds pages) |
+| rows that go `status: removed` | ~~385~~ **measured 2026-10-29: 364** (337 on the 7 superseded pages, 27 kind rows on the 4 kinds pages). Of the 364, **63 could carry a status and now do**: 36 rules moved `today` to `removed` and 27 kind rows' status cells read `removed`. The other 301 have no status to set — see §3.2, consequence 3 |
 | rows that leave the book | 0 |
 
 ### 3.2 What `removed` means here, exactly
@@ -225,7 +225,7 @@ So on a superseded page, `status: removed` means **"this is not what Intake does
 "these files are gone". Say that on the page, in the page's own words, under heading 1. A reader who
 greps the repo will find the object and the automation and will otherwise think the book is stale.
 
-**Two consequences a later agent must not get wrong.**
+**Three consequences a later agent must not get wrong.** The third was found while applying this.
 
 1. **`removed:` in the change block above is empty, and that is deliberate.** Check K65 reads a
    `removed` id as moved only when it has left `defs` entirely. A page kept with
@@ -237,6 +237,28 @@ greps the repo will find the object and the automation and will otherwise think 
    all read a removed page exactly like a live one. In particular every `fe:` quote on a removed
    page must still resolve (K24), so the 55 broken citations have to be fixed even on the pages
    being retired.
+3. **"All 94 rows go `status: removed`" cannot be done, because most rows have no status.**
+   **APPLIED 2026-10-29.** The book's schema gives a status to exactly three kinds of row: a rule
+   block (`parse.py` `RULE_STATUSES`, which includes `removed`), a kind row (`built | unsupported |
+   gated | removed | planned`), and a ripple or part-way row — and a ripple or part-way row **may
+   not** be `removed`: K08 restricts it to `today | decided | unknown | conflict` and blocks anything
+   else. A field row, state row, link row, condition row, history row, keep row, conflict row,
+   example row, case row and screen-text row have no status column at all. So of the 364 superseded
+   rows only 63 could be re-statused. The retirement of the remaining 301 is carried by the page's
+   own front matter and by what heading 1 says, which is why §3.2's instruction to write that
+   paragraph is not decoration: on most rows it is the only thing recording the change.
+
+   Two further judgements the rule-by-rule pass needed, both recorded here so nobody has to redo
+   them. A rule was moved `today` to `removed` when any of its code quotes is one of the six retired
+   `LB | intake.*` workflow files or an `OBJ_lb_request*` entity file — 36 of the 42. The other 6 are
+   `today` rules whose only code is live frontend that still behaves that way, and marking them
+   `removed` would have made the book say something false: the 200-row thread cap (the new read stops
+   at the same number), the composer's Enter key, the requester view's send button, what a requester
+   may post, that the requester view reads every row and hides them in the browser, and that the
+   conversation stores nothing. And the 32 `decided` rules were left `decided`, not removed: §3.7
+   says each must first be rewritten under the new `legal_*` action before the old one is retired,
+   and until that lands these rows are the book's only statement of what a person decided. Retiring
+   them now would delete PM intent on the way past.
 
 ### 3.3 Whether a removed page can reach a clean check: INV1 says no
 
@@ -276,6 +298,26 @@ greps the repo will find the object and the automation and will otherwise think 
   Until route 1 lands, record the 3 INV1 rows as a known blocking count with this note as its
   reason, and add the skills-todo line (`SKILL.md`, last step) naming `INV1`.
 
+  **APPLIED 2026-10-29, and the three were confirmed after the statuses landed.** Run against the
+  new inventory, `INV1` is now **15**, and the plan's 3 is still right about this note: the other 12
+  are `part-1-chat` actions (`canvas.*` and `chat-thread.*`) whose owner's problem is a different
+  one — the unifyapps reader puts no frontend action in `inventory.actions` at all, which is
+  `todo.10`. The 3 that belong to this note are unchanged in both number and wording:
+
+  ```
+  obj-lb-request-activity.lb-intake-post-activity started_from [screen.request-page.say-send, screen.request-page.say-box, screen.requester-portal.send-answer] is not in its inventory row
+  obj-lb-request.lb-intake-change-status started_from [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.row-reopen, screen.request-page.more-mark-completed, screen.request-page.status-option-cancelled] is not in its inventory row
+  obj-lb-request.lb-intake-create-request started_from [screen.request-form.submit] is not in its inventory row
+  ```
+
+  Setting all three pages to `status: removed` changed the count by nothing, exactly as route 1
+  predicts. `not_started_from` was not tried, for the reason in route 3. `ours: no-code-yet` was not
+  added, because the code for all three exists — it is the callers that do not, and saying otherwise
+  would hide a wrong `started_from` behind a false claim, which `SKILL.md` forbids in terms. The
+  skills-todo line is already open as `todo.6` in `prd-work/notes/skills-todo.md`, naming `INV1` and
+  the planted fault it needs; no second line was added. Routing is the clearest case of the three and
+  heading 1 of `lb-intake-route-request.md` says so on the page.
+
 ### 3.4 What K68 wants
 
 K68 is the new check (`CONTRACT.md`: "every row that names a rule a decision's `changes` lists is
@@ -309,10 +351,57 @@ It fires on 5 screen-text rows:
 Every new row this note adds on a `legal_*` page is under K68 from the moment it is written: if it
 names a rule that any of the 7 decisions changes, it goes in that decision's `changes` too.
 
-### 3.5 The four `ours: no-code-yet` pages: the new layer gives all four code
+**APPLIED 2026-10-29. K68 reads 0, and it was cleared the second way, not the first.** All five rows
+now name their decision in their own text, and each one's words were re-read against the rewritten
+file before that sentence was written. None of the five went into a `changes:` list, which is why the
+three lists below still need work: K68 passing does not mean a decision's reach is recorded.
 
-This was the open question on these pages, and the answer is yes for all four — through one
-automation and one more.
+What each list is missing, for the owner of the decision pages — **these are not edits this note's
+superseded-pages pass may make**, because a decision page is one file with one owner:
+
+| decision | `changes:` has | what it still needs |
+|---|---|---|
+| `dec.2026-10-28.delete-is-a-hard-delete` | 6 ids: 3 delete rules, 1 ripple row, 1 case row, 1 link row | the three screen-text rows `obj-lb-request.delete.t.row-item`, `.t.menu-item` and `.t.no-warning`. And its `may_change_if` has fired: the new code's delete is a flag the list stops showing, which the same run turns back off, so the condition "a retention rule is named that a hard delete would breach" is not the only way this reopens — the code now disagrees with the choice outright. Its `reason` text is also stale in a way no check sees: it says the number stays reserved "because the allocator counts from the highest number still stored", and the allocator is now `legal_intake_settings.nextNumber`, a stored counter |
+| `dec.2026-10-28.follower-is-a-person-row` | 5 ids | `obj-lb-request.follow.t.row-item` and `obj-lb-request.follow.t.empty-view`. Both name this decision in their text already, so K68 is satisfied; what is not recorded is that the decision reaches them. The page carries a replaced-on banner and `q.obj-lb-request-person-rows-are-arrays` is the answer row standing in for the successor decision |
+| `dec.2026-10-28.stakeholder-is-a-person-row` | 3 ids | `obj-lb-request.add-stakeholder.t.tab` and `obj-lb-request.add-stakeholder.t.add`. Same shape as follow: both name the decision, neither is in the list |
+
+**The sharpest row came out differently from how §3.4 predicted, and it is worth reading why.**
+`obj-lb-request.delete.t.no-warning` was expected to be a three-way disagreement. Re-read against the
+rewritten file it is not quite that: there is **no delete control on the screen at all**, so there is
+no wording to disagree with. What the row says now is that no wording is settled, that whatever is
+written must say the thread and the requester's replies go with it, and that the only delete in the
+code is a reversible flag and therefore warrants no warning — which is a different claim from "the
+screen fails to warn". The disagreement is real but it sits between the decision and the code, not
+between the row and the screen. A row that said "the screen gives no warning" would have been
+inventing a control to criticise.
+
+### 3.5 The four `ours: no-code-yet` pages: two get code a person can reach, two get code nobody calls
+
+**CORRECTED 2026-10-29. This section's heading and its answer were both wrong, and acting on them
+would have put a false `today` on two pages.**
+
+It claimed all four get code "through one automation and one more". The truth is split:
+
+- **`assign` and `follow` get code a person can reach.** Both are `case`s of
+  `Legal Intake | Update Field`, which the frontend does import and call
+  (`LEGAL_UPDATE_FIELD` in `fe:data/intakeActions.ts`). `delete` likewise, as `case 'removed'`.
+- **`add-stakeholder` does not.** `Legal Intake | Change Deal Team` (`6add009bf14ba609d4f885d9`)
+  exists and is deployed, but **`fe:data/callables.ts` declares no callable for it**, and
+  `intakeActions.ts` imports only `LEGAL_CREATE_REQUEST`, `LEGAL_UPDATE_FIELD`, `LEGAL_ADD_NOTE` and
+  `LEGAL_DOCUMENT_ADD`. **Nothing in the frontend reaches it.** The same is true of
+  `Legal Intake | Change Comment` and `Legal Intake | Get Request`.
+
+So for `add-stakeholder` there **is** code and there is **no screen that calls it** — which is a
+third state this plan did not have a name for, and not the same as either `ours: no-code-yet` or a
+working action. A rule written `today` on the strength of that automation would assert behaviour no
+person can trigger. Write what the automation does, and write separately that nothing calls it;
+`prd/conventions/not-built-yet.md` holds the convention for a control that does nothing, and this is
+its mirror — an action nothing starts.
+
+**Do not take "R23 and R10 go from 4 to 0" from the end of this section as given**; re-derive it.
+The same correction applies to the whole `legal_comment` store, which has no caller at all.
+
+The rest of this section's reading of `Update Field` is sound and was verified independently.
 
 **`Legal Intake | Update Field`** (`6adca4097922217b4163b717`, thing `legal-activity`) is a single
 action that changes any one of 20 named fields, and its own input description lists them:
@@ -363,11 +452,25 @@ code of any kind behind them" — that sentence is now wrong and is in this note
 
 ### 3.6 The screens page is the biggest single piece of work
 
-The new inventory has 26 screen controls and **not one of them is an Intake control**: 6 are
-browser-only (copy, download, Open in Word) and the other 20 are Playbooks and Review controls.
-Meanwhile `screens/part-4-requests.md` defines 96 control ids across 5 screens (intake-list 33,
-request-page 44, request-form 12, requester-portal 4, request-artifact 2), all of them
-book-defined and passing K44 on that basis.
+**APPLIED 2026-10-29. Three claims in this section were wrong; all three are corrected here rather
+than above, so a reader meets the correction where they meet the claim.**
+
+The new inventory has 26 screen controls. ~~Not one of them is an Intake control~~ — **two are**:
+`screen.request-page.download` and `screen.request-page.open-in-word`, which the screens page itself
+already said. 6 are browser-only and 2 of those 6 are Intake, so the shortcut was never quite zero.
+
+`screens/part-4-requests.md` defines **95** control ids, not 96, across 5 screens (intake-list 33,
+request-page 44, request-form 12, requester-portal 4, request-artifact 2) — a breakdown that sums to
+95 and always did. The page's own prose has said "Ninety-five rows" throughout. The 96 was an
+arithmetic error in this plan, not a missing control: 81 code rows + 5 superseded + 9 targets.
+
+**And the "20 named fields" of `Legal Intake | Update Field` overstates what a person can reach.**
+The automation does declare 20 (`6adca4097922217b4163b717_0.json:140`), but the wrapper the screens
+call declares **11** (`fe:data/intakeActions.ts:212`), and an Intake control reaches exactly **2** —
+`status` and `assignee`. `followers` and `removed` are the writes behind two target rows; the other
+seven reach no screen at all. So one 20-field action did not widen what a person can do: **it
+narrowed five actions into one and left most of its fields unreachable.** That is on the screens
+page now, and it is the opposite of what this plan implied.
 
 The files behind them changed by 1294 insertions and 826 deletions
 (`IntakeListScreen.tsx` +352, `RequestForm.tsx` +166, `RequestPage.tsx` ±1091,
@@ -452,16 +555,133 @@ id under the new action, quoting the same `pm:` row and naming the same decision
 goes `status: removed` on the superseded page. Then every decision's `changes:` list must be
 rewritten to name the new ids, or K57 and K68 will block.
 
+**APPLIED 2026-10-29 — and this is the half that is deliberately not finished.** The five rules §2
+calls out as having a false *sentence*, not just a stale citation, are done, and each was written as
+history rather than quietly corrected to match the new code:
+
+- `obj-lb-request.follow.r.one-mark-for-everybody-today` — rewritten. Following **is** per person
+  now, so the rule's old sentence was false; it says so, says the list is held on the request rather
+  than in the row per person the PM chose, and sends that clash to
+  `q.obj-lb-request-person-rows-are-arrays` instead of re-deciding it.
+- `obj-lb-request-activity.r.ordered-by-seq` — `status: removed`, kept whole, and the ordering fact
+  moved out to a new rule rather than being edited in place. The old rule now records what the
+  three-key order promised and that no Intake screen reads a timeline that way any more.
+- `obj-lb-request-activity.r.read-caps-at-200` — re-read, and the answer was the opposite of what §2
+  expected: the cap did **not** change. The new read stops at the same 200 and still sorts oldest
+  first, so the rule stays `today`, and what settles it is a PM ruling that the whole thread must be
+  reachable — a read cap is a bug candidate, so it was not promoted to a product rule.
+- `obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds` — `status: removed`, with both
+  errors written out: two kinds and not three, and no refusal at all, because the new run treats
+  anything that is not a reply as a note. The page also records which way that fails safe.
+- `obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one` and
+  `.r.refuses-who-may-not-act` — `status: removed`, each with a successor rule beside it.
+
+**What is not done, and must not be done by the superseded-pages owner.** The 32 rules still reading
+`decided` on these seven pages were left `decided`. Retiring them before their successors exist would
+take a person's decision out of the book with nothing standing in its place, and the successor has to
+be written under a `legal_*` action by that action's owner, because K22 blocks a rule outside its own
+action's file. So the sequence is: write the successor, then retire the old rule, then rewrite the
+decision's `changes:`. Doing it in any other order loses intent. Until then a reader meets a `decided`
+rule on a page marked `status: removed`, and each page's heading 1 says in its own words why.
+
 ### 3.8 Two hazards no check can see
 
-1. **Every Legal automation file on disk is older than the one running.** All 20 of them declare
-   `"version": 0` with `"deployedVersion": 1` (`Legal Intake | Get Request` is the one exception, at
-   1 and 1). R34 only reports the opposite case — a file saved *ahead* of the deployment — so
-   nothing will warn that a rule written from `6adca356a9322f77ca4a336b_0.json` may describe code the
-   platform is not running. Re-export the deployed versions before writing rules from them, or write
-   the gap into a conflict row on each new action page. This is also a skills-todo line.
-2. **`legal_activity.ev` and the `legal_request` single-selects are invisible to the reader.** The
-   reader produced kind rows for `type`, `source` and `kind` pick lists only. It produced none for
-   `status` (8 values), `pipe` (5), `handling` (3), `waitingOn` (3), `paper` (2) or `ev` (a free
-   string with 11 values the automations write). Those 32 values are proposed above with the lines
-   they were read from; a later agent must not add a value no file or automation holds.
+1. ~~**Every Legal automation file on disk is older than the one running.**~~ **WITHDRAWN
+   2026-10-29, before this plan was applied — this hazard was false, and acting on it would have
+   done real damage.** It read `"version": 0` with `"deployedVersion": 1` as a file saved behind its
+   deployment. It is not: `deployedVersion` is a **deployment counter**, and the field that names the
+   live workflow version is `entity.deploymentState.workflowVersion`. Checked across all 20 Legal
+   files, `version` equals `deploymentState.workflowVersion` in **every one** (nineteen at 0,
+   `Legal Intake | Get Request` at 1), so `deployedVersion: 1` means "first deployment" and each file
+   on disk **is** the code the platform is running.
+
+   **Do not write a version-gap conflict row on any new action page.** This hazard asked for seven of
+   them. Each would have been a false `conflict` rule, and a `conflict` obliges a question, so the
+   checks would then have demanded seven PM questions about a gap that does not exist — the shape
+   already recorded as `f.a-wrong-fact-makes-the-checks-demand-more-wrong-facts`.
+
+   This is the **third** time this field pair has produced a false conclusion in this book: two
+   writing agents reached opposite wrong readings of it on 2026-10-28 (withdrawn as
+   `f.create-request-saved-ahead-of-deployed`), and this plan then restated the error in the other
+   direction. The root cause is a skill defect, not a reading mistake: `R34` compares `version`
+   against `deployedVersion` and never reads `workflowVersion`, which teaches every reader that those
+   two are comparable. That is `todo.3`, and it is why the error keeps coming back.
+
+   What a writer should actually do: read the automation files as the live code, with no caveat. If a
+   rule needs to say which version it was read from, cite `deploymentState.workflowVersion`.
+2. **The `legal_request` single-selects are invisible to the reader** — true, and the reason the nine
+   kinds pages were needed. The reader produced kind rows for `type`, `source` and `kind` pick lists
+   only, and none for `status` (8), `pipe` (5), `handling` (3), `waitingOn` (3) or `paper` (2).
+
+   ~~`ev` is a free string with 11 values the automations write.~~ **WITHDRAWN 2026-10-29 — false,
+   and it is the second false hazard in this section.** `legal_activity.ev` is a declared
+   `single-select` with eleven `oneOf` values (`legal_activity_1.json:92`, values at `:95`–`:135`),
+   and the frontend enumerates the same eleven in `ACTIVITY_KIND_OF`
+   (`fe:data/intakeRecords.ts:653-665`). There was a list to read all along.
+
+   **Worse, the twelve names this plan proposed as "11 rows" were wrong three ways** — which is what
+   the "do not add a value no automation writes" instruction existed to catch, and it caught the plan
+   itself:
+   - `files` — nothing writes it. It is a Groovy variable *inside* the sentence stored under
+     `ev: 'submit'`, not a value.
+   - `requester` — nothing writes it. `Legal Intake | Update Field` writes `field`, `status`,
+     `assign`, `event`.
+   - `email` — omitted here, and two automations write it (`Legal Intake | Signing`,
+     `Legal Document | Approval`).
+
+   The written page holds the eleven declared values, each with a cited line that writes it.
+
+   **The lesson for anyone reading this note later: it is a plan, not a source.** Both §3.8 hazards
+   were false, the screens count was out by one, the activity-kind count was out by three, and the
+   `ev` list was wrong in three places. Verify every claim in it against a file before writing a row
+   from it.
+
+### 3.9 What the 2026-10-30 pass applied, and the three claims of this plan it had to correct
+
+**APPLIED 2026-10-30.** The five remaining blockers of this note are cleared. `K03`, `K12`, `K13`,
+`K22`, `K42` and `K65` all read 0.
+
+- **Two written pages were taken out of the book.**
+  `part-4-requests/legal-activity/legal-intake-change-deal-team.md` and
+  `part-4-requests/legal-comment/legal-intake-change-comment.md` are gone, and
+  `part-9-settings/legal-intake-settings/update.md` was never written. All three automations are
+  deployed and nothing calls any of them, which was checked three ways: the four `LEGAL_*` callables
+  the frontend declares and imports; every edge of the platform's wiring graph, where each of the
+  three is only ever a `from`; and each one's trigger, which is a callable and nothing else. Each
+  has a not-written row on `part-0-front/features.md` whose reason is the absence of a caller and
+  says so in those words, kept apart from the seven `legal-document` rows, which are out by a
+  decision about scope. Both finished pages are held word for word in
+  `prd-work/notes/uncalled-legal-automations.md`, so a caller landing costs three edits and not a
+  rewrite.
+- **`legal-request.legal-intake-update-draft` was written**, `verb: domain`, and `actor.clavia`'s
+  `starts actions` cell gained it. The agent is its only starter — that is the honest answer, and an
+  actor is one of the four starts `K13` takes. No screen control was invented for it. The comment on
+  the assistant screen was checked against the automation before any rule was written from it; the
+  push end holds exactly as the comment says, including the canvas type, and the discard end is a
+  claim about a library that is not in this tree, which the page says on its face.
+- **One PM answer that was carried nowhere live is carried now.**
+  `pm:answers.md:41` had its only successor on a `status: removed` page. It is a rule about reading
+  a thread, so it now lives on `part-4-requests/legal-activity/00-about.md` as
+  `legal-activity.r.the-thread-must-page-to-its-end`, under a new id, quoting the same row and naming
+  the same decision. The cap did not move: the new read stops at the same two hundred and still
+  climbs from the oldest, so the answer is written as a ruling with the gap under it and not as
+  something this re-point delivered.
+
+**Three things this plan said that did not survive contact with the files, in the spirit of its own
+closing warning:**
+
+1. §3.5's correction stopped one automation short. It named Change Deal Team, Change Comment and Get
+   Request as having no caller. `Legal Intake | Settings` belongs on that list too, and the screens
+   page said the deal-team write was "the one automation of the Legal Intake set that the frontend
+   never reaches", which was wrong by at least three. That sentence is rewritten.
+2. §3.7 rightly refused to re-decide a closed door, but its reason for a new rule id was given as
+   `K22`, and `K22` only bites on a rule whose id names an action. A rule on a thing page moves
+   because its id carries the old thing's name, not because of that check. The instruction was right
+   and the citation was not.
+3. The Create Request reading needed one more qualification. The checklist read and the two columns
+   that hold its answer sit in the draft branch alone, so a request from the form, from a channel or
+   entered by hand is never measured against its type at all — and the draft branch stores two
+   constants over the measurement it just made. The settings thing page said the run works it out
+   every time; it is corrected there, with `f.a-request-is-only-measured-when-it-was-a-draft` as the
+   row the developers work from.
+

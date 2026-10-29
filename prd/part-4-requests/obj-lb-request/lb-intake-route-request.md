@@ -11,7 +11,7 @@ touches: [obj-lb-request.l.assignee, obj-lb-request.l.rule, obj-lb-request.l.dea
 writes_fields: [obj-lb-request.f.rule, obj-lb-request.f.assignee, obj-lb-request.f.handling, obj-lb-request.f.due, obj-lb-request.f.due-source, obj-lb-request.f.triaged, obj-lb-request.f.updated-at]
 writes_history: [kind.obj-lb-request-activity-kind.assign]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,20 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**The routing run still exists; what no longer exists is anything that calls it.** Open
+`be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:25 "workflowVersion"` and it reads
+1, matching the saved version in the file name, so `LB | intake.route_request` is in the repo exactly
+as this page quotes it and not a node of it moved. The two controls that started it by hand — the reroute items on the assignee menu and the request
+menu — are not in the rewritten frontend, and the automation that started it on submit is retired
+alongside it (`fe:data/automationTypes.ts:33 "The five retired intake automations"`). Intake's writes
+go to the Legal set now (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`).
+
+So `status: removed` here means **nothing routes a request this way now**, not that the rules engine
+was deleted. Both the automation and the `OBJ_lb_routing_rule` rows it reads are still where this
+page says they are. Because no screen can start it, this page is also where INV1 cannot be satisfied
+honestly: there is no control left in the code to name as its start, which is recorded as a known
+blocking count in chg.2026-10-29.intake-moves-to-legal-objects §3.3.
+
 Every rule that is switched on is read in its own order, and the first whose conditions all fit takes the request. That one rule settles the owner, the amount Clavia may do unwatched and the number of working days allowed. The run stores those on the request, marks it triaged, and adds one entry to the activity thread naming the rule. The create automation calls it once; a lawyer calls it again from the assignee menu or the request menu.
 
 ## 2. Rules
@@ -35,7 +49,7 @@ ears: event
 uses: [obj-lb-request.f.rule, obj-lb-request.f.assignee, obj-lb-request.f.handling, obj-lb-request.l.rule]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper]
@@ -129,7 +143,7 @@ ears: state
 uses: [obj-lb-request.f.rule]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.the-two-hundred-and-first-rule]
@@ -148,7 +162,7 @@ ears: unwanted
 uses: [obj-lb-request.f.handling, obj-lb-request.f.assignee, obj-lb-request.f.triaged]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.nothing-fits]
@@ -191,7 +205,7 @@ ears: unwanted
 uses: [obj-lb-request.f.type, obj-lb-request.f.team, obj-lb-request.f.paper, obj-lb-request.f.source, obj-lb-request.f.source-where]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.condition-it-cannot-read]
@@ -210,7 +224,7 @@ ears: unwanted
 uses: [obj-lb-request.f.deal, obj-lb-request.l.deal]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-route-value-threshold-unreadable]
 examples: [obj-lb-request.lb-intake-route-request.x.no-deal-no-value, obj-lb-request.lb-intake-route-request.x.threshold-that-is-not-a-number]

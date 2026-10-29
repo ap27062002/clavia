@@ -61,27 +61,27 @@ screen.intake-list.new-with-ai, screen.request-page.ask-clavia and screen.reques
 | screen.intake-list.new-with-ai | Submit with AI | [answers/chat-thread-request-thread.md](../answers/chat-thread-request-thread.md) |
 | screen.intake-list.row-delete | Delete | [answers/obj-lb-request-delete.md](../answers/obj-lb-request-delete.md) |
 | screen.intake-list.row-follow | Follow | [answers/obj-lb-request-follow.md](../answers/obj-lb-request-follow.md) |
-| screen.intake-list.row-mark-completed | Mark as Completed | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
-| screen.intake-list.row-reopen | Reopen | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
-| screen.intake-list.status-option | New, In progress, Waiting or Done | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
+| screen.intake-list.row-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-reopen | Reopen | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.status-option | New, In progress, Waiting or Done | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
-| screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/obj-lb-request-lb-intake-create-request.md](../answers/obj-lb-request-lb-intake-create-request.md) |
+| screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/legal-intake-settings-legal-intake-create-request.md](../answers/legal-intake-settings-legal-intake-create-request.md) |
 | screen.request-page.add-stakeholder | Add a stakeholder | [answers/obj-lb-request-add-stakeholder.md](../answers/obj-lb-request-add-stakeholder.md) |
 | screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
 | screen.request-page.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/obj-lb-request-assign.md](../answers/obj-lb-request-assign.md) |
 | screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
 | screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
 | screen.request-page.more-delete | Delete Request | [answers/obj-lb-request-delete.md](../answers/obj-lb-request-delete.md) |
-| screen.request-page.more-mark-completed | Mark as Completed | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
+| screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
-| screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | [answers/obj-lb-request-activity-lb-intake-post-activity.md](../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
-| screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/obj-lb-request-activity-lb-intake-post-activity.md](../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
-| screen.request-page.status-option-cancelled | Cancelled | [answers/obj-lb-request-lb-intake-change-status.md](../answers/obj-lb-request-lb-intake-change-status.md) |
-| screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/obj-lb-request-activity-lb-intake-post-activity.md](../answers/obj-lb-request-activity-lb-intake-post-activity.md) |
+| screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.request-page.status-option-cancelled | Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.thread-rename.commit | Conversation name (the aria-label); the name is in it, selected, when it opens | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |

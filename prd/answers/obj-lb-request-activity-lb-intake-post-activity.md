@@ -13,13 +13,36 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
-- **Started from:** "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button); "Send Answer, and Sending… while it runs" on Requester view (under the answer box); the Comment kind on Request activity kinds; the Internal note kind on Request activity kinds; the Reply kind on Request activity kinds; Clavia (agent).
+- **Started from:** the Comment kind on Request activity kinds; the Internal note kind on Request activity kinds; the Reply kind on Request activity kinds; Clavia (agent).
 - **Where the code starts it:** `screen.request-page.say-send`, `screen.request-page.say-box`, `screen.requester-portal.send-answer`.
-- **Its own rules:** 20 (6 decided, 3 removed, 11 today).
+- **Its own rules:** 20 (6 decided, 10 removed, 4 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request-activity.l.request → keep; obj-lb-request-activity.l.who → copy. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**`status: removed` on this page is about the composer, not about the file.**
+`LB | intake.post_activity` is on disk at saved version 1, which is the live workflow version
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25 "workflowVersion"`), and it
+still accepts the three kinds, still refuses an unknown channel, still refuses somebody who may not
+act. None of that was taken out. What happened is that the composer stopped calling it: a post now
+goes to `Legal Intake | Add Note`
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), which knows two kinds
+rather than three, and the retired set stays on disk until a later ticket removes it
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So this page is the record of how posting worked, kept for the rulings on it, not a claim that the
+automation vanished. Three things on it are deliberately **not** `removed`, and each is worth knowing
+apart from the rest:
+
+- the composer's own keyboard behaviour and the requester view's send button are screen rules, and
+  both screens still work that way, so those rules stay `today`;
+- the requester view still reads every row of a request and hides the internal ones in the browser —
+  the same hole on the new layer as on this one, so that rule stays `today` too;
+- the rules marked `decided` are PM rulings about what posting owes people, and they outlive the
+  automation; each is owed a new id under `legal-activity.legal-intake-add-note`.
+
+What posts a message now is that action, under chg.2026-10-29.intake-moves-to-legal-objects.
 
 A lawyer picks one of three things to say on a request — a reply the person who asked will
 read, a comment for legal, or an internal note — types it and sends it; the person who asked
@@ -42,7 +65,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row · One post, one row on the timeline
 **When** a person sends something from a request composer or from the requester view, **the system shall** add exactly one activity row to that request with the chosen kind, the words as typed, the next order number and the server's own clock, and shall then stamp the request as updated.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row: Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note could be posted — superseded
@@ -53,22 +76,22 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.needs-a-request-and-words · A post needs a request, a kind and some words
 **If** the request number, the kind or the body is missing or is only spaces, **then the system shall** refuse and write nothing, naming the one that is missing.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words: Given Ana has RQ-1052 open, with Comment picked. When Ana presses Enter with only spaces in the box. Then nothing is written; the timeline is unchanged, and RQ-1052's updated moment does not move.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel · An unknown channel is refused
 **If** a channel is given for the post and it is not one of teams, slack, outlook, gmail, jira, servicenow or salesforce, **then the system shall** refuse and write nothing, listing the seven it accepts.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel: Given request RQ-1052 exists. When a caller posts a reply on RQ-1052 with the channel given as whatsapp. Then nothing is written; the answer says whatsapp is not allowed and lists the seven channels it takes.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.unknown-request-writes-nothing · No such request, nothing written
 **If** no request carries the number given, **then the system shall** refuse, say so with that number, and leave the store untouched.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing: Given no request carries the number RQ-9999. When Ana posts a comment on RQ-9999. Then nothing is written; the answer names RQ-9999 and says nothing was written.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member · The row is recorded as the person signed in
 **The system shall** record every post as the member it resolves from the signed-in user, copying that member's own full name onto the row, and shall treat the member handed in by the caller as an override only an admin may use.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member: Given Ana is signed in and is a lawyer, not an admin; Ana's browser asks for the post to be recorded as Ben. When Ana posts a comment on RQ-1052. Then the row is recorded as Ana, with Ana's own full name on it; the answer tells the screen it was recorded as Ana, and the screen says so under the confirmation; Ben appears nowhere on the row.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request could not post on it — superseded
@@ -84,7 +107,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
-- Status: today; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
+- Status: removed; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
 - Uses the test [obj-lb-request-activity.c.requester-may-see](../part-4-requests/obj-lb-request-activity/00-about.md) (the requester may see the row): the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value
 - Example obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind: Given Ana has RQ-1052 open. When Ana posts one internal note and then one reply. Then the note's row is not marked for the requester, and the confirmation says it stays inside legal; the reply's row is marked for the requester, and the confirmation says the requester can see it; what the confirmation says comes from the row that was written, not from the mode the composer was in.
 
@@ -112,7 +135,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
 **When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
-- Status: today; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread.
+- Status: removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward: Given RQ-1052 came in on Outlook, and Roger asked for it there. When Ana posts a reply on RQ-1052. Then the row is on the timeline and marked for the requester; no mail leaves the app, and the Outlook thread Roger asked in is untouched; Roger sees it only if he opens the link he was given.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread · A reply is sent back to where the person asked; a comment and a note never are
@@ -188,7 +211,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 ## 7. Other cases
 
 - **copy**: n/a, an activity row is never copied, and the request it sits on is never copied either.
-- **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (today; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
+- **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
 - **part-done**: [obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A failed stamp never takes a post back (decided).
 - **same-time**: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · The order number was read and then added to, so two posts could collide — superseded (removed; open: q.obj-lb-request-activity-seq-collides).
 - **time**: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md). Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.

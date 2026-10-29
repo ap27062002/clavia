@@ -13,13 +13,28 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Clavia (`actor.clavia`).
-- **Started from:** "Check again, and Checking… while it runs" on Request page (**gone from the code: a control of the superseded layer**. The block it sat in survives, now headed What legal still needs, but it only reads back the stored list and holds no button at all); "Check what is missing" on Request page (**gone from the code: a control of the superseded layer**. It was an item of the request menu, which holds two items today and neither of them checks); the Requester gave a date, whether or not the date stored is theirs kind on Where a due date came from; the Advice kind on Request types; the Contract review kind on Request types; the Drafting kind on Request types; the NDA kind on Request types; the Privacy kind on Request types; the Signature kind on Request types; the Termination kind on Request types; Clavia (agent); the action Submit a request.
+- **Started from:** "Check again, and Checking… while it runs" on Request page (**gone from the code: a control of the superseded layer**. The block it sat in survives, now headed What legal still needs, but it only reads back the stored list and holds no button at all. The cell keeps the retired action for the reason given on screen.request-page.more-check); "Check what is missing" on Request page (**gone from the code: a control of the superseded layer**. It was an item of the request menu, which holds two items today and neither of them checks. **The Legal set has no check automation either**, so this cell keeps the retired action: `legal_request` carries `missing` and `ready` as stored fields that the page reads back, and no screen and no automation recomputes them); the Requester gave a date, whether or not the date stored is theirs kind on Where a due date came from; the Advice kind on Request types; the Contract review kind on Request types; the Drafting kind on Request types; the NDA kind on Request types; the Privacy kind on Request types; the Signature kind on Request types; the Termination kind on Request types; Clavia (agent); the action Submit a request.
 - **Where the code starts it:** `6ae1a4eee88be842a1321ac6`, `screen.request-page.more-check`, `screen.request-page.check-again`.
-- **Its own rules:** 7 (2 decided, 5 today).
+- **Its own rules:** 7 (2 decided, 5 removed).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request.l.deal → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**Nothing here was deleted; the detail check simply has nobody left to call it.** The workflow file
+this page quotes throughout is still in the repo, and the version it declares live
+(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:25 "workflowVersion"`) is the same
+1 the file name carries, so every quote below still lands on the definition it was read from. The
+three starts it had are gone from the frontend: the
+two menu controls were not rewritten, and the create run that called it is retired with it
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`). Intake's writes now go to
+the Legal set (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), where
+`legal_request.missing` and `legal_request.ready` are the fields that carry what is still wanted.
+
+Read `status: removed` as **no screen and no run reaches this check now**. That matters for one rule
+in particular: this run never resolved who was calling it, which was an open hole. It was not closed;
+it was stranded, because the control that reached it is no longer on any screen. Which is a different
+claim from "fixed", and the difference is why this page is kept.
 
 Each request type has its own checklist of details legal must have before the work starts, kept in the workspace's settings. This run reads that checklist, tests the request against the ones it knows how to test, and stores the labels it still does not have. The create automation calls it once; a lawyer calls it again from the request menu or from Check again beside "What legal still needs".
 
@@ -29,22 +44,22 @@ Each request type has its own checklist of details legal must have before the wo
 
 #### obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing · The checklist for the type decides, and the labels are stored as the workspace wrote them
 **When** a request's details are checked, **the system shall** read the checklist the workspace holds for that request's type, and store on the request every label it does not yet satisfy, word for word as the workspace wrote it.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose: Given the workspace's NDA checklist asks for the counterparty, whether it is mutual, who signs for them, and what it is for; RQ-1052 names Northwind Ltd and carries no purpose. When Tom presses Check again on RQ-1052. Then the stored missing details hold the workspace's own label for what it is for; the panel lists that label exactly as the workspace wrote it, curly apostrophe included; the counterparty label is not listed, because Northwind Ltd is on the request.
 
 #### obj-lb-request.lb-intake-check-details.r.a-date-counts-only-from-the-requester · A date detail counts as given only when the person who asked gave it
 **While** every request carries a provisional due date from the moment it is made, **the system shall** count a date detail as given only when the request's due source is the requester, so a date nobody asked for never satisfies the checklist.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-check-details.x.when-it-is-needed: Given RQ-1052 carries a due date the create automation worked out, so its due source is the default; the NDA checklist asks when it is needed. When the details of RQ-1052 are checked. Then the label for when it is needed is reported as still missing, even though a date is stored; once Ana gives a date and it is stored with the requester as the source, the same check no longer reports it.
 
 #### obj-lb-request.lb-intake-check-details.r.a-label-it-cannot-test-is-never-missing · A label it has no test for is reported as not checked, never as missing
 **If** a checklist label is not one the run knows how to test, **then the system shall** leave it out of what is missing, list it as not checked by the run, and say so in its message, so nobody reads a silence as an answer.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-check-details.x.who-signs-for-them: Given the NDA checklist asks who signs for the other side, and the run has no test for it. When the details of RQ-1052 are checked. Then that label is not stored as missing; the message says it was not checked by the run, so a lawyer knows to look themselves.
 
 #### obj-lb-request.lb-intake-check-details.r.no-checklist-clears-what-was-there · With no checklist to read, the stored list is emptied
 **If** the request's type has no checklist, or the workspace carries no request detail settings, or those settings cannot be read, **then the system shall** store an empty list on the request and say nothing was checked, which clears anything an earlier run had recorded as missing; obj-lb-request.lb-intake-check-details.r.a-check-that-checked-nothing-leaves-the-list is what must replace this.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-check-details.x.settings-cannot-be-read: Given RQ-1052 already has two labels stored as missing; the workspace's request detail settings have been left in a shape the run cannot read. When Tom presses Check again on RQ-1052. Then the two labels are gone from the request; the panel says nothing is missing, which is not what anybody meant; the message says the settings could not be read.
 
 #### obj-lb-request.lb-intake-check-details.r.a-check-that-checked-nothing-leaves-the-list · A run that could check nothing leaves the stored list alone
@@ -60,7 +75,7 @@ Each request type has its own checklist of details legal must have before the wo
 
 #### obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor · Today this one run never asks who is calling it
 **If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, and nothing outside it supplies one: the app that calls an intake run passes no actor of its own at all, so there is no acting member for the run to be refused against. obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others is what must replace this.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.may-touch](../part-4-requests/obj-lb-request/00-about.md) (the caller may touch this request): the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test describes the retired layer, and nothing applies it now.** It was read off the actor-resolving automation that the six `LB | intake.*` runs called, and the app no longer calls any of them: the run that posts a note never reads the request it is posting on, so it cannot ask who may touch it, and the run that changes a field carries no role test of any kind. So the test is what the app must do rather than what any code does, and the missing test is a gap for the developers
 - Example obj-lb-request.lb-intake-check-details.x.guesser-can-run-it: Given actor.link-guesser is signed in as a requester and did not submit RQ-1052. When the guesser calls this run on RQ-1052. Then the run reads RQ-1052 and writes its missing details; nothing refuses the call, and nothing records who made it; the other four intake automations would have refused the same caller.
 

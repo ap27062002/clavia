@@ -11,7 +11,7 @@ touches: [obj-lb-request-activity.l.request, obj-lb-request-activity.l.who]
 writes_fields: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.request, obj-lb-request-activity.f.seq, obj-lb-request-activity.f.kind, obj-lb-request-activity.f.what, obj-lb-request-activity.f.who, obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.message-subject, obj-lb-request-activity.f.via, obj-lb-request-activity.f.to-name, obj-lb-request-activity.f.links, obj-lb-request-activity.f.at, obj-lb-request-activity.f.portal, obj-lb-request.f.updated-at]
 writes_history: [kind.obj-lb-request-activity-kind.reply, kind.obj-lb-request-activity-kind.comment, kind.obj-lb-request-activity-kind.note]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,29 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**`status: removed` on this page is about the composer, not about the file.**
+`LB | intake.post_activity` is on disk at saved version 1, which is the live workflow version
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25 "workflowVersion"`), and it
+still accepts the three kinds, still refuses an unknown channel, still refuses somebody who may not
+act. None of that was taken out. What happened is that the composer stopped calling it: a post now
+goes to `Legal Intake | Add Note`
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), which knows two kinds
+rather than three, and the retired set stays on disk until a later ticket removes it
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So this page is the record of how posting worked, kept for the rulings on it, not a claim that the
+automation vanished. Three things on it are deliberately **not** `removed`, and each is worth knowing
+apart from the rest:
+
+- the composer's own keyboard behaviour and the requester view's send button are screen rules, and
+  both screens still work that way, so those rules stay `today`;
+- the requester view still reads every row of a request and hides the internal ones in the browser —
+  the same hole on the new layer as on this one, so that rule stays `today` too;
+- the rules marked `decided` are PM rulings about what posting owes people, and they outlive the
+  automation; each is owed a new id under `legal-activity.legal-intake-add-note`.
+
+What posts a message now is that action, under chg.2026-10-29.intake-moves-to-legal-objects.
+
 A lawyer picks one of three things to say on a request — a reply the person who asked will
 read, a comment for legal, or an internal note — types it and sends it; the person who asked
 can do the same from their own view of the request, where the only thing they can post is a
@@ -48,7 +71,7 @@ ears: event
 uses: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.seq, obj-lb-request-activity.f.what, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.at, obj-lb-request.f.updated-at]
 cases: [time]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row]
@@ -113,7 +136,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.f.message-body]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words]
@@ -133,7 +156,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.f.via]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel]
@@ -152,7 +175,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.l.request]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing]
@@ -171,7 +194,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.who, obj-lb-request-activity.f.who-label]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member]
@@ -270,7 +293,7 @@ ears: event
 uses: [obj-lb-request-activity.f.portal, obj-lb-request-activity.c.requester-may-see]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind]
@@ -407,6 +430,27 @@ what order, while the **shape** of the primary key was given to the developers
 (obj-lb-request-activity.r.key-is-built-three-ways). The two were one mechanism in the book and are
 two decisions now.
 
+**This ruling is history, and nothing carries it forward, because the thing it is about does not
+exist on the record Intake writes now.** It was given about `seq`, the order number this retired
+record kept, and the counter it asks for is a counter for that number. `legal_activity` declares no
+order number at all: the whole of its order is the clock and the row's own handle, there is no column
+a counter could fill, and no automation on disk keeps one. So there is no successor rule to write and
+no page to write it on — the answer has become moot rather than been dropped, and that is the
+difference a reader meeting `pm:answers.md:47` needs to be able to tell.
+
+**The same person settled the new order the same day, the other way.** On 2026-10-29 the PM also
+answered that ordering a thread by time and then by row id is enough and that no field needs to
+record write order, accepting in terms that two entries landing in the same millisecond may read the
+wrong way round (`pm:answers.md:31 "no field needs to record write order"`). That is
+dec.2026-10-29.thread-order-is-time-then-row-id, carried by
+legal-activity.r.ordered-by-time-then-row-id on the live record. So the product requirement this
+ruling served — proving what was said in what order — was not abandoned when the counter went: it
+was re-answered with a weaker promise, knowingly, and the weaker promise is where it now lives.
+
+What did travel from the answer above is its other half, and it travelled under an id of its own.
+The product's one requirement, that neither of two simultaneous writes is lost, is now
+legal-activity.r.two-writes-never-lose-one-anothers-row, which quotes `pm:answers.md:46`.
+
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
 **When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
 
@@ -416,7 +460,7 @@ ears: event
 uses: [obj-lb-request-activity.f.portal]
 cases: [outside]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-reply-goes-back-to-the-thread]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward]

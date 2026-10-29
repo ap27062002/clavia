@@ -13,13 +13,27 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Clavia (`actor.clavia`).
-- **Started from:** "Run the routing rules again" on Intake list (**gone from the code: a control of the superseded layer**, kept under the rule set out above the tables. LB-72 took the re-route item out of the assignee menu, which now holds the legal person list instead, and that list is screen.intake-list.assignee-option. No screen reaches `intake.route_request` any more); "Run the routing rules again" on Request page (**gone from the code: a control of the superseded layer**. The request menu holds two items today, screen.request-page.more-requester-view and screen.request-page.more-copy-link, and neither re-routes); the Assignment kind on Request activity kinds; the Set by a routing rule kind on Where a due date came from; Clavia (agent); the action Submit a request.
+- **Started from:** "Run the routing rules again" on Intake list (**gone from the code: a control of the superseded layer**, kept under the rule set out above the tables. LB-72 took the re-route item out of the assignee menu, which now holds the legal person list instead, and that list is screen.intake-list.assignee-option. No screen reaches `intake.route_request` any more, and **the Legal set has no re-route automation to point at instead**: re-routing is the one thing of the five the new layer does not replace, so this cell still names the retired action and not a `legal-*` one. `Legal Intake | Create Request` routes a request once, at creation, from the rules the form read; nothing runs the rules again); "Run the routing rules again" on Request page (**gone from the code: a control of the superseded layer**. The request menu holds two items today, screen.request-page.more-requester-view and screen.request-page.more-copy-link, and neither re-routes. The cell keeps the retired action for the reason given on screen.intake-list.assignee-reroute: the Legal set has no re-route automation); the Assignment kind on Request activity kinds; the Set by a routing rule kind on Where a due date came from; Clavia (agent); the action Submit a request.
 - **Where the code starts it:** `6ae1a4eee88be842a1321ac6`, `screen.intake-list.assignee-reroute`, `screen.request-page.more-reroute`.
-- **Its own rules:** 11 (6 decided, 5 today).
+- **Its own rules:** 11 (6 decided, 5 removed).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request.l.assignee → new-for-all; obj-lb-request.l.deal → keep; obj-lb-request.l.rule → new-for-all. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**The routing run still exists; what no longer exists is anything that calls it.** Open
+`be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:25 "workflowVersion"` and it reads
+1, matching the saved version in the file name, so `LB | intake.route_request` is in the repo exactly
+as this page quotes it and not a node of it moved. The two controls that started it by hand — the reroute items on the assignee menu and the request
+menu — are not in the rewritten frontend, and the automation that started it on submit is retired
+alongside it (`fe:data/automationTypes.ts:33 "The five retired intake automations"`). Intake's writes
+go to the Legal set now (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`).
+
+So `status: removed` here means **nothing routes a request this way now**, not that the rules engine
+was deleted. Both the automation and the `OBJ_lb_routing_rule` rows it reads are still where this
+page says they are. Because no screen can start it, this page is also where INV1 cannot be satisfied
+honestly: there is no control left in the code to name as its start, which is recorded as a known
+blocking count in chg.2026-10-29.intake-moves-to-legal-objects §3.3.
 
 Every rule that is switched on is read in its own order, and the first whose conditions all fit takes the request. That one rule settles the owner, the amount Clavia may do unwatched and the number of working days allowed. The run stores those on the request, marks it triaged, and adds one entry to the activity thread naming the rule. The create automation calls it once; a lawyer calls it again from the assignee menu or the request menu.
 
@@ -29,7 +43,7 @@ Every rule that is switched on is read in its own order, and the first whose con
 
 #### obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins · The first rule in order whose every condition fits decides
 **When** the routing rules are run over a request, **the system shall** read the rules that are switched on in their own order, take the first one whose every condition fits, and store that rule, its owner and its handling on the request.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper: Given rule 2, "NDAs on our paper", is switched on and asks for type NDA and paper ours; rule 5 also fits RQ-1052, and sits lower in the order. When the routing rules are run over RQ-1052, an NDA on our paper. Then RQ-1052 carries rule 2, its owner and its handling, and rule 5 is never looked at; RQ-1052 is marked triaged; its activity thread says it was routed by rule 2 and names the handling in words.
 
 #### obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone · A request whose owner was picked by hand is left entirely alone
@@ -54,12 +68,12 @@ Every rule that is switched on is read in its own order, and the first whose con
 
 #### obj-lb-request.lb-intake-route-request.r.reads-at-most-two-hundred-rules · Today only the first two hundred rules that are switched on are read
 **While** more than two hundred routing rules are switched on, **the system shall** read only the first two hundred in rule order, so a rule below that never fits a request and a request only it would have caught is treated as fitting no rule at all; obj-lb-request.lb-intake-route-request.r.reads-every-rule-that-is-on is what must replace this.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-route-request.x.the-two-hundred-and-first-rule: Given two hundred and one routing rules are switched on, and only the last one fits RQ-1090. When the routing rules are run over RQ-1090. Then the last rule is never read; RQ-1090 is left unassigned with its handling set to a lawyer, as though no rule existed for it; nothing on screen says a rule was skipped.
 
 #### obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer · With no rule fitting, the request waits unassigned for a lawyer
 **If** no rule's conditions fit, **then the system shall** set the handling to a lawyer, leave the owner empty, clear any rule it was carrying, mark it triaged, and say on the activity thread that no rule fitted and it waits for a lawyer to pick it up.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-route-request.x.nothing-fits: Given RQ-1080 is a privacy ask from Marketing, and no rule that is switched on fits it. When a lawyer chooses Run the routing rules again on RQ-1080. Then RQ-1080 has no owner, its handling is a lawyer, and it carries no rule; RQ-1080 is marked triaged, so the list no longer treats it as untouched; the screen says no routing rule fits it and that it is unchanged, rather than saying it was routed.
 
 #### obj-lb-request.lb-intake-route-request.r.a-date-the-requester-asked-for-is-kept · The rule's working days are a floor the requester may exceed and never undercut
@@ -71,12 +85,12 @@ Every rule that is switched on is read in its own order, and the first whose con
 
 #### obj-lb-request.lb-intake-route-request.r.a-condition-it-cannot-read-is-no-match · A condition on a field it does not know never fits
 **If** a rule carries a condition on something other than the type, the team it came from, the paper, the channel, the channel or mailbox, the words in the ask or the deal value, **then the system shall** treat that condition as not fitting, carry on down the list, and name the field it could not read in its message.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-route-request.x.condition-it-cannot-read: Given rule 3 carries a condition on a field the run has no test for. When the routing rules are run over RQ-1052. Then rule 3 is treated as not fitting, whatever the request holds; the run carries on to rule 4; the message names the field it could not read, so somebody can fix the rule.
 
 #### obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal · A value condition needs a deal with an amount on it
 **If** a rule's condition tests the deal value and the request names no deal, or the deal it names carries no amount, or the condition names no threshold, or either the amount or the threshold cannot be read as a number, **then the system shall** treat that condition as not fitting; the last two are silent, because the message names only a condition field it did not recognise and never a value it could not read, so a rule written with a threshold such as fifty thousand spelled in words looks switched on and never fits anything.
-- Status: today; open: q.obj-lb-request-route-value-threshold-unreadable.
+- Status: removed; open: q.obj-lb-request-route-value-threshold-unreadable.
 - Example obj-lb-request.lb-intake-route-request.x.no-deal-no-value: Given rule 1 asks for a deal value of fifty thousand or more; RQ-1052 came in from Slack and names no deal. When the routing rules are run over RQ-1052. Then rule 1 does not fit, and the run moves on; RQ-1052 is not routed by a value rule merely because its value is blank.
 - Example obj-lb-request.lb-intake-route-request.x.threshold-that-is-not-a-number: Given rule 1 tests the deal value against a threshold written as fifty thousand in words; RQ-1052 names a deal worth ninety thousand. When the routing rules are run over RQ-1052. Then rule 1 does not fit, although the deal is well over the threshold somebody meant; the message says nothing about it, because only an unrecognised condition field is reported and never an unreadable value; on the Routing rules page rule 1 still reads as switched on.
 
@@ -130,7 +144,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **outside**: [obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper](../part-4-requests/obj-lb-request/lb-intake-route-request.md). Given rule 2, "NDAs on our paper", is switched on and asks for type NDA and paper ours; rule 5 also fits RQ-1052, and sits lower in the order. When the routing rules are run over RQ-1052, an NDA on our paper. Then RQ-1052 carries rule 2, its owner and its handling, and rule 5 is never looked at; RQ-1052 is marked triaged; its activity thread says it was routed by rule 2 and names the handling in words.
 - **same-time**: [obj-lb-request.lb-intake-route-request.r.refuses-a-second-run-on-a-triaged-request](../part-4-requests/obj-lb-request/lb-intake-route-request.md) · A request already triaged is not routed again by accident (decided).
 - **time**: [obj-lb-request.lb-intake-route-request.x.requester-date-kept](../part-4-requests/obj-lb-request/lb-intake-route-request.md). Given Ana asked for RQ-1052 next week, resolved at submission to Thursday the 5th, so its due source is the requester; the rule that fits counts two working days, which lands on the 30th. When the routing rules are run over RQ-1052. Then RQ-1052 keeps Thursday the 5th, because it is the later of the two and so gives legal more time than the floor; its due source stays the requester; the activity thread says the rule fitted and that the date Ana asked for was kept.
-- **who-may**: [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (today).
+- **who-may**: [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (removed).
 
 ## 8. Where the screen says something else
 
@@ -141,7 +155,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever](../part-4-requests/obj-lb-request-activity/00-about.md) · A thread row is kept whole and for ever: nothing is masked, swept or erased (decided).
-- [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (today).
+- [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (removed).
 
 ## 10. Open questions on the way
 

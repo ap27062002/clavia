@@ -34,7 +34,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-28
 answers: [q.intake-stakeholder-store]
-changes: [obj-lb-request.add-stakeholder.r.records-the-person-and-their-part, obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today, obj-lb-request.add-stakeholder.k.same-time]
+changes: [obj-lb-request.add-stakeholder.r.records-the-person-and-their-part, obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today, obj-lb-request.add-stakeholder.k.same-time, obj-lb-request.add-stakeholder.t.tab, obj-lb-request.add-stakeholder.t.add]
 may_change_if: the deal team turns out to be read from Salesforce rather than kept here
 ```
 
@@ -43,6 +43,15 @@ This decision and [dec.2026-10-28.follower-is-a-person-row](dec.2026-10-28.follo
 
 Option 3 would have unwound [dec.2026-10-28.prototype-is-the-target](dec.2026-10-28.prototype-is-the-target.md), which named Add a stakeholder in its own question and chose to write every such control as a target. It was not taken, so that decision stands untouched.
 
-The action stays `ours: no-code-yet`. This decision settles the shape a stakeholder is stored in, not that the control is built. Where the stored place is `n/a` on the Deal Team tab today remains the honest state of the code: `obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today` keeps its `today` status and now names the shape that replaces it.
+The action stays `ours: no-code-yet`. This decision settles the shape a stakeholder is stored in, not that the control is built.
+
+**What `changes` gained on 2026-10-30.** `obj-lb-request.add-stakeholder.t.tab` and
+`obj-lb-request.add-stakeholder.t.add` are now in the list, for the same reason as on the follow
+page: both named this decision already, so nothing blocked, and the list therefore did not show that
+the Deal Team tab and the button that would add somebody to it are reached by this decision. Reading
+them again first was worth it on the tab, whose words have changed under it: the tab now lists a real
+deal team, each entry with the part that person plays, taken from the list the request itself keeps
+rather than from the record per person chosen above. So the tab carries the part a person plays, which
+is the half of this decision that survived, in the store that replaced the half that did not. Where the stored place is `n/a` on the Deal Team tab today remains the honest state of the code: `obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today` keeps its `today` status and now names the shape that replaces it.
 
 The standing authority for an answer of this kind is [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).

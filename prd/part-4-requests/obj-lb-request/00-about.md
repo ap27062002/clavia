@@ -8,14 +8,38 @@ stored_as: OBJ_lb_request
 parent: none
 held_by: []
 runs: yes
-status: draft
+status: removed
 old_ids: [obj-lb-request.r.history-keeps-a-name-until-erasure, obj-lb-request.x.names-erased-at-the-end, obj-lb-request.keep.until-the-period-ends, obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.x.free-text-masked-names-stay]
 ---
 
 # Request
 
 ## 1. What it is
-One ask from the business to legal, stored as a row with a number people say out loud, a stage, an owner, a due date and a status. Every Intake screen reads it, and the five intake automations are the only things that write it. Its documents, its activity thread and its approvals are separate records that point back at it.
+**Read this first: nothing on this page has been deleted.** The object is still in the repo, at
+the same version every row below quotes (`be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:6 "version"`,
+which reads 2), and so are all five automations that write it. One thing changed, and only one: the
+Intake screens stopped reading this object. They read `legal_request` through an adapter now
+(`fe:data/intakeRecords.ts:5 "LB-72: requests, their activity and their documents are read from the agent team"`)
+and write through the `Legal Intake | …` set
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`). Deleting the old
+automations is a separate ticket that has not run
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So `status: removed` here means **this is not the record Intake keeps now** — not "these files are
+gone". Somebody who greps the repo will find `OBJ_lb_request_2.json` exactly where this page says it
+is. That is expected and is not the book being out of date. What Intake keeps now is on the
+`legal-request` pages, under chg.2026-10-29.intake-moves-to-legal-objects.
+
+Rules below that still read `status: decided` are not descriptions of this layer: they are what a
+person decided the product owes, and a refactor does not unmake that. Each outlives the object and is
+owed a new id under the `legal_*` action that now holds its subject; until those are written these
+rows are the book's only statement of them.
+
+What this row held, while Intake kept it: one ask from the business to legal, with a number people
+said out loud, a stage, an owner, a due date and a status. Every Intake screen read this row until
+2026-10-29, and the five intake automations were the only things that ever wrote it. Its documents,
+its activity thread and its approvals were separate records pointing back at it. What a request is
+now, rather than what it was stored in here, is the `legal-request` page.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
@@ -188,7 +212,7 @@ ears: ubiquitous
 uses: [obj-lb-request.c.may-touch, obj-lb-request.f.submitter]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.x.no-member-row, obj-lb-request.lb-intake-change-status.x.link-guesser-refused]

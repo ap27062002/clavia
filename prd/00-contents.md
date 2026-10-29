@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 4 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 6 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -62,6 +62,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 5 | 0 | 0 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 2 |
 
+## part-3-templates
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [The template library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 0 |
+| [Kinds of template](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | draft | 0 | 0 | 0 |
+| [Template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 2 |
+
 ## part-4-requests
 
 | page | id | kind | status | rules | open | questions |
@@ -72,21 +80,44 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
-| [Request activity kinds](part-4-requests/kinds-request-activity-kind.md) | kind.obj-lb-request-activity-kind | kinds | draft | 0 | 0 | 2 |
-| [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | draft | 0 | 0 | 0 |
-| [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | draft | 0 | 0 | 0 |
-| [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | draft | 0 | 0 | 0 |
-| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 4 | 0 | 9 |
+| [What one line of a request's story is](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
+| [Kinds of document on a request](part-4-requests/kinds-legal-document-kind.md) | kind.legal-document-kind | kinds | draft | 0 | 0 | 0 |
+| [Who handles a request](part-4-requests/kinds-legal-request-handling.md) | kind.legal-request-handling | kinds | draft | 0 | 0 | 0 |
+| [Whose paper the work starts on](part-4-requests/kinds-legal-request-paper.md) | kind.legal-request-paper | kinds | draft | 0 | 0 | 0 |
+| [The five paths a request can be on](part-4-requests/kinds-legal-request-pipe.md) | kind.legal-request-pipe | kinds | draft | 0 | 0 | 0 |
+| [Where an ask reached legal from](part-4-requests/kinds-legal-request-source.md) | kind.legal-request-source | kinds | draft | 0 | 0 | 0 |
+| [Kinds of work legal is asked for](part-4-requests/kinds-legal-request-type.md) | kind.legal-request-type | kinds | draft | 0 | 0 | 0 |
+| [Which side a request is waiting on](part-4-requests/kinds-legal-request-waiting-on.md) | kind.legal-request-waiting-on | kinds | draft | 0 | 0 | 0 |
+| [Request activity kinds](part-4-requests/kinds-request-activity-kind.md) | kind.obj-lb-request-activity-kind | kinds | removed | 0 | 0 | 2 |
+| [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
+| [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
+| [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
+| [Activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 8 | 0 | 5 |
+| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
+| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 21 | 0 | 3 |
+| [Comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 4 | 0 | 7 |
+| [Document on a request](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 0 | 0 | 8 |
+| [Request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 4 | 0 | 7 |
+| [Build the draft request behind a Submit with AI chat, a turn at a time](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 11 | 0 | 0 |
+| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 9 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 0 | 2 |
 | [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 0 | 3 |
 | [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | draft | 3 | 0 | 3 |
-| [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | draft | 18 | 0 | 4 |
-| [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | draft | 7 | 0 | 2 |
-| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | draft | 11 | 0 | 4 |
-| [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | draft | 11 | 0 | 6 |
-| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | draft | 8 | 0 | 5 |
-| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | draft | 20 | 0 | 6 |
+| [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | removed | 18 | 0 | 4 |
+| [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | removed | 7 | 0 | 2 |
+| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | removed | 11 | 0 | 4 |
+| [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | removed | 11 | 0 | 6 |
+| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 5 |
+| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 20 | 0 | 6 |
+
+## part-9-settings
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
+| [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
+| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 19 | 0 | 1 |
 
 ## screens
 

@@ -1,0 +1,621 @@
+---
+id: legal-activity
+kind: thing
+title: Activity
+part: part-4-requests
+features: [feat.intake-work, feat.intake-requester-view, feat.intake-triage]
+stored_as: legal_activity
+parent: none
+held_by: []
+runs: no
+status: draft
+old_ids: []
+---
+
+# Activity
+
+## 1. What it is
+One line of a request's history: who did or said what, and when
+(`be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history: who did or said what, when."`).
+This is the thread the Intake screens read and write today, and a request's whole history is these
+rows and nothing else. A row is written once and never changed: of the eighteen saved automations
+that name this object, every write node creates a row and none updates or deletes one, so the thread
+only grows and the thing carries no state of its own.
+
+The same table also holds the thread of a contract review, through `contractId`. Those rows are
+written by the three Contracts review runs, which set the contract **and** the request on the same
+row — so unlike the superseded `OBJ_lb_request_activity`, a row here may name both owners at once
+(`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:2016 "contractId"`).
+
+**Nothing on the stored object is required.** Its schema declares `"required": []`, so every one of
+the fourteen fields below may be absent on a stored row, and the screen that draws the thread fills
+each gap with a default of its own
+(`be:entities/ENTITY_TYPE/legal_activity_1.json:260 "required"` and
+`fe:data/intakeRecords.ts:825 "const ev = row.ev ?? 'event'"`). That is why the "required" column
+reads `no` on every row.
+
+Three of the fourteen fields are written by nothing saved, and they are called out where they sit:
+`msg` (read by the screen, written by no automation), `mentions` (written in a shape the object does
+not declare) and `via` (declared with no list of allowed channels and passed straight through).
+
+## 2. Fields
+| id | name | stored as | type | required | personal | holds ids of | meaning | source |
+|---|---|---|---|---|---|---|---|---|
+| legal-activity.f.request | request | `requestId` | id | no | no | legal-activity.l.request | the request the row sits on. The store declares the foreign key and then switches the constraint off, so a row may name a request that does not exist. Every read of a thread filters on this field alone | be:entities/ENTITY_TYPE/legal_activity_1.json:63 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_activity_1.json:65 "foreignKeyConstraintEnforced" · fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'" |
+| legal-activity.f.who | person | `who` | json | no | yes | legal-activity.l.who | who the row is recorded as, copied into the row as an object of `userId`, `name`, `email` and `team`. It is a copy and not a pointer: deleting or renaming a member row reaches none of it. It is marked personal because two of those four keys are a person's own full name and their own email address, both held in clear. A run the agent made writes `name: 'Clavia'` with the signed-in person kept underneath in `onBehalfOf`, and the Contracts review runs write a name and an email with no `userId` at all | be:entities/ENTITY_TYPE/legal_activity_1.json:67 "who" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "Map me = [userId: meId, name: meName, email: meEmail]" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "[name: 'Clavia', agent: true, onBehalfOf: me]" · be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:2016 "contractId" |
+| legal-activity.f.ev | event | `ev` | choice | no | no | n/a: not an id | which kind of line the row is. The closed list, and which automation writes each value, is kind.legal-activity-ev; the list is not repeated here. The store declares it as a single-select with its values in a `oneOf`, and the screen maps each one onto the kind it draws | be:entities/ENTITY_TYPE/legal_activity_1.json:86 "ev" · be:entities/ENTITY_TYPE/legal_activity_1.json:93 "oneOf" · fe:data/intakeRecords.ts:652 "legal_activity.ev → the kind our Activity list draws." |
+| legal-activity.f.what | what | `what` | text | no | yes | n/a: not an id | the one line the thread shows — **and, on a reply or an internal note, the typed words themselves.** `Legal Intake \| Add Note` puts the message straight into this field rather than into `msg`, and the screen reads it back as the message body for exactly those two kinds. So this field holds free text a person typed, which is why it is marked personal. On every other kind it is a sentence the automation composed, and those sentences name people too: a new title, an assignee's name, a counterparty's name, or the first 140 characters of a comment with the name of whoever was mentioned in front of it | be:entities/ENTITY_TYPE/legal_activity_1.json:143 "textarea" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note', what: text" · fe:data/intakeRecords.ts:844 "message_body: said ? row.what : row.msg?.body," · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:272 "'assigned this to ' + aname" |
+| legal-activity.f.internal | internal | `internal` | bool | no | no | n/a: not an id | whether the line stays inside legal. It is the whole of the line between what legal says to itself and what the person who asked may read: the screen shows a row to the requester only when this field is exactly `false`, so a row that leaves it unset is kept inside legal by default. Only `Legal Intake \| Add Note` writes it, as the opposite of "is this a reply", so today a reply is the only kind that ever reaches the requester. See legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not for what it should be, and legal-activity.c.requester-may-see for the test | be:entities/ENTITY_TYPE/legal_activity_1.json:146 "internal" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply" · fe:data/intakeRecords.ts:849 "portal: row.internal === false," |
+| legal-activity.f.via | channel | `via` | text | no | no | n/a: not an id | the channel a reply went out on. The store declares it as a plain searchable string with **no list of allowed values** — the seven-channel check the superseded composer enforced did not come across — and the one automation that writes it passes through whatever the caller sent, only requiring that the row be a reply | be:entities/ENTITY_TYPE/legal_activity_1.json:152 "via" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "if (reply && str(p.via)) a.via = str(p.via)" |
+| legal-activity.f.to | to | `to` | text | no | yes | n/a: not an id | who a reply is addressed to, as the caller passed it. It is a person's handle held as text, which is why it is marked personal; nothing checks it against anything, and it is written only on a reply. It is never masked and never erased — see legal-activity.r.a-thread-row-is-kept-whole-and-for-ever | be:entities/ENTITY_TYPE/legal_activity_1.json:159 "to" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "if (reply && str(p.to)) a.to = str(p.to)" |
+| legal-activity.f.ref | reference | `ref` | json | no | no | legal-activity.l.document | the document and version the line is about, as an object of `docId` and `v`. `Legal Intake \| Change Comment` fills it from the document row it just read, and `Legal Intake \| Add Note` fills it from whatever the caller passes. What `docId` names is not settled on the record itself — see legal-activity.l.document and q.legal-activity-ref-docid-target | be:entities/ENTITY_TYPE/legal_activity_1.json:166 "ref" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "ref: [docId: doc.id, v: v]" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "a.ref = [docId: str(ref.docId)" |
+| legal-activity.f.msg | message | `msg` | json | no | yes | n/a: keys are subject and body, neither an id | a subject line and a message body, as an object of `subject` and `body`. It is marked personal because `body` is free text a person wrote. **No saved automation writes it.** The field is declared on the object and the screen reads both keys back, but not one of the eighteen automations that name this object sets either — the words of a reply or a note go into legal-activity.f.what instead. So the field is a declared, read, unwritten shape; see legal-activity.conflict.msg-is-read-but-nothing-writes-it | be:entities/ENTITY_TYPE/legal_activity_1.json:179 "msg" · fe:data/intakeRecords.ts:843 "message_subject: row.msg?.subject," · fe:data/intakeRecords.ts:124 "msg?: { subject?: string; body?: string }" |
+| legal-activity.f.rule | rule | `rule` | text | no | yes | n/a: not an id | the routing sentence that explains the assignment the line records, built by joining words. When the matched rule names an owner the sentence ends with that person's own full name, which is why it is marked personal. It is the hardest place a name sits, because it is words and not a field: an erase that blanked a column would walk straight past it. Only `Legal Intake \| Create Request` writes it | be:entities/ENTITY_TYPE/legal_activity_1.json:192 "rule" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "ev: 'clavia', rule: ruleLine" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "assigned this to ' + assigneeName + ' using the" |
+| legal-activity.f.attachments | attachments | `attachments` | json | no | no | n/a: keys are name, source, sourceType, fileType, mimeType, size and url, none an id | the files the line carries, each with a name, a source, a type, a size and a URL. `Legal Intake \| Add Note` keeps only the entries that have a name, and the screen shows the names alone and drops everything else about each file | be:entities/ENTITY_TYPE/legal_activity_1.json:199 "attachments" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "List att = asList(p.attachments).collect { asMap(it) }.findAll { str(it.name) }" · fe:data/intakeRecords.ts:846 "links: (row.attachments ?? []).flatMap((a) => (a?.name ? [a.name] : []))," |
+| legal-activity.f.mentions | mentions | `mentions` | list | no | yes | n/a: a list of plain strings as the object declares it, and a list of people as the automations write it; the disagreement is legal-activity.conflict.mentions-is-a-list-of-people, not a link row | the people a line names. It is marked personal because what is actually stored there is a person's own name beside their id. The object declares a list of plain strings; `Legal Intake \| Add Note` and `Legal Intake \| Change Comment` both write a list of objects, each kept only if it has an id or a name. The screen's own row shape does not read the field at all, so nothing in the app shows what is in it. The PM settled what the box offers and that the person named is told (`pm:answers.md:69 "the name is stored, and the person named is told"`); what shape the record holds is not settled — see q.legal-activity-mentions-shape | be:entities/ENTITY_TYPE/legal_activity_1.json:231 "mentions" · be:entities/ENTITY_TYPE/legal_activity_1.json:235 "string" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "mentions: asList(p.mentions).collect { asMap(it) }" · fe:data/intakeRecords.ts:114 "export interface LegalActivityRow {" |
+| legal-activity.f.at | when | `at` | date | no | no | n/a: not an id | the moment the line was written, in epoch milliseconds from the server's own clock. It is the first key the thread is ordered by, and with the row's own id it is the whole of the order — there is no order number on this object. See legal-activity.r.ordered-by-time-then-row-id | be:entities/ENTITY_TYPE/legal_activity_1.json:238 "at" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "def nowMs = { System.currentTimeMillis() }" · fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'" |
+| legal-activity.f.contract | contract | `contractId` | id | no | no | legal-activity.l.contract | the contract review the line belongs to. The store's own help text says it is set when the activity belongs to a contract review, and the three Contracts review runs set it — on the same row as the request, so a review line has two owners rather than one. The Intake screens never read it: the row shape they are handed ends without it | be:entities/ENTITY_TYPE/legal_activity_1.json:246 "contractId" · be:entities/ENTITY_TYPE/legal_activity_1.json:255 "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:2016 "contractId" · fe:data/intakeRecords.ts:126 "attachments?: LegalFileRef[]" |
+
+## 3. States
+None: an activity line has no state. Across the eighteen saved automations that name this object,
+every write node is a create and not one is an update or a delete
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record"`),
+and the object keeps no versions
+(`be:entities/ENTITY_TYPE/legal_activity_1.json:398 "versioningEnabled"`). `internal` is written once
+with the line and is a field above, not a state.
+
+## 4. Part-way states
+None: a line is one finished entry and keeps nobody inside anything. Where a request is held, and
+on whom, is stored on the request and not here — this object declares fourteen fields and not one of
+them is a place somebody sits
+(`be:entities/ENTITY_TYPE/legal_activity_1.json:15 "columnCounts"`).
+
+## 5. Part-way things that reach it
+None: this thing has no part-way state, so nothing reaches one through it.
+
+## 6. Links it stores
+| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| legal-activity.l.request | legal-request | `requestId` | one | foreign key | id only | cascade legal-activity.r.a-request-delete-takes-the-whole-thread | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one | n/a: an activity line is never copied; every write to this object builds a fresh row from fresh values | be:entities/ENTITY_TYPE/legal_activity_1.json:63 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_activity_1.json:65 "foreignKeyConstraintEnforced" · be:entities/ENTITY_TYPE/legal_activity_1.json:287 "request_at" |
+| legal-activity.l.who | unknown | `who.userId` | one | nothing | id only | unknown q.legal-activity-who-userid-target | unknown q.legal-activity-who-userid-target | unknown q.legal-activity-who-userid-target | n/a: an activity line is never copied | be:entities/ENTITY_TYPE/legal_activity_1.json:72 "userId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:272 "who: [userId: userId, name: userName]" |
+| legal-activity.l.document | unknown | `ref.docId` | one | nothing | id only | unknown q.legal-activity-ref-docid-target | unknown q.legal-activity-ref-docid-target | unknown q.legal-activity-ref-docid-target | n/a: an activity line is never copied | be:entities/ENTITY_TYPE/legal_activity_1.json:171 "docId" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "ref: [docId: doc.id, v: v]" |
+| legal-activity.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page is not written this run | `contractId` | one | foreign key | id only | n/a: contracts belong to part-7-contracts and no action in this run deletes one | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: an activity line is never copied | be:entities/ENTITY_TYPE/legal_activity_1.json:255 "ENTITY_ID:OBJ_lb_contract" · be:entities/ENTITY_TYPE/legal_activity_1.json:257 "foreignKeyConstraintEnforced" · be:entities/ENTITY_TYPE/legal_activity_1.json:301 "contract_at" |
+
+## 7. Points at me
+Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md).
+
+**Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
+
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+
+<!-- made by build.py: end -->
+
+## 8. Conditions
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| legal-activity.c.requester-may-see | the person who asked may see the line | the line's `internal` is exactly `false`. There is no second test: a line that leaves the field unset is not shown, and no code asks who is reading | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply" · fe:data/intakeRecords.ts:849 "portal: row.internal === false," |
+
+## 9. Always-true rules
+
+#### legal-activity.r.written-once · The thread only grows
+**The system shall** create each activity line and then leave it alone, never updating a field of one and never taking one away, so what a thread showed yesterday is what it shows today.
+
+```rule
+id: legal-activity.r.written-once
+ears: ubiquitous
+uses: [legal-activity.f.at, legal-activity.f.what]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [legal-activity.x.written-once]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:497 "storage_by_unifyapps_create_record"
+  - be:entities/ENTITY_TYPE/legal_activity_1.json:398 "versioningEnabled"
+```
+
+Eighteen saved automations name this object. Every one of them either creates a row or fetches rows;
+not one updates a row and not one deletes a row. The two quoted above are the write nodes of
+`Legal Intake | Add Note` and `Legal Intake | Change Comment`.
+
+#### legal-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round
+**When** a thread is read, **the system shall** sort on `at` first and on the row's own id second, and **shall** store nothing that says which of two writes landed first — so the same thread always comes back in the same sequence, while two lines sharing a millisecond may be shown the wrong way about.
+
+```rule
+id: legal-activity.r.ordered-by-time-then-row-id
+ears: event
+uses: [legal-activity.f.at]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-10-29.thread-order-is-time-then-row-id
+questions: []
+examples: [legal-activity.x.ordered-by-time-then-row-id]
+proofs: []
+sources:
+  - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
+  - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
+  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
+  - fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"
+```
+
+**This object is where the ordering fact now lives.** There is no order number on `legal_activity`
+to sort on first, so the clock is the first key and the row's own id is the tiebreak — the two the
+read actually asks for. The store keeps an index on the request and the clock together for exactly
+this read (`be:entities/ENTITY_TYPE/legal_activity_1.json:287 "request_at"`).
+
+**The clause about one millisecond is the decision speaking, not a hedge on it.** Two promises have
+to be told apart. The weaker one holds: because the row id settles every tie and settles it the same
+way each time, no line ever swaps places between one load and the next. The stronger one does not:
+inside a single millisecond the sequence shown owes nothing to which write arrived, since a row id
+is a handle the store hands out and carries no account of when it did. The PM asked for that said
+out loud (`pm:answers.md:31 "the book says so rather than pretending otherwise"`), and because this
+object is where a request's whole past is kept (legal-activity.r.written-once), the flaw is in the
+kept record and not only in the drawing of it. It cannot be put right afterwards either: lines are
+landing now with nothing of the kind stored, so adding a counter later would start from the day it
+was added.
+
+#### legal-activity.r.the-thread-must-page-to-its-end · A thread is read a page at a time until it runs out, and the newest page comes first
+**When** a request's thread is read, **the system shall** hand back one page after another until the thread is exhausted, the newest page first, so that no line of it is beyond reach however many lines a request gathers.
+
+```rule
+id: legal-activity.r.the-thread-must-page-to-its-end
+ears: event
+uses: [legal-activity.f.request, legal-activity.f.at]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.x.the-thread-must-page-to-its-end]
+proofs: []
+sources:
+  - pm:answers.md:41 "page through the whole timeline, newest page first"
+  - pm:answers.md:41 "so nothing is ever out of reach"
+```
+
+**This is a ruling the re-point did not meet, and it is unmet by exactly the margin it was unmet by
+before.** The PM settled it on 2026-10-29 against the old table, and the question it answers,
+q.obj-lb-request-activity-read-cap, was asked about a read that stopped at two hundred lines in
+their oldest order. The read of this object does the same thing: one request, one ask, a ceiling of
+two hundred (`fe:data/intakeRecords.ts:1036 "const ACTIVITY_LIMIT = 200"`,
+`fe:data/intakeRecords.ts:1050 "limit: ACTIVITY_LIMIT,"`), climbing from the oldest line upward
+(`fe:data/intakeRecords.ts:1047 "{ field: 'properties.at', order: 'ASC' },"`). So the rule above
+says what must happen, and nothing in the code yet does it.
+
+**Which way it fails matters, and it is the worse way.** Because the ask climbs rather than
+descends, the two hundred it returns are the two hundred oldest, and everything a request has
+gathered since is what disappears — the newest reply, the last status move, the note somebody is
+waiting on. The function the screens call takes no page or offset argument, and the three screens
+that call it read its rows and nothing else, so there is no second ask that could fetch the rest.
+Nothing caps the writing either: every note, reply, document version and status change appends a
+line, and no automation prunes or counts them. A long request therefore crosses the line quietly,
+and the screen gives no sign that it has.
+
+**It is recorded here as a ruling with a gap under it, and not as a rule the code keeps.** A read
+cap in code is a bug candidate rather than a product rule, so the two hundred is not written up as
+behaviour the product promises; `f.activity-read-caps-at-200-oldest-first` in
+`prd-work/findings.md` is the row the developers work from. What this object owes the PM's answer is
+the ruling itself, carried by a live rule on a live page, which is what the block above is.
+
+#### legal-activity.r.a-thread-row-is-kept-whole-and-for-ever · A thread line is kept whole and for ever: nothing is masked, swept or erased
+**The system shall** keep every activity line, and every word in it, for as long as its request, which is for ever: no line is swept away at any date, nothing in one is masked at any point, and no name is ever taken out — so every typed message, every addressed handle, every person's full name and email address, and every routing sentence reads back exactly as it was written.
+
+```rule
+id: legal-activity.r.a-thread-row-is-kept-whole-and-for-ever
+ears: ubiquitous
+uses: [legal-activity.f.who, legal-activity.f.what, legal-activity.f.to, legal-activity.f.msg, legal-activity.f.rule, legal-activity.f.mentions]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-29.nothing-is-masked-access-is-the-protection
+questions: []
+examples: [legal-activity.x.a-thread-row-is-kept-whole-and-for-ever]
+proofs: []
+sources:
+  - pm:answers.md:26 "kept for ever and nothing sweeps them away"
+  - pm:answers.md:34 "nothing takes a name out: it stays"
+  - pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"
+```
+
+Two decisions carry this between them and both are the same person's, hours apart.
+dec.2026-10-29.kept-for-ever-and-only-free-text-masked settled the keeping half — for ever, with
+nothing sweeping a line away — and that half stands.
+dec.2026-10-29.nothing-is-masked-access-is-the-protection then took the masking half away: there is
+no masking anywhere now, the PM having judged it the wrong instrument and put the weight on reach
+instead. Of the six personal fields on this object — a person's name and email inside `who`, the
+typed words in `what`, the handle in `to`, the body inside `msg` and the names inside `mentions` —
+not one has an operation that could take it out, and the PM said plainly that none is to be built
+(`pm:answers.md:34 "nothing takes a name out: it stays"`).
+
+**The code was never going to do otherwise.** Nothing on disk masks a value, nothing sweeps a line
+at a date and nothing blanks a name, so permanence here is as much the default as the choice.
+
+**And the protection chosen instead does not exist on this object.** The PM made access the whole of
+it (`pm:answers.md:36 "Who may reach a request is the protection"`), and neither side of this thread
+has a boundary: the read filters on the request id alone and resolves nobody
+(`fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'"`), and the writing automation
+writes without ever reading the request it writes on, leaving it nothing to measure a caller against
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"` is its only
+check before the write). What the protection must be is settled —
+dec.2026-10-29.only-people-on-the-request-may-post chose that only the people on a request may post
+to it — and what exists is nothing. Those two gaps are `f.requester-view-leaks-every-request` and
+`f.add-note-is-not-gated` in `prd-work/findings.md`, open findings for the developers rather than
+rules.
+
+#### legal-activity.r.a-request-delete-takes-the-whole-thread · Deleting a request takes its whole thread with it
+**When** a request is deleted, **the system shall** take every activity line on it away for good in the same run, so no line is left naming a request that has gone.
+
+```rule
+id: legal-activity.r.a-request-delete-takes-the-whole-thread
+ears: event
+uses: [legal-activity.f.request]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-activity.x.a-request-delete-takes-the-whole-thread]
+proofs: []
+sources:
+  - pm:answers.md:8 "take the request, its thread, its documents and their versions away for good at once"
+  - pm:answers.md:27 "the decision stands and the code is wrong"
+```
+
+**This is a target, and the code on the new layer does the opposite.** `Legal Intake | Update Field`
+has a `removed` case whose own comment calls it a soft delete the list stops showing, with `false`
+as the toast's Undo
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:272 "set('removed', rm); act(rm ? 'deleted this request' : 'restored this request', 'event')"`),
+and no automation on disk deletes an activity line at all. The PM was shown that gap and settled it
+on 2026-10-29 the other way: the decision stands, the code is wrong, and closing it is the
+developers' work and not a change to the decision
+(`pm:answers.md:27 "This is a gap for the developers to close, not a change to dec.2026-10-28.delete-is-a-hard-delete"`).
+So this rule is what the app must do; it is not what runs today, which is why its sources are the
+PM's rows and not code.
+
+#### legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not · A status line reaches the person who asked; the note typed with it does not
+**When** a line is written on a request, **the system shall** mark a status move so the person who asked can see it, and **shall** keep an internal note off their page — so the requester follows what happened to their request without reading what legal said to itself.
+
+```rule
+id: legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not
+ears: event
+uses: [legal-activity.f.internal, legal-activity.f.ev]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.x.a-status-row-reaches-the-requester-and-a-note-does-not]
+proofs: []
+sources:
+  - pm:answers.md:40 "yes for the move, no for the note"
+  - pm:answers.md:40 "a status row stays marked for the requester and the note the lawyer typed with it is kept off it"
+```
+
+**The code marks neither half the way this says.** `internal` is written by exactly one automation,
+`Legal Intake | Add Note`, as the opposite of "is this a reply"
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"`). Every
+other writer — the status moves and assignments of `Legal Intake | Update Field`, the submit and
+routing lines of `Legal Intake | Create Request`, the deal-team lines, the document and review lines
+— leaves the field unset, and the screen shows a line only when it is exactly `false`
+(`fe:data/intakeRecords.ts:849 "portal: row.internal === false,"`). So the note half is honoured by
+accident and the status half is not honoured at all: **a reply is the only kind of line that ever
+reaches the person who asked.** That is a developer gap against this rule, not a reason to reword it.
+
+#### legal-activity.r.two-writes-never-lose-one-anothers-row · Two runs writing at once never lose one another's line, and what shape the handle takes is the store's own business
+**The system shall** give every activity line a handle of its own that no other line can take, so that two runs writing in the same moment never lose one another's row, and **shall** leave how that handle is made to whoever builds the store.
+
+```rule
+id: legal-activity.r.two-writes-never-lose-one-anothers-row
+ears: ubiquitous
+uses: [legal-activity.f.request, legal-activity.f.at]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.x.two-writes-never-lose-one-anothers-row]
+proofs: []
+sources:
+  - pm:answers.md:46 "what the product needs is that two runs can never lose one another's row"
+  - pm:answers.md:46 "the shape of the key is the developers' call"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record"
+```
+
+**The record moved; the requirement did not.** The PM settled this on 2026-10-29 against the
+superseded thread, whose key was a string three different runs composed three different ways, and
+they split the answer in two: the shape was handed to the developers, and the one thing the product
+asked for was kept: a line written at the same moment as another must still be there afterwards. This object has no composed key
+and no key column of any kind, so there is no shape left to choose; every write is a create and the
+store hands the row its own handle. The requirement is therefore met, and met by the store rather
+than by anything this book asks a run to do. The id is a new one because the old one named the
+retired record's key, and the ruling only travels with a row that quotes it.
+
+**What this rule does not cover is the order number**, which the same answer deliberately left out
+and which the PM then settled separately the same day: no counter at all, the clock first and the
+row's own id second. That is legal-activity.r.ordered-by-time-then-row-id, and the retired ruling
+about a store-issued order number is recorded as history on the superseded post page.
+
+#### legal-activity.r.a-name-in-the-words-is-findable-by-nothing · A name in the line's own words is marked by nothing and reachable by nothing
+**The system shall** keep every name an activity line carries, masking none of it and erasing none of it, and **shall not** promise that a name composed into the line's own words can be found: a mark on a field reaches the field and not a name inside its text.
+
+```rule
+id: legal-activity.r.a-name-in-the-words-is-findable-by-nothing
+ears: ubiquitous
+uses: [legal-activity.f.what, legal-activity.f.who, legal-activity.f.to, legal-activity.f.rule]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.x.a-name-in-the-words-is-findable-by-nothing]
+proofs: []
+sources:
+  - pm:answers.md:68 "a name written into the description line sits in free text that no operation can find"
+  - pm:answers.md:68 "the separate name fields are at least marked personal and locatable"
+```
+
+**This is the PM's ruling of 2026-10-29, carried onto the record Intake writes now.** It was given
+about the superseded thread's description line, where what was at issue was whether a person's name
+could land in words that nothing marks. The line in question here is legal-activity.f.what, and the
+answer holds with one change in the book's favour: `what` is marked personal on this record, because
+`Legal Intake | Add Note` puts a typed reply or note straight into it, which the retired column never
+held. That mark sits on the field and not on the name, so what the PM put on the record is unchanged
+— a name composed into a sentence is free text, and no operation can pick it out of one.
+
+**Which runs put a name in those words is not a corner.** An assignment line ends with the owner's
+name, a counterparty change carries the other side's name, and a comment line carries the name of
+whoever was mentioned in front of the first 140 characters. Nothing masks and nothing erases
+anything on this object at all (legal-activity.r.a-thread-row-is-kept-whole-and-for-ever), so a name
+in those words is permanent as well as unreachable. The rule says so rather than leaving a reader to
+infer it from the field marks, which is the one thing the PM asked for when they handed the shape over.
+
+```example
+id: legal-activity.x.written-once
+rules: [legal-activity.r.written-once]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has one line that says Ana added an internal note
+when: Ana adds a second note, and a lawyer then moves the request to Negotiation
+then:
+  - the first line is unchanged, word for word
+  - two more lines are added after it
+  - nothing anywhere rewrites or removes the first line
+proof: none
+```
+
+```example
+id: legal-activity.x.ordered-by-time-then-row-id
+rules: [legal-activity.r.ordered-by-time-then-row-id]
+case: same-time
+states: []
+given:
+  - RQ-1052's thread has an internal note from Ana and a reply from Roger, both written in the same millisecond
+  - Roger's reply answers Ana's note, so Ana's was written first
+when: a lawyer opens the Activity tab, closes it and opens it again
+then:
+  - both reads put the two lines in the same order as each other, because the row id breaks the tie the same way every time
+  - that order may be Roger's reply above Ana's note, which is the wrong way round, and nothing on the page says so
+  - no field anywhere records that Ana's was written first, so the true order cannot be recovered from the thread
+proof: none
+```
+
+```example
+id: legal-activity.x.the-thread-must-page-to-its-end
+rules: [legal-activity.r.the-thread-must-page-to-its-end]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1140 has run for eight months and its thread has two hundred and forty lines
+  - the two most recent are the counterparty's answer and the lawyer's note about it
+when: a lawyer opens the request to find out where it stands
+then:
+  - what must happen is that the two most recent lines are on the first page, and that paging on from there arrives in the end at the oldest line of the two hundred and forty
+  - what happens is that the lines numbered one to two hundred come back, counting from the oldest, and the forty most recent are not among them
+  - the lawyer is given no page control and no warning, so the request reads as though it stopped eight months ago
+proof: none
+```
+
+```example
+id: legal-activity.x.a-thread-row-is-kept-whole-and-for-ever
+rules: [legal-activity.r.a-thread-row-is-kept-whole-and-for-ever]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has a note recorded as Ana Flores with her work email on the row, whose words read "chasing Northwind for the signatory"
+  - it has a routing line whose sentence ends "assigned to Ana Flores", and a reply addressed to Roger
+  - Ana leaves the company a year later and asks to be erased
+when: RQ-1052 is marked done, and then a year passes
+then:
+  - every word of the note still reads back, because nothing is masked at any point
+  - Ana's name and email still read back on the note, her name still reads back inside the routing sentence, and Roger's handle still reads back on the reply
+  - no line is swept away at any date, and Ana's request cannot be met by any operation that exists
+  - anybody who can reach the request id can read all of it, because no code asks who is reading
+proof: none
+```
+
+```example
+id: legal-activity.x.a-request-delete-takes-the-whole-thread
+rules: [legal-activity.r.a-request-delete-takes-the-whole-thread]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has 40 activity lines
+when: a legal admin deletes RQ-1052
+then:
+  - all 40 lines go with it in the same run, and none is left naming RQ-1052
+  - today's code instead sets a flag on the request and leaves all 40 lines stored and readable
+proof: none
+```
+
+```example
+id: legal-activity.x.a-status-row-reaches-the-requester-and-a-note-does-not
+rules: [legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 is in Waiting
+when: a lawyer moves it to Negotiation and types an internal note with the move
+then:
+  - the person who asked sees that the request moved to Negotiation
+  - the person who asked does not see the note
+  - today neither happens: the note is correctly withheld, and the status line is withheld too, because nothing marks it
+proof: none
+```
+
+```example
+id: legal-activity.x.two-writes-never-lose-one-anothers-row
+rules: [legal-activity.r.two-writes-never-lose-one-anothers-row]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has a lawyer posting an internal note and Clavia writing a routing line
+when: both writes land in the same moment
+then:
+  - two lines are stored, each under its own handle, and neither takes the other's place
+  - no run had to work a key out, because the store handed each line its handle as it created it
+  - which of the two reads first is settled by legal-activity.r.ordered-by-time-then-row-id, and no key is involved in it
+proof: none
+```
+
+```example
+id: legal-activity.x.a-name-in-the-words-is-findable-by-nothing
+rules: [legal-activity.r.a-name-in-the-words-is-findable-by-nothing]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has an assignment line whose words read "assigned this to Ana Flores"
+  - the same thread has a reply addressed to Roger, whose handle is in the line's `to` field
+when: Ana leaves and asks to be erased, and somebody goes looking for every place her name is kept
+then:
+  - the handle on the reply and the name inside the person object are both found, because each is a field the record marks personal
+  - the name inside the assignment line's words is found by nothing, because it is part of a sentence and not a value
+  - nothing masks either and nothing takes either out, so both stay for as long as the request does
+proof: none
+```
+
+## 10. Actions
+| verb | action | source |
+|---|---|---|
+| create | legal-activity.legal-intake-add-note | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:307 "legal_activity" |
+| update | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:321 "storage_by_unifyapps_update_record_fields_by_id" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:333 "legal_request" |
+| delete | n/a: no action of this thing deletes a line. The only thing that should take one away is the cascade from a request delete, legal-activity.r.a-request-delete-takes-the-whole-thread, and no code on disk performs it | be:entities/ENTITY_TYPE/legal_activity_1.json:398 "versioningEnabled" |
+| archive | n/a: no archive. The evidence is an absence: the stored object declares a line as one finished entry, and no node in any of the eighteen automations does anything but create or fetch, so there was no code path to search for | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history: who did or said what, when." · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record" |
+| restore | n/a: nothing to restore, for the same absence as the archive row: no code path takes a line away, so there is none to put back | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history: who did or said what, when." · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record" |
+| move | n/a: a line cannot move to another request; `requestId` is written with the line and never updated | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "Map a = [requestId: str(p.id)" |
+| copy | n/a: never copied. An absence again: every write to this object builds a fresh row from fresh values, and no code path was found that reads one line to write another | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history: who did or said what, when." · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record" |
+| merge | n/a: never merged. An absence again: the declared description gives a line one request and one moment, and no code path was found that folds two lines into one | be:entities/ENTITY_TYPE/legal_activity_1.json:18 "One line of a request's history: who did or said what, when." · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:293 "storage_by_unifyapps_create_record" |
+
+**Why the second row is `update` and not a second `create`.**
+legal-activity.legal-intake-update-field alters a field of a request and leaves a line here as the
+account of having done so. Its verb belongs to the record it changes, not to the account it writes,
+and the account is what legal-activity.history.thread already records. Read from this object's own
+side, nothing updates a line at all: of the saved automations that name it, every write node is a
+create and every other node only fetches.
+
+**One automation that writes lines here has no row in this table, because nothing calls it.**
+`Legal Intake | Change Deal Team` (`6add009bf14ba609d4f885d9`) puts a person on a request's deal
+team or takes them off again, and writes a line here each time. No callable the frontend imports
+declares it, and in the platform's own wiring graph it is only ever the `from` end of an edge, so no
+screen and no other automation can reach it. An action nobody can start is not a page: it has a
+not-written row on part-0-front/features.md. The full reading of it is kept in
+`prd-work/notes/uncalled-legal-automations.md`, whole, against the day a caller arrives.
+
+More saved automations create lines here than this part owns: the document set, the three contract
+review runs and the assistant's turn handlers. None of them is an Intake action. The document ones
+fall under dec.2026-10-28.intake-documents-out, the review ones sit in part-7-contracts, and each is
+accounted for on part-0-front/features.md.
+
+## 11. History rule
+| id | action | record written | copies fields | name readable after target delete | kept for | source |
+|---|---|---|---|---|---|---|
+| legal-activity.history.thread | legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note | the activity line itself: this thing **is** the request's history, of a kind from kind.legal-activity-ev | legal-activity.f.who, legal-activity.f.what, legal-activity.f.to, legal-activity.f.rule, legal-activity.f.mentions | yes: a line keeps the copy of the person it was written for — their own name and email address — and keeps a name inside the routing sentence, so all of them read back after the member row behind them is gone. People are copied into the line, not pointed at, so no change to a member row reaches them | for ever: nothing sweeps a line away, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked, and nothing masks or erases anything in one, under dec.2026-10-29.nothing-is-masked-access-is-the-protection. See legal-activity.r.a-thread-row-is-kept-whole-and-for-ever | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_0.json:272 "who: [userId: userId, name: userName]" · be:entities/ENTITY_TYPE/legal_activity_1.json:351 "piiFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool" |
+
+## 12. Keep and erase rule
+| id | rule | duty | source |
+|---|---|---|---|
+| legal-activity.keep.with-request | An activity line lives as long as the request it sits on, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and nothing sweeps a line away. Nothing in one is masked, at completion or ever, because masking was dropped whole under dec.2026-10-29.nothing-is-masked-access-is-the-protection (pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"), and no name is taken out of one, with no erasure path and none to be built (pm:answers.md:34 "nothing takes a name out: it stays"). So the record is complete and permanent: every typed message, every addressed handle, a person's full name and email address copied into the line, and every routing sentence reads back for as long as the line exists. The store marks none of it: `piiFields` and `encryptedFields` are both empty. That is not a gap in itself, because the PM chose it knowingly; the gap is what was chosen instead. The protection is meant to be who may reach a request (pm:answers.md:36 "Who may reach a request is the protection") and it does not exist on either side of this thread — the read resolves nobody (f.requester-view-leaks-every-request) and the writing automation never loads the request it posts on (f.add-note-is-not-gated). The only erasure the book has is a request delete, under dec.2026-10-28.delete-is-a-hard-delete and carried here by legal-activity.r.a-request-delete-takes-the-whole-thread, which reaches a name by destroying the whole request — and no code performs even that yet. | duty.intake-keep-request | be:entities/ENTITY_TYPE/legal_activity_1.json:351 "piiFields" · be:entities/ENTITY_TYPE/legal_activity_1.json:311 "encryptedFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool" · pm:answers.md:34 "nothing takes a name out: it stays" |
+
+## 13. Conflicts
+| id | source a says | source b says | question | source |
+|---|---|---|---|---|
+| legal-activity.conflict.mentions-is-a-list-of-people | the stored object declares `mentions` as a list of plain strings, and that is the shape the record promises | two automations write it as a list of objects, each carrying a person's `userId` and their own `name`, and keep an entry only when one of the two is filled. So a person's name is stored in a shape the object does not declare, in a field the store marks as neither personal nor encrypted, which legal-activity.history.thread then keeps for ever, and which legal-activity.keep.with-request then says is never masked and never erased — and the screen's own row shape does not read the field at all, so nothing in the app would ever show what is in there. The PM settled what the mention box offers and that the person named is told; the shape of the record was not part of that answer | q.legal-activity-mentions-shape | be:entities/ENTITY_TYPE/legal_activity_1.json:235 "string" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "mentions: asList(p.mentions).collect { asMap(it) }" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "List mentions = asList(p.mentions).collect { asMap(it) }" · pm:answers.md:69 "the name is stored, and the person named is told" |
+| legal-activity.conflict.stored-names-reused-with-new-shapes | the superseded `OBJ_lb_request_activity` gave four of these stored names a settled shape: `who` was a single id pointing at a member row, `via` was a closed choice of seven channels the composer refused to go outside, `rule` on the old request was a key pointing at a routing-rule row, and `contractId` was `contract`, an id with a page behind it | this object keeps the four names and changes what each one is. `who` is an embedded object holding a person's id, name, email and team, so the same stored name is a pointer on one object and a copy of a person on the other; `via` is a plain string with no list at all; `rule` is a sentence built by joining words, with a person's name composed into it; and `contractId` points at a thing this book has no page for. A stored name that means two things is read wrong by anybody joining the two layers, and a shape is hard to change once rows exist | q.legal-activity-stored-names-reused | be:entities/ENTITY_TYPE/legal_activity_1.json:67 "who" · be:entities/ENTITY_TYPE/legal_activity_1.json:152 "via" · be:entities/ENTITY_TYPE/legal_activity_1.json:192 "rule" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:75 "ENTITY_ID:OBJ_lb_member" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:131 "via" |
+| legal-activity.conflict.msg-is-read-but-nothing-writes-it | the stored object declares `msg` with a subject and a body, and the screen reads both keys back and draws them as the message of a line | no saved automation writes either key. The words of a reply or a note go into legal-activity.f.what instead, which the same screen then reads as the body for those two kinds — so for every other kind the message is read from a field nothing fills and is always empty. Either the field is dead and should go, or something should be filling it; the code says only that nothing does | q.legal-activity-msg-writer | be:entities/ENTITY_TYPE/legal_activity_1.json:179 "msg" · fe:data/intakeRecords.ts:843 "message_subject: row.msg?.subject," · fe:data/intakeRecords.ts:844 "message_body: said ? row.what : row.msg?.body," · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note', what: text" |
+
+## 14. Open questions
+
+```question
+id: q.legal-activity-who-userid-target
+blocks: [legal-activity.l.who, legal-activity.f.who]
+ask: Every activity line carries `who.userId`, and nothing on the record says which table that id belongs to. The object declares no foreign key on it, the reader could not resolve it, and the automations take it straight from the platform's signed-in user. What does it name, and must a stored one resolve?
+options: [the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it (recommended); the `OBJ_lb_member` row of the person, so a line can be joined back to the legal team's own record; whatever the caller passed, with no target promised and no check]
+recommended: the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it
+default_if_no_answer: the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-ref-docid-target
+blocks: [legal-activity.l.document, legal-activity.f.ref]
+ask: A line may carry `ref.docId` with a version number beside it. The object declares no foreign key on it and the reader could not resolve it. `Legal Intake | Change Comment` fills it from the `legal_document` row it has just read, which is evidence but not a promise; `Legal Intake | Add Note` fills it from whatever the caller passes, unchecked. What does it name?
+options: [a `legal_document` row, which is what Change Comment puts there (recommended); a version of a document rather than the document itself, with `v` naming the version inside it; anything the caller passes, with no target promised]
+recommended: a `legal_document` row, which is what Change Comment puts there
+default_if_no_answer: a `legal_document` row, which is what Change Comment puts there
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-mentions-shape
+blocks: [legal-activity.conflict.mentions-is-a-list-of-people, legal-activity.f.mentions, legal-activity.history.thread, legal-activity.keep.with-request]
+ask: The stored object declares `mentions` as a list of plain strings; two automations write a list of objects holding a person's id and their own name. So a person's name is kept in an undeclared shape, in a field the store marks as neither personal nor encrypted, for ever and with nothing masked or erased — and nothing in the app reads it back. What should a mention store on an activity line?
+options: [the person's id only, so the name is read from the member record at the time of drawing and no copy of it is kept on the line (recommended); the id and the name together, as the automations write today, with the field declared that way and marked personal so an erase could at least find it; the name only, as a plain string, which is the shape the object declares today; nothing: drop the field from this object, because no screen reads it and the mention is already carried in the words of `what`]
+recommended: the person's id only, so the name is read from the member record at the time of drawing and no copy of it is kept on the line
+default_if_no_answer: the id and the name together, as the automations write today, with the field declared that way and marked personal so an erase could at least find it
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-msg-writer
+blocks: [legal-activity.conflict.msg-is-read-but-nothing-writes-it, legal-activity.f.msg]
+ask: `msg.subject` and `msg.body` are declared on the object and read by the screen, and no saved automation writes either. The words of a reply or a note go into `what` instead. Should the field be filled or dropped?
+options: [drop it: the words live in `what` and one home for the message is enough (recommended); fill it: a reply or a note writes its subject and body here and `what` goes back to being the composed sentence only, which is what the field was declared for; keep it unwritten for messages that arrive from a channel with a real subject line, and say on the record that nothing in the app fills it yet]
+recommended: drop it: the words live in `what` and one home for the message is enough
+default_if_no_answer: drop it: the words live in `what` and one home for the message is enough
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-stored-names-reused
+blocks: [legal-activity.conflict.stored-names-reused-with-new-shapes, legal-activity.f.who, legal-activity.f.via, legal-activity.f.rule, legal-activity.f.contract]
+ask: Four stored names carry over from the superseded thread object with a different shape behind each: `who` was a member id and is now an embedded person, `via` was a closed list of seven channels and is now a free string, `rule` was a key to a routing rule and is now a built sentence, and the contract key was renamed. Both objects are in the store at once. Should the new names be told apart from the old ones?
+options: [leave them: the old object is superseded and nobody will join the two, and renaming a field after rows exist costs more than the confusion (recommended); rename on the new object, so no stored name means two things while both objects exist; keep the names and put the closed list back on `via`, which is the one of the four where the loss is a check rather than a shape]
+recommended: leave them: the old object is superseded and nobody will join the two, and renaming a field after rows exist costs more than the confusion
+default_if_no_answer: leave them: the old object is superseded and nobody will join the two, and renaming a field after rows exist costs more than the confusion
+door: one-way
+who: the PM, Apoorva Ankit, with whoever owns the stored objects
+status: open
+answer: none
+```

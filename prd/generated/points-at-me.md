@@ -40,6 +40,57 @@ Actions that reach people in this thing's part-way states:
 | chat-thread.seed~chat-turn.s.running | keep | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
 | chat-thread.start~chat-turn.s.running | keep | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
 
+## legal-activity
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.request | keep | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | copy | legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines |
+
+## legal-comment
+None.
+
+## legal-document
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| legal-comment.l.document | legal-comment | id only | unknown q.legal-comment-a-request-delete-and-its-comments | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
+| legal-request.l.main-document | legal-request | id only | n/a: documents are out of this run under dec.2026-10-28.intake-documents-out, so no delete of one is written yet | n/a: documents have no archive | n/a: documents are never merged |
+
+## legal-intake-settings
+None.
+
+## legal-request
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| legal-activity.l.request | legal-activity | id only | cascade legal-activity.r.a-request-delete-takes-the-whole-thread | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
+| legal-comment.l.request | legal-comment | id only | unknown q.legal-comment-a-request-delete-and-its-comments | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
+| legal-document.l.request | legal-document | id only | unknown q.legal-document-when-the-request-goes | n/a: a request has no archive and no archived state | n/a: requests are never merged |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-activity.legal-intake-update-field~legal-request.l.assignee | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
+| legal-activity.legal-intake-update-field~legal-request.l.main-document | keep | n/a: the document row itself is not touched, and documents are out of this run under dec.2026-10-28.intake-documents-out |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
+
+Actions that reach people in this thing's part-way states:
+
+| part-way row | answer | rule |
+|---|---|---|
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-for-counterparty | keep | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-for-legal | keep | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-for-requester | clear | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
+
+## legal-template
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| legal-request.l.templates | legal-request | id only | n/a: nothing in Intake deletes a template, and a template goes out of use by its live flag rather than by being removed | n/a: templates have no archive; the live flag is what takes one out of use | n/a: templates are never merged |
+
 ## obj-lb-request
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|

@@ -13,13 +13,29 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Requester (`actor.requester`), Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Channel (`actor.channel`).
-- **Started from:** "Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs" on New request form (bottom right of the dialog. The control is still here, but what it reaches changed: it now calls the agent team's `Legal Intake | Create Request`, not the retired `intake.create_request` the named action page describes); the Event kind on Request activity kinds; the Default, nobody asked kind on Where a due date came from; the Requester gave a date, whether or not the date stored is theirs kind on Where a due date came from; the Gmail kind on Where an ask arrived from; the Jira kind on Where an ask arrived from; the Manual kind on Where an ask arrived from; the Outlook kind on Where an ask arrived from; the Salesforce kind on Where an ask arrived from; the ServiceNow kind on Where an ask arrived from; the Slack kind on Where an ask arrived from; the Teams kind on Where an ask arrived from; the Advice kind on Request types; the Contract review kind on Request types; the Drafting kind on Request types; the NDA kind on Request types; the Privacy kind on Request types; the Signature kind on Request types; the Termination kind on Request types.
+- **Started from:** the Event kind on Request activity kinds; the Default, nobody asked kind on Where a due date came from; the Requester gave a date, whether or not the date stored is theirs kind on Where a due date came from; the Gmail kind on Where an ask arrived from; the Jira kind on Where an ask arrived from; the Manual kind on Where an ask arrived from; the Outlook kind on Where an ask arrived from; the Salesforce kind on Where an ask arrived from; the ServiceNow kind on Where an ask arrived from; the Slack kind on Where an ask arrived from; the Teams kind on Where an ask arrived from; the Advice kind on Request types; the Contract review kind on Request types; the Drafting kind on Request types; the NDA kind on Request types; the Privacy kind on Request types; the Signature kind on Request types; the Termination kind on Request types.
 - **Where the code starts it:** `screen.request-form.submit`.
-- **Its own rules:** 11 (3 decided, 8 today).
+- **Its own rules:** 11 (3 decided, 7 removed, 1 today).
 - **Linked things it reaches:** 5 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request.l.counterparty → keep; obj-lb-request.l.deal → keep; obj-lb-request.l.submitter → keep; obj-lb-request.l.thread → keep; obj-lb-request.l.thread-message → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**This page is retired, and the automation it describes is not.** `LB | intake.create_request` is
+still in the repo, still at saved version 3, and still the version the platform holds live
+(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:25 "workflowVersion"`). Not a node
+of it changed. What changed is the caller: Submit Request now reaches
+`Legal Intake | Create Request` instead
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), so nothing in the app
+starts this run any more. Taking it off disk is a later ticket that has not happened
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So `status: removed` here means **no screen starts this run now** — it does not mean the automation
+was deleted. Anybody who opens the workflow folder will find it, and that is the expected state
+rather than a stale book. The submit path Intake uses now is
+`legal-intake-settings.legal-intake-create-request`, under
+chg.2026-10-29.intake-moves-to-legal-objects. Rules below that still read `decided` are targets a
+person settled; they survive the move and are owed new ids under that action.
 
 The automation behind it is `LB | intake.create_request`, at saved version 3
 (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:6`), which is the version the platform
@@ -34,40 +50,40 @@ Somebody fills the short form in and presses Submit Request, or a channel hands 
 
 #### obj-lb-request.lb-intake-create-request.r.makes-the-row · The automation decides the number, the pipeline and the opening stage
 **When** an ask is submitted, **the system shall** number it one above the highest RQ- number stored or above the allocator's floor of 1037, whichever is greater, derive the pipeline from the type and the paper, and store the row at stage Intake, status New, not triaged.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-create-request.x.nda-on-our-paper: Given RQ-1051 is the highest request number in use; Ana is a requester on the legal team, and picks our mutual NDA template on the form. When Ana presses Submit Request with the title "Northwind Ltd — NDA". Then the row is stored as RQ-1052, in the draft pipeline, at stage Intake with stage index zero; its status is New and it is not yet triaged; Ana is taken to the new request's page.
 
 #### obj-lb-request.lb-intake-create-request.r.refuses-a-bad-payload · A payload the object cannot hold is refused before anything is written
 **If** the title or the type is missing, or no submitter is given and no acting member could be resolved to stand in for one, or the title is longer than five hundred characters, or the type, source, paper, team or urgent value is not one the object declares, or an attachment is not an object, carries no title, or has a side that is neither ours nor theirs, or a due date is given that is neither blank nor zero and is not a whole number of milliseconds, **then the system shall** refuse, gather every fault into one message and write no row at all.
-- Status: today; open: q.obj-lb-request-create-due-zero.
+- Status: removed; open: q.obj-lb-request-create-due-zero.
 - Example obj-lb-request.lb-intake-create-request.x.no-title: Given a channel hands in an ask with no title, a type of banana, and one attachment with no title of its own. When the create automation is called with it. Then nothing is stored: no request, no document, no activity row; the message names all three faults in one line, the attachment's by its place in the list.
 - Example obj-lb-request.lb-intake-create-request.x.no-submitter-and-no-actor: Given a connector calls the create automation with no submitter and no acting member it could resolve. When the call is made. Then the run refuses and stores nothing; the message says a submitter is required and that no acting member could be resolved to stand in for one; no request is stored with an empty submitter, which the record marks as required.
 
 #### obj-lb-request.lb-intake-create-request.r.requester-files-for-themselves · A requester may only file for themselves
 **If** the acting member's role is requester and the submitter given is not that same member, **then the system shall** refuse and write no row; for anybody else the submitter defaults to the acting member.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.may-touch](../part-4-requests/obj-lb-request/00-about.md) (the caller may touch this request): the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test describes the retired layer, and nothing applies it now.** It was read off the actor-resolving automation that the six `LB | intake.*` runs called, and the app no longer calls any of them: the run that posts a note never reads the request it is posting on, so it cannot ask who may touch it, and the run that changes a field carries no role test of any kind. So the test is what the app must do rather than what any code does, and the missing test is a gap for the developers
 - Example obj-lb-request.lb-intake-create-request.x.files-for-somebody-else: Given Ana is a requester on the legal team; Tom is another member. When Ana calls the create automation with Tom as the submitter. Then the run refuses and stores nothing; the message says a requester may only file for themselves and names the member she tried to file for.
 
 #### obj-lb-request.lb-intake-create-request.r.due-date-and-where-it-came-from · A date the caller gives wins over the provisional one
 **When** the caller gives a due date above zero, **the system shall** store that date and record the due source as the requester; **when** the date is missing, blank or zero, it shall store a provisional date of one working day for an urgent ask and five working days otherwise, at five in the afternoon London time, and record the due source as the default, so a caller that sends zero meaning the epoch gets a date it did not ask for under a source saying nobody asked. That is the settled behaviour, not a defect: zero means no date, and the connector contract is where callers are told so.
-- Status: today; open: q.obj-lb-request-create-due-zero.
+- Status: removed; open: q.obj-lb-request-create-due-zero.
 - Example obj-lb-request.lb-intake-create-request.x.provisional-due-date: Given it is Thursday and the ask is not marked urgent; the form sends no due date, because it has no date field. When the ask is submitted. Then the due date is the fifth working day after today, at five in the afternoon London time; the due source is recorded as the default, so nothing says the person who asked chose it.
 - Example obj-lb-request.lb-intake-create-request.x.due-of-zero: Given a connector sends a due date of zero, meaning either the epoch or no date at all. When the ask is submitted. Then the run does not refuse, because a zero skips the date test altogether; the request carries the provisional date, with the due source recorded as the default; the detail check then reports a date as still missing, because the source is not the requester.
 
 #### obj-lb-request.lb-intake-create-request.r.takes-the-next-number-again · A number already taken is given up and a new one taken
 **If** the number it picked is already in use by the time it writes, **then the system shall** read the numbers in use again, take the next one after the highest, and store the row under that number, so two asks submitted at once never share a number.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-create-request.x.two-at-once: Given RQ-1051 is the highest number in use; Ana and Tom both press Submit Request in the same second. When both runs pick RQ-1052. Then one run stores RQ-1052; the other reads the numbers again and stores RQ-1053; neither person is shown an error.
 
 #### obj-lb-request.lb-intake-create-request.r.stores-each-attachment · Each attachment becomes a document with a first version
 **When** documents come in with the ask, **the system shall** store one document row for each, in the order given, with a first version holding its name and its text, and shall mark whose paper each one is on.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request.lb-intake-create-request.x.their-paper-attached: Given Tom drags one Word file onto Their paper on the form. When Tom presses Submit Request. Then one document row is stored for that file, marked as the other side's paper; a first version is stored under it, holding the file name; the request's paper is stored as theirs, so it walks the review ladder and not the draft one.
 
 #### obj-lb-request.lb-intake-create-request.r.ends-by-checking-and-routing · The row is checked and routed in the same run
 **When** the row is stored, **the system shall** check its details and then run the routing rules over it, and **if** either of those does not finish, **then it shall** still return the new request and say in its message what was left undone.
-- Status: today; open: q.obj-lb-request-create-half-done.
+- Status: removed; open: q.obj-lb-request-create-half-done.
 - Example obj-lb-request.lb-intake-create-request.x.routing-did-not-finish: Given RQ-1060 has just been stored. When the routing step fails while the detail check has already written what is missing. Then RQ-1060 exists, with its missing details recorded, and triaged still false; it has no owner, no handling and keeps its provisional due date; the message says routing did not complete, and the person is not told the request failed.
 
 #### obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind · A run that cannot finish leaves no request anybody can see
@@ -148,9 +164,9 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **copy**: n/a, a request is never copied; a second ask is a second request with its own number.
 - **outside**: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it](../part-4-requests/obj-lb-request/lb-intake-create-request.md). Given Ana described an NDA in the conversation and the preview beside it shows the whole request. When Ana presses Submit Request on the preview and then reloads the page. Then the chat shows a request number, and no row exists under it; the Intake list does not hold the request; after the reload the request is gone, and Ana has to ask again.
 - **part-done**: [obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind](../part-4-requests/obj-lb-request/lb-intake-create-request.md) · A run that cannot finish leaves no request anybody can see (decided; open: q.obj-lb-request-create-undo-is-achievable).
-- **same-time**: [obj-lb-request.lb-intake-create-request.r.takes-the-next-number-again](../part-4-requests/obj-lb-request/lb-intake-create-request.md) · A number already taken is given up and a new one taken (today).
+- **same-time**: [obj-lb-request.lb-intake-create-request.r.takes-the-next-number-again](../part-4-requests/obj-lb-request/lb-intake-create-request.md) · A number already taken is given up and a new one taken (removed).
 - **time**: [obj-lb-request.lb-intake-create-request.x.provisional-due-date](../part-4-requests/obj-lb-request/lb-intake-create-request.md). Given it is Thursday and the ask is not marked urgent; the form sends no due date, because it has no date field. When the ask is submitted. Then the due date is the fifth working day after today, at five in the afternoon London time; the due source is recorded as the default, so nothing says the person who asked chose it.
-- **who-may**: [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (today).
+- **who-may**: [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (removed).
 
 ## 8. Where the screen says something else
 
@@ -161,7 +177,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever](../part-4-requests/obj-lb-request-activity/00-about.md) · A thread row is kept whole and for ever: nothing is masked, swept or erased (decided).
-- [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (today).
+- [obj-lb-request.r.who-may](../part-4-requests/obj-lb-request/00-about.md) · Creating, moving, routing and posting each resolve who is acting (removed).
 
 ## 10. Open questions on the way
 

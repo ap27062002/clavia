@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Follow" on Intake list (target, no code yet: inside screen.intake-list.row-more, the row kebab, under dec.2026-10-28.prototype-is-the-target. The row menu holds three items today, Open, Mark as Completed and Reopen, and none of them follows. **The write exists and the control does not**: `Legal Intake | Update Field` takes a `followers` field, and the PM settled on 2026-10-29 that a follower is a list held on the request and not a person row of its own, replacing dec.2026-10-28.follower-is-a-person-row. Still nothing on any screen writes it).
+- **Started from:** "Follow" on Intake list (target, no code yet: inside screen.intake-list.row-more, the row kebab, under dec.2026-10-28.prototype-is-the-target. The row menu holds three items today, Open, Mark as Completed and Reopen, and none of them follows. **The write exists and the control does not**: `Legal Intake | Update Field` takes a `followers` field — **the one field this control would set** — and the PM settled on 2026-10-29 that a follower is a list held on the request and not a person row of its own, replacing dec.2026-10-28.follower-is-a-person-row. Still nothing on any screen writes it, so the cell names the book's Follow action, which the open change note keeps live).
 - **Where the code starts it:** `screen.intake-list.row-follow`.
 - **Its own rules:** 3 (2 decided, 1 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.

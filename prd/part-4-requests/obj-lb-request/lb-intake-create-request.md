@@ -11,7 +11,7 @@ touches: [obj-lb-request.l.counterparty, obj-lb-request.l.deal, obj-lb-request.l
 writes_fields: [obj-lb-request.f.request-key, obj-lb-request.f.title, obj-lb-request.f.type, obj-lb-request.f.pipeline, obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.f.status, obj-lb-request.f.counterparty, obj-lb-request.f.deal, obj-lb-request.f.submitter, obj-lb-request.f.due, obj-lb-request.f.due-source, obj-lb-request.f.created-at, obj-lb-request.f.updated-at, obj-lb-request.f.urgent, obj-lb-request.f.detail, obj-lb-request.f.source, obj-lb-request.f.source-where, obj-lb-request.f.purpose, obj-lb-request.f.triaged, obj-lb-request.f.paper, obj-lb-request.f.team, obj-lb-request.f.thread-ref]
 writes_history: [kind.obj-lb-request-activity-kind.event]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,22 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**This page is retired, and the automation it describes is not.** `LB | intake.create_request` is
+still in the repo, still at saved version 3, and still the version the platform holds live
+(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:25 "workflowVersion"`). Not a node
+of it changed. What changed is the caller: Submit Request now reaches
+`Legal Intake | Create Request` instead
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), so nothing in the app
+starts this run any more. Taking it off disk is a later ticket that has not happened
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So `status: removed` here means **no screen starts this run now** — it does not mean the automation
+was deleted. Anybody who opens the workflow folder will find it, and that is the expected state
+rather than a stale book. The submit path Intake uses now is
+`legal-intake-settings.legal-intake-create-request`, under
+chg.2026-10-29.intake-moves-to-legal-objects. Rules below that still read `decided` are targets a
+person settled; they survive the move and are owed new ids under that action.
+
 The automation behind it is `LB | intake.create_request`, at saved version 3
 (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:6`), which is the version the platform
 has live (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:25`). So every quote below is
@@ -40,7 +56,7 @@ ears: event
 uses: [obj-lb-request.f.request-key, obj-lb-request.f.pipeline, obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.f.status, obj-lb-request.f.triaged]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.nda-on-our-paper]
@@ -61,7 +77,7 @@ ears: unwanted
 uses: [obj-lb-request.f.title, obj-lb-request.f.type]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-create-due-zero]
 examples: [obj-lb-request.lb-intake-create-request.x.no-title, obj-lb-request.lb-intake-create-request.x.no-submitter-and-no-actor]
@@ -90,7 +106,7 @@ ears: unwanted
 uses: [obj-lb-request.f.submitter, obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.files-for-somebody-else]
@@ -109,7 +125,7 @@ ears: complex
 uses: [obj-lb-request.f.due, obj-lb-request.f.due-source, obj-lb-request.f.urgent]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-create-due-zero]
 examples: [obj-lb-request.lb-intake-create-request.x.provisional-due-date, obj-lb-request.lb-intake-create-request.x.due-of-zero]
@@ -131,7 +147,7 @@ ears: unwanted
 uses: [obj-lb-request.f.request-key]
 cases: [same-time]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.two-at-once]
@@ -151,7 +167,7 @@ ears: event
 uses: [obj-lb-request.f.paper]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.their-paper-attached]
@@ -170,7 +186,7 @@ ears: complex
 uses: [obj-lb-request.f.missing-details, obj-lb-request.f.triaged]
 cases: [part-done]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-create-half-done]
 examples: [obj-lb-request.lb-intake-create-request.x.routing-did-not-finish]

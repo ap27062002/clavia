@@ -8,13 +8,32 @@ stored_as: OBJ_lb_request_activity
 parent: none
 held_by: []
 runs: no
-status: draft
+status: removed
 old_ids: [obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.x.names-are-kept-then-erased, obj-lb-request-activity.r.names-stay-and-free-text-is-masked, obj-lb-request-activity.x.names-stay-and-free-text-is-masked]
 ---
 
 # Request activity
 
 ## 1. What it is
+**What `status: removed` says here, and what it does not.** The table is still in the repo, at the
+version every row below quotes (`be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:6 "version"`,
+which reads 1), and every automation that ever wrote it is still on disk too. The one change is that
+the Intake screens no longer read it: a request's timeline is read from `legal_activity` now
+(`fe:data/intakeRecords.ts:5 "LB-72: requests, their activity and their documents are read from the agent team"`).
+The retired writers are kept because nothing has removed them yet
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
+
+This page is therefore the historical record of a thread store, not a note that a store vanished. A
+reader who finds `OBJ_lb_request_activity_1.json` in the repo has found exactly what this page
+describes, and should not read that as the book lagging the code. The thread Intake keeps now is
+`legal-activity`, under chg.2026-10-29.intake-moves-to-legal-objects.
+
+Two kinds of row below are deliberately not `removed`. A rule still marked `today` is one whose
+sentence survived the move and is true of the code that runs — the 200-row cap is the clearest of
+them, because the new read stops at the same number. A rule marked `decided` is a target a person
+settled; it outlives the store it was written against and is owed a new id under the `legal_*` thing
+that now holds its subject.
+
 One entry in the timeline of one request: what was asked, what Clavia did, a reply to or from
 the person who asked, a comment or an internal note between lawyers, a status move, an
 assignment, or a document version. A request's whole history is these rows, and nothing else
@@ -114,7 +133,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.request, obj-lb-request-activity.f.contract]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.x.one-owner]
@@ -134,7 +153,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.at]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.x.written-once]

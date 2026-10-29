@@ -34,7 +34,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-28
 answers: [q.obj-lb-request-follow-per-person]
-changes: [obj-lb-request.follow.r.marks-it-followed, obj-lb-request.follow.r.the-same-control-stops-following, obj-lb-request.follow.r.one-mark-for-everybody-today, obj-lb-request.follow.k.same-time, obj-lb-request.f.followed]
+changes: [obj-lb-request.follow.r.marks-it-followed, obj-lb-request.follow.r.the-same-control-stops-following, obj-lb-request.follow.r.one-mark-for-everybody-today, obj-lb-request.follow.k.same-time, obj-lb-request.f.followed, obj-lb-request.follow.t.row-item, obj-lb-request.follow.t.empty-view]
 may_change_if: following turns out to need nothing per person after all, and a team-wide watch is enough
 ```
 
@@ -44,5 +44,14 @@ This decision and [dec.2026-10-28.stakeholder-is-a-person-row](dec.2026-10-28.st
 What becomes of `obj-lb-request.f.followed`, the single boolean titled Following on the request: it is superseded. Nothing has ever written it, and nothing now will, because a mark on the request cannot say which person follows it. The field row says so and names this decision. It is not removed from the store by this decision — that is a change note's job, not a decision's — but no rule in this book will write it again.
 
 Both actions stay `ours: no-code-yet`. This decision settles the shape a follower is stored in, not that Follow is built.
+
+**What `changes` gained on 2026-10-30.** `obj-lb-request.follow.t.row-item` and
+`obj-lb-request.follow.t.empty-view` are now in the list. Both already named this decision in their
+own words, so `K68` was satisfied without them and they sat outside the list for two days: a reader
+of this page could not see that the Follow item on the row menu and the empty Following view are
+things this decision decides. They are. The first is the control the chosen shape would be written
+by, and the second is a view that can only ever be empty until something writes a follower, which is
+the whole of what the single boolean could not do. Both were re-read against the rewritten frontend
+before being listed, not added to clear a count.
 
 The standing authority for an answer of this kind is [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).

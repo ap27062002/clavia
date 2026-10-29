@@ -9,22 +9,24 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 5. Actions: 22. Rules: 189 (decided 49, removed 5, today 134, unknown 1). Ripple rows: 21. Part-way rows: 9. Questions: 69.
+Things: 11. Actions: 26. Rules: 270 (decided 86, removed 41, today 142, unknown 1). Ripple rows: 37. Part-way rows: 12. Questions: 108.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 6 |
+| part-0-front | 0 | 0 | 8 |
 | part-1-chat | 89 | 1 | 12 |
-| part-4-requests | 92 | 0 | 49 |
+| part-3-templates | 0 | 0 | 2 |
+| part-4-requests | 153 | 0 | 79 |
+| part-9-settings | 20 | 0 | 5 |
 | conventions | 8 | 0 | 2 |
 
 ## Per page
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 4 |
+| part-0-front/features.md | 0 | 0 | 6 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
 | part-1-chat/canvas/close.md | 4 | 0 | 0 |
@@ -42,7 +44,15 @@ Things: 5. Actions: 22. Rules: 189 (decided 49, removed 5, today 134, unknown 1)
 | part-1-chat/chat-thread/seed.md | 3 | 0 | 0 |
 | part-1-chat/chat-thread/start.md | 5 | 0 | 0 |
 | part-1-chat/chat-turn/00-about.md | 5 | 0 | 2 |
+| part-3-templates/legal-template/00-about.md | 0 | 0 | 2 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
+| part-4-requests/legal-activity/00-about.md | 8 | 0 | 5 |
+| part-4-requests/legal-activity/legal-intake-add-note.md | 13 | 0 | 0 |
+| part-4-requests/legal-activity/legal-intake-update-field.md | 21 | 0 | 3 |
+| part-4-requests/legal-comment/00-about.md | 4 | 0 | 7 |
+| part-4-requests/legal-document/00-about.md | 0 | 0 | 8 |
+| part-4-requests/legal-request/00-about.md | 4 | 0 | 7 |
+| part-4-requests/legal-request/legal-intake-update-draft.md | 11 | 0 | 0 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 9 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
 | part-4-requests/obj-lb-request/assign.md | 3 | 0 | 2 |
@@ -54,6 +64,8 @@ Things: 5. Actions: 22. Rules: 189 (decided 49, removed 5, today 134, unknown 1)
 | part-4-requests/obj-lb-request/lb-intake-route-request.md | 11 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/00-about.md | 8 | 0 | 5 |
 | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 20 | 0 | 6 |
+| part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
+| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 19 | 0 | 1 |
 | conventions/money.md | 4 | 0 | 0 |
 | conventions/not-built-yet.md | 4 | 0 | 2 |
 
@@ -66,6 +78,16 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 | e-ai-agent-conversation-state | the platform's record of which agent is answering in a chat | not-written: two Legal automations read one field of it to ask whether the agent is in that chat, and nothing writes the row. The master chat answers under a name with nothing behind it | part-0-front/features.md |
 | e-artifact-detail | the platform's stored canvas record, for a document editor and a playbook viewer | not-written: it is the other chat surface's canvas, read by an Intake automation as well as by the playbook import, so it is neither import-only nor only Playbooks'. The master chat's own canvas stores nothing | part-0-front/features.md |
 | e-playbook | the playbook shape an import reads | not-written: an import-only shape in Playbooks, outside this run | part-0-front/features.md |
+| legal-activity.legal-intake-change-deal-team | put somebody on a request's deal team, or take them off it again | not-written: in scope, and started by nothing. `Legal Intake \| Change Deal Team` is built and deployed and is the only write that touches a request's deal-team list, and no callable the frontend imports declares it, so there is no behaviour on it a person can reach and K13 refuses a page for an action nothing starts. That is a different reason from the seven legal-document rows above, which are out by a decision about what this run covers: this one is in the run and has no door. The finished page is held word for word in `prd-work/notes/uncalled-legal-automations.md` and goes back in unchanged on the day a control lands; screen.request-page.add-stakeholder on [screens/part-4-requests.md](../screens/part-4-requests.md) is where the missing control is recorded | part-0-front/features.md |
+| legal-comment.legal-intake-change-comment | start a comment thread on words in a document, or reply to, resolve, reopen, edit or delete one | not-written: in scope, and unreachable for want of a caller — which here leaves a whole store dark. This single automation owns all eight operations on a comment thread, start, reply, edit, status, resolve, reopen, assign and delete; the app names `legal_comment` once in its table of object names and queries it nowhere; and the automation's id is in no callable. So sixteen columns, a status ladder, replies, mentions, an assignee and four authority refusals have nothing that can open them. Its reading is held beside the deal-team one in `prd-work/notes/uncalled-legal-automations.md`, `f.the-whole-comment-store-has-no-caller` in `prd-work/findings.md` is the gap, and [legal-comment/00-about.md](../part-4-requests/legal-comment/00-about.md) is what the gap is measured against | part-0-front/features.md |
+| legal-document.add | make a request's first draft from a template, bring an uploaded file in as a document, or put a new version on one | not-written: documents are out this run under [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md). This is the one door into the feature and nothing gets through it: the request form calls it once per chosen template and once per uploaded file, each its own call, and every call fails before any write, because its own call to `Legal Document \| Doc API` answers 404 today. The six rows below it are reachable only through a document this action never makes | part-0-front/features.md |
+| legal-document.approval | the approvals on one version: ask, approve, ask for changes, remind, reassign, cancel, withdraw, and being replaced by a newer version | not-written: documents are out this run. No screen in the app asks for an approval or answers one, and the activity lines this action writes — who was asked, who answered — would be the book's only record of a decision nobody can currently make | part-0-front/features.md |
+| legal-document.change | rename a document or one of its versions, delete a document, or restore a deleted one | not-written: documents are out this run, and nothing reaches this action from any screen. Its delete sets a flag the readers stop showing and its restore turns the same flag off, so the one erasure story this book has written — a person pressing Delete, and nothing else — does not reach a document at all | part-0-front/features.md |
+| legal-document.compare | a read-only redline between any two versions, kept as its own document or as a new version with its PDF | not-written: documents are out this run. The automation is deployed and unreachable: the compare dialog on the request page is wired to nothing, so the comparison row it would write — the second value on [kinds-legal-document-kind.md](../part-4-requests/kinds-legal-document-kind.md) — is a shape in the store that nothing in the app can produce | part-0-front/features.md |
+| legal-document.legal-intake-after-turn | after one of Clavia's turns, list on the request the versions it named and the documents it made during that turn | not-written: documents are out this run. It is the Intake agent's own hook on the end of a turn, so the surface that would start it is the master chat, where nothing answers at all — which is the first row of feat.chat-ask | part-0-front/features.md |
+| legal-document.legal-intake-signing | send an envelope for signature, record a signature or a decline, void an envelope, remind, resend, or change a signer | not-written: documents are out this run. It also writes the request, and those fields are not lost with this row: legal-request.f.signed-count and legal-request.f.envelopes name them on [legal-request/00-about.md](../part-4-requests/legal-request/00-about.md). Signature is one of the seven request types, so a request can be raised for exactly this and find nothing that does it | part-0-front/features.md |
+| legal-document.save-version | name the document's editable doc as it stands as the next version, and list that version on the request | not-written: documents are out this run. It is the only way a version is ever cut, and both the things that would call it are outside this run too: the doc editor inside the platform's own chat, and the end of one of Clavia's turns | part-0-front/features.md |
+| legal-intake-settings.update | save one named part of the settings window's `design` column | not-written: in scope, and out of reach twice over. `Legal Intake \| Settings` is deployed with no callable naming it, and the two Settings screens that show these values carry no control that could write — every switch on them is disabled and every box read-only. Reached, it would still write `design.<part>` while the create run reads the row's own columns, so the save would look as though it had worked and nothing Intake does would change. The Actions table on [legal-intake-settings/00-about.md](../part-9-settings/legal-intake-settings/00-about.md) says so in place of a page, and legal-intake-settings.conflict.switches-reach-nothing is where the screens half of it sits | part-0-front/features.md |
 | obj-lb-connector | the channels asks arrive on, and whether each is listening | not-written: the channel record belongs to Settings, with the five steps that happen to every ask | part-0-front/features.md |
 | obj-lb-contract | a contract once a request turns into one | not-written: a Contracts record, outside this run | part-0-front/features.md |
 | obj-lb-contract-review-clause | one clause of a contract under review | not-written: a Contracts record, outside this run | part-0-front/features.md |
@@ -73,6 +95,7 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 | obj-lb-contract-review-clause.lb-review-start | start a clause-by-clause review | not-written: a Contracts action, outside this run | part-0-front/features.md |
 | obj-lb-contract.lb-contract-open-from-request | open a contract from a request | not-written: it writes a Contracts record, outside this run | part-0-front/features.md |
 | obj-lb-contract.lb-playbook-match-contract | match a contract to a playbook | not-written: it writes a Contracts record, outside this run | part-0-front/features.md |
+| obj-lb-contract.lb-review-complete | record that a review finished | not-written: it writes a part-4 table from a part-7 job, and since LB-72 the table it writes is the live one. The action was renamed — it was obj-lb-request-activity.lb-review-complete until the re-point — and it now writes the contract as well as one ordinary activity row, of a kind on [kinds-legal-activity-ev.md](../part-4-requests/kinds-legal-activity-ev.md). What the action itself does belongs with the contract review it closes, which is outside this run. The planner raised this as a must-ask and named this as the default, and the default was taken on 2026-10-28 rather than spent as a PM question | part-0-front/features.md |
 | obj-lb-counterparty | the other side of a request, with its registered details | not-written: the Details tab reads it; its own page waits for the part that owns parties | part-0-front/features.md |
 | obj-lb-deal | the opportunity a request hangs off | not-written: it arrives from Salesforce and nothing in this run writes it | part-0-front/features.md |
 | obj-lb-document-version | one saved version of a document | not-written: documents are out this run, as feat.intake-documents says. The table is still written: `LB \| intake.create_request` inserts the first version of each attached document, which is described on [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md) | part-0-front/features.md |
@@ -88,7 +111,6 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 | obj-lb-playbook.lb-playbook-import-from-eb | import playbooks from the reference | not-written: a Playbooks action, outside this run | part-0-front/features.md |
 | obj-lb-playbook.lb-playbook-on-clause-change | keep a playbook in step with its clauses | not-written: a Playbooks action, outside this run | part-0-front/features.md |
 | obj-lb-playbook.lb-playbook-restore-version | go back to an earlier playbook version | not-written: a Playbooks action, outside this run | part-0-front/features.md |
-| obj-lb-request-activity.lb-review-complete | record that a review finished | not-written: it writes a part-4 table from a part-7 job. The row it writes is one ordinary activity row, described on [obj-lb-request-activity/00-about.md](../part-4-requests/obj-lb-request-activity/00-about.md); what the action itself does belongs with the contract review it closes, which is outside this run. The planner raised this as a must-ask and named this as the default, and the default was taken on 2026-10-28 rather than spent as a PM question | part-0-front/features.md |
 | obj-lb-request-document | a document on a request, with its versions | not-written: documents are out this run, as feat.intake-documents says. The table is still written: `LB \| intake.create_request` inserts one row of it per attachment, which is described on [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md) | part-0-front/features.md |
 | obj-lb-routing-rule | the ordered rules that decide owner, handling and due date | not-written: the rule record belongs to Settings; this run writes only the action that runs the rules over a request | part-0-front/features.md |
 | obj-lb-workspace | the one row that holds the workspace's own defaults | not-written: a Settings record; nothing in this run writes it | part-0-front/features.md |

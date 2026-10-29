@@ -34,6 +34,19 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
 - [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
 
+## legal-activity
+
+Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/legal-activity/00-about.md)
+
+- [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](legal-activity-legal-intake-add-note.md) (`legal-activity.legal-intake-add-note`)
+- [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
+
+## legal-request
+
+Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
+
+- [Build the draft request behind a Submit with AI chat, a turn at a time](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
+
 ## obj-lb-request-activity
 
 Thing page: [part-4-requests/obj-lb-request-activity/00-about.md](../part-4-requests/obj-lb-request-activity/00-about.md)
@@ -52,4 +65,10 @@ Thing page: [part-4-requests/obj-lb-request/00-about.md](../part-4-requests/obj-
 - [Check what a request is still missing](obj-lb-request-lb-intake-check-details.md) (`obj-lb-request.lb-intake-check-details`)
 - [Submit a request](obj-lb-request-lb-intake-create-request.md) (`obj-lb-request.lb-intake-create-request`)
 - [Run the routing rules over a request](obj-lb-request-lb-intake-route-request.md) (`obj-lb-request.lb-intake-route-request`)
+
+## legal-intake-settings
+
+Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settings/legal-intake-settings/00-about.md)
+
+- [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 

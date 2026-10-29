@@ -11,7 +11,7 @@ touches: []
 writes_fields: [obj-lb-request.f.status, obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.f.updated-at, obj-lb-request.f.waiting-on, obj-lb-request.f.completed-at]
 writes_history: [kind.obj-lb-request-activity-kind.status]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-time]
 ---
 
@@ -22,6 +22,21 @@ old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Retired here does not mean gone from the repo.** `LB | intake.change_status` is still on disk at
+saved version 1, which is still the live workflow version
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:25 "workflowVersion"`), and every
+quote on this page still resolves against it. The only thing that moved is who calls it: a status
+move is written by `Legal Intake | Update Field` now, through its `status` case
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), and the five retired
+intake runs are kept on disk until a later ticket removes them
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
+
+Read `status: removed` on this page as **this is not how Intake moves a status now**. It is the
+record of the run that used to, kept because nine of the rules below carry PM rulings the move did
+not unmake. A reader who finds the automation in the repo has found what this page describes. What
+moves a status now is `legal-activity.legal-intake-update-field`, under
+chg.2026-10-29.intake-moves-to-legal-objects.
+
 Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed or Reopen on a list row. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
 
 ## 2. Rules
@@ -35,7 +50,7 @@ ears: event
 uses: [obj-lb-request.f.status, obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.f.updated-at, obj-lb-request.c.status-move-allowed, obj-lb-request.c.stage-in-ladder]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.marked-completed]
@@ -55,7 +70,7 @@ ears: unwanted
 uses: [obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.reopen-is-refused]
@@ -74,7 +89,7 @@ ears: unwanted
 uses: [obj-lb-request.c.stage-in-ladder, obj-lb-request.f.pipeline]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signing-on-an-advice-ask]
@@ -183,7 +198,7 @@ ears: event
 uses: [obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.c.stage-in-ladder]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-sent-back-to-intake]
@@ -203,7 +218,7 @@ ears: unwanted
 uses: [obj-lb-request.f.status]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.same-status-again]
@@ -222,7 +237,7 @@ ears: complex
 uses: [obj-lb-request.f.waiting-on]
 cases: []
 states: [obj-lb-request.s.waiting-for-requester, obj-lb-request.s.waiting-for-legal]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-the-requester, obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
@@ -260,7 +275,7 @@ ears: unwanted
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: [obj-lb-request.s.waiting-for-requester]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request]
@@ -297,7 +312,7 @@ ears: event
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: [obj-lb-request.s.waiting-for-legal]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
@@ -317,7 +332,7 @@ ears: event
 uses: [obj-lb-request.f.completed-at, obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-stamped]

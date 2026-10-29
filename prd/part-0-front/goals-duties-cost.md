@@ -8,7 +8,9 @@ status: draft
 # Goals, duties and cost
 
 ## Targets
-Numbers a test can fail. Three are written here; every one of them is about Intake, because this run wrote part-4-requests only.
+Numbers a test can fail. Three are written here; every one of them is about Intake, because they were written on 2026-10-28 when part-4-requests was the only part with pages in it.
+
+**Three parts now hold pages and have no target at all, and that is recorded rather than quietly left.** part-1-chat was written on 2026-10-29 and its four features are at full depth by the PM's own answer (`pm:answers.md:64 "full for all four Chat features"`), yet all four pages say `None` under Targets, because this page was out of scope for that run. part-3-templates and part-9-settings were opened the same day by the Intake re-point and have no target either. Whether a feature at full depth is allowed to carry no number is not something a writing run should settle on its own: on the chat it turns on the fact that the conversation reaches no model and stores nothing, so most of what a target would measure does not exist yet. It is named here so the next reader of this page meets the gap instead of discovering it from four `None` lines on four other pages.
 
 | id | target | number and unit | measured how | proof | source |
 |---|---|---|---|---|---|
