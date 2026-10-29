@@ -370,7 +370,7 @@ kind, which is what obj-lb-request.r.who-may and obj-lb-request.c.may-touch say 
 carries. Nothing here says reading is guarded in general.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows · The requester view asks the server for the marked rows only
-**While** the requester view of a request is open, **the system shall** ask the store for that request's rows whose internal mark is exactly false — the rows marked for the requester — and for no others, so a comment and an internal note never leave the server, and **shall** keep the browser's own filter behind that clause as a second line of defence and not as the boundary.
+**While** the requester view of a request is open, **the system shall** ask the store for that request's rows whose internal mark is exactly false — the rows marked for the requester — and for no others, so the requester view's own read never brings a comment or an internal note to the page, and **shall** keep the browser's own filter behind that clause as a second line of defence and not as the boundary.
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows
@@ -410,6 +410,15 @@ the page before is held back now. It also means the Messages area shows nothing 
 posts a reply, because a reply is the one thing that writes the mark false
 (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"`). The
 boundary is in the right place and barely exercised.
+
+**"Never sent" holds for the page, not for a person who writes the call by hand, and LB-109 found
+that.** The clause is written by the browser. The data source behind it serves every object in the
+app and takes the object's name and the whole filter from the caller
+(`fe:data/bindings.ts:52 "{{object_type}}"`),
+so the same call with the clause left out returns every row of the request, internal notes with
+them, to anybody signed in. What LB-85 moved is where the app's own page draws the line, from after
+the rows arrive to before they are sent; it did not put a test on the server. That test is
+legal-request.r.a-read-asks-who-is-reading, and it waits on two one-way questions.
 
 **The filter in the browser was kept on purpose, and a reader should not take it for a leftover.** It
 is no longer what holds the line; it is what keeps a mistake in the clause above from becoming an

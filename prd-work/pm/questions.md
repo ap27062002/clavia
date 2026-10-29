@@ -11,9 +11,9 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 ## Counts
 
-- Open questions: 52
-- One-way doors (cannot be undone): 6
-- Two-way doors (can change later): 46
+- Open questions: 50
+- One-way doors (cannot be undone): 8
+- Two-way doors (can change later): 42
 - Answered, not yet carried into the book: 0
 
 ## Choices that cannot be undone (one-way doors)
@@ -100,13 +100,41 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-update-draft-who-may | <your name> | <yyyy-mm-dd> | <your answer> |`
 
+7. Whatever the answer on who may read, the app cannot enforce it today. Every screen reads through one data source that takes the object's name and the whole filter from the browser, so any signed-in person can send it by hand and read any object, and the same is true of the general create, update and delete data sources. Moving the screens onto reads that go through a gated automation does not close this by itself, because the general data source would still answer. Closing it needs the platform to refuse a direct read of `legal_request`, `legal_activity` and `legal_document` to people outside legal, which is a change to the tenant's roles (object permissions), and then the screens read through gated automations that run on legal's behalf. Which should it be? (q.legal-request-where-the-read-boundary-sits)
+
+   Options:
+   - take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply the answer to q.legal-request-who-may-read (recommended)
+   - keep the general data source open and move the screens onto gated automations only, accepting that a hand-made call still reads everything
+   - keep things as they are and treat the browser's filters as enough
+
+   If you say nothing: we wait for your answer
+   This decides: Reading a request, its thread or its documents asks who is reading, at the server (legal-request.r.a-read-asks-who-is-reading)
+   Who should answer: the PM, Apoorva Ankit, with whoever owns the tenant's roles
+   Answer line: `| q.legal-request-where-the-read-boundary-sits | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+8. Nobody has decided who may read a request. The PM has said who may post on one (pm:answers.md:30, the person who asked, the person it is assigned to, the deal team and legal) and that a stakeholder reads only the rows marked for the requester's side (pm:answers.md:21), and dec.2026-10-29.only-people-on-the-request-may-post says in so many words that who may read is not settled there. Today anybody signed in can read every request, every internal note and every document. Who may read a request, its thread and its documents? (q.legal-request-who-may-read)
+
+   Options:
+   - legal (a lawyer or a legal admin on the member list) reads every request with its whole thread and every document
+   - the person who asked and the deal team read only their own requests, and only the rows and documents marked for the requester's side
+   - anybody else, and anybody with no member row, reads nothing and is not told whether the request exists (recommended)
+   - the same, and the person it is assigned to reads the whole of that one request even when they are not legal
+   - anybody signed in reads everything, which is what the code does today
+   - legal only, and the requester view is closed to everybody else
+   - legal (a lawyer or a legal admin on the member list) reads every request with its whole thread and every document; the person who asked and the deal team read only their own requests, and only the rows and documents marked for the requester's side; anybody else, and anybody with no member row, reads nothing and is not told whether the request exists (recommended)
+
+   If you say nothing: we wait for your answer
+   This decides: Reading a request, its thread or its documents asks who is reading, at the server (legal-request.r.a-read-asks-who-is-reading)
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-request-who-may-read | <your name> | <yyyy-mm-dd> | <your answer> |`
+
 ## Choices we can change later (two-way doors)
 
 ### Part 4: requests
 
 #### kind
 
-7. A status row is written marked for the requester, and it carries the note the lawyer typed with the move in the same field a message uses. So the person who asked reads every status move and every word typed beside it. Was that meant? Since the PM's answer at `pm:answers.md:24 "say both, as two entries"`, a move that stops a request waiting writes two such rows rather than one, both marked for the requester, so whatever is decided here is decided twice over for that move. Each option moves rows on three pages, which is why they are all in the blocks list above: keeping the note off the row changes what obj-lb-request.history.status-moves says it copies and what obj-lb-request.lb-intake-change-status.r.writes-the-move writes; making a status row internal changes obj-lb-request-activity.f.portal's meaning, the condition obj-lb-request-activity.c.requester-may-see, and obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind, which today says the flag comes from the kind and would then have a second writer that ignores the kind. (q.obj-lb-request-activity-status-rows-reach-the-requester)
+9. A status row is written marked for the requester, and it carries the note the lawyer typed with the move in the same field a message uses. So the person who asked reads every status move and every word typed beside it. Was that meant? Since the PM's answer at `pm:answers.md:24 "say both, as two entries"`, a move that stops a request waiting writes two such rows rather than one, both marked for the requester, so whatever is decided here is decided twice over for that move. Each option moves rows on three pages, which is why they are all in the blocks list above: keeping the note off the row changes what obj-lb-request.history.status-moves says it copies and what obj-lb-request.lb-intake-change-status.r.writes-the-move writes; making a status row internal changes obj-lb-request-activity.f.portal's meaning, the condition obj-lb-request-activity.c.requester-may-see, and obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind, which today says the flag comes from the kind and would then have a second writer that ignores the kind. (q.obj-lb-request-activity-status-rows-reach-the-requester)
 
    Options:
    - yes for the move, no for the note: a status row stays marked for the requester and its note is kept off it (recommended)
@@ -119,7 +147,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-activity-status-rows-reach-the-requester | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-8. Three of the nine kinds — version, email and clavia — are declared on the stored object and written by nothing saved. The timeline the walkthrough describes needs all three: the original email, each new document version, and the line for every step Clavia took. Do they stay in the list? (q.obj-lb-request-activity-three-unwritten-kinds)
+10. Three of the nine kinds — version, email and clavia — are declared on the stored object and written by nothing saved. The timeline the walkthrough describes needs all three: the original email, each new document version, and the line for every step Clavia took. Do they stay in the list? (q.obj-lb-request-activity-three-unwritten-kinds)
 
    Options:
    - all three stay, and each is written when the part that owns it is written: documents for version, channels for email, the unattended first pass for clavia (recommended)
@@ -133,7 +161,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-activity
 
-9. `Legal Intake | Add Note` writes the thread line and then moves the request's last activity time, as two writes. If the second fails, the line stands and the list does not move the request up. What should happen? (q.legal-activity-add-note-half-done)
+11. `Legal Intake | Add Note` writes the thread line and then moves the request's last activity time, as two writes. If the second fails, the line stands and the list does not move the request up. What should happen? (q.legal-activity-add-note-half-done)
 
    Options:
    - the line stands, and the last activity time is written again until it lands (recommended)
@@ -145,7 +173,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-activity-add-note-half-done | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-10. The run reads the deal team, adds or takes off one entry, and writes the whole list back. Two people changing one deal team at the same moment can each write a list that leaves out the other's change. What should happen? (q.legal-activity-change-deal-team-same-time)
+12. The run reads the deal team, adds or takes off one entry, and writes the whole list back. Two people changing one deal team at the same moment can each write a list that leaves out the other's change. What should happen? (q.legal-activity-change-deal-team-same-time)
 
    Options:
    - the second run reads the list again just before it writes and adds or removes its one entry there (recommended)
@@ -157,7 +185,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-activity-change-deal-team-same-time | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-11. The PM chose that a deal-team entry carries the part the person plays (pm:answers.md:9 "carrying the part they play"). Since PR (q.legal-activity-change-deal-team-title-from-the-member-row)
+13. The PM chose that a deal-team entry carries the part the person plays (pm:answers.md:9 "carrying the part they play"). Since PR (q.legal-activity-change-deal-team-title-from-the-member-row)
 
    Options:
    - copy the member's title and side, and let the adder change them on the row afterwards (recommended)
@@ -169,7 +197,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-activity-change-deal-team-title-from-the-member-row | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-12. A line about a document version carries `ref.docId`. The store does not declare it as a key. Is it the id of a legal-document row, and what should a line show when that document is removed? (q.legal-activity-doc-ref)
+14. A line about a document version carries `ref.docId`. The store does not declare it as a key. Is it the id of a legal-document row, and what should a line show when that document is removed? (q.legal-activity-doc-ref)
 
    Options:
    - a legal-document id
@@ -183,7 +211,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-activity-doc-ref | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-13. Each line copies who acted as a map with a `userId`. The store does not say what that id names, and nothing reads it back as a key. Is it a platform user id, and what happens to a line when that user is removed from the tenant? (q.legal-activity-person-ids)
+15. Each line copies who acted as a map with a `userId`. The store does not say what that id names, and nothing reads it back as a key. Is it a platform user id, and what happens to a line when that user is removed from the tenant? (q.legal-activity-person-ids)
 
    Options:
    - a platform user id
@@ -197,7 +225,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-activity-person-ids | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-14. `Legal Intake | Update Field` and `Legal Intake | Change Deal Team` each write the request and then the thread line, as two writes. If the line fails after the field is written, the change stands with nothing on the thread saying so. What should happen? (q.legal-activity-update-field-half-done)
+16. `Legal Intake | Update Field` and `Legal Intake | Change Deal Team` each write the request and then the thread line, as two writes. If the line fails after the field is written, the change stands with nothing on the thread saying so. What should happen? (q.legal-activity-update-field-half-done)
 
    Options:
    - the field change stands and the line is written again until it lands, so the thread catches up (recommended)
@@ -209,21 +237,9 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68), with the PM, Apoorva Ankit
    Answer line: `| q.legal-activity-update-field-half-done | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-15. When a request leaves Waiting, `Legal Intake | Update Field` clears the side it waits on only when that side is the person who asked. A wait on legal or on the other side stays stored after the status has moved on. Should leaving Waiting clear any side? (q.legal-activity-update-field-other-waits)
-
-   Options:
-   - yes: leaving Waiting clears whichever side is stored, and the second line the PM asked for names it (recommended)
-   - no: only the requester's wait is cleared, as today
-   - the side is kept as a record of the last wait, and screens show it only while the status is Waiting
-
-   If you say nothing: yes: leaving Waiting clears whichever side is stored, and the second line the PM asked for names it
-   This decides: legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal, legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty
-   Who should answer: the PM, Apoorva Ankit
-   Answer line: `| q.legal-activity-update-field-other-waits | <your name> | <yyyy-mm-dd> | <your answer> |`
-
 #### legal-comment
 
-16. A thread stores four kinds of person id: its author, each person mentioned, each reply's author and its assignee. Only the assignee is declared, as a tenant user, and not enforced. What do the other three name, and what happens to a thread when that user is removed from the tenant? (q.legal-comment-person-ids)
+17. A thread stores four kinds of person id: its author, each person mentioned, each reply's author and its assignee. Only the assignee is declared, as a tenant user, and not enforced. What do the other three name, and what happens to a thread when that user is removed from the tenant? (q.legal-comment-person-ids)
 
    Options:
    - all four are platform user ids
@@ -239,7 +255,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-document
 
-17. A document stores three ids the store does not declare as keys: who last edited it (`lastEdited.userId`), its signature envelope (`signing.envelopeId`) and its editable doc (`artifactId`). What does each name? (q.legal-document-outside-ids)
+18. A document stores three ids the store does not declare as keys: who last edited it (`lastEdited.userId`), its signature envelope (`signing.envelopeId`) and its editable doc (`artifactId`). What does each name? (q.legal-document-outside-ids)
 
    Options:
    - a platform user id, the signing provider's own envelope handle, and the platform's doc artifact
@@ -253,7 +269,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-document-outside-ids | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-18. A request's `source` is a closed list of channels; a document's `source` is plain text. What does a document's source hold, and should it be a closed list too? (q.legal-document-source-values)
+19. A request's `source` is a closed list of channels; a document's `source` is plain text. What does a document's source hold, and should it be a closed list too? (q.legal-document-source-values)
 
    Options:
    - read what the `Legal Document
@@ -265,7 +281,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-document-source-values | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-19. Each version of a document carries maps the store declares no keys for: who made it, a drive item, a comparison, an approval, and the lists it was sent in. Which of these hold ids, and of what? (q.legal-document-version-ids)
+20. Each version of a document carries maps the store declares no keys for: who made it, a drive item, a comparison, an approval, and the lists it was sent in. Which of these hold ids, and of what? (q.legal-document-version-ids)
 
    Options:
    - read the `Legal Document
@@ -279,7 +295,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-request
 
-20. The deal and the contact each carry a `crmId`. Nothing in the export reads one. Are they handles of the outside CRM only, or ids of a record this app keeps? (q.legal-request-crm-ids)
+21. The deal and the contact each carry a `crmId`. Nothing in the export reads one. Are they handles of the outside CRM only, or ids of a record this app keeps? (q.legal-request-crm-ids)
 
    Options:
    - handles of the outside CRM only, so each is data and not a link into this app (recommended)
@@ -291,7 +307,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-request-crm-ids | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-21. Where a due date came from is plain text on this record, and its description names rule, type_default, manual and agent. The answer to q.obj-lb-request-due-source-when-the-floor-wins was given in the retired record's words, requester, rule and default. Should `dueSource` be a closed list, and with which values? (q.legal-request-due-source-values)
+22. Where a due date came from is plain text on this record, and its description names rule, type_default, manual and agent. The answer to q.obj-lb-request-due-source-when-the-floor-wins was given in the retired record's words, requester, rule and default. Should `dueSource` be a closed list, and with which values? (q.legal-request-due-source-values)
 
    Options:
    - a closed list of the four values the description names, and the answer is re-read in those words (recommended)
@@ -303,7 +319,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-due-source-values | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-22. Several fields of a request are plain strings or free maps whose contents the store does not declare. `mainDocumentId` and `playbookId` are plain strings; `Legal Intake | Update Field` stores whatever string it is given for the main document and checks nothing. `linkedTo` is a list of strings. `thread`, `summary`, `firstPass`, `fields`, `sources` and the items of `obligations` declare no keys, and a signature request carries lists of documents and signers with no declared keys. Which of these hold ids, and of what? (q.legal-request-loose-ids)
+23. Several fields of a request are plain strings or free maps whose contents the store does not declare. `mainDocumentId` and `playbookId` are plain strings; `Legal Intake | Update Field` stores whatever string it is given for the main document and checks nothing. `linkedTo` is a list of strings. `thread`, `summary`, `firstPass`, `fields`, `sources` and the items of `obligations` declare no keys, and a signature request carries lists of documents and signers with no declared keys. Which of these hold ids, and of what? (q.legal-request-loose-ids)
 
    Options:
    - `mainDocumentId` names a legal-document, `playbookId` a playbook, `linkedTo` other requests by id, and the free maps hold no ids of this app
@@ -317,7 +333,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68)
    Answer line: `| q.legal-request-loose-ids | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-23. A request stores five kinds of person id - the person who asked, each deal-team member, the deal owner, the assignee and each follower - and the store declares none of them as a key except the assignee, which it points at the tenant's users without enforcing it. The code reads the followers as platform user ids (`fe:data/intakeRecords.ts:628 "`followers` holds **platform user ids**"`). What do the five name, and what happens to a request when that user is removed from the tenant? (q.legal-request-person-ids)
+24. A request stores five kinds of person id - the person who asked, each deal-team member, the deal owner, the assignee and each follower - and the store declares none of them as a key except the assignee, which it points at the tenant's users without enforcing it. The code reads the followers as platform user ids (`fe:data/intakeRecords.ts:628 "`followers` holds **platform user ids**"`). What do the five name, and what happens to a request when that user is removed from the tenant? (q.legal-request-person-ids)
 
    Options:
    - all five are platform user ids
@@ -331,7 +347,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the agent team that owns the Legal Intake automations (LB-68), with the PM, Apoorva Ankit
    Answer line: `| q.legal-request-person-ids | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-24. `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then names the chat after it, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to name the chat leaves the chat with an old name. What should happen? (q.legal-request-update-draft-same-time)
+25. `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then names the chat after it, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to name the chat leaves the chat with an old name. What should happen? (q.legal-request-update-draft-same-time)
 
    Options:
    - one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix (recommended)
@@ -345,7 +361,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-request
 
-25. What do the values in split_ids point at? The field says they are request numbers of asks made from the same message, and nothing in the code reads or writes it, so the target is not shown anywhere. (q.intake-split-ids-target)
+26. What do the values in split_ids point at? The field says they are request numbers of asks made from the same message, and nothing in the code reads or writes it, so the target is not shown anywhere. (q.intake-split-ids-target)
 
    Options:
    - other requests, by their request number, so the row is a link to this same thing (recommended)
@@ -357,7 +373,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.intake-split-ids-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-26. Are the thread and message ids inside thread_ref handles of an outside system only, or does this app keep a record of the incoming thread they could point at? (q.intake-thread-ref-target)
+27. Are the thread and message ids inside thread_ref handles of an outside system only, or does this app keep a record of the incoming thread they could point at? (q.intake-thread-ref-target)
 
    Options:
    - outside handles only, so the pair is data and not a link into this app (recommended)
@@ -369,7 +385,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.intake-thread-ref-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-27. The conversation is the way the walkthrough went through, and it stores nothing. Should the conversation call the create automation, and if so at which moment? (q.obj-lb-request-ai-path-reaches-the-automation)
+28. The conversation is the way the walkthrough went through, and it stores nothing. Should the conversation call the create automation, and if so at which moment? (q.obj-lb-request-ai-path-reaches-the-automation)
 
    Options:
    - the conversation calls the create automation when the person submits, and the number it shows is the stored one (recommended)
@@ -380,19 +396,6 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    This decides: The conversation does not reach this automation; obj-lb-request.lb-intake-create-request.t.ai-submit (obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing, obj-lb-request.lb-intake-create-request.t.ai-submit)
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-ai-path-reaches-the-automation | <your name> | <yyyy-mm-dd> | <your answer> |`
-
-28. A request page or a list row stays open while somebody else changes the same request, and nothing tells it. The one thing that re-reads request data is a successful write from that same tab, which re-reads every list and detail of the objects it names (`fe:lib/data.ts:202 "Re-read every list and detail of the named objects"`). There is no polling, no subscription and no refetch-on-focus set anywhere in this app, so a screen left open shows what it first read until its own person writes, navigates or reloads. Two of the writes then read from that stale copy and lose the other person's change. Following replaces the whole follower list rather than adding to it (`fe:clavia/intake/common.tsx:206 "value: toggleFollower(r.followers, me)"`), so one person's follow silently unfollows everybody who started following since the page loaded. And the status move's own no-op test reads the stale status (`fe:clavia/intake/common.tsx:159 "if (statusOf(r) === status) return false"`), so it cannot tell that the status has already been moved and writes the move again. Typed text is safe either way: unsaved edits live in the screen's own state, which a re-read does not touch. What should an open screen do when another person changes the record on it? (q.obj-lb-request-another-writer-changes-it-while-open)
-
-   Options:
-   - the screen re-reads the record when it comes back into view and when what it holds is more than a few seconds old, and a write that replaces a whole list reads that list fresh immediately before it writes (recommended)
-   - every write that replaces a list is turned into an add or a remove at the server, so a stale copy cannot lose another person's change, and the screen is otherwise left to go stale
-   - the screen follows the record and redraws whenever anybody writes to it, leaving unsaved text alone
-   - nothing changes: a screen goes stale until its own person writes, and a follower lost that way is accepted
-
-   If you say nothing: the screen re-reads the record when it comes back into view and when what it holds is more than a few seconds old, and a write that replaces a whole list reads that list fresh immediately before it writes
-   This decides: obj-lb-request.assign.k.changed-while-open, obj-lb-request.follow.k.changed-while-open, obj-lb-request.lb-intake-change-status.k.changed-while-open, obj-lb-request.lb-intake-check-details.k.changed-while-open, obj-lb-request.lb-intake-route-request.k.changed-while-open
-   Who should answer: the PM, Apoorva Ankit, with whoever owns the Intake screens
-   Answer line: `| q.obj-lb-request-another-writer-changes-it-while-open | <your name> | <yyyy-mm-dd> | <your answer> |`
 
 29. The routing rules decide who owns a request, and a picker lets a person decide instead. When somebody picks an owner by hand and the routing rules are then run again, which wins? Today the routing run always wins: obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee answers new-for-all with status today, under obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins. Options 1 and 3 both overturn that row, so answering this question changes the route page as well as this one. (q.obj-lb-request-assign-beats-the-rules)
 
@@ -490,20 +493,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-follow-what-arrives | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-37. Every write from an Intake screen is a call that leaves the browser and takes time, and what the screen does with a second press meanwhile is not one answer but five. Nothing is ever locked record-wide or page-wide: each control holds its own busy flag, so a running follow leaves the status control, the assignee picker and the composer on the same request all live. Adding a stakeholder is the only place where a whole sub-form goes dead, text boxes included (`fe:clavia/intake/RequestPage.tsx:1158 "disabled={teamPending || assigning}"`). The submit form disables its button and tests the flag again in the handler before it calls (`fe:clavia/intake/RequestForm.tsx:142 "if (!can || isPending) return"`), while its own fields stay typeable and Cancel stays live. Follow, the assignee picker, the status control and Check again disable their own button only and test nothing in the handler, so a second route in through a dropdown's items is unguarded (`fe:clavia/intake/common.tsx:235 "disabled={isPending}"`). Re-routing disables nothing at all and guards in the handler alone, deliberately, because the menu closes on select and a label nobody can see is no label (`fe:clavia/intake/RequestPage.tsx:524 "if (!r || routing) return"`). And Mark as Completed on a list row throws its busy flag away altogether, so nothing on screen changes and a second press starts a second move (`fe:clavia/intake/IntakeListScreen.tsx:114 "const { move } = useStatusMove(index)"`). What should a screen do with new input while its own call is still running? (q.obj-lb-request-input-while-a-call-runs)
-
-   Options:
-   - each control keeps its own busy state, as today, and every handler tests that flag again before it calls, so a press that slips past a missing disabled state is dropped instead of sent twice (recommended)
-   - the whole record goes dead while any write on it runs, and the screen shows one busy state rather than each control showing its own
-   - new input is held and sent when the call ends, so nothing a person did is lost and nothing is sent twice
-   - nothing changes: a second press starts a second call, and the automations are left to make a repeat harmless
-
-   If you say nothing: each control keeps its own busy state, as today, and every handler tests that flag again before it calls, so a press that slips past a missing disabled state is dropped instead of sent twice
-   This decides: obj-lb-request.assign.k.input-while-busy, obj-lb-request.follow.k.input-while-busy, obj-lb-request.lb-intake-change-status.k.input-while-busy, obj-lb-request.lb-intake-check-details.k.input-while-busy, obj-lb-request.lb-intake-create-request.k.input-while-busy, obj-lb-request.lb-intake-route-request.k.input-while-busy
-   Who should answer: the PM, Apoorva Ankit, with whoever owns the Intake screens
-   Answer line: `| q.obj-lb-request-input-while-a-call-runs | <your name> | <yyyy-mm-dd> | <your answer> |`
-
-38. A member's name is kept for ever and nothing erases it. The name a status row holds sits in a field of its own, and the name composed into the routing sentence sits inside free words where no field marks it, so a former employee's name is in every request they ever touched and no operation in the book or the code takes it out. Staff have erasure rights of their own, and the only erasure that exists is a legal admin deleting the whole request. How does a member's name leave the record when that member must be erased? This got harder on 2026-10-29, and the recommended option below no longer answers it. People are now copied into the rows rather than pointed at: the request carries the submitter as a map of platform user id, name, email address and team, and every activity row carries who acted as a map of id and name. Building a name at read time from the member record reaches none of that — there is no reference left to build from, the copies are the record, and an email address on every request row is a second kind of personal value the option was never framed against. q.obj-lb-request-embedded-people-kept-for-ever settled that all of it is kept and that the exposure is accepted; it left this question open, and an option that erases anything at all now has to reach a map on a request row, a map on every thread entry and a name inside a sentence. (q.obj-lb-request-member-name-erasure)
+37. A member's name is kept for ever and nothing erases it. The name a status row holds sits in a field of its own, and the name composed into the routing sentence sits inside free words where no field marks it, so a former employee's name is in every request they ever touched and no operation in the book or the code takes it out. Staff have erasure rights of their own, and the only erasure that exists is a legal admin deleting the whole request. How does a member's name leave the record when that member must be erased? This got harder on 2026-10-29, and the recommended option below no longer answers it. People are now copied into the rows rather than pointed at: the request carries the submitter as a map of platform user id, name, email address and team, and every activity row carries who acted as a map of id and name. Building a name at read time from the member record reaches none of that — there is no reference left to build from, the copies are the record, and an email address on every request row is a second kind of personal value the option was never framed against. q.obj-lb-request-embedded-people-kept-for-ever settled that all of it is kept and that the exposure is accepted; it left this question open, and an option that erases anything at all now has to reach a map on a request row, a map on every thread entry and a name inside a sentence. (q.obj-lb-request-member-name-erasure)
 
    Options:
    - an erase of its own: given a member, the system finds every row holding their name and blanks the name while leaving the rest of the row, including the name inside a routing sentence
@@ -515,7 +505,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit, with whoever owns records in legal
    Answer line: `| q.obj-lb-request-member-name-erasure | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-39. The run reads at most two hundred routing rules that are switched on. Past that a rule can never fit, and the request reads as though no rule existed for it. Is two hundred a product limit or a read cap to be removed? (q.obj-lb-request-route-rule-read-cap)
+38. The run reads at most two hundred routing rules that are switched on. Past that a rule can never fit, and the request reads as though no rule existed for it. Is two hundred a product limit or a read cap to be removed? (q.obj-lb-request-route-rule-read-cap)
 
    Options:
    - a read cap to remove: page through every rule that is switched on (recommended)
@@ -527,7 +517,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-route-rule-read-cap | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-40. A stakeholder is to take part in the conversation freely, and the page they would take part on is the requester view, which has no authority check of its own: its route sits outside the shell and its activity read filters on the request alone, so anybody holding a request number already sees every row. Granting a third kind of person a seat there widens who reaches that page. Must the boundary be fixed before a stakeholder is given one? (q.obj-lb-request-stakeholder-boundary-first)
+39. A stakeholder is to take part in the conversation freely, and the page they would take part on is the requester view, which has no authority check of its own: its route sits outside the shell and its activity read filters on the request alone, so anybody holding a request number already sees every row. Granting a third kind of person a seat there widens who reaches that page. Must the boundary be fixed before a stakeholder is given one? (q.obj-lb-request-stakeholder-boundary-first)
 
    Options:
    - yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it (recommended)
@@ -539,7 +529,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-stakeholder-boundary-first | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-41. The masking is the free text only, named as the words a requester typed and the bodies of messages. The request carries four more personal values the answer does not reach: the address typed over the counterparty's own, the AI summary and its bullets, which name the people the request is about in Clavia's words rather than the requester's, the people copied on a signature request, and the seeded source state, which holds a whole request's people and activity verbatim. Which of those does the masking reach? (q.obj-lb-request-what-else-is-masked-at-completion)
+40. The masking is the free text only, named as the words a requester typed and the bodies of messages. The request carries four more personal values the answer does not reach: the address typed over the counterparty's own, the AI summary and its bullets, which name the people the request is about in Clavia's words rather than the requester's, the people copied on a signature request, and the seeded source state, which holds a whole request's people and activity verbatim. Which of those does the masking reach? (q.obj-lb-request-what-else-is-masked-at-completion)
 
    Options:
    - all of them: anything personal on the request is masked once it is done, and the named two were examples rather than the list (recommended)
@@ -553,7 +543,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-request-activity
 
-42. The run writes the activity row first and then stamps the request as updated. If it stops between the two, the timeline has the post and the request's updated moment is behind it. What should a half-finished run leave? (q.obj-lb-request-activity-half-written)
+41. The run writes the activity row first and then stamps the request as updated. If it stops between the two, the timeline has the post and the request's updated moment is behind it. What should a half-finished run leave? (q.obj-lb-request-activity-half-written)
 
    Options:
    - the row stands and the stamp is retried, because a post that is on the timeline is the thing that matters (recommended)
@@ -565,20 +555,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit, with whoever owns the automations
    Answer line: `| q.obj-lb-request-activity-half-written | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-43. Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1014 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running? (q.obj-lb-request-activity-input-while-a-call-runs)
-
-   Options:
-   - the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended)
-   - the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable
-   - the second send is held and posted when the first finishes, so nothing typed is lost
-   - nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread
-
-   If you say nothing: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
-   This decides: obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy
-   Who should answer: the PM, Apoorva Ankit, with whoever owns the Intake screens
-   Answer line: `| q.obj-lb-request-activity-input-while-a-call-runs | <your name> | <yyyy-mm-dd> | <your answer> |`
-
-44. Seven automations write activity rows and build the primary key three ways. Two of them add the clock and can never collide; the routing run builds the request key and the order number alone, so two runs at once compute the same key and one row cannot be stored. What shape should the key be? Two other questions can each decide this same mechanism and should be answered together with it, not apart from it: q.obj-lb-request-activity-seq-collides, whose recommended answer is a unique index on the request and the order number, which only works if no writer puts the clock in the key; and q.obj-lb-request-route-same-time, one of whose options puts the clock in the key in its own words. Answering any one of the three alone can leave the other two saying something different. (q.obj-lb-request-activity-key-shape)
+42. Seven automations write activity rows and build the primary key three ways. Two of them add the clock and can never collide; the routing run builds the request key and the order number alone, so two runs at once compute the same key and one row cannot be stored. What shape should the key be? Two other questions can each decide this same mechanism and should be answered together with it, not apart from it: q.obj-lb-request-activity-seq-collides, whose recommended answer is a unique index on the request and the order number, which only works if no writer puts the clock in the key; and q.obj-lb-request-route-same-time, one of whose options puts the clock in the key in its own words. Answering any one of the three alone can leave the other two saying something different. (q.obj-lb-request-activity-key-shape)
 
    Options:
    - one shape for every writer, the request or contract key with the order number and the clock, so no two runs can ever collide (recommended)
@@ -591,7 +568,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit, with whoever owns the automations
    Answer line: `| q.obj-lb-request-activity-key-shape | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-45. The `links` field is titled "Linked requests" and holds a list of plain strings. Which records do those strings name, and by which handle? Nothing in the app fills the field today, and the inventory gives it no target. (q.obj-lb-request-activity-links-target)
+43. The `links` field is titled "Linked requests" and holds a list of plain strings. Which records do those strings name, and by which handle? Nothing in the app fills the field today, and the inventory gives it no target. (q.obj-lb-request-activity-links-target)
 
    Options:
    - request keys of obj-lb-request, the same handle people say out loud (recommended)
@@ -604,7 +581,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-activity-links-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-46. The walkthrough's comment box lets you name a colleague with an at sign while writing an internal note. The live box is a plain text area with nothing of the kind. What should naming a colleague do? (q.obj-lb-request-activity-mentions)
+44. The walkthrough's comment box lets you name a colleague with an at sign while writing an internal note. The live box is a plain text area with nothing of the kind. What should naming a colleague do? (q.obj-lb-request-activity-mentions)
 
    Options:
    - the box offers the legal team and the deal team to pick from, the name is stored in the words, and the person named is told, as the prototype's own comment box does (recommended)
@@ -616,7 +593,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-activity-mentions | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-47. "Internal notes are never sent" rests on one boolean on one row. LB-85 has since moved the requester view's read behind that boolean, so an unmarked row no longer leaves the server — the first of the options below is what the code does now, taken by the developers rather than chosen as the product's rule. What is still to settle is which of the four the product means, because the flag is written by several automations and only one of them reads a kind, and because the view is still served by the same general read as every other screen rather than by a call of its own. Should the mark plus that one clause be the whole boundary? (q.obj-lb-request-activity-portal-is-the-only-boundary)
+45. "Internal notes are never sent" rests on one boolean on one row. LB-85 has since moved the requester view's read behind that boolean, so an unmarked row no longer leaves the server — the first of the options below is what the code does now, taken by the developers rather than chosen as the product's rule. What is still to settle is which of the four the product means, because the flag is written by several automations and only one of them reads a kind, and because the view is still served by the same general read as every other screen rather than by a call of its own. Should the mark plus that one clause be the whole boundary? (q.obj-lb-request-activity-portal-is-the-only-boundary)
 
    Options:
    - the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server (recommended)
@@ -629,7 +606,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit, with whoever owns the app's reads
    Answer line: `| q.obj-lb-request-activity-portal-is-the-only-boundary | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-48. A timeline read returns the 200 oldest rows and no more. On a long request the newest entries — including a reply the person who asked is waiting on — reach no screen, and nothing says they are missing. What should a read promise? (q.obj-lb-request-activity-read-cap)
+46. A timeline read returns the 200 oldest rows and no more. On a long request the newest entries — including a reply the person who asked is waiting on — reach no screen, and nothing says they are missing. What should a read promise? (q.obj-lb-request-activity-read-cap)
 
    Options:
    - page through the whole timeline, newest page first, so nothing is ever out of reach (recommended)
@@ -642,7 +619,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-activity-read-cap | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-49. The walkthrough says the person who asked hears back where they asked, and that internal notes never do. Posting a reply today writes a row and sends nothing. Should posting a reply send it to the channel the ask arrived on? (q.obj-lb-request-activity-reply-goes-back-to-the-thread)
+47. The walkthrough says the person who asked hears back where they asked, and that internal notes never do. Posting a reply today writes a row and sends nothing. Should posting a reply send it to the channel the ask arrived on? (q.obj-lb-request-activity-reply-goes-back-to-the-thread)
 
    Options:
    - yes: a reply is sent back to the original thread, and a comment and a note never are (recommended)
@@ -655,7 +632,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.obj-lb-request-activity-reply-goes-back-to-the-thread | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-50. Two posts landing together are given the same order number, because the number is the highest one read plus one. A comment in the screen code names ticket LB-52 as the open fix; nothing that runs names it, and the book could not confirm from the code that the ticket exists, so read the ticket as the comment's word and not as a commitment. What should the order number promise? Two things to weigh first. A unique index only works if no writer puts the clock in the key, and two of the seven writers do, so this question, q.obj-lb-request-activity-key-shape and q.obj-lb-request-route-same-time decide one mechanism between them and should be answered together. And making the number unique would leave the second and third tiebreaks of obj-lb-request-activity.r.ordered-by-seq, the clock and the row id, as dead letter. (q.obj-lb-request-activity-seq-collides)
+48. Two posts landing together are given the same order number, because the number is the highest one read plus one. A comment in the screen code names ticket LB-52 as the open fix; nothing that runs names it, and the book could not confirm from the code that the ticket exists, so read the ticket as the comment's word and not as a commitment. What should the order number promise? Two things to weigh first. A unique index only works if no writer puts the clock in the key, and two of the seven writers do, so this question, q.obj-lb-request-activity-key-shape and q.obj-lb-request-route-same-time decide one mechanism between them and should be answered together. And making the number unique would leave the second and third tiebreaks of obj-lb-request-activity.r.ordered-by-seq, the clock and the row id, as dead letter. (q.obj-lb-request-activity-seq-collides)
 
    Options:
    - a unique index on request and order number, so the second write is refused and tried again with the next number (recommended; this is what the code comment says LB-52 covers, unconfirmed) (recommended)
@@ -668,7 +645,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit, with whoever owns LB-52
    Answer line: `| q.obj-lb-request-activity-seq-collides | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-51. May the `what` line of a timeline row name a person, as the walkthrough's entries do ("wrote to Tom")? Today every writer picks `what` from a fixed set of sentences, so the field is marked not personal and is copied into the history row freely. (q.obj-lb-request-activity-what-names-people)
+49. May the `what` line of a timeline row name a person, as the walkthrough's entries do ("wrote to Tom")? Today every writer picks `what` from a fixed set of sentences, so the field is marked not personal and is copied into the history row freely. (q.obj-lb-request-activity-what-names-people)
 
    Options:
    - no: `what` stays a fixed sentence, and any name goes in to_name or who_label, which are already marked personal (recommended)
@@ -684,7 +661,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-intake-settings
 
-52. Four maps on the settings row declare no keys: `automationIds`, `signing`, `channels` and `design`. Which hold ids of other records, and is the settings row's `signing` the same shape as a document's? (q.legal-intake-settings-free-json)
+50. Four maps on the settings row declare no keys: `automationIds`, `signing`, `channels` and `design`. Which hold ids of other records, and is the settings row's `signing` the same shape as a document's? (q.legal-intake-settings-free-json)
 
    Options:
    - read `Legal Intake

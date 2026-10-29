@@ -206,6 +206,43 @@ then:
 proof: none
 ```
 
+#### legal-request.r.a-read-asks-who-is-reading · Reading a request, its thread or its documents asks who is reading, at the server
+**When** anybody reads a request, its thread or its documents, **the system shall** decide at the server, from the signed-in person and not from anything the browser sends, whether that person may read it, and return nothing they may not. Who may read what is not decided yet (q.legal-request-who-may-read), and neither is where that test is enforced (q.legal-request-where-the-read-boundary-sits).
+
+```rule
+id: legal-request.r.a-read-asks-who-is-reading
+ears: event
+uses: [legal-request.f.submitter, legal-request.f.deal-team]
+cases: [who-may]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-who-may-read, q.legal-request-where-the-read-boundary-sits]
+examples: [legal-request.x.a-crafted-read-gets-nothing]
+proofs: []
+sources:
+  - fe:data/bindings.ts:52 "{{object_type}}"
+  - fe:data/bindings.ts:58 "overridable: ["
+  - fe:data/intakeRecords.ts:1281 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
+```
+
+```example
+id: legal-request.x.a-crafted-read-gets-nothing
+rules: [legal-request.r.a-read-asks-who-is-reading]
+case: who-may
+states: []
+given:
+  - Priya is signed in, works in sales, did not ask for RQ-1052 and is not on its deal team
+  - RQ-1052 has an internal note from Tom on its thread
+when: Priya sends the app's own read call by hand, naming `legal_activity` and leaving out every filter
+then:
+  - she gets none of RQ-1052's rows, and no internal note of any request
+  - the answer does not tell her whether RQ-1052 exists
+proof: none
+```
+
+Today no read of a request asks anything. Every screen reads `legal_request`, `legal_activity` and `legal_document` through one general data source that serves every object in the app, and the browser names the object and writes the whole filter itself, so the store returns whatever the call asks for to anybody signed in. That includes the two narrowings LB-85 put on the requester view: the requester view asks for the marked rows only, but the same data source answers a call that leaves the clause out. A filter the browser writes is the app being polite, not a boundary, and it stays that way while the general data source is open to every object. The one read with a test of its own on the server is `Legal Intake | Get Request`, which LB-84 gated, and the app never calls it.
+
 #### legal-request.r.stored-ids-must-resolve · An id a request stores must point at a record that exists, and any may be empty
 **The system shall** refuse a write that stores a template, contract, main document or playbook id, or an assignee, with nothing behind it, and **shall** accept any of them left empty. Today no write checks any of them.
 
@@ -333,6 +370,32 @@ recommended: a closed list of the four values the description names, and the ans
 default_if_no_answer: a closed list of the four values the description names, and the answer is re-read in those words
 door: two-way
 who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-who-may-read
+blocks: [legal-request.r.a-read-asks-who-is-reading]
+ask: Nobody has decided who may read a request. The PM has said who may post on one (pm:answers.md:30, the person who asked, the person it is assigned to, the deal team and legal) and that a stakeholder reads only the rows marked for the requester's side (pm:answers.md:21), and dec.2026-10-29.only-people-on-the-request-may-post says in so many words that who may read is not settled there. Today anybody signed in can read every request, every internal note and every document. Who may read a request, its thread and its documents?
+options: [legal (a lawyer or a legal admin on the member list) reads every request with its whole thread and every document; the person who asked and the deal team read only their own requests, and only the rows and documents marked for the requester's side; anybody else, and anybody with no member row, reads nothing and is not told whether the request exists (recommended); the same, and the person it is assigned to reads the whole of that one request even when they are not legal; anybody signed in reads everything, which is what the code does today; legal only, and the requester view is closed to everybody else]
+recommended: legal (a lawyer or a legal admin on the member list) reads every request with its whole thread and every document; the person who asked and the deal team read only their own requests, and only the rows and documents marked for the requester's side; anybody else, and anybody with no member row, reads nothing and is not told whether the request exists
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-the-read-boundary-sits
+blocks: [legal-request.r.a-read-asks-who-is-reading]
+ask: Whatever the answer on who may read, the app cannot enforce it today. Every screen reads through one data source that takes the object's name and the whole filter from the browser, so any signed-in person can send it by hand and read any object, and the same is true of the general create, update and delete data sources. Moving the screens onto reads that go through a gated automation does not close this by itself, because the general data source would still answer. Closing it needs the platform to refuse a direct read of `legal_request`, `legal_activity` and `legal_document` to people outside legal, which is a change to the tenant's roles (object permissions), and then the screens read through gated automations that run on legal's behalf. Which should it be?
+options: [take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply the answer to q.legal-request-who-may-read (recommended); keep the general data source open and move the screens onto gated automations only, accepting that a hand-made call still reads everything; keep things as they are and treat the browser's filters as enough]
+recommended: take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply the answer to q.legal-request-who-may-read
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit, with whoever owns the tenant's roles
 status: open
 answer: none
 ```
