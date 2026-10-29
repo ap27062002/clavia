@@ -17,4 +17,3 @@ slice: gaps
 | write-prd | readers/unifyapps | todo.9 |
 | write-prd | K42 | todo.10 |
 | write-prd | K03 / INV3 | todo.11 |
-| dev-loop | sync_items.py fix-up | todo.12 |
