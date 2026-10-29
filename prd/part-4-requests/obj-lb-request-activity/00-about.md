@@ -187,7 +187,7 @@ writing** for two rows inside one millisecond. Nothing on the new layer records 
 because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
 timeline has not caught up with this: its own header comment still says the server ordered the list by
-`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:248 "ordered by (seq, at)"`), which is a stale comment
+`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:328 "ordered by (seq, at)"`), which is a stale comment
 over a read that no longer sorts on `seq` — a defect for the developers, raised as
 `f.stale-seq-comment-over-the-thread-read`, and LB-97 left it untouched. What replaces this rule is
 the next one, which the PM settled on 2026-10-29.
@@ -347,8 +347,8 @@ sources:
   - fe:data/intakeRecords.ts:1211 "export const ACTIVITY_PAGE_SIZE = 50"
   - fe:data/intakeRecords.ts:1267 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
   - fe:data/intakeRecords.ts:1264 "{ field: 'properties.at', order: 'DESC' }"
-  - fe:clavia/intake/RequestPage.tsx:819 "{moreActivity && ("
-  - fe:clavia/intake/RequestPage.tsx:826 "Show earlier activity"
+  - fe:clavia/intake/RequestPage.tsx:1039 "{moreActivity && ("
+  - fe:clavia/intake/RequestPage.tsx:1046 "Show earlier activity"
 ```
 
 **The heading and the id name the thing this rule used to say, and the behaviour behind it has been
@@ -516,7 +516,7 @@ proof: none
 ```question
 id: q.obj-lb-request-activity-input-while-a-call-runs
 blocks: [obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy]
-ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:791 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:782 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1014 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
 options: [the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended); the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable; the second send is held and posted when the first finishes, so nothing typed is lost; nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread]
 recommended: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
 default_if_no_answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed

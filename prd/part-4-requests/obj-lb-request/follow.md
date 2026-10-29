@@ -89,9 +89,9 @@ sources:
   - fe:data/intakeRecords.ts:638 "export function followerId(index: MemberIndex)"
   - fe:data/intakeRecords.ts:653 "export function toggleFollower(followers"
   - fe:data/intakeRecords.ts:1116 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:204 "field: 'followers', value: toggleFollower(r.followers, me)"
-  - fe:clavia/intake/common.tsx:227 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:1062 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/common.tsx:206 "field: 'followers', value: toggleFollower(r.followers, me)"
+  - fe:clavia/intake/common.tsx:229 "if (!canFollow) return null"
+  - fe:clavia/intake/RequestPage.tsx:1275 "<FollowButton r={r} index={index} />"
   - fe:clavia/intake/IntakeListScreen.tsx:47 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```

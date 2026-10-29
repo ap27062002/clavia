@@ -82,7 +82,7 @@ questions: [q.obj-lb-request-assign-beats-the-rules]
 examples: [obj-lb-request.assign.x.put-back-to-nobody]
 proofs: []
 sources:
-  - fe:clavia/intake/common.tsx:340 "Unassigned"
+  - fe:clavia/intake/common.tsx:350 "Unassigned"
   - pm:request-2026-10-28.md:153 "a person, or leave it in Unassigned"
 ```
 

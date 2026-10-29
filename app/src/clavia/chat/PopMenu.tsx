@@ -17,6 +17,9 @@ export const GLYPHS = {
   retry: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>',
   dots: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
   lock: '<path d="M16 10V7a4 4 0 0 0-8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.4"/>',
+  open: '<path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 17.5v-10A1.5 1.5 0 0 1 6.5 6H10"/>',
+  share: '<circle cx="9" cy="7.8" r="3.3"/><path d="M3 19.4a6 6 0 0 1 12 0"/><path d="M16 5.2a3.3 3.3 0 0 1 0 5.2"/><path d="M17.4 13.8a6 6 0 0 1 3.6 5.1"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>',
 } as const
 export type GlyphKey = keyof typeof GLYPHS
 
@@ -37,7 +40,20 @@ export const MI = ({ g }: { g: GlyphKey }) => (
 
 export type MenuEntry =
   | { rule: true }
-  | { label: string; icon?: GlyphKey; keyHint?: string; danger?: boolean; more?: boolean; tick?: boolean; run: () => void }
+  | {
+      label: string
+      icon?: GlyphKey
+      /** a picture in place of a glyph, e.g. a brand logo */
+      img?: string
+      keyHint?: string
+      danger?: boolean
+      more?: boolean
+      tick?: boolean
+      /** Shown but not pickable; `why` says what stops it, as the item's tooltip. */
+      disabled?: boolean
+      why?: string
+      run: () => void
+    }
 
 export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElement; items: MenuEntry[]; onClose: () => void }) {
   const el = useRef<HTMLDivElement>(null)
@@ -76,12 +92,16 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
             className={`menu-item${it.danger ? ' danger' : ''}`}
             type="button"
             role="menuitem"
+            aria-disabled={it.disabled || undefined}
+            title={it.why}
             onClick={() => {
+              if (it.disabled) return
               onClose()
               it.run()
             }}
           >
             {it.icon && <MI g={it.icon} />}
+            {it.img && <img className="ic" src={it.img} alt="" width={16} height={16} />}
             <span className="menu-label">{it.label}</span>
             {it.keyHint && <kbd className="menu-key">{it.keyHint}</kbd>}
             {/* the one already chosen is marked at the end of the row (app.js menu's tick) */}

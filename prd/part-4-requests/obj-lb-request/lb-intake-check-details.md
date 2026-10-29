@@ -46,7 +46,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
-  - fe:clavia/intake/RequestPage.tsx:683 "<li key={label}>{label}</li>"
+  - fe:clavia/intake/RequestPage.tsx:880 "<li key={label}>{label}</li>"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:774 "Store the missing details on the request"
 ```
 

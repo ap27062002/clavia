@@ -5,7 +5,7 @@ thing: legal-activity
 verb: domain
 title: Change one field of a request, and say so on its thread
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.follow]
+started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.follow, screen.request-page.remove-stakeholder]
 started_by: []
 touches: [legal-activity.l.request, legal-request.l.assignee, legal-request.l.followers]
 writes_fields: [legal-request.f.title, legal-request.f.status, legal-request.f.stage, legal-request.f.waiting-on, legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.delegated-to, legal-request.f.urgent, legal-request.f.due, legal-request.f.followers, legal-request.f.paper, legal-request.f.proposed-in, legal-request.f.governing-law, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.main-document-id, legal-request.f.type, legal-request.f.fields, legal-request.f.obligations, legal-request.f.removed, legal-request.f.last-activity-at, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
@@ -125,7 +125,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "someone on the legal team the tenant has no user for yet"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "Clavia stops working it alone"
-  - fe:clavia/intake/common.tsx:300 "export function useAssign()"
+  - fe:clavia/intake/common.tsx:303 "export function useAssign()"
+  - fe:clavia/intake/RequestPage.tsx:951 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 #### legal-activity.legal-intake-update-field.r.followers-is-the-whole-list · The follower list is replaced whole
@@ -144,7 +145,7 @@ examples: [legal-activity.legal-intake-update-field.x.follow-adds-tom]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "set('followers', f); act('changed who follows this', 'field')"
-  - fe:clavia/intake/common.tsx:204 "value: toggleFollower(r.followers, me)"
+  - fe:clavia/intake/common.tsx:206 "value: toggleFollower(r.followers, me)"
 ```
 
 #### legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps · The deleted flag hides a request and keeps it

@@ -22,7 +22,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-`Legal Intake | Change Deal Team` adds a platform user to a request's deal team, with the part they play and their side, or takes one off, and writes one thread line. It is what Add and Remove on the Deal Team tab reach. It replaced the retired add-stakeholder page under chg.2026-10-29.intake-moves-to-legal-objects.
+`Legal Intake | Change Deal Team` adds a platform user to a request's deal team, with the part they play and their side, or takes one off, and writes one thread line. It is what the Deal Team tab reaches: Add a stakeholder opens a searchable list, and picking a person adds them at once with the title and side copied from their own member row, so the screen no longer asks what they do on this deal; Remove sits behind the ⋯ on a deal-team row. It replaced the retired add-stakeholder page under chg.2026-10-29.intake-moves-to-legal-objects.
 
 ## 2. Rules
 
@@ -44,6 +44,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "no UnifyApps user "
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "' is already on the deal team'"
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx:1194 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns · Taking the assignee off the deal team unassigns the request
@@ -66,7 +67,7 @@ sources:
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · A deal-team member is an entry on the request with the part they play
-**When** somebody adds a person to a request's deal team, **the system shall** add an entry to the request's own deal-team list naming that person, with the part they play and their side, and show them on the Deal Team tab.
+**When** somebody adds a person to a request's deal team, **the system shall** add an entry to the request's own deal-team list naming that person, with the part they play and their side, and show them on the Deal Team tab. Today the part they play is the job title on their member row, copied in; nobody is asked for it (q.legal-activity-change-deal-team-title-from-the-member-row).
 
 ```rule
 id: legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side
@@ -76,7 +77,7 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-29.people-are-lists-on-the-request
-questions: []
+questions: [q.legal-activity-change-deal-team-title-from-the-member-row]
 examples: [legal-activity.legal-intake-change-deal-team.x.raj-is-added]
 proofs: []
 sources:
@@ -111,7 +112,7 @@ case: outside
 states: []
 given:
   - RQ-1052 is assigned to Priya, and Raj in sales has a user in the tenant
-when: Priya adds Raj as Account Executive on the business side
+when: Priya picks Raj from the Add a stakeholder list, and his member row says Account Executive on the business side
 then:
   - one entry names Raj, Account Executive, business, added by Priya, now
   - one line says Priya added Raj to the deal team
@@ -173,7 +174,7 @@ None: the deal team changes nobody's wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove | the person's entry is taken off, and if they had the request it is unassigned too, which the button does not say | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
+| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, and on the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
 
 ## 8. Open questions
 
@@ -199,6 +200,19 @@ recommended: the second run reads the list again just before it writes and adds 
 default_if_no_answer: the second run reads the list again just before it writes and adds or removes its one entry there
 door: two-way
 who: the agent team that owns the Legal Intake automations (LB-68)
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-change-deal-team-title-from-the-member-row
+blocks: [legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side]
+ask: The PM chose that a deal-team entry carries the part the person plays (pm:answers.md:9 "carrying the part they play"). Since PR #48 the Deal Team tab adds a person in one click and copies the title and side from their own member row, so the part recorded is their job title, which is not always the part they play on this deal. Is the member's title enough?
+options: [copy the member's title and side, and let the adder change them on the row afterwards (recommended); the member's title is enough, as the screen does today; ask for the part on this deal before adding, as the screen did before]
+recommended: copy the member's title and side, and let the adder change them on the row afterwards
+default_if_no_answer: copy the member's title and side, and let the adder change them on the row afterwards
+door: two-way
+who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```

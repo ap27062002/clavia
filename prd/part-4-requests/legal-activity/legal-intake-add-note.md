@@ -22,7 +22,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-`Legal Intake | Add Note` writes one line on a request's thread: an internal note, which stays inside legal and may mention people, or a reply, which goes to the person who asked. The composer on the request page and the answer box on the requester view call it. It replaced the retired post-activity page under chg.2026-10-29.intake-moves-to-legal-objects.
+`Legal Intake | Add Note` writes one line on a request's thread: an internal note, which stays inside legal and may mention people, or a reply, which goes to the person who asked. The composer on the request page and the answer box on the requester view call it. The composer's kind is a switch above a one-line box, Reply to <first name> or Internal note; no control on it names people, because the @mention picker PR #50 tried was taken out before merge while q.obj-lb-request-activity-mentions is open. It replaced the retired post-activity page under chg.2026-10-29.intake-moves-to-legal-objects.
 
 ## 2. Rules
 
@@ -44,6 +44,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "boolean reply = str(p.kind) == 'reply'"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"
+  - fe:clavia/intake/RequestPage.tsx:977 "['reply', `Reply to ${eventCtx.first}`]"
+  - fe:clavia/intake/RequestPage.tsx:978 "['note', 'Internal note']"
 ```
 
 #### legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Legal may post on any request; a requester only on their own
@@ -138,6 +140,7 @@ None: a post changes nobody's wait. Waiting is changed by legal-activity.legal-i
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | a reply is written not internal and a note internal; since the switch lost the sentences that said who sees each kind, the toast is the only words left that say it | legal-activity.legal-intake-add-note.r.a-note-or-a-reply | yes |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer | the person who asked posts a reply on their own request, which legal reads on the thread | legal-activity.legal-intake-add-note.r.a-note-or-a-reply | yes |
 
 ## 8. Open questions
