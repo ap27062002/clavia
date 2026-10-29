@@ -439,3 +439,25 @@ export const LEGAL_DOCUMENT_ADD = {
   overridable: ["requestId", "documentId", "file", "whose", "name", "templateKey"],
 } as const
 // <<< callable 6add049cf14ba609d4f92000
+
+// >>> callable 6add009bf14ba609d4f885d9
+export const LEGAL_CHANGE_DEAL_TEAM = {
+  id: "e_6ae3084629ad2148064798b0",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6add009bf14ba609d4f885d9",
+  storedInputs: {
+  "automationId": "6add009bf14ba609d4f885d9",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "userId": "{{userId}}",
+    "op": "{{op}}",
+    "side": "{{side}}",
+    "title": "{{title}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "userId", "op", "side", "title"],
+} as const
+// <<< callable 6add009bf14ba609d4f885d9

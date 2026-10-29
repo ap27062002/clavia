@@ -49,6 +49,7 @@ import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
+  LEGAL_CHANGE_DEAL_TEAM,
   LEGAL_CREATE_REQUEST,
   LEGAL_DOCUMENT_ADD,
   LEGAL_UPDATE_FIELD,
@@ -563,4 +564,83 @@ export function useImportPlaybooksFromEb() {
   )
 
   return { importFromEb, isPending, error, reset }
+}
+
+// ─── Legal Intake | Change Deal Team ─────────────────────────────────────────
+
+export interface ChangeDealTeamResult {
+  ok?: boolean
+  errors?: string[]
+  error?: string
+  request?: Record<string, unknown>
+}
+
+/**
+ * Add or remove a stakeholder on a request (LB-92).
+ *
+ * INCREMENTAL, unlike `followers`. This automation takes one person and an `op`, so there is
+ * no read-modify-write and no way for a caller to wipe the rest of the team — the opposite
+ * of `Update Field`'s whole-list `followers`. `dealTeam` is not in `LegalUpdateFieldName` at
+ * all; this is its only write path.
+ *
+ * `userId` is a PLATFORM user id, as the contract says ("The UnifyApps user to add or
+ * remove") — never an `OBJ_lb_member` row id or a member key. That is the whole constraint on
+ * the picker: a member row with no `platform_user_id` cannot be added, and 20 of the 24 rows
+ * on this tenant have none.
+ *
+ * `side` is left out on an add unless given: the automation's own default is `business`,
+ * which is right for a stakeholder named on a request.
+ */
+export function useChangeDealTeam() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const changeDealTeam = useCallback(
+    async (input: {
+      /** the legal_request row id */
+      id: string
+      /** the PLATFORM user id, never a member key */
+      userId: string
+      op: 'add' | 'remove'
+      /** what they do on this deal, e.g. Account Executive — `add` only */
+      title?: string
+      /** `add` only; the automation defaults to `business` */
+      side?: 'business' | 'legal'
+    }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_CHANGE_DEAL_TEAM.context,
+          id: LEGAL_CHANGE_DEAL_TEAM.id,
+          inputs: {
+            ...LEGAL_CHANGE_DEAL_TEAM.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({
+                id: input.id,
+                userId: input.userId,
+                op: input.op,
+                title: input.title,
+                side: input.side,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      // The same refusal shape as its siblings: `ok: false` on an HTTP 200. `errors` is
+      // read first and `error` kept as a fallback, since the contract was not read back
+      // for this one and the other Legal automations use both spellings.
+      const result = responseOf<ChangeDealTeamResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') ||
+            result.error ||
+            'The deal team could not be changed.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { changeDealTeam, isPending, error, reset }
 }
