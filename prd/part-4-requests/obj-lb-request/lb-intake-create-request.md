@@ -219,7 +219,7 @@ sources:
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
-**If** an ask is submitted from the conversation beside the request preview, **then the system shall** store no request: the conversation fills a draft and adds a row to a store in the browser only, so the number it shows is not a stored number and the ask is gone on reload.
+**If** an ask is submitted from the conversation beside the request preview, **then the system shall** store no request: the conversation fills a draft and adds a row to a store in the browser only, so the number it shows is not a stored number and the ask is gone on reload. Since LB-99 this conversation is no longer reached from Intake: Submit with AI opens the Clavia Intake agent, whose submit tool calls this automation, so the number it gives is the stored one (dec.2026-10-29.submit-with-ai-opens-the-agent).
 
 ```rule
 id: obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing
@@ -228,8 +228,8 @@ uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
 status: removed
-decision: none
-questions: [q.obj-lb-request-ai-path-reaches-the-automation]
+decision: dec.2026-10-29.submit-with-ai-opens-the-agent
+questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it]
 proofs: []
 sources:
@@ -449,8 +449,8 @@ None: a request is made here, so nobody is yet part way through it. The two wait
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-request.lb-intake-create-request.t.submit | screen.request-form.submit | Submit Request, then Submitting… while it runs | the run also stores every attachment, writes the thread's first entry, checks the details and runs the routing rules, and the button says none of it | obj-lb-request.lb-intake-create-request.r.ends-by-checking-and-routing | no |
-| obj-lb-request.lb-intake-create-request.t.ai-submit | screen.request-artifact.submit | Submit Request, and then a number to open | nothing is stored: the button only sends the words into the thread, and the number comes from a store in the browser | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | no |
-| obj-lb-request.lb-intake-create-request.t.new-with-ai | screen.intake-list.new-with-ai | Submit with AI, Say what you need | it opens a conversation that never reaches this automation | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | no |
+| obj-lb-request.lb-intake-create-request.t.ai-submit | screen.request-artifact.submit | Submit Request, and then a number to open | nothing is stored: the button only sends the words into the thread, and the number comes from a store in the browser. Since LB-99 Intake no longer opens this preview, so nobody reaches the button from there | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | no |
+| obj-lb-request.lb-intake-create-request.t.new-with-ai | screen.intake-list.new-with-ai | Submit with AI, Say what you need | since LB-99 it opens the Clavia Intake agent, which stores a draft request as it learns and submits it through this automation, so the request is real and its number is the stored one | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | yes |
 
 ## 8. Open questions
 
@@ -502,6 +502,6 @@ recommended: the conversation calls the create automation when the person submit
 default_if_no_answer: the conversation calls the create automation when the person submits, and the number it shows is the stored one
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: "the conversation calls the create automation when the person submits, and the number it shows is the stored one. Decided as a two-way door in dec.2026-10-29.submit-with-ai-opens-the-agent: Submit with AI now opens the Clavia Intake agent, whose submit tool calls Create Request"
 ```
