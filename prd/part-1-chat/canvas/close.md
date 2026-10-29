@@ -104,7 +104,7 @@ uses: [canvas.f.kind, canvas.f.expanded, canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.closed]
 status: today
-decision: none
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.close.x.escape-closes-only-a-playbook]
 proofs: []
@@ -113,7 +113,13 @@ sources:
   - fe:clavia/artifact/ArtifactPanel.tsx:372 "closest?.('textarea, input, [contenteditable]')"
   - fe:clavia/artifact/ArtifactPanel.tsx:374 "if (expanded && !open.fromList) setExpanded(false)"
   - fe:clavia/artifact/ArtifactPanel.tsx:375 "else doClose()"
+  - pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"
 ```
+
+**Superseded as a requirement on 2026-10-29, and still what the code does.** The PM settled that the
+key answers nothing at all: canvas.r.escape-answers-nothing is the requirement, and this rule is kept
+because it is what a person pressing Escape gets today and nothing has been removed from the code.
+Read the two together — what follows describes behaviour that is on its way out.
 
 The two guards in front of it are worth saying because they are what stop the key being a trap: a
 person typing in a clause, a name or any other box keeps Escape for the box, and a person with a
@@ -234,10 +240,13 @@ canvas closed, which is said in the ripple row above and not repeated as a rule.
 | canvas.close.t.close | screen.canvas.close | Close | on a playbook opened from a list it closes the canvas **and** goes to the Playbooks list, which the label does not say; on every other canvas it closes and goes nowhere. One label, two outcomes | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | no |
 | canvas.close.t.back | screen.canvas.back | Back to Playbooks | true, and it does exactly what the Close control beside it does on the same canvas | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | yes |
 | canvas.close.t.route-change | screen.canvas.route-change | nothing: no label, no message and no warning — the canvas is simply not there any more | the canvas closes on every move to another page, including the one a card in the conversation starts. Nothing says it is about to happen and nothing says it has | canvas.close.r.any-route-change-closes-it | no |
-| canvas.close.t.escape | screen.canvas.escape | nothing: the key has no label anywhere on screen | Escape leaves full screen and then closes, on a playbook canvas only. A request canvas does not answer the key, and nothing says which of the two the person has | canvas.close.r.escape-closes-only-a-playbook | no |
+| canvas.close.t.escape | screen.canvas.escape | nothing: the key has no label anywhere on screen | Escape leaves full screen and then closes, on a playbook canvas only. A request canvas does not answer the key, and nothing says which of the two the person has. Under canvas.r.escape-answers-nothing the key is to do nothing on either, so there will be nothing to say and this row's mismatch goes by the behaviour going rather than by any words changing | canvas.close.r.escape-closes-only-a-playbook | no |
 
 ## 8. Open questions
-None of its own. q.canvas-escape-is-playbook-only, which decides whether the key belongs to the
-canvas or to one of its two kinds, and q.chat-three-card-kinds-leave-the-chat, which decides whether
-three of the five kinds should go on tripping the route-change rule at all, are both asked on
+None of its own, and one of the two that reach this page is now answered.
+q.canvas-escape-is-playbook-only was settled on 2026-10-29 — the key answers nothing, and Close is
+the only way out — so the Escape rule above holds as a record of today under
+canvas.r.escape-answers-nothing. q.chat-three-card-kinds-leave-the-chat, which decides whether three
+of the five card kinds should go on tripping the route-change rule at all, **is still open**: the PM
+left it for later, so the route-change rule goes on closing the canvas for them. Both are on
 part-1-chat/canvas/00-about.md.

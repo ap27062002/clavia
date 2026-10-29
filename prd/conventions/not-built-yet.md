@@ -83,6 +83,14 @@ verbatim and because the repetitions are themselves a finding:
 | Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx:390 "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx:182 "Moving chats into projects comes with the project page." |
 | Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx:284 "Adding chats to projects comes with the project page." |
 
+**Three of the twelve are going.** Putting a chat in a project is dropped from every menu, in every
+wording, until the Projects part is written
+(pm:answers.md:62 "drop it everywhere until the Projects part is written, so no menu offers it in any wording"),
+which takes screen.thread-screen.more-move-to-project, screen.bot-turn.more-move-to-project and
+screen.title.add-to-project with it, and with them two of the ten sentences above. The rows and the
+sentences stay in the book until the code catches up, because a person can still press all three
+today; each row on the screens index is marked as a control the PM has decided to take away.
+
 Two of the ten break the rule's spirit while keeping its letter. `Pinned.` and `Archived.` are
 written in the past tense, as a confirmation of something done, and nothing was done — they name no
 thing they are waiting for, which is what the rule asks of a stub, and the conversation's record has
@@ -112,7 +120,14 @@ sources:
 ```
 
 Two controls of the master chat are this shape, and both confirm a choice in words that make a claim
-about the workspace rather than about the box:
+about the workspace rather than about the box. **Both went to the developers on 2026-10-29**, so this
+rule is the record of what they do and not of what they should do: whether the model picker stays,
+carries the choice onto the record, or comes out is theirs
+(pm:answers.md:58 "whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"),
+and so is what the Apps menu shows and whether it claims anything about being connected
+(pm:answers.md:57 "what the Apps menu shows and whether it claims anything about being connected is theirs to settle").
+Both were put as product choices about what a person reads, and both were left with the developers
+knowingly.
 
 - **screen.composer.model-pick.** Six models are offered, the chosen one is ticked, and the button
   keeps its name on screen (fe:clavia/chat/Composer.tsx:499 "{MODELS.find((m) => m.id === model)!.n}").
@@ -150,8 +165,14 @@ sources:
 One control in the master chat is this shape: screen.rail.history-see-all. Its two lines carry a
 class, a type and its words, and no handler of any kind — not a navigation, not a message. It is
 drawn beside a fold that already shows every conversation there is, so today a person who presses it
-has nothing to discover and no way to know that. What it should open is
-q.chat-see-all-has-no-screen.
+has nothing to discover and no way to know that.
+
+Unlike the reserved slot, **this one has a settled answer**: q.chat-see-all-has-no-screen is answered
+below, and a History screen is to be built
+(pm:answers.md:63 "a History screen is built, and its design is the developers' call"). So the
+control stops being an open product question and becomes an owed screen, and the rule above stops
+applying to it the moment that screen exists. It is the only one of the four shapes in this chapter
+whose instance has somewhere definite to go.
 
 #### conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row · An element held back for something unbuilt draws nothing, and is not a control
 **While** a screen reserves an element for something that is not built, **the system shall** draw nothing in it whatever — no words, no placeholder, no outline — and **shall not** make it answer a press; and because there is then nothing a person can find or act on, such an element is named in the book's prose with its line and is given **no control row**, since a row on a screens index is a promise that a person can find the thing it names.
@@ -178,9 +199,17 @@ draws no mark — which is why it is right that it has no row on
 [screens/part-1-chat.md](../screens/part-1-chat.md) and why giving it one would be the mistake. The
 rule is worth writing all the same, because the alternative a screen could have taken — an outline,
 or the word nobody — would have told every reader that something was missing from their own view of
-a conversation that is in fact complete. Who is meant to appear there is
-q.chat-presence-is-empty, asked below; whichever way it is answered, this rule is where the answer
-lands, because it either loses its one instance or gains a real element in place of a blank.
+a conversation that is in fact complete.
+
+**This rule is the record of today and not a requirement, and the difference matters here.**
+q.chat-presence-is-empty, asked below, was answered on 2026-10-29 by handing the choice to the
+developers: removing the slot, showing who is reading, or showing the answering agent are theirs to
+settle (pm:answers.md:60 "whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle").
+So nobody has said what should appear there. It was put to the PM that a reserved slot is a **thing a
+person sees**, different in kind from a storage mechanism, and that leaving it with the developers
+puts a product choice in an engineer's hands; the delegation was made with that in front of them, and
+recording that is part of recording the answer. Read this rule as what the slot does now — which is
+nothing, correctly — and not as the book agreeing that nothing is what it should do.
 
 ## 3. Examples
 
@@ -263,8 +292,8 @@ recommended: a History screen of its own, listing every conversation with a sear
 default_if_no_answer: nothing: the button is removed, and the rail's fold is the only way to a past conversation
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: a History screen of its own is built, and its design is the developers' call (pm:answers.md:63 "a History screen is built, and its design is the developers' call"). So the recommendation is taken on the substance — See All opens a screen rather than being removed — and what that screen holds is left open on purpose. The book owes no further answer here; what it owes is a part for the screen, which nobody has written.
 ```
 
 Why that recommendation. The fold shows every conversation there is today only because there are
@@ -283,8 +312,8 @@ recommended: nobody: the slot is removed until a conversation can be shared with
 default_if_no_answer: nobody: the slot is removed until a conversation can be shared with anyone
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: none of the three options was chosen. The PM declined to choose and handed the choice to the developers: whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle (pm:answers.md:60 "whether the reserved slot is removed, shows who is reading, or shows the answering agent is theirs to settle"). This answer therefore settles who decides and nothing about what a person sees. conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row stands unchanged as the record of today — the slot draws nothing and has no control row — and it is not a statement of what should happen, because that has not been settled by anybody. It was put to the PM that a reserved slot is a thing a person sees, different in kind from a storage mechanism, and that leaving it with the developers puts a product choice in an engineer's hands; the delegation was made with that in front of them.
 ```
 
 Why that recommendation, and what the third option is already sitting on. The slot is named for

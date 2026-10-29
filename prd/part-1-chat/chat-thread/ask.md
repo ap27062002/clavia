@@ -789,21 +789,35 @@ recommended: carry the chosen model with the message and record it on the turn, 
 default_if_no_answer: take the picker out until a model really answers
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md:58 "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs
 ```
 
-This is the only place in the product where a person says which model should answer their work, and
-one of the six is described as keeping the work inside the company's own network — a choice somebody
-may make for a reason they would have to defend. That is why the recommendation is to carry it.
+**The answer is a delegation, and it must not be read as a choice.** The PM declined to pick between
+the three options and left the picker to the developers. So nothing below is now a rule: what the
+app must do about the model picker is **open**, and who holds it is settled. What stays settled is
+only the record of what runs today — chat-thread.ask.r.the-model-choice-never-reaches-the-turn —
+and that rule is not the target, it is the thing the developers' choice will change.
+
+**The PM was shown that this is something a person sees, not a storage mechanism, and delegated it
+anyway.** That distinction was put to them: a reserved slot, a figure in dollars and a menu claiming
+four systems are connected are read by a person and acted on, where the shape of a store is not.
+They left all three with the developers. That is recorded here so that nobody later reads the
+delegation as the question not having been understood.
+
+What was offered, and still stands as the argument whoever builds it will have to answer: this is the
+only place in the product where a person says which model should answer their work, and one of the
+six is described as keeping the work inside the company's own network — a choice somebody may make
+for a reason they would have to defend. That is why the recommendation was to carry it.
 
 **The default is deliberately not the recommendation, and the reason is the door.** A model cannot
-be recorded on a turn that has no id, and whether a turn gets one is q.chat-is-not-stored, whose own
-default is to wait. So a default of recording it on the turn would instruct a build to write a
-record against something that has deliberately not been given a handle. Taking the picker out is the
-one option that can be carried out on its own, settles nothing the door settles, and ends the
-confirmable reading in the ask meanwhile. If the door is answered first, the recommendation becomes
-available and should be taken.
+be recorded on a turn that has no id. The PM has now settled that a conversation is kept
+(chat-thread.r.a-conversation-is-kept) and left the store to the developers, so whether a turn gets
+an id of its own is part of that choice and is still unmade. Until it is made, a default of
+recording the model on the turn would instruct a build to write against something with no handle.
+Taking the picker out is the one option that can be carried out on its own and ends the confirmable
+reading in the ask meanwhile; once a store that gives a turn an id is picked, the recommendation
+becomes available and should be taken.
 
 ```question
 id: q.chat-apps-toggles-connect-nothing
@@ -814,12 +828,18 @@ recommended: the menu reads the workspace's own connectors and shows them, and c
 default_if_no_answer: the menu reads the workspace's own connectors and shows them, and connecting or disconnecting happens in Settings
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md:57 "the developers' call: what the Apps menu shows and whether it claims anything about being connected is theirs to settle"), so this book fixes no behaviour for the Apps menu and chat-thread.ask.r.the-apps-menu-connects-nothing stands as the record of what runs
 ```
 
-Connected is a claim about the company, not about one box in one conversation, and the record that
-holds it already exists: the connector record is a Settings one, in the Not written table on
-[part-0-front/features.md](../../part-0-front/features.md). Scoping a single ask to chosen apps is a
-real and separate wish, and it needs its own name on screen so that nobody reads it as the state of
+**This is the same delegation as the model picker's, and the same caution applies**: nothing about
+what the Apps menu must do is settled, only who settles it. The word on screen is what makes it
+worth saying twice — *connected* is a claim about the company, not about one box in one
+conversation, and the record that would hold it already exists as a Settings one, in the Not written
+table on [part-0-front/features.md](../../part-0-front/features.md). Four of the five arrive ticked,
+so until the developers settle this, a person reading the menu is told the company is connected to
+four systems nothing has ever reached.
+
+Scoping a single ask to chosen apps is a real and separate wish, and whoever takes this on should
+not fold the two together: it needs its own name on screen so that nobody reads it as the state of
 the company's connections.

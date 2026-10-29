@@ -166,8 +166,8 @@ ears: event
 uses: [canvas.f.vi]
 cases: [same-time]
 states: [canvas.s.older-version, canvas.s.beside]
-status: conflict
-decision: none
+status: today
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-playbook-panel-and-the-chat-read-two-stores]
 examples: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest]
 proofs: []
@@ -175,10 +175,14 @@ sources:
   - fe:clavia/chat/chatStore.ts:71 "useArtifactStore.getState().setVersion(null)"
   - fe:clavia/chat/chatStore.ts:69 "usePlaybookStore.getState().bump(pbId"
   - fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause"
+  - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
 ```
 
-**This is the one start of this action that is not a control, and it is written as a conflict and not
-as behaviour**, because the two halves of the screen read two different databases — see
+**This is the one start of this action that is not a control, and it is the record of today rather
+than behaviour** — it was a `conflict` until the PM settled on 2026-10-29 that a conversation and the
+panel beside it must work on one set of records
+(canvas.r.the-chat-and-the-panel-must-work-on-the-same-records), which is what makes this a defect
+with an answer rather than two readings of a screen. Today the two halves read two different databases — see
 canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not, and
 `f.chat-playbook-flow-writes-the-seed-beside-a-live-canvas` in `prd-work/findings.md`, where it is
 filed for the developers. What the canvas does here is correct for the behaviour the turn is claiming
@@ -303,7 +307,7 @@ part-2-playbooks', which is not written.
 | canvas.set-version.t.chat-says-a-new-version | screen.canvas.version-pick | the version tag on the header, which reads v\<number\> of the version being read | after a turn in a playbook's conversation claims a new version, the tag goes back to the latest the panel can read, which is the version before the one the turn named. The two numbers on one screen then disagree, and nothing says why | canvas.set-version.r.the-chat-puts-it-back-to-the-latest | no |
 
 ## 8. Open questions
-None of its own. The last rule on this page waits on
-q.canvas-playbook-panel-and-the-chat-read-two-stores — which records a playbook conversation is meant
-to change — and that question is on the canvas's own thing page, with this rule among the rows it
-lists as blocked.
+None of its own, and the one that reached this page is answered.
+q.canvas-playbook-panel-and-the-chat-read-two-stores was settled on 2026-10-29: the conversation and
+the panel work on the same records, and which store carries them is the data layer's part. The last
+rule on this page is kept as what happens until that lands.

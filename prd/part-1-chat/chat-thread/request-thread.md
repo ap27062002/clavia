@@ -147,6 +147,8 @@ proof: none
 | chat-thread.request-thread.t.submit-with-ai | screen.intake-list.new-with-ai | Say what you need in your own words, and Clavia fills in the request. | the words are read into the draft by the intake flow, which fills the request in the column beside the conversation. Nothing of it is written down, so neither the draft nor the request it becomes is there after a reload | chat-thread.r.nothing-is-stored | no |
 
 ## 8. Open questions
-None of its own. q.chat-is-not-stored is what reaches it: this action makes the one conversation in
-the part that carries a pointer to something else, and neither the conversation nor the thing it
-points at outlives the visit.
+None of its own. What reaches it is chat-thread.r.a-conversation-is-kept: this action makes the one
+conversation in the part that carries a pointer to something else, and today neither the
+conversation nor the draft it points at outlives the visit. Keeping the conversation without keeping
+the draft would leave a handle pointing at nothing, which is a thing the choice of store has to
+answer for.

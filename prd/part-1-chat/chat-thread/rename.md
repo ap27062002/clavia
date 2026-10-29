@@ -276,5 +276,6 @@ never rewritten.
 | chat-thread.rename.t.menu-item | screen.title.rename | Rename, with R offered as its key | it opens a box and writes nothing. A reader who takes the word as the action will think choosing it has renamed the conversation, and the rename happens only once the box is committed | chat-thread.rename.r.the-menu-item-only-opens-the-box | no |
 
 ## 8. Open questions
-None of its own. q.chat-is-not-stored reaches it, because a name typed here is gone at the next
-reload along with the conversation it was typed on.
+None of its own. What reaches it is chat-thread.r.a-conversation-is-kept: today a name typed here is
+gone at the next reload along with the conversation it was typed on, and that is what the
+requirement now forbids.

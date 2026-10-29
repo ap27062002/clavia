@@ -181,8 +181,9 @@ proof: none
 | chat-thread.playbook-thread.t.edit-with-chat | screen.canvas.edit-with-chat | Open the conversation and change this | the conversation opens with the playbook beside it, and what the conversation then changes is the prototype's seeded playbook and not the record the panel beside it is showing | chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing | no |
 
 ## 8. Open questions
-None of its own. Two questions reach it from elsewhere: q.chat-is-not-stored, because this
-conversation is the one place a playbook's change is discussed and none of that discussion is kept;
-and the canvas page's own question about the playbook panel and the conversation beside it reading
-two different stores, which is what makes
-chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing reachable.
+None of its own. One question reaches it from elsewhere: the canvas page's own question about the
+playbook panel and the conversation beside it reading two different stores, which is what makes
+chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing reachable. Settled
+rather than open is chat-thread.r.a-conversation-is-kept, which this conversation needs more than
+most — it is the one place a playbook's change is discussed, and none of that discussion is kept
+today.

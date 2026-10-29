@@ -179,6 +179,7 @@ no draft id, so neither chat-thread.l.playbook nor chat-thread.l.draft has anyth
 | chat-thread.seed.t.create-draft | screen.template-page.create-draft | Create draft | a conversation is opened whose written reply says the template has been filled in, and no draft and no document exists anywhere afterwards | chat-thread.seed.r.takes-what-it-is-given | no |
 
 ## 8. Open questions
-None of its own. What reaches this action is q.chat-is-not-stored, because a project's chat and a
-template's draft are both built again from their own screens on every visit and nothing of what was
-said in either is kept.
+None of its own. What reaches this action is chat-thread.r.a-conversation-is-kept: a project's chat
+and a template's draft are both built again from their own screens on every visit, and nothing of
+what was said in either is kept — which is what the requirement now forbids, and which these two
+screens will have to stop doing for it to hold.

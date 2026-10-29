@@ -292,8 +292,8 @@ ears: state
 uses: [canvas.f.kind, canvas.f.id, canvas.f.vi]
 cases: [same-time]
 states: [canvas.s.beside]
-status: conflict
-decision: none
+status: today
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-playbook-panel-and-the-chat-read-two-stores]
 examples: [canvas.x.the-playbook-panel-is-live-and-the-chat-beside-it-is-not]
 proofs: []
@@ -302,14 +302,80 @@ sources:
   - fe:clavia/artifact/ArtifactPanel.tsx:600 "const editor = usePlaybookEditor(playbookKey)"
   - fe:clavia/chat/chatStore.ts:69 "usePlaybookStore.getState().bump(pbId"
   - fe:clavia/chat/chatStore.ts:71 "useArtifactStore.getState().setVersion(null)"
+  - pm:answers.md:65 "which store carries that is the data layer's part to play"
 ```
 
-**This is a filed defect and is written here as one, not as behaviour.** It is recorded for the
-developers as `f.chat-playbook-flow-writes-the-seed-beside-a-live-canvas` in
-`prd-work/findings.md`. What makes it the canvas's and not only part-2's is the third source: the
-chat's own turn reaches into this store and puts the canvas back to the latest version, so the frame
-is told a new version exists by the half of the screen that cannot have made one. The one thing on
-this page that must not be written is that it works.
+**This rule was a `conflict` and is now the record of today**, because the PM has settled what must
+happen instead: canvas.r.the-chat-and-the-panel-must-work-on-the-same-records. It stays on the page,
+and it stays a defect rather than behaviour — recorded for the developers as
+`f.chat-playbook-flow-writes-the-seed-beside-a-live-canvas` in `prd-work/findings.md`. What makes it
+the canvas's and not only part-2's is the fourth source: the chat's own turn reaches into this store
+and puts the canvas back to the latest version, so the frame is told a new version exists by the half
+of the screen that cannot have made one. The one thing on this page that must not be written is that
+it works.
+
+#### canvas.r.the-chat-and-the-panel-must-work-on-the-same-records · A conversation and the canvas beside it work on one set of records
+**While** something is in the canvas beside the conversation that is changing it, **the system shall** have the conversation and the panel work on the same records, so a change asked for in the conversation is the change the panel shows and a version the conversation counts is a version the panel can open. Which store carries them is not settled here: the PM has put that to the data layer rather than deciding it as a product question.
+
+```rule
+id: canvas.r.the-chat-and-the-panel-must-work-on-the-same-records
+ears: state
+uses: [canvas.f.kind, canvas.f.id, canvas.f.vi]
+cases: [same-time]
+states: [canvas.s.beside]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [canvas.x.the-chat-and-the-panel-must-work-on-the-same-records]
+proofs: []
+sources:
+  - pm:answers.md:65 "a conversation and the panel beside it work on the same records"
+  - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
+```
+
+**What this rule deliberately does not say.** It names no store, no table and no automation. The PM's
+answer settles the requirement and hands the mechanism to whoever builds the data layer
+(`pm:answers.md:65 "not a product decision"`), so the book must not read that silence as a choice of
+either store. What it does settle is that one screen reading two sets of records is not an
+arrangement the product may keep, whichever set survives — and that is the whole of why
+canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is a defect and not a design.
+
+It also reaches further than the playbook flow it was asked about. The rule is written of the canvas
+and not of playbooks, because every flow that puts something in the canvas beside its conversation is
+in the same position: a request conversation and its request canvas already read one store
+(`fe:clavia/intake/draftStore.ts:2 "The draft's conversation is"`), and meet this rule by accident
+rather than by anybody deciding it.
+
+#### canvas.r.escape-answers-nothing · Escape does nothing to the canvas, and Close is the only way out
+**The system shall** have the canvas answer the Escape key with nothing at all — neither leaving full screen nor closing — so the Close control is the only way out of a canvas and one key never does two different things depending on what is in it.
+
+```rule
+id: canvas.r.escape-answers-nothing
+ears: ubiquitous
+uses: [canvas.f.kind, canvas.f.expanded]
+cases: [who-may]
+states: [canvas.s.full-screen, canvas.s.beside]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [canvas.x.escape-answers-nothing]
+proofs: []
+sources:
+  - pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"
+  - pm:answers.md:66 "so one key never does two different things"
+```
+
+**This is not the option this book recommended, and the reason it was not is worth keeping.** The
+recommendation was to move the handler to the frame so the key worked the same on both kinds; the PM
+chose instead to take the key away, which answers the same complaint — one key doing two things —
+without adding a second way out of the canvas. What the code does today is
+canvas.close.r.escape-closes-only-a-playbook and
+canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook, both of which this supersedes as
+requirements and neither of which has been removed from the code.
+
+Nothing of the keyboard is lost by it: the separator gains the arrow keys, Home and End under
+canvas.set-width.r.the-keyboard-moves-the-line, which the PM answered on the same day, so a person
+working without a pointer ends with more of the canvas reachable than before and not less.
 
 #### canvas.r.the-width-and-the-hidden-clause-list-outlive-it · Closing a canvas puts back what is open and nothing else
 **When** the canvas closes, **the system shall** clear only what is open and whether it was full screen, and **shall** leave the width somebody dragged it to, the clause that was waiting to be marked and the hidden clause list exactly as they were, so the next canvas opens at the last one's width with the clause list still hidden.
@@ -478,6 +544,37 @@ proof: none
 ```
 
 ```example
+id: canvas.x.the-chat-and-the-panel-must-work-on-the-same-records
+rules: [canvas.r.the-chat-and-the-panel-must-work-on-the-same-records]
+case: same-time
+states: [canvas.s.beside]
+given:
+  - playbook PB-1 is in the canvas beside its own conversation, showing the latest version
+when: Priya asks the conversation to tighten a clause, and the turn answers that a new version was made
+then:
+  - the clause the turn names reads back changed in the panel beside it
+  - the version the panel's own tag shows is the version the turn counted, so the two halves of the screen agree
+  - nothing about which store holds either of them is promised by this, and the book names none
+proof: none
+```
+
+```example
+id: canvas.x.escape-answers-nothing
+rules: [canvas.r.escape-answers-nothing]
+case: who-may
+states: [canvas.s.full-screen, canvas.s.beside]
+given:
+  - Priya has playbook PB-1 full screen in the canvas, opened from a card in a conversation
+  - Ana has request draft D1 beside its own conversation
+when: each of them presses Escape, with no menu open and nothing focused
+then:
+  - neither canvas changes: Priya's stays full screen and Ana's stays beside her conversation
+  - both of them leave by the Close control, which is the only way out of either
+  - the key does the same nothing on both, so neither has to know which kind they have
+proof: none
+```
+
+```example
 id: canvas.x.the-width-and-the-hidden-clause-list-outlive-it
 rules: [canvas.r.the-width-and-the-hidden-clause-list-outlive-it]
 case: n/a: an always-true rule, not a case
@@ -548,8 +645,8 @@ and it cannot be audited either.
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
 | canvas.conflict.five-card-kinds-two-canvas-kinds | the canvas takes two kinds of thing, a playbook and a request, and the panel switches on nothing else | a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So for three of the five the canvas does not follow the flow, it leaves it, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere, so two of the three arise in practice | q.chat-three-card-kinds-leave-the-chat | fe:clavia/artifact/artifactStore.ts:8 "kind: 'playbook' \| 'request'" · fe:clavia/chat/types.ts:55 "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx:103 "else navigate(a.href)" · pm:request-2026-10-29-chat.md:15 "the canvas evrything remains according to the flow" |
-| canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause" · fe:clavia/chat/chatStore.ts:69 "usePlaybookStore.getState().bump(pbId" · fe:clavia/chat/chatStore.ts:71 "useArtifactStore.getState().setVersion(null)" |
-| canvas.conflict.escape-closes-only-one-of-the-two-kinds | the panel's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook half of the panel, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the file cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which | q.canvas-escape-is-playbook-only | fe:clavia/artifact/ArtifactPanel.tsx:369 "Escape leaves full screen, then closes" · fe:clavia/artifact/ArtifactPanel.tsx:377 "document.addEventListener('keydown', key)" · fe:clavia/artifact/ArtifactPanel.tsx:663 "function RequestPanel({ draftId }" |
+| canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one. **Settled on 2026-10-29**: the PM answered that the two must work on one set of records (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records) and left which store to the data layer, so the two sources still disagree in the code and no longer disagree about what ought to be. This row is kept as the record of the gap the answer closes | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause" · fe:clavia/chat/chatStore.ts:69 "usePlaybookStore.getState().bump(pbId" · fe:clavia/chat/chatStore.ts:71 "useArtifactStore.getState().setVersion(null)" |
+| canvas.conflict.escape-closes-only-one-of-the-two-kinds | the panel's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook half of the panel, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the file cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which. **Settled on 2026-10-29**, and not the way this book recommended: the key is to answer nothing at all rather than to answer the same thing on both (canvas.r.escape-answers-nothing). This row is kept as the record of what the answer removes | q.canvas-escape-is-playbook-only | fe:clavia/artifact/ArtifactPanel.tsx:369 "Escape leaves full screen, then closes" · fe:clavia/artifact/ArtifactPanel.tsx:377 "document.addEventListener('keydown', key)" · fe:clavia/artifact/ArtifactPanel.tsx:663 "function RequestPanel({ draftId }" |
 
 ## 14. Open questions
 
@@ -575,8 +672,8 @@ recommended: the live records: the turn calls the same playbook runs the panel d
 default_if_no_answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the playbook flow
-status: open
-answer: none
+status: answered
+answer: a conversation and the panel beside it work on the same records, so a change asked for in the chat is the change the panel shows (pm:answers.md:65 "a conversation and the panel beside it work on the same records"), and which store carries them is the data layer's part rather than a product decision (pm:answers.md:65 "not a product decision"). Carried by canvas.r.the-chat-and-the-panel-must-work-on-the-same-records under dec.2026-10-27.pm-is-the-reference; canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is kept as the record of today
 ```
 
 ```question
@@ -588,6 +685,6 @@ recommended: Escape is the canvas's, so it leaves full screen and then closes wh
 default_if_no_answer: Escape is the canvas's, so it leaves full screen and then closes whichever kind is open, and the handler moves to the frame
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: Escape closes nothing, and the Close control is the only way out (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"), so one key never does two different things (pm:answers.md:66 "so one key never does two different things"). **Not the recommended option**, which would have moved the handler to the frame. Carried by canvas.r.escape-answers-nothing under dec.2026-10-27.pm-is-the-reference
 ```

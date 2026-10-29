@@ -48,11 +48,11 @@ examples: [obj-lb-request.follow.x.follow-from-the-row-menu]
 proofs: []
 sources:
   - pm:answers.md:10 "a new record, one row per person per request"
-  - pm:request-2026-10-28.md:38 "Follow (get updates on it)"
+  - pm:answers.md:52 "the same updates the person who asked gets: picked up, waiting on you, and done"
 ```
 
 #### obj-lb-request.follow.r.the-same-control-stops-following · The same item takes the mark off again
-**When** somebody who already follows a request chooses the item again, **the system shall** take their own row off the request, so it leaves their Following view and nothing further is sent to them about it, and anybody else following it is untouched; what is sent while they do follow it is not settled.
+**When** somebody who already follows a request chooses the item again, **the system shall** take their own row off the request, so it leaves their Following view and nothing further is sent to them about it, and anybody else following it is untouched. While they do follow it, what reaches them is the three updates the person who asked gets: that it has been picked up, that it is waiting on them, and that it is done.
 
 ```rule
 id: obj-lb-request.follow.r.the-same-control-stops-following
@@ -60,9 +60,9 @@ ears: event
 uses: [obj-lb-request.f.followed]
 cases: []
 states: []
-status: unknown
+status: decided
 decision: dec.2026-10-28.follower-is-a-person-row
-questions: [q.obj-lb-request-follow-what-arrives]
+questions: []
 examples: [obj-lb-request.follow.x.stop-following]
 proofs: []
 sources:
@@ -119,6 +119,7 @@ when: Tom chooses the same item again
 then:
   - RQ-1052 leaves Tom's Following view
   - Tom is told nothing further about RQ-1052
+  - while he did follow it he was told three things and no more: that it had been picked up, that it was waiting on him, and that it was done
 proof: none
 ```
 
@@ -148,7 +149,7 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 |---|---|---|
 | obj-lb-request.follow.k.same-time | same-time | obj-lb-request.follow.r.marks-it-followed |
 | obj-lb-request.follow.k.copy | copy | n/a: a request is never copied, so a follower list is never copied either |
-| obj-lb-request.follow.k.outside | outside | q.obj-lb-request-follow-what-arrives |
+| obj-lb-request.follow.k.outside | outside | obj-lb-request.follow.r.the-same-control-stops-following |
 | obj-lb-request.follow.k.who-may | who-may | obj-lb-request.follow.x.one-mark-shared |
 | obj-lb-request.follow.k.time | time | n/a: following takes effect at once, and nothing about it is timed |
 
@@ -194,6 +195,6 @@ recommended: the same updates the person who asked gets: picked up, waiting on y
 default_if_no_answer: the same updates the person who asked gets: picked up, waiting on you, and done
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the same updates the person who asked gets: picked up, waiting on you, and done (pm:answers.md:52 "picked up, waiting on you, and done")
 ```

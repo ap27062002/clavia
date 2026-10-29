@@ -123,8 +123,26 @@ sources:
   - pm:answers.md:19 "leave the stored list alone when nothing could be checked, and say on screen that nothing was checked"
 ```
 
-#### obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor · This one run never asks who is calling it
-**If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, and nothing outside it supplies one: the app that calls an intake run passes no actor of its own at all, so there is no acting member for the run to be refused against.
+#### obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others · This run resolves who is calling it and refuses a stranger
+**If** a caller who may not touch the request calls this run on it, **then the system shall** refuse and write nothing, resolving the acting member first exactly as the other four intake automations do.
+
+```rule
+id: obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others
+ears: unwanted
+uses: [obj-lb-request.c.may-touch]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request.lb-intake-check-details.x.the-guesser-is-refused]
+proofs: []
+sources:
+  - pm:answers.md:38 "gate it like the others, and refuse a caller who may not touch the request"
+```
+
+#### obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor · Today this one run never asks who is calling it
+**If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, and nothing outside it supplies one: the app that calls an intake run passes no actor of its own at all, so there is no acting member for the run to be refused against. obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others is what must replace this.
 
 ```rule
 id: obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor
@@ -132,9 +150,9 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: conflict
+status: today
 decision: none
-questions: [q.obj-lb-request-check-details-gate]
+questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.guesser-can-run-it]
 proofs: []
 sources:
@@ -223,6 +241,21 @@ proof: none
 ```
 
 ```example
+id: obj-lb-request.lb-intake-check-details.x.the-guesser-is-refused
+rules: [obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others]
+case: who-may
+states: []
+given:
+  - actor.link-guesser is signed in as a requester and did not submit RQ-1052
+when: the guesser calls this run on RQ-1052
+then:
+  - the run resolves the acting member, finds they may not touch RQ-1052, and refuses
+  - no missing details are written, and RQ-1052 is unchanged
+  - the same caller is refused by all five intake automations rather than four of them
+proof: none
+```
+
+```example
 id: obj-lb-request.lb-intake-check-details.x.guesser-can-run-it
 rules: [obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor]
 case: who-may
@@ -251,7 +284,7 @@ None: this run records what legal is waiting for in words, and never writes whic
 | obj-lb-request.lb-intake-check-details.k.same-time | same-time | n/a: the run reads and writes one list on one request, and two runs in a row leave the same list |
 | obj-lb-request.lb-intake-check-details.k.copy | copy | n/a: a request is never copied, so a checklist result is never copied either |
 | obj-lb-request.lb-intake-check-details.k.outside | outside | obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose |
-| obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor |
+| obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others |
 | obj-lb-request.lb-intake-check-details.k.time | time | obj-lb-request.lb-intake-check-details.x.when-it-is-needed |
 
 ## 7. Screen text that must match
@@ -272,8 +305,8 @@ recommended: gate it like the others, and refuse a caller who may not touch the 
 default_if_no_answer: gate it like the others, and refuse a caller who may not touch the request
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: gate it like the others, and refuse a caller who may not touch the request (pm:answers.md:38 "gate it like the others, and refuse a caller who may not touch the request")
 ```
 
 ```question

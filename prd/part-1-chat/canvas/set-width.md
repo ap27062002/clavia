@@ -114,18 +114,51 @@ uses: [canvas.f.width]
 cases: []
 states: [canvas.s.beside]
 status: today
-decision: none
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-the-resize-line-answers-no-key]
 examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
 proofs: []
 sources:
   - fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag}"
   - fe:clavia/artifact/ArtifactPanel.tsx:629 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
+  - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
 ```
 
 The line is given a focus stop, the separator role and a name that says what it is for, and the only
 handler on it answers a pointer going down. There is no key handler anywhere on it and no other
 control that writes the width, so the width cannot be changed without a pointer.
+
+**Superseded as a requirement on 2026-10-29**, and kept because it is what a person without a pointer
+gets today: canvas.set-width.r.the-keyboard-moves-the-line is what the keys must do.
+
+#### canvas.set-width.r.the-keyboard-moves-the-line · The arrow keys move the line, and Home and End take it to each limit
+**When** the line between the conversation and the canvas has the focus and an arrow key is pressed, **the system shall** move the line by one step in that direction, and **when** Home or End is pressed, **the system shall** take it to that end's limit — so the resize the separator announces can be done from the keyboard alone, within the same two limits a drag is held to.
+
+```rule
+id: canvas.set-width.r.the-keyboard-moves-the-line
+ears: event
+uses: [canvas.f.width]
+cases: [who-may]
+states: [canvas.s.beside]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [canvas.set-width.x.the-keyboard-moves-the-line]
+proofs: []
+sources:
+  - pm:answers.md:70 "the arrow keys move the line by a step and Home and End take it to each limit"
+  - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
+```
+
+**What the answer settles and what it leaves to whoever builds it.** It settles which keys and what
+each does; it names no step size, and this rule does not invent one. The two limits are not new
+either — they are canvas.set-width.r.neither-side-may-be-squeezed-away, and Home and End are the two
+ends of that same range, so the keyboard reaches exactly what a drag reaches and no further.
+
+It is the half of the keyboard that the canvas gains on the day it loses the other half:
+canvas.r.escape-answers-nothing takes Escape away from the canvas, answered by the same PM on the
+same day. Together they leave a person working without a pointer able to resize the canvas, which
+they could not before, and leave them closing it by the Close control, which they always could.
 
 ## 3. Examples
 
@@ -174,6 +207,21 @@ proof: none
 ```
 
 ```example
+id: canvas.set-width.x.the-keyboard-moves-the-line
+rules: [canvas.set-width.r.the-keyboard-moves-the-line]
+case: who-may
+states: [canvas.s.beside]
+given:
+  - Priya has a canvas open beside a conversation and is working without a pointer
+when: Priya tabs to the line, presses the left arrow twice, and then presses End
+then:
+  - each arrow press moves the line one step to the left, so the canvas is read wider by two steps
+  - End takes the line to that end's limit in one press, and the limit is the same one a drag stops at
+  - no key takes either side below its limit, so neither the conversation nor the canvas can be hidden from the keyboard
+proof: none
+```
+
+```example
 id: canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it
 rules: [canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
 case: who-may
@@ -203,13 +251,13 @@ wait.
 | canvas.set-width.k.same-time | same-time | n/a: one pointer, one browser, one value. Nothing else writes the width, and nothing outside this browser can see it |
 | canvas.set-width.k.copy | copy | n/a: a canvas is never copied. The width is carried to the next canvas anyway, which is canvas.r.the-width-and-the-hidden-clause-list-outlive-it and is not a copy of anything |
 | canvas.set-width.k.outside | outside | canvas.set-width.x.the-width-is-kept-when-the-drag-ends |
-| canvas.set-width.k.who-may | who-may | canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it |
+| canvas.set-width.k.who-may | who-may | canvas.set-width.r.the-keyboard-moves-the-line |
 | canvas.set-width.k.time | time | n/a: the width is kept the moment the drag ends, and nothing about it is timed |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.set-width.t.separator | screen.canvas.resize | Resize artifact panel, announced as a separator the person can focus | the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it | canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it | no |
+| canvas.set-width.t.separator | screen.canvas.resize | Resize artifact panel, announced as a separator the person can focus | the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it. Under canvas.set-width.r.the-keyboard-moves-the-line the words stay exactly as they are and the keys catch up with them, so this row's mismatch closes by the behaviour changing and not by any wording | canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it | no |
 | canvas.set-width.t.no-limit-shown | screen.canvas.resize | nothing: the line stops and says nothing | the drag stops at 380 pixels for the canvas and 360 for the conversation, and the only sign of either limit is the line refusing to move further. That is the right amount to say for a drag, and it is written here so the limits are not read as a bug | canvas.set-width.r.neither-side-may-be-squeezed-away | yes |
 
 ## 8. Open questions
@@ -223,6 +271,6 @@ recommended: the arrow keys move the line by a step and Home and End take it to 
 default_if_no_answer: the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the design system
-status: open
-answer: none
+status: answered
+answer: the arrow keys move the line by a step and Home and End take it to each limit (pm:answers.md:70 "the arrow keys move the line by a step and Home and End take it to each limit"), because that is what a control announced as a separator is expected to answer (pm:answers.md:70 "which is what a control announced as a separator is expected to answer"). Carried by canvas.set-width.r.the-keyboard-moves-the-line under dec.2026-10-27.pm-is-the-reference; canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it is kept as the record of today
 ```

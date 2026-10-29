@@ -106,7 +106,7 @@ cases: []
 states: []
 status: today
 decision: none
-questions: [q.chat-is-not-stored, q.chat-move-to-project-says-two-things]
+questions: [q.chat-move-to-project-says-two-things]
 examples: [chat-turn.x.a-turn-has-no-id]
 proofs: []
 sources:
@@ -119,13 +119,15 @@ sources:
 **Three dead controls follow from this one absence, and they are not three separate gaps.** Retry on
 a reply offers to run that turn again; Edit on a bubble offers to change a sent message; Move to
 project on a reply offers to put that one turn somewhere. All three show a message and change
-nothing (`fe:clavia/chat/ThreadScreen.tsx:174 "onClick={() => toast('Retry comes with a live model.')}"`,
+nothing today (`fe:clavia/chat/ThreadScreen.tsx:174 "onClick={() => toast('Retry comes with a live model.')}"`,
 `fe:clavia/chat/ThreadScreen.tsx:224 "onClick={() => toast('Editing a sent message comes with a live model.')}"`,
 `fe:clavia/chat/ThreadScreen.tsx:182 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') },"`).
 Two of them are explained on screen by the absence of a model, and that explanation is only half
 true: a model would give the first two something to send, but there would still be nothing to send
 it about, because the turn being retried or edited cannot be named. The third has no model in it at
-all and is simply impossible as written.
+all and was simply impossible as written — and it is now gone rather than waiting, because the PM
+dropped putting a chat or a reply into a project everywhere until the Projects part is written
+(q.chat-move-to-project-says-two-things).
 
 This is also why the figure on the price chip cannot be checked. It is worked out from the turn in
 front of the reader (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and there is
@@ -326,7 +328,7 @@ proof: none
 | delete | n/a: nothing deletes one turn. A turn goes only when its whole conversation goes, which is the cascade on chat-turn.l.artifact-thread | fe:clavia/chat/chatStore.ts:282 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"  |
 | archive | n/a: no archive. An absence, so no running line can carry it: the declared shape of a turn has no field an archive could be written to, and every write to the list either adds a turn or patches a running one | fe:clavia/chat/types.ts:67 "export interface BotMessage {" · fe:clavia/chat/chatStore.ts:219 "const append = (threadId: string, m: Message) =>" |
 | restore | n/a: nothing to restore, for the same absence as the archive row: no code path takes one turn away, so there is none to put back | fe:clavia/chat/types.ts:67 "export interface BotMessage {" · fe:clavia/chat/chatStore.ts:219 "const append = (threadId: string, m: Message) =>" |
-| move | n/a: a turn cannot be moved. Move to project is offered on a reply's own menu and shows a message; a turn could not be pointed at even if a project were ready for it, under chat-turn.r.a-turn-has-no-id | fe:clavia/chat/ThreadScreen.tsx:182 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') }," |
+| move | n/a: a turn cannot be moved, and is not to be. Move to project is offered on a reply's own menu today and shows a message, and that offer is withdrawn: the PM dropped it everywhere until the Projects part is written (q.chat-move-to-project-says-two-things). Even then a turn could not have been pointed at, under chat-turn.r.a-turn-has-no-id | fe:clavia/chat/ThreadScreen.tsx:182 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') }," |
 | copy | n/a: never copied as a record. Copy on a turn writes its words to the clipboard and makes nothing; no code reads one turn to write another | fe:clavia/chat/ThreadScreen.tsx:138 "const copy = (text: string) =>" |
 | merge | n/a: never merged. Nothing anywhere folds two turns into one; a reply is patched until it is finished and then left alone | fe:clavia/chat/chatStore.ts:46 "const patchBot = (threadId: string, index: number, patch: (m: BotMessage) => BotMessage) =>" |
 
@@ -338,7 +340,7 @@ proof: none
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| chat-turn.keep.with-its-conversation | A turn lasts exactly as long as the list that holds it, which is the open tab: it is erased with its conversation the moment the page reloads, and the only turns that come back are the ones typed into the seed file. Everything a person sent is in it as they sent it, so erasing it is the whole of what happens to their words — there is nowhere to mask, nothing to sweep and no request from a person to answer, because nothing was written down. Where a turn should live once it is, and whether it gets an id of its own there, is q.chat-is-not-stored. | n/a: no duty on part-0-front/goals-duties-cost.md names a turn | fe:clavia/chat/chatStore.ts:223 "threads: SEED_THREADS," · fe:clavia/chat/sessions.ts:7 "export const SEED_THREADS: Thread[] = [" |
+| chat-turn.keep.with-its-conversation | A turn lasts exactly as long as the list that holds it, which is the open tab: it is erased with its conversation the moment the page reloads, and the only turns that come back are the ones typed into the seed file. Everything a person sent is in it as they sent it, so a reload erasing it is the whole of what happens to their words: nothing is hidden, nothing is swept on a date, and no request from a person is answered, because nothing was written down. What the PM has settled is that a conversation is kept (chat-thread.r.a-conversation-is-kept), which takes that accidental erasure away and puts nothing in its place — this book says nothing about how long a kept turn is kept, and nothing anywhere takes one away. Whether a kept turn gets an id of its own is part of the choice of store, which is the developers'. | n/a: no duty on part-0-front/goals-duties-cost.md names a turn | fe:clavia/chat/chatStore.ts:223 "threads: SEED_THREADS," · fe:clavia/chat/sessions.ts:7 "export const SEED_THREADS: Thread[] = [" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
@@ -356,22 +358,40 @@ recommended: show nothing until a model really bills a turn, and keep the dial o
 default_if_no_answer: show nothing until a model really bills a turn, and keep the dial on its own as a measure of use
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: none of the four options was taken. The choice is delegated to whoever builds it (pm:answers.md:59 "the developers' call: whether a money figure, a measure of use or nothing at all is shown for a reply is theirs to settle"), so this book fixes nothing about what is shown for a reply, and chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer stands as the record of what runs
 ```
 
-A figure given to the cent reads as a bill, and people quote what they read. Today it can be moved
+**The answer is a delegation, not a choice between the four.** Whether a reply carries a money
+figure, a measure of use or nothing is open; who settles it is not. So nothing on this page is now a
+requirement about what a reply shows, and the rule above is the record of what runs rather than the
+target. The PM was shown that a figure in dollars is something a person reads and quotes, unlike the
+shape of a store, and delegated it anyway — that is recorded so the delegation is not later read as
+the question having been missed.
+
+**One rule on another page was left stranded by this, and its owner has since moved it.**
+conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing was carried at `conflict` naming this
+question as the thing that would settle it. A delegation settles who chooses and not what is shown,
+so the rule was left naming an answered question without having been answered. Its owner retired it
+to `status: today`, narrowed to the two places that do keep the floor, on the ground that a
+`conflict` names a question whose answer will settle the rule and a delegation leaves no such
+question. The breach it described did not go away; it is now written as a plain defect for a
+developer to close rather than as something this book is still deciding.
+
+The argument that was put, and that whoever builds it still has to answer: a figure given to the
+cent reads as a bill, and people quote what they read. Today it can be moved
 by rewording a sentence in the code, and it cannot be checked against any turn afterwards because a
 turn has no id (chat-turn.r.a-turn-has-no-id). The dial is worth keeping whichever way this goes: it
 answers a question people really have, which is whether this conversation has gone on long enough
 to start another.
 
-**Answering this also decides the fate of a rule on another page, which is why that rule is in the
+**Answering this also decided the fate of a rule on another page, which is why that rule is in the
 list above.** conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing is what the product owes
-a person who spent a third of a cent, and it is carried at `conflict` because one of the two
-controls that shows money does not pay it. The first two options here take the figure off the screen
-and retire that rule along with the breach; the last two keep the figure, which leaves the rule
-standing and makes the breach a plain defect for a developer to close. So this question cannot be
+a person who spent a third of a cent, and it was carried at `conflict` because one of the two
+controls that shows money does not pay it. Taking the figure off the screen would have retired that
+rule along with the breach; keeping it leaves the rule standing and makes the breach a plain defect.
+The delegation did neither, so the rule now records the two places that keep the floor and the
+breach is written as a defect. So this question cannot be
 answered without saying which of those two worlds the book is in.
 
 q.chat-three-card-kinds-leave-the-chat is the question that settles which of the five card kinds
@@ -387,10 +407,20 @@ recommended: one behaviour on the conversation, in one wording, and the item on 
 default_if_no_answer: one behaviour on the conversation, in one wording, and the item on a single reply goes
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: dropped everywhere until the Projects part is written, so no menu offers it in any wording (pm:answers.md:62 "drop it everywhere until the Projects part is written, so no menu offers it in any wording"). Neither of the first two options was taken: the behaviour goes rather than being made one or two
 ```
 
-A single reply cannot be put anywhere while chat-turn.r.a-turn-has-no-id holds, because there would
-be nothing for the project to keep a pointer to; that is why the recommended option drops that one
-item rather than giving it a wording of its own.
+**The answer goes further than the recommendation did.** The recommendation kept one behaviour on
+the conversation and dropped only the item on a single reply; the PM dropped all three, in every
+wording, until the Projects part is written. So the question is not which wording wins — there is no
+behaviour here to word. What a reader should take from this page is only why the item on a single
+reply could never have worked: a reply cannot be pointed at while chat-turn.r.a-turn-has-no-id
+holds, so there would have been nothing for a project to keep a pointer to.
+
+Four rows follow from this answer and **none of them is on this page**: the three control rows for
+the two Move-to-project items and the Add-to-project item, on
+[screens/part-1-chat.md](../../screens/part-1-chat.md), and the scope row on
+[feature-chat-threads.md](../feature-chat-threads.md). Their owners carry the answer in; what this
+page does is withdraw the claim that the item on a reply is merely unbuilt, because it is now
+withdrawn by decision.

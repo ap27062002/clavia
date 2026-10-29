@@ -53,4 +53,4 @@ None: no target is written for part-1 this run; part-0-front/goals-duties-cost.m
 None: no slice is written yet; the slices page is not part of the 2026-10-29 run.
 
 ## 7. Questions about scope
-Full depth is proposed for this one feature and the PM decides, under q.chat-depth on [features.md](../part-0-front/features.md). It is the only one of the four proposed full, and that question's own words say why. No scope row of this feature is open: the four facts that would otherwise be doubts are written as rows above, each with the code line that makes it a fact. The one-way door under the whole part is q.chat-is-not-stored, on [chat-thread/00-about.md](chat-thread/00-about.md).
+Depth: full. The PM settled that on 2026-10-29 for all four Chat features and not for this one alone, under q.chat-depth on [features.md](../part-0-front/features.md), and this is the one page already written to it. No scope row of this feature is open: the four facts that would otherwise be doubts are written as rows above, each with the code line that makes it a fact. The one-way door under the whole part is q.chat-is-not-stored, on [chat-thread/00-about.md](chat-thread/00-about.md).

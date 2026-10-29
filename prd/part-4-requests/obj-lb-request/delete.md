@@ -85,7 +85,7 @@ sources:
 ```
 
 #### obj-lb-request.delete.r.only-an-admin-deletes · Only a legal admin may delete a request
-**If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, because a delete takes away work other people can see and cannot be undone by the person who asked for it; no code settles this today, and the actor resolver this would have to extend reports a role without ever treating an admin differently from a lawyer.
+**If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, and **shall** show the Delete control to nobody but a legal admin, so no other hand can reach it: a delete is permanent, nothing it takes is recoverable, and this is the only hand in the product that can destroy a record. No code settles it today, and the actor resolver this would have to extend reports a role without ever treating an admin differently from a lawyer.
 
 ```rule
 id: obj-lb-request.delete.r.only-an-admin-deletes
@@ -93,13 +93,13 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.obj-lb-request-delete-who-may]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [obj-lb-request.delete.x.a-lawyer-is-refused]
 proofs: []
 sources:
-  - pm:request-2026-10-28.md:38 "Mark as Completed, and Delete"
+  - pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"
   - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:396 "if (role == 'admin' || role == 'lawyer')"
 ```
 
@@ -189,7 +189,7 @@ proof: none
 ```
 
 ## 4. Ripple
-One row, for the one link into a request whose holder has a thing page in this book. The documents, their versions and a contract opened from the request are answered by obj-lb-request.delete.r.takes-the-documents-and-the-contract instead, because their holders have no link row here for a ripple row to name.
+One row, for the one link into a request whose holder has a thing page in this book. The documents, their versions and a contract opened from the request are answered by obj-lb-request.delete.r.takes-the-documents-and-the-contract instead, because their holders have no link row here for a ripple row to name. The documents, their versions and a contract opened from the request are answered by obj-lb-request.delete.r.takes-the-documents-and-the-contract instead, because their holders have no link row here for a ripple row to name.
 
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -250,6 +250,6 @@ recommended: a legal admin only
 default_if_no_answer: a legal admin only
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: a legal admin only, and nobody else sees Delete at all (pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all")
 ```

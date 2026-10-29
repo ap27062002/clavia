@@ -155,6 +155,179 @@ decision page that tabulates ids has to avoid an `id` column header.
 working. **Nothing in the gate is mine.** My own pages are clean on K03, K06, K23, K24, K27, K28,
 K32, K42, K43, K49 and R02.
 
+## q.chat-depth answered: full for all four, and what the three still owe (2026-10-29)
+
+Found by question id: `q.chat-depth` at `answers.md:64`, *"full for all four Chat features"*. Not the
+medium/medium/full/medium I proposed. All four pages are now `depth: full` in front matter and in the
+`features.md` table, the question is `status: answered` with the row quoted, and the `answer` records
+that it is **not the option as proposed** — three of the four were written at medium and owe the
+difference.
+
+**I have not written the missing depth.** The scope below is so it can be planned.
+
+### What the numbers say before any opinion
+| | part-1 controls | named by a journey step of mine | not named | of those, reaching an action |
+|---|---|---|---|---|
+| | 70 | 17 | 53 | **5** |
+
+That fifth column is the finding that shapes the whole scope. Full depth is **not** 53 new journey
+steps: 48 of the 53 reach no action at all — they open a menu, toggle screen state, or are a stub
+whose one rule lives on `conv.not-built-yet`. A feature page carries one row per step that *calls*
+something. The five that do and are missing are `screen.composer.enter`,
+`screen.thread-screen.request-canvas`, `screen.canvas.back`, `screen.canvas.escape` and
+`screen.canvas.route-change`.
+
+### Per page, what full adds
+| page | today | the actions it reaches | their rules | their other-case rows | what full adds |
+|---|---|---|---|---|---|
+| `feature-chat-ask` | 13 scope, 6 steps, 0 work-with-no-screen | 2 | 22, of which 4 are refusals | 11, 3 of them `n/a` | 1 journey step (`composer.enter`); 4 scope rows, one per refusal, so a reader of the feature knows the refusals are in it; the `Work with no screen` section becomes a table rather than a `None:` line, because the display pace is a real unattended behaviour; and the 3 `n/a` other-cases have to be re-read, since `n/a` is a medium-depth answer and full wants a reason or a row |
+| `feature-chat-threads` | 12 scope, 4 steps, 0 work | 3 | 13, of which 1 is a refusal | 16, **10 of them `n/a`** | the 10 `n/a` cases are the bulk of the work here and the reason this page is the furthest from full; 1 refusal scope row; and `chat-thread.seed` has no journey step at all, because the five conversations arrive without a person, so it needs the `Work with no screen` table |
+| `feature-chat-canvas` | 13 scope, 7 steps, 2 work | 6 | 26, of which 5 are refusals | 30, **15 of them `n/a`** | 3 journey steps (`canvas.back`, `canvas.escape`, `canvas.route-change` — the last two being the cases where the canvas closes without anybody closing it); 5 refusal scope rows; and 15 `n/a` other-cases to re-read. Most actions per feature in the part, so most surface |
+| `feature-chat-flows` | 12 scope, 8 steps, 1 work | 5 | — | — | nothing: already written at full |
+
+**The one honest caveat.** Those `n/a` counts are the biggest number in the table and they are not all
+work. `n/a: <reason>` is a legitimate answer at any depth — K26 requires the six other cases be
+*answered*, and "this action writes only its own thing, so a half-finished run cannot split it" is an
+answer. What full depth changes is that each `n/a` must be re-read to confirm it is a reason and not a
+shrug. My estimate is that most survive. **This is chat-writer's and canvas-writer's call, not mine** —
+the other-case rows are on their pages. They were asked the same question and their counts should
+match the table above; if they do not, the difference is the thing to look at.
+
+### What I would do, and what I would not
+Worth doing in one pass: the 5 missing journey steps, the 10 refusal scope rows, and the two
+`Work with no screen` tables. That is ~17 rows across three pages and it is mechanical.
+
+**Two caveats that would badly over-scope this if dropped, matching chat-writer's.**
+1. **The nine message-only controls are control and conventions rows, not action rules, and not
+   journey steps.** When Pin, Archive, Mark as unread, View files and the rest become real they land
+   on the screens page and on `conv.not-built-yet`; a feature page gains a row only for the ones that
+   call an action. This is the same fact as the 48-of-53 column above, counted from the other end, and
+   it is why full depth here is tens of rows and not hundreds.
+2. **The two flows' substance stays `not-written` for part-2.** `feat.chat-flows` is the page that
+   would otherwise swell: full depth does not make this chapter write what the playbook flow does to
+   a playbook, its versions or its clauses. That stays part-2's, with one ripple row pointing out of
+   `chat-thread.ask`, exactly as it is today — which is also why `feature-chat-flows` needs nothing
+   from this pass.
+
+Worth raising before doing: **all four pages say `None:` under Targets**, because
+`part-0-front/goals-duties-cost.md` was out of scope for the 2026-10-29 run. A feature at full depth
+with no target at all is a gap a reviewer will find, and the honest reasons on those pages
+("no number on this surface is worth a target while nothing measured produces one") are a medium-depth
+answer. Opening that page for part-1 is a decision, not a row — it was explicitly not touched this
+run — so I have not done it.
+
+## Three rows came off `unknown`, and one is the opposite of its default
+
+| row | was | now | why |
+|---|---|---|---|
+| `feat.chat-threads.scope.see-all` | `unknown (q.chat-see-all-has-no-screen)` | **in** | the PM chose that the History screen is built, design left to the devs. The default was *remove it* — so holding this at `unknown` rather than writing the default was worth it twice over now |
+| `feat.chat-threads.scope.into-a-project` | `unknown (q.chat-move-to-project-says-two-things)` | **out** | dropped everywhere until Projects is written; no menu offers it in any wording |
+| `feat.chat-threads.scope.presence` | `unknown (q.chat-presence-is-empty)` | **in**, behaviour open | see below |
+
+One row of mine is still `unknown`: `feat.chat-threads.scope.pin-unread-archive`, on
+`q.chat-thread-has-no-pin-unread-or-archive`.
+
+### The four developer choices, written as choices
+The PM answered these four by **handing the choice to the developers**, which is an answer and not a
+deferral — so `unknown` was wrong for them, and so would be any row saying what the control will do.
+All four are now `in`, each saying what the control does *today* and then naming the open choice and
+who holds it:
+
+- `feat.chat-ask.scope.cost` — whether a money figure, a measure of use, or nothing is shown
+- `feat.chat-ask.scope.model-picker` — whether the picker stays, carries the choice onto the record, or comes out
+- `feat.chat-ask.scope.apps` — what the menu shows and whether it claims anything about being connected
+- `feat.chat-threads.scope.presence` — whether the slot is removed, shows who is reading, or shows the answering agent
+
+Each `§7` now says in words that none of them may be written as though its outcome were known.
+
+### duty.intake-keep-request's "None is built"
+The cell now names the three that became decided rules —
+`...post-activity.r.the-read-asks-for-marked-rows-only`,
+`...check-details.r.is-gated-like-the-others` and
+`obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own` — and says the fourth,
+keeping a lawyer's note off the status row that reaches the requester, is still only what the code
+does today (`r.writes-the-move` is `today`, not `decided`). It ends "None of the four is built."
+
+### The gates
+`--changed-since origin/main` is **exit 1**, and I am reporting that rather than claiming otherwise.
+Neither failure is mine and neither is caused by my edits:
+- `K05` on `screens/part-1-chat.md` — a Controls table header shape, chat-screens-writer's file, which
+  I have never touched.
+- `K50` on `conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing` — a `conflict` rule whose
+  every question is now answered, which fired the moment the PM's `q.chat-cost-is-invented` answer
+  landed. chat-screens-writer's rule, needing the same carry-in I have just done.
+
+Both are the same answers batch reaching another owner's pages. From my pages: `K03 0`, `K05 0`,
+`K23 0`, `K24 0`, `K28 0`, `K32 0`, `K42 0`, `K43 0`, `K50 0`, `K57 0`, `K58 0`, `R02 0`.
+
+## Masking is gone, and the duty now states the whole position (2026-10-29)
+
+Two things on `duty.intake-keep-request` were false at once, and I read `answers.md` **by question
+id** rather than by line number, as asked — the ids I needed are at rows 26, 34 and 36 in the file as
+it stands, and quoting a line number would have been the third mistake of that kind this run.
+
+### What the five answers actually leave
+| answer | what it settles |
+|---|---|
+| `q.intake-keep-years` | kept for ever, nothing sweeps |
+| `q.obj-lb-request-what-else-is-masked-at-completion` | **nothing is masked at all** — masking dropped, including the free text the earlier answer the same day had masked |
+| `q.obj-lb-request-member-name-erasure` | **nothing takes a name out: it stays.** No erasure path, and none to be built for now |
+| `q.obj-lb-request-activity-portal-is-the-only-boundary` | the requester view's read asks the server for marked rows only |
+| `q.obj-lb-request-check-details-gate`, `q.obj-lb-request-stakeholder-boundary-first`, `q.obj-lb-request-activity-status-rows-reach-the-requester` | the three other rules the protection needs |
+
+### The duty, corrected
+It had said *"mask the free text once the request is done"* and that
+`q.obj-lb-request-member-name-erasure` stays open — the second of which is what `K58` blocked on. It
+now reads: keep for ever, **mask nothing, erase nothing**, and let who may reach a request be the
+whole of the protection. The rule sentence spells out that nothing is masked or erased at any point —
+not a requester's typed words, not a message body, not a member's name on a status row or inside the
+routing sentence — and that what keeps any of it from the wrong reader is access and nothing else.
+
+The part worth having is what the "rows that follow it" cell now carries. The protection is no longer
+merely absent: **four answers of the same day give it rules**, and the cell names all four — the
+requester view asking the server for marked rows only so an unmarked row never leaves it;
+`check_details` gated like the other four; the requester view resolving who is asking and refusing a
+stranger before any stakeholder is given a seat; and a status change reaching the requester while the
+note typed with it does not. It ends *"None is built."*
+
+### The id I used, and the one I could not write
+Decision: **`dec.2026-10-29.nothing-is-masked-access-is-the-protection`**, taken from request-writer's
+page, which has `duty.intake-keep-request` in its `changes`. I point at its section on what the
+position rests on rather than restating the five facts, which K42 would have caught.
+
+The open item is the **finding**, not a question, and I wrote it as
+`` `f.embedded-people-have-no-erasure-route` `` **in backticks on purpose**. A bare `f.<slug>` parses
+as an action id and `K03` would demand it be defined — the same trap I hit early in part-4 with a
+findings id. Backticks put it in `code_words` (`parse.py:279`), which K03 skips. That is the way to
+name a work-folder id inside the book.
+
+### Every other place of mine that assumed masking
+I grepped for the fact and not the sentence, which is now the third time that has been the lesson.
+Three places, all corrected:
+1. the duty's own name and rule sentence (above);
+2. the subsection's second paragraph, which was headed *"A member's name is kept for ever, and nothing
+   can erase it"* and explained what masking covered. It is now **"Nothing is masked and nothing is
+   erased, so access is the whole of the protection"**, and it says openly that masking was the other
+   half of this page as recently as the same morning;
+3. `q.intake-keep-years`'s `answer`, which quoted the masking half of row 26 faithfully. That row is
+   still in `answers.md` unchanged, so the quote stays true as a quote — but it is superseded, and the
+   `answer` now says so and names the decision that superseded it. A reader comparing the page to
+   `answers.md` would otherwise have found the book agreeing with a withdrawn answer.
+
+**No cost or target row assumed masking.** The three targets are a list read, a keystroke pause and an
+acknowledgement; `cost.intake-first-pass` is one pass per request; `cost.intake-person-per-request`
+counts rows and says a hard delete is the only way the count falls. None of the four claimed masking
+reduced what is held, so none moved. `q.chat-depth`'s `ask` says nothing about masking either — it is
+about the chat's four features.
+
+### Both gates
+`check.py prd --changed-since origin/main` — **exit 0**.
+`check.py prd --inventory prd-work/repoint/inventory.json --done` — **exit 1**, and nothing in it is
+mine: `K36` (the build, integrator's), `INV1/INV2/INV3/INV4` (the repoint note's `legal-*` layer and
+part-1's non-inventory action pages, the shape plan-chat §12 flagged), and `D3` 7, every one of whose
+questions sits on an activity-writer or request-writer page. From my pages: `K03 0`, `K06 0`,
+`K23 0`, `K24 0`, `K42 0`, `K43 0`, `K50 0`, `K57 0`, **`K58 0`**, `R02 0`.
+
 ## The cost-tier fact, corrected (2026-10-29)
 
 `feat.chat-ask.scope.cost` said the two tier names *"match none of the models the picker offers"*.

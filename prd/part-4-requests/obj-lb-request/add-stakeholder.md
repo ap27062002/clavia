@@ -36,7 +36,7 @@ carries a prerequisite, and it is not a small one. The page a stakeholder would
 take part on is the requester view, and that page has no authority check at all: its route sits outside the
 shell and its activity read filters on the request alone, so a request number is already enough to read every
 row on it. Sending a third kind of person to that page widens who reaches it, so the boundary has to be
-closed first; q.obj-lb-request-stakeholder-boundary-first asks in what order. That the grant is narrow does
+closed first, and q.obj-lb-request-stakeholder-boundary-first settled that it is: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so no new person is put on an ungated page. That the grant is narrow does
 not make the page safe: the leak is that anybody with a request number reads every row already. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab lists exactly two people, the owner and the person who asked, both read from fields the request already has, and it holds no control at all. The request record carries no stakeholder field and no list of people, so this action cannot be built until somebody says where a stakeholder is stored. That is the question this page exists to ask.
 
 ## 2. Rules
@@ -210,6 +210,6 @@ recommended: yes: the requester view resolves who is asking and refuses a strang
 default_if_no_answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so nobody new is put on an ungated page (pm:answers.md:39 "before any stakeholder is given a seat on it")
 ```

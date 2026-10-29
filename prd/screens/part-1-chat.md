@@ -144,7 +144,7 @@ part has claimed it yet.
 | screen.rail.collapse | Collapse sidebar, or Expand sidebar once it is narrow (the aria-label) | top right of the rail | no action: narrows the rail to its icons. Rail chrome, not this part's, and claimed here only because no other part has | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:62 "aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}" |
 | screen.rail.history | History | the heading of the rail's conversation list | no action: folds the conversation list open or shut | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:88 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}" |
 | screen.rail.history-chevron | Collapse history, or Expand history (the aria-label) | beside History, and it shows no words of its own | no action: the same fold as screen.rail.history, from a second control | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:99 "aria-label={historyOpen ? 'Collapse history' : 'Expand history'}" |
-| screen.rail.history-see-all | See All | beside History | no action: **nothing at all is bound to it.** It is the one control in this part with no handler of any kind, so pressing it does not even show a message. What it should open is q.chat-see-all-has-no-screen, and the shape it takes is conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:93 "See All" |
+| screen.rail.history-see-all | See All | beside History | no action: **nothing at all is bound to it**, so pressing it does not even show a message — the one control in this part with no handler of any kind, which is conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three. **It is no longer an undecided control but an owed screen**: the PM settled on 2026-10-29 that a History screen is built, and left its design to the developers (pm:answers.md:63 "a History screen is built, and its design is the developers' call"), so what this row waits for is a screen to navigate to and not a product answer. The screen itself is nobody's page in this book yet | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:93 "See All" |
 | screen.rail.history-item | the conversation's name, with how long ago beside it | one per conversation in the fold, newest first | no action: navigates to /chat/:threadId, opening screen.thread-screen. The time beside it is the word now on every conversation this app makes (chat-thread.r.meta-is-the-word-now-for-ever) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:112 "onClick={() => navigate(`/chat/${t.id}`)}" |
 
 ### The greeting
@@ -212,7 +212,7 @@ gets no row; who is meant to appear in it is q.chat-presence-is-empty.
 | screen.thread-screen.more-view-files | View files in chat | the More actions menu | no action: a stub. It shows `No files in this conversation yet.` whether or not a file was ever sent, because nothing on this surface takes a file in the first place | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:386 "label: 'View files in chat'" |
 | screen.thread-screen.more-pin-chat | Pin chat | the More actions menu | no action: a stub. It shows `Pinned.`, the same word screen.title.pin shows from the other menu, and the conversation's record has no field either could be written to (q.chat-thread-has-no-pin-unread-or-archive) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:387 "label: 'Pin chat'" |
 | screen.thread-screen.more-archive | Archive | the More actions menu | no action: a stub. It shows `Archived.` and the conversation stays exactly where it was | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:388 "label: 'Archive'" |
-| screen.thread-screen.more-move-to-project | Move to project | the More actions menu | no action: a stub. It shows `Moving chats into projects comes with the project page.` — the same sentence screen.bot-turn.more-move-to-project shows, and a different one from screen.title.add-to-project, which is q.chat-move-to-project-says-two-things | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:390 "label: 'Move to project'" |
+| screen.thread-screen.more-move-to-project | Move to project | the More actions menu. **A control the PM has decided to take away** (2026-10-29): putting a chat in a project is dropped from every menu, in every wording, until the Projects part is written (pm:answers.md:62 "drop it everywhere until the Projects part is written, so no menu offers it in any wording") | no action: a stub. It shows `Moving chats into projects comes with the project page.` — the same sentence screen.bot-turn.more-move-to-project shows, and a different one from screen.title.add-to-project | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:390 "label: 'Move to project'" |
 | screen.thread-screen.request-canvas | no words: nobody presses it | `event: auto`. It runs when a conversation whose handle begins rq-ses- is opened | canvas.open-request | actor.requester, actor.lawyer | fe:clavia/chat/ThreadScreen.tsx:319 "if (draft) openRequest(draft, pathname)" |
 
 ### The conversation's name
@@ -223,7 +223,7 @@ gets no row; who is meant to appear in it is q.chat-presence-is-empty.
 | screen.title.pin | Pin, with P as its key hint | the name menu | no action: a stub. It shows `Pinned.` and writes nothing; see q.chat-thread-has-no-pin-unread-or-archive | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" |
 | screen.title.mark-unread | Mark as unread, with U as its key hint | the name menu | no action: a stub. It shows `Marked unread.` and there is no read marker for it to turn over | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:274 "run: () => toast('Marked unread.')" |
 | screen.title.rename | Rename, with R as its key hint | the name menu | no action: it opens screen.thread-rename and puts the current name in it, and that is all it does. **It does not rename anything** — the name is committed by screen.thread-rename.commit, which is the only control that reaches chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:276 "label: 'Rename'," |
-| screen.title.add-to-project | Add to project | the name menu | no action: a stub. It shows `Adding chats to projects comes with the project page.`, which is the second of the two wordings this one behaviour is offered under | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:284 "label: 'Add to project'" |
+| screen.title.add-to-project | Add to project | the name menu. **A control the PM has decided to take away** (2026-10-29), with the other two, under the same answer | no action: a stub. It shows `Adding chats to projects comes with the project page.`, which is the second of the two wordings this one behaviour was offered under | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:284 "label: 'Add to project'" |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | the name menu, under a rule | chat-thread.remove | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:287 "label: 'Delete'," |
 
 ### The name box
@@ -255,7 +255,7 @@ names (fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thr
 | screen.bot-turn.retry | Retry | under the reply | no action: a stub. It shows `Retry comes with a live model.` There is no model to ask again, and no turn id to ask again about | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:174 "Retry comes with a live model." |
 | screen.bot-turn.more | More | under the reply | no action: opens that reply's own menu. The inventory's id, kept as it found it | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:178 "onClick={(e) => {" |
 | screen.bot-turn.more-copy | Copy | that reply's menu | no action: browser only, and the same clipboard write as screen.bot-turn.copy from a second place | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:181 "label: 'Copy', icon: 'copy'" |
-| screen.bot-turn.more-move-to-project | Move to project | that reply's menu | no action: a stub. It shows `Moving chats into projects comes with the project page.` This is the only one of the three that offers to move a single turn, and a turn cannot be pointed at (chat-turn.r.a-turn-has-no-id); see q.chat-move-to-project-says-two-things | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:182 "label: 'Move to project'" |
+| screen.bot-turn.more-move-to-project | Move to project | that reply's menu. **A control the PM has decided to take away** (2026-10-29), with the other two, under the same answer | no action: a stub. It shows `Moving chats into projects comes with the project page.` This is the only one of the three that offers to move a single turn, and a turn cannot be pointed at (chat-turn.r.a-turn-has-no-id), which is the strongest reason this one in particular was never going to work | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:182 "label: 'Move to project'" |
 | screen.bot-turn.cite | the citation's own label, or its title when it has none, with Source: <title> as the aria-label | inside the reply's words, where a bracketed number was written | no action: shows that citation's title as a message. It does not open the source it names | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:56 "aria-label={`Source: ${c.title}`}" |
 | screen.bot-turn.artifact-card | the carded thing's name, with a line under it | at most one per reply, under the words | canvas.open-playbook or canvas.open-request | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:110 "onClick={() => openArtifact(a)}>" |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | under the reply, until one of them is taken | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:190 "{m.suggest.map((t) => (" |
@@ -295,7 +295,7 @@ fe:clavia/artifact/ArtifactPanel.tsx:540 "onClick={toggleFull}>".
 | screen.canvas.version-pick | one version, by its number | the version menu | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:585 "onPick={(i) => setVersion(i" |
 | screen.canvas.back-to-latest | Back to latest | the banner across a playbook canvas while an older version is shown | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:566 "Back to latest" |
 | screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | the split line between the conversation and the canvas | canvas.set-width | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag} />" |
-| screen.canvas.escape | Escape | `event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open | canvas.close or canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:374 "if (expanded && !open.fromList) setExpanded(false)" |
+| screen.canvas.escape | Escape | `event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything | canvas.close or canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:374 "if (expanded && !open.fromList) setExpanded(false)" |
 | screen.canvas.route-change | no words: nobody presses it | `event: auto`. It runs when the page the canvas was opened for is left | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:626 "if (o && pathname !== o.route) close()" |
 
 screen.canvas.escape carries an `or` and not a `,`, and the difference is worth one sentence
@@ -341,12 +341,37 @@ cited by id rather than repeated:
 [conv.not-built-yet](../conventions/not-built-yet.md), which the twelve stubs, the two
 changes-only-the-screen controls and the one control with no handler all cite.
 
-### Nothing here is decided
+### What the PM has settled, and what was handed to the developers
 
-`prd-work/pm/answers.md` holds thirty-one answered questions and not one of them is about the chat,
-so no row on this page rests on a decision. Seven questions touch these rows and every one is open:
-q.chat-see-all-has-no-screen and q.chat-presence-is-empty, which are asked on
-[conv.not-built-yet](../conventions/not-built-yet.md); q.chat-cost-is-invented,
-q.chat-move-to-project-says-two-things, q.chat-thread-has-no-pin-unread-or-archive,
-q.chat-model-picker-does-nothing and q.chat-apps-toggles-connect-nothing, which are asked on the
-pages of the rows they block.
+Every question that touched a row on this page was answered on 2026-10-29. One answer takes controls
+away, one owes a screen, one takes a key away, and four hand the choice to the developers. None of
+them changes what the code does today, so no action cell here changed: this page keeps saying what
+each control reaches now, and says beside it what has been settled about its future.
+
+* **Drop it everywhere**, in every wording, until the Projects part is written. That takes
+  screen.thread-screen.more-move-to-project, screen.bot-turn.more-move-to-project and
+  screen.title.add-to-project. All three rows are **kept**, each marked as a control the PM has
+  decided to take away, for two reasons: the index still has to account for three menu items a
+  person can press today, and q.chat-move-to-project-says-two-things names all three of those ids in
+  its `blocks:`, so deleting the rows would leave that question pointing at nothing.
+* **A History screen is built**, its design the developers'. screen.rail.history-see-all stops being
+  an undecided dead control and becomes one whose screen is owed.
+* **Escape closes nothing**, and screen.canvas.close becomes the only way out.
+  screen.canvas.escape keeps an action cell naming the two it reaches today, marked as a control the
+  PM has decided to take away.
+* **The developers' call** on four of them: the money figure, the reserved slot, the model picker, the Apps menu.
+  Not one row changed — screen.thread-screen.cost, screen.bot-turn.cost-chip,
+  screen.composer.model-pick, screen.composer.app-toggle and the header's empty slot all still say
+  exactly what they said before the answers came in. An answer that names who will choose leaves a
+  screens index with nothing to revise. Who holds each of the four is recorded on
+  [conv.money](../conventions/money.md) and [conv.not-built-yet](../conventions/not-built-yet.md),
+  where the rules those controls cite live, rather than here.
+
+Two answers are not this page's to carry and are named so a reader does not go looking:
+q.chat-thread-has-no-pin-unread-or-archive and q.chat-is-not-stored are answered on
+[chat-thread/00-about.md](../part-1-chat/chat-thread/00-about.md).
+
+**No rule on this page is `decided`,** because a screens index holds no rules at all. An answer that
+settles behaviour lands on an action page or a conventions page; what lands here is a note on the
+control's own row, so that a reader who finds the control in the app finds out in the same place
+that it is going.

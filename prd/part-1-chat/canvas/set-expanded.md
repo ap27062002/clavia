@@ -129,17 +129,23 @@ uses: [canvas.f.expanded, canvas.f.kind, canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.beside]
 status: today
-decision: none
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.set-expanded.x.escape-leaves-full-screen-on-a-playbook]
 proofs: []
 sources:
   - fe:clavia/artifact/ArtifactPanel.tsx:374 "if (expanded && !open.fromList) setExpanded(false)"
   - fe:clavia/artifact/ArtifactPanel.tsx:369 "Escape leaves full screen, then closes"
+  - pm:answers.md:66 "so one key never does two different things"
 ```
 
 What the same key does when the canvas is not full screen, and what it does on a request canvas, is
 canvas.close.r.escape-closes-only-a-playbook.
+
+**Superseded as a requirement on 2026-10-29.** canvas.r.escape-answers-nothing is what the key must
+do, which is nothing, so this rule is kept as the record of today and the control row the screens
+page carries for the key needs the same treatment. Once it lands, the full-screen control is the only
+way in and out of full screen.
 
 ## 3. Examples
 

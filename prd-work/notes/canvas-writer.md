@@ -203,3 +203,61 @@ The review also confirms what §3.5 of these notes reported and what
 (r1.08). `ArtifactPanel.tsx:242`, `:265`, `:393`, `:423` run real callables and
 `usePlaybookEditor.ts:170-225` writes clause records, so "the whole surface makes no request of any
 kind" was false on front-pages' feature page and is theirs to narrow. Nothing on my pages claimed it.
+
+## 8. The PM's answers, carried 2026-10-29
+
+Found by id in `prd-work/pm/answers.md`, not from a summary. Three rows are mine — lines 65, 66 and
+70 — and `grep` confirms **no row** names `q.chat-three-card-kinds-leave-the-chat` or
+`q.canvas-a-list-canvas-can-never-leave-full-screen`, so both are left open and untouched, and D3
+does not want them.
+
+All three answers are carried the same way, which is the shape the action-page-writer card and
+`CONTRACT.md` give for a PM answer row: `status: decided`, `decision:
+dec.2026-10-27.pm-is-the-reference`, and a `pm:answers.md:<line>` quote. That decision is
+`reference: [pm]` with `changes: []`, so R16, D2 and K68 skip it and K46 only asks that every rule
+naming it quotes a `pm:` source — which all three new rules do. **I wrote no decision page**: none is
+mine to write, and the floor decision already carries this shape.
+
+| question | answer | new `decided` rule | kept as the record of today |
+|---|---|---|---|
+| q.canvas-playbook-panel-and-the-chat-read-two-stores | the conversation and the panel work on the same records; which store is the data layer's part | `canvas.r.the-chat-and-the-panel-must-work-on-the-same-records` (00-about) | `canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not` and `canvas.set-version.r.the-chat-puts-it-back-to-the-latest`, both moved from `conflict` to `today` |
+| q.canvas-escape-is-playbook-only | Escape closes nothing; Close is the only way out. **Not the recommended option** | `canvas.r.escape-answers-nothing` (00-about) | `canvas.close.r.escape-closes-only-a-playbook` and `canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook`, both still `today` |
+| q.canvas-the-resize-line-answers-no-key | arrow keys move the line a step, Home and End to each limit | `canvas.set-width.r.the-keyboard-moves-the-line` | `canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it`, still `today` |
+
+Why the two `conflict` rules had to move: K50 blocks a `conflict` rule whose questions are all
+answered. They are now `today`, each naming the decision (K57) with a `pm:` quote beside their code
+quotes, so K48 still holds — a `today` rule may not rest on `pm:` alone. The two conflict rows in
+section 13 of the thing page are **kept**, each with a dated sentence saying what the answer settles;
+that is the pattern part-4 set with `obj-lb-request-activity.conflict.history-personal`, and K57
+skips conflict rows.
+
+**What I deliberately did not write.** The two-stores answer names no store, so neither does the
+rule — and the book must not read the PM's silence as a choice of either the live records or the
+seed. The keyboard answer names no step size, so the rule names none (R22 would catch an invented
+number anyway). And `canvas.r.escape-answers-nothing` records that it was **not** the recommended
+option, with the reason the PM's choice answers the same complaint without adding a second way out.
+
+### 8.1 For chat-screens-writer: the `screen.canvas.escape` row
+
+Under `canvas.r.escape-answers-nothing` the key is to answer nothing on either kind, so that row's
+action cell — `canvas.close or canvas.set-expanded`, which is right for today — is a record of
+behaviour on its way out. It needs the same treatment my two Escape rules got: kept as what the code
+does, pointing at the decided rule. **I have not touched their page.**
+
+### 8.2 For the lead: INV1 fires on all thirteen part-1 action pages, six of them mine
+
+`check.py prd --inventory prd-work/repoint/inventory.json --done` reports
+`INV1 block 15`: my six canvas actions, chat-writer's seven, and three pre-existing part-4 rows of a
+different kind (`is not in its inventory row`). The message on all thirteen part-1 rows is
+`... is not in the inventory (the action is not in it)`.
+
+This is exactly the shape `prd-work/plan-chat.md` §12 flagged to the lead and nothing new: the
+inventory's 32 actions are all backend automations, the chat calls none of them, and every part-1
+action is a frontend write with a real frontend start. **I have not put `ours: no-code-yet` on my
+pages and the lead should not either** — the code does have these six actions, so the key would be a
+false statement, and R23 would then list them as silently skipped. What is needed is a shape
+`CONTRACT.md` does not yet have: an action the code has and the inventory does not.
+
+INV2 (15), INV3 (14) and INV4 (6) are the `legal-*` rows the open repoint note owns, and INV4's 6
+matches plan §10.2's prediction exactly. K36 (25) is `build.py` not yet run, which is the
+integrator's step.

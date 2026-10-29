@@ -120,8 +120,108 @@ this surface. No call leaves the browser from the chat layer, no store in it car
 and the code says in its own words that nothing answers
 (`fe:clavia/chat/chatStore.ts:18 "There is no model behind this, so"`). What the PM has settled is
 only that this surface is the one the product must have, not that it stores anything today.
-q.chat-is-not-stored is the one-way door that decides where a conversation lives, and it has four
-options because the platform already has a stored chat of its own.
+The requirement that replaces this one is chat-thread.r.a-conversation-is-kept, settled by the PM on
+2026-10-29; what it deliberately does not settle is which store carries it.
+
+#### chat-thread.r.a-conversation-is-kept · A conversation survives a reload, and the store is the developers' to choose
+**The system shall** keep a conversation so that it is still there after the page is reloaded, and **shall** leave the choice of what keeps it — a browser store, a row of its own, a row per turn, or the platform's own chat runtime — to whoever builds it, because the requirement is that a conversation is not lost and not that it is held in any particular shape.
+
+```rule
+id: chat-thread.r.a-conversation-is-kept
+ears: ubiquitous
+uses: [chat-thread.f.id, chat-thread.f.messages]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.a-conversation-is-kept]
+proofs: []
+sources:
+  - pm:answers.md:32 "a conversation survives a reload: that is the requirement"
+  - pm:answers.md:32 "Which shape carries it is the developers' call, not a product decision"
+```
+
+**The delegation is part of the answer, not a gap in it.** The PM was offered five shapes and chose
+none, saying in terms that which one carries a conversation is the developers' call. So this rule is
+deliberately silent on the mechanism, and a reader must not take the recommendation on
+q.chat-is-not-stored as the decision: it is what an agent put forward, and it was not what was
+taken.
+
+**Nothing in the code does this yet.** Every rule under chat-thread.r.nothing-is-stored still
+describes what runs, and what runs loses every conversation on reload. This rule is the requirement
+that replaces it, and the distance between the two is the whole of the work.
+
+**What the choice of store still decides, so that it is weighed and not defaulted.** Whether a turn
+gets an id of its own, which is what Retry, Edit, putting one reply in a project and attributing a
+price all wait on (chat-turn.r.a-turn-has-no-id); and whether a second person can ever be given
+access, which the ownership rule below now requires a mechanism for.
+
+#### chat-thread.r.only-the-starter-may-read-it · Only the person who started a conversation may read it, and only they can let anybody else in
+**The system shall** let only the person who started a conversation read it, and **shall** give nobody else any route to it — no role, no seat and no membership of the legal team — unless that person has shared it with them.
+
+```rule
+id: chat-thread.r.only-the-starter-may-read-it
+ears: ubiquitous
+uses: [chat-thread.f.id]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.only-the-starter-may-read-it]
+proofs: []
+sources:
+  - pm:answers.md:33 "only the person who started a conversation may read it"
+  - pm:answers.md:33 "sharing is a grant the starter makes"
+```
+
+**The second half is the sharper half.** Sharing is a grant the starter makes, so being in the legal
+team is not a route in. That rules out the arrangement the code has today, where the list is simply
+whatever is in the reader's own page (chat-thread.r.who-may), and it also rules out the easiest
+thing to build instead, which is letting any seat read any conversation.
+
+**The grant has no mechanism, and the control that would carry it is a stub.** Share is a
+message-only control: pressing it says sharing comes in a later phase and changes nothing
+(`fe:clavia/chat/ThreadScreen.tsx:366 "onClick={() => toast('Sharing a conversation comes in a later phase.')}"`),
+and the header's presence element is empty (q.chat-presence-is-empty). So today this rule is met by
+accident rather than by design — nobody can reach anybody else's conversation because nothing is
+kept and nothing is shared — and the moment chat-thread.r.a-conversation-is-kept is built, Share
+becomes the only thing standing between one person's conversation and everybody else's. It has to be
+built with the store, not after it.
+
+#### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
+**The system shall** let a person pin a conversation, mark one as unread and archive one, and **shall** keep all three on the record so each survives a reload — leaving how each is stored, and how pinning and archiving change the order and the contents of the rail, to whoever builds it.
+
+```rule
+id: chat-thread.r.pin-unread-and-archive-are-real
+ears: ubiquitous
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.pin-unread-and-archive-are-real]
+proofs: []
+sources:
+  - pm:answers.md:61 "all three become real and are built"
+  - pm:answers.md:61 "how each is stored and sorted is the developers' call"
+```
+
+**Three fields' worth of requirement, and not one of them exists.** `interface Thread` declares a
+handle, a name, the rail's line of text and the turns, so all three of these need somewhere new to
+live, and that is part of the same choice of store as
+chat-thread.r.a-conversation-is-kept. Marking unread needs more than a field: it needs to know who
+is reading, which the ownership answer now supplies
+(chat-thread.r.only-the-starter-may-read-it), and a conversation only one person may read is the
+case where a single unread flag is enough.
+
+**What the five message-only controls become.** Pin is offered twice, from two menus, in the same
+word; Mark as unread once; Archive once. Today all four show a message and change nothing
+(chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold). Under this rule each becomes a
+control that works, and the duplication is the developers' to resolve along with the storage — the
+book does not say whether Pin keeps two homes.
 
 #### chat-thread.r.newest-first · A new conversation goes to the top
 **When** a conversation is added to the list, **the system shall** put it in front of every other one, so History reads newest first and the one just started is the first row under it.
@@ -192,15 +292,14 @@ sources:
   - fe:clavia/chat/chatStore.ts:282 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
-**What replaces this rule is not settled by deciding to store a conversation.** It is settled by
-q.chat-conversation-ownership, which asks who a kept conversation belongs to. Storing one without
-answering that would leave every row reachable by anybody with a seat, which is this rule again on a
-database instead of in a page. So this rule's successor is that question's, not the door's.
+**This rule is superseded as a requirement, and stays as a record of what runs.** What the product
+must do is chat-thread.r.only-the-starter-may-read-it: the starter alone may read a conversation, and
+nobody else without a grant from them. Storing conversations without that would be this rule again
+on a database instead of in a page, which is the one outcome the ownership answer rules out.
 
-There is no hole here to close yet, because there is nothing to reach: the list is in the reader's
-own page and holds only what they themselves put there. The moment q.chat-is-not-stored is settled
-any way but leaving it a prototype, this rule stops being true and a conversation needs an owner,
-which is why that question names it.
+There is no hole here to close **yet**, because there is nothing to reach: the list is in the
+reader's own page and holds only what they themselves put there. That is the only thing protecting
+it, and it stops protecting anything the moment a conversation is kept.
 
 ```example
 id: chat-thread.x.nothing-is-stored
@@ -216,6 +315,53 @@ then:
   - the renamed conversation reads under its old name again
   - the deleted conversation is back in History
   - History holds exactly the five seeds, as it does on a machine that has never opened the app
+proof: none
+```
+
+```example
+id: chat-thread.x.pin-unread-and-archive-are-real
+rules: [chat-thread.r.pin-unread-and-archive-are-real]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana has one conversation she keeps coming back to, one she has not finished reading, and one she is done with
+when: Ana pins the first, marks the second unread, archives the third, and reloads the page
+then:
+  - the first is still pinned, the second still reads as unread, and the third is still out of the rail's main list
+  - nothing in this book says where the rail puts a pinned conversation, or where an archived one goes, or how either is stored
+  - today none of this happens: all four controls show a message and the record has no field for any of them
+proof: none
+```
+
+```example
+id: chat-thread.x.a-conversation-is-kept
+rules: [chat-thread.r.a-conversation-is-kept]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana holds a conversation about Acme's cap and renames it Acme cap
+when: Ana closes the tab, comes back the next morning and opens the app
+then:
+  - the conversation is there, under the name she gave it, with every turn in it
+  - nothing in this book says whether that was a browser store, one row, a row per turn or the platform's chat runtime
+  - today none of this happens: the conversation is gone and the five written seeds are back
+proof: none
+```
+
+```example
+id: chat-thread.x.only-the-starter-may-read-it
+rules: [chat-thread.r.only-the-starter-may-read-it]
+case: who-may
+states: []
+given:
+  - Ana started a conversation in which she asked what the company would concede on termination
+  - Roger is a lawyer on the same team, and actor.link-guesser is Mo, who has a seat and no part in it
+when: Roger looks for it, Mo guesses its address, and then Ana shares it with Roger
+then:
+  - Roger cannot reach it before she shares it, and being in the legal team gives him no route to it
+  - Mo cannot reach it at all
+  - after she shares it, Roger can read it and Mo still cannot
+  - none of this is built: Share shows a message, so there is no way for Ana to make that grant today
 proof: none
 ```
 
@@ -272,9 +418,9 @@ proof: none
 | create | chat-thread.playbook-thread | fe:clavia/artifact/ArtifactPanel.tsx:357 "const id = playbookThread(pb.id)" |
 | update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thread.id, draft.trim())" |
 | delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx:287 "label: 'Delete'," |
-| archive | n/a: there is no archive. Archive sits in the More menu and shows a message; `interface Thread` declares no field it could be written to, and no second list exists to archive into. See chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | fe:clavia/chat/ThreadScreen.tsx:388 "run: () => toast('Archived.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
+| archive | n/a: no archive action exists in the code. Archive sits in the More menu and shows a message, and the record declares no field it could be written to. It is nonetheless **required**: chat-thread.r.pin-unread-and-archive-are-real settles that archiving is to work, with the store and the second list left to the developers, so this row is an absence in the code and not a decision that archiving is out | fe:clavia/chat/ThreadScreen.tsx:388 "run: () => toast('Archived.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
 | restore | n/a: nothing to restore, because nothing is taken away but a delete, and a delete drops the conversation from the list outright | fe:clavia/chat/chatStore.ts:282 "threads: s.threads.filter((t) => t.id !== threadId)" |
-| move | n/a: a conversation cannot be moved anywhere. Moving one into a project is offered from three menus and every one of them shows a message; nothing in the store takes a project | fe:clavia/chat/ThreadScreen.tsx:390 "run: () => toast('Moving chats into projects comes with the project page.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
+| move | n/a: a conversation cannot be moved anywhere, and is not to be. Moving one into a project is offered from three menus today and every one of them shows a message; the PM has dropped the behaviour everywhere until the Projects part is written (q.chat-move-to-project-says-two-things), so this is a withdrawn offer rather than an unbuilt one | fe:clavia/chat/ThreadScreen.tsx:390 "run: () => toast('Moving chats into projects comes with the project page.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
 | copy | n/a: never copied. No code reads one conversation to write another: the five makers each build a fresh one, and Copy on a turn writes to the clipboard | fe:clavia/chat/chatStore.ts:222 "return {" · fe:clavia/chat/ThreadScreen.tsx:138 "const copy = (text: string) =>" |
 | merge | n/a: never merged. Nothing anywhere folds two conversations into one; the only write that takes a conversation out of the list is the delete | fe:clavia/chat/chatStore.ts:282 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) }))," |
 | ask | chat-thread.ask | fe:clavia/chat/chatStore.ts:231 "ask: (threadId, text) => {" |
@@ -287,12 +433,12 @@ proof: none
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list is built again from the five written seeds. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. Whether that stays true is q.chat-is-not-stored, whose recommended answer gives a conversation a row and a turn a row of its own. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts:45 "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts:223 "threads: SEED_THREADS," |
+| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list is built again from the five written seeds. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. That is what chat-thread.r.a-conversation-is-kept now requires to change — and it says nothing about a keeping period or an erasure, so once a conversation is kept, how long it is kept and what takes one away are both unwritten. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts:45 "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts:223 "threads: SEED_THREADS," |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded; all four menu items show a message and change nothing | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:274 "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx:387 "{ label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.') }," · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
+| chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded; all four menu items show a message and change nothing. **The two sources no longer disagree about what should be true**: the PM settled it in favour of the menus, and all three are to be built (chat-thread.r.pin-unread-and-archive-are-real). This row is kept for the record of how they came to agree, and because the second half of it is still exactly what the code does | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:274 "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx:387 "{ label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.') }," · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
 
 ## 14. Open questions
 
@@ -305,11 +451,23 @@ recommended: a row for the conversation and a row for each turn, every turn with
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: a conversation survives a reload, and which store carries it is the developers' call rather than a product decision (pm:answers.md:32 "a conversation survives a reload: that is the requirement"). None of the five shapes offered was chosen; the requirement is carried by chat-thread.r.a-conversation-is-kept
 ```
 
-**Why the recommendation is the third option.** A turn has no identity at all today
+**The answer took none of the five options, and that is the whole of it.** What the PM settled is
+the requirement — a conversation survives a reload — and explicitly not the mechanism: which store
+carries it is the developers' call. So the book carries the requirement as
+chat-thread.r.a-conversation-is-kept and names the choice of shape as theirs; nobody should read an
+option below as chosen. The five are kept here because they are what was offered, and because the
+trade-offs under them are what a developer choosing a store will have to weigh.
+
+**What is still true, and still unpriced.** The requirement does not by itself give a turn an id, so
+everything that absence costs stands until a store is picked that provides one: Retry and Edit stay
+messages, one reply cannot be put in a project, and a price cannot be attributed to a reply
+afterwards (chat-turn.r.a-turn-has-no-id). And the build cost below is unchanged by the answer.
+
+**Why the recommendation had been the third option.** A turn has no identity at all today
 (chat-turn.r.a-turn-has-no-id), and that single absence is what makes Retry and Edit messages rather
 than controls, what makes one reply impossible to put in a project, and what makes the price on a
 reply impossible to attribute to anything afterwards. Giving a turn its own row is the only option
@@ -346,15 +504,14 @@ storage under it, while the fourth keeps the storage and moves the surface onto 
 screens are not these. Which is cheaper depends entirely on a number nobody has produced, and this
 question should not be answered as though the fourth were free.
 
-**Why the door is one-way.** Every id in this part, every screen that reads the list and every flow
-that writes it rests on a list that lives in one page. A conversation held before the answer lands
-cannot be recovered afterwards under any option, because there is nothing to migrate from — so the
-cost of waiting is paid in conversations, not in work.
+**Why it was a one-way door.** Every id in this part, every screen that reads the list and every flow
+that writes it rests on a list that lives in one page, and a conversation held before the answer
+landed could not be recovered afterwards under any option, because there was nothing to migrate
+from. The cost of waiting was paid in conversations rather than in work, which is why this was asked
+first.
 
-**What this question does not settle.** Who may read, rename or delete a conversation once one is
-kept. That is q.chat-conversation-ownership below, which waits behind this one: it cannot be
-answered while the answer here may still be that nothing is kept, and this one cannot be built
-without it.
+**What this answer does not settle.** Who may read, rename or delete a conversation once one is
+kept. That is q.chat-conversation-ownership below, which the PM answered in the same pass.
 
 ```question
 id: q.chat-conversation-ownership
@@ -365,25 +522,21 @@ recommended: the person who started it owns it, nobody else may reach it, and sh
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: only the person who started a conversation may read it, and nobody else may reach it unless that person shares it with them (pm:answers.md:33 "only the person who started a conversation may read it"). The recommended option, carried by chat-thread.r.only-the-starter-may-read-it
 ```
 
-**This is a second one-way door, and it is one for the same reason as the first.** A conversation
-stored with no record of who started it cannot be given an owner afterwards: there is nothing in the
-row to work it out from. So whichever answer is taken has to be taken before the first conversation
-is written, not after — and that is why it is asked here rather than left to the part that writes
-the table.
+**This was a second one-way door, for the same reason as the first.** A conversation stored with no
+record of who started it cannot be given an owner afterwards: there is nothing in the row to work it
+out from. So the answer had to come before the first conversation was written, which is why it was
+asked here rather than left to whoever writes the table.
 
-The recommended option is the narrow one because it is the only one that cannot leak. The third is
-what the code does today and is safe only while the list lives in one browser; on stored rows it
-would mean any seat reads any conversation, including a lawyer's unsent view of a counterparty's
-paper. The fourth is the most useful and the most work: it needs every flow to say what its
-conversation is about, and three of the six handle shapes in this part are about nothing
-(chat-thread.ask.r.a-project-or-template-conversation-has-no-flow), so there would be conversations
-it could not answer for. Sharing is deliberately left out of all four — it is what
-q.chat-presence-is-empty and the Share control wait on, and it should not be decided inside an
-ownership question.
+The narrow option was taken, and it is the only one of the four that cannot leak. What the answer
+adds to the recommendation is the second half of the sentence: sharing is a grant the starter makes,
+so reaching somebody else's conversation is never a consequence of being in the legal team. That
+settles more than it looks: it means no role, no seat and no team membership is a route in, and it
+means the Share control is now the whole of how a second person ever reads a conversation — see
+chat-thread.r.only-the-starter-may-read-it, which says what that costs while Share is still a stub.
 
 ```question
 id: q.chat-thread-has-no-pin-unread-or-archive
@@ -394,12 +547,20 @@ recommended: pin only, and the other two items go
 default_if_no_answer: pin only, and the other two items go
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: all three become real and are built, and how each is stored and sorted is the developers' call (pm:answers.md:61 "all three become real and are built — pin, mark as unread and archive — and how each is stored and sorted is the developers' call"). The first of the three options, not the recommended one; carried by chat-thread.r.pin-unread-and-archive-are-real
 ```
 
-Pinning is the one of the three with a visible job: the rail is ordered newest first
+**The widest of the three options was taken, and not the recommended one.** All three are to work.
+What the answer leaves to the developers is narrower than the question offered: how each is stored,
+and how pinning and archiving change what the rail shows. So the behaviour is settled and the
+mechanism is not — see chat-thread.r.pin-unread-and-archive-are-real.
+
+The argument the recommendation rested on, which the answer overrode: pinning is the one of the
+three with a visible job, because the rail is ordered newest first
 (chat-thread.r.newest-first) and a conversation somebody keeps coming back to has nowhere to sit.
 Unread needs a mark per person against something that records who read what, and archive needs a
-second list and a way back to it; both are features rather than fields, and neither can be built
-before q.chat-is-not-stored is settled.
+second list and a way back to it; both are features rather than fields, and both now have somewhere
+to live, because a conversation is kept (chat-thread.r.a-conversation-is-kept). An unread mark also
+needs to know who is reading, which the ownership answer now supplies
+(chat-thread.r.only-the-starter-may-read-it).

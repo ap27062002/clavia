@@ -72,10 +72,11 @@ sources:
 
 The item is marked as the dangerous one in its menu and carries a keyboard hint
 (`fe:clavia/chat/ThreadScreen.tsx:290 "danger: true,"`), so it is one press, from a menu that opens
-on the conversation's own name, with the whole conversation behind it. Whether that should ask is not
-asked as a product question here, because the question above it is where a conversation lives at all
-(q.chat-is-not-stored): a conversation that does not survive a reload cannot be lost by a misplaced
-press in a way that matters, and one that does survive needs both a confirmation and a way back.
+on the conversation's own name, with the whole conversation behind it. Whether that should ask was not
+asked as a product question here, because what came first was whether a conversation lives at all —
+and it now does (chat-thread.r.a-conversation-is-kept). A conversation that did not survive a reload
+could not be lost by a misplaced press in a way that mattered; one that does survive needs both a
+confirmation and a way back, and this book has neither.
 
 #### chat-thread.remove.r.takes-its-turns · Every turn goes with it, including one still running
 **When** a conversation is deleted, **the system shall** take every turn in it away with it, and **shall** leave a reply that was still being drawn with nowhere to be drawn into — its remaining steps and its answer are worked out on their own timers, find no conversation under that handle, and are never shown or recorded anywhere.
@@ -216,6 +217,8 @@ proof: none
 | chat-thread.remove.t.deleted | screen.title.delete | Conversation deleted. | true for a conversation somebody started, and not for one of the five written ones, which is back at the next reload under the same name | chat-thread.remove.r.a-seeded-conversation-comes-back | no |
 
 ## 8. Open questions
-None of its own. q.chat-is-not-stored is what decides this action's meaning: today a delete is the
-removal of a row from a list in one page, and whether it should ask first and whether there should be
-a way back are both questions that only arise once a conversation is written down.
+None of its own, and one that should be opened by whoever builds the store. Today a delete is the
+removal of a row from a list in one page. Once chat-thread.r.a-conversation-is-kept is built it
+destroys something that was being kept, and nothing in this book says whether it should ask first,
+whether there should be a way back, or whether a shared conversation may be deleted by the person
+who started it while somebody else is reading it.

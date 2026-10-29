@@ -3,7 +3,7 @@ id: feat.chat-threads
 kind: feature
 title: Your conversations
 part: part-1-chat
-depth: medium
+depth: full
 status: draft
 actors: [actor.lawyer]
 ---
@@ -23,10 +23,10 @@ When I have asked Clavia about six different matters this week, I want to find t
 | feat.chat-threads.scope.delete-does-not-stick | in | that deleting one of the five conversations the app starts with brings it back on the next reload | a delete that undoes itself is worse than one that refuses, and chat-thread.remove.r.a-seeded-conversation-comes-back carries it | fe:clavia/chat/chatStore.ts:254 "seed:" |
 | feat.chat-threads.scope.age | in | that the rail cannot say how old a conversation is | the field the rail reads is a written-out word, not a time, and every conversation this app makes sets it to the word now and never changes it, which is chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts:84 "How long ago, as the rail shows it" |
 | feat.chat-threads.scope.pin-unread-archive | unknown (q.chat-thread-has-no-pin-unread-or-archive) | Pin, Mark as unread and Archive on a conversation | all three appear in two menus, all three only show a message, and the conversation's own shape has no field for any of them, so none can be written as working today | fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
-| feat.chat-threads.scope.into-a-project | unknown (q.chat-move-to-project-says-two-things) | putting a conversation into a project | offered from three menus in two different wordings, all three only showing a message, and whether it is one behaviour or two is open | fe:clavia/chat/ThreadScreen.tsx:284 "Add to project" |
-| feat.chat-threads.scope.see-all | unknown (q.chat-see-all-has-no-screen) | the See All beside History | the button has no click handler at all, so there is no screen behind it to describe | fe:clavia/Shell.tsx:93 "See All" |
+| feat.chat-threads.scope.into-a-project | out | putting a conversation into a project | the PM dropped it on 2026-10-29: no menu offers it in any wording until the Projects part is written. It was offered from three menus in two wordings and all three only showed a message, so nothing is lost by taking it out | pm:answers.md:62 "drop it everywhere until the Projects part is written" · fe:clavia/chat/ThreadScreen.tsx:284 "Add to project" |
+| feat.chat-threads.scope.see-all | in | a History screen behind the See All beside History | the PM chose on 2026-10-29 that a screen is built, and nothing more: the answer settles that one exists and hands its design to the developers. So the screen is owed and its shape is theirs, and this book must not say what is on it. Today the button carries no click handler at all | pm:answers.md:63 "a History screen is built, and its design is the developers' call" · fe:clavia/Shell.tsx:93 "See All" |
 | feat.chat-threads.scope.share | out | sharing a conversation with somebody else | out of scope: the control only shows a message saying it comes later, and there is no second reader to share with while nothing is stored | fe:clavia/chat/ThreadScreen.tsx:371 "Share" |
-| feat.chat-threads.scope.presence | unknown (q.chat-presence-is-empty) | the strip in the header where people reading the conversation would appear | the element is in the markup with nothing in it, and the three answers give three different scopes: taking it out, showing who else is reading once a conversation can be shared, or showing which agent is answering. Written out would assert the first | fe:clavia/chat/ThreadScreen.tsx:349 "presence" |
+| feat.chat-threads.scope.presence | in | the strip in the header where people reading the conversation would appear | the choice is open and the developers hold it: on 2026-10-29 the PM handed them whether the slot is removed, shows who is reading, or shows the answering agent. So this book records that the slot is reserved and draws nothing, and must not say what it will do | pm:answers.md:60 "whether the reserved slot is removed, shows who is reading, or shows the answering agent" · fe:clavia/chat/ThreadScreen.tsx:349 "presence" |
 | feat.chat-threads.scope.files | out | the conversation's own files | out of scope: the menu item only ever says there are none, and file storage is not in this book yet | fe:clavia/chat/ThreadScreen.tsx:386 "View files" |
 
 ## 3. How a user does it
@@ -47,4 +47,4 @@ None: no target is written for part-1 this run; part-0-front/goals-duties-cost.m
 None: no slice is written yet; the slices page is not part of the 2026-10-29 run.
 
 ## 7. Questions about scope
-Medium depth is proposed here and the PM decides it, under q.chat-depth on [features.md](../part-0-front/features.md). Three rows above wait on a question. Two are defined on the pages of the rows they first block: q.chat-thread-has-no-pin-unread-or-archive on [chat-thread/00-about.md](chat-thread/00-about.md), and q.chat-move-to-project-says-two-things on [chat-turn/00-about.md](chat-turn/00-about.md). The third, q.chat-see-all-has-no-screen, belongs to the part-1 screens page, because the only row it blocks is a control.
+Depth: the PM chose full for every Chat feature on 2026-10-29, under q.chat-depth on [features.md](../part-0-front/features.md). Written at medium, this page owes its refusals and its edge cases. One row above still waits on a question: q.chat-thread-has-no-pin-unread-or-archive, on [chat-thread/00-about.md](chat-thread/00-about.md). The See All row came off that list as **in** when the PM chose to have the History screen built, which is the opposite of what its default would have given; putting a conversation into a project came off as **out**; and the presence slot is in, with what it does handed to the developers.

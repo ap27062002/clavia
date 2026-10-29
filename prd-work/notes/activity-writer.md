@@ -634,3 +634,188 @@ K51 0 · K57 0 · K58 0 · K61 0 · K63 0 · K64 0 · F2 0 · R14 0 · R31 6 · 
 blocking check 0 on my three pages except **INV1**, still 3, still untouched (`skills-todo todo.1`),
 and K36, which is `build.py`'s to settle.
 
+## 13. Masking dropped (2026-10-29, `pm:answers.md:36`)
+
+Read row 36 directly. Masking is not narrowed, it is **gone** — including the free text that
+`dec.2026-10-29.kept-for-ever-and-only-free-text-masked` had masked at completion — because the PM
+judged masking the wrong tool and access the right one: "One protection done properly rather than two
+done partly". Row 34 settles the other half: nothing takes a name out, no erasure path, none to be
+built. The retention half of the 2026-10-29 decision stands.
+
+### What I removed, and what the rename chain looks like
+
+There was one masking rule on my pages and it is gone as a rule about masking:
+
+| | |
+|---|---|
+| removed | the whole second clause of the rule — masking the free text at completion — and every caveat built on it: `f.message-body` ("the one field the masking plainly reaches"), `f.message-subject` and `f.to-name` ("the masking may not reach it"), the keep row's masking sentence, the history row's "the masking reaches the message body only", and the example's "the comment's message is masked" |
+| kept | kept for ever, nothing sweeps; no name ever taken out; no erase of any kind |
+| **not** done | I did not leave masking standing with a caveat. Nothing masks, so the book says nothing masks |
+
+**The rename chain, three names in one day, all four ids in `old_ids`:**
+
+```
+r.names-are-kept-then-erased          (2026-10-28, from the erase-at-the-end decision)
+  → r.names-stay-and-free-text-is-masked   (2026-10-29, from the kept-for-ever decision)
+    → r.a-thread-row-is-kept-whole-and-for-ever   (2026-10-29, masking dropped)
+x.names-are-kept-then-erased → x.names-stay-and-free-text-is-masked → x.a-thread-row-is-kept-whole-and-for-ever
+```
+
+`old_ids` now holds all four superseded ids, two rules and their two examples. **K45 0 and K03 0**:
+none of the four is defined anywhere, and `R15` still shows the oldest rule id being referenced from
+`dec.2026-10-28.history-keeps-a-name-until-erasure`'s `changes`, which is `old_ids` doing its job.
+I checked the chain by grep rather than by trusting the rename: the only occurrence of any superseded
+id on my pages is the `old_ids:` line itself.
+
+I also found and fixed a real hazard of renaming by `replace`: five field and table cells still
+pointed at the previous rule id after I renamed the heading and the block, because I had rewritten
+those cells in an earlier round and my `old` anchors no longer matched. I swept every line except
+`old_ids:` for both superseded ids rather than patching cell by cell.
+
+The rule's `decision:` is now `dec.2026-10-27.pm-is-the-reference` with three `pm:` quotes (rows 26,
+34, 36), **not** the 2026-10-29 decision, whose own title says only free text is masked and would
+contradict the rule it carries. request-writer is writing the superseding page; when it lands the
+rule should point at it, and I say in the prose that I do not have its id rather than minting one.
+
+### The conflict row: shape changed, and here is the reasoning
+
+It was holding F2 open on an open question, then moved to the decided road. With masking dropped
+there is no masking rule left for it to qualify, and — the real problem — **its two sources had
+stopped disagreeing.** Source a said "nothing erases or masks any of them"; source b now said nothing
+ever will. A conflict row whose sources agree is not a conflict.
+
+Three options. **Delete it**: breaks K03, because request-writer's question `blocks` and two
+decisions' `changes` name it, and I cannot edit those. **Keep it as a settled conflict**: honest about
+history but records no live disagreement, and a reviewer would rightly call it out. **Re-point it at
+the disagreement that is now live** — which is what I did, keeping the id so the cross-owner
+references stay valid:
+
+- **source a:** the code keeps every personal value in full and for ever, nothing masks or erases any
+  of it, and nothing asks who is reading or writing it — the requester view resolves nobody and the
+  posting automation never loads the request it writes on;
+- **source b:** the PM settled that keeping all of it is right *and* that the protection is who may
+  reach a request, with `dec.2026-10-29.only-people-on-the-request-may-post` choosing only the people
+  on a request may post. So the decision names a boundary the code has on neither side;
+- **question:** `q.obj-lb-request-activity-who-may-post`, which is **answered** and has that decision.
+
+That last choice is deliberate and worth stating: naming an **open** question there would have flipped
+F2 back to the open-conflict route and pulled `history.timeline` out of R31 into R14, which is the
+mistake I made and caught last round. Naming an answered question keeps F2 on the decided road.
+Sources re-pointed to the live lines too — the re-point moved the activity filter to
+`fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'"` and the portal filter to
+`RequesterPortal.tsx:84`; the old `:536` citation no longer resolved and K24 caught it.
+
+**F2 0. R14 0. R31 8** book-wide, three lines of them mine: `history.timeline` twice (the five copied
+fields, and "full name" in plain words) and now `keep.with-request` once for "first name" — all three
+allowed by `dec.2026-10-29.kept-for-ever-and-only-free-text-masked`, whose retention half still
+stands and whose `changes` names both rows.
+
+### The statement the PM chose, written plainly
+
+On the keep row, in the rule's prose, and on the conflict row: the thread holds every message body,
+every subject, every `to_name`, every `who_label` and the owner's name inside the routing sentence —
+for ever, unmasked, with no erasure of any kind. That is not written as a defect, because the PM chose
+it knowingly. What is written as the defect is what was chosen instead: **the protection is who may
+reach a request, and it does not exist in the code.** `f.requester-view-leaks-every-request` is the
+read half, `f.add-note-is-not-gated` the write half, both mine, both open findings.
+
+`q.obj-lb-request-activity-who-may-post` is now load-bearing and says so. Its `ask` ends: answering it
+is no longer one safeguard among several — a thread kept whole and for ever has nothing between it and
+anybody who can guess a request number except this answer and its read half, and both are unbuilt. The
+rule under it carries the same paragraph, and I cut my first draft of it because K42 caught me
+re-listing the fields the thing page's rule already enumerates. One home per sentence.
+
+### Exit codes
+
+- `check.py prd --changed-since origin/main` → **exit 0.** The one blocking item was that K42
+  duplicate, now fixed.
+- `check.py prd --inventory prd-work/repoint/inventory.json --done` → **exit 1**, and nothing in it is
+  mine to fix: `INV2 15`, `INV3 14`, `INV4 6` are the re-point's new `legal-*` things and actions with
+  no pages yet; `INV1 15` is the same shape, 14 of them canvas and chat actions plus my known
+  `todo.1` entry; `K36 15` is `build.py`'s; `D3 3` is three answers in `answers.md` whose questions
+  are not yet marked answered in the book — two of them the very rows this change came from, which
+  request-writer is flipping. Every per-row check is 0: **K03 0 · K45 0 · K24 0 · K42 0 · K47 0 ·
+  K50 0 · K51 0 · K57 0 · K58 0 · K61 0 · K63 0 · K64 0 · F2 0 · D1 0 · D2 0.**
+
+## 14. The remaining 34 answered: my eleven carried (2026-10-29)
+
+Found mine by question id, not by relayed line numbers. Eleven, all two-way, all `open` before this
+pass, all now `answered` with the `pm:` row quoted in the `answer:` line.
+
+### The two that carry the privacy position
+
+| id | answer | what I wrote |
+|---|---|---|
+| `q.obj-lb-request-activity-portal-is-the-only-boundary` | the read asks the server for marked rows only | new `decided` rule `...r.the-read-asks-for-marked-rows-only`, with `x....`. It says in so many words that **this is the rule that closes `f.requester-view-leaks-every-request`**, that `r.requester-view-reads-every-row` is what runs until it is built, and that with masking dropped **this rule and `r.only-people-on-the-request-may-post` are the whole privacy position between them, one on the read and one on the write, with no second line of defence behind either.** Both decided, neither built |
+| `q.obj-lb-request-activity-status-rows-reach-the-requester` | the move reaches, the typed note does not | the kinds page's `status` bullet now says the second half is settled against the code: the kind stays `status`, the mark stays on, and the message body comes off the row that reaches the requester's page. The rule and the field are request-writer's, named rather than restated |
+
+### The other nine
+
+- **`read-cap`** → new `decided` rule `obj-lb-request-activity.r.the-whole-timeline-is-reachable` (page
+  through, newest page first) with its example. It also notes that newest-first inverts the order the
+  `today` rule records — oldest-first is exactly what makes the cap lose the *newest* rows.
+- **`half-written`** → new `decided` rule `...r.a-half-written-run-keeps-the-row`: the row stands, the
+  stamp is retried, nothing a person wrote is taken back because a timestamp failed. The
+  `k.part-done` case row now points at the rule instead of at the question.
+- **`seq-collides`** → new `decided` rule `...r.the-store-issues-the-order-number`. LB-52 closed by
+  making the race impossible rather than catching it.
+- **`key-shape`** → the developers' call. `r.key-is-built-three-ways` stays as the record of today,
+  with a paragraph saying so.
+- **`links-target`** → the developers' call; written into `f.links`'s meaning.
+- **`three-unwritten-kinds`** → all three stay; each `planned` row now names the part that owes it
+  (documents for `version`, part-9 channels for `email`, Clavia's first pass for `clavia`) instead of
+  reading like a row waiting to be dropped.
+- **`mentions`** → see below.
+- **`reply-goes-back-to-the-thread`** → new `decided` rule `...r.a-reply-goes-back-to-the-thread`,
+  which also names the two things it needs that do not exist: `f.via`, which nothing writes, and a
+  connector, which is part-9.
+- **`what-names-people`** → the developers' call, **with the consequence on the row**, which is the
+  part that makes it not neutral: because nothing is masked and nothing is erased, a name written into
+  the description line sits in free text no operation can find, while `f.to-name` and `f.who-label`
+  are at least marked personal and locatable. So the choice decides whether a name is findable at all.
+
+### The `unknown` mentions rule
+
+`obj-lb-request-activity.lb-intake-post-activity.r.mentions` was the **last `unknown` rule on my
+pages**. The PM built it in full, so it is now `decided` — renamed in its title from "is not settled"
+to what it does, `ears` changed from `unwanted` to `event`, `questions:` emptied, and the two `proto:`
+sources joined by two `pm:answers.md:69` quotes. Three things I added that the answer implies but does
+not say:
+
+- **nothing of it is built** — the live box is a plain text area, and the prototype's own version
+  offers and stores names but tells nobody, so *telling the person named is the half that exists
+  nowhere*;
+- **telling somebody is an outside effect**, which makes this the first thing on the page that reaches
+  beyond the store, so its `cases` is now `[outside]` and its example is an `outside` case;
+- it lands on a thread kept whole and for ever, so a name picked into a message body is stored in free
+  text no operation can find — the same consequence `conflict.what-names-people` records for the
+  description line.
+
+### The split the PM made, preserved
+
+The order number and the key shape were one mechanism in my book and are two decisions now, and I
+wrote the reason on both: **the order number stayed with the product** because it is what lets a legal
+thread prove what was said in what order, and **the key shape went to the developers** because it is
+storage. `r.the-store-issues-the-order-number` says that in its prose and
+`r.key-is-built-three-ways` says it from the other side.
+
+### One check caught me
+
+**K58** fired on the kinds page: I had left "q.obj-lb-request-activity-status-rows-reach-the-requester
+asks whether it should" standing beside the answer I had just written into the same bullet. Reworded
+to "is where the PM settled what should cross and what should not". Worth remembering — carrying an
+answer means sweeping the sentences that called the question open, not just the `status:` line.
+
+### Counts and exit codes
+
+- **`check.py prd --changed-since origin/main` → exit 0.**
+- **`check.py prd --inventory prd-work/repoint/inventory.json --done` → exit 1**, nothing in it mine:
+  `K36 24` is `build.py`'s, `INV1 15`/`INV2 15`/`INV3 14`/`INV4 6` are the re-point's `legal-*`,
+  `canvas` and `chat-thread` things and actions with no pages yet, and **`D3` is 11, down from 29** —
+  all eleven are chat and canvas questions on other owners' pages; **not one activity question is
+  left in it.** `D1 0`, `D4 0`.
+- Per-row checks all 0 on my three pages: K03, K24, K42, K45, K47, K50, K51, K57, K58, K59, K60,
+  K61, K63, K64, F2.
+- **No `unknown` rule is left on my pages.** My rules are now `today` (the as-built record) and
+  `decided` (what the PM settled), with nothing in between.
+

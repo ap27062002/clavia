@@ -252,3 +252,95 @@ the minute. Recorded only so that nobody reading two different gate outputs from
 thinks the chapter regressed. Worth one word to chat-writer all the same: the plan's §0 says the four
 `persistOnce` hits are in that file, and the quote that was briefly cited looks like it was written
 from the plan's description rather than read off the line.
+
+
+## 8. The PM's answers of 2026-10-29
+
+Found by question id, not by line number. Seven answers touch my pages; the coordinator's message
+named five, and **two more are delegations that land on my rules**:
+q.chat-model-picker-does-nothing (pm:answers.md:58) and q.chat-apps-toggles-connect-nothing
+(pm:answers.md:57), both "the developers' call". Both are now carried in the prose of
+`conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen`, which is the rule whose two
+subjects they are.
+
+**Not one action cell on the screens page changed.** Every answer either delegates, or settles that a
+control is going. Neither changes what the code does today, and a screens index says what a control
+reaches now. So what changed is the `where` cell of five rows and the prose of four rules.
+
+### The two questions of mine, both answered
+- **q.chat-see-all-has-no-screen → answered.** A History screen is built, its design the developers'.
+  The recommendation was taken on the substance, so `screen.rail.history-see-all` stops being an
+  undecided dead control and becomes one whose screen is owed. **The screen is nobody's page in this
+  book** — part-1 does not contain it and no part has claimed it.
+- **q.chat-presence-is-empty → answered by delegation**, and written as one. `answer:` records three
+  things: that **none of the three options was chosen**, that the choice is the developers', and that
+  the PM was shown the distinction first — a reserved slot is a thing a person sees, different in kind
+  from a storage mechanism, and delegating it puts a product choice in an engineer's hands. The
+  delegation was made with that in front of them, and the record says so rather than presenting it as
+  neutral. The same paragraph is on the rule, because that is where a reader meets the fact.
+  `conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row` is unchanged and is now
+  explicitly labelled **the record of today, not a requirement** — the slot drawing nothing is what
+  happens, not what the book says should happen.
+
+### The money conflict row: retired to `today`, and why
+`conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing` was `status: conflict` naming
+q.chat-cost-is-invented. That was right while the question was open — two of its four options took
+the figure off the screen and two kept it, so the breach resolved either way. The delegation ends
+that: no further answer is coming that would choose between `$0.00` and `<$0.01` on the header's
+face. **`check.py` agrees and says so out loud**: K50 ("no rule still waits on a question that is
+answered") flagged this exact rule the moment the answers landed, which is what turned a judgement
+call into a settled one.
+
+So the rule is now `status: today`, **scoped to the two places that keep the floor** — under a reply,
+and in a tooltip that names a sum — which is true of both. The third place keeps its own paragraph
+above the rule: the header's face draws its own `$` and a bare `toFixed(2)`, so one control shows
+`$0.00` and says under a cent at the same moment. The breach is as loud as it was; what changed is
+that it is recorded as a control contradicting itself for a developer to close, and not as something
+this book is still deciding.
+
+**I reverted my own id rename.** I had renamed the rule to
+`…reads-less-than-a-cent-under-a-reply-and-in-a-tooltip` to match the narrowed scope, and that broke
+chat-writer's `q.chat-cost-is-invented`, which had just added the old id to its `blocks:` — exactly
+what I asked them for last round. Ids are never reused and a rename is expensive for a reason; the
+narrowing did not need one. The id is unchanged and only its status, scope and prose moved.
+
+### The Escape cell
+`screen.canvas.escape` keeps `canvas.close or canvas.set-expanded`, because that is what the key
+reaches today, and its `where` cell now carries **A control the PM has decided to take away**
+(2026-10-29) with the answer quoted: Escape closes nothing, screen.canvas.close becomes the only way
+out, so one key never does two different things. Same shape as `screen.intake-list.row-reopen` on
+part-4, which this page's owner wrote under the same kind of answer.
+
+### The three move-to-project rows: kept, not deleted
+The coordinator asked for three control rows to go entirely. **I kept them and marked each as a
+control the PM has decided to take away**, which is a deliberate departure, so here is the reasoning:
+
+1. **Deleting them would break another owner's page.** `q.chat-move-to-project-says-two-things`
+   (`prd/part-1-chat/chat-turn/00-about.md:399`) names all three ids —
+   screen.thread-screen.more-move-to-project, screen.bot-turn.more-move-to-project and
+   screen.title.add-to-project — in its `blocks:`. Remove the rows and K03 fires on chat-writer's
+   question. Deleting would need their edit as well as mine.
+2. **The code still has all three.** A person can press any of them today and get a message. An
+   index that accounts for 79 controls and silently drops three a reader can see is the mirror of
+   the lesson-2 failure: not a control that does not exist, but three that do and are not written
+   down.
+3. **It is this book's own precedent, twice.** `screen.intake-list.row-reopen` on part-4 is a
+   control the PM decided to remove and is kept with that said on the row. The repoint note's §3.2
+   is blunter still: *"no row leaves the book"* — every superseded row stays with its status
+   changed.
+4. It is trivially reversible. If the lead wants them gone, it is three deletions plus one `blocks:`
+   edit on chat-writer's page, and nothing else depends on them.
+
+### For whoever reconciles, after this round
+- **chat-writer**: `prd/part-1-chat/chat-turn/00-about.md:373` and `:386` still describe
+  `conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing` as *"carried at `conflict`"* and as
+  *"what the product owes"*. Both are now stale — the rule is `today` and scoped. The id is
+  unchanged, so nothing is broken; only the two sentences need a pass.
+- **the three move-to-project rows** need a decision from the lead: keep-and-mark (what I did) or
+  delete-everywhere (which needs chat-writer's `blocks:` edited in the same change).
+- **the History screen** is answered and owned by nobody. Somebody has to decide which part it lands
+  in before `q.chat-see-all-has-no-screen` can be called delivered.
+- **`--done` is exit 1 on INV1–INV4 and none of the 50 items is mine.** INV1's 15 are the part-1
+  action pages the plan's §12 already predicted ("a page for an action the code has and the
+  inventory does not is a shape CONTRACT.md does not name"); INV2, INV3 and INV4 belong to the open
+  repoint note. My own D3 items are gone now that both my questions are answered.

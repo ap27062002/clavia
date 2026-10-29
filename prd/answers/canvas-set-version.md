@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Back to latest" on The canvas (the banner across a playbook canvas while an older version is shown); "one version, by its number" on The canvas (the version menu); "Restore this version, and Restoring… while it runs" on screen.playbook-artifact.restore-this-version (other part: part-2-playbooks. The banner across a playbook canvas while an older version is shown, beside screen.canvas.back-to-latest. **The inventory's own id**, kept letter for letter. It does two things, and only one of them is this part's: it puts the older version back through the playbook automation the inventory names, which is part-2 and not written, and it clears the canvas's version so the panel reads the latest again. Only the second half is named in the action cell); the action Send a message in a conversation, and get the turn it runs.
 - **Where the code starts it:** `screen.canvas.version-pick`, `screen.canvas.back-to-latest`, `screen.playbook-artifact.restore-this-version`.
-- **Its own rules:** 6 (1 conflict, 5 today).
+- **Its own rules:** 6 (6 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -60,7 +60,7 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 
 #### canvas.set-version.r.the-chat-puts-it-back-to-the-latest · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database
 **When** a turn in a playbook's own conversation works out a clause change, **the system shall** put the canvas back to reading the latest version — while the version it counted and the clause it changed were written to the prototype's seeded playbook store and not to the records the canvas beside it reads, so the canvas is moved to a latest that does not hold the change the turn has just claimed.
-- Status: conflict; open: q.canvas-playbook-panel-and-the-chat-read-two-stores.
+- Status: today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores.
 - Example canvas.set-version.x.the-chat-puts-it-back-to-the-latest: Given playbook PB-1 is in the canvas beside its own conversation, read-only, showing version 3 of five. When Priya asks the conversation to tighten a clause, and the turn answers that version 6 was made. Then the canvas goes back to reading the latest and is editable again; the latest the panel reads is still version 5, because the version the turn counted was added to the prototype's seeded store; so the canvas is showing version 5 while the turn beside it says version 6, and nothing on the screen explains the difference.
 
 ## 3. What happens to linked things
@@ -89,7 +89,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 - **copy**: n/a, a canvas is never copied.
 - **outside**: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md). Given playbook PB-1 is in the canvas beside its own conversation, read-only, showing version 3 of five. When Priya asks the conversation to tighten a clause, and the turn answers that version 6 was made. Then the canvas goes back to reading the latest and is editable again; the latest the panel reads is still version 5, because the version the turn counted was added to the prototype's seeded store; so the canvas is showing version 5 while the turn beside it says version 6, and nothing on the screen explains the difference.
-- **same-time**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database (conflict; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- **same-time**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - **time**: n/a, the canvas changes version at once. The display pace a chat turn plays out at delays the turn, not this: by the time the turn calls it, the pause is over.
 - **who-may**: [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
 
@@ -104,6 +104,6 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 10. Open questions on the way
 
-- [q.canvas-playbook-panel-and-the-chat-read-two-stores](../part-1-chat/canvas/00-about.md) (two-way door, open): On a playbook conversation the canvas is wired to the real records — every clause edit is saved to the stored clause table, and publish, archive and restore call real runs — while the turn in the conversation beside it changes the prototype's seeded playbook store and then puts the canvas back to the latest version. The two halves of one screen read two different databases, and the half that says it made a version is the half that cannot have. This is filed for the developers; what the book needs is which side the product is. Which store is the playbook conversation meant to change? If no answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show.
+- [q.canvas-playbook-panel-and-the-chat-read-two-stores](../part-1-chat/canvas/00-about.md) (two-way door, answered): On a playbook conversation the canvas is wired to the real records — every clause edit is saved to the stored clause table, and publish, archive and restore call real runs — while the turn in the conversation beside it changes the prototype's seeded playbook store and then puts the canvas back to the latest version. The two halves of one screen read two different databases, and the half that says it made a version is the half that cannot have. This is filed for the developers; what the book needs is which side the product is. Which store is the playbook conversation meant to change? If no answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show.
 
 See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

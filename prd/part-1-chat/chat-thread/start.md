@@ -74,8 +74,10 @@ sources:
 Nothing collides inside one visit, because the counter only ever goes up. What the handle cannot do
 is survive the visit: an address copied out of the bar and opened later names a conversation that
 either is not there, which gives the empty page, or is a different one that happens to have taken
-the same number. Both follow from chat-thread.r.nothing-is-stored, and neither can be fixed before
-q.chat-is-not-stored is settled.
+the same number. Both follow from chat-thread.r.nothing-is-stored, and both are things
+chat-thread.r.a-conversation-is-kept now requires to stop happening — a counter that restarts cannot
+name a conversation that outlives the visit, so whichever store is chosen has to hand out a handle
+that does.
 
 #### chat-thread.start.r.title-is-cut-at-38 · The name is the message, shortened on a word
 **When** a conversation is started from a message, **the system shall** name it from that message with runs of blank space collapsed to one and its first letter put into upper case whatever its length, and **shall**, when the message runs past 38 characters, keep the first 38, cut back to the last space in them if there is one, and add an ellipsis.
@@ -259,7 +261,8 @@ nothing else points at it until a reply in it produces a card.
 | chat-thread.start.t.vault-ask-clavia | screen.vault-page.ask-clavia | Ask Clavia | nothing is asked of the person: the question is composed from the vault's name and sent, and the vault's files are not read | chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed | no |
 
 ## 8. Open questions
-None of its own. The two questions that reach this action are q.chat-is-not-stored, which decides
-whether a handle this action hands out means anything after the visit, and
-q.chat-model-picker-does-nothing, which decides whether the model chosen in the box before sending
-ever reaches the turn; both are named where they are written.
+None of its own. One question still reaches this action — q.chat-model-picker-does-nothing, on
+chat-thread/ask.md, which decides whether the model chosen in the box before sending ever reaches
+the turn. The other thing that reaches it is now settled rather than open:
+chat-thread.r.a-conversation-is-kept requires the handle this action hands out to mean something
+after the visit, which the counter it uses today cannot do.

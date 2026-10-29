@@ -7,6 +7,13 @@ status: agreed
 
 # A request and its thread are kept for ever, only free text is masked, and a member's name stays
 
+> **The masking half of this decision was replaced later the same day, by
+> [dec.2026-10-29.nothing-is-masked-access-is-the-protection](dec.2026-10-29.nothing-is-masked-access-is-the-protection.md).**
+> Nothing is masked at all now, at completion or ever: masking was judged the wrong tool and dropped in
+> favour of making the access rules real. **The retention half of this page stands** — a request and its
+> thread are kept for ever, nothing sweeps them away, and a member's name stays. Read the two together:
+> this page for how long things are kept, that one for what is done to them.
+
 ## 1. Question
 How long is a request and its activity thread kept, and what happens to the personal values in them when the period ends? Every option put to the PM had something expire at a date.
 
@@ -22,7 +29,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
 answers: [q.intake-keep-years]
-changes: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request]
+changes: [obj-lb-request.r.history-keeps-every-word-for-ever, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request]
 may_change_if: a records rule is named that requires a request to be destroyed at a date, or a staff erasure request has to be met and no erase exists to meet it with
 ```
 

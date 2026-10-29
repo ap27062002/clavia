@@ -3,7 +3,7 @@ id: feat.chat-canvas
 kind: feature
 title: The canvas beside the conversation
 part: part-1-chat
-depth: medium
+depth: full
 status: draft
 actors: [actor.lawyer]
 ---
@@ -54,4 +54,4 @@ None: no target is written for part-1 this run; part-0-front/goals-duties-cost.m
 None: no slice is written yet; the slices page is not part of the 2026-10-29 run.
 
 ## 7. Questions about scope
-The proposal for this feature is medium, and q.chat-depth on [features.md](../part-0-front/features.md) is where the PM settles it. One row above is open: q.chat-three-card-kinds-leave-the-chat, defined on [canvas/00-about.md](canvas/00-about.md), which this page names and does not redefine. Four more questions about the frame's own behaviour sit on the canvas pages that own them rather than here.
+Depth: full, which the PM chose for all four Chat features on 2026-10-29 under q.chat-depth on [features.md](../part-0-front/features.md). Written at medium, this page owes the frame's refusals and the cases where two of its controls disagree. One row above is open: q.chat-three-card-kinds-leave-the-chat, defined on [canvas/00-about.md](canvas/00-about.md), which this page names and does not redefine. Four more questions about the frame's own behaviour sit on the canvas pages that own them rather than here.
