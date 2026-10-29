@@ -308,3 +308,57 @@ export function FilterPop({
     document.body,
   )
 }
+
+export interface ListRow {
+  key: string
+  /** Where you are now: ticked. */
+  on: boolean
+  /** A tile, a version badge: what stands before the name. */
+  lead: ReactNode
+  name: string
+  sub?: string
+  run: () => void
+}
+
+/** A list that hangs from a button, ticked where you are (modules-work.js listFrom: `mx-tpk rqp-vers`). */
+export function ListFrom({ anchor, rows, label, onClose }: { anchor: HTMLElement; rows: ListRow[]; label: string; onClose: () => void }) {
+  const el = usePopover(anchor, onClose, false)
+  return createPortal(
+    <div
+      ref={el}
+      className="cv-app mx-tpk rqp-vers"
+      role="listbox"
+      aria-label={label}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => arrowKeys(e, '.mx-tpk-row')}
+    >
+      {rows.map((r) => (
+        <button
+          key={r.key}
+          className={`mx-tpk-row${r.on ? ' is-on' : ''}`}
+          type="button"
+          role="option"
+          aria-selected={r.on}
+          onClick={() => {
+            onClose()
+            r.run()
+          }}
+        >
+          {r.lead}
+          <span className="mx-rqf-pick-t">
+            <span className="mx-rqf-pick-n">{r.name}</span>
+            <span className="mx-rqf-pick-s">{r.sub ?? ''}</span>
+          </span>
+          <span className="mx-tpk-tick">{r.on ? TICK15 : null}</span>
+        </button>
+      ))}
+    </div>,
+    document.body,
+  )
+}
+
+const TICK15 = (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+)
