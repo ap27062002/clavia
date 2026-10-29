@@ -5,9 +5,8 @@ thing: obj-lb-request
 verb: domain
 title: Add a stakeholder to a request
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.request-page.add-stakeholder]
+started_from: [screen.request-page.add-stakeholder, screen.request-page.remove-stakeholder]
 started_by: []
-ours: no-code-yet
 touches: []
 writes_fields: []
 writes_history: []
@@ -23,9 +22,11 @@ old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A target. dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
+dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
 one per person per request, carrying the part the person plays, in the same record that holds a follower under
-dec.2026-10-28.follower-is-a-person-row. Until that record exists there is still nowhere to write.
+dec.2026-10-28.follower-is-a-person-row. That record has not been built. What has been built, under LB-92,
+writes the same facts into a list on the request itself, which is the shape the PM took on 2026-10-29
+(q.obj-lb-request-person-rows-are-arrays).
 
 q.obj-lb-request-stakeholder-may-read settled what a stakeholder may do, and it is narrower than it first
 reads: a stakeholder takes part as freely as the person who asked, and on the same layer — the rows marked for
@@ -37,7 +38,7 @@ take part on is the requester view, and that page has no authority check at all:
 shell and its activity read filters on the request alone, so a request number is already enough to read every
 row on it. Sending a third kind of person to that page widens who reaches it, so the boundary has to be
 closed first; q.obj-lb-request-stakeholder-boundary-first asks in what order. That the grant is narrow does
-not make the page safe: the leak is that anybody with a request number reads every row already. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab lists exactly two people, the owner and the person who asked, both read from fields the request already has, and it holds no control at all. The request record carries no stakeholder field and no list of people, so this action cannot be built until somebody says where a stakeholder is stored. That is the question this page exists to ask.
+not make the page safe: the leak is that anybody with a request number reads every row already. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab is now that: it lists the owner and the person who asked, read from fields the request already has, and under them the deal team the request itself keeps, each with the title they hold and the side they are on; below the list are a picker, a title box, a Business-or-Legal choice and an Add, and each deal-team row carries a Remove. So the question this page was written to ask — where a stakeholder is stored — has been answered twice over, once by the PM and once by the code, and the two answers do not match: the PM chose a record of its own and the code uses a list on the request. q.obj-lb-request-person-rows-are-arrays is where that was settled, in the code's favour.
 
 ## 2. Rules
 
@@ -60,8 +61,8 @@ sources:
   - pm:request-2026-10-28.md:96 "The people involved, plus"
 ```
 
-#### obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today · There is nowhere on the record to put a stakeholder
-**While** the request record carries no stakeholder field and no list of people, **the system shall** have nowhere to keep a stakeholder, so the Deal Team tab can show nobody but the owner and the person who asked, each only when that field is set, and shows that nobody is on the request when neither is; dec.2026-10-28.stakeholder-is-a-person-row settles what replaces it.
+#### obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today · A stakeholder is written into a list the request itself keeps, from a control on the Deal Team tab
+**While** Intake reads and writes the request the app keeps today rather than this object, **the system shall** hold a request's deal team as a list on the request itself, each entry carrying the person's platform user id, the title they hold on this deal and the side they are on, and **shall** offer on the Deal Team tab a picker of the members who carry a platform user id, a box for the title, a choice of side and an Add, with a Remove on every listed row the store kept an id for — so a stakeholder can be put on a request and taken off it from the screen, and the tab shows them beside the owner and the person who asked, each of those two only when that field is set, and says that nobody is on the request when there is nobody at all. dec.2026-10-28.stakeholder-is-a-person-row chose a record of its own instead of this list; q.obj-lb-request-person-rows-are-arrays replaced that choice with the list on 2026-10-29.
 
 ```rule
 id: obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today
@@ -75,11 +76,36 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:564 "const teamNames = ["
-  - fe:clavia/intake/RequestPage.tsx:565 "name: assignee, role: 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:566 "name: submitter, role: `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:734 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:615 "const teamNames: { name: string"
+  - fe:clavia/intake/RequestPage.tsx:616 "name: assignee, role: 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:617 "name: submitter, role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:622 "...(r.deal_team ?? [])"
+  - fe:clavia/intake/RequestPage.tsx:630 "userId: p.user_id"
+  - fe:clavia/intake/RequestPage.tsx:863 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:865 "Add a stakeholder"
+  - fe:clavia/intake/RequestPage.tsx:329 "!!m.platform_user_id?.trim()"
+  - fe:data/intakeActions.ts:611 "export function useChangeDealTeam()"
+  - fe:data/callables.ts:444 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
+
+**The id and the heading keep the words of the thing this rule used to say, because
+chg.2026-10-29.intake-moves-to-legal-objects names this row by that id.** What it used to say was that
+the request carried no stakeholder field and no list of people, so the tab could show nobody but two
+derived names and held no control at all. Both halves have gone: the store has the list and the tab
+has the controls.
+
+**The title and the side are two fields, not one.** The adapter that feeds the tab used to fold them
+into a single `role` and drop the person's id altogether; since LB-92 it keeps `user_id`, `title` and
+`side` apart, which is what lets the tab show what somebody does on the deal separately from which
+side they are on, and what lets a row offer a Remove at all. The id **is** the handle
+`Legal Intake \| Change Deal Team` takes, so a row the store kept without one cannot be removed and
+is deliberately given no button; the person who has the request and the person who asked for it are
+not deal-team rows, carry no id, and are changed with the assignee control rather than here.
+
+**The picker is narrow for the same reason.** It offers only member rows carrying a platform user id,
+because that is the only handle the automation accepts, and it leaves out anybody already on the
+team. When no member row has one it says so in words rather than showing an empty picker, which on
+this tenant is a real case: most member rows have no platform user id at all.
 
 #### obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own · A stakeholder takes part on the requester's side of the thread and sees nothing else
 **If** somebody is a stakeholder on a request and nothing else, **then the system shall** let them read and post on the rows marked for the requester's side as freely as the person who asked, **shall not** show them a comment or an internal note, and **shall not** treat them as the request's owner, so adding a stakeholder never moves the work, never changes who answers for it, and never widens what leaves legal.
@@ -127,12 +153,14 @@ case: outside
 states: []
 given:
   - RQ-1052 is owned by Priya and was submitted by Ana
+  - Raj is on RQ-1052's deal team as an Account Executive on the business side, and the store kept his platform user id
+  - Mo has a member row with no platform user id
 when: Priya opens the Deal Team tab today
 then:
-  - the tab lists Priya and Ana, worked out from the two fields the request already carries
-  - the tab holds no control, so there is nothing to press
-  - adding anybody else is impossible, whatever the screen offered
-  - on an unrouted request, where nobody owns it, the same tab lists one person; with neither field set it says nobody is on the request yet
+  - the tab lists Priya and Ana, worked out from the two fields the request already carries, and Raj under them with Account Executive · Business beside his name
+  - Raj's row carries a Remove and the rows for Priya and Ana do not, because only Raj is a deal-team row with an id the automation can take
+  - the picker under the list leaves out both of them: Mo because he has no platform user id to be added by, and Raj because he is on the team already
+  - on an unrouted request, where nobody owns it and nobody is on the deal team, the same tab lists one person; with none of the three it says nobody is on the request yet
 proof: none
 ```
 
@@ -153,7 +181,7 @@ proof: none
 ```
 
 ## 4. Ripple
-None: there is nowhere on the request to store a stakeholder, so this action names no link. Where one is stored is q.intake-stakeholder-store, and the link row belongs with whatever that answer chooses.
+None: a stakeholder is written into a list on the request itself, and the ids in it are platform user ids rather than rows of any record this book has a page for, so this action names no link. The link row belongs on the legal-request page the re-point plan has yet to write; q.intake-stakeholder-store is where the store was chosen and q.obj-lb-request-person-rows-are-arrays is where the list won.
 
 ## 5. People part way through
 None: adding a stakeholder does not touch the status, so nobody's wait starts or ends because of it. The two waits on the thing page belong to obj-lb-request.lb-intake-change-status.
@@ -170,8 +198,9 @@ None: adding a stakeholder does not touch the status, so nobody's wait starts or
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.add-stakeholder.t.add | screen.request-page.add-stakeholder | Add a stakeholder | a target: the tab holds no control today, and the class the reference used for this button now sits on Upload a document; dec.2026-10-28.stakeholder-is-a-person-row settles what it would write | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | no |
-| obj-lb-request.add-stakeholder.t.tab | screen.request-page.tab-deal-team | Deal Team | the tab now names a real team: beside the owner and the person who asked, worked out from two fields, it lists the deal team the request itself keeps, each with the part that person plays, and leaves out anybody already shown as owner or asker. So the tab is no longer a label over two derived names. It still holds no control that adds one, and the store it reads is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | no |
+| obj-lb-request.add-stakeholder.t.add | screen.request-page.add-stakeholder | Add a stakeholder, over a picker, a box asking what they do on this deal (its hint names an Account Executive), a side and Add | exactly that since LB-92: choosing somebody, giving a title and pressing Add puts them on the request's deal team with that title and side. The one thing the words do not say is who can be chosen — only members carrying a platform user id, which is the handle the automation takes — and when none of them has one the picker is replaced by a line saying so. What it writes is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
+| obj-lb-request.add-stakeholder.t.remove | screen.request-page.remove-stakeholder | Remove | exactly that: it takes that person off the request's deal team. It is offered only on a row the store kept a platform user id for, so a row without one shows no button rather than one that would fail, and the owner and the person who asked show none either because they are not deal-team rows at all. What it takes them off is the list the request itself keeps, not the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
+| obj-lb-request.add-stakeholder.t.tab | screen.request-page.tab-deal-team | Deal Team | the tab names a real team: beside the owner and the person who asked, worked out from two fields, it lists the deal team the request itself keeps, each with the title that person holds and the side they are on, and leaves out anybody already shown as owner or asker. It now holds the controls that put somebody on the team and take them off, so it is no longer a label over two derived names. The store it reads is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
 
 ## 8. Open questions
 

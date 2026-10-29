@@ -19,8 +19,8 @@ One entry in the timeline of one request: what was asked, what Clavia did, a rep
 the person who asked, a comment or an internal note between lawyers, a status move, an
 assignment, or a document version. A request's whole history is these rows, and nothing else
 keeps it. Each row is written once and never changed, so the timeline only grows: the thing
-carries no state of its own. What a screen shows is not the whole of it, though — a read is
-capped at the 200 oldest rows, and nothing on screen says so; see
+carries no state of its own. What a screen shows is not the whole of it at once, though — a read
+takes the newest page of 50 and offers a control for the ones before it; see
 obj-lb-request-activity.r.read-caps-at-200.
 
 The same table also holds the timeline of a contract, through its `contract` field. The Intake
@@ -168,9 +168,14 @@ sources:
 **The ordering fact itself moved, and it lost a rung.** The timeline is now read from
 `legal_activity`, which has no `seq` field, so the first of the three keys is simply not there to sort
 on. What is left is two: the clock, then the row's own id
-(`fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"` and
-`fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"`), which the reader names in its own
-words as `fe:data/intakeRecords.ts:1038 "A request's activity, oldest first"`.
+(`fe:data/intakeRecords.ts:1179 "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts:1180 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
+words as `fe:data/intakeRecords.ts:1147 "A request's activity, oldest first on screen"`. Both keys
+read **descending** and the adapted list is then turned round
+(`fe:data/intakeRecords.ts:1186 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
+two in the same order and the thread still reaches the screen oldest-first; the descent is how the
+newest page is taken, not a change of ordering. LB-97 made it so, for the reason the cap rule below
+carries.
 
 **What that costs is the promise this rule was written to make.** Under the old read, two rows written
 in the same millisecond were separated by their order numbers; now the clock is the first key, so two
@@ -181,10 +186,10 @@ writing** for two rows inside one millisecond. Nothing on the new layer records 
 because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
 timeline has not caught up with this: its own header comment still says the server ordered the list by
-`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:243 "ordered by (seq, at)"`), which is a stale comment
+`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:244 "ordered by (seq, at)"`), which is a stale comment
 over a read that no longer sorts on `seq` — a defect for the developers, raised as
-`f.stale-seq-comment-over-the-thread-read`. What replaces this rule is the next one, which the PM
-settled on 2026-10-29.
+`f.stale-seq-comment-over-the-thread-read`, and LB-97 left it untouched. What replaces this rule is
+the next one, which the PM settled on 2026-10-29.
 
 #### obj-lb-request-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round
 **When** a request's timeline is read, **the system shall** order it by the moment each entry was written and then by the row's own id, and **shall** keep no field recording the order in which entries were written — so the thread reads the same way on every read, and two entries written in the same millisecond may read in the wrong order.
@@ -203,8 +208,10 @@ proofs: []
 sources:
   - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
   - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
-  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
-  - fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"
+  - fe:data/intakeRecords.ts:1179 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1180 "{ field: 'id', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1186 "adaptActivity(r, index)).reverse()"
+  - fe:data/intakeRecords.ts:1147 "A request's activity, oldest first on screen"
 ```
 
 **The second half of that sentence is part of the decision, not a caveat on it.** The PM chose this
@@ -219,6 +226,13 @@ imperfection sits in the record itself and not merely in a view of it.
 The door is one-way. Rows are being written now with no order field, so if a sequence were ever added
 later, the order of writing for everything already in a thread could not be recovered — the clock is
 all that was kept, and inside a millisecond it does not separate two entries.
+
+**The code that shows this inverted when the paging landed, and the rule did not.** The read asks the
+store for the newest entries first, on `at` descending with the row id descending behind it, and the
+adapted list is reversed before anything draws it. So the two keys and their order are the ones the
+PM chose and the thread reads oldest-first on screen as before; what descending buys is which end of
+a long thread the page is taken from, which is obj-lb-request-activity.r.read-caps-at-200's subject
+and not this rule's.
 
 #### obj-lb-request-activity.r.names-stay-and-free-text-is-masked · A member's name stays for ever; the free text is masked once the request is done
 **The system shall** keep every activity row for as long as its request, which is for ever, and **shall** mask the free text in it once the request is done — the words a person typed and the body of a message — while leaving a member's own name, in the field that holds it and inside the routing sentence it is composed into, readable for as long as the row exists.
@@ -314,13 +328,13 @@ against the new layer; what shape a `legal_activity` key has is legal-activity's
 
 **The routing collision is now prevented upstream, and the key is unchanged.** The PM settled that a second routing run on a request that is already triaged refuses unless somebody asks for it again on purpose, so two routing runs no longer race (`pm:answers.md:17 "so the second entry never arises"`). That closes the one case this book had an example for; it does **not** put a clock in the routing key. The PM was shown that option and chose the refusal instead. So two of the three constructions still cannot tell two writes apart, nothing prevents two Contracts review runs on one contract, and the shape itself is still undecided — q.obj-lb-request-activity-key-shape is where it gets decided, and this answer did not answer it.
 
-#### obj-lb-request-activity.r.read-caps-at-200 · A timeline read stops at the 200 oldest rows
-**When** a request's timeline is read, **the system shall** return at most 200 rows, counted from the oldest, so on a request with more than 200 entries the newest ones reach no screen and nothing tells the reader they are missing.
+#### obj-lb-request-activity.r.read-caps-at-200 · A timeline read takes the newest 50, and a control asks for the ones before them
+**When** a request's timeline is read, **the system shall** take the newest 50 entries, show them oldest-first, and offer the reader a control that asks for 50 more each time it is pressed, shown only while older entries exist — so the newest entry is always on screen and the reader is never left with part of a thread and nothing saying so.
 
 ```rule
 id: obj-lb-request-activity.r.read-caps-at-200
 ears: event
-uses: [obj-lb-request-activity.f.seq]
+uses: [obj-lb-request-activity.f.at]
 cases: []
 states: []
 status: today
@@ -329,16 +343,35 @@ questions: [q.obj-lb-request-activity-read-cap]
 examples: [obj-lb-request-activity.x.read-caps-at-200]
 proofs: []
 sources:
-  - fe:data/intakeRecords.ts:1036 "const ACTIVITY_LIMIT = 200"
-  - fe:data/intakeRecords.ts:1050 "limit: ACTIVITY_LIMIT"
-  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
+  - fe:data/intakeRecords.ts:1144 "export const ACTIVITY_PAGE_SIZE = 50"
+  - fe:data/intakeRecords.ts:1182 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
+  - fe:data/intakeRecords.ts:1179 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:clavia/intake/RequestPage.tsx:727 "{moreActivity && ("
+  - fe:clavia/intake/RequestPage.tsx:734 "Show earlier activity"
 ```
 
-**The cap came through the re-point unchanged, and so did the silence about it.** The read is now of
-`legal_activity`, but the number is the same 200 and the sort is still ascending, so it is still the
-**oldest** 200 rows that come back and still the newest entries that reach no screen. Only the field
-the cap counts along changed: it was the order number, and it is now the clock
-(the third source above). Nothing on either screen says rows are missing.
+**The heading and the id name the thing this rule used to say, and the behaviour behind it has been
+replaced.** The read that came through the re-point took the **first** 200 rows ascending, which on a
+long request is the wrong 200: a thread grows at the newest end, so the entries a cap of that shape
+drops are the most recent ones — including a reply the person who asked is waiting on — and nothing
+on screen said any were missing. LB-97 turned the read round. Both sort keys now read descending so
+the page comes off the newest end, the adapted list is reversed for display, and the page is 50
+rather than 200. The id is kept because
+chg.2026-10-29.intake-moves-to-legal-objects names this row, and the two numbers in it are the old
+cap and the new page size.
+
+**What the control promises, and what it does not.** `hasMore` on the read says whether anything
+older exists, and the Show earlier activity button is drawn only when it does, so silence now means
+there is nothing being hidden. Each press grows the one read's limit rather than keeping pages in the
+screen's own state, which is deliberate: an entry posted between two presses cannot be skipped or
+shown twice, as it could with a limit and an offset over a list that is being appended to. Nothing
+pages forward: there is no way to ask for less than the newest 50 again once more has been asked for,
+short of leaving the page.
+
+**q.obj-lb-request-activity-read-cap is still open, and the code has taken its recommended option
+without waiting for the answer.** The question's recommendation was to page through the whole
+timeline, newest page first, so nothing is ever out of reach, and that is what this is. The PM has
+not answered it, so the rule stays `today` — a reading of the code — rather than `decided`.
 
 ```example
 id: obj-lb-request-activity.x.one-owner
@@ -410,10 +443,11 @@ case: n/a: an always-true rule, not a case
 states: []
 given:
   - RQ-1052 has 201 activity rows, the newest being a reply the person who asked is waiting on
-when: a lawyer opens the Activity tab, and the person who asked opens their own view
+when: a lawyer opens the Activity tab and then presses Show earlier activity three times
 then:
-  - both pages show rows 1 to 200 and neither shows row 201
-  - neither page says anything is missing, so the newest reply looks like it was never posted
+  - the tab opens on rows 152 to 201, oldest-first, so the reply the person who asked is waiting on is on screen at once
+  - Show earlier activity is offered, because older entries exist, and each press brings 50 more of them back
+  - after the third press all 201 rows are shown and the control is no longer offered, which is how the reader knows there is nothing older
 proof: none
 ```
 

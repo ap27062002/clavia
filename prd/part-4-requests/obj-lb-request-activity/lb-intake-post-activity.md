@@ -86,13 +86,13 @@ gone, and the wrapper takes `reply` or `note` only
 `fe:clavia/intake/RequestPage.tsx:144 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"`),
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"`),
 so a kind outside the two is written silently rather than refused. Its only refusal is an empty note
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"`).
 
 **That silent fallback fails safe, and it is worth saying which way.** The flag that decides who may
 read a row is computed from the very same boolean as the kind
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"`), in one
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"`), in one
 expression, so the kind and the flag can never disagree. A row is marked for the requester **only**
 when the kind asked for is exactly `reply`; every other value — a mislabelled kind, a typo, a kind
 from the old nine, an empty one — lands as a note and is therefore held back from the person who asked.
@@ -203,22 +203,37 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
 ```
 
-**Why this is removed: the layer that replaced it makes no such check.** `Legal Intake | Add Note` is
-seven nodes — work out the row, ask whether there is anything to post, write it, stamp the request,
-answer — and the only question it asks before writing is whether there are any words:
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`. It never reads
-the request it is posting on, so it cannot ask who may touch it, and obj-lb-request.c.may-touch is
-tested nowhere in it. The author is not refused but simply overwritten: the run takes the signed-in
-user from the platform and ignores any actor the caller passes
+**Why this is removed: the automation it describes is the retired one.** The rule reads
+`LB | intake.post_activity`, which no composer calls any more. What replaced it,
+`Legal Intake | Add Note`, went for a while with no check of this kind at all and then got one back.
+
+**The gap opened and has since been closed, and the book should not be read as if it were still
+open.** When the re-point landed, `Legal Intake | Add Note` was seven nodes — work out the row, ask
+whether there is anything to post, write it, stamp the request, answer — and the only question it
+asked before writing was whether there were any words:
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"`. It did not
+read the request it was posting on, so it could not ask who may touch it. LB-84 put the read and the
+test back. The
+deployed definition is twelve nodes, and the four in front of the composing step read the request,
+read the team, resolve which member the signed-in person is, and refuse without writing when they
+are not allowed
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:247 "{{ n_start.outputs.id }}"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:274 "OBJ_lb_member"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:413 "{{ n_3ba3q.outputs.result.verdict }}"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:446 "{{ n_3ba3q.outputs.result.message }}"`).
+
+The author is still overwritten rather than refused: the run takes the signed-in user from the
+platform and ignores any actor the caller passes
 (`fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"`), which is the half of the old
-behaviour that survived — see obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member.
-So a person who may not act on a request is no longer stopped from posting on it by this automation.
-**That is a widening of what the old layer allowed**, and the PM has since ruled on what should happen
-instead: the rule below, obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post,
-carries it, and the missing test is raised for the developers rather than written as behaviour.
+behaviour that never went away — see
+obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member.
+What the new gate measures is not the same thing as obj-lb-request.c.may-touch, so this rule is not
+revived under its old id: the PM's answer is the rule now, and
+obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post below carries
+it, with the one part the code still does not reach named there.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post · Only the people on a request may post to it
-**If** the person signed in is not one of the people on the request — the person who asked, the person it is assigned to, the deal team, or legal — **then the system shall** refuse the post and write nothing. **Nothing in the code tests this**, so this rule is what the app must do and not a reading of what it does.
+**If** the person signed in is not one of the people on the request — the person who asked, the person it is assigned to, the deal team, or legal — **then the system shall** refuse the post and write nothing. **The code tests three of those four and not the deal team**, so this rule is still what the app must do rather than a reading of what it does.
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post
@@ -237,18 +252,26 @@ sources:
   - pm:answers.md:30 "the missing test is a gap for the developers"
 ```
 
-**What the code does instead, named exactly.** `Legal Intake | Add Note` never loads the request it is
-posting on, so it has nothing to test a person against, and its write node simply posts the row that
-one expression built
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:307 "legal_activity"`).
-`Legal Intake | Update Field`, which writes the other changes to a request, tests nobody either. So
-anybody signed in to the workspace can post on any request whose id they have. The one thing the new
-layer does settle is **who the author is recorded as** — the signed-in user, never an actor the caller
-passes — so a post cannot be attributed to somebody else; it is only not refused.
+**What the code does instead, named exactly.** `Legal Intake | Add Note` loads the request and the
+team before it composes anything, works out which member row the signed-in person is, and refuses
+without writing when they are not allowed
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "verdict: mayAct ? 'allow' : 'deny'"`
+and `be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:446 "{{ n_3ba3q.outputs.result.message }}"`);
+only then does its write node post the row
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity"`). What it
+measures is the person's **role** on their member row, not their presence on this request: a lawyer
+or an admin may post on any request, a requester only on the one they submitted, anybody with no
+member row at all is refused, and any other role is refused
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "may not act on it. Nothing was recorded."`).
 
-The gap is `f.add-note-is-not-gated` in `prd-work/findings.md`, raised to the developers under
-dec.2026-10-27.pm-is-the-reference rather than re-asked of the PM. It is the write half of a pair: the
-read half is `f.requester-view-leaks-every-request`, carried in the book on
+**So one of the four the rule names is still not reached: the deal team.** Nothing compares the
+caller with the request's `dealTeam` list, so somebody outside legal who is on the deal team, and did
+not submit the request, is refused by the code although this rule allows them. That remainder is
+`f.add-note-is-not-gated` in `prd-work/findings.md`, narrowed to the deal team and still raised to
+the developers under dec.2026-10-27.pm-is-the-reference rather than re-asked of the PM.
+`Legal Intake | Update Field`, which writes the other changes to a request, has no gate of any kind,
+and neither has the read that fills the requester's own view —
+`f.requester-view-leaks-every-request`, carried in the book on
 obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
@@ -274,7 +297,7 @@ sources:
 **What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md:24 "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row · The requester view reads the whole timeline and hides most of it in the browser
-**While** the requester view of a request is open, **the system shall** read that request's rows with no condition on the flag — every one of them, up to the 200 the read is capped at (obj-lb-request-activity.r.read-caps-at-200) — and keep the unmarked rows off the page in the browser, so a comment and an internal note are sent to the browser of whoever opens that view and are only hidden there.
+**While** the requester view of a request is open, **the system shall** read that request's rows with no condition on the flag — every one of them in the page the read asks for (obj-lb-request-activity.r.read-caps-at-200) — and keep the unmarked rows off the page in the browser, so a comment and an internal note are sent to the browser of whoever opens that view and are only hidden there.
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row
@@ -384,7 +407,7 @@ sources:
 This rule survived the re-point with only the call under it changed: the requester view's one send
 still asks for a reply and for nothing else, now through `Legal Intake | Add Note` rather than
 `LB | intake.post_activity`. It is the one kind of the two that automation knows which marks the row
-for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"`),
+for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"`),
 so a requester still cannot post anything the requester cannot then read.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it · In the request composer, Enter posts and Shift with Enter adds a line
@@ -565,7 +588,8 @@ when: Mia posts an internal note on RQ-1052
 then:
   - the post is refused and nothing is written on RQ-1052
   - Roger, Ana and Dev could each have posted on it, and so could anybody in legal
-  - today the opposite happens: the note is written, recorded as Mia, because nothing asks whether she is on the request
+  - today Mia is refused as well, because her member row is in sales and the run allows only an admin, a lawyer, or the requester who submitted the request
+  - Dev is the one the code and this rule still disagree about: he is on the deal team and did not submit RQ-1052, so the code refuses him and this rule allows him
 proof: none
 ```
 
@@ -712,7 +736,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the page, not of the read behind it: the note is read into the browser of whoever opens the requester view and is kept off the page there | obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | neither sentence is ever read. Both are the fallback the screen holds for a run that comes back with no message, and the automation always sends one, so what a lawyer sees is Replied on RQ-1052. The requester can see it. or Commented on RQ-1052. It stays inside Clavia. The two differ in more than wording: the written one names the request, and it says Clavia where the screen says legal | obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.recorded-as | screen.request-page.say-send | Recorded as <name>. | exactly that: the name is the member the run resolved from the signed-in user, which is why it is worth saying | obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member | yes |
-| obj-lb-request-activity.lb-intake-post-activity.t.timeline-caps-at-200 | screen.request-page.tab-activity | the tab draws the timeline with nothing above or below it, as a whole | at most the 200 oldest rows are ever read, so past 200 the newest entries are simply absent and no line on the page says so | obj-lb-request-activity.r.read-caps-at-200 | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.timeline-caps-at-200 | screen.request-page.tab-activity | the tab draws the newest 50 entries, with Show earlier activity above them while older ones exist | exactly that, since LB-97: the page comes off the newest end and the control is drawn only when something older is being held back, so the tab no longer hides part of a thread in silence. The row's id names the 200-row cap this replaced | obj-lb-request-activity.r.read-caps-at-200 | yes |
 | obj-lb-request-activity.lb-intake-post-activity.t.channel-icon | screen.request-page.tab-activity | each entry carries the channel it came in on, drawn as "via <channel>" | the automation takes a channel and stores it, but neither composer passes one, so the line never appears on a row posted from a screen | obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.replied-to-name | screen.request-page.tab-activity | replied to <first name> | the automation takes that name and stores it, and neither composer passes one, so every reply posted from a screen reads "replied to the requester" | obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row | no |
 | obj-lb-request-activity.lb-intake-post-activity.t.send-answer | screen.requester-portal.send-answer | Send Answer / Sending… | it writes a reply on the request; nothing is sent to legal or to any channel | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |

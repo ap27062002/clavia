@@ -5,9 +5,8 @@ thing: obj-lb-request
 verb: domain
 title: Follow a request
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.intake-list.row-follow]
+started_from: [screen.request-page.follow, screen.intake-list.row-follow]
 started_by: []
-ours: no-code-yet
 touches: []
 writes_fields: [obj-lb-request.f.followed]
 writes_history: []
@@ -23,12 +22,12 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A target. dec.2026-10-28.follower-is-a-person-row settles where a follower is stored: a row of its own, one
+The stored shape is still a target. dec.2026-10-28.follower-is-a-person-row settles where a follower is stored: a row of its own, one
 per person per request, in the same record that holds a deal-team stakeholder, with a column for the part the
 person plays. dec.2026-10-28.stakeholder-is-a-person-row is the other half of that one shape. The single
 boolean on the request is superseded.
 
-Following a request is how somebody gets told what happens to it without owning it. The record already carries a mark titled Following, and the list already offers a Following view that filters on that mark, but nothing on any screen or in any automation writes it, so the view can only ever be empty. This page says what Follow must do, and names the one question the stored shape cannot answer as it stands.
+Following a request is how somebody gets told what happens to it without owning it. The record this page is written about carries a mark titled Following, and nothing ever wrote it. The request the app keeps today carries a list of people instead, and since LB-90 a Follow button on the request page writes it, so the Following view the list has always offered now fills. This page says what Follow must do, says what the button does today, and names the one question that is still open about it: what a follower actually gets.
 
 ## 2. Rules
 
@@ -69,8 +68,8 @@ sources:
   - pm:request-2026-10-28.md:38 "Follow (get updates on it)"
 ```
 
-#### obj-lb-request.follow.r.one-mark-for-everybody-today · Following is a list of people kept on the request, not the one true-or-false this object declares
-**While** Intake reads the request the app writes today rather than this object, **the system shall** show each person only the requests they themselves follow, because the Following view filters on a list of platform user ids held on the request, and not on the single true-or-false this object declares; a member the tenant has no platform user for matches nothing and so follows nothing. The list is still kept on the request and is not the row per person dec.2026-10-28.follower-is-a-person-row chose, and q.obj-lb-request-person-rows-are-arrays settled that: the PM took the code on 2026-10-29, so both that decision and dec.2026-10-28.stakeholder-is-a-person-row are replaced, and a hard delete takes the list with the request because it is a field of it.
+#### obj-lb-request.follow.r.one-mark-for-everybody-today · Following is a list of people kept on the request, and one button on the request page writes it
+**While** Intake reads the request the app writes today rather than this object, **the system shall** offer a Follow button on the request page, beside who owns it, which adds the signed-in person to a list of platform user ids kept on the request and takes them off it again when it is pressed a second time, and **shall** show each person only the requests their own id is in — so the mark is per person and not the single true-or-false this object declares. The button writes the whole list back each time, since the run that writes it replaces the list rather than adding to it, and is offered to nobody whose member row carries no platform user id, because there would be no value to write and none for the view to match. The list is still kept on the request and is not the row per person dec.2026-10-28.follower-is-a-person-row chose, and q.obj-lb-request-person-rows-are-arrays settled that: the PM took the code on 2026-10-29, so both that decision and dec.2026-10-28.stakeholder-is-a-person-row are replaced, and a hard delete takes the list with the request because it is a field of it.
 
 ```rule
 id: obj-lb-request.follow.r.one-mark-for-everybody-today
@@ -85,11 +84,29 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:963 "followers holds platform USER ids; a member with none follows nothing"
-  - fe:data/intakeRecords.ts:965 "property: 'properties.followers'"
+  - fe:data/intakeRecords.ts:638 "export function followerId(index: MemberIndex)"
+  - fe:data/intakeRecords.ts:653 "export function toggleFollower(followers"
+  - fe:data/intakeRecords.ts:1049 "property: 'properties.followers'"
+  - fe:clavia/intake/common.tsx:211 "field: 'followers', value: toggleFollower(r.followers, me)"
+  - fe:clavia/intake/common.tsx:234 "if (!canFollow) return null"
+  - fe:clavia/intake/RequestPage.tsx:970 "<FollowButton r={r} index={index} />"
   - fe:clavia/intake/IntakeListScreen.tsx:45 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
+
+**One accessor, so the button and the view cannot disagree.** The id written is the `platform_user_id`
+on the signed-in person's **member row**, and the same function hands it to the Following view's
+filter, which is why a follow can never be recorded under a value the view does not search for. It
+has to be the member row's value and not the session's: the two differ, because a session that
+matches a member row by email carries whatever id that session has rather than the one the row
+stores. Somebody who resolves to no member row, or to one with no platform user id, is offered no
+button at all — a button that could only refuse is worse than none — and the Following view says the
+same thing in words.
+
+**The write is a read-modify-write, and it has to be.** `Legal Intake \| Update Field` takes
+`followers` as the whole list and replaces it, so the button sends the list it wants to end up with;
+a caller that sent only its own id would quietly unfollow everybody else. Duplicates are dropped on
+the way out, because the list is a set in meaning and the filter is an `IN`.
 
 ## 3. Examples
 
@@ -129,16 +146,18 @@ case: who-may
 states: []
 given:
   - RQ-1052's list of followers holds Tom's platform user id and nobody else's
-when: Tom and Priya each open their own Following view
+  - Mia's member row carries no platform user id
+when: Tom, Priya and Mia each open RQ-1052 and then their own Following view
 then:
-  - Tom sees RQ-1052 and Priya does not, so the two views can be told apart
-  - a member the tenant has no platform user for sees nothing at all in the view, because the list is searched for an empty id
+  - Tom's button reads Following and Priya's reads Follow, and pressing Priya's adds her id beside Tom's rather than replacing it
+  - Tom sees RQ-1052 in his view and Priya did not until she pressed it, so the two views can be told apart
+  - Mia is shown no button at all, and her view stays empty whatever she does, because the list is searched for an empty id
   - the view is filtered on that id alone and asks nothing about whether the person may read the request, so it would work the same for actor.link-guesser
 proof: none
 ```
 
 ## 4. Ripple
-None: following a request writes one mark on the request itself. It stores no id of another record, so it names no link.
+None: following a request writes the request's own list of followers, and nothing else. The ids in that list are platform user ids and not rows of any record this book has a page for, so this action names no link.
 
 ## 5. People part way through
 None: following does not touch the status, so nobody's wait starts or ends because of it. The two waits on the thing page belong to obj-lb-request.lb-intake-change-status.
@@ -155,8 +174,9 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | a target: no such item is on the row menu today, which holds Open and one status item and nothing else. A run that writes a follower does now exist — it takes the whole list of people and replaces it — but no control on any screen calls it, and the list it writes is not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.follow.r.marks-it-followed | no |
-| obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true of every person today, because no screen writes the list the view filters on, so the view reads as a choice nobody has made rather than a feature that is not built; dec.2026-10-28.follower-is-a-person-row is the shape that was to fill it, and the PM replaced it on 2026-10-29 with the list the request itself keeps | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
+| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | still a target on the row menu, which holds Open and one status item and nothing else. Following can be turned on and off since LB-90, but only from the request page — obj-lb-request.follow.t.button — so it cannot be done without opening the request, which is what this item was for. The list it would write is not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.follow.r.marks-it-followed | no |
+| obj-lb-request.follow.t.button | screen.request-page.follow | Follow, and Following once it is on | exactly that: the button reads the list on the request, says which way it stands for the person looking at it, and writes the list back with their id added or taken away. It is absent, not refusing, for somebody whose member row carries no platform user id. What it writes is the list the request itself keeps, not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.follow.r.one-mark-for-everybody-today | yes |
+| obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true now of a person who follows nothing, which is what the sentence says. It is also what somebody with no platform user id sees whatever they do, and for them it reads as a choice they have made rather than a record they cannot be part of; the Follow button is simply absent for them, which is the only thing that says so. dec.2026-10-28.follower-is-a-person-row is the shape that was to fill this view, and the PM replaced it on 2026-10-29 with the list the request itself keeps | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
 
 ## 8. Open questions
 

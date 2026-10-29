@@ -11,8 +11,11 @@ status: agreed
 The old thread had an order number. A writer read the highest number on the request and added one, and
 the read ordered by that number, then the clock, then the row id. LB-72 moved the thread to
 `legal_activity`, which has **no order number at all**: the read now sorts by the clock and then by
-the row's own id (`fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"` and
-`fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"`), and the three automations that used
+the row's own id (`fe:data/intakeRecords.ts:1179 "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts:1180 "{ field: 'id', order: 'DESC' }"`, both descending since LB-97, with
+the adapted list turned round before it is drawn —
+`fe:data/intakeRecords.ts:1186 "adaptActivity(r, index)).reverse()"` — so the keys and their order
+are the ones chosen here and the thread still reads oldest-first), and the three automations that used
 to allocate the number say in their own deployment notes that the allocation went with the move
 (`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "seq allocation and duplicate retry removed"`).
 
@@ -67,7 +70,7 @@ value and an add — which is the race those three questions existed to describe
 
 ### What is still a defect, and is not this decision's to fix
 The screen that draws the thread still says in its own header comment that the server ordered the list
-by `(seq, at)` (`fe:clavia/intake/RequestPage.tsx:243 "ordered by (seq, at)"`), over a read that no
+by `(seq, at)` (`fe:clavia/intake/RequestPage.tsx:244 "ordered by (seq, at)"`), over a read that no
 longer sorts on `seq`. That is a stale comment, raised for the developers as
 `f.stale-seq-comment-over-the-thread-read` in `prd-work/findings.md`, and it changes nothing about the
 order the code actually produces.
