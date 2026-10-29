@@ -1066,10 +1066,35 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
   return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
 }
 
-const ACTIVITY_LIMIT = 200
+/** How many more thread entries each "Show earlier" press asks the server for. */
+export const ACTIVITY_PAGE_SIZE = 50
 
-/** A request's activity, oldest first, by `at` (the `request_at` index), `id` the tiebreak. */
-export function useRequestActivity(requestRowId: string | undefined): UseDataResult<RequestActivityRow[]> {
+/**
+ * A request's activity, oldest first on screen, `at` ordering with `id` as the tiebreak.
+ *
+ * READ NEWEST-FIRST, SHOWN OLDEST-FIRST, and the two are not in tension — that pairing is
+ * the whole point of this hook.
+ *
+ * The read before this one took the first 200 rows ASCENDING. On a long request that is the
+ * wrong 200: the thread grows at the newest end, so the rows that fall off a 200-row cap are
+ * the most recent ones — including a reply the requester is waiting on. The cap was silent
+ * too, so a truncated thread looked exactly like a complete one.
+ *
+ * So the server is asked for the most recent `ACTIVITY_PAGE_SIZE * pages` rows (DESC), and
+ * the adapted array is then reversed for display. The newest entry is therefore always
+ * present at page 1, and `pages` grows backwards into the history.
+ *
+ * Growing one read's `limit` rather than accumulating pages in component state is deliberate:
+ * an entry posted between two presses cannot be skipped or shown twice, which a
+ * `limit`+`offset` pager over a list that is being appended to cannot promise.
+ *
+ * `hasMore` on the result says whether anything older exists, so a caller can offer the
+ * control — and, just as importantly, can stay silent when nothing is being hidden.
+ */
+export function useRequestActivity(
+  requestRowId: string | undefined,
+  pages = 1,
+): UseDataResult<RequestActivityRow[]> {
   const index = useMemberIndex()
   const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
     object: requestRowId ? ENTITY.legalActivity : '',
@@ -1077,12 +1102,14 @@ export function useRequestActivity(requestRowId: string | undefined): UseDataRes
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
     ],
     sort: [
-      { field: 'properties.at', order: 'ASC' },
-      { field: 'id', order: 'ASC' },
+      { field: 'properties.at', order: 'DESC' },
+      { field: 'id', order: 'DESC' },
     ],
-    limit: ACTIVITY_LIMIT,
+    limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages),
   })
-  return useMapped(result, (rows) => rows.map((r) => adaptActivity(r, index)), [index])
+  // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
+  // read holds are never mutated.
+  return useMapped(result, (rows) => rows.map((r) => adaptActivity(r, index)).reverse(), [index])
 }
 
 const DOCUMENT_LIMIT = 50
