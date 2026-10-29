@@ -13,13 +13,15 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
-- **Started from:** "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button); "Send Answer, and Sending… while it runs" on Requester view (under the answer box); the Comment kind on Request activity kinds; the Internal note kind on Request activity kinds; the Reply kind on Request activity kinds; Clavia (agent).
+- **Started from:** the Comment kind on Request activity kinds; the Internal note kind on Request activity kinds; the Reply kind on Request activity kinds.
 - **Where the code starts it:** `screen.request-page.say-send`, `screen.request-page.say-box`, `screen.requester-portal.send-answer`.
-- **Its own rules:** 17 (1 decided, 3 removed, 12 today, 1 unknown).
+- **Its own rules:** 17 (17 removed).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request-activity.l.request → keep; obj-lb-request-activity.l.who → copy. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**Superseded: not what Intake does now.** The composer and the requester view's answer box post through legal-activity.legal-intake-add-note. The retired posting automation still exists and is not called. Its rules are marked removed; the one the PM decided is carried on the new page.
 
 A lawyer picks one of three things to say on a request — a reply the person who asked will
 read, a comment for legal, or an internal note — types it and sends it; the person who asked
@@ -42,7 +44,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row · One post, one row on the timeline
 **When** a person sends something from a request composer or from the requester view, **the system shall** add exactly one activity row to that request with the chosen kind, the words as typed, the next order number and the server's own clock, and shall then stamp the request as updated.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row: Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note could be posted — superseded
@@ -53,22 +55,22 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.needs-a-request-and-words · A post needs a request, a kind and some words
 **If** the request number, the kind or the body is missing or is only spaces, **then the system shall** refuse and write nothing, naming the one that is missing.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words: Given Ana has RQ-1052 open, with Comment picked. When Ana presses Enter with only spaces in the box. Then nothing is written; the timeline is unchanged, and RQ-1052's updated moment does not move.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel · An unknown channel is refused
 **If** a channel is given for the post and it is not one of teams, slack, outlook, gmail, jira, servicenow or salesforce, **then the system shall** refuse and write nothing, listing the seven it accepts.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel: Given request RQ-1052 exists. When a caller posts a reply on RQ-1052 with the channel given as whatsapp. Then nothing is written; the answer says whatsapp is not allowed and lists the seven channels it takes.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.unknown-request-writes-nothing · No such request, nothing written
 **If** no request carries the number given, **then the system shall** refuse, say so with that number, and leave the store untouched.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing: Given no request carries the number RQ-9999. When Ana posts a comment on RQ-9999. Then nothing is written; the answer names RQ-9999 and says nothing was written.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member · The row is recorded as the person signed in
 **The system shall** record every post as the member it resolves from the signed-in user, copying that member's own full name onto the row, and shall treat the member handed in by the caller as an override only an admin may use.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member: Given Ana is signed in and is a lawyer, not an admin; Ana's browser asks for the post to be recorded as Ben. When Ana posts a comment on RQ-1052. Then the row is recorded as Ana, with Ana's own full name on it; the answer tells the screen it was recorded as Ana, and the screen says so under the confirmation; Ben appears nowhere on the row.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request could not post on it — superseded
@@ -79,24 +81,24 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post · Only the people on a request may post to it
 **If** the person signed in is not one of the people on the request — the person who asked, the person it is assigned to, the deal team, or legal — **then the system shall** refuse the post and write nothing. **The code tests three of those four and not the deal team**, so this rule is still what the app must do rather than a reading of what it does.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.only-people-on-the-request-may-post: Given RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team; Mia is signed in; she is in sales, is not on the deal team, and RQ-1052 is nothing to do with her; Mia has the id of RQ-1052, which she read in a message somebody forwarded her. When Mia posts an internal note on RQ-1052. Then the post is refused and nothing is written on RQ-1052; Roger, Ana and Dev could each have posted on it, and so could anybody in legal; today Mia is refused as well, because her member row is in sales and the run allows only an admin, a lawyer, or the requester who submitted the request; Dev is the one the code and this rule still disagree about: he is on the deal team and did not submit RQ-1052, so the code refuses him and this rule allows him.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
-- Status: today; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
+- Status: removed; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
 - Uses the test [obj-lb-request-activity.c.requester-may-see](../part-4-requests/obj-lb-request-activity/00-about.md) (the requester may see the row): the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone
 - Example obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind: Given Ana has RQ-1052 open. When Ana posts one internal note and then one reply. Then the note's row is not marked for the requester, and the confirmation says it stays inside legal; the reply's row is marked for the requester, and the confirmation says the requester can see it; what the confirmation says comes from the row that was written, not from the mode the composer was in.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking · The requester view asks who is looking, and tells a stranger nothing
 **If** the person who opens a request's requester view is neither a lawyer nor an admin nor the person who submitted that request, **then the system shall** refuse them the page and say nothing about the request — not its title, not who asked for it, not whether that number exists at all — and **shall** refuse a session it cannot put a name to in the same way.
-- Status: today.
+- Status: removed.
 - Uses the test [obj-lb-request.c.may-touch](../part-4-requests/obj-lb-request/00-about.md) (the caller may touch this request): the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test was read off the retired layer, and one run on the new layer applies it.** It was read off the actor-resolving automation that the six `LB | intake.*` runs called, and the app no longer calls any of them. `Legal Intake | Add Note` has since been given the same test in its own words, under LB-84: it reads the request and the team, and refuses without writing when the signed-in person has no member row, or is a requester who did not submit the request. The run that changes a field still carries no role test of any kind. **One read has a test of its own since LB-85, and it is the only read that has.** The requester view asks who is looking before it draws anything, by this same shape of question but a narrower one: legal or the submitter and nobody else, with the submitter matched on platform user id **or** on the address, because on this tenant one person legitimately holds two ids — see obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking. Every other read, and every lawyer-facing screen, still goes straight to the stored object asking nothing. So everywhere but posting and that one screen the test is what the app must do rather than what any code does, and the missing test is a gap for the developers
 - Example obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks-who-is-looking: Given RQ-1052 was submitted by Roger, whose member row carries one platform user id and his address; Ana is a lawyer; Mia is in sales and is neither on RQ-1052 nor the person who asked. When Roger, Ana and Mia each open the requester view of RQ-1052, and so does a browser nobody is signed in to. Then Roger is let in, and is let in again on a day his session carries his other platform user id, because his address matches the one on the request; Ana is let in, because legal may always see what the requester is being shown; Mia is refused, and is told only that the request is not hers to view; she learns nothing of its title, of Roger, or of whether RQ-1052 exists; the signed-out browser is refused the same way, and none of the four is told anything different from the others.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows · The requester view asks the server for the marked rows only
 **While** the requester view of a request is open, **the system shall** ask the store for that request's rows whose internal mark is exactly false — the rows marked for the requester — and for no others, so a comment and an internal note never leave the server, and **shall** keep the browser's own filter behind that clause as a second line of defence and not as the boundary.
-- Status: today; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
+- Status: removed; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
 - Uses the test [obj-lb-request-activity.c.requester-may-see](../part-4-requests/obj-lb-request-activity/00-about.md) (the requester may see the row): the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone
 - Example obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows: Given RQ-1052 has one reply and one internal note on it; Roger submitted RQ-1052 and opens its requester view. When the page loads. Then the Messages area shows the reply and not the note; the read that filled the page came back with the reply alone, so the note's words were never in Roger's browser; a third row whose internal mark was never written is held back as well, with the note; the browser still drops anything unmarked that reached it, and on this load there is nothing for it to drop.
 
@@ -107,27 +109,27 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
 **When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
-- Status: today; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread.
+- Status: removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward: Given RQ-1052 came in on Outlook, and Roger asked for it there. When Ana posts a reply on RQ-1052. Then the row is on the timeline and marked for the requester; no mail leaves the app, and the Outlook thread Roger asked in is untouched; Roger sees it only if he opens the link he was given.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply · From the requester view, the only thing postable is a reply
 **When** the person who asked sends an answer from their own view of the request, **the system shall** post it as a reply, which is the one kind that view ever asks for, so a requester can never leave a comment or an internal note.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.requester-posts-a-reply: Given RQ-1052 is waiting on Roger, who submitted it. When Roger types his answer and presses Send Answer. Then a row of kind reply is written, marked for the requester; there is nothing on that page that could have written a comment or an internal note.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it · In the request composer, Enter posts and Shift with Enter adds a line
 **While** the request composer's box has what someone is typing, **when** Enter is pressed without Shift, **the system shall** post it there and then, and with Shift held **shall** add a line instead.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it: Given Ana has RQ-1052 open with Internal note picked and one line typed. When Ana presses Shift and Enter, types a second line, then presses Enter alone. Then the first press adds a line and writes nothing; the second press writes one row holding both lines.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
 **While** the requester view's answer box has what someone is typing, **when** Enter is pressed, **the system shall** add a line and send nothing; only Send Answer sends, and it stays dead until something has been typed.
-- Status: today.
+- Status: removed.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button: Given Roger has the requester view of RQ-1052 open and the box is empty. When Roger presses Enter, then types an answer, then presses Enter again, then presses Send Answer. Then neither press of Enter sends anything; each adds a line; Send Answer is dead while the box is empty and alive once there are words in it; only the press of Send Answer writes a row.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague in a note is not settled
 **If** someone names a colleague in the words they type, **then the system shall** do what q.obj-lb-request-activity-mentions decides. Today there is nothing to name them with: the box is a plain text area, the typed words are stored as written, and nobody is told.
-- Status: unknown; open: q.obj-lb-request-activity-mentions.
+- Status: removed; open: q.obj-lb-request-activity-mentions.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.mentions: Given Ana has RQ-1052 open with Internal note picked. When Ana types "@Ben can you look at clause 7" and sends it. Then not settled; see q.obj-lb-request-activity-mentions; today the row holds the text as typed, including the at sign, and Ben is told nothing.
 
 ## 3. What happens to linked things
@@ -173,12 +175,12 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 ## 7. Other cases
 
 - **copy**: n/a, an activity row is never copied, and the request it sits on is never copied either.
-- **input-while-busy**: [q.obj-lb-request-activity-input-while-a-call-runs](../part-4-requests/obj-lb-request-activity/00-about.md). Open question: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:790 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:781 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:143 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
-- **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (today; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
+- **input-while-busy**: [q.obj-lb-request-activity-input-while-a-call-runs](../part-4-requests/obj-lb-request-activity/00-about.md). Open question: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1014 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+- **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
 - **part-done**: [q.obj-lb-request-activity-half-written](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md). Open question: The run writes the activity row first and then stamps the request as updated. If it stops between the two, the timeline has the post and the request's updated moment is behind it. What should a half-finished run leave?
 - **same-time**: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · The order number was read and then added to, so two posts could collide — superseded (removed; open: q.obj-lb-request-activity-seq-collides).
 - **time**: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md). Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.
-- **who-may**: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · Only the people on a request may post to it (decided).
+- **who-may**: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · Only the people on a request may post to it (removed).
 
 ## 8. Where the screen says something else
 
@@ -191,12 +193,12 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-request-activity.r.names-stay-and-free-text-is-masked](../part-4-requests/obj-lb-request-activity/00-about.md) · A member's name stays for ever; the free text is masked once the request is done (decided; open: q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion).
+- [obj-lb-request-activity.r.names-stay-and-free-text-is-masked](../part-4-requests/obj-lb-request-activity/00-about.md) · A member's name stays for ever; the free text is masked once the request is done (removed; open: q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion).
 
 ## 10. Open questions on the way
 
 - [q.obj-lb-request-activity-half-written](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) (two-way door, open): The run writes the activity row first and then stamps the request as updated. If it stops between the two, the timeline has the post and the request's updated moment is behind it. What should a half-finished run leave? If no answer: the row stands and the stamp is retried, because a post that is on the timeline is the thing that matters.
-- [q.obj-lb-request-activity-input-while-a-call-runs](../part-4-requests/obj-lb-request-activity/00-about.md) (two-way door, open): Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:790 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:781 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:143 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running? If no answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed.
+- [q.obj-lb-request-activity-input-while-a-call-runs](../part-4-requests/obj-lb-request-activity/00-about.md) (two-way door, open): Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1014 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running? If no answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed.
 - [q.obj-lb-request-activity-mentions](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) (two-way door, open): The walkthrough's comment box lets you name a colleague with an at sign while writing an internal note. The live box is a plain text area with nothing of the kind. What should naming a colleague do? If no answer: the box offers the legal team and the deal team to pick from, the name is stored in the words, and the person named is told, as the prototype's own comment box does.
 - [q.obj-lb-request-activity-portal-is-the-only-boundary](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) (two-way door, open): "Internal notes are never sent" rests on one boolean on one row. LB-85 has since moved the requester view's read behind that boolean, so an unmarked row no longer leaves the server — the first of the options below is what the code does now, taken by the developers rather than chosen as the product's rule. What is still to settle is which of the four the product means, because the flag is written by several automations and only one of them reads a kind, and because the view is still served by the same general read as every other screen rather than by a call of its own. Should the mark plus that one clause be the whole boundary? If no answer: the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server.
 - [q.obj-lb-request-activity-reply-goes-back-to-the-thread](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) (two-way door, open): The walkthrough says the person who asked hears back where they asked, and that internal notes never do. Posting a reply today writes a row and sends nothing. Should posting a reply send it to the channel the ask arrived on? If no answer: yes: a reply is sent back to the original thread, and a comment and a note never are.

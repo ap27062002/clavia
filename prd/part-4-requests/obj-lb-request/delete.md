@@ -12,7 +12,7 @@ touches: [obj-lb-request-activity.l.request]
 writes_fields: []
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -23,6 +23,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** The delete target is now legal-request.delete, still with no code, under the same decision. This copy, written against `OBJ_lb_request`, is kept and marked removed; its three decided rules are carried there with new ids.
+
 A target. The walkthrough offered Delete on a list row and Delete Request on the request menu. Nothing in the live app deletes, archives or cancels a request: the row menu holds Open and one status item, the request menu holds four items and none of them is a delete, and no automation removes a request row.
 
 dec.2026-10-28.delete-is-a-hard-delete settles what Delete does: everything under the request goes for good
@@ -52,7 +54,7 @@ ears: event
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.delete-is-a-hard-delete
 questions: []
 examples: [obj-lb-request.delete.x.thread-goes-too]
@@ -71,7 +73,7 @@ ears: event
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.delete-is-a-hard-delete
 questions: []
 examples: [obj-lb-request.delete.x.documents-go-too]
@@ -93,7 +95,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch]
 cases: []
 states: []
-status: unknown
+status: removed
 decision: none
 questions: [q.obj-lb-request-delete-who-may]
 examples: [obj-lb-request.delete.x.a-lawyer-is-refused]
@@ -112,7 +114,7 @@ ears: event
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.delete-is-a-hard-delete
 questions: []
 examples: [obj-lb-request.delete.x.number-not-handed-out-again]

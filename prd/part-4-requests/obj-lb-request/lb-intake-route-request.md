@@ -11,7 +11,7 @@ touches: [obj-lb-request.l.assignee, obj-lb-request.l.rule, obj-lb-request.l.dea
 writes_fields: [obj-lb-request.f.rule, obj-lb-request.f.assignee, obj-lb-request.f.handling, obj-lb-request.f.due, obj-lb-request.f.due-source, obj-lb-request.f.triaged, obj-lb-request.f.updated-at]
 writes_history: [kind.obj-lb-request-activity-kind.assign]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -22,6 +22,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**Superseded: not what Intake does now.** Routing runs inside legal-intake-settings.legal-intake-create-request, and no screen re-runs it. The old routing automation survives in the repo unused. The four rules the PM decided here now live on the submit page with new ids; these copies are marked removed.
+
 Every rule that is switched on is read in its own order, and the first whose conditions all fit takes the request. That one rule settles the owner, the amount Clavia may do unwatched and the number of working days allowed. The run stores those on the request, marks it triaged, and adds one entry to the activity thread naming the rule. The create automation calls it once; a lawyer calls it again from the assignee menu or the request menu.
 
 ## 2. Rules
@@ -35,7 +37,7 @@ ears: event
 uses: [obj-lb-request.f.rule, obj-lb-request.f.assignee, obj-lb-request.f.handling, obj-lb-request.l.rule]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-assign-beats-the-rules]
 examples: [obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper]
@@ -57,7 +59,7 @@ ears: unwanted
 uses: [obj-lb-request.f.triaged]
 cases: [same-time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.a-second-run-is-refused]
@@ -75,7 +77,7 @@ ears: complex
 uses: [obj-lb-request.f.rule]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.an-unreadable-threshold-is-named]
@@ -93,7 +95,7 @@ ears: state
 uses: [obj-lb-request.f.rule]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-route-rule-read-cap]
 examples: [obj-lb-request.lb-intake-route-request.x.the-two-hundred-and-first-rule]
@@ -112,7 +114,7 @@ ears: unwanted
 uses: [obj-lb-request.f.handling, obj-lb-request.f.assignee, obj-lb-request.f.triaged]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.nothing-fits]
@@ -131,7 +133,7 @@ ears: complex
 uses: [obj-lb-request.f.due, obj-lb-request.f.due-source]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-request-due-source-hides-the-real-origin]
 examples: [obj-lb-request.lb-intake-route-request.x.requester-date-kept, obj-lb-request.lb-intake-route-request.x.rule-with-no-due-days, obj-lb-request.lb-intake-route-request.x.a-date-sooner-than-the-floor]
@@ -154,7 +156,7 @@ ears: unwanted
 uses: [obj-lb-request.f.type, obj-lb-request.f.team, obj-lb-request.f.paper, obj-lb-request.f.source, obj-lb-request.f.source-where]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.condition-it-cannot-read]
@@ -173,7 +175,7 @@ ears: unwanted
 uses: [obj-lb-request.f.deal, obj-lb-request.l.deal]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-route-value-threshold-unreadable]
 examples: [obj-lb-request.lb-intake-route-request.x.no-deal-no-value, obj-lb-request.lb-intake-route-request.x.threshold-that-is-not-a-number]
@@ -195,7 +197,7 @@ ears: event
 uses: [obj-lb-request.f.status, obj-lb-request.f.stage]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.status-contradicts-the-thread]

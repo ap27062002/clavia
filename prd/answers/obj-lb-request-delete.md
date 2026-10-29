@@ -13,13 +13,15 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`).
-- **Started from:** "Delete" on Intake list (target, no code yet: inside screen.intake-list.row-more, under dec.2026-10-28.prototype-is-the-target. The row menu holds two items today and neither deletes. `Legal Intake | Update Field` takes a `removed` field, a soft delete with an Undo, but the PM answered on 2026-10-29 that the decision stands and the code is the one in the wrong, so Delete still means a permanent delete here and this row is not re-described as a soft one); "Delete Request" on Request page (target, no code yet: inside screen.request-page.more, the request menu, under dec.2026-10-28.prototype-is-the-target. That menu holds two items today and neither deletes. The soft-delete field the new automation takes does not make this a soft delete: the PM kept the permanent delete on 2026-10-29 and called the code the gap).
+- **Started from:** nothing names it.
 - **Where the code starts it:** `screen.intake-list.row-delete`, `screen.request-page.more-delete`.
-- **Its own rules:** 4 (3 decided, 1 unknown).
+- **Its own rules:** 4 (4 removed).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request-activity.l.request → cascade; obj-lb-request-activity.l.request → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
+
+**Superseded: not what Intake does now.** The delete target is now legal-request.delete, still with no code, under the same decision. This copy, written against `OBJ_lb_request`, is kept and marked removed; its three decided rules are carried there with new ids.
 
 A target. The walkthrough offered Delete on a list row and Delete Request on the request menu. Nothing in the live app deletes, archives or cancels a request: the row menu holds Open and one status item, the request menu holds four items and none of them is a delete, and no automation removes a request row.
 
@@ -45,23 +47,23 @@ Three stored records declare a key pointing at a request: its activity thread, i
 
 #### obj-lb-request.delete.r.takes-the-thread · Deleting a request takes its whole thread with it
 **When** a request is deleted, **the system shall** delete every activity entry on it in the same run, so no entry is left pointing at a request that has gone.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.delete.x.thread-goes-too: Given RQ-1052 has nine activity entries, two of them replies the person who asked can read. When a legal admin deletes RQ-1052. Then RQ-1052 is gone from every view and from the list counts; all nine entries are gone with it; the person who asked opens their old link and is told the request is not there, rather than being shown somebody else's; what becomes of its documents and of any contract opened from it is obj-lb-request.delete.r.takes-the-documents-and-the-contract, not this rule.
 
 #### obj-lb-request.delete.r.takes-the-documents-and-the-contract · A deleted request's documents, their versions and its contract go with it
 **When** a request is deleted, **the system shall** delete every document row that points at it and every version under those documents, and shall refuse the delete while a contract opened from that request still exists, so nothing is left holding a key to a request that has gone.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.delete.x.documents-go-too: Given RQ-1060 carries two documents, with three versions between them, written when the ask was submitted; no contract has been opened from RQ-1060. When a legal admin deletes RQ-1060. Then both document rows are gone, and all three versions under them are gone; nothing is left holding the key RQ-1060; had a contract been opened from RQ-1060, the delete would have been refused instead, and the message would name that contract.
 
 #### obj-lb-request.delete.r.only-an-admin-deletes · Only a legal admin may delete a request
 **If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, because a delete takes away work other people can see and cannot be undone by the person who asked for it; no code settles this today, and the actor resolver this would have to extend reports a role without ever treating an admin differently from a lawyer.
-- Status: unknown; open: q.obj-lb-request-delete-who-may.
+- Status: removed; open: q.obj-lb-request-delete-who-may.
 - Uses the test [obj-lb-request.c.may-touch](../part-4-requests/obj-lb-request/00-about.md) (the caller may touch this request): the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test was read off the retired layer, and one run on the new layer applies it.** It was read off the actor-resolving automation that the six `LB | intake.*` runs called, and the app no longer calls any of them. `Legal Intake | Add Note` has since been given the same test in its own words, under LB-84: it reads the request and the team, and refuses without writing when the signed-in person has no member row, or is a requester who did not submit the request. The run that changes a field still carries no role test of any kind. **One read has a test of its own since LB-85, and it is the only read that has.** The requester view asks who is looking before it draws anything, by this same shape of question but a narrower one: legal or the submitter and nobody else, with the submitter matched on platform user id **or** on the address, because on this tenant one person legitimately holds two ids — see obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking. Every other read, and every lawyer-facing screen, still goes straight to the stored object asking nothing. So everywhere but posting and that one screen the test is what the app must do rather than what any code does, and the missing test is a gap for the developers
 - Example obj-lb-request.delete.x.a-lawyer-is-refused: Given Tom is a lawyer and owns RQ-1052; actor.link-guesser is signed in as a requester who did not submit RQ-1052. When either of them asks to delete RQ-1052. Then both are refused, and nothing is deleted; RQ-1052 and its thread are unchanged.
 
 #### obj-lb-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again
 **When** a request has been deleted, **the system shall** keep its number reserved and never hand it to another request; today's allocator takes the next number after the highest one still stored, so deleting the highest-numbered request would free its number for the next ask unless the delete reserves it.
-- Status: decided.
+- Status: removed.
 - Example obj-lb-request.delete.x.number-not-handed-out-again: Given RQ-1060 is the highest number ever handed out, and it has been deleted; today's allocator reads only the numbers still stored, so the highest it would see is RQ-1059. When a new ask is submitted. Then the new request is RQ-1061, not RQ-1060, because the deleted number stays reserved; without that reservation the code as it stands would hand out RQ-1060 a second time; an old message naming RQ-1060 finds nothing, and never finds the new request.
 
 ## 3. What happens to linked things
@@ -100,8 +102,8 @@ None: no history rule names this action.
 - **input-while-busy**: n/a, no Delete control exists in the app yet, so there is nothing to press while a call runs; this page is ours: no-code-yet.
 - **outside**: [obj-lb-request.delete.x.thread-goes-too](../part-4-requests/obj-lb-request/delete.md). Given RQ-1052 has nine activity entries, two of them replies the person who asked can read. When a legal admin deletes RQ-1052. Then RQ-1052 is gone from every view and from the list counts; all nine entries are gone with it; the person who asked opens their old link and is told the request is not there, rather than being shown somebody else's; what becomes of its documents and of any contract opened from it is obj-lb-request.delete.r.takes-the-documents-and-the-contract, not this rule.
 - **same-time**: [obj-lb-request.delete.x.number-not-handed-out-again](../part-4-requests/obj-lb-request/delete.md). Given RQ-1060 is the highest number ever handed out, and it has been deleted; today's allocator reads only the numbers still stored, so the highest it would see is RQ-1059. When a new ask is submitted. Then the new request is RQ-1061, not RQ-1060, because the deleted number stays reserved; without that reservation the code as it stands would hand out RQ-1060 a second time; an old message naming RQ-1060 finds nothing, and never finds the new request.
-- **time**: [obj-lb-request.delete.r.takes-the-thread](../part-4-requests/obj-lb-request/delete.md) · Deleting a request takes its whole thread with it (decided).
-- **who-may**: [obj-lb-request.delete.r.only-an-admin-deletes](../part-4-requests/obj-lb-request/delete.md) · Only a legal admin may delete a request (unknown; open: q.obj-lb-request-delete-who-may).
+- **time**: [obj-lb-request.delete.r.takes-the-thread](../part-4-requests/obj-lb-request/delete.md) · Deleting a request takes its whole thread with it (removed).
+- **who-may**: [obj-lb-request.delete.r.only-an-admin-deletes](../part-4-requests/obj-lb-request/delete.md) · Only a legal admin may delete a request (removed; open: q.obj-lb-request-delete-who-may).
 
 ## 8. Where the screen says something else
 

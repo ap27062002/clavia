@@ -38,7 +38,7 @@ door: two-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
 answers: [q.obj-lb-request-activity-who-may-post]
-changes: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post, obj-lb-request-activity.lb-intake-post-activity.k.who-may]
+changes: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post, obj-lb-request-activity.lb-intake-post-activity.k.who-may, legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post]
 may_change_if: the deal team turns out to include people who should not read legal's internal notes, in which case who may post and who may read come apart and need deciding separately
 ```
 

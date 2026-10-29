@@ -22,7 +22,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-28
 answers: [q.obj-lb-request-delete-is-really-a-delete]
-changes: [obj-lb-request.delete.r.takes-the-thread, obj-lb-request.delete.r.takes-the-documents-and-the-contract, obj-lb-request.delete.r.a-number-is-never-used-again, obj-lb-request.delete~obj-lb-request-activity.l.request, obj-lb-request.delete.k.time, obj-lb-request-activity.l.request]
+changes: [obj-lb-request.delete.r.takes-the-thread, obj-lb-request.delete.r.takes-the-documents-and-the-contract, obj-lb-request.delete.r.a-number-is-never-used-again, obj-lb-request.delete~obj-lb-request-activity.l.request, obj-lb-request.delete.k.time, obj-lb-request-activity.l.request, legal-request.delete.r.takes-the-thread, legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract, legal-request.delete.r.a-number-is-never-used-again, legal-request.delete~legal-activity.l.request, legal-request.delete~legal-document.l.request, legal-request.delete~legal-comment.l.request, legal-activity.l.request, legal-document.l.request, legal-comment.l.request]
 may_change_if: a retention rule is named that a hard delete would breach, and legal would rather keep the record than let a person remove it
 ```
 

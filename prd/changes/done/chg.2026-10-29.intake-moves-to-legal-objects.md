@@ -2,7 +2,7 @@
 id: chg.2026-10-29.intake-moves-to-legal-objects
 kind: change
 title: Intake now reads and writes the legal_* objects, and the OBJ_lb_request pages become the historical record
-status: open
+status: done
 ---
 
 # Intake now reads and writes the legal_* objects, and the OBJ_lb_request pages become the historical record
@@ -190,7 +190,7 @@ Intake does now. This note is the plan for that.
 id: chg.2026-10-29.intake-moves-to-legal-objects
 why: LB-72 re-pointed the Intake frontend at the legal_* objects and the Legal Intake automations; the PM decided on 2026-10-29 to document both layers and mark the OBJ_lb_* one superseded
 decisions: [dec.2026-10-27.pm-is-the-reference, dec.2026-10-28.delete-is-a-hard-delete, dec.2026-10-28.follower-is-a-person-row, dec.2026-10-28.stakeholder-is-a-person-row, dec.2026-10-28.prototype-is-the-target, dec.2026-10-28.intake-documents-out, dec.2026-10-29.kept-for-ever-and-only-free-text-masked]
-added: [legal-request, legal-activity, legal-document, legal-comment, legal-intake-settings, legal-template, legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team, legal-comment.legal-intake-change-comment, legal-request.legal-intake-update-draft, legal-intake-settings.update]
+added: [legal-request, legal-activity, legal-document, legal-comment, legal-intake-settings, legal-template, legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field, legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team, legal-request.legal-intake-update-draft, legal-request.delete, service-hub-message, dec.2026-10-29.people-are-lists-on-the-request]
 changed: [obj-lb-request, obj-lb-request-activity, obj-lb-request.lb-intake-create-request, obj-lb-request.lb-intake-change-status, obj-lb-request.lb-intake-route-request, obj-lb-request.lb-intake-check-details, obj-lb-request-activity.lb-intake-post-activity, obj-lb-request.follow, obj-lb-request.delete, obj-lb-request.assign, obj-lb-request.add-stakeholder, obj-lb-request.l.thread-message, obj-lb-request.f.followed, obj-lb-request.delete.t.menu-item, obj-lb-request.delete.t.no-warning, obj-lb-request.delete.t.row-item, obj-lb-request.follow.t.row-item, obj-lb-request.add-stakeholder.t.tab, obj-lb-request.delete.r.takes-the-documents-and-the-contract, obj-lb-request-activity.r.key-is-built-three-ways, obj-lb-request-activity.f.first-pass, obj-lb-request-activity.f.contract, obj-lb-request-activity.r.ordered-by-seq, obj-lb-request-activity.r.read-caps-at-200, obj-lb-request.follow.r.one-mark-for-everybody-today, obj-lb-request.lb-intake-change-status.r.a-stage-may-move-backwards, obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor, obj-lb-request.lb-intake-create-request.r.a-date-the-person-asked-for-must-be-captured, obj-lb-request.lb-intake-route-request.r.status-is-left-alone, obj-lb-request.conflict.counterparty-foreign-key, kind.obj-lb-request-type, kind.obj-lb-request-source, kind.obj-lb-request-due-source, kind.obj-lb-request-activity-kind, book.features, book.screens-part-4-requests, book.glossary, book.actors, book.goals-duties-cost, feat.intake-list, feat.intake-submit, feat.intake-triage, feat.intake-work, feat.intake-requester-view, feat.intake-documents]
 removed: []
 ```
@@ -309,57 +309,25 @@ It fires on 5 screen-text rows:
 Every new row this note adds on a `legal_*` page is under K68 from the moment it is written: if it
 names a rule that any of the 7 decisions changes, it goes in that decision's `changes` too.
 
-### 3.5 The four `ours: no-code-yet` pages: the new layer gives all four code
+### 3.5 The four `ours: no-code-yet` pages: three reach code now, Delete does not
 
-This was the open question on these pages, and the answer is yes for all four — through one
-automation and one more.
+*Corrected while the note was applied. The first draft said the new layer gave all four code; that
+was right about one page, wrong about one, and already out of date for two.*
 
-**`Legal Intake | Update Field`** (`6adca4097922217b4163b717`, thing `legal-activity`) is a single
-action that changes any one of 20 named fields, and its own input description lists them:
-
-> `"title | status | stage | assignee | urgent | due | followers | waitingOn | paper | proposedIn | governingLaw | counterpartyName | counterparty | deal | dealName | type | mainDocumentId | fields | obligations | removed (true deletes the request, false undoes it)"`
-
-- **assign** → `case 'assignee'`. It unsets the assignee when no id is given
-  (`act('unassigned this', 'assign')`), and it handles a legal-team member the tenant has no user
-  for by storing `assigneeName` alone. `obj-lb-request.assign`'s three `unknown` rules can now be
-  `today` with code quotes, and `r.unassign-is-the-same-control` is confirmed by the code.
-- **follow** → `case 'followers'`:
-  `List f = asList(value).collect { str(it) }.findAll { it }; set('followers', f); act('changed who follows this', 'field')`.
-  So following **is** per person now — `obj-lb-request.follow.r.one-mark-for-everybody-today` is
-  false and must be rewritten, and `obj-lb-request.f.followed` is superseded by
-  `legal_request.followers`. But it is a **list on the request**, not the separate record
-  `dec.2026-10-28.follower-is-a-person-row` chose. Write that as a conflict row with a question to
-  the PM. Do not quietly re-decide a one-way door the PM closed on 2026-10-28.
-- **delete** → `case 'removed'`, and the code says what it is in its own comment:
-  `// ⋯ Delete Request and the row's Delete: a soft delete the list stops showing; false is the toast's Undo`,
-  with `set('removed', rm); act(rm ? 'deleted this request' : 'restored this request', 'event')` and
-  refusals `'already deleted'` / `'not deleted'`. **This is the opposite of
-  `dec.2026-10-28.delete-is-a-hard-delete`**, a one-way door the PM closed expressly and with the
-  retention tension written into the decision page. The re-point must raise it as a `conflict` rule
-  plus a question on `q.`-shape to the PM, naming that decision and its `may_change_if`, and must
-  not rewrite the three decided delete rules to match the code. Note too that the soft delete sits
-  more easily with `dec.2026-10-29.kept-for-ever-and-only-free-text-masked` ("kept for ever and
-  nothing sweeps them away") than the hard delete did — so the PM may well take it, but they decide,
-  not us.
-
-**`Legal Intake | Change Deal Team`** (`6add009bf14ba609d4f885d9`, thing `legal-activity`) is
-add-stakeholder's code, and it is close to what the PM chose:
-`Map person = [userId: uid, name: name, title: str(p.title), side: side, by: str(me.name), at: now]`
-written to `properties.dealTeam`, with `op` of `add` or `remove`, a refusal
-`'is already on the deal team'`, a refusal when the tenant has no such user
-(`'no UnifyApps user '`), and a side of `legal` or `business`. It also unassigns the request when the
-person removed was the assignee (`// removing the assignee also unassigns the request (the prototype's rule)`).
-So the part a person plays **is** recorded (`title`, `side`), and who added them and when
-(`by`, `at`). What differs from `dec.2026-10-28.stakeholder-is-a-person-row` is the same thing as for
-follow: it is an embedded array on `legal_request`, not a record of its own. One conflict row and one
-question covers both doors; say in the question that the two decisions chose one shape together, as
-`dec.2026-10-28.follower-is-a-person-row` §3 says.
-
-The practical effect on the four pages: drop `ours: no-code-yet` from all four (R23 and R10 go from 4
-to 0), re-point each `started_from` at the new control ids once the screens page is rebuilt, and move
-each page's rules from `unknown` to `today` where the code answers them and to `conflict` where the
-code contradicts a closed door. `dec.2026-10-28.prototype-is-the-target` §3 says these four "have no
-code of any kind behind them" — that sentence is now wrong and is in this note's changed list.
+- **Assign** has code: the assignee menus call `Legal Intake | Update Field` with the `assignee`
+  field (`fe:clavia/intake/common.tsx:300 "export function useAssign()"`). It stores a user id and a
+  name, or a name alone, or clears both. Its rules are on legal-activity.legal-intake-update-field.
+- **Follow** and **Add a stakeholder** had already been carried on `main` before this note was
+  applied (LB-90 and LB-92): neither page said `ours: no-code-yet` any more. Follow writes the
+  request's `followers` list through `Legal Intake | Update Field`; the Deal Team tab calls
+  `Legal Intake | Change Deal Team`. The PM answered on 2026-10-29 that the lists are right
+  (`pm:answers.md:28 "the code is right and the two decisions change"`), and
+  dec.2026-10-29.people-are-lists-on-the-request now records that shape.
+- **Delete** has no code a person can reach. `Legal Intake | Update Field` has a `removed` case, a
+  soft delete with an Undo, but no Intake screen sends it. The PM answered that the hard delete
+  stands and the flag is the gap (`pm:answers.md:27 "the decision stands and the code is wrong"`).
+  So the delete page keeps `ours: no-code-yet`, now as legal-request.delete, and the flag is a
+  `today` rule on the field page, legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps.
 
 ### 3.6 The screens page is the biggest single piece of work
 
@@ -465,3 +433,51 @@ rewritten to name the new ids, or K57 and K68 will block.
    `status` (8 values), `pipe` (5), `handling` (3), `waitingOn` (3), `paper` (2) or `ev` (a free
    string with 11 values the automations write). Those 32 values are proposed above with the lines
    they were read from; a later agent must not add a value no file or automation holds.
+
+### 3.9 How the note was applied
+
+**Part 1 (LB-102, 2026-10-29).** The six thing pages: legal-request, legal-activity,
+legal-document and legal-comment in `part-4-requests`, legal-template in `part-3-templates` and
+legal-intake-settings in `part-9-settings`. The nine kinds pages. The four superseded kinds pages
+marked `status: removed`. The Not written rows for the platform things and the seven document
+actions, and `obj-lb-contract.lb-review-complete` in place of its stale row.
+
+**Part 2 (LB-102, after LB-103 re-exported the Legal automation files).**
+
+- Five action pages, written from the automation files as they stand:
+  legal-intake-settings.legal-intake-create-request, legal-activity.legal-intake-update-field,
+  legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team and
+  legal-request.legal-intake-update-draft. Plus legal-request.delete, a target marked
+  `ours: no-code-yet`, which carries the three decided delete rules.
+- **Two of the seven planned pages became Not written rows instead:** legal-comment.legal-intake-change-comment
+  and legal-intake-settings.update. Nothing in the app calls either automation (no screen control, no
+  callable in `app/src/data/callables.ts`), and the skill does not write an action nobody starts.
+  They are out of `added:` above for that reason.
+- The 27 decided rules on the retired pages (the 25 this note counted, plus the two decided after it
+  was written: the thread order and who may post) are written again under new ids on the new pages,
+  each quoting the same `pm:` row. The old copies are `status: removed`. Every decision that changes
+  one now names the new ids in `changes:`, and dec.2026-10-29.people-are-lists-on-the-request records
+  the answer to q.obj-lb-request-person-rows-are-arrays.
+- Eleven retired pages are `status: removed`, each saying under heading 1 what replaces it: the
+  two thing pages, the five automation pages, and also Follow, Assign, Add a stakeholder and Delete,
+  whose behaviour now lives on the new pages.
+- The screens page's action cells point at the new action ids. `obj-lb-request.l.thread-message`
+  now points at service-hub-message, a planned page in `part-1-chat`, because the inventory resolves it
+  there and K03 accepts a link only to a thing with a page.
+- `LB | contract.open_from_request` writes `legal_request.contractId`; legal-request.l.contract and
+  its Not written row say so.
+
+**Corrections to this note, found while applying it.**
+
+- §3.5 is corrected above.
+- `legal_activity.ev` is not a free string: the store declares eleven values, and `files` and
+  `requester` are not among them. `email` was missing.
+- `e-ai-agent-conversation-state` is read by `Legal Intake | Update Draft` and
+  `Legal Document | Save Version`, not by `Legal Intake | Before Turn`.
+- `mainDocumentId`, `playbookId` and `linkedTo` were given targets the code does not show; each is
+  `to: unknown` with q.legal-request-loose-ids.
+- The new layer has no In progress status. The screens show Drafting, Negotiation and Out for
+  signature as In progress, and send In progress as Drafting; the carried status rules say so.
+- `Legal Intake | Update Draft` writes `draftFiles` and `noDeal`, which the store does not declare, and
+  `deal.ownerName` where the store declares `deal.ownerUserId`.
+- The counts in §3.1 were older than `main`; on `main` K24 was already 0 before part 1.
