@@ -1,5 +1,5 @@
 {
-  "commit": "3c919a7c36261610f0cf691f182266528f4f5ccf",
+  "commit": "21c49c63ad6c7066234a9a6755934d5b543f87f9",
   "files": {
     "scripts/check_findings_folder.py": "90728527955482897818073467b6861502de94e244a550a2b194855ef8568172",
     "scripts/copy_to_app.py": "a59733ca0869ccf3724f09c6407e4b5068d128572c44d31b6a733b56755f1a02",
@@ -576,7 +576,7 @@
     "skills/write-back/templates/gap-fixed-row.json": "6bc138b2a5cfd1c67876d999aaaf9a2bb420b64dece91bc2f9a37428cb84c79b",
     "skills/write-back/templates/write-back.md": "69ef42285f9e91d9554394fca3dc9f807cf955a23455af37afa22dcdb7bafd1d",
     "skills/write-prd/CONTRACT.md": "27f22ef5529aa8bcdd453fb15a65b62c4fcba51259113636691f22679c964d98",
-    "skills/write-prd/SKILL.md": "8cb1a7533221e3de1d618d5b809603234772f829bcb57ac13243f100985b2fd7",
+    "skills/write-prd/SKILL.md": "132af5d4a204cb329f5cadd6ee1c6b8430904ea987926fb9817f840289d03e41",
     "skills/write-prd/STRUCTURE.md": "e95959dedc038d6246c9ea7b55ef88ec8612ec0540ceed02d92a21326cd106bf",
     "skills/write-prd/agents/action-page-writer.md": "751e75fee7ad2c1d38e2ef9168d519dbb639457d3e983b622f4e7956fa57a4e1",
     "skills/write-prd/agents/front-pages-writer.md": "e90a935ee21d3c54e1f6279eca569e3d018337eebcd2c787753fbcfa88cd3630",
