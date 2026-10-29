@@ -1,7 +1,7 @@
 """Shared by draft.py and check.py.
 
 It reads the four inputs of hand-to-nebula: the book (through write-prd's reader),
-tasks.md, proofs.md and the slice's change note. It also holds the Nebula facts:
+tasks.md, proofs.md and the slice's change note. It also holds the UnifyApps Headless facts:
 which agent builds which kind, which side each agent is on, and which reads each
 agent may use for its read-back.
 """
@@ -37,79 +37,79 @@ BACKEND_TEST_AGENT = plan_tasks.BACKEND_TEST_AGENT
 BACKEND_PARTS = plan_tasks.BACKEND_PARTS
 BACKEND_SETUP_WORDS = plan_tasks.BACKEND_SETUP_WORDS
 
-# ---------------------------------------------------------------- Nebula facts
-# From the Nebula plugin (3.57.0): skills/nebula-change/references/task-kinds.md.
-# Entity kind in tasks.md -> (Nebula agent, the Nebula task kind it gets by default).
+# ---------------------------------------------------------------- UnifyApps Headless facts
+# From the UnifyApps Headless plugin (3.57.0): skills/ua-change/references/task-kinds.md.
+# Entity kind in tasks.md -> (UnifyApps Headless agent, the UnifyApps Headless task kind it gets by default).
 AGENT_FOR_ENTITY = {
-    "object": ("nebula:fde-agent", "object"),
-    "record": ("nebula:fde-agent", "record"),
-    "env-variable": ("nebula:fde-agent", "env-variable"),
-    "api": ("nebula:fde-agent", "api"),
-    "connector": ("nebula:fde-agent", "connector"),
-    "governance": ("nebula:fde-agent", "governance"),
-    "automation": ("nebula:automation-agent", "automation"),
-    "ai-agent": ("nebula:agent-builder", "ai-agent"),
-    "dataset": ("nebula:agent-builder", "dataset"),
-    "metric": ("nebula:agent-builder", "metric"),
-    "experiment": ("nebula:agent-builder", "experiment"),
-    "code-app": ("nebula:code-app-agent", "code-app"),
-    "app": ("nebula:app-agent", "app"),
-    "page": ("nebula:app-agent", "page-bind"),
-    "test": ("nebula:test-author-agent", "test-scenario"),
+    "object": ("ua:fde-agent", "object"),
+    "record": ("ua:fde-agent", "record"),
+    "env-variable": ("ua:fde-agent", "env-variable"),
+    "api": ("ua:fde-agent", "api"),
+    "connector": ("ua:fde-agent", "connector"),
+    "governance": ("ua:fde-agent", "governance"),
+    "automation": ("ua:automation-agent", "automation"),
+    "ai-agent": ("ua:agent-builder", "ai-agent"),
+    "dataset": ("ua:agent-builder", "dataset"),
+    "metric": ("ua:agent-builder", "metric"),
+    "experiment": ("ua:agent-builder", "experiment"),
+    "code-app": ("ua:code-app-agent", "code-app"),
+    "app": ("ua:app-agent", "app"),
+    "page": ("ua:app-agent", "page-bind"),
+    "test": ("ua:test-author-agent", "test-scenario"),
 }
-# Every Nebula task kind each agent may get in a hand-to-nebula brief.
+# Every UnifyApps Headless task kind each agent may get in a hand-to-nebula brief.
 KINDS_OF_AGENT = {
-    "nebula:fde-agent": {"object", "record", "env-variable", "api", "connector", "governance"},
-    "nebula:automation-agent": {"automation", "automation-shell", "test-run"},
-    "nebula:agent-builder": {"ai-agent", "dataset", "metric", "experiment"},
-    "nebula:code-app-agent": {"code-app"},
-    "nebula:app-agent": {"app", "page-layout", "page-bind"},
-    "nebula:page-reviewer": {"page-review"},
-    "nebula:test-author-agent": {"test-scenario"},
+    "ua:fde-agent": {"object", "record", "env-variable", "api", "connector", "governance"},
+    "ua:automation-agent": {"automation", "automation-shell", "test-run"},
+    "ua:agent-builder": {"ai-agent", "dataset", "metric", "experiment"},
+    "ua:code-app-agent": {"code-app"},
+    "ua:app-agent": {"app", "page-layout", "page-bind"},
+    "ua:page-reviewer": {"page-review"},
+    "ua:test-author-agent": {"test-scenario"},
 }
 # Releases are not built here. release-to-test (S7) owns them.
 RELEASE_KINDS = {"deploy", "publish", "code-publish"}
 SIDE_OF_AGENT = {
-    "nebula:fde-agent": "backend",
-    "nebula:automation-agent": "backend",
-    "nebula:agent-builder": "backend",
-    "nebula:code-app-agent": "frontend",
-    "nebula:app-agent": "frontend",
-    "nebula:page-reviewer": "frontend",
-    "nebula:test-author-agent": "test",
+    "ua:fde-agent": "backend",
+    "ua:automation-agent": "backend",
+    "ua:agent-builder": "backend",
+    "ua:code-app-agent": "frontend",
+    "ua:app-agent": "frontend",
+    "ua:page-reviewer": "frontend",
+    "ua:test-author-agent": "test",
 }
 SIDES = {"backend", "frontend", "test", "move"}
 # A data move task (side move, LINE.md) is built here as a one-off that is never run: release-to-test (S7) runs it
 # after the person's answer. fde-agent builds a record fix, automation-agent a one-off automation.
-MOVE_AGENTS = {"nebula:fde-agent", "nebula:automation-agent"}
+MOVE_AGENTS = {"ua:fde-agent", "ua:automation-agent"}
 # words in a read-back that say rows were changed: a move brief must not run its move (e2e2.21)
 RAN_WORDS = re.compile(r"\b(?:moved|rewrote|rewritten|updated|deleted|changed)\s+[\d,]+\s+(?:rows|records)\b", re.I)
-# The Nebula task kind of each test agent's brief. Which agent a test goes to is plan-tasks' test_agents.
+# The UnifyApps Headless task kind of each test agent's brief. Which agent a test goes to is plan-tasks' test_agents.
 TEST_KIND_OF_AGENT = {SCREEN_TEST_AGENT: "test-scenario", BACKEND_TEST_AGENT: "test-run"}
 # The sides each agent may take a brief for. The automation agent also runs test briefs.
 SIDES_OF_AGENT = {ag: {side} for ag, side in SIDE_OF_AGENT.items()}
-SIDES_OF_AGENT["nebula:automation-agent"] = {"backend", "test", "move"}
-SIDES_OF_AGENT["nebula:fde-agent"] = {"backend", "move"}
+SIDES_OF_AGENT["ua:automation-agent"] = {"backend", "test", "move"}
+SIDES_OF_AGENT["ua:fde-agent"] = {"backend", "move"}
 # The reads each agent can make for its read-back (task-kinds.md, "The read that proves each fact").
 # A builder calls only its own tools, so a read-back that names another agent's read cannot happen.
 READS_OF_AGENT = {
-    "nebula:fde-agent": {"get_objects", "get_records", "get_api_group", "get_api", "get_client",
+    "ua:fde-agent": {"get_objects", "get_records", "get_api_group", "get_api", "get_client",
                          "get_access_profile", "get_policy", "call_api", "get_env_variables", "get_connector",
                          "get_connector_action", "get_connector_trigger", "get_connector_authentication",
                          "get_user_details", "get_team_details", "get_role_details", "list_connections",
                          "get_connection_schema"},
-    "nebula:automation-agent": {"describe_callable_workflow", "open_workflow", "search_workflows",
+    "ua:automation-agent": {"describe_callable_workflow", "open_workflow", "search_workflows",
                                 "trigger_workflow_run", "inspect_workflow_run", "get_objects", "get_records"},
-    "nebula:agent-builder": {"get_agent", "get_knowledge_sets", "get_knowledge", "check_knowledge_status",
+    "ua:agent-builder": {"get_agent", "get_knowledge_sets", "get_knowledge", "check_knowledge_status",
                              "send_test_messages", "get_dataset", "list_dataset_items", "get_metric_details",
                              "test_metric", "get_experiment_details", "check_experiment_readiness",
                              "experiment_scorecard"},
-    "nebula:code-app-agent": {"get_code_app", "get_branch_codebase", "push_code_patch", "get_code_app_settings",
+    "ua:code-app-agent": {"get_code_app", "get_branch_codebase", "push_code_patch", "get_code_app_settings",
                               "list_code_app_versions", "compare_code_versions"},
-    "nebula:app-agent": {"get_blocks", "get_page_outlines", "get_data_sources", "get_page_paths", "get_navigation",
+    "ua:app-agent": {"get_blocks", "get_page_outlines", "get_data_sources", "get_page_paths", "get_navigation",
                          "get_app_overview", "list_interface_versions", "page-shot", "get_objects", "get_records"},
-    "nebula:page-reviewer": {"shots"},
-    "nebula:test-author-agent": {"deliver_steps", "get_element"},
+    "ua:page-reviewer": {"shots"},
+    "ua:test-author-agent": {"deliver_steps", "get_element"},
 }
 # Reads that only show a test case was saved (deliver_steps is a write) or one locator: never a pass,
 # a stored row, an api reply or a run (e2e2.34). A read-back made only of these may not say the proof passed.

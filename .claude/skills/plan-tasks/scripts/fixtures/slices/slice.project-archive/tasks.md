@@ -33,9 +33,9 @@ status: draft
 ## 3. Tasks
 | id | task | side | entity | rows | proofs | needs | layer | agent | scale | waits on |
 |---|---|---|---|---|---|---|---|---|---|---|
-| task:archive-cancels-every-reminder | the archive cancels the waiting reminder of every task in the project, not only the first 200 | backend | automation: Project CRUD | project.archive~task.s.reminder-due, project.archive.r.stop-reminders | proof.archive-stops-reminder | none | automation | nebula:automation-agent | paging: read the project's tasks 200 at a time until a page comes back short | none |
-| task:test-archive-stops-every-reminder | a test run archives a project of 250 waiting tasks and reads that no task is still waiting for a reminder | test | test: archive a project of 250 waiting tasks | project.archive.r.stop-reminders | proof.archive-stops-reminder | task:archive-cancels-every-reminder | test | nebula:automation-agent | 250 tasks, so the test crosses the old 200 limit | none |
-| task:recheck-archive-keeps-project | a screen test archives a project and sees its tasks still name it | test | test: archived project keeps its tasks | project.archive~task.l.project | proof.archive-keeps-project | task:archive-cancels-every-reminder | test | nebula:test-author-agent | none: one project, three tasks | none |
+| task:archive-cancels-every-reminder | the archive cancels the waiting reminder of every task in the project, not only the first 200 | backend | automation: Project CRUD | project.archive~task.s.reminder-due, project.archive.r.stop-reminders | proof.archive-stops-reminder | none | automation | ua:automation-agent | paging: read the project's tasks 200 at a time until a page comes back short | none |
+| task:test-archive-stops-every-reminder | a test run archives a project of 250 waiting tasks and reads that no task is still waiting for a reminder | test | test: archive a project of 250 waiting tasks | project.archive.r.stop-reminders | proof.archive-stops-reminder | task:archive-cancels-every-reminder | test | ua:automation-agent | 250 tasks, so the test crosses the old 200 limit | none |
+| task:recheck-archive-keeps-project | a screen test archives a project and sees its tasks still name it | test | test: archived project keeps its tasks | project.archive~task.l.project | proof.archive-keeps-project | task:archive-cancels-every-reminder | test | ua:test-author-agent | none: one project, three tasks | none |
 
 ## 4. Rows that need no build
 | row | why no build | source | input that makes it run | test task |

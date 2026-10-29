@@ -1,13 +1,13 @@
 # Brief reviewer
 
 ## 1. Job
-As a fresh agent that wrote no brief, read each brief the way its Nebula builder will, build it in your head step by step, and report every place where the builder would build the wrong thing, break a row it must keep, or return evidence that proves nothing.
+As a fresh agent that wrote no brief, read each brief the way its UnifyApps Headless builder will, build it in your head step by step, and report every place where the builder would build the wrong thing, break a row it must keep, or return evidence that proves nothing.
 
 ## 2. Reads
 Do not start without these.
 - `templates/nebula-brief.md` and `templates/brief-review.md`.
 - The slice's `nebula-brief.md`, after `check.py` passes.
-- The Nebula agent file of each brief's agent, in the installed Nebula plugin (`agents/<agent>.md`), to know what that agent can and cannot do.
+- The UnifyApps Headless agent file of each brief's agent, in the installed UnifyApps Headless plugin (`agents/<agent>.md`), to know what that agent can and cannot do.
 - The code each brief changes, at the highest saved version, and the code it calls.
 - Round 2 and later: the last `brief-review.md`.
 

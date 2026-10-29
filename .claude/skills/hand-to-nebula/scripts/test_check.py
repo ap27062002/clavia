@@ -6,7 +6,7 @@ Run:  python3 test_check.py
 2. Each planted fault, in a temp copy, makes its check fire (and check.py exit 1).
 3. draft.py writes a brief that check.py fails only for fill marks and empty sources.
 4. draft.py refuses a task whose side does not match its entity.
-5. --results fails when a build task has no ok Nebula report; test tasks only with --after-release.
+5. --results fails when a build task has no ok UnifyApps Headless report; test tasks only with --after-release.
 6. A cases.md id is accepted; a test task goes to the agent its proof's oracle needs.
 7. With plan-tasks' columns (agent, waits on): draft.py keeps a task's waits on in its brief, a joined
    'screen, api' proof split into one task per agent passes, and H16 and H17 catch a brief that drops either.
@@ -40,8 +40,8 @@ FAULTS = [
     ("rule quoted wrong", "H05", "refuse with `already_paid` and change nothing. | check",
      "refuse with `already_paid` and log it. | check", 1),
     ("frontend task in a backend brief", "H07", "tasks: [task.1]", "tasks: [task.1, task.2]", 1),
-    ("brief names a backend agent for frontend work", "H07", "agent: nebula:code-app-agent",
-     "agent: nebula:automation-agent", 1),
+    ("brief names a backend agent for frontend work", "H07", "agent: ua:code-app-agent",
+     "agent: ua:automation-agent", 1),
     ("release in a brief", "H08", "| task.1 | automation |", "| task.1 | deploy |", 1),
     ("brief before the brief it needs", "H09", "wave: 2", "wave: 1", 1),
     ("care left out", "H10", "| lock | a payment can land", "| part-way | a payment can land", 1),
@@ -144,7 +144,7 @@ def main():
         code, out = run(DRAFT + [s, "--book", BOOK])
         t = open(os.path.join(s, "nebula-brief.md")).read() if code == 0 else ""
         c = counts(run(CHECK + [s, "--book", BOOK])[1])
-        if code != 0 or "agent: nebula:automation-agent\nside: test\nwave: 2" not in t or "| task.3 | test-run |" not in t \
+        if code != 0 or "agent: ua:automation-agent\nside: test\nwave: 2" not in t or "| task.3 | test-run |" not in t \
                 or c.get("H09") or c.get("H16") or c.get("H07"):
             fails.append("draft.py did not send a stored proof's test to the automation agent as a test run:\n" + out)
         else:
@@ -160,8 +160,8 @@ def main():
                                    "| invoice.void.r.paid-refused | new | screen, api |")
         open(p, "w").write(t)
         p = os.path.join(s, "tasks.md")
-        extra = {"task.1": "nebula:automation-agent | q.void-old-invoices", "task.2": "nebula:code-app-agent | none",
-                 "task.3": "nebula:test-author-agent | none"}
+        extra = {"task.1": "ua:automation-agent | q.void-old-invoices", "task.2": "ua:code-app-agent | none",
+                 "task.3": "ua:test-author-agent | none"}
         lines = []
         for ln in open(p).read().splitlines():
             if ln.startswith("| id |"):
@@ -174,7 +174,7 @@ def main():
                     lines.append(ln)
                     ln = ("| task.4 | A test run voids paid invoice I1 and reads already_paid back from the api | test | "
                           "test: void a paid invoice, api read-back | invoice.void.r.paid-refused | "
-                          "proof.invoice-void-paid-refused | task.1 | 1 | nebula:automation-agent | none |")
+                          "proof.invoice-void-paid-refused | task.1 | 1 | ua:automation-agent | none |")
             lines.append(ln)
         open(p, "w").write("\n".join(lines) + "\n")
         code, out = run(DRAFT + [s, "--book", BOOK])
@@ -196,7 +196,7 @@ def main():
         else:
             print("ok   H17 caught a brief that drops the answer its task waits on")
         # H16: the brief sends task.4 (the api read-back) to the UI test author, against tasks.md
-        open(bp, "w").write(t.replace("agent: nebula:automation-agent\nside: test", "agent: nebula:test-author-agent\nside: test"))
+        open(bp, "w").write(t.replace("agent: ua:automation-agent\nside: test", "agent: ua:test-author-agent\nside: test"))
         code, out = run(CHECK + [s, "--book", BOOK])
         c = counts(out)
         if code != 1 or not c.get("H16"):
@@ -256,13 +256,13 @@ def main():
         code, out = run(CHECK + [os.path.join(FIX, SLICE), "--book", BOOK, "--results", res])
         if code != 0:
             fails.append("--results: every build task ok before release must pass:\n" + out)
-        json.dump({"tasks": [{"id": "t1", "status": "ok", "readBack": ["Nebula's own id"]}]},
+        json.dump({"tasks": [{"id": "t1", "status": "ok", "readBack": ["UnifyApps Headless's own id"]}]},
                   open(os.path.join(res, "brief.2.json"), "w"))
         code, out = run(CHECK + [os.path.join(FIX, SLICE), "--book", BOOK, "--results", res])
         if code != 1 or "not a task id" not in out:
-            fails.append("--results: a report entry with Nebula's id, not our task id, must fail H15")
+            fails.append("--results: a report entry with UnifyApps Headless's id, not our task id, must fail H15")
         else:
-            print("ok   H15 caught a report entry saved with Nebula's id, not our task id")
+            print("ok   H15 caught a report entry saved with UnifyApps Headless's id, not our task id")
 
     # e2e2.34: a task that names only one ripple row builds the holder side, so its brief carries only the
     # action's rows at that holder (report-runner brief carried 36 keep rows; 441k file)

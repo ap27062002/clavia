@@ -30,4 +30,4 @@ None: no stored row changes shape; the 1,240 queued reminders wait for q.project
 ## 5. Run log
 | when | brief | agent | result | report |
 |---|---|---|---|---|
-| 2026-01-22 09:40 | rb.1 | nebula:automation-agent | ok | release/rb.1.json |
+| 2026-01-22 09:40 | rb.1 | ua:automation-agent | ok | release/rb.1.json |

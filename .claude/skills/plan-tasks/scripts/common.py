@@ -4,7 +4,7 @@ It reuses three readers and never reads a book page or a cases file itself:
 - write-prd's book reader (parse.py, ids.py, md.py), for the book;
 - decide-cases' reader (read_cases, read_change), for cases.md and chg.md;
 - scan-gaps' source reader (aliases, quote_found), for inventory.json and code quotes.
-It holds the shape of tasks.md, the layers, the Nebula agent of each layer and the size sum.
+It holds the shape of tasks.md, the layers, the UnifyApps Headless agent of each layer and the size sum.
 It is also the one home of the rule that picks a proof's test agent (test_agents). hand-to-nebula imports it.
 """
 import importlib.util
@@ -51,17 +51,17 @@ LAYERS = BUILD_LAYERS + ["data move", "test"]
 # side, by layer (LINE.md, S5 tasks.md): backend, frontend, test or move, never two.
 # A data move has its own side: S6 builds the one-off but never runs it; only S7 runs it (e2e2.21).
 SIDE = {"object": "backend", "automation": "backend", "data move": "move", "page": "frontend", "test": "test"}
-# entity kinds each layer may use, and the Nebula agent of each kind.
+# entity kinds each layer may use, and the UnifyApps Headless agent of each kind.
 # The kind -> agent pairs match hand-to-nebula's scripts/common.py, so its briefs go to the same agent.
 KINDS = {"object": ["object"], "automation": ["automation"], "page": ["code-app", "app", "page"],
          "data move": ["record", "automation"], "test": ["test"]}
-AGENT_OF_KIND = {"object": "nebula:fde-agent", "record": "nebula:fde-agent",
-                 "automation": "nebula:automation-agent", "code-app": "nebula:code-app-agent",
-                 "app": "nebula:app-agent", "page": "nebula:app-agent", "test": "nebula:test-author-agent"}
+AGENT_OF_KIND = {"object": "ua:fde-agent", "record": "ua:fde-agent",
+                 "automation": "ua:automation-agent", "code-app": "ua:code-app-agent",
+                 "app": "ua:app-agent", "page": "ua:app-agent", "test": "ua:test-author-agent"}
 # Which agent runs a proof's test (test_agents below). This is the one home of the rule.
 # hand-to-nebula imports it. The UI test author drives the screen; the automation agent does a test run.
-SCREEN_TEST_AGENT = "nebula:test-author-agent"
-BACKEND_TEST_AGENT = "nebula:automation-agent"
+SCREEN_TEST_AGENT = "ua:test-author-agent"
+BACKEND_TEST_AGENT = "ua:automation-agent"
 ORACLE_PARTS = ["screen", "stored", "api", "run"]
 # the oracle parts only a backend test run can read: the store, a backend call, a run
 BACKEND_PARTS = {"stored", "api", "run"}

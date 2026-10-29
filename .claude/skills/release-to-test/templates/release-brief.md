@@ -5,12 +5,12 @@ slice: slice.<thing>-<slug>
 status: draft
 ---
 <!-- TEMPLATE for <book>-work/slices/<slice-id>/release-brief.md, written by the release writer.
-     One "## rb.<n> · <title>" heading per Nebula agent call; no other ## headings.
+     One "## rb.<n> · <title>" heading per UnifyApps Headless agent call; no other ## headings.
      Send one brief, save its report as release/<rb id>.json, read it, then send the next.
      Rules check.py enforces:
-     - agent: nebula:fde-agent (counts, record edits, object changes), nebula:automation-agent (deploys,
-       test runs, one-off move automations), nebula:code-app-agent (code-publish, restore),
-       nebula:app-agent (publish), nebula:agent-builder (publish an AI agent).
+     - agent: ua:fde-agent (counts, record edits, object changes), ua:automation-agent (deploys,
+       test runs, one-off move automations), ua:code-app-agent (code-publish, restore),
+       ua:app-agent (publish), ua:agent-builder (publish an AI agent).
      - tenant: the same host as release.md's released_to. Never a production tenant.
      - runs: the run ids of release.md section 5 this call makes. Each run's report is this brief's file.
      - writes: no only when every run is a count or a dry run.
@@ -21,14 +21,14 @@ status: draft
 
 # Release briefs: slice.<thing>-<slug>
 
-One ## heading per Nebula agent call, in run order. Send one, read its report, then send the next.
+One ## heading per UnifyApps Headless agent call, in run order. Send one, read its report, then send the next.
 
 <!-- EXAMPLE brief below. -->
 ## rb.1 · Count the old events and dry-run the move
 
 ```release-brief
 id: rb.1
-agent: nebula:fde-agent
+agent: ua:fde-agent
 tenant: test.tasks.example
 runs: [r1, r2]
 writes: no

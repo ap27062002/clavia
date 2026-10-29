@@ -5,7 +5,7 @@
 files, many of them other people's automations) so a batch's own export update has to be picked
 out by hand. `nebula entity read <kind> <id1>,<id2>` reads only the ids you name, through the
 same `cacheEntity` writer `solution refresh` uses: same file name `<id>_<version>.json`, same
-keys. It also writes to the tenant: `entity read`'s `linkRefs` step (Nebula's
+keys. It also writes to the tenant: `entity read`'s `linkRefs` step (UnifyApps Headless's
 `entity-cache.mjs`) creates, or updates, a `solution_linked_assets` record for every id named,
 so an id not yet linked to this solution gets added to it. Locally that is mirrored as one
 `records/assets/<id>.json` link row per item. Besides the item's own export and that one link
@@ -19,7 +19,7 @@ app, page, code-app) or as a plain id. A plain id's kind is found by looking for
 or in more than one, stops the run before any read (never a guess).
 
 Ids are grouped by kind and each kind is read in one `entity read <kind> <ids>` call, run from
-`<backend>/` (the Nebula CLI session is bound to that folder, see skills/dev-loop/SKILL.md). Then
+`<backend>/` (the UnifyApps Headless CLI session is bound to that folder, see skills/dev-loop/SKILL.md). Then
 the same two fix-ups dev-loop already runs after any sync: `one_version.py --fix` (keep the
 highest version per item -- it cleans every item under `<backend>/entities`, not only this
 batch's ids, which this script's output says plainly) and `repoint_quotes.py --fix --scope
@@ -80,7 +80,7 @@ import settings  # noqa: E402
 _S = settings.load()
 ROOT = str(_S.repo_root)
 
-# CLI kind -> the folder name Nebula's cacheEntity writes under <backend>/entities/.
+# CLI kind -> the folder name UnifyApps Headless's cacheEntity writes under <backend>/entities/.
 KIND_FOLDER = {
     "object": "ENTITY_TYPE",
     "automation": "WORKFLOW_DEFINITION",
@@ -112,7 +112,7 @@ def run_command(args, cwd):
 def find_nebula_mjs():
     folder = _S.get("nebula.scripts")
     if not folder:
-        raise SystemExit("sync_items: Nebula's nebula.mjs not found; set NEBULA_SCRIPTS "
+        raise SystemExit("sync_items: UnifyApps Headless's nebula.mjs not found; set NEBULA_SCRIPTS "
                          "or `nebula.scripts` in product-book.json to the folder that holds it")
     return os.path.join(os.path.expanduser(folder), "nebula.mjs")
 

@@ -53,7 +53,7 @@ Similar misses: 3 found, 1 fixed, 0 a question, 2 rejected, 0 still open ([simil
 
 Archiving a project now stops its reminders. The reminder job looks at the project just before each send, so a project archived while the job runs sends nothing. Tasks stay as they were. One old proof failed: a task in a live project got 2 emails.
 
-Book rows: 1 added, 1 changed, 0 removed ([chg.md](chg.md)). Tasks: 2 ([tasks.md](tasks.md)). Nebula briefs: 1 ([nebula-brief.md](nebula-brief.md)).
+Book rows: 1 added, 1 changed, 0 removed ([chg.md](chg.md)). Tasks: 2 ([tasks.md](tasks.md)). UnifyApps Headless briefs: 1 ([nebula-brief.md](nebula-brief.md)).
 
 | row | change |
 |---|---|

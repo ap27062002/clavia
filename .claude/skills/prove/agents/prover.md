@@ -13,12 +13,12 @@ Do not start without these.
 - `<slice-dir>/cases.md` and `chg.md`: the rows the change touches, and the rule ids it adds.
 - The book pages of each rule a proof names. Open the rule block and its examples.
 - The book's `proofs.md` rows of the old proofs: their setup, and the Test Studio case id of each old screen proof.
-- Nebula tools, loaded with ToolSearch:
+- UnifyApps Headless tools, loaded with ToolSearch:
   - stored rows: `get_records` on the `object` server (`limit: 1` gives a count in `total`);
   - automation runs: `trigger_workflow_run` with `runType: "workflow_test"`, then `inspect_workflow_run` on the `automation-code` server;
   - screen: the Test Studio reads on the `app-testing` server (`get_test_suite_execution`, `fetch_test_case_last_execution`, `fetch_execution_failure_reasons`, `get_artifact_content`).
 
-You must not have written any Nebula brief, task or build of this slice. If you did, stop and say so.
+You must not have written any UnifyApps Headless brief, task or build of this slice. If you did, stop and say so.
 
 ## 3. Method
 1. **Check the lock line.** Read section 1 of `proof-results.md`. Every row must say `match` or `changed-with-reason`. If one does not, stop. Never run a proof whose lock is broken.
@@ -26,7 +26,7 @@ You must not have written any Nebula brief, task or build of this slice. If you 
 3. **Make the setup with your own test data.** Give every record a name with this run in it (for example `Lead Router p1-1018`). Never use a record a person made. Never count rows in a shared table.
 4. **Run `api` and `run` proofs yourself.** A `workflow_test` run executes the saved draft on the test tenant. It may write. Only run writes the proof's setup or action names. If a run would send to a real person, stop: that proof is `not-run` until the person says yes.
 5. **Read every effect back on its own surface.** A run that answered `COMPLETED` proves the run returned. For a `stored` oracle, read the rows with `get_records`. For a `screen` oracle, read the Test Studio execution. Write one evidence block per read (`templates/evidence.md`) into the file the result row names, `evidence/r<round>-<proof slug>.md`.
-6. **Screen proofs go through Test Studio.** Write one scenario per screen proof into `<slice-dir>/screen-scenarios.md`: the proof id, the setup, the action and the expected words, copied unchanged. Return them to the main session. It runs `/nebula:app-test-author-run` and the suite, then gives you case ids and execution ids. Read each execution and write the evidence.
+6. **Screen proofs go through Test Studio.** Write one scenario per screen proof into `<slice-dir>/screen-scenarios.md`: the proof id, the setup, the action and the expected words, copied unchanged. Return them to the main session. It runs `/ua:app-test-create-loop` and the suite, then gives you case ids and execution ids. Read each execution and write the evidence.
 7. **Decide each result from the evidence alone.**
    - `pass`: every line of `expected` is seen, for every oracle.
    - `fail`: one line of `expected` is not seen, or the opposite is seen. Name the one rule whose "shall" the evidence breaks. Follow the chain: if an earlier rule's failure caused it, name the earlier rule. Write `bug: bug.<slug>: <what is wrong>` in one line.

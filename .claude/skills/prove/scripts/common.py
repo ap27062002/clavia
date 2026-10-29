@@ -41,7 +41,7 @@ VERDICTS = ["agree", "disagree"]
 CASE_SECTIONS = ("3.", "4.", "5.", "6.", "7.")   # cases.md sections whose rows can reach old rules
 
 # Which read tools can show each oracle. "api" is any reply, so any tool may show it.
-# Nebula tool names: object (get_records), automation-code (trigger_workflow_run ...),
+# UnifyApps Headless tool names: object (get_records), automation-code (trigger_workflow_run ...),
 # app-testing (run_test_suite ...), and the browser wrapper of app-verify (snapshot).
 ORACLE_TOOLS = {
     "stored": {"get_records", "get_objects", "search"},
