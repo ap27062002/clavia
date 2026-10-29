@@ -3037,6 +3037,10 @@ body[data-bare] .br-pane { display: none; }
 .rqd-v.is-edit:hover { background: #F6F5F2; }
 .rqd-v.is-edit:focus { background: var(--surface); box-shadow: 0 0 0 1px #DDD8D0, 0 0 0 4px rgba(20,20,19,.04); }
 .rqd-v.is-edit:empty::before { content: attr(data-empty); color: var(--text-faint); }
+/* The due-date input on the Details tab (LB-125). Scoped under .rqd-v so it cannot reach
+   the ask bar's own .mt-ask-in, which is full-width by design; here it sits in a detail
+   cell and must only be as wide as a date. */
+.rqd-v .rqd-date { width: auto; min-width: 0; padding: 3px 8px; font-size: 13.5px; }
 .rqd-pri { display: inline-flex; align-items: center; gap: 7px; vertical-align: top; }
 .rqd-pri::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #CFCAC2; }
 .rqd-pri.is-urgent::before { background: #D2332B; }
@@ -4721,3 +4725,65 @@ body[data-bare] .br-pane { display: none; }
 @media (max-width: 560px) {
   .rqcv .rqv .rqd-c { grid-template-columns: 1fr; align-items: start; gap: 1px; padding: 6px 0; }
 }
+
+/* ---- the picker shells (shared/Menus.tsx): pbWaysMenu and the mx-ap people card,
+   from playbooks.css and modules.css ---- */
+.pb-ways { width: 340px; padding: 6px; }
+.pb-way { appearance: none; border: 0; background: none; cursor: pointer; text-align: left; width: 100%; display: flex; align-items: flex-start; gap: 12px; font: inherit; color: var(--text); padding: 10px 10px 11px; border-radius: 9px; outline: 0; transition: background var(--fast) var(--ease); }
+.pb-way:hover, .pb-way:focus-visible { background: var(--tint); }
+.pb-way-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--bg-sunk); color: var(--text-soft); transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--base) var(--ease-out); }
+.pb-way-ic svg { width: 17px; height: 17px; display: block; }
+.pb-way-ic .ico { width: 17px; height: 17px; }
+.pb-way[data-way="ai"] .pb-way-ic { background: #E6EFE9; }
+.pb-way-quill { width: 24px; height: 24px; }
+.pb-way-quill svg { width: 24px; height: 24px; }
+.pb-way:hover .pb-way-ic, .pb-way:focus-visible .pb-way-ic { background: #EAE6DF; color: var(--text); }
+.pb-way[data-way="ai"]:hover .pb-way-ic, .pb-way[data-way="ai"]:focus-visible .pb-way-ic { background: #DAE8DF; }
+.pb-way-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
+.pb-way-n { font-size: 13.5px; font-weight: 550; }
+.pb-way-d { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+.pb-ways--sm { width: auto; min-width: 176px; padding: 5px; }
+.pb-ways--sm .pb-way { align-items: center; gap: 9px; padding: 7px 12px 7px 9px; border-radius: 7px; }
+.pb-ways--sm .pb-way-ic, .pb-ways--sm .pb-way:hover .pb-way-ic, .pb-ways--sm .pb-way:focus-visible .pb-way-ic { width: 16px; height: 16px; border-radius: 0; background: none; }
+.pb-ways--sm .pb-way-ic svg { width: 15px; height: 15px; }
+.pb-ways--sm .pb-way-t { gap: 0; padding-top: 0; }
+.pb-ways--sm .pb-way-n { font-size: 13px; font-weight: 400; white-space: nowrap; }
+.pb-way-sec { padding: 9px 10px 4px; font-size: 11.5px; color: var(--text-faint); }
+.pb-way-tick { margin-left: auto; padding-left: 14px; width: 13px; height: 13px; color: var(--text-soft); box-sizing: content-box; }
+.pb-way-tick svg { width: 13px; height: 13px; display: block; }
+.pb-ways--sm .pb-way-ic .ic, .pb-ways--sm .pb-way-ic .ic-brand { width: 15px; height: 15px; }
+.mx-ap { position: fixed; z-index: 170; width: 300px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 18px 44px -16px rgba(20,20,19,.3); overflow: hidden; animation: pbDlgIn 180ms var(--pb-open) backwards; }
+.mx-ap-head { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.mx-ap-glass { display: grid; flex: none; width: 15px; height: 15px; color: var(--text-faint); }
+.mx-ap-glass svg { width: 15px; height: 15px; }
+.mx-ap-q { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); padding: 0; }
+.mx-ap-q::placeholder { color: var(--text-faint); }
+.mx-ap-list { max-height: 312px; overflow-y: auto; padding: 4px; }
+.mx-ap-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.mx-ap-row.is-at { background: var(--tint); }
+.mx-ap-av { width: 28px !important; height: 28px !important; flex: none; }
+.mx-ap-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.mx-ap-n { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-ap-you { flex: none; font-size: 10.5px; padding: 1px 5px; border-radius: 4px; background: #EEECE7; color: var(--text-soft); }
+.mx-ap-r { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-ap-load { flex: none; font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mx-ap-tick { flex: none; display: grid; width: 14px; height: 14px; color: var(--rail-bg); }
+.mx-ap-tick svg { width: 14px; height: 14px; }
+.mx-ap-none { padding: 18px 12px; font-size: 13px; color: var(--text-faint); text-align: center; }
+.mx-ap-foot { padding: 4px; border-top: 1px solid var(--line); }
+.mx-ap-foot[hidden] { display: none; }
+.mx-ap-remove { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.mx-ap-remove:hover { background: var(--tint); color: #B4483C; }
+.mx-ap-remove span { display: grid; width: 14px; height: 14px; }
+.mx-ap-remove svg { width: 14px; height: 14px; }
+.mx-ap-row { min-height: 38px; }
+.mx-ap-av { width: 24px !important; height: 24px !important; }
+.mx-ap-why { font-size: 12px; color: var(--text-faint); }
+.mx-ap-row.mx-ap-after { position: relative; margin-top: 9px; }
+.mx-ap-row.mx-ap-after::before { content: ''; position: absolute; left: 8px; right: 8px; top: -5px; height: 1px; background: #F0EDE8; }
+/* port: rows light on hover and focus (the prototype tracks the pointer in script), the
+   one who has it is greyed and not offered again, and a bare trigger keeps its own box */
+.mx-ap-row:not(:disabled):hover, .mx-ap-row:focus-visible { background: var(--tint); outline: 0; }
+.mx-ap-row:disabled { cursor: default; }
+.mx-ap-row:disabled .mx-ap-n { color: var(--text-faint); }
+.cv-bare { appearance: none; border: 0; padding: 0; margin: 0; background: none; font: inherit; color: inherit; cursor: pointer; }

@@ -30,12 +30,15 @@ import { Tile } from '@/clavia/shared/cells'
 import {
   AssigneeButton,
   Due,
+  DueField,
+  FieldPicker,
   FollowButton,
   StatusButton,
   daysUntil,
   dueSourceSaid,
   isOpen,
   statusOf,
+  useEditField,
 } from '@/clavia/intake/common'
 import {
   ENTITY,
@@ -52,6 +55,7 @@ import {
   memberName,
   toIso,
   toLegalFile,
+  toLegalType,
   useAddLegalDocument,
   useAddRequestNote,
   useChangeDealTeam,
@@ -371,6 +375,10 @@ export default function RequestPage() {
     )
   }, [index.members, r?.deal_team])
 
+  // Editing the Details fields (LB-125). One hook for every field, so every change writes
+  // its Activity line the same way and a failure reads the automation's own words.
+  const { set: setField, isPending: editing } = useEditField()
+
   // Re-route (LB-87). Nothing re-routed a request before this: LB-72 retired
   // `route_request` and the request's own menu offered nothing in its place.
   const { routeRequest, isPending: routing } = useRouteRequest()
@@ -579,10 +587,45 @@ export default function RequestPage() {
       <section className="rqv">
         <h3 className="rqv-h">Request</h3>
         <div className="rqv-rows">
-          {cell('Type', labelOf(REQUEST_TYPE_LABEL, r.type) || null)}
-          {cell('Status', labelOf(REQUEST_STATUS_LABEL, status))}
+          {/* EDITABLE (LB-125). Every control below writes through Legal Intake | Update
+              Field, so each change also lands in Activity saying who made it. Only the
+              fields that automation accepts are editable — the rest stay read-only, and the
+              ones a person might expect to edit say why just below. */}
+          {cell(
+            'Type',
+            <FieldPicker
+              value={r.type}
+              options={Object.entries(REQUEST_TYPE_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Set a type"
+              onPick={(code) =>
+                void setField(r, 'type', toLegalType(code) ?? code, `Type is ${labelOf(REQUEST_TYPE_LABEL, code)}`)
+              }
+            />,
+          )}
+          {cell('Status', <StatusButton r={r} index={index} chev />)}
+          {/* NOT editable yet, deliberately. `legal_request.stage` is an INTEGER index into
+              the request's `pipe`, while this screen and the book both speak in named rungs,
+              and the two ladders do not line up — the book models 9 names plus a separate
+              index, and the status alphabet is 4 in the book against 8 in the store. Offering
+              a picker here would mean guessing which rung an index means, and a wrong guess
+              writes a real request into the wrong stage. LB-88 settles the model first. */}
           {cell('Stage', labelOf(REQUEST_STAGE_LABEL, r.stage) || null)}
-          {cell('Priority', r.urgent ? 'Urgent' : 'Normal')}
+          {cell(
+            'Priority',
+            <FieldPicker
+              value={r.urgent ? 'urgent' : 'normal'}
+              options={[
+                { code: 'normal', label: 'Normal' },
+                { code: 'urgent', label: 'Urgent' },
+              ]}
+              disabled={editing}
+              onPick={(code) =>
+                // a BOOLEAN on the automation side — never the string 'true'
+                void setField(r, 'urgent', code === 'urgent', code === 'urgent' ? 'Marked urgent' : 'Back to normal priority')
+              }
+            />,
+          )}
           {cell(
             'Due',
             longDate(r.due) ? (
@@ -602,10 +645,40 @@ export default function RequestPage() {
               </span>
             ) : null,
           )}
+          {/* The date itself is editable; the "in 4 days" reading above stays as the quick
+              read. Setting it by hand makes `due_source` a hand-set date rather than a rule's
+              — which is why the row below is worth keeping beside it. */}
+          {cell(
+            'Change the due date',
+            <DueField
+              due={r.due}
+              disabled={editing}
+              onPick={(epochMs) =>
+                void setField(r, 'due', epochMs, `Due ${longDate(epochMs) ?? 'date set'}`)
+              }
+            />,
+          )}
           {cell('Where the date came from', dueSourceSaid(r.due_source))}
-          {cell('Assignee', who(assignee))}
+          {cell('Assignee', <AssigneeButton r={r} index={index} />)}
+          {/* Read-only: `handling` is not one of the fields Update Field accepts, so there
+              is no way to write it from here. It is set by routing — "Run the routing rules
+              again" on the menu above is how it changes. */}
           {cell('Handled by', labelOf(HANDLING_LABEL, r.handling) || null)}
-          {cell('Waiting on', r.waiting_on ? labelOf(WAITING_ON_LABEL, r.waiting_on) : null)}
+          {cell(
+            'Waiting on',
+            <FieldPicker
+              value={r.waiting_on}
+              options={Object.entries(WAITING_ON_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Nobody"
+              // Clearing is a real state here — a request stops waiting on anyone — which is
+              // why this picker offers it and the others do not.
+              onClear={() => void setField(r, 'waitingOn', '', 'No longer waiting on anyone')}
+              onPick={(code) =>
+                void setField(r, 'waitingOn', code, `Waiting on ${labelOf(WAITING_ON_LABEL, code).toLowerCase()}`)
+              }
+            />,
+          )}
           {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined))}
           {cell('Submitted on', longDate(r.created_at))}
           {cell('Came in on', r.source_where ? `${labelOf(SOURCE_LABEL, r.source)} · ${r.source_where}` : labelOf(SOURCE_LABEL, r.source) || null)}
