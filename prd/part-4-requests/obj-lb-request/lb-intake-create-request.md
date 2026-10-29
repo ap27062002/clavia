@@ -215,7 +215,7 @@ examples: [obj-lb-request.lb-intake-create-request.x.a-date-asked-for-is-kept]
 proofs: []
 sources:
   - pm:answers.md:11 "a phrase like next week is resolved to a definite working day when the request is submitted"
-  - fe:clavia/intake/RequestForm.tsx:137 "Create Request decides the number and the due date"
+  - fe:clavia/intake/RequestForm.tsx:132 "Create Request decides the number"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
