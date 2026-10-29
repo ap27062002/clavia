@@ -1,0 +1,726 @@
+---
+id: obj-lb-request-activity.lb-intake-post-activity
+kind: action
+thing: obj-lb-request-activity
+verb: create
+title: Post a reply, a comment or an internal note on a request
+who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.clavia]
+started_from: [screen.request-page.say-send, screen.request-page.say-box, screen.requester-portal.send-answer]
+started_by: []
+touches: [obj-lb-request-activity.l.request, obj-lb-request-activity.l.who]
+writes_fields: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.request, obj-lb-request-activity.f.seq, obj-lb-request-activity.f.kind, obj-lb-request-activity.f.what, obj-lb-request-activity.f.who, obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.message-subject, obj-lb-request-activity.f.via, obj-lb-request-activity.f.to-name, obj-lb-request-activity.f.links, obj-lb-request-activity.f.at, obj-lb-request-activity.f.portal, obj-lb-request.f.updated-at]
+writes_history: [kind.obj-lb-request-activity-kind.reply, kind.obj-lb-request-activity-kind.comment, kind.obj-lb-request-activity-kind.note]
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Post a reply, a comment or an internal note on a request
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/obj-lb-request-activity-lb-intake-post-activity.md](../../answers/obj-lb-request-activity-lb-intake-post-activity.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+A lawyer picks one of three things to say on a request — a reply the person who asked will
+read, a comment for legal, or an internal note — types it and sends it; the person who asked
+can do the same from their own view of the request, where the only thing they can post is a
+reply. Either way one activity row is added to the request's timeline and the request is
+stamped as updated. Nothing is sent anywhere outside the app.
+
+The automation behind it is `LB | intake.post_activity`, at saved version 1
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:161`). One run writes two
+stored things: the new row, and obj-lb-request.f.updated-at on the request it sits on. That is
+why this page answers the `part-done` case as well as the other five.
+
+**What "today" means on this page, and what the deployment note adds.** Version 1 is the version that is live: the export says so at `be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25`, where `workflowVersion` is 1, matching the saved version at `:6`. (The `deployedVersion` at `:17` is a count of deployments, not a version of the workflow — on the creation automation it reads lower than the live workflow version, which is what gives it away.) So a `today` rule on this page means what the running definition does, not what some older copy of it did.
+
+The deployment note beside it is still worth reading, because it says what the last change to this automation was for: ticket LB-50 — the author is resolved from the signed-in user rather than taken from the caller's input, the run refuses without writing when that person may not act on the request, and `who_member_key` becomes an admin-only override (`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22`). All three are in the node graph this page is written from — the resolve call at `:492`, the refusal branch at `:581`, and the override path quoted on obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member — so the note and the definition agree, and the two rules that carry them are the newest behaviour of the automation and not a leftover.
+
+## 2. Rules
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row · One post, one row on the timeline
+**When** a person sends something from a request composer or from the requester view, **the system shall** add exactly one activity row to that request with the chosen kind, the words as typed, the next order number and the server's own clock, and shall then stamp the request as updated.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row
+ears: event
+uses: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.seq, obj-lb-request-activity.f.what, obj-lb-request-activity.f.message-body, obj-lb-request-activity.f.at, obj-lb-request.f.updated-at]
+cases: [time]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:931 "Write the activity"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:955 "properties.updated_at"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note could be posted — superseded
+**If** the kind asked for is not reply, comment or note, **then the system shall** refuse and write nothing, and shall say that the other kinds are written by the automations that cause them. That is what `LB | intake.post_activity` does, and it is **no longer what any composer calls**, under chg.2026-10-29.intake-moves-to-legal-objects, where the PM decided on 2026-10-29 to document both layers and mark one superseded. The automation is still on disk at the version cited; LB-72 stopped calling it and LB-74 deletes it (`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds
+ears: unwanted
+uses: [obj-lb-request-activity.c.postable-kind, obj-lb-request-activity.f.kind]
+cases: []
+states: []
+status: removed
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.only-three-kinds]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "cannot be posted from the composer"
+  - fe:data/intakeActions.ts:339 "Those are the only two kinds the automation knows"
+```
+
+**Why this is removed and not re-cited: it is wrong twice over against the code that runs.** The
+composer now calls `Legal Intake | Add Note`, which knows **two** kinds and not three — comment is
+gone, and the wrapper takes `reply` or `note` only
+(`fe:data/intakeActions.ts:348 "kind: 'reply' | 'note'"`, and the composer offers just those two,
+`fe:clavia/intake/RequestPage.tsx:144 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
+refused for being an unknown kind: the run asks one question of it and treats everything that is not
+a reply as a note
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"`),
+so a kind outside the two is written silently rather than refused. Its only refusal is an empty note
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`). The closed
+list this rule rests on, obj-lb-request-activity.c.postable-kind, belongs to the superseded layer
+with it; what the new layer's values are is kind.legal-activity-ev, which this run does not write.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.needs-a-request-and-words · A post needs a request, a kind and some words
+**If** the request number, the kind or the body is missing or is only spaces, **then the system shall** refuse and write nothing, naming the one that is missing.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.needs-a-request-and-words
+ears: unwanted
+uses: [obj-lb-request-activity.f.message-body]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "body is required."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "request_key is required."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:475 "Report the bad input"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel · An unknown channel is refused
+**If** a channel is given for the post and it is not one of teams, slack, outlook, gmail, jira, servicenow or salesforce, **then the system shall** refuse and write nothing, listing the seven it accepts.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel
+ears: unwanted
+uses: [obj-lb-request-activity.f.via]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_VIA = ['teams', 'slack'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "is not allowed. Use one of"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.unknown-request-writes-nothing · No such request, nothing written
+**If** no request carries the number given, **then the system shall** refuse, say so with that number, and leave the store untouched.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.unknown-request-writes-nothing
+ears: unwanted
+uses: [obj-lb-request-activity.l.request]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "No request found with request_key"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:880 "Report it without writing"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member · The row is recorded as the person signed in
+**The system shall** record every post as the member it resolves from the signed-in user, copying that member's own full name onto the row, and shall treat the member handed in by the caller as an override only an admin may use.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member
+ears: ubiquitous
+uses: [obj-lb-request-activity.f.who, obj-lb-request-activity.f.who-label]
+cases: [who-may]
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:492 "6ae1ad46c683b83e43c3378f"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:910 "n_pb8ew.outputs.result.who"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:497 "n_ql5ty.outputs.result.who_member_key"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request could not post on it — superseded
+**If** the person signed in may not act on the request (obj-lb-request.c.may-touch), **then the system shall** refuse without writing anything, and shall report back which member it decided they were. That is what `LB | intake.post_activity` does, and it is **no longer what any composer calls**, under chg.2026-10-29.intake-moves-to-legal-objects.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act
+ears: unwanted
+uses: [obj-lb-request.c.may-touch]
+cases: [who-may]
+states: []
+status: removed
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.refuses-who-may-not-act]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:581 "Refuse without writing anything"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:533 "n_6779w.outputs.may_act"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
+```
+
+**Why this is removed: the layer that replaced it makes no such check.** `Legal Intake | Add Note` is
+seven nodes — work out the row, ask whether there is anything to post, write it, stamp the request,
+answer — and the only question it asks before writing is whether there are any words:
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`. It never reads
+the request it is posting on, so it cannot ask who may touch it, and obj-lb-request.c.may-touch is
+tested nowhere in it. The author is not refused but simply overwritten: the run takes the signed-in
+user from the platform and ignores any actor the caller passes
+(`fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"`), which is the half of the old
+behaviour that survived — see obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member.
+So a person who may not act on a request is no longer stopped from posting on it by this automation.
+**That is a widening of what the old layer allowed, and no rule in this book covers it**, because the
+page that would is legal-activity.legal-intake-add-note, an added row of
+chg.2026-10-29.intake-moves-to-legal-objects that this run does not write.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
+**When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind
+ears: event
+uses: [obj-lb-request-activity.f.portal, obj-lb-request-activity.c.requester-may-see]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:920 "n_pb8ew.outputs.result.portal"
+  - fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)"
+```
+
+**What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md:24 "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row · The requester view reads the whole timeline and hides most of it in the browser
+**While** the requester view of a request is open, **the system shall** read that request's rows with no condition on the flag — every one of them, up to the 200 the read is capped at (obj-lb-request-activity.r.read-caps-at-200) — and keep the unmarked rows off the page in the browser, so a comment and an internal note are sent to the browser of whoever opens that view and are only hidden there.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row
+ears: state
+uses: [obj-lb-request-activity.c.requester-may-see, obj-lb-request-activity.f.portal, obj-lb-request-activity.r.read-caps-at-200]
+cases: [outside]
+states: []
+status: today
+decision: none
+questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-every-row]
+proofs: []
+sources:
+  - fe:clavia/intake/RequesterPortal.tsx:50 "useRequestActivity(r?.id)"
+  - fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'"
+  - fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)"
+```
+
+**This rule survived the re-point unchanged, and that is the finding.** The read moved objects and
+kept its shape: `useRequestActivity` now reads `legal_activity`, and its only condition is still the
+request — there is no condition on the flag, so every row of the request is sent to the browser of
+whoever opens the requester view, capped at 200. The flag itself is now worked out in the browser too,
+from the stored `internal` field the automations write
+(`fe:data/intakeRecords.ts:849 "portal: row.internal === false"`), and the requester view still drops
+the unmarked rows after they have arrived (`:84` above). The new screen says so in its own words:
+`fe:clavia/intake/RequesterPortal.tsx:7 "every legal activity row the automations"`. So
+q.obj-lb-request-activity-portal-is-the-only-boundary is **not** closed by LB-72 — the boundary is
+still browser-side on the new layer, and the question carries over to legal-activity with the same
+recommended option.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number was read and then added to, so two posts could collide — superseded
+**When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment named ticket LB-52 as the open fix; nothing that ran named it, so the ticket was the comment's word, not the code's. What made the collision harmless here and not elsewhere was the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which was not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one
+ears: event
+uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.activity-key, obj-lb-request-activity.r.key-is-built-three-ways]
+cases: [same-time]
+states: []
+status: removed
+decision: none
+questions: [q.obj-lb-request-activity-seq-collides]
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.seq-is-max-plus-one]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:683 "Read the highest activity seq on this request"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "seq allocation and duplicate retry removed"
+```
+
+**Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
+no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
+platform id as its key and composes nothing
+(`fe:data/intakeRecords.ts:830 "activity_key: row.id"`). That the allocation itself is gone is not an
+absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
+sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
+the same words on `LB | review.decide_clause`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:23 "seq allocation and duplicate retry removed"`)
+and on `LB | review.complete`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:23 "seq allocation and duplicate retry removed"`).
+
+**So LB-52 is answered by deletion, not by a fix, and q.obj-lb-request-activity-seq-collides loses
+its subject.** Two posts landing together can no longer share a number because there is no number.
+What orders the timeline instead is the clock and the row id, which is
+obj-lb-request-activity.r.ordered-by-seq's own supersession — read it there. The question stays open
+on this page as the record of what was asked; **nobody should answer it against the new layer**,
+where the mechanism it offers (a unique index on request and order number) has nothing to index.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
+**When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward
+ears: event
+uses: [obj-lb-request-activity.f.portal]
+cases: [outside]
+states: []
+status: today
+decision: none
+questions: [q.obj-lb-request-activity-reply-goes-back-to-the-thread]
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:27 "Sends nothing outward."
+  - fe:clavia/intake/RequesterPortal.tsx:161 "Or reply to the"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply · From the requester view, the only thing postable is a reply
+**When** the person who asked sends an answer from their own view of the request, **the system shall** post it as a reply, which is the one kind that view ever asks for, so a requester can never leave a comment or an internal note.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply
+ears: event
+uses: [obj-lb-request-activity.f.kind]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-posts-a-reply]
+proofs: []
+sources:
+  - fe:clavia/intake/RequesterPortal.tsx:98 "kind: 'reply', text: body })"
+  - fe:clavia/intake/RequesterPortal.tsx:91 "r.waiting_on === 'requester'"
+```
+
+This rule survived the re-point with only the call under it changed: the requester view's one send
+still asks for a reply and for nothing else, now through `Legal Intake | Add Note` rather than
+`LB | intake.post_activity`. It is the one kind of the two that automation knows which marks the row
+for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"`),
+so a requester still cannot post anything the requester cannot then read.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it · In the request composer, Enter posts and Shift with Enter adds a line
+**While** the request composer's box has what someone is typing, **when** Enter is pressed without Shift, **the system shall** post it there and then, and with Shift held **shall** add a line instead.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it
+ears: complex
+uses: [obj-lb-request-activity.f.message-body]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
+proofs: []
+sources:
+  - fe:clavia/intake/RequestPage.tsx:600 "if (e.key === 'Enter' && !e.shiftKey) {"
+  - fe:clavia/intake/RequestPage.tsx:609 "disabled={!note.trim() || posting}"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
+**While** the requester view's answer box has what someone is typing, **when** Enter is pressed, **the system shall** add a line and send nothing; only Send Answer sends, and it stays dead until something has been typed.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button
+ears: complex
+uses: [obj-lb-request-activity.f.message-body]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button]
+proofs: []
+sources:
+  - fe:clavia/intake/RequesterPortal.tsx:159 "onChange={(e) => setAnswer(e.target.value)}"
+  - fe:clavia/intake/RequesterPortal.tsx:162 "disabled={!answer.trim() || isPending}"
+  - fe:clavia/intake/RequesterPortal.tsx:96 "if (!body || isPending) return"
+```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague in a note is not settled
+**If** someone names a colleague in the words they type, **then the system shall** do what q.obj-lb-request-activity-mentions decides. Today there is nothing to name them with: the box is a plain text area, the typed words are stored as written, and nobody is told.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.mentions
+ears: unwanted
+uses: [obj-lb-request-activity.f.message-body]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-request-activity-mentions]
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.mentions]
+proofs: []
+sources:
+  - proto:src/modules-work.js:2712 "Mention someone"
+  - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
+  - fe:clavia/intake/RequestPage.tsx:598 "onChange={(e) => setNote(e.target.value)}"
+```
+
+## 3. Examples
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row]
+case: time
+states: []
+given:
+  - request RQ-1052 has three activity rows, the highest order number being 3
+  - Ana is a lawyer, signed in, and RQ-1052 is hers
+when: Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button
+then:
+  - one new activity row sits on RQ-1052 with order number 4
+  - its message holds the words Ana typed, and its line reads that she commented
+  - the moment on it is the server's clock, not the browser's
+  - RQ-1052 now counts as updated at that same moment
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.only-three-kinds
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds]
+case: n/a: an input refusal, not one of the six cases
+states: []
+given:
+  - request RQ-1052 exists
+when: a caller asks to post a row of kind status on RQ-1052
+then:
+  - nothing is written
+  - the answer says that kind cannot be posted from the composer, and that status rows are written by the automation that moves a status
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.needs-a-request-and-words]
+case: n/a: an input refusal, not one of the six cases
+states: []
+given:
+  - Ana has RQ-1052 open, with Comment picked
+when: Ana presses Enter with only spaces in the box
+then:
+  - nothing is written
+  - the timeline is unchanged, and RQ-1052's updated moment does not move
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel]
+case: n/a: an input refusal, not one of the six cases
+states: []
+given:
+  - request RQ-1052 exists
+when: a caller posts a reply on RQ-1052 with the channel given as whatsapp
+then:
+  - nothing is written
+  - the answer says whatsapp is not allowed and lists the seven channels it takes
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.unknown-request-writes-nothing]
+case: n/a: an input refusal, not one of the six cases
+states: []
+given:
+  - no request carries the number RQ-9999
+when: Ana posts a comment on RQ-9999
+then:
+  - nothing is written
+  - the answer names RQ-9999 and says nothing was written
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member]
+case: who-may
+states: []
+given:
+  - Ana is signed in and is a lawyer, not an admin
+  - Ana's browser asks for the post to be recorded as Ben
+when: Ana posts a comment on RQ-1052
+then:
+  - the row is recorded as Ana, with Ana's own full name on it
+  - the answer tells the screen it was recorded as Ana, and the screen says so under the confirmation
+  - Ben appears nowhere on the row
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.refuses-who-may-not-act
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act]
+case: who-may
+states: []
+given:
+  - Roger is a requester and submitted RQ-1040, not RQ-1052
+  - Roger guesses the address of RQ-1052 and opens its requester view
+when: Roger sends an answer on RQ-1052
+then:
+  - nothing is written on RQ-1052
+  - Roger is told his answer could not be sent
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind]
+case: n/a: named by the screen text rows, not by one of the six cases
+states: []
+given:
+  - Ana has RQ-1052 open
+when: Ana posts one internal note and then one reply
+then:
+  - the note's row is not marked for the requester, and the confirmation says it stays inside legal
+  - the reply's row is marked for the requester, and the confirmation says the requester can see it
+  - what the confirmation says comes from the row that was written, not from the mode the composer was in
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-every-row
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row]
+case: outside
+states: []
+given:
+  - RQ-1052 has one reply and one internal note on it
+  - Roger submitted RQ-1052 and opens its requester view
+when: the page loads
+then:
+  - the Messages area shows the reply and not the note
+  - the read that filled the page came back with both rows, so the note's words were in Roger's browser
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.seq-is-max-plus-one
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one]
+case: same-time
+states: []
+given:
+  - RQ-1052's highest order number is 7
+  - Ana and Ben both have RQ-1052 open
+when: Ana and Ben each press send in the same instant
+then:
+  - both rows are written, and both carry order number 8
+  - the timeline puts them in clock order, and the numbers no longer say which came first
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward]
+case: outside
+states: []
+given:
+  - RQ-1052 came in on Outlook, and Roger asked for it there
+when: Ana posts a reply on RQ-1052
+then:
+  - the row is on the timeline and marked for the requester
+  - no mail leaves the app, and the Outlook thread Roger asked in is untouched
+  - Roger sees it only if he opens the link he was given
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.requester-posts-a-reply
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply]
+case: n/a: the shape of one start, not one of the six cases
+states: []
+given:
+  - RQ-1052 is waiting on Roger, who submitted it
+when: Roger types his answer and presses Send Answer
+then:
+  - a row of kind reply is written, marked for the requester
+  - there is nothing on that page that could have written a comment or an internal note
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it]
+case: n/a: the shape of one start, not one of the six cases
+states: []
+given:
+  - Ana has RQ-1052 open with Internal note picked and one line typed
+when: Ana presses Shift and Enter, types a second line, then presses Enter alone
+then:
+  - the first press adds a line and writes nothing
+  - the second press writes one row holding both lines
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button]
+case: n/a: the shape of one start, not one of the six cases
+states: []
+given:
+  - Roger has the requester view of RQ-1052 open and the box is empty
+when: Roger presses Enter, then types an answer, then presses Enter again, then presses Send Answer
+then:
+  - neither press of Enter sends anything; each adds a line
+  - Send Answer is dead while the box is empty and alive once there are words in it
+  - only the press of Send Answer writes a row
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.mentions
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.mentions]
+case: n/a: not settled; see q.obj-lb-request-activity-mentions
+states: []
+given:
+  - Ana has RQ-1052 open with Internal note picked
+when: Ana types "@Ben can you look at clause 7" and sends it
+then:
+  - not settled; see q.obj-lb-request-activity-mentions
+  - today the row holds the text as typed, including the at sign, and Ben is told nothing
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| obj-lb-request-activity.lb-intake-post-activity~obj-lb-request-activity.l.request | obj-lb-request-activity.l.request | keep | the request keeps every row already on its timeline and gains one more; the run then moves the request's own updated moment forward, and changes nothing else about it | obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row | today | see obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row |
+| obj-lb-request-activity.lb-intake-post-activity~obj-lb-request-activity.l.who | obj-lb-request-activity.l.who | copy | the member record is not touched; the new row stores that member's id and takes a copy of their full name as plain text, which then stands on its own if the member record ever goes | obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member | today | see obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member |
+
+## 5. People part way through
+None: no reach row names this thing, and nothing waits inside an activity row. A request can be waiting on the person who asked, which is a state of the request and is answered on its own page.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| obj-lb-request-activity.lb-intake-post-activity.k.same-time | same-time | obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one |
+| obj-lb-request-activity.lb-intake-post-activity.k.copy | copy | n/a: an activity row is never copied, and the request it sits on is never copied either |
+| obj-lb-request-activity.lb-intake-post-activity.k.outside | outside | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward |
+| obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act |
+| obj-lb-request-activity.lb-intake-post-activity.k.time | time | obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row |
+| obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | q.obj-lb-request-activity-half-written |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| obj-lb-request-activity.lb-intake-post-activity.t.send-the-reply | screen.request-page.say-send | Send the reply | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the page, not of the read behind it: the note is read into the browser of whoever opens the requester view and is kept off the page there | obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | neither sentence is ever read. Both are the fallback the screen holds for a run that comes back with no message, and the automation always sends one, so what a lawyer sees is Replied on RQ-1052. The requester can see it. or Commented on RQ-1052. It stays inside Clavia. The two differ in more than wording: the written one names the request, and it says Clavia where the screen says legal | obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.recorded-as | screen.request-page.say-send | Recorded as <name>. | exactly that: the name is the member the run resolved from the signed-in user, which is why it is worth saying | obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member | yes |
+| obj-lb-request-activity.lb-intake-post-activity.t.timeline-caps-at-200 | screen.request-page.tab-activity | the tab draws the timeline with nothing above or below it, as a whole | at most the 200 oldest rows are ever read, so past 200 the newest entries are simply absent and no line on the page says so | obj-lb-request-activity.r.read-caps-at-200 | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.channel-icon | screen.request-page.tab-activity | each entry carries the channel it came in on, drawn as "via <channel>" | the automation takes a channel and stores it, but neither composer passes one, so the line never appears on a row posted from a screen | obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.replied-to-name | screen.request-page.tab-activity | replied to <first name> | the automation takes that name and stores it, and neither composer passes one, so every reply posted from a screen reads "replied to the requester" | obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.send-answer | screen.requester-portal.send-answer | Send Answer / Sending… | it writes a reply on the request; nothing is sent to legal or to any channel | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.or-reply-to-the-channel | screen.requester-portal.answer-box | Or reply to the <channel>; it lands here too. | nothing in this run reads a channel, so a reply sent in the original thread lands nowhere | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward | no |
+| obj-lb-request-activity.lb-intake-post-activity.t.enter-does-not-send | screen.requester-portal.answer-box | Your answer | the box takes Enter as a new line, unlike the request composer's box, where Enter sends | obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button | yes |
+
+## 8. Open questions
+
+```question
+id: q.obj-lb-request-activity-portal-is-the-only-boundary
+blocks: [obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row, obj-lb-request-activity.c.requester-may-see]
+ask: "Internal notes are never sent" rests on one boolean on one row, and the requester view reads every row of the request and drops the unmarked ones in the browser. If that flag is ever written wrong, or the browser filter is ever skipped, a note reaches the person who asked. Should the boundary be moved to the read?
+options: [the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server (recommended); the flag stays the only test, and a proof is written that posts one note and checks it is not in the read; the requester view is served by its own call that returns only the fields and rows a requester may have; nothing changes: the flag and the browser filter are enough]
+recommended: the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server
+default_if_no_answer: the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the app's reads
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-seq-collides
+blocks: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one, obj-lb-request-activity.r.ordered-by-seq]
+ask: Two posts landing together are given the same order number, because the number is the highest one read plus one. A comment in the screen code names ticket LB-52 as the open fix; nothing that runs names it, and the book could not confirm from the code that the ticket exists, so read the ticket as the comment's word and not as a commitment. What should the order number promise? Two things to weigh first. A unique index only works if no writer puts the clock in the key, and two of the seven writers do, so this question, q.obj-lb-request-activity-key-shape and q.obj-lb-request-route-same-time decide one mechanism between them and should be answered together. And making the number unique would leave the second and third tiebreaks of obj-lb-request-activity.r.ordered-by-seq, the clock and the row id, as dead letter.
+options: [a unique index on request and order number, so the second write is refused and tried again with the next number (recommended; this is what the code comment says LB-52 covers, unconfirmed); the number is taken from a counter the store keeps, so two writes can never share one; the number stops being a promise, and the timeline is ordered by the clock alone, with the number kept only for reading; nothing changes: two rows may share a number and the clock breaks the tie, which is what the two writers that put the clock in the key already rely on]
+recommended: a unique index on request and order number, so the second write is refused and tried again with the next number
+default_if_no_answer: a unique index on request and order number, so the second write is refused and tried again with the next number
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns LB-52
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-reply-goes-back-to-the-thread
+blocks: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward]
+ask: The walkthrough says the person who asked hears back where they asked, and that internal notes never do. Posting a reply today writes a row and sends nothing. Should posting a reply send it to the channel the ask arrived on?
+options: [yes: a reply is sent back to the original thread, and a comment and a note never are (recommended); yes, but only the three moments the walkthrough names: when legal picks it up, when legal is waiting on the requester, and when it is done; no: the requester view is the only place a reply is read, and the acknowledgement already carries its link; the person posting chooses, with sending back as what the box does unless they say otherwise]
+recommended: yes: a reply is sent back to the original thread, and a comment and a note never are
+default_if_no_answer: yes: a reply is sent back to the original thread, and a comment and a note never are
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-mentions
+blocks: [obj-lb-request-activity.lb-intake-post-activity.r.mentions]
+ask: The walkthrough's comment box lets you name a colleague with an at sign while writing an internal note. The live box is a plain text area with nothing of the kind. What should naming a colleague do?
+options: [the box offers the legal team and the deal team to pick from, the name is stored in the words, and the person named is told, as the prototype's own comment box does (recommended); the box offers names to pick from and stores them, and nobody is told, so the name is only something to read; nothing: the box stays plain text and an at sign is just a character]
+recommended: the box offers the legal team and the deal team to pick from, the name is stored in the words, and the person named is told, as the prototype's own comment box does
+default_if_no_answer: the box offers the legal team and the deal team to pick from, the name is stored in the words, and the person named is told, as the prototype's own comment box does
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.obj-lb-request-activity-half-written
+blocks: [obj-lb-request-activity.lb-intake-post-activity.k.part-done]
+ask: The run writes the activity row first and then stamps the request as updated. If it stops between the two, the timeline has the post and the request's updated moment is behind it. What should a half-finished run leave?
+options: [the row stands and the stamp is retried, because a post that is on the timeline is the thing that matters (recommended); the two writes go together, so a failed stamp takes the row back out; the stamp is dropped from this action, and the request's updated moment is worked out from the newest row on its timeline]
+recommended: the row stands and the stamp is retried, because a post that is on the timeline is the thing that matters
+default_if_no_answer: the row stands and the stamp is retried, because a post that is on the timeline is the thing that matters
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the automations
+status: open
+answer: none
+```
+
+

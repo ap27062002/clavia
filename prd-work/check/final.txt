@@ -1,0 +1,101 @@
+K01 block 0
+K02 block 0
+K03 block 0
+K44 block 0
+K45 block 0
+K65 block 0
+K05 block 0
+K06 block 0
+K08 block 0
+K24 block 0
+K07 block 0
+K08b block 0
+K09 block 0
+K12 block 0
+K13 block 0
+K14 block 0
+K15 block 0
+K15b block 0
+K17 block 0
+K18 block 0
+K19 block 0
+K20 block 0
+K21 block 0
+K22 block 0
+K23 block 0
+K26 block 0
+K27 block 0
+K28 block 0
+K29 block 0
+K46 block 0
+K47 block 0
+K48 block 0
+K67 block 0
+K49 block 0
+K50 block 0
+K51 block 0
+K52 block 0
+K53 block 0
+F1 block 0
+F2 block 0
+F3 block 0
+F4 block 0
+K54 block 0
+K55 block 0
+K56 block 0
+R29 report 0
+K57 block 0
+K68 block 0
+K58 block 0
+K59 block 0
+K60 block 0
+K66 block 0
+K61 block 0
+K62 block 0
+K63 block 0
+K64 block 0
+K32 block 0
+K42 block 0
+K43 block 0
+K36 block 5 00-contents.md answers/obj-lb-request-delete.md answers/obj-lb-request-follow.md generated/coverage.md generated/questions.md
+INV1 block 3 obj-lb-request-activity.lb-intake-post-activity obj-lb-request.lb-intake-change-status obj-lb-request.lb-intake-create-request
+INV2 block 15 legal-activity.legal-intake-add-note legal-activity.legal-intake-change-deal-team legal-activity.legal-intake-update-field legal-comment.legal-intake-change-comment legal-document.add
+INV3 block 14 obj-lb-request.l.? legal-activity legal-activity legal-comment legal-comment
+INV4 block 9 e-ai-agent-conversation-state legal-activity legal-comment legal-document legal-intake-settings
+R01 report 80 obj-lb-request.r.who-may obj-lb-request.r.history-keeps-its-names-and-masks-free-text obj-lb-request.r.ids-are-checked-at-the-write obj-lb-request.add-stakeholder.r.records-the-person-and-their-part obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today
+R02 report 0
+R03 report 0
+R04 report 61 obj-lb-request.r.who-may obj-lb-request.r.history-keeps-its-names-and-masks-free-text obj-lb-request.r.ids-are-checked-at-the-write obj-lb-request.add-stakeholder.r.records-the-person-and-their-part obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today
+R05 report 5 conflict=1 decided=25 removed=5 today=43 unknown=6
+R06 report 0
+R07 report 0
+R08 report 0
+R09 report 0
+R13 report 0
+R14 report 0
+R31 report 6 obj-lb-request.history.submitted obj-lb-request.history.status-moves obj-lb-request.history.routed obj-lb-request-activity.history.timeline obj-lb-request-activity.history.timeline
+R15 report 2 obj-lb-request-activity.r.names-are-kept-then-erased obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own
+R16 report 0
+R17 report 7 dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 0
+R19 report 0
+R20 report 7 obj-lb-request-activity.lb-intake-post-activity.r.mentions obj-lb-request.assign.r.only-the-legal-side-may-be-picked obj-lb-request.assign.r.points-it-at-the-person-picked obj-lb-request.assign.r.unassign-is-the-same-control obj-lb-request.delete.r.only-an-admin-deletes
+R21 report 0
+R22 report 0
+R24 report 0
+R25 report 0
+R26 report 1 obj-lb-request.lb-intake-route-request.r.status-is-left-alone
+R27 report 0
+R28 report 0
+R30 report 0
+R32 report 26 part-4-requests/kinds-request-activity-kind.md:43 part-4-requests/obj-lb-request-activity/00-about.md:47 part-4-requests/obj-lb-request-activity/00-about.md:49 part-4-requests/obj-lb-request-activity/00-about.md:49 part-4-requests/obj-lb-request-activity/00-about.md:62
+R33 report 2 part-4-requests/obj-lb-request/add-stakeholder.md part-4-requests/obj-lb-request/follow.md
+R34 report 1 be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json
+D1 block 0
+D2 block 0
+D3 block 0
+D4 block 0
+R10 report 4 obj-lb-request.add-stakeholder obj-lb-request.assign obj-lb-request.delete obj-lb-request.follow
+R11 report 27 kind.legal-document-kind.comparison kind.legal-document-kind.document kind.legal-request-source.chat kind.legal-request-source.form kind.legal-request-source.gmail
+R12 report 24 screen.ask-tab.apply screen.ask-tab.apply-all screen.bot-turn.copy screen.bot-turn.more screen.playbook-artifact.restore-this-version
+R23 report 4 obj-lb-request.add-stakeholder obj-lb-request.assign obj-lb-request.delete obj-lb-request.follow

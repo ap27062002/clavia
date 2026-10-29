@@ -1,0 +1,62 @@
+---
+id: feat.intake-work
+kind: feature
+title: Work a request
+part: part-4-requests
+depth: full
+status: draft
+actors: [actor.lawyer, actor.clavia, actor.stakeholder]
+---
+
+# Work a request
+
+## 1. Job
+When a request is mine, I want everything about it on one page and one place to say things, so I can move it along and leave a record of why without ever posting an internal note to the person who asked.
+
+## 2. In and out
+| id | in or out | what | reason | source |
+|---|---|---|---|---|
+| feat.intake-work.scope.status | in | moving a request between New, In progress, Waiting, Done and, since LB-72, Cancelled, and the move being recorded on the thread. The UI's five are a mapping over the legal store's longer list, which the move is sent in | it is the one field everybody reads, including the person who asked | fe:clavia/intake/common.tsx:45 "['new', 'progress', 'waiting', 'done', 'cancelled']" · fe:clavia/intake/common.tsx:155 "UI status goes to Update Field as the LEGAL status" |
+| feat.intake-work.scope.who-may | in | the move being refused when the person making it may not | a refusal that comes back as a successful call is the way this goes wrong, and the Legal automations refuse that way on purpose: each says no with an HTTP 200 of its own shape, which the wrappers turn into a throw. What none of them refuses on is who is acting. The superseded `LB \| intake.*` automations resolved an acting member and refused when they could not act; Update Field and Add Note take the caller's user id from the platform, write the change and record whom they wrote it as, and no authority test has been written in place of the one that went | fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user" · fe:data/intakeActions.ts:17 "THE LEGAL AUTOMATIONS DO NOT SAY NO WITH" |
+| feat.intake-work.scope.tabs | in | the five tabs: an AI overview, the documents, the stored details, the deal team, and the activity timeline | they are the five questions a lawyer picking the request up asks in order | fe:clavia/intake/RequestPage.tsx:77 "['team', 'Deal Team']" |
+| feat.intake-work.scope.say | in | the things you can post, kept apart on purpose: a reply the requester reads, and an internal note that stays inside legal. The superseded layer had a third, a comment for legal, and LB-72 left the thread with these two | posting an internal note where the requester can read it cannot be taken back | fe:clavia/intake/RequestPage.tsx:92 "The requester is never shown a note" · fe:data/intakeActions.ts:339 "Those are the only two kinds the automation knows" |
+| feat.intake-work.scope.activity | in | one timeline holding the original message, everything Clavia did, the requester's replies, and legal's own notes, each with the channel it came through | it is the only honest answer to why a request is where it is | pm:request-2026-10-28.md:97 "everything Clavia did" |
+| feat.intake-work.scope.summary | in | the AI overview saying who needs what and why, how long there is, the latest document, what is still needed from the requester, and their last message | it is what makes a request pickupable by somebody who has not read the thread | pm:request-2026-10-28.md:93 "An AI summary covering who needs what and why" |
+| feat.intake-work.scope.summary-is-wrong | in | the overview never asking for something the request already carries | in the walkthrough it asked Roger for a purpose that had been given, which makes the whole summary untrustworthy | pm:request-2026-10-28.md:164 "even though the purpose was" |
+| feat.intake-work.scope.status-vs-activity | in | the status, the requester's own page and the timeline never contradicting each other | in the walkthrough the status said nobody had picked it up while the timeline said Clavia already had | pm:request-2026-10-28.md:165 "The status contradicted the activity" |
+| feat.intake-work.scope.ask-clavia | in | asking Clavia a question about this one request from a box on its page | the alternative is pasting the request into a general chat and losing the link | fe:clavia/intake/RequestPage.tsx:418 "const askClavia = () =>" |
+| feat.intake-work.scope.prototype-controls | in | an assignee picker, Delete Request, a Cancelled status, and Add a stakeholder on the deal team, each written as a target the app has still to reach | dec.2026-10-28.prototype-is-the-target: the prototype has all four. LB-72 reached two of them — the request page picks an assignee through Update Field, and Cancelled is a status the store keeps and the control offers, so it no longer needs a new stored value. Two are still missing: there is no Add a stakeholder, and Delete Request is still absent, with dec.2026-10-28.delete-is-a-hard-delete standing as written — Delete takes the request, its thread, its documents and their versions away for good — while all the new layer offers is a `removed` flag that no screen sets, which is not what Delete means | fe:clavia/intake/common.tsx:229 "Give a request to someone in legal, through Update Field" · fe:data/intakeActions.ts:211 "is the soft delete" |
+| feat.intake-work.scope.share | out | Share on the request's own menu | out of scope this run: the PM named it in the walkthrough, but dec.2026-10-28.prototype-is-the-target's own list does not, no control row carries it, and what it would share with whom is a Settings question. Copy link, beside it in the same menu, is what the app has instead | pm:request-2026-10-28.md:91 "Open Requester View, Share, Copy Link" |
+| feat.intake-work.scope.document-panel | out | the document beside the request, its versions, download, Email with Outlook and Open in Word | out of scope this run, with feat.intake-documents: sending is a message with nothing behind it and Open in Word writes a plain text file | fe:clavia/intake/RequestPage.tsx:832 "Sending from Outlook comes with the connector" |
+
+## 3. How a user does it
+| id | step | screen control | action |
+|---|---|---|---|
+| feat.intake-work.step.open | open the request from the list | screen.intake-list.row-open | n/a: it opens a page and writes nothing |
+| feat.intake-work.step.read-summary | read the overview to see what is needed | screen.request-page.tab-overview | n/a: it switches a tab and writes nothing |
+| feat.intake-work.step.open-status | open the status menu in the header | screen.request-page.status-button | n/a: it opens the menu that holds the statuses |
+| feat.intake-work.step.move-status | pick In progress to take it on, Waiting while the requester answers, or Completed at the end | screen.intake-list.status-option | obj-lb-request.lb-intake-change-status |
+| feat.intake-work.step.cancel | pick Cancelled on a request that is being dropped rather than finished | screen.request-page.status-option-cancelled | obj-lb-request.lb-intake-change-status |
+| feat.intake-work.step.pick-reply | choose that this is a reply the requester will read | screen.request-page.say-reply | n/a: it picks what the composer will post |
+| feat.intake-work.step.pick-comment | or a comment that only legal reads | screen.request-page.say-comment | n/a: it picks what the composer will post |
+| feat.intake-work.step.pick-note | or an internal note the requester is never shown | screen.request-page.say-note | n/a: it picks what the composer will post |
+| feat.intake-work.step.write | type it in the composer and press Enter | screen.request-page.say-box | obj-lb-request-activity.lb-intake-post-activity |
+| feat.intake-work.step.say | or press the send button beside the composer | screen.request-page.say-send | obj-lb-request-activity.lb-intake-post-activity |
+| feat.intake-work.step.assign | hand it to a named lawyer | screen.request-page.assignee-option | obj-lb-request.assign |
+| feat.intake-work.step.add-stakeholder | add somebody who needs to take part in it without owning it, which from 2026-10-28 means reading and replying as freely as the person who asked | screen.request-page.add-stakeholder | obj-lb-request.add-stakeholder |
+| feat.intake-work.step.delete | delete the request | screen.request-page.more-delete | obj-lb-request.delete |
+| feat.intake-work.step.ask-clavia | ask Clavia about this request | screen.request-page.ask-clavia | n/a: it opens a conversation and writes nothing to the request |
+
+## 4. Work with no screen
+None: every write on this page is started by a person at it; Clavia's own entries on the timeline are written by the actions above.
+
+## 5. Targets
+| target | why it matters here |
+|---|---|
+| target.intake-acknowledge | the thread the acknowledgement started is the same thread a reply goes back to |
+
+## 6. Slices
+None: no slice is written yet; the slices page is not part of the 2026-10-28 run.
+
+## 7. Questions about scope
+None: every scope row on this page is settled. The four controls the live page does not have are in, as targets, under [dec.2026-10-28.prototype-is-the-target](../decisions/dec.2026-10-28.prototype-is-the-target.md); the depth of full is [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md).
