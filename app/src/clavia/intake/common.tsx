@@ -187,7 +187,7 @@ export function useStatusMove(_index?: MemberIndex) {
         return false
       }
       try {
-        await updateField({
+        const result = await updateField({
           id: r.id,
           field: 'status',
           value: toLegalStatus(status),
@@ -195,6 +195,8 @@ export function useStatusMove(_index?: MemberIndex) {
         })
         refresh(ENTITY.legalRequest, ENTITY.legalActivity)
         toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
+        // LB-95: the move into Done is kept even when masking its free text failed; say so
+        if (result.maskError) toast.warning(result.maskError)
         return true
       } catch (failure) {
         // a refusal may mean the screen is stale; read it again either way

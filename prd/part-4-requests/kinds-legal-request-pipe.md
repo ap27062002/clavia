@@ -21,7 +21,7 @@ The closed list of stage ladders a request can walk. The value is stored on a re
 | kind.legal-request-pipe.notice | `notice` | Notice | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:172 "notice" |
 | kind.legal-request-pipe.sign | `sign` | Sign | built | n/a: a stored value calls nothing; legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-update-field read and write it | n/a: it is a value on the record, and stores no id | no | n/a: it is not a trigger | be:entities/ENTITY_TYPE/legal_request_1.json:176 "sign" |
 
-The names of each ladder's rungs are not stored: `Legal Intake | Update Field` holds them in its own code, for example Intake, Drafting, Negotiation, Signing and Signed for the draft path (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "draft: ['Intake','Drafting','Negotiation','Signing','Signed']"`).
+The names of each ladder's rungs are not stored: `Legal Intake | Update Field` holds them in its own code, for example Intake, Drafting, Negotiation, Signing and Signed for the draft path (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "draft: ['Intake','Drafting','Negotiation','Signing','Signed']"`).
 
 ## 3. Open questions
 None: the list is closed: the store declares every value in its pick list.

@@ -1,0 +1,485 @@
+{
+  "automation": "6ae378a375c9f421854882ed",
+  "name": "Legal Intake | Mask at completion",
+  "note": "Called directly here; through Update Field it is covered by rows u20-u25 of 6adca4097922217b4163b717.json. Records are 'QA ${run} <row> ...' made through Legal Intake | Create Request (gated) and removed by Legal Intake | QA test records (test only), 6ae34f098ca2527ac107ac01, which also plants the email line with a message (op activity). Proved by code read, not by a row: paging past 200 thread lines.",
+  "rows": [
+    {
+      "id": "m1-refuses-a-request-not-done",
+      "rule": "legal-request.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "the mask refuses a request that is not Done and writes nothing: the ask and the note keep their words",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} m1 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "detail": "QA m1: Ana's private reasons"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA m1 note: private words"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "requestId": "${id}"
+          },
+          "expect": {
+            "ok": false,
+            "error": {
+              "contains": "is not done, so nothing was masked"
+            },
+            "masked.request": 0,
+            "masked.lines": 0
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "new",
+            "detail": "QA m1: Ana's private reasons"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "QA m1 note: private words"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} m1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "m2-refuses-a-cancelled-request",
+      "rule": "legal-request.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "Cancelled is not Done: the mask refuses it and writes nothing",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} m2 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "detail": "QA m2: Ana's private reasons"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA m2 note: private words"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6adca4097922217b4163b717",
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "cancelled"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "requestId": "${id}"
+          },
+          "expect": {
+            "ok": false,
+            "error": {
+              "contains": "is not done"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "cancelled",
+            "detail": "QA m2: Ana's private reasons"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "QA m2 note: private words"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} m2 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "m3-refuses-a-request-it-cannot-read",
+      "rule": "legal-request.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "a blank or unknown request id is refused with nothing masked, so an empty filter can never reach other requests' lines",
+      "steps": [
+        {
+          "input": {
+            "requestId": ""
+          },
+          "expect": {
+            "ok": false,
+            "error": {
+              "contains": "could not be read"
+            },
+            "masked.lines": 0
+          }
+        },
+        {
+          "input": {
+            "requestId": "e_000000000000000000000000"
+          },
+          "expect": {
+            "ok": false,
+            "error": {
+              "contains": "could not be read"
+            },
+            "masked.lines": 0
+          }
+        }
+      ],
+      "cleanup": []
+    },
+    {
+      "id": "m4-masks-a-done-request-once",
+      "rule": "legal-activity.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "on a Done request the mask leaves only the masked sentence in the ask, the note and a message body, keeps names, the message subject and other lines' words, and a second run changes nothing",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} m4 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "detail": "QA m4: Ana's private reasons"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA m4 note: private words"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "activity",
+            "requestId": "${id}",
+            "activity": {
+              "ev": "email",
+              "what": "emailed the counterparty",
+              "to": "QA Person",
+              "msg": {
+                "subject": "QA m4 subject",
+                "body": "QA m4 body: private"
+              }
+            }
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": {
+              "contains": "QA m4 note"
+            }
+          },
+          "save": {
+            "noteWho": "who.name"
+          }
+        },
+        {
+          "call": "6adca4097922217b4163b717",
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "done"
+          }
+        },
+        {
+          "input": {
+            "requestId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "error": ""
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "done",
+            "detail": "Masked once the request was done.",
+            "title": "QA ${run} m4 mutual NDA",
+            "submitter.name": {
+              "exists": true
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "Masked once the request was done.",
+            "who.name": "${noteWho}"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "email"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "emailed the counterparty",
+            "to": "QA Person",
+            "msg.subject": "QA m4 subject",
+            "msg.body": "Masked once the request was done."
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "submit"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": {
+              "contains": "submitted the request"
+            }
+          }
+        },
+        {
+          "input": {
+            "requestId": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "masked.request": 0,
+            "masked.lines": 0
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} m4 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    }
+  ]
+}
