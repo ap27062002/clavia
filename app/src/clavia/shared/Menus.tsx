@@ -1,0 +1,233 @@
+// The prototype's two picker shells, for any screen that changes one value in
+// place: a "ways" menu (playbooks.js pbWaysMenu — a short list of choices, the
+// current one ticked) and the people menu (modules-work.js mxAssignPicker's
+// mx-ap card). Both open under the control that opened them, keep inside the
+// window, and close on an outside press, Escape or a pick. They only draw:
+// what each choice does stays with the caller.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+
+/** Which control a menu is open under, as state a button can own. */
+export function useMenuAnchor() {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return {
+    anchor,
+    toggle: (e: React.MouseEvent<HTMLElement>) => {
+      e.stopPropagation()
+      const el = e.currentTarget
+      setAnchor((a) => (a === el ? null : el))
+    },
+    close: () => setAnchor(null),
+  }
+}
+
+/* Place a popover under its anchor (above when there is no room), and close it
+   on an outside press or Escape. `alignRight` lines its right edge up with the
+   anchor's, as pbWaysMenu does; otherwise its left edge, as mxAssignPicker does. */
+function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolean) {
+  const el = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const m = el.current
+    if (!m) return
+    const a = anchor.getBoundingClientRect()
+    const below = innerHeight - a.bottom > m.offsetHeight + 16
+    m.style.top = `${below ? a.bottom + 6 : Math.max(12, a.top - m.offsetHeight - 6)}px`
+    const left = alignRight ? a.right - m.offsetWidth : a.left - 4
+    m.style.left = `${Math.max(12, Math.min(left, innerWidth - m.offsetWidth - 12))}px`
+    m.classList.add('opening')
+    anchor.setAttribute('aria-expanded', 'true')
+    return () => anchor.setAttribute('aria-expanded', 'false')
+  }, [anchor, alignRight])
+
+  useEffect(() => {
+    const out = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (!el.current?.contains(t) && !anchor.contains(t)) onClose()
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onClose()
+      }
+    }
+    addEventListener('mousedown', out, true)
+    addEventListener('keydown', esc, true)
+    return () => {
+      removeEventListener('mousedown', out, true)
+      removeEventListener('keydown', esc, true)
+    }
+  }, [anchor, onClose])
+
+  return el
+}
+
+/* ↑ and ↓ move between the rows that can be picked */
+function arrowKeys(e: React.KeyboardEvent<HTMLDivElement>, rowSel: string) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  e.preventDefault()
+  const rows = [...e.currentTarget.querySelectorAll<HTMLButtonElement>(`${rowSel}:not(:disabled)`)]
+  if (!rows.length) return
+  const i = rows.indexOf(document.activeElement as HTMLButtonElement)
+  const n = e.key === 'ArrowDown' ? (i + 1) % rows.length : (i - 1 + rows.length) % rows.length
+  rows[n]!.focus()
+}
+
+export const TICK = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3.5 8.3 2.8 2.8 6.2-6.4" />
+  </svg>
+)
+
+export type Way = { sec: string } | { key: string; name: string; desc?: string; icon: ReactNode; on?: boolean }
+
+/** A few choices, each with an icon and a name, the current one ticked (pbWaysMenu). */
+export function WaysMenu({
+  anchor,
+  ways,
+  onPick,
+  onClose,
+  small = false,
+}: {
+  anchor: HTMLElement
+  ways: Way[]
+  onPick: (key: string) => void
+  onClose: () => void
+  small?: boolean
+}) {
+  const el = usePopover(anchor, onClose, true)
+  return createPortal(
+    <div
+      ref={el}
+      className={`cv-app menu pb-ways${small ? ' pb-ways--sm' : ''}`}
+      role="menu"
+      style={{ position: 'fixed' }}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => arrowKeys(e, '.pb-way')}
+    >
+      {ways.map((w) =>
+        'sec' in w ? (
+          <div key={`sec-${w.sec}`} className="pb-way-sec">
+            {w.sec}
+          </div>
+        ) : (
+          <button
+            key={w.key}
+            className={`pb-way${w.on ? ' is-on' : ''}`}
+            type="button"
+            role="menuitem"
+            data-way={w.key}
+            onClick={() => {
+              onClose()
+              onPick(w.key)
+            }}
+          >
+            <span className="pb-way-ic">{w.icon}</span>
+            <span className="pb-way-t">
+              <span className="pb-way-n">{w.name}</span>
+              {w.desc ? <span className="pb-way-d">{w.desc}</span> : null}
+            </span>
+            {w.on ? <span className="pb-way-tick">{TICK}</span> : null}
+          </button>
+        ),
+      )}
+    </div>,
+    document.body,
+  )
+}
+
+export interface PersonRow {
+  key: string
+  name: string
+  face: ReactNode
+  /** The one who has it: ticked, and not offered again. */
+  on?: boolean
+}
+
+/** The people card (mx-ap): a heading, one row per person, and a way to take it off them. */
+export function PeopleMenu({
+  anchor,
+  head,
+  sub,
+  rows,
+  empty,
+  remove,
+  onPick,
+  onClose,
+  label,
+}: {
+  anchor: HTMLElement
+  head: string
+  sub?: string
+  rows: PersonRow[]
+  empty: string
+  remove?: { label: string; run: () => void }
+  onPick: (key: string) => void
+  onClose: () => void
+  label: string
+}) {
+  const el = usePopover(anchor, onClose, false)
+  return createPortal(
+    <div
+      ref={el}
+      className="cv-app mx-ap"
+      role="dialog"
+      aria-label={label}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => arrowKeys(e, '.mx-ap-row')}
+    >
+      <div className="mx-ap-head">
+        <span className="mx-ap-t">
+          <span className="mx-ap-n">{head}</span>
+          {sub ? <span className="mx-ap-r">{sub}</span> : null}
+        </span>
+      </div>
+      <div className="mx-ap-list" role="listbox">
+        {rows.length === 0 ? (
+          <div className="mx-ap-none">{empty}</div>
+        ) : (
+          rows.map((p) => (
+            <button
+              key={p.key}
+              className={`mx-ap-row${p.on ? ' is-on' : ''}`}
+              type="button"
+              role="option"
+              aria-selected={!!p.on}
+              disabled={p.on}
+              onClick={() => {
+                onClose()
+                onPick(p.key)
+              }}
+            >
+              {p.face}
+              <span className="mx-ap-t">
+                <span className="mx-ap-n">{p.name}</span>
+              </span>
+              <span className="mx-ap-tick">{p.on ? TICK : null}</span>
+            </button>
+          ))
+        )}
+      </div>
+      {remove ? (
+        <div className="mx-ap-foot">
+          <button
+            className="mx-ap-remove"
+            type="button"
+            onClick={() => {
+              onClose()
+              remove.run()
+            }}
+          >
+            <span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+              </svg>
+            </span>
+            {remove.label}
+          </button>
+        </div>
+      ) : null}
+    </div>,
+    document.body,
+  )
+}

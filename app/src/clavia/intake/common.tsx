@@ -28,14 +28,7 @@ import {
   type RequestRow,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { PeopleMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import teams from '@/clavia/icons/brand/teams.svg'
 import slack from '@/clavia/icons/brand/slack.svg'
@@ -259,41 +252,43 @@ export function StatusButton({
   chev?: boolean
 }) {
   const { move, isPending } = useStatusMove(index)
+  const { anchor, toggle, close } = useMenuAnchor()
   const st = statusOf(r)
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
-          type="button"
-          disabled={isPending}
-          style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <StatusIc k={st} />
-          {labelOf(REQUEST_STATUS_LABEL, st)}
-          {chev && (
-            <span className="rqp-stage-chev">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4.5 6.5 8 10l3.5-3.5" />
-              </svg>
-            </span>
-          )}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-        {REQUEST_STATUSES.map((k) => (
-          <DropdownMenuItem key={k} onSelect={() => void move(r, k)}>
-            <span
-              style={{ color: STATUS_STYLE[k].color, display: 'grid' }}
-              className="size-3.5"
-              dangerouslySetInnerHTML={{ __html: STATUS_STYLE[k].svg }}
-            />
-            {labelOf(REQUEST_STATUS_LABEL, k)}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <button
+        className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
+        type="button"
+        aria-haspopup="menu"
+        disabled={isPending}
+        style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
+        onClick={toggle}
+      >
+        <StatusIc k={st} />
+        {labelOf(REQUEST_STATUS_LABEL, st)}
+        {chev && (
+          <span className="rqp-stage-chev">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4.5 6.5 8 10l3.5-3.5" />
+            </svg>
+          </span>
+        )}
+      </button>
+      {anchor && (
+        <WaysMenu
+          small
+          anchor={anchor}
+          onClose={close}
+          ways={REQUEST_STATUSES.map((k) => ({
+            key: k,
+            name: labelOf(REQUEST_STATUS_LABEL, k),
+            on: k === st,
+            icon: <span className="mx-st-mi" style={{ color: STATUS_STYLE[k].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[k].svg }} />,
+          }))}
+          onPick={(k) => void move(r, k as RequestStatus)}
+        />
+      )}
+    </>
   )
 }
 
@@ -337,47 +332,35 @@ export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex
   const name = memberName(index, r.assignee) ?? r.assignee_name ?? null
   const member = r.assignee ? index.byId.get(r.assignee) : undefined
   const legal = index.members.filter((m) => m.side === 'legal')
+  const { anchor, toggle, close } = useMenuAnchor()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          className="mx-atty"
-          type="button"
-          aria-haspopup="menu"
-          disabled={isPending}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {name ? <Face name={name} className="pb-av" /> : null}
-          <span className="pb-owner-n">{name ?? 'Unassigned'}</span>
-          <span className="mx-atty-chev">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4.5 6.5 8 10l3.5-3.5" />
-            </svg>
-          </span>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-        <DropdownMenuLabel>{name ? `${name} has it` : 'Nobody has it yet'}</DropdownMenuLabel>
-        {member?.title && <DropdownMenuLabel className="opacity-60">{member.title}</DropdownMenuLabel>}
-        <DropdownMenuSeparator />
-        {legal.length === 0 && (
-          <DropdownMenuLabel className="opacity-60">
-            {index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
-          </DropdownMenuLabel>
-        )}
-        {legal.map((m) => (
-          <DropdownMenuItem key={m.id} disabled={m.id === r.assignee} onSelect={() => void assign(r, m)}>
-            {m.full_name ?? m.member_key}
-          </DropdownMenuItem>
-        ))}
-        {name && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => void assign(r, null)}>Unassign</DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <button className="mx-atty" type="button" aria-haspopup="dialog" disabled={isPending} onClick={toggle}>
+        {name ? <Face name={name} className="pb-av" /> : null}
+        <span className="pb-owner-n">{name ?? 'Unassigned'}</span>
+        <span className="mx-atty-chev">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 6.5 8 10l3.5-3.5" />
+          </svg>
+        </span>
+      </button>
+      {anchor && (
+        <PeopleMenu
+          anchor={anchor}
+          onClose={close}
+          label="Assign an attorney"
+          head={name ? `${name} has it` : 'Nobody has it yet'}
+          sub={member?.title ?? undefined}
+          empty={index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
+          rows={legal.map((m) => {
+            const n = m.full_name ?? m.member_key
+            return { key: m.id, name: n, on: m.id === r.assignee, face: <Face name={n} className="pb-av mx-ap-av" /> }
+          })}
+          onPick={(id) => void assign(r, legal.find((m) => m.id === id) ?? null)}
+          remove={name ? { label: 'Unassign', run: () => void assign(r, null) } : undefined}
+        />
+      )}
+    </>
   )
 }
 
