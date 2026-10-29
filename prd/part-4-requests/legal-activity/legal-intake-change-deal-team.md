@@ -168,8 +168,8 @@ None: the deal team changes nobody's wait.
 | legal-activity.legal-intake-change-deal-team.k.who-may | who-may | q.legal-activity-change-deal-team-who-may |
 | legal-activity.legal-intake-change-deal-team.k.time | time | n/a: the change is written at once |
 | legal-activity.legal-intake-change-deal-team.k.part-done | part-done | q.legal-activity-update-field-half-done |
-| legal-activity.legal-intake-change-deal-team.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
-| legal-activity.legal-intake-change-deal-team.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| legal-activity.legal-intake-change-deal-team.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| legal-activity.legal-intake-change-deal-team.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

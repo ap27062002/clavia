@@ -364,7 +364,7 @@ None: a new request holds nobody part way through anything, and a sent draft lea
 | legal-intake-settings.legal-intake-create-request.k.who-may | who-may | legal-intake-settings.legal-intake-create-request.r.the-caller-is-the-person-who-asked |
 | legal-intake-settings.legal-intake-create-request.k.time | time | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits |
 | legal-intake-settings.legal-intake-create-request.k.part-done | part-done | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
-| legal-intake-settings.legal-intake-create-request.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| legal-intake-settings.legal-intake-create-request.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

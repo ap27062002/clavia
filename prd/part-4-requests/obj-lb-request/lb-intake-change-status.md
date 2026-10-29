@@ -671,8 +671,8 @@ None: this action writes fields of the request itself and an entry on its activi
 | obj-lb-request.lb-intake-change-status.k.outside | outside | obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request |
 | obj-lb-request.lb-intake-change-status.k.who-may | who-may | obj-lb-request.r.who-may |
 | obj-lb-request.lb-intake-change-status.k.time | time | obj-lb-request.lb-intake-change-status.x.finish-time-stamped |
-| obj-lb-request.lb-intake-change-status.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
-| obj-lb-request.lb-intake-change-status.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| obj-lb-request.lb-intake-change-status.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.lb-intake-change-status.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
