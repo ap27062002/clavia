@@ -103,6 +103,8 @@ export interface LegalRequestRow {
   summary?: Record<string, unknown>
   purpose?: string
   missing?: string[]
+  /** the agent's own verdict on the draft: nothing left that blocks a submit */
+  ready?: boolean
   submittedAt?: number
   lastActivityAt?: number
   removed?: boolean
@@ -224,6 +226,13 @@ export interface RequestRow {
   triaged?: boolean
   /** settings LABELS, verbatim — render as given, never re-case or map them */
   missing_details?: string[]
+  /**
+   * `legal_request.ready` as stored — the agent's flag that a DRAFT can be submitted.
+   * ABSENT is not false: every request made before the agent wrote drafts carries none.
+   * It is the agent's own verdict and is NOT derived from `missing_details`; the two can
+   * disagree on a real row, and both are shown as stored rather than reconciled here.
+   */
+  ready?: boolean
   counterparty_info?: {
     name?: string
     legal_name?: string
@@ -796,6 +805,7 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
     rule_name: row.ruleName,
     triaged: row.triaged,
     missing_details: row.missing,
+    ready: row.ready,
     counterparty_info:
       cpName || cp
         ? {
@@ -1028,6 +1038,29 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
     where: [
       { property: 'properties.number', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
     ],
+    limit: 1,
+  })
+  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
+}
+
+/**
+ * One request by its platform ROW id — the handle a DRAFT has, and the only one.
+ *
+ * `useRequest` above cannot answer this. It filters on `properties.number`, and a draft
+ * carries no number until `Legal Intake | Create Request` allocates one, so a draft is
+ * invisible to it. The row id is what the Intake agent pushes to its canvas
+ * (`/assistant/draft/<id>`), so this read filters on the RECORD id — spelt `id`, never
+ * `properties.id`: the filter contract reserves that path for the row, and a schema field
+ * of the same name does not shadow it (see `andFilter` in ./bindings).
+ *
+ * Everything else is `useRequest`'s: `adaptRequest` through `useMemberIndex`, so a caller
+ * gets the same `RequestRow` every other intake screen reads.
+ */
+export function useLegalRequestById(id: string | undefined): UseDataResult<RequestRow[]> {
+  const index = useMemberIndex()
+  const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
+    object: id ? ENTITY.legalRequest : '',
+    where: [{ property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } }],
     limit: 1,
   })
   return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
