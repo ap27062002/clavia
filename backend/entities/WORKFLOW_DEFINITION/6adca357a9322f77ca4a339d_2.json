@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adca357a9322f77ca4a339d",
   "version": 2,
-  "cachedAt": "2026-10-29T08:30:58.646Z",
-  "source": "backend-repo-sync",
+  "cachedAt": "2026-10-29T12:42:43.434Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
     "id": "6adca357a9322f77ca4a339d"

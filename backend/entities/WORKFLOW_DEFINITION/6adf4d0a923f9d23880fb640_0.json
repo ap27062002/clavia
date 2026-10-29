@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adf4d0a923f9d23880fb640",
   "version": 0,
-  "cachedAt": "2026-10-28T12:13:26.281Z",
-  "source": "build",
+  "cachedAt": "2026-10-29T12:42:44.774Z",
+  "source": "read",
   "ref": {
     "kind": "automation",
     "id": "6adf4d0a923f9d23880fb640"

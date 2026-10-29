@@ -130,7 +130,7 @@
       "kind": "automation",
       "id": "6adca357a9322f77ca4a339d",
       "name": "Legal Intake | Get Request",
-      "version": 1,
+      "version": 2,
       "stale": false
     },
     {
@@ -144,7 +144,7 @@
       "kind": "automation",
       "id": "6adca4097922217b4163b717",
       "name": "Legal Intake | Update Field",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
@@ -165,7 +165,7 @@
       "kind": "automation",
       "id": "6add009a4c0e205463f23018",
       "name": "Legal Intake | Add Note",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
@@ -258,6 +258,27 @@
       "name": "Legal Document | Approval",
       "version": 0,
       "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae307518ca2527ac1dab5bb",
+      "name": null,
+      "version": null,
+      "stale": true
+    },
+    {
+      "kind": "automation",
+      "id": "6ae30f909f98372f255c3544",
+      "name": null,
+      "version": null,
+      "stale": true
+    },
+    {
+      "kind": "automation",
+      "id": "6ae3110f56c6807dc1e6dbdf",
+      "name": null,
+      "version": null,
+      "stale": true
     },
     {
       "kind": "object",
@@ -2794,6 +2815,21 @@
         "kind": "automation",
         "id": "6adca357a9322f77ca4a339d",
         "name": "Legal Intake | Get Request",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca357a9322f77ca4a339d",
+        "name": "Legal Intake | Get Request",
         "part": "node Storage"
       },
       "to": {
@@ -2950,6 +2986,21 @@
         "kind": "object",
         "id": "legal_request",
         "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6adca4097922217b4163b717",
+        "name": "Legal Intake | Update Field",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
       },
       "via": "storage read",
       "fields": []
@@ -3162,6 +3213,36 @@
         "name": "Legal | Activity"
       },
       "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009a4c0e205463f23018",
+        "name": "Legal Intake | Add Note",
+        "part": "node Read the request being acted on"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6add009a4c0e205463f23018",
+        "name": "Legal Intake | Add Note",
+        "part": "node Read the team, to match the signed-in user against a member record"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_member",
+        "name": "LB Member"
+      },
+      "via": "storage read",
       "fields": []
     },
     {
@@ -4385,5 +4466,24 @@
       "fields": []
     }
   ],
-  "unknown": []
+  "unknown": [
+    {
+      "kind": "automation",
+      "id": "6ae307518ca2527ac1dab5bb",
+      "name": null,
+      "reason": "entity-not-cached"
+    },
+    {
+      "kind": "automation",
+      "id": "6ae30f909f98372f255c3544",
+      "name": null,
+      "reason": "entity-not-cached"
+    },
+    {
+      "kind": "automation",
+      "id": "6ae3110f56c6807dc1e6dbdf",
+      "name": null,
+      "reason": "entity-not-cached"
+    }
+  ]
 }

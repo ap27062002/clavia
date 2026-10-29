@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae307518ca2527ac1dab5bb",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae307518ca2527ac1dab5bb",
+  "version": 2,
+  "cachedAt": "2026-10-29T12:41:37.902Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae307518ca2527ac1dab5bb",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793263441767,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1793263659668,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae3082b8ca2527ac1daf7e4",
+      "deploymentNotes": "LB-108: first deploy of the authority-gated entry point for creating a legal request. Fetches OBJ_lb_member, runs the shared gate Groovy (byte-identical to Legal Intake | Add Note, sha256 5bad8dfa63f5da2fa78df3ecaee381cdef441dc985f6d6d9091c546a383262eb) in its membership-only variant (need_request \"false\"), refuses with { error: <gate message> } and no ok key, and otherwise calls Legal Intake | Create Request (6adca356a9322f77ca4a336b, version -1, synchronous) with all 24 parameters forwarded and returns its id/number/documentCount/warnings/error/request unchanged. Tested on version 2: allowed run created RQ-1115; refused run (identity substituted) returned only { error } with the CALL_WORKFLOW never executing, no legal_request row and nextNumber unmoved; all-blank run passed the inner's warnings through intact.",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 2
+    },
+    "description": "The authority-gated entry point the Legal Brain app calls to create a request (LB-108). It checks the signed-in caller has an OBJ_lb_member row whose role may act (admin, lawyer or requester), refuses with { error } when they do not, and otherwise calls Legal Intake | Create Request (6adca356a9322f77ca4a336b) unchanged and passes its result straight back. Legal Intake | Create Request must NOT be called directly: it has no authority gate of its own, so any caller that bypasses this wrapper is ungated. This wrapper exists because that automation is not round-trippable - open_workflow refuses it, and compile_and_save_workflow replaces a whole automation, so the gate could not be added inside it.",
+    "edges": [
+      {
+        "fromNodeId": "n_h39fr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g7q1d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g7q1d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n9lrd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n9lrd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zdbtx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zdbtx",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pgjgs",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_zdbtx",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xgkji",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pgjgs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xgkji",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xgkji",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kygvy",
+        "type": "next"
+      }
+    ],
+    "id": "6ae307518ca2527ac1dab5bb",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793263659669,
+    "lcName": "legal intake | create request (gated)",
+    "modifiedTime": 1793263659669,
+    "name": "Legal Intake | Create Request (gated)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1zweo-1",
+        "id": "n_h39fr",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "documentCount": {
+                "title": "Document count",
+                "type": "integer"
+              },
+              "error": {
+                "title": "Error",
+                "type": "string"
+              },
+              "id": {
+                "title": "Request id",
+                "type": "string"
+              },
+              "number": {
+                "title": "Number",
+                "type": "string"
+              },
+              "request": {
+                "additionalProperties": true,
+                "title": "Request",
+                "type": "object"
+              },
+              "warnings": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Warnings",
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "title": "Counterparty address",
+                "type": "string"
+              },
+              "caseId": {
+                "description": "Filled in by the platform for the agent: submits the draft built in this chat. Leave everything else out then",
+                "title": "Chat",
+                "type": "string"
+              },
+              "counterparty": {
+                "additionalProperties": true,
+                "description": "{name, legalName, address}",
+                "title": "Counterparty facts",
+                "type": "object"
+              },
+              "counterpartyName": {
+                "title": "Counterparty",
+                "type": "string"
+              },
+              "deal": {
+                "additionalProperties": true,
+                "description": "{name, value, currency}",
+                "title": "Deal",
+                "type": "object"
+              },
+              "dealName": {
+                "title": "Deal name",
+                "type": "string"
+              },
+              "detail": {
+                "description": "What was asked, in the submitter's words",
+                "title": "The ask",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "description": "Settings › Fields values by name",
+                "title": "Fields",
+                "type": "object"
+              },
+              "files": {
+                "description": "Their paper, as file objects {name, source, sourceType, fileType, mimeType, size}",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Files",
+                "type": "array"
+              },
+              "governingLaw": {
+                "title": "Governing law",
+                "type": "string"
+              },
+              "paper": {
+                "description": "ours | theirs",
+                "title": "Paper",
+                "type": "string"
+              },
+              "received": {
+                "title": "Received (epoch ms)",
+                "type": "integer"
+              },
+              "requestId": {
+                "description": "Submit this draft (the form's Submit Request). Leave it out to make a new request",
+                "title": "Draft",
+                "type": "string"
+              },
+              "route": {
+                "additionalProperties": true,
+                "description": "{rule, assigneeName, handling: ai | ai_then_lawyer | lawyer, dueIn, say, fell}: the screen routed the request by the same Settings › Routing rules",
+                "title": "Routing decided by the screen",
+                "type": "object"
+              },
+              "source": {
+                "description": "slack | teams | outlook | gmail | jira | servicenow | salesforce | form | manual | chat",
+                "title": "Source",
+                "type": "string"
+              },
+              "submitterEmail": {
+                "title": "Submitter email",
+                "type": "string"
+              },
+              "submitterName": {
+                "description": "For a channel ask; the caller otherwise",
+                "title": "Submitter name",
+                "type": "string"
+              },
+              "team": {
+                "description": "The submitter's team (Sales, Procurement, ...)",
+                "title": "Team",
+                "type": "string"
+              },
+              "templateIds": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Template ids",
+                "type": "array"
+              },
+              "thread": {
+                "additionalProperties": true,
+                "description": "How to reply in the same thread",
+                "title": "Thread",
+                "type": "object"
+              },
+              "title": {
+                "description": "A new request's title. Spelled title.",
+                "title": "Title",
+                "type": "string"
+              },
+              "type": {
+                "description": "NDA | Contract review | Drafting | Advice | Termination | Privacy | Signature; read from the words when absent",
+                "title": "Type",
+                "type": "string"
+              },
+              "urgent": {
+                "title": "Urgent",
+                "type": "boolean"
+              },
+              "where": {
+                "title": "Channel or mailbox",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1zweo-1",
+        "id": "n_g7q1d",
+        "index": 2,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_member",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 500,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the team, to match the signed-in user against a member record",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1zweo-1",
+        "id": "n_n9lrd",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "full_name": {
+                "type": "string"
+              },
+              "may_act": {
+                "type": "boolean"
+              },
+              "member_key": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "resolved_by": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "members": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "need_request": {
+                "type": "string"
+              },
+              "user_email": {
+                "type": "string"
+              },
+              "user_id": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef lower = { v -> text(v).toLowerCase() }\ndef label = { String nm, String key -> nm != '' ? nm : key }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\ndef members = (value('members') ?: []) as List\ndef uid = text(value('user_id'))\ndef email = lower(value('user_email'))\nboolean needRequest = text(value('need_request')) == 'true'\nMap req = asMap(value('request'))\nMap reqProps = asMap(req.properties)\nString reqId = text(req.id)\n\ndef ids = []\nif (uid != '' && uid != '0' && uid != '-1') { ids << uid }\n\ndef actor = null\ndef resolvedBy = ''\nfor (id in ids) {\n  def found = members.find { m -> text(m?.platform_user_id) != '' && text(m?.platform_user_id) == id }\n  if (found != null) { actor = found; resolvedBy = 'platform_user_id'; break }\n}\nif (actor == null && email != '') {\n  def found = members.find { m -> lower(m?.email) == email }\n  if (found != null) { actor = found; resolvedBy = 'email' }\n}\n\nboolean mayAct = false\nString message = ''\nString memberKey = ''\nString fullName = ''\nString role = ''\n\nif (actor == null) {\n  def seen = ids.isEmpty() ? (email == '' ? 'no signed-in user id or email' : 'email ' + email) : ('platform user id ' + ids.join(' or ') + (email == '' ? '' : ' and email ' + email))\n  message = 'You have no member record in this workspace (' + seen + '), so nothing can be recorded for you. An administrator must add you to the team and set your Platform User ID.'\n} else {\n  memberKey = text(actor.member_key)\n  fullName = text(actor.full_name)\n  role = lower(actor.role)\n  String who = label(fullName, memberKey)\n  if (!needRequest) {\n    if (role == 'admin' || role == 'lawyer' || role == 'requester') {\n      mayAct = true\n      message = 'Acting as ' + who + ' (' + role + ').'\n    } else {\n      message = 'Role ' + (role == '' ? '(blank)' : role) + ' may not do this. Nothing was recorded.'\n    }\n  } else if (reqId == '') {\n    message = 'That request could not be read, so nothing was done.'\n  } else if (role == 'admin' || role == 'lawyer') {\n    mayAct = true\n    message = 'Acting as ' + who + ' (' + role + ').'\n  } else if (role == 'requester') {\n    String owner = text(asMap(reqProps.submitter).userId)\n    String ownerEmail = lower(asMap(reqProps.submitter).email)\n    mayAct = (owner != '' && owner == uid) || (owner == '' && ownerEmail != '' && ownerEmail == email)\n    if (mayAct) {\n      message = 'Acting as ' + who + ' (requester) on their own request.'\n    } else {\n      message = who + ' is a requester and did not submit this request, so they may not act on it. Nothing was recorded.'\n    }\n  } else {\n    message = 'Role ' + (role == '' ? '(blank)' : role) + ' may not act on this request. Nothing was recorded.'\n  }\n}\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message.toString(),\n  member_key: memberKey.toString(),\n  full_name: fullName.toString(),\n  role: role.toString(),\n  resolved_by: resolvedBy.toString()\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_g7q1d.outputs.objects }}",
+              "items": {
+                "member_key": "{{ n_g7q1d.outputs.objects[0].properties.member_key }}",
+                "full_name": "{{ n_g7q1d.outputs.objects[0].properties.full_name }}",
+                "email": "{{ n_g7q1d.outputs.objects[0].properties.email }}",
+                "role": "{{ n_g7q1d.outputs.objects[0].properties.role }}",
+                "side": "{{ n_g7q1d.outputs.objects[0].properties.side }}",
+                "platform_user_id": "{{ n_g7q1d.outputs.objects[0].properties.platform_user_id }}",
+                "status": "{{ n_g7q1d.outputs.objects[0].properties.status }}"
+              }
+            },
+            "need_request": "false",
+            "user_email": "{{ __USER__.outputs.contactDetails.email }}",
+            "user_id": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may create a request",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1zweo-1",
+        "id": "n_zdbtx",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_n9lrd.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "deny"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not allowed to create a request?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zdbtx@1zweo-1@y",
+        "id": "n_pgjgs",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "error": "{{ n_n9lrd.outputs.result.message }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without creating anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1zweo-1",
+        "id": "n_xgkji",
+        "index": 6,
+        "inputs": {
+          "automationId": "6adca356a9322f77ca4a336b",
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "address": "{{ n_h39fr.outputs.address }}",
+            "caseId": "{{ n_h39fr.outputs.caseId }}",
+            "counterparty": "{{ n_h39fr.outputs.counterparty }}",
+            "counterpartyName": "{{ n_h39fr.outputs.counterpartyName }}",
+            "deal": "{{ n_h39fr.outputs.deal }}",
+            "dealName": "{{ n_h39fr.outputs.dealName }}",
+            "detail": "{{ n_h39fr.outputs.detail }}",
+            "fields": "{{ n_h39fr.outputs.fields }}",
+            "governingLaw": "{{ n_h39fr.outputs.governingLaw }}",
+            "paper": "{{ n_h39fr.outputs.paper }}",
+            "received": "{{ n_h39fr.outputs.received }}",
+            "requestId": "{{ n_h39fr.outputs.requestId }}",
+            "route": "{{ n_h39fr.outputs.route }}",
+            "source": "{{ n_h39fr.outputs.source }}",
+            "submitterEmail": "{{ n_h39fr.outputs.submitterEmail }}",
+            "submitterName": "{{ n_h39fr.outputs.submitterName }}",
+            "team": "{{ n_h39fr.outputs.team }}",
+            "thread": "{{ n_h39fr.outputs.thread }}",
+            "title": "{{ n_h39fr.outputs.title }}",
+            "type": "{{ n_h39fr.outputs.type }}",
+            "urgent": "{{ n_h39fr.outputs.urgent }}",
+            "where": "{{ n_h39fr.outputs.where }}",
+            "files": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_h39fr.outputs.files }}",
+              "items": "{{ n_h39fr.outputs.files[0] }}"
+            },
+            "templateIds": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_h39fr.outputs.templateIds }}",
+              "items": "{{ n_h39fr.outputs.templateIds[0] }}"
+            }
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the request through Legal Intake | Create Request, unchanged",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1zweo-1",
+        "id": "n_kygvy",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "documentCount": "{{ n_xgkji.outputs.documentCount }}",
+            "error": "{{ n_xgkji.outputs.error }}",
+            "id": "{{ n_xgkji.outputs.id }}",
+            "number": "{{ n_xgkji.outputs.number }}",
+            "request": "{{ n_xgkji.outputs.request }}",
+            "warnings": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_xgkji.outputs.warnings }}",
+              "items": "{{ n_xgkji.outputs.warnings[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Pass the inner result straight back",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 87133,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 2,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
