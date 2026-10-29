@@ -21,7 +21,6 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu from '@/clavia/chat/PopMenu'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
@@ -278,7 +277,6 @@ function DocRow({ d, cpName, on, onOpen }: { d: IntakeDocument; cpName: string |
 export default function RequestPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
-  const start = useChatStore((s) => s.start)
   const index = useMemberIndex()
   const refresh = useRefresh()
 
@@ -415,10 +413,23 @@ export default function RequestPage() {
     refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
   }
 
+  /**
+   * The dock's ask bar, now wired to the REAL Clavia Intake agent (LB-81).
+   *
+   * It used to call `start(…)` and route to `/chat`, the prototype's simulated assistant —
+   * which answered from a local script and could not see this request at all. The bar is
+   * the right place for this (it reads "Ask about RQ-…" and is where a person looks), so
+   * LB-81 repointed it rather than adding a second control to the header.
+   *
+   * The question rides along as `?q=`, because it is the one thing the real path needs and
+   * cannot invent: a copilot case is created BY sending its first message, so the chat
+   * cannot exist until something has been asked. Collecting it here means the person asks
+   * once and lands on the answer, rather than being asked again on the next screen.
+   */
   const askClavia = () => {
     const t = ask.trim()
     if (!t) return
-    navigate(`/chat/${start(`${r.request_key} (${r.title ?? 'request'}): ${t}`)}`)
+    navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`)
   }
 
   const download = (d: IntakeDocument, v: LiveVersion) => {
@@ -758,6 +769,11 @@ export default function RequestPage() {
               </button>
               <div className="br-top-r">
                 <StatusButton r={r} index={index} className="rqp-stage" chev />
+                {/* No "Ask Clavia" button here on purpose. The dock's ask bar below already
+                    reads "Ask about RQ-…", already collects the question, and is where a
+                    person looks for it — so LB-81 repointed THAT at the real agent instead
+                    of adding a second control beside this one. Two ask affordances a lawyer
+                    could not tell apart, one real and one simulated, is worse than either. */}
                 <button className="br-dots" type="button" aria-label="More" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'dots' })}>
                   {DOTS}
                 </button>

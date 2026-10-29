@@ -406,3 +406,66 @@ export type CompleteReviewInput = {
   contract_key: string
   by_member_key?: string
 }
+
+/* ── the copilot's own chat ── */
+
+/**
+ * `create_case_automation` — the PLATFORM automation that opens a copilot conversation
+ * and posts its first message. Not one of ours, and the odd one out in this file.
+ *
+ * It is here because `./copilotCase.ts` calls it the same way every wrapper above calls a
+ * Legal automation, and the same reason applies: a value in the wrong type is a 500 that
+ * typechecks and builds green.
+ *
+ * TWO NEW PROVENANCE TAGS, because none of the four in this file's header fits a platform
+ * automation whose Groovy we do not read:
+ *
+ *   [contract]  declared in the automation's own input schema, read back with
+ *               `describe_callable_workflow` on 67bdf597ba32d908560a680f. Stronger than
+ *               `[described]` (it is the schema, not prose) but weaker than
+ *               `[contract enum]` (the schema declares the TYPE, not a closed set).
+ *   [sdk]       the closed set is declared by @unifyapps/app-builder-sdk, which is the
+ *               client the platform ships for this automation. Enforcement is the
+ *               automation's, unverified — treat as advisory.
+ *
+ * WHAT THE SCHEMA SAYS AND THE WIRE DOES NOT. `formData` and `messageContentType` are both
+ * `required: true` in the contract. The SDK's own copilot sends `messageContentType` and
+ * NEVER sends `formData` — verified against the working `/assistant`, which creates cases
+ * fine without it. So `formData` is deliberately absent below: typing it would invite
+ * someone to start sending it.
+ */
+export type CreateCopilotCaseInput = {
+  /** [sdk] Echoed back to the automation from the copilot config's own `type`; the
+   *  automations BRANCH on it, so a call without it is answered for the wrong kind of
+   *  copilot. `CopilotConfigType` in the SDK names the set; the contract declares only
+   *  `string`, so this stays a string — it is read off the tenant's config record, never
+   *  written by us. */
+  copilotType?: string
+  /** [contract] Which agent answers. `legal_intake_agent`, unprefixed — see the note on
+   *  `AGENT_ID` in clavia/assistant/AssistantScreen.tsx. */
+  aiAgentId?: string
+  /** [contract] Omit to CREATE a case. Passing one posts into that existing conversation
+   *  instead, which is what the copilot's composer does for every message after the
+   *  first. */
+  caseId?: string
+  /** [contract] The first message, as the person typed it. */
+  message?: string
+  /** [contract] `required: true` in the schema. `'MARKDOWN'` for an AI agent — what the
+   *  SDK sends, and what makes the reply render as markdown rather than raw text. */
+  messageContentType?: string
+  /** [contract] An IANA zone name (`Asia/Calcutta`), not an offset. */
+  timezoneId?: string
+  /**
+   * [contract] type `object`, with NO declared properties — the schema says nothing about
+   * what goes in it.
+   *
+   * [agent] `legalRequestId` is the one key that matters here, and its provenance is
+   * neither schema nor Groovy: `Legal Intake | Before Turn`, a step on the Clavia Intake
+   * agent, reads it off the case's `additional.runtimeContext` to learn WHICH request is
+   * being asked about. So an unknown key is not rejected — it is stored on the case and
+   * ignored, which is a silent miss rather than an error.
+   *
+   * It is the legal_request ROW id (`e_…`), never the `RQ-` number.
+   */
+  runtimeContext?: { legalRequestId?: string }
+}

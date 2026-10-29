@@ -36,6 +36,11 @@ import '@/clavia/clavia.css'
 // directly (gzip 385 kB → 1,643 kB). Behind `lazy`, that weight loads only for someone who
 // opens the assistant, and every other screen is unchanged.
 const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
+// Lazy for exactly the same reason, and it has to be: it mounts the same `<Copilot>`, so an
+// eager import here would pull that whole block runtime back into the main chunk and undo
+// the saving above for every screen. Behind `lazy` the two share one extra chunk, loaded
+// only by whoever opens a chat.
+const AskAboutRequest = lazy(() => import('@/clavia/assistant/AskAboutRequest'))
 
 const APP_BASE = import.meta.env.BASE_URL
 const basename = (APP_BASE.startsWith('/') ? APP_BASE.replace(/\/+$/, '') : '') || undefined
@@ -82,6 +87,19 @@ export default function App() {
             <Route path="/templates/*" element={<TemplatesScreen />} />
             <Route path="/intake" element={<IntakeListScreen />} />
             <Route path="/intake/:requestId" element={<RequestPage />} />
+            {/* Ask Clavia about an existing request (LB-81). INSIDE <Shell>, unlike the
+                draft canvas: that one renders in the agent's own 400–600px iframe, where a
+                rail would be a second app shell with links leading out of the frame. This
+                is a screen a lawyer navigates to from the request page and back again, so
+                it keeps the nav. `:requestId` is the `RQ-` number, as on the route above. */}
+            <Route
+              path="/intake/:requestId/ask"
+              element={
+                <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Opening the assistant…</div>}>
+                  <AskAboutRequest />
+                </Suspense>
+              }
+            />
             <Route
               path="/agents/*"
               element={<PlannedPage title="Agents" phase={5} what="Agents that review, redline and research on legal's behalf." />}
