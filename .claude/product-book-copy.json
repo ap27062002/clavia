@@ -1,5 +1,5 @@
 {
-  "commit": "7822448dc3da085dc82cdbb278bebbeaf910837e",
+  "commit": "7a5010140f8511cd5edc991a2efdc5e04093656a",
   "files": {
     "scripts/check_findings_folder.py": "90728527955482897818073467b6861502de94e244a550a2b194855ef8568172",
     "scripts/copy_to_app.py": "a59733ca0869ccf3724f09c6407e4b5068d128572c44d31b6a733b56755f1a02",
@@ -105,7 +105,7 @@
     "skills/check-today/scripts/skill_version.py": "c043fbc00ea5a27da19f9a8d478102e81c9571f4aa4c5ca63d35ff29c50b17f7",
     "skills/check-today/scripts/skills_todo.py": "0903764c84b1953e9c33913f9d55e3f41ca266bcf5f6658b38448e1de480ef75",
     "skills/check-today/scripts/test_bugs.py": "9504b38f1da627fe9e2a91db016105f6df3dd14b6f8c29c8c3a7b28bee575be3",
-    "skills/check-today/scripts/test_check.py": "bff3147718d48d03dd6c23e05c69f5e797f9f0de7919093bc98d0e2c23d861f4",
+    "skills/check-today/scripts/test_check.py": "17d17f747868d051eb904f6c31733904b69a5f2f4549cf2135679792ad9a70a4",
     "skills/check-today/scripts/test_line.py": "a2878c1d052999de9630cb3a8f35f9aa4f545822563af911cc71478f1f82d65b",
     "skills/check-today/scripts/test_skill_version.py": "06cea72a8893fe01ea740adc2283d1562edf4166bafdbfbc21604e8ef7de1bd4",
     "skills/check-today/templates/chg.md": "48172ecb50947a89d8576af14e574755bd397dd77023c1c8b8080d4af284c560",
@@ -711,7 +711,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "workflows": {
     ".github/workflows/product-book-check.yml": "8a1e1fd1254575c0f92789ae81d28d6a928f59b91595eb8d295010b6b65e0ae7"
   }
