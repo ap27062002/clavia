@@ -427,6 +427,28 @@ describe('maySeeRequesterView', () => {
     ).toBe(false)
   })
 
+  // The decided rule `…r.a-stakeholder-takes-part-and-does-not-own`, on a PM answer, says a
+  // stakeholder reads the requester's side "as freely as the person who asked". The first
+  // version of this guard admitted only the submitter and refused them.
+  it('lets a stakeholder on the deal team see it, by id or by email', () => {
+    const withTeam = {
+      ...req,
+      deal_team: [{ user_id: '116052', email: 'clavia.uitest@lumen.io' }],
+    }
+    expect(maySeeRequesterView({ userId: '116052', role: 'requester' }, withTeam)).toBe(true)
+    expect(
+      maySeeRequesterView({ userId: '87133', email: 'Clavia.UITest@LUMEN.io', role: 'requester' }, withTeam),
+    ).toBe(true)
+    // and the same person is still refused when they are NOT on the team
+    expect(maySeeRequesterView({ userId: '116052', role: 'requester' }, req)).toBe(false)
+  })
+
+  it('does not let an empty or unidentifiable deal-team row admit anybody', () => {
+    expect(maySeeRequesterView({ userId: '116052' }, { ...req, deal_team: [] })).toBe(false)
+    expect(maySeeRequesterView({ userId: '116052' }, { ...req, deal_team: [{}] })).toBe(false)
+    expect(maySeeRequesterView({}, { ...req, deal_team: [{}] })).toBe(false)
+  })
+
   it('refuses a session it cannot identify at all', () => {
     expect(maySeeRequesterView({}, req)).toBe(false)
     expect(maySeeRequesterView({ userId: undefined, email: undefined, role: undefined }, req)).toBe(false)

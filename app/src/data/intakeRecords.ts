@@ -257,7 +257,7 @@ export interface RequestRow {
    * `user_id` is kept because it is the HANDLE: `Change Deal Team` identifies a person by
    * platform user id, so dropping it meant a stakeholder could be listed and never removed.
    */
-  deal_team?: { user_id?: string; name: string; title?: string; side?: string }[]
+  deal_team?: { user_id?: string; email?: string; name: string; title?: string; side?: string }[]
   removed?: boolean
   ai_summary_intro?: string
   ai_summary_points?: { lead?: string; text?: string }[]
@@ -835,15 +835,32 @@ export interface Asker {
  */
 export function maySeeRequesterView(
   asker: Asker,
-  request: { submitter_user_id?: string; submitter_email?: string },
+  request: {
+    submitter_user_id?: string
+    submitter_email?: string
+    deal_team?: { user_id?: string; email?: string }[]
+  },
 ): boolean {
   const role = lc(asker.role ?? '')
   if (role === 'admin' || role === 'lawyer') return true
-  if (asker.userId && request.submitter_user_id && asker.userId === request.submitter_user_id)
-    return true
-  if (asker.email && request.submitter_email && lc(asker.email) === lc(request.submitter_email))
-    return true
-  return false
+
+  const is = (userId?: string, email?: string) =>
+    (!!asker.userId && !!userId && asker.userId === userId) ||
+    (!!asker.email && !!email && lc(asker.email) === lc(email))
+
+  if (is(request.submitter_user_id, request.submitter_email)) return true
+  // A STAKEHOLDER IS NOT A STRANGER. The decided rule
+  // `obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own`, on a PM
+  // answer, says someone on the deal team may "read and post on the rows marked for the
+  // requester's side as freely as the person who asked". Letting only the submitter in
+  // refused people the product says may look — which is what the first version of this
+  // function did.
+  //
+  // It grants no more than that: this gate guards ONE screen, and that screen already shows
+  // only `internal: false` rows and `shared` documents. So a stakeholder sees the
+  // requester's side and nothing else, which is exactly what the rule asks for — it does not
+  // make them an owner and does not widen what leaves legal.
+  return (request.deal_team ?? []).some((p) => is(p?.user_id, p?.email))
 }
 
 // ─── The adapter ─────────────────────────────────────────────────────────────
@@ -942,7 +959,7 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
     // is dropped; a row with only a user id is kept, since it can still be removed.
     deal_team: (row.dealTeam ?? []).flatMap((p) =>
       p?.name || p?.userId
-        ? [{ user_id: p.userId, name: p.name ?? p.userId ?? '', title: p.title, side: p.side }]
+        ? [{ user_id: p.userId, email: p.email, name: p.name ?? p.userId ?? '', title: p.title, side: p.side }]
         : [],
     ),
     removed: row.removed,
