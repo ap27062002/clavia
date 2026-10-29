@@ -23,7 +23,9 @@ Five features are in and one is out. Every depth below is set by [dec.2026-10-28
 ## Not written
 
 ### Whole parts
-Eight of the nine parts beside this one hold no pages: `part-1-chat`, `part-2-playbooks`, `part-3-templates`, `part-5-agents`, `part-6-vault`, `part-7-contracts`, `part-8-projects` and `part-9-settings`. Every one of them is empty for the same reason, which is that it was not in the 2026-10-28 run; this run wrote part-4-requests only. A part name is not an inventory id, so none of them has a row in the table below.
+Six of the nine parts beside this one hold no pages: `part-1-chat`, `part-2-playbooks`, `part-5-agents`, `part-6-vault`, `part-7-contracts` and `part-8-projects`. Every one of them is empty for the same reason, which is that it was not in the 2026-10-28 run; that run wrote part-4-requests only. A part name is not an inventory id, so none of them has a row in the table below.
+
+Two more hold one record each and nothing else, because a request points at them: `part-3-templates` holds legal-template and its kinds page, and `part-9-settings` holds legal-intake-settings, whose counter numbers every request. Both were added under chg.2026-10-29.intake-moves-to-legal-objects; the rest of each part is not written.
 
 ### Things and actions
 Things and actions the code has that this book leaves out on purpose. The build copies this table into generated/coverage.md, and the inventory check accepts each row in place of a page.
@@ -49,7 +51,17 @@ Things and actions the code has that this book leaves out on purpose. The build 
 | obj-lb-contract.lb-playbook-match-contract | match a contract to a playbook | not-written: it writes a Contracts record, outside this run |
 | obj-lb-contract-review-clause.lb-review-start | start a clause-by-clause review | not-written: a Contracts action, outside this run |
 | obj-lb-contract-review-clause.lb-review-decide-clause | accept or reject one clause | not-written: a Contracts action, outside this run |
-| obj-lb-request-activity.lb-review-complete | record that a review finished | not-written: it writes a part-4 table from a part-7 job. The row it writes is one ordinary activity row, described on [obj-lb-request-activity/00-about.md](../part-4-requests/obj-lb-request-activity/00-about.md); what the action itself does belongs with the contract review it closes, which is outside this run. The planner raised this as a must-ask and named this as the default, and the default was taken on 2026-10-28 rather than spent as a PM question |
+| obj-lb-contract.lb-review-complete | record that a contract review finished | not-written: a Contracts action, outside this run. The inventory used to put it under the retired thread record; it now puts it on the contract, and it writes `OBJ_lb_contract` and `legal_activity`. What the action does belongs with the contract review it closes |
+| service-hub-case | the platform chat case a draft request is made in | not-written: a record of the platform's chat, which this app does not define. `Legal Intake \| Update Draft` writes its subject, and legal-request.l.draft-case is the link to it |
+| service-hub-message | one message in a platform chat case | not-written: a record of the platform's chat, which this app does not define. `Legal Intake \| Before Turn` reads it, and nothing in the app writes it |
+| e-ai-agent-conversation-state | the assistant's state for one conversation | not-written: a record of the platform's agents, which this app does not define. `Legal Intake \| Update Draft` and `Legal Document \| Save Version` read it, and nothing in the app writes it |
+| legal-document.add | add a document, or a new version of one, to a request | not-written: documents are out of this run (dec.2026-10-28.intake-documents-out). The table is still written: `Legal Intake \| Create Request` adds a document per attachment, and `Legal Document \| Add` adds one. The stored shape is on [legal-document/00-about.md](../part-4-requests/legal-document/00-about.md) |
+| legal-document.change | change a document | not-written: documents are out of this run; `Legal Document \| Change` |
+| legal-document.compare | compare two versions of a document | not-written: documents are out of this run; `Legal Document \| Compare` |
+| legal-document.approval | ask for and record approval of a version | not-written: documents are out of this run; `Legal Document \| Approval` |
+| legal-document.save-version | save a version from the editable doc | not-written: documents are out of this run; `Legal Document \| Save Version` |
+| legal-document.legal-intake-after-turn | save what the assistant wrote in a chat turn onto a document | not-written: documents are out of this run; `Legal Intake \| After Turn` |
+| legal-document.legal-intake-signing | send documents for signature and record who has signed | not-written: documents are out of this run; `Legal Intake \| Signing`. It also writes the request: it moves the status to Negotiation, Out for signature or Signed, moves the stage with it, and keeps the request's signature requests and signed count |
 | obj-lb-playbook.lb-playbook-import-from-eb | import playbooks from the reference | not-written: a Playbooks action, outside this run |
 | obj-lb-playbook.lb-playbook-duplicate | copy a playbook | not-written: a Playbooks action, outside this run |
 | obj-lb-playbook.lb-playbook-archive-archive | archive a playbook | not-written: a Playbooks action, outside this run |

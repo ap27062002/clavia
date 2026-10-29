@@ -34,6 +34,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
 
+## part-3-templates
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Legal template kinds](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | draft | 0 | 0 | 0 |
+| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 0 |
+
 ## part-4-requests
 
 | page | id | kind | status | rules | open | questions |
@@ -44,10 +51,22 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
-| [Request activity kinds](part-4-requests/kinds-request-activity-kind.md) | kind.obj-lb-request-activity-kind | kinds | draft | 0 | 0 | 2 |
-| [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | draft | 0 | 0 | 0 |
-| [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | draft | 0 | 0 | 0 |
-| [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | draft | 0 | 0 | 0 |
+| [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
+| [Legal document kinds](part-4-requests/kinds-legal-document-kind.md) | kind.legal-document-kind | kinds | draft | 0 | 0 | 0 |
+| [Who handles a legal request](part-4-requests/kinds-legal-request-handling.md) | kind.legal-request-handling | kinds | draft | 0 | 0 | 0 |
+| [Whose paper a legal request is on](part-4-requests/kinds-legal-request-paper.md) | kind.legal-request-paper | kinds | draft | 0 | 0 | 0 |
+| [Legal request paths](part-4-requests/kinds-legal-request-pipe.md) | kind.legal-request-pipe | kinds | draft | 0 | 0 | 0 |
+| [Where a legal request arrived from](part-4-requests/kinds-legal-request-source.md) | kind.legal-request-source | kinds | draft | 0 | 0 | 0 |
+| [Legal request types](part-4-requests/kinds-legal-request-type.md) | kind.legal-request-type | kinds | draft | 0 | 0 | 0 |
+| [Who a legal request waits on](part-4-requests/kinds-legal-request-waiting-on.md) | kind.legal-request-waiting-on | kinds | draft | 0 | 0 | 0 |
+| [Request activity kinds](part-4-requests/kinds-request-activity-kind.md) | kind.obj-lb-request-activity-kind | kinds | removed | 0 | 0 | 2 |
+| [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
+| [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
+| [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
+| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 0 | 0 | 3 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 0 | 0 | 2 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 0 | 0 | 4 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 0 | 0 | 7 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 3 | 2 |
@@ -59,6 +78,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | draft | 9 | 0 | 6 |
 | [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | draft | 7 | 0 | 6 |
 | [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | draft | 17 | 1 | 6 |
+
+## part-9-settings
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 0 | 0 | 1 |
 
 ## screens
 

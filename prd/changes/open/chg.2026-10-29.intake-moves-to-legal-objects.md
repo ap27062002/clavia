@@ -465,3 +465,28 @@ rewritten to name the new ids, or K57 and K68 will block.
    `status` (8 values), `pipe` (5), `handling` (3), `waitingOn` (3), `paper` (2) or `ev` (a free
    string with 11 values the automations write). Those 32 values are proposed above with the lines
    they were read from; a later agent must not add a value no file or automation holds.
+
+### 3.9 What part 1 applied, and what this note got wrong
+
+**Applied (LB-102 part 1, 2026-10-29).** The six thing pages: legal-request, legal-activity,
+legal-document and legal-comment in `part-4-requests`, legal-template in `part-3-templates` and
+legal-intake-settings in `part-9-settings`, with their field, state, part-way, link, history, keep and
+conflict rows and their questions. The nine kinds pages. The four superseded kinds pages marked
+`status: removed`, rows and all. In the Not written table: the three platform things
+(`service-hub-case`, `service-hub-message`, `e-ai-agent-conversation-state`), the seven document
+actions, and `obj-lb-contract.lb-review-complete` in place of the stale row it replaces. The keep and
+history rows that carry dec.2026-10-29.kept-for-ever-and-only-free-text-masked are in its `changes`.
+
+**Left for part 2,** after LB-103 re-exports the Legal automation files: the seven action pages, the 25
+decided rules written again under new ids, the seven superseded thing and action pages marked removed,
+every decision's `changes` re-pointed, the screens page, and the citation fixes. Until the seven action
+pages exist K65 reports this note as half-applied, because its `added` list names them beside the six
+things part 1 wrote; that is the true state of the note, not a fault in a page.
+
+**Corrections to this note, found while applying it.**
+
+- §3.5 is right about one page of four. Assign has code now (`fe:clavia/intake/common.tsx:300 "export function useAssign()"`, through `Legal Intake | Update Field`). Follow and Add a stakeholder were already carried on `main` before this note was applied: neither page says `ours: no-code-yet` any more, and the follow page already says following is per person. Delete is the opposite of what §3.5 says: `Legal Intake | Update Field` has a `removed` case, but no Intake screen sends it, so nothing starts a delete and its page keeps `ours: no-code-yet`. The soft-delete conflict is still real, and is now legal-request.conflict.soft-delete with its question.
+- `legal_activity.ev` is not a free string (rows `kind.legal-activity-ev` and §3.8 item 2). The store declares it as a pick list of eleven values: submit, clavia, assign, version, status, email, team, event, reply, note, field. `files` and `requester` are not values of it, and `email`, which `Legal Intake | Signing` and `Legal Document | Approval` write, was missing.
+- `e-ai-agent-conversation-state` is not read by `Legal Intake | Before Turn`; `Legal Intake | Update Draft` and `Legal Document | Save Version` read it.
+- `legal-request.l.main-document`, `.l.playbook` and the request's `linkedTo` were given targets the code does not show. Each is `to: unknown` with q.legal-request-loose-ids. Two rows the note did not list were added: legal-request.l.followers (platform user ids) and legal-activity.conflict.mentions-shape (the store declares strings, `Legal Intake | Add Note` writes maps).
+- The counts in §3.1 are older than `main`: on `main` K24 was already 0 and R02 246 before part 1 began, and INV1 against the re-pointed inventory is 5, not 3 (follow and add-stakeholder lost `ours: no-code-yet`, so INV1 now reads them too). §3.8 item 1 is out of date for two files: `Legal Intake | Update Field` and `Legal Intake | Add Note` are on disk at `_1.json` now.
