@@ -16,7 +16,7 @@ Things: 9. Actions: 15. Rules: 129 (decided 27, removed 83, today 19). Ripple ro
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 5 |
-| part-4-requests | 117 | 2 | 74 |
+| part-4-requests | 117 | 0 | 74 |
 | part-9-settings | 12 | 0 | 1 |
 
 ## Per page
@@ -29,7 +29,7 @@ Things: 9. Actions: 15. Rules: 129 (decided 27, removed 83, today 19). Ripple ro
 | part-4-requests/legal-activity/00-about.md | 2 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-add-note.md | 3 | 0 | 1 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
-| part-4-requests/legal-activity/legal-intake-update-field.md | 17 | 2 | 2 |
+| part-4-requests/legal-activity/legal-intake-update-field.md | 17 | 0 | 2 |
 | part-4-requests/legal-comment/00-about.md | 0 | 0 | 2 |
 | part-4-requests/legal-document/00-about.md | 0 | 0 | 4 |
 | part-4-requests/legal-request/00-about.md | 2 | 0 | 5 |

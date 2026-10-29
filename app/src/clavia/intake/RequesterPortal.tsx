@@ -40,6 +40,7 @@ import {
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { Tile } from '@/clavia/shared/cells'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
 const day = (epoch?: number) =>
   typeof epoch === 'number' && Number.isFinite(epoch)
@@ -68,7 +69,11 @@ export default function RequesterPortal() {
   const docRows = useMemo(() => (allDocRows ?? []).filter((d) => d.shared === true), [allDocRows])
   const me = useSignedInUser()
   const { data: versionRows } = useDocumentVersions(docRows)
-  const { addNote, isPending } = useAddRequestNote()
+  const { addNote, isPending: posting } = useAddRequestNote()
+  // one answer per press (dec.2026-10-29.one-call-at-a-time-per-control): the box goes dead
+  // with the button, and the gate drops a second press inside one frame
+  const gate = useOneAtATime()
+  const isPending = posting || gate.busy
   const [answer, setAnswer] = useState('')
 
   // ONE FRAME FOR EVERY REFUSAL, so the words cannot be used to learn anything — see
@@ -151,9 +156,11 @@ export default function RequesterPortal() {
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
   const via = r.source ? `${labelOf(SOURCE_LABEL, r.source).toLowerCase()} it came in on` : 'email'
 
-  const send = async () => {
+  const send = () => gate.run(sendOnce)
+
+  const sendOnce = async () => {
     const body = answer.trim()
-    if (!body || isPending) return
+    if (!body || posting) return
     try {
       await addNote({ id: r.id, kind: 'reply', text: body })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
@@ -216,7 +223,7 @@ export default function RequesterPortal() {
                 <p>{lastFromLegal.message_body || lastFromLegal.what}</p>
               </div>
             )}
-            <textarea className="mx-rqf-in mx-rqf-ta rqo-box" rows={3} placeholder="Your answer" aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} />
+            <textarea className="mx-rqf-in mx-rqf-ta rqo-box" rows={3} placeholder="Your answer" aria-label="Your answer" value={answer} readOnly={isPending} onChange={(e) => setAnswer(e.target.value)} />
             <div className="rqo-ask-foot">
               <span className="rqo-or">Or reply to the {via}; it lands here too.</span>
               <button className="pb-btn pb-btn--primary" type="button" disabled={!answer.trim() || isPending} onClick={() => void send()}>

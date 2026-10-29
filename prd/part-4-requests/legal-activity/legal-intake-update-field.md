@@ -26,6 +26,8 @@ old_ids: []
 
 Twenty field names are accepted. A status and a stage keep each other in step, and the `removed` flag is the code's soft delete, which the PM has called a gap (see legal-request.delete).
 
+Since LB-88 and LB-127 (chg.2026-10-29.update-field-guards) a caller may also send `expected`, the status, stage or follower list it saw; the run refuses when the stored value is no longer that. The run also reads the request a second time just before it writes, and refuses when the status, the stage, the side waited on or the followers moved in between. The status menu and Follow send `expected`.
+
 ## 2. Rules
 
 #### legal-activity.legal-intake-update-field.r.only-a-member-may-change · Only a member of the team, and a requester only on their own request, may change a field
@@ -43,13 +45,13 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:349 "role == 'admin' || role == 'lawyer'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:349 "is a requester and did not submit this request"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:349 "You have no member record in this workspace"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:390 "role == 'admin' || role == 'lawyer'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:390 "is a requester and did not submit this request"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:390 "You have no member record in this workspace"
 ```
 
 #### legal-activity.legal-intake-update-field.r.one-named-field-and-a-line · One call changes one named field and writes the line that says so
-**When** a field is changed, **the system shall** change only that one field, refuse a field name it does not know, write a thread line naming the change, and move the request's last activity time to now; **if** the change is refused, **then it shall** write nothing. The main document and the obligations are the two fields it changes without a line.
+**When** a field is changed, **the system shall** change only that one field, refuse a field name it does not know and a move to the status the request already has, write a thread line naming the change, and move the request's last activity time to now; **if** the change is refused, **then it shall** write nothing. The main document and the obligations are the two fields it changes without a line.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.one-named-field-and-a-line
@@ -63,13 +65,13 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.urgent-is-marked]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "default: errors << 'field ' + field + ' cannot be changed here'"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "if (!errors) set('lastActivityAt', now)"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "case 'mainDocumentId': set('mainDocumentId', str(value)); break"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "default: errors << 'field ' + field + ' cannot be changed here'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (!errors) set('lastActivityAt', now)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "case 'mainDocumentId': set('mainDocumentId', str(value)); break"
 ```
 
 #### legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step · A status sets its stage, and a stage sets its status
-**When** the status is changed, **the system shall** move the stage to the rung of the request's path that the status stands for, where the path has one, set the wait to the person who asked on Waiting and clear that wait on leaving it; **when** the stage is changed, **it shall** accept any rung of the path and set the status that rung stands for.
+**When** the status is changed, **the system shall** move the stage to the rung of the request's path that the status stands for, where the path has one, set the wait to the person who asked when it becomes Waiting, and clear whichever side is stored when it leaves Waiting; **when** the stage is changed, **it shall** set the status that rung stands for (which rungs it may move to is legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time).
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step
@@ -78,15 +80,15 @@ uses: [legal-request.f.status, legal-request.f.stage, legal-request.f.pipe, lega
 cases: [outside]
 states: [legal-request.s.waiting-on-requester]
 status: today
-decision: none
+decision: dec.2026-10-29.leaving-waiting-clears-any-side
 questions: []
 examples: [legal-activity.legal-intake-update-field.x.waiting-names-the-requester]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "the stage follows the status where the path has that step"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "if (k == 'waiting') set('waitingOn', 'requester')"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "set('stage', i); String st2 = STAGE_STATUS[stages[i]]"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "stage must be 0.."
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the stage follows the status where the path has that step"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (k == 'waiting') { if (curStatus != 'waiting') set('waitingOn', 'requester') }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "String st2 = STAGE_STATUS[stages[i]] ?: 'drafting'"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "stage must be 0.."
 ```
 
 #### legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused · Done with unsigned documents is refused unless forced
@@ -104,7 +106,7 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.done-with-one-unsigned]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "unsigned documents; pass force=true"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "unsigned documents; pass force=true"
 ```
 
 #### legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name · A request is given to a user, to a name, or to nobody
@@ -122,15 +124,15 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.given-to-a-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "someone on the legal team the tenant has no user for yet"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "Clavia stops working it alone"
-  - fe:clavia/intake/common.tsx:303 "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx:951 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "someone on the legal team the tenant has no user for yet"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "Clavia stops working it alone"
+  - fe:clavia/intake/common.tsx:385 "export function useAssign()"
+  - fe:clavia/intake/RequestPage.tsx:973 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 #### legal-activity.legal-intake-update-field.r.followers-is-the-whole-list · The follower list is replaced whole
-**When** the followers are changed, **the system shall** store the list it is given in place of the one stored, so the screen sends the whole list with one person added or taken away.
+**When** the followers are changed, **the system shall** store the list it is given in place of the one stored, so the screen sends the whole list with one person added or taken away; **if** the caller also sends the list it saw and the stored list is no longer that, **then it shall** refuse and store nothing, so nobody who followed meanwhile is dropped (dec.2026-10-29.a-stale-write-is-refused).
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.followers-is-the-whole-list
@@ -139,13 +141,15 @@ uses: [legal-request.f.followers]
 cases: [same-time]
 states: []
 status: today
-decision: none
-questions: [q.obj-lb-request-another-writer-changes-it-while-open]
+decision: dec.2026-10-29.a-stale-write-is-refused
+questions: []
 examples: [legal-activity.legal-intake-update-field.x.follow-adds-tom]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "set('followers', f); act('changed who follows this', 'field')"
-  - fe:clavia/intake/common.tsx:206 "value: toggleFollower(r.followers, me)"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "set('followers', f); act('changed who follows this', 'field')"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the followers changed under you since the page was read"
+  - fe:clavia/intake/common.tsx:251 "value: toggleFollower(r.followers, me),"
+  - fe:clavia/intake/common.tsx:252 "expected: r.followers ?? []"
 ```
 
 #### legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps · The deleted flag hides a request and keeps it
@@ -163,11 +167,11 @@ questions: []
 examples: [legal-activity.legal-intake-update-field.x.the-flag-is-set]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "a soft delete the list stops showing"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "a soft delete the list stops showing"
 ```
 
 #### legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
-**When** Clavia begins work on a request a routing rule handed it, **the system shall** move its status out of New itself, to the status the screens show as In progress, with nobody clicking anything. The screens show Drafting, Negotiation and Out for signature as In progress, and send In progress as Drafting. No code moves the status for Clavia today.
+**When** Clavia begins work on a request a routing rule handed it, **the system shall** move its status out of New itself, to the status the screens show as In progress, with nobody clicking anything. The screens show Drafting, Negotiation and Out for signature as In progress, and send In progress as Drafting. No code moves the status for Clavia today: the moment Clavia begins work is in the assistant's own tools, which the agent team owns (LB-68), and LB-88 did not build it.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work
@@ -186,7 +190,7 @@ sources:
 ```
 
 #### legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand · On a request a lawyer handles, the assignee moves the status
-**While** a lawyer, not Clavia, is set to handle a request, **the system shall** leave the status alone until the person it is given to changes it from the status menu.
+**While** a lawyer, not Clavia, is set to handle a request, **the system shall** leave the status alone until the person it is given to changes it from the status menu. Today nothing else moves it: routing leaves the status alone, and giving the request to someone writes the assignee only.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand
@@ -201,10 +205,11 @@ examples: [legal-activity.legal-intake-update-field.x.priya-moves-it]
 proofs: []
 sources:
   - pm:answers.md:13 "the assignee moves it by hand with the status control"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "act(uid == userId ? 'took this on' : ('assigned this to ' + aname), 'assign')"
 ```
 
 #### legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it · A move whose starting status changed meanwhile is refused
-**When** two people change one request's status at once, **the system shall** check the stored status again just before writing, and **if** it no longer matches what the mover saw, **then it shall** refuse and store nothing. Today the run reads the request once and writes over whatever is there.
+**When** two people change one request's status at once, **the system shall** check the stored status again just before writing, and **if** it no longer matches what the mover saw, **then it shall** refuse and store nothing. Today the status menu sends the status it last read as `expected` and the run refuses when the stored one differs; the run also reads the request again just before the write and refuses when the status moved since its first read. A caller that sends no `expected` is checked only by that second read. The second read narrows the window but does not close it: two runs that both pass it a moment apart can still both write.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it
@@ -219,10 +224,13 @@ examples: [legal-activity.legal-intake-update-field.x.second-mover-refused]
 proofs: []
 sources:
   - pm:answers.md:16 "the second run reads the request again just before it writes and refuses when the status has moved under it"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the status moved under you: it is now"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:686 "the status moved under you while this change ran"
+  - fe:clavia/intake/common.tsx:194 "expected: r.legal_status"
 ```
 
 #### legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time · A stage moves one rung at a time, and the last rung is final
-**When** somebody moves a stage, **the system shall** allow one step forward or one step back along the path, and nothing at all from its last rung. Today the run accepts any rung of the path.
+**When** somebody moves a stage, **the system shall** allow one step forward or one step back along the path, and nothing at all from its last rung. Today the run refuses any other rung, and any stage move on a request at the last rung or done. No screen moves a stage on its own; the status menu moves it with the status.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time
@@ -237,10 +245,12 @@ examples: [legal-activity.legal-intake-update-field.x.two-rungs-refused]
 proofs: []
 sources:
   - pm:answers.md:20 "a stage may move to the next rung, or back one rung, and the last rung of a ladder is final"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "a stage moves one rung at a time: from "
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "the last rung, which is final"
 ```
 
 #### legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first · Moving a request backwards warns first
-**When** a change would send a request back, to an earlier stage or an earlier status, **the system shall** first tell the person so and let them call it off, storing nothing until they go on.
+**When** a change would send a request back, to an earlier stage or an earlier status, **the system shall** first tell the person so and let them call it off, storing nothing until they go on. Today the status menu asks first for a move to New from any other status, and for In progress from a stage past Drafting; the run itself still allows the move.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first
@@ -255,10 +265,12 @@ examples: [legal-activity.legal-intake-update-field.x.a-step-back-warned]
 proofs: []
 sources:
   - pm:answers.md:20 "any move backwards, of a stage or of a status, warns the person first that they are moving it back"
+  - fe:clavia/intake/common.tsx:314 "if (movesBack(r, k)) setBack(k)"
+  - fe:data/intakeRecords.ts:709 "export function movesBack("
 ```
 
 #### legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status · A side to wait on needs the Waiting status
-**If** a change names a side to wait on while the request is not Waiting and the same change does not make it Waiting, **then the system shall** refuse and store nothing. Today `waitingOn` can be set on its own at any status.
+**If** a change names a side to wait on while the request is not Waiting and the same change does not make it Waiting, **then the system shall** refuse and store nothing. Today the run refuses a side unless the request is Waiting, and a move into Waiting names the person who asked; clearing a side is allowed at any status. No screen names a side.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status
@@ -273,10 +285,11 @@ examples: [legal-activity.legal-intake-update-field.x.a-side-on-a-new-request]
 proofs: []
 sources:
   - pm:answers.md:15 "refuse a side unless the same move puts the status into Waiting, or the status is already Waiting"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "a side to wait on needs the Waiting status"
 ```
 
 #### legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two lines
-**When** a request leaves Waiting, **the system shall** write two thread lines: the status it moved to, and who is no longer being waited on. Today the run writes the first line only.
+**When** a request leaves Waiting, **the system shall** write two thread lines: the status it moved to, and who is no longer being waited on. Today the run writes both, the second a millisecond after the first so it reads second, and clears whichever side was stored (dec.2026-10-29.leaving-waiting-clears-any-side). A stage move that takes a request out of Waiting does the same.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries
@@ -287,14 +300,15 @@ states: [legal-request.s.waiting-on-legal]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-activity.legal-intake-update-field.x.two-lines-on-leaving-waiting]
+examples: [legal-activity.legal-intake-update-field.x.two-lines-on-leaving-waiting, legal-activity.legal-intake-update-field.x.leaving-a-wait-on-either-side]
 proofs: []
 sources:
   - pm:answers.md:24 "say both, as two entries: one for the status move and one saying who is no longer being waited on"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "act('is no longer waiting on ' + (side ? (SIDE_SAID[side] ?: ('the ' + side)) : 'anyone'), 'field', now + 1)"
 ```
 
 #### legal-activity.legal-intake-update-field.r.done-is-the-end · Done is the end
-**If** a request is done, **then the system shall** refuse any move to another status, and no screen shall offer Reopen. Today the run moves a done request to any status it is given.
+**If** a request is done, **then the system shall** refuse any move to another status, and no screen shall offer Reopen. Today the run refuses every status move on a done request, and the status button of a done request does not open its menu.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.done-is-the-end
@@ -309,10 +323,12 @@ examples: [legal-activity.legal-intake-update-field.x.done-stays-done]
 proofs: []
 sources:
   - pm:answers.md:12 "Done is the end, and Reopen is taken off the row menu"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "and Done is the end: it cannot be moved to "
+  - fe:clavia/intake/common.tsx:324 "disabled={isPending || done}"
 ```
 
 #### legal-activity.legal-intake-update-field.r.cancelled-from-open-only · A request may be cancelled while it is open, and never once done
-**When** somebody cancels a request that is not done, **the system shall** store cancelled, and **if** the request is done, **then it shall** refuse. The store has the value now; today the run stores it from any status, done included.
+**When** somebody cancels a request that is not done, **the system shall** store cancelled, and **if** the request is done, **then it shall** refuse. Today the run stores Cancelled from any status but done, and the status menu offers it.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.cancelled-from-open-only
@@ -327,6 +343,7 @@ examples: [legal-activity.legal-intake-update-field.x.cancel-a-new-request]
 proofs: []
 sources:
   - pm:answers.md:14 "allow it from New, In progress and Waiting but not from Done"
+  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_3.json:555 "if (curStatus == 'done')"
 ```
 
 #### legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list · Following puts the person on the request's own list
@@ -551,6 +568,20 @@ proof: none
 ```
 
 ```example
+id: legal-activity.legal-intake-update-field.x.leaving-a-wait-on-either-side
+rules: [legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries]
+case: outside
+states: [legal-request.s.waiting-on-requester, legal-request.s.waiting-on-counterparty]
+given:
+  - RQ-1052 is Waiting on the person who asked, and RQ-1060 is Waiting on the other side
+when: Tom moves both to Drafting
+then:
+  - each request has a line saying it moved to Drafting, and a second line after it saying the requester, or the other side, is no longer being waited on
+  - neither request still stores a side to wait on
+proof: none
+```
+
+```example
 id: legal-activity.legal-intake-update-field.x.done-stays-done
 rules: [legal-activity.legal-intake-update-field.r.done-is-the-end]
 case: time
@@ -587,9 +618,9 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting, and taken out of it when the status leaves Waiting | legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step | today | see legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step |
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal | legal-request.s.waiting-on-legal | unknown | a wait on legal is not cleared when the status leaves Waiting, because only a wait on the person who asked is; what the PM asked for is two lines on leaving, which says nothing of the stored side | q.legal-activity-update-field-other-waits | unknown | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "else if (str(pr.waitingOn) == 'requester') unset('waitingOn')" |
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty | legal-request.s.waiting-on-counterparty | unknown | the same: a wait on the other side outlives the Waiting status | q.legal-activity-update-field-other-waits | unknown | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_1.json:514 "else if (str(pr.waitingOn) == 'requester') unset('waitingOn')" |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting, and taken out of it when the status leaves Waiting, with a line saying so | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | today | see legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal | legal-request.s.waiting-on-legal | clear | a wait on legal is cleared when the status leaves Waiting, and a second line says legal is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | decided | see legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | decided | see legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -600,8 +631,8 @@ proof: none
 | legal-activity.legal-intake-update-field.k.who-may | who-may | legal-activity.legal-intake-update-field.r.only-a-member-may-change |
 | legal-activity.legal-intake-update-field.k.time | time | legal-activity.legal-intake-update-field.x.done-stays-done |
 | legal-activity.legal-intake-update-field.k.part-done | part-done | q.legal-activity-update-field-half-done |
-| legal-activity.legal-intake-update-field.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
-| legal-activity.legal-intake-update-field.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| legal-activity.legal-intake-update-field.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, built as legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it and the followers check |
+| legal-activity.legal-intake-update-field.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control: a second press while the call runs is dropped on the screen |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -620,8 +651,8 @@ recommended: yes: leaving Waiting clears whichever side is stored, and the secon
 default_if_no_answer: yes: leaving Waiting clears whichever side is stored, and the second line the PM asked for names it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: "yes: leaving Waiting clears whichever side is stored, and the second line the PM asked for names it. Decided as a two-way door in dec.2026-10-29.leaving-waiting-clears-any-side"
 ```
 
 ```question

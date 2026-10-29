@@ -26,6 +26,7 @@ import {
   maySeeRequesterView,
   requestTypeCode,
   requestTypeLabel,
+  movesBack,
   toggleFollower,
   toLegalStatus,
   writeChannels,
@@ -398,5 +399,24 @@ describe('maySeeRequesterView', () => {
     expect(maySeeRequesterView({ userId: '', email: '' }, { })).toBe(false)
     expect(maySeeRequesterView({ userId: '116065' }, {})).toBe(false)
     expect(maySeeRequesterView({}, req)).toBe(false)
+  })
+})
+
+describe('movesBack (legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first)', () => {
+  it('any move to New from another status is back', () => {
+    expect(movesBack({ legal_status: 'drafting', stage_index: 1 }, 'new')).toBe(true)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 0 }, 'new')).toBe(true)
+    expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'new')).toBe(false)
+  })
+  it('In progress is back only from a later rung than Drafting', () => {
+    expect(movesBack({ legal_status: 'negotiation', stage_index: 2 }, 'progress')).toBe(true)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 3 }, 'progress')).toBe(true)
+    expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'progress')).toBe(false)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 1 }, 'progress')).toBe(false)
+  })
+  it('Waiting, Done and Cancelled are never back', () => {
+    for (const to of ['waiting', 'done', 'cancelled']) {
+      expect(movesBack({ legal_status: 'signature', stage_index: 3 }, to)).toBe(false)
+    }
   })
 })

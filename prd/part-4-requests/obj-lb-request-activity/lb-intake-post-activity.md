@@ -520,7 +520,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
 proofs: []
 sources:
   - fe:clavia/intake/RequestPage.tsx:1008 "if (e.key === 'Enter' && !e.shiftKey) {"
-  - fe:clavia/intake/RequestPage.tsx:1014 "disabled={!note.trim() || posting}"
+  - fe:clavia/intake/RequestPage.tsx:1039 "disabled={!note.trim() || posting"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
@@ -540,7 +540,7 @@ proofs: []
 sources:
   - fe:clavia/intake/RequesterPortal.tsx:219 "onChange={(e) => setAnswer(e.target.value)}"
   - fe:clavia/intake/RequesterPortal.tsx:222 "disabled={!answer.trim() || isPending}"
-  - fe:clavia/intake/RequesterPortal.tsx:156 "if (!body || isPending) return"
+  - fe:clavia/intake/RequesterPortal.tsx:163 "if (!body || posting) return"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague in a note is not settled
@@ -841,7 +841,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post |
 | obj-lb-request-activity.lb-intake-post-activity.k.time | time | obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | q.obj-lb-request-activity-half-written |
-| obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy | input-while-busy | q.obj-lb-request-activity-input-while-a-call-runs |
+| obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-activity-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

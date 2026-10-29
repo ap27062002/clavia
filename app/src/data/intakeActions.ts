@@ -296,6 +296,10 @@ export function useUpdateRequestField() {
       value: unknown
       name?: string
       force?: boolean
+      /** What the screen saw before this change (the stored status key, stage index or follower
+       *  list). Sent, the automation refuses when the stored value moved meanwhile, instead of
+       *  writing over it (LB-88 r.refuses-when-the-status-moved-under-it, LB-127). */
+      expected?: unknown
     }) => {
       const envelope = await mutateAsync({
         data: {
@@ -311,6 +315,7 @@ export function useUpdateRequestField() {
                 value: input.value,
                 name: input.name,
                 force: input.force,
+                expected: input.expected,
               }),
             },
           },

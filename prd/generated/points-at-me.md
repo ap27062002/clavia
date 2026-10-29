@@ -65,9 +65,9 @@ Actions that reach people in this thing's part-way states:
 
 | part-way row | answer | rule |
 |---|---|---|
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty | unknown | q.legal-activity-update-field-other-waits |
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal | unknown | q.legal-activity-update-field-other-waits |
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester | clear | legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty | clear | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal | clear | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester | clear | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 
 ## legal-template
 | link | held by | depends on | if deleted | if archived | if merged |

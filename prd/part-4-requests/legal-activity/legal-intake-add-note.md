@@ -134,8 +134,8 @@ None: a post changes nobody's wait. Waiting is changed by legal-activity.legal-i
 | legal-activity.legal-intake-add-note.k.who-may | who-may | legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post |
 | legal-activity.legal-intake-add-note.k.time | time | n/a: a post is written at once and nothing about it falls due later |
 | legal-activity.legal-intake-add-note.k.part-done | part-done | q.legal-activity-add-note-half-done |
-| legal-activity.legal-intake-add-note.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
-| legal-activity.legal-intake-add-note.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| legal-activity.legal-intake-add-note.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| legal-activity.legal-intake-add-note.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
