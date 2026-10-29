@@ -24,6 +24,7 @@ import {
   toggleFollower,
   useRefresh,
   useUpdateRequestField,
+  type LegalField,
   type MemberIndex,
   type RequestRow,
 } from '@/data'
@@ -243,6 +244,145 @@ export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }
     >
       {on ? 'Following' : 'Follow'}
     </button>
+  )
+}
+
+/**
+ * Change ONE field on a request and say so (LB-125).
+ *
+ * Every write goes through `Legal Intake | Update Field`, which writes the change AND its
+ * Activity line — so this is never a bare field write, and the thread always records who
+ * changed what. Its refusals arrive as a successful HTTP call, so the wrapper throws and the
+ * automation's own words are what the person reads.
+ *
+ * `said` is the sentence on success, in the screen's words rather than the automation's,
+ * because a person who just picked a value wants it confirmed in the terms they picked it in.
+ */
+export function useEditField() {
+  const { updateField, isPending } = useUpdateRequestField()
+  const refresh = useRefresh()
+
+  const set = async (r: RequestRow, field: LegalField, value: unknown, said: string) => {
+    try {
+      await updateField({ id: r.id, field, value })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      toast.success(said)
+      return true
+    } catch (failure) {
+      toast.error(failureMessage(failure, `${r.request_key} could not be changed.`))
+      return false
+    }
+  }
+
+  return { set, isPending }
+}
+
+/**
+ * A value you can change, drawn as the status and assignee controls are (LB-125): the same
+ * `mx-st-btn` pill with a chevron, and the same dropdown beneath it, so an editable field on
+ * the Details tab reads as the same kind of thing as the ones that were already editable.
+ *
+ * A field with nothing in it shows `placeholder` rather than a dash, because a dash reads as
+ * "there is nothing here" while this control means "nothing here YET, and you can set it".
+ * `onClear` adds a "Clear" item — only where emptying the field is a real state, which is why
+ * it is opt-in rather than always offered.
+ */
+export function FieldPicker({
+  value,
+  options,
+  onPick,
+  onClear,
+  placeholder = 'Set',
+  disabled,
+}: {
+  /** the CODE currently stored, or undefined */
+  value?: string
+  /** code → label, in the order they should be offered */
+  options: { code: string; label: string }[]
+  onPick: (code: string) => void
+  onClear?: () => void
+  placeholder?: string
+  disabled?: boolean
+}) {
+  const current = options.find((o) => o.code === value)
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          className="pb-st mx-st mx-st-btn"
+          type="button"
+          disabled={disabled}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {current ? current.label : <span className="rqv-none">{placeholder}</span>}
+          <span className="rqp-stage-chev">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4.5 6.5 8 10l3.5-3.5" />
+            </svg>
+          </span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
+        {options.map((o) => (
+          <DropdownMenuItem key={o.code} onSelect={() => onPick(o.code)}>
+            {o.label}
+          </DropdownMenuItem>
+        ))}
+        {onClear && current && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => onClear()}>Clear</DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * The due date, as a date you can change.
+ *
+ * A NATIVE DATE INPUT, not a hand-built calendar: it is keyboard- and screen-reader-usable
+ * for free, it speaks the viewer's own date format, and a bespoke one here would be a second
+ * date control to maintain for no gain.
+ *
+ * THE TIME OF DAY IS 17:00 LOCAL, and that is an approximation worth knowing about. The
+ * routing automation works in whole working days and lands its dates on the workspace's
+ * cutoff — which `legal_intake_settings` currently puts at 17:00 `Asia/Kolkata`, while the
+ * written rule says 17:00 London (LB-112, open). Until that is settled, a hand-set date uses
+ * the viewer's own 17:00 so it reads as "end of that day" wherever they are, and may differ
+ * from an automation-set date by a few hours.
+ */
+export function DueField({
+  due,
+  onPick,
+  disabled,
+}: {
+  due?: number
+  onPick: (epochMs: number) => void
+  disabled?: boolean
+}) {
+  // `toISOString` is UTC, which can be the wrong day for a viewer east or west of it — so
+  // the value is built from the local parts instead.
+  const asInput = (epoch?: number) => {
+    if (typeof epoch !== 'number' || !Number.isFinite(epoch)) return ''
+    const d = new Date(epoch)
+    const p = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+  }
+  return (
+    <input
+      className="mt-ask-in rqd-date"
+      type="date"
+      value={asInput(due)}
+      disabled={disabled}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => {
+        const [y, m, d] = e.target.value.split('-').map(Number)
+        if (!y || !m || !d) return
+        onPick(new Date(y, m - 1, d, 17, 0, 0, 0).getTime())
+      }}
+    />
   )
 }
 
