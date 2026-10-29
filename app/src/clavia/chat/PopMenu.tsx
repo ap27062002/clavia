@@ -37,7 +37,7 @@ export const MI = ({ g }: { g: GlyphKey }) => (
 
 export type MenuEntry =
   | { rule: true }
-  | { label: string; icon?: GlyphKey; keyHint?: string; danger?: boolean; more?: boolean; run: () => void }
+  | { label: string; icon?: GlyphKey; keyHint?: string; danger?: boolean; more?: boolean; tick?: boolean; run: () => void }
 
 export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElement; items: MenuEntry[]; onClose: () => void }) {
   const el = useRef<HTMLDivElement>(null)
@@ -84,6 +84,14 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
             {it.icon && <MI g={it.icon} />}
             <span className="menu-label">{it.label}</span>
             {it.keyHint && <kbd className="menu-key">{it.keyHint}</kbd>}
+            {/* the one already chosen is marked at the end of the row (app.js menu's tick) */}
+            {it.tick && (
+              <span className="menu-tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7" />
+                </svg>
+              </span>
+            )}
             {it.more && <span className="menu-more" aria-hidden="true" />}
           </button>
         ),

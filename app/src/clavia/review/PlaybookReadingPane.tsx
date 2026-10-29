@@ -7,14 +7,8 @@ import {
   type ClauseStatus,
   type ReviewClauseRow,
 } from '@/data'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 
 export type ApplyMode = 'tracked' | 'clean' | 'comment'
 
@@ -97,37 +91,54 @@ export default function PlaybookReadingPane({
             {comment && <p className="mb-3 rounded-md bg-[var(--cv-panel)] p-2 text-sm text-[var(--cv-text)]">{comment}</p>}
 
             <div className="flex gap-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" variant="outline" disabled={busy || !canDecide}>
-                    Apply <ChevronDown size={12} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={() => onApply(c, 'tracked')}>As tracked change</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onApply(c, 'clean')}>As clean redraft</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onApply(c, 'comment')}>With a comment</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" variant="ghost" disabled={busy || !canDecide}>
-                    Grade <ChevronDown size={12} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  {CLAUSE_GRADES.map((g) => (
-                    <DropdownMenuItem key={g} onSelect={() => onGrade(c, g)}>
-                      {CLAUSE_STATUS_LABEL[g]}
-                      {g === c.status && ' ✓'}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ClauseMenu
+                label="Apply"
+                primary
+                disabled={busy || !canDecide}
+                items={[
+                  { label: 'As tracked change', run: () => onApply(c, 'tracked') },
+                  { label: 'As clean redraft', run: () => onApply(c, 'clean') },
+                  { label: 'With a comment', run: () => onApply(c, 'comment') },
+                ]}
+              />
+              <ClauseMenu
+                label="Grade"
+                disabled={busy || !canDecide}
+                items={CLAUSE_GRADES.map((g) => ({ label: CLAUSE_STATUS_LABEL[g] ?? g, tick: g === c.status, run: () => onGrade(c, g) }))}
+              />
             </div>
           </div>
         )
       })}
     </div>
+  )
+}
+
+const CHEV = (
+  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4.5 6.5 8 10l3.5-3.5" />
+  </svg>
+)
+
+/* A clause's Apply or Grade: a pb-btn that opens the prototype's menu() under it. */
+function ClauseMenu({ label, items, disabled, primary }: { label: string; items: MenuEntry[]; disabled?: boolean; primary?: boolean }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <>
+      <button
+        className={`pb-btn${primary ? ' pb-btn--primary' : ''}`}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        disabled={disabled}
+        onClick={(e) => {
+          const el = e.currentTarget
+          setAnchor((a) => (a ? null : el))
+        }}
+      >
+        {label} {CHEV}
+      </button>
+      {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
+    </>
   )
 }
