@@ -23,6 +23,7 @@ import {
   readRequestDetailOptions,
   readRequestDetails,
   followerId,
+  maySeeRequesterView,
   requestTypeCode,
   requestTypeLabel,
   routeByRules,
@@ -388,5 +389,59 @@ describe('routeByRules', () => {
     expect(answer.rule).toBe('The routing rules could not all be read')
     expect(answer.say).toContain(String(ROUTING_RULE_LIMIT))
     expect(answer.say).toContain('may be fine')
+  })
+})
+
+describe('maySeeRequesterView', () => {
+  // The requester view used to have no authority check at all — the address was the only
+  // key, which is what `actor.link-guesser` names in the book. Everything here is about who
+  // gets in, so a false pass is an exposure and worth guarding tightly.
+  const req = { submitter_user_id: '116065', submitter_email: 'clavia.requester@lumen.io' }
+
+  it('lets a lawyer or an admin see any request', () => {
+    expect(maySeeRequesterView({ userId: '999', role: 'lawyer' }, req)).toBe(true)
+    expect(maySeeRequesterView({ userId: '999', role: 'admin' }, req)).toBe(true)
+    // case is not the caller's problem
+    expect(maySeeRequesterView({ userId: '999', role: 'Admin' }, req)).toBe(true)
+  })
+
+  it('lets the submitter see their own request, by id', () => {
+    expect(maySeeRequesterView({ userId: '116065', role: 'requester' }, req)).toBe(true)
+  })
+
+  // The reason this does not reuse `samePerson`: one human legitimately has two ids on this
+  // tenant, and id-exclusive matching would refuse the actual requester their own request.
+  it('lets the submitter in by email when their id is a different one', () => {
+    expect(
+      maySeeRequesterView(
+        { userId: '87133', email: 'Clavia.Requester@LUMEN.io', role: 'requester' },
+        req,
+      ),
+    ).toBe(true)
+  })
+
+  // THE HEADLINE. A stranger with the link is exactly what this guard exists to stop.
+  it('refuses a requester who did not submit it', () => {
+    expect(
+      maySeeRequesterView({ userId: '116052', email: 'clavia.uitest@lumen.io', role: 'requester' }, req),
+    ).toBe(false)
+  })
+
+  it('refuses a session it cannot identify at all', () => {
+    expect(maySeeRequesterView({}, req)).toBe(false)
+    expect(maySeeRequesterView({ userId: undefined, email: undefined, role: undefined }, req)).toBe(false)
+  })
+
+  it('refuses an unknown or blank role that matches nothing else', () => {
+    expect(maySeeRequesterView({ userId: '999', role: 'auditor' }, req)).toBe(false)
+    expect(maySeeRequesterView({ userId: '999', role: '' }, req)).toBe(false)
+  })
+
+  // A request with no submitter recorded must not become readable by anyone who also has
+  // nothing recorded — two absent values are not a match.
+  it('does not match absence against absence', () => {
+    expect(maySeeRequesterView({ userId: '', email: '' }, { })).toBe(false)
+    expect(maySeeRequesterView({ userId: '116065' }, {})).toBe(false)
+    expect(maySeeRequesterView({}, req)).toBe(false)
   })
 })

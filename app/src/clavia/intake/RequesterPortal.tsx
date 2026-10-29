@@ -4,10 +4,16 @@
 // for, the documents shared with them, and the messages between them. No
 // internal notes, no playbook. Address: /intake/<id>/requester
 //
-// What the requester may see is NOT decided here: every legal activity row the automations
-// write says whether it is `internal`, and this screen shows only the rows marked
-// `internal: false` (the adapter's `portal`). Documents likewise: only the ones legal
-// marked `shared` with the requester.
+// TWO QUESTIONS THIS SCREEN NOW ANSWERS, where it used to answer neither (LB-85).
+//
+//   * WHO IS ASKING. The address used to be the only key, so anyone holding the link could
+//     read the request — `actor.link-guesser` is in the book as an actor for that reason.
+//     Legal may always look; otherwise only the submitter gets in. See `maySeeRequesterView`.
+//   * WHAT REACHES THE BROWSER. Every activity row the automations write says whether it is
+//     `internal`, and every document says whether it is `shared`. Those are still the facts
+//     that decide, but they are now applied in the READ: an internal note is not fetched and
+//     hidden, it is never sent. The client-side filters below are kept as a second line of
+//     defence, not as the boundary.
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -19,12 +25,14 @@ import {
   failureMessage,
   labelOf,
   memberName,
+  maySeeRequesterView,
   samePerson,
   useAddRequestNote,
   useRefresh,
   useRequest,
   useRequestActivity,
   useRequestDocuments,
+  useSignedInUser,
   useDocumentVersions,
   useMemberIndex,
 } from '@/data'
@@ -47,10 +55,16 @@ export default function RequesterPortal() {
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
-  const { data: activityRows } = useRequestActivity(r?.id)
-  const { data: allDocRows } = useRequestDocuments(r?.id)
-  // only what legal shared with the requester
+  // BOTH READS ARE NARROWED AT THE SERVER (LB-85). The `true` arguments are the point of
+  // this screen's half of that ticket: an internal note and an unshared document are no
+  // longer fetched at all, rather than fetched and hidden.
+  const { data: activityRows } = useRequestActivity(r?.id, 1, true)
+  const { data: allDocRows } = useRequestDocuments(r?.id, true)
+  // Kept as a SECOND line of defence, not as the boundary. The server clause above is what
+  // enforces this now; this filter is what keeps a regression in that clause from becoming
+  // an exposure rather than a glitch. Same below for `said` and `a.portal === true`.
   const docRows = useMemo(() => (allDocRows ?? []).filter((d) => d.shared === true), [allDocRows])
+  const me = useSignedInUser()
   const { data: versionRows } = useDocumentVersions(docRows)
   const { addNote, isPending } = useAddRequestNote()
   const [answer, setAnswer] = useState('')
@@ -72,6 +86,39 @@ export default function RequesterPortal() {
             {error
               ? 'This request could not be loaded. Try the link again in a moment.'
               : `There is no request called “${requestId}”.`}
+          </p>
+        </main>
+      </div>
+    )
+  }
+
+  // WHO IS ASKING (LB-85). Until now this screen asked nobody: the address was the only key,
+  // which is why `actor.link-guesser` exists in the book as an actor in its own right.
+  //
+  // Legal may always look — "Open requester view" on the request page is a lawyer checking
+  // what the requester is being shown. Otherwise only the submitter gets in.
+  //
+  // The wait is deliberate: `me` and the member index are two reads, and refusing before
+  // they land would show a stranger's message to the actual requester for a moment.
+  if (me.loading || index.loading) {
+    return (
+      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+        <main className="rqo-page">
+          <p className="rqo-none">Loading your request…</p>
+        </main>
+      </div>
+    )
+  }
+  if (!maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)) {
+    return (
+      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+        <main className="rqo-page">
+          {/* Deliberately says nothing about the request — not its title, not who submitted
+              it, not whether that number even exists. Confirming a request is there to a
+              person who may not see it is the leak this guard is for. */}
+          <p className="rqo-none">
+            This request is not yours to view. If you think it should be, ask the person in
+            legal who is handling it to share it with you.
           </p>
         </main>
       </div>

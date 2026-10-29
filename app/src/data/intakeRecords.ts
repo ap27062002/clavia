@@ -796,6 +796,56 @@ export function samePerson(
   return false
 }
 
+/** What `maySeeRequesterView` needs to know about the person asking. */
+export interface Asker {
+  userId?: string
+  email?: string
+  /** their OBJ_lb_member role, when a row is theirs */
+  role?: string
+}
+
+/**
+ * Whether this person may see a request's REQUESTER VIEW (LB-85).
+ *
+ * The view shows one request's replies and shared documents at `/intake/<RQ-…>/requester`,
+ * outside the app shell. Until now it had no authority check at all — `actor.link-guesser`
+ * exists in the book precisely because anyone holding the address could read it.
+ *
+ * Two ways in, and only two:
+ *
+ *   * a LAWYER or ADMIN, because legal needs to check what the requester is being shown —
+ *     "Open requester view" on the request page is exactly that; and
+ *   * the SUBMITTER themselves.
+ *
+ * Anyone else, and anyone the app cannot identify at all, is refused.
+ *
+ * WHY THIS DOES NOT USE `samePerson`, which sits just above and compares the same shape.
+ * `samePerson` is id-exclusive: when both sides carry a `userId` it compares those and never
+ * looks at the email. That is right where it is used — deciding whether a thread entry was
+ * written by the requester — because two different ids there mean two different actors.
+ *
+ * It is wrong for an authority grant on this tenant, where one human legitimately has two
+ * ids: a session can carry `87133` while the request stores `submitter.userId: 106758` for
+ * the same person, because the second belongs to a different app. Id-exclusive matching
+ * would refuse the actual requester their own request.
+ *
+ * So this matches on id OR email. That is a WIDENING, and it is safe because an email
+ * identifies one human: it is `uniqueKey` on `OBJ_lb_member` and unique among platform
+ * users. It cannot let a stranger in — only the same person arriving under their other id.
+ */
+export function maySeeRequesterView(
+  asker: Asker,
+  request: { submitter_user_id?: string; submitter_email?: string },
+): boolean {
+  const role = lc(asker.role ?? '')
+  if (role === 'admin' || role === 'lawyer') return true
+  if (asker.userId && request.submitter_user_id && asker.userId === request.submitter_user_id)
+    return true
+  if (asker.email && request.submitter_email && lc(asker.email) === lc(request.submitter_email))
+    return true
+  return false
+}
+
 // ─── The adapter ─────────────────────────────────────────────────────────────
 
 const valueText = (deal: LegalRequestRow['deal']) => {
@@ -1168,12 +1218,30 @@ export const ACTIVITY_PAGE_SIZE = 50
 export function useRequestActivity(
   requestRowId: string | undefined,
   pages = 1,
+  /**
+   * ASK THE SERVER FOR ONLY WHAT THE REQUESTER MAY SEE (LB-85).
+   *
+   * The requester view used to read every entry and hide the internal ones in the browser,
+   * so an internal note was fetched into the requester's machine and merely not drawn. It was
+   * in the page's memory, in the network tab, and one devtools glance from being read. The
+   * duty `duty.intake-note-never-reaches-requester` is about reaching them, not about being
+   * rendered.
+   *
+   * `internal EQUAL false` matches the adapter's own reading exactly — `portal` is
+   * `row.internal === false`, so a row whose `internal` is ABSENT is not shown either. Using
+   * `NOT_EQUAL true` here would widen it and start sending rows the screen then hides, which
+   * is the bug this closes.
+   */
+  portalOnly = false,
 ): UseDataResult<RequestActivityRow[]> {
   const index = useMemberIndex()
   const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
     object: requestRowId ? ENTITY.legalActivity : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
+      ...(portalOnly
+        ? [{ property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false } }]
+        : []),
     ],
     sort: [
       { field: 'properties.at', order: 'DESC' },
@@ -1189,12 +1257,24 @@ export function useRequestActivity(
 const DOCUMENT_LIMIT = 50
 
 /** A request's documents (not deleted ones), oldest first. Their versions ride along. */
-export function useRequestDocuments(requestRowId: string | undefined): UseDataResult<RequestDocumentRow[]> {
+export function useRequestDocuments(
+  requestRowId: string | undefined,
+  /**
+   * Only the documents legal marked as shared with the requester (LB-85). Same reasoning as
+   * `useRequestActivity`'s `portalOnly`: the requester view filtered `shared === true` in the
+   * browser, so an unshared document was fetched and then hidden. `EQUAL true` matches that
+   * reading — an absent `shared` is not shared.
+   */
+  sharedOnly = false,
+): UseDataResult<RequestDocumentRow[]> {
   const result = useData<LegalDocumentRow[]>('intake-request-documents', 'storage', {
     object: requestRowId ? ENTITY.legalDocument : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
       { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      ...(sharedOnly
+        ? [{ property: 'properties.shared', filter: { operator: 'EQUAL' as const, value: true } }]
+        : []),
     ],
     sort: [{ field: 'id', order: 'ASC' }],
     limit: DOCUMENT_LIMIT,
