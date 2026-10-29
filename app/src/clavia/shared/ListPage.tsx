@@ -5,13 +5,7 @@
 // one so clavia.css lays it out identically.
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
 export interface ListColumn<T> {
@@ -373,28 +367,7 @@ export function ListTable<T>({
                     </span>
                   ))}
                   <span className="pb-td pb-td-act" role="cell" onClick={(e) => e.stopPropagation()}>
-                    {menu && menu.length > 0 && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button className="pb-row-more" type="button" aria-label="More Actions">
-                            <MoreDots />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {menu.map((m) => (
-                            <span key={m.label}>
-                              {m.separator && <DropdownMenuSeparator />}
-                              <DropdownMenuItem
-                                variant={m.danger ? 'destructive' : 'default'}
-                                onSelect={() => m.onSelect(r)}
-                              >
-                                {m.label}
-                              </DropdownMenuItem>
-                            </span>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+                    {menu && menu.length > 0 && <RowMenu row={r} items={menu} />}
                   </span>
                 </div>
               )
@@ -417,5 +390,32 @@ export function ListTable<T>({
         )}
         {footer}
       </div>
+  )
+}
+
+/* A row's ⋯: the prototype's menu() under the dots, its items as the list gave them. */
+function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const entries: MenuEntry[] = items.flatMap((m): MenuEntry[] => [
+    ...(m.separator ? [{ rule: true as const }] : []),
+    { label: m.label, danger: m.danger, run: () => m.onSelect(row) },
+  ])
+  return (
+    <>
+      <button
+        className="pb-row-more"
+        type="button"
+        aria-label="More Actions"
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        onClick={(e) => {
+          const el = e.currentTarget
+          setAnchor((a) => (a ? null : el))
+        }}
+      >
+        <MoreDots />
+      </button>
+      {anchor && <PopMenu anchor={anchor} items={entries} onClose={() => setAnchor(null)} />}
+    </>
   )
 }
