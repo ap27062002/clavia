@@ -136,11 +136,16 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       const MIN = 24
       const sum = w.reduce((a, b) => a + b, 0)
       let gap = (avail - sum) / (n - 1)
-      if (gap < MIN) {
+      const tight = gap < MIN
+      if (tight) {
         gap = MIN
         w[lead] = Math.max(160, w[lead]! - (sum + MIN * (n - 1) - avail))
       }
-      table.style.setProperty('--pb-fit', w.map((x, i) => (i === lead ? `minmax(0, ${x}px)` : `${x}px`)).join(' '))
+      // port: when the columns do not fit even with the lead cut to its floor, a
+      // minmax(0, …) lead resolves to 0 and its heading sits on the next one (Intake's
+      // Request over Type at ~1100px). Hold the floor and let the table scroll instead.
+      const leadTrack = (x: number) => (tight ? `${x}px` : `minmax(0, ${x}px)`)
+      table.style.setProperty('--pb-fit', w.map((x, i) => (i === lead ? leadTrack(x) : `${x}px`)).join(' '))
       table.style.setProperty('--pb-gap', `${gap.toFixed(1)}px`)
       table.classList.add('is-fit')
 

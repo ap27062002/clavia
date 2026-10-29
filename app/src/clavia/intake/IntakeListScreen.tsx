@@ -9,7 +9,6 @@
 // on screen — which is what the seeded version did — would offer only the values that
 // happen to be on page one.
 import { useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
   REQUESTS_PAGE_SIZE,
@@ -26,6 +25,9 @@ import {
 } from '@/data'
 import { NavIcon } from '@/clavia/icons'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
+import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
+import { ClaviaQuill } from '@/clavia/Quill'
+import { Face } from '@/clavia/shared/Face'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import RequestForm from '@/clavia/intake/RequestForm'
 import {
@@ -58,33 +60,13 @@ const Chev = () => (
     <path d="M4.5 6.5 8 10l3.5-3.5" />
   </svg>
 )
-const Tick = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12.5l4.5 4.5L19 7" />
+/* the prototype's form glyph (modules-work.js MX_FORM_IC), for Fill in a form */
+const FORM_IC = (
+  <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="4.5" y="3" width="15" height="18" rx="2.5" />
+    <path d="M8 8h8M8 12h8M8 16h4.5" />
   </svg>
 )
-
-/** A dropdown of choices that stays open while you tick (the reference's mxFilterPop / mxViewPop). */
-function Pop({ anchor, onClose, children, right }: { anchor: HTMLElement; onClose: () => void; children: React.ReactNode; right?: boolean }) {
-  const r = anchor.getBoundingClientRect()
-  useEffect(() => {
-    const close = () => onClose()
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    const t = setTimeout(() => document.addEventListener('click', close))
-    document.addEventListener('keydown', esc)
-    return () => {
-      clearTimeout(t)
-      document.removeEventListener('click', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [onClose])
-  return createPortal(
-    <div className="cv-app menu opening" role="menu" style={{ position: 'fixed', top: r.bottom + 6, ...(right ? { right: innerWidth - r.right, width: 300 } : { left: r.left, minWidth: 200 }) }} onClick={(e) => e.stopPropagation()}>
-      {children}
-    </div>,
-    document.body,
-  )
-}
 
 /** How long the search box waits after the last keystroke before it reads. */
 const SEARCH_PAUSE_MS = 300
@@ -214,93 +196,61 @@ export default function IntakeListScreen() {
     if (!pop) return null
     if (pop.key === 'new')
       return (
-        <Pop anchor={pop.anchor} onClose={closePop} right>
-          {[
-            { k: 'ai', n: 'Submit with AI', d: 'Say what you need in your own words, and Clavia fills in the request.', run: () => navigate(`/chat/${requestThread()}`) },
-            { k: 'form', n: 'Fill in a form', d: 'Answer a few short questions about the work and the deal.', run: () => setForm(true) },
-          ].map((w) => (
-            <button key={w.k} className="menu-item pb-way" type="button" onClick={() => (closePop(), w.run())}>
-              <span className="menu-label">
-                <b>{w.n}</b>
-                <span className="pb-way-d" style={{ display: 'block', fontSize: 12, color: 'var(--text-faint)', whiteSpace: 'normal' }}>
-                  {w.d}
-                </span>
-              </span>
-            </button>
-          ))}
-        </Pop>
+        <WaysMenu
+          anchor={pop.anchor}
+          onClose={closePop}
+          ways={[
+            { key: 'ai', name: 'Submit with AI', desc: 'Say what you need in your own words, and Clavia fills in the request.', icon: <ClaviaQuill tone="paper" className="pb-way-quill" /> },
+            { key: 'form', name: 'Fill in a form', desc: 'Answer a few short questions about the work and the deal.', icon: FORM_IC },
+          ]}
+          onPick={(k) => (k === 'ai' ? navigate(`/chat/${requestThread()}`) : setForm(true))}
+        />
       )
     if (pop.key === 'view')
       return (
-        <Pop anchor={pop.anchor} onClose={closePop}>
-          {VIEWS.map((x) => (
-            <button key={x.k} className="menu-item" type="button" role="menuitemradio" aria-checked={x.k === view} onClick={() => (setView(x.k), closePop())}>
-              <span className="menu-label">{x.label}</span>
-              {x.k === view && (
-                <span className="menu-tick">
-                  <Tick />
-                </span>
-              )}
-            </button>
-          ))}
-        </Pop>
+        <FilterPop
+          one
+          anchor={pop.anchor}
+          onClose={closePop}
+          label="View"
+          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view }))}
+          onToggle={(k) => setView(k as RequestView)}
+        />
       )
     const codeFilter = CODE_FILTERS.find((f) => f.key === pop.key)
     if (codeFilter) {
       const on = picked[codeFilter.key]
       return (
-        <Pop anchor={pop.anchor} onClose={closePop}>
-          {Object.entries(codeFilter.options).map(([code, label]) => (
-            <button key={code} className="menu-item" type="button" role="menuitemcheckbox" aria-checked={on.includes(code)} onClick={() => narrow(codeFilter.key, code)}>
-              <span className="menu-label">{label}</span>
-              {on.includes(code) && (
-                <span className="menu-tick">
-                  <Tick />
-                </span>
-              )}
-            </button>
-          ))}
-        </Pop>
+        <FilterPop
+          anchor={pop.anchor}
+          onClose={closePop}
+          label={codeFilter.label}
+          options={Object.entries(codeFilter.options).map(([code, label]) => ({ key: code, label, on: on.includes(code) }))}
+          onToggle={(code) => narrow(codeFilter.key, code)}
+        />
       )
     }
     if (pop.key === 'assignees' || pop.key === 'submitters') {
       const key = pop.key
       const people = key === 'assignees' ? legal : business
       const on = picked[key]
-      if (index.loading) {
-        return (
-          <Pop anchor={pop.anchor} onClose={closePop}>
-            <span className="menu-item">
-              <span className="menu-label">Loading people…</span>
-            </span>
-          </Pop>
-        )
-      }
-      if (people.length === 0) {
-        return (
-          <Pop anchor={pop.anchor} onClose={closePop}>
-            <span className="menu-item">
-              <span className="menu-label">Nobody to choose from yet.</span>
-            </span>
-          </Pop>
-        )
-      }
       return (
-        <Pop anchor={pop.anchor} onClose={closePop}>
-          {people.map((m) => (
-            <button key={m.id} className="menu-item" type="button" role="menuitemcheckbox" aria-checked={on.includes(m.id)} onClick={() => narrow(key, m.id)}>
-              <span className="menu-label">
-                {m.full_name ?? m.member_key}
-                {m.team && <span className="opacity-60"> · {labelOf(TEAM_LABEL, m.team)}</span>}
-              </span>
-              {on.includes(m.id) && (
-                <span className="menu-tick">
-                  <Tick />
-                </span>
-              )}
-            </button>
-          ))}
-        </Pop>
+        <FilterPop
+          anchor={pop.anchor}
+          onClose={closePop}
+          label={key === 'assignees' ? 'Assigned to' : 'Submitted by'}
+          note={index.loading ? 'Loading people…' : people.length === 0 ? 'Nobody to choose from yet.' : undefined}
+          options={people.map((m) => {
+            const n = m.full_name ?? m.member_key
+            return {
+              key: m.id,
+              label: m.team ? `${n} · ${labelOf(TEAM_LABEL, m.team)}` : n,
+              on: on.includes(m.id),
+              mark: <Face name={n} className="pb-av mx-fpop-av" />,
+            }
+          })}
+          onToggle={(id) => narrow(key, id)}
+        />
       )
     }
     return null
