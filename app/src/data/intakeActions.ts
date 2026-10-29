@@ -53,6 +53,7 @@ import {
   LEGAL_CHECK_DETAILS,
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
+  LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
@@ -735,4 +736,92 @@ export function useCheckDetails() {
   )
 
   return { checkDetails, isPending, error, reset }
+}
+
+// ─── Legal Intake | Route Request ────────────────────────────────────────────
+
+export interface RouteRequestResult {
+  ok?: boolean
+  errors?: string[]
+  /** a rule the run could not read, or a rule set it could not read whole */
+  warnings?: string[]
+  matched?: boolean
+  /** true when no rule fitted — a real outcome, NOT a failure */
+  fell?: boolean
+  /** true when more rules exist than one read takes */
+  truncated?: boolean
+  requestId?: string
+  number?: string
+  ruleKey?: string
+  ruleName?: string
+  assignee?: string
+  assigneeName?: string
+  handling?: string
+  due?: number
+  dueIn?: number
+  dueSource?: string
+  triaged?: boolean
+  /** the sentence the activity thread records, in the automation's own words */
+  say?: string
+  activity?: Record<string, unknown>
+}
+
+/**
+ * Run the routing rules over a request (LB-87).
+ *
+ * THIS IS THE DECISION LEAVING THE BROWSER. `routeByRules` in ./intakeRecords.ts still
+ * evaluates `OBJ_lb_routing_rule` client-side for the submit form, which is the inversion
+ * the book objects to — "the routing a screen was not to make up is now a screen's, and only
+ * one screen does it". This automation is the server-side answer. The form is NOT repointed
+ * here (that needs Create Request, which is not round-trippable — LB-113); this gives a
+ * lawyer a re-route, which nothing offered at all.
+ *
+ * `again` IS LOAD-BEARING. The decided rule `…r.refuses-a-second-run-on-a-triaged-request`
+ * means a request already `triaged` is refused and NOTHING is written unless the caller asks
+ * on purpose. So a re-route control must send `again: true` — without it every re-route of a
+ * triaged request refuses, which is every request that has ever been routed.
+ *
+ * `fell: true` is NOT an error. No rule fitting is a real outcome: the request is left
+ * unassigned for a lawyer, and the answer still carries a rule name
+ * (`"No routing rule fits"`), which `feat.intake-triage.scope.no-rule-fits` requires so the
+ * screen can say so.
+ *
+ * `warnings` carries what the run could not read — a rule whose threshold is not a number, a
+ * condition on a field it does not understand, or a rule set longer than one read. None of
+ * those is a failure, and all of them change how much the answer is worth. A caller that
+ * drops them reports a partial reading of the rules as a complete one.
+ */
+export function useRouteRequest() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const routeRequest = useCallback(
+    async (input: { id: string; again?: boolean }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_ROUTE_REQUEST.context,
+          id: LEGAL_ROUTE_REQUEST.id,
+          inputs: {
+            ...LEGAL_ROUTE_REQUEST.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `again` is a BOOLEAN on the automation side — never String(b). The stored
+              // template is a string, but that is the template, not the field's type.
+              ...only({ id: input.id, again: input.again }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<RouteRequestResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') || 'This request could not be routed.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { routeRequest, isPending, error, reset }
 }
