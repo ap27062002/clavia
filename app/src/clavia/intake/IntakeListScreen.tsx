@@ -369,9 +369,22 @@ export default function IntakeListScreen() {
         footer={pager}
         rowMenu={(r) => [
           { label: 'Open', onSelect: () => navigate(`/intake/${r.request_key}`) },
+          // NO REOPEN. A request that is finished stays finished: product answered
+          // `q.obj-lb-request-reopen-a-done-request` with "no: Done is the end, and Reopen
+          // is taken off the row menu". A closed row's menu offers only Open.
+          //
+          // This takes the control away from a CANCELLED request too, not only a done one.
+          // `isOpen` is false for both (common.tsx: `statusOf(r) !== 'done' && statusOf(r)
+          // !== 'cancelled'`), so the branch removed here was offering to reopen a cancelled
+          // request as well. The answer is to drop the control, not to narrow it to one
+          // status.
+          //
+          // A request that genuinely has to come back is moved with the status control on
+          // the request page — a deliberate act on the request itself rather than one item
+          // in a list-row menu. `move` is still used just above for Mark as Completed.
           ...(isOpen(r)
             ? [{ label: 'Mark as Completed', onSelect: () => void move(r, 'done') }]
-            : [{ label: 'Reopen', onSelect: () => void move(r, 'progress') }]),
+            : []),
         ]}
       />
       {filterPop}
