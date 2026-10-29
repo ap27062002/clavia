@@ -18,7 +18,7 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu from '@/clavia/chat/PopMenu'
@@ -315,6 +315,13 @@ export default function RequestPage() {
   // could not test can be shown — the stored row does not keep them.
   const { checkDetails, isPending: checking } = useCheckDetails()
   const [checked, setChecked] = useState<CheckDetailsResult | null>(null)
+
+  // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
+  // instance when only the param moves, so without this a check run on one request leaves
+  // its `notChecked` labels on screen for the next one — labels belonging to a different
+  // request, under its heading, reading as its own. The row's own fields re-read and are
+  // fine; this is the one piece of per-request state the row does not carry.
+  useEffect(() => setChecked(null), [r?.id])
 
   const runCheck = async () => {
     if (!r) return
