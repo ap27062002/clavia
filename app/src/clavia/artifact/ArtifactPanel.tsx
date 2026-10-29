@@ -208,7 +208,11 @@ function PublishPop({
 }) {
   const { publish, isPending } = usePublishPlaybook()
   const { archive } = useArchivePlaybook()
-  const { currentMember } = useMemberNames()
+  // `loading` matters since LB-106: the signed-in member is resolved from the platform
+  // session, so it is absent while that read is in flight AND permanently absent for a
+  // session no member row claims. Publishing records WHO published, so neither state may
+  // be allowed to send `byMemberKey: undefined` and have the version attributed to nobody.
+  const { currentMember, loading: meLoading } = useMemberNames()
   const [problem, setProblem] = useState<{ message: string; clauses: string[] } | null>(null)
   const el = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -234,6 +238,19 @@ function PublishPop({
 
   const run = async () => {
     setProblem(null)
+    // Say who, or do not publish. A version carries the person who published it, and an
+    // unattributed one cannot be undone into an attributed one afterwards. The sentence is
+    // the same thing the authority gate says for a caller with no member row, because it is
+    // the same cause and the same remedy.
+    if (!currentMember) {
+      setProblem({
+        message: meLoading
+          ? 'Still working out who you are. Try again in a moment.'
+          : 'You have no member record in this workspace, so a published version could not record who published it. An administrator must add you to the team.',
+        clauses: [],
+      })
+      return
+    }
     try {
       // the automation snapshots the stored CLAUSE ROWS, so anything still only
       // in the draft has to be written before it runs or it is left out of the
@@ -241,7 +258,7 @@ function PublishPop({
       await flush()
       const result = await publish({
         playbookKey: pb.id,
-        byMemberKey: currentMember?.member_key,
+        byMemberKey: currentMember.member_key,
       })
       onClose()
       onPublished()
@@ -333,7 +350,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const { change, newClause, reload, flush, saving, saveError } = editor
   const { restore } = useRestorePlaybookVersion()
   const { archive } = useArchivePlaybook()
-  const { currentMember } = useMemberNames()
+  // See the note on the other `useMemberNames` call in this file: since LB-106 the member
+  // is resolved from the platform session, so `loading` is load-bearing and an absent
+  // member is a permanent state for a session no row claims — not just a brief one.
+  const { currentMember, loading: meLoading } = useMemberNames()
   const playbookThread = useChatStore((s) => s.playbookThread)
   const navigate = useNavigate()
   const [pop, setPop] = useState<{ kind: 'ver' | 'pub' | 'title'; anchor: HTMLElement } | null>(null)
@@ -415,6 +435,17 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const onRestore = async () => {
     const number = versions[current]?.number
     if (working || number == null) return
+    // Say who, or do not restore — a restore is recorded against the person who did it, and
+    // since LB-106 the member is absent both while the session read is in flight and for
+    // good when no row claims it. Same cause and same remedy as the authority gate's words.
+    if (!currentMember) {
+      toast(
+        meLoading
+          ? 'Still working out who you are. Try again in a moment.'
+          : 'You have no member record in this workspace, so a restore could not record who did it. An administrator must add you to the team.',
+      )
+      return
+    }
     setWorking(true)
     try {
       // the restore rewrites the clause rows, so unsaved edits are written first
@@ -423,7 +454,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       const result = await restore({
         playbookKey: pb.id,
         number,
-        byMemberKey: currentMember?.member_key,
+        byMemberKey: currentMember.member_key,
       })
       setVersion(null)
       reload()
