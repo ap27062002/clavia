@@ -48,7 +48,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | draft | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | draft | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | draft | 0 | 0 | 0 |
-| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 9 |
+| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 3 | 2 |
 | [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 1 | 3 |
@@ -57,8 +57,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | draft | 6 | 1 | 2 |
 | [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | draft | 10 | 0 | 4 |
 | [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | draft | 9 | 0 | 6 |
-| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | draft | 7 | 0 | 5 |
-| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | draft | 16 | 1 | 6 |
+| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | draft | 7 | 0 | 6 |
+| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | draft | 17 | 1 | 6 |
 
 ## screens
 

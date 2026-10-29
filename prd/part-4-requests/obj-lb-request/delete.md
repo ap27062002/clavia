@@ -206,6 +206,7 @@ None: a delete takes the request away, so nobody is left part way through it. Th
 | obj-lb-request.delete.k.outside | outside | obj-lb-request.delete.x.thread-goes-too |
 | obj-lb-request.delete.k.who-may | who-may | obj-lb-request.delete.r.only-an-admin-deletes |
 | obj-lb-request.delete.k.time | time | obj-lb-request.delete.r.takes-the-thread |
+| obj-lb-request.delete.k.input-while-busy | input-while-busy | n/a: no Delete control exists in the app yet, so there is nothing to press while a call runs; this page is ours: no-code-yet |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

@@ -101,7 +101,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | id | name | test, in plain words | source |
 |---|---|---|---|
 | obj-lb-request-activity.c.postable-kind | may be posted from a composer | the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" |
-| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)" |
+| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:data/intakeRecords.ts:982 "portal: row.internal === false" · fe:data/intakeRecords.ts:1243 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }" |
 
 ## 9. Always-true rules
 
@@ -511,6 +511,19 @@ proof: none
 | obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs used the contract key with `-act-` instead, so three of the seven writers built a key the declared shape does not describe. Those three have since moved to `legal_activity` and compose no key, which leaves two of the four remaining writers still undescribed by the declared shape — and neither of the four is called any more, so the disagreement stands in the code and is unreachable from the product | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
 
 ## 14. Open questions
+
+```question
+id: q.obj-lb-request-activity-input-while-a-call-runs
+blocks: [obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy]
+ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:790 "disabled={!note.trim() || posting}"`, `fe:clavia/intake/RequestPage.tsx:781 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (`fe:clavia/intake/RequesterPortal.tsx:143 "if (!body || isPending) return"`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+options: [the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended); the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable; the second send is held and posted when the first finishes, so nothing typed is lost; nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread]
+recommended: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
+default_if_no_answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the Intake screens
+status: open
+answer: none
+```
 
 ```question
 id: q.obj-lb-request-activity-write-order

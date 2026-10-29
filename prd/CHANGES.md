@@ -9,4 +9,8 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-29: chg.2026-10-29.requester-view-authority — LB-85 gave the requester view the authority
+  test it never had and moved the internal-note boundary from the browser into the read, so one
+  `today` rule was re-written under a new id; and K26's two open-screen cases were answered for
+  the nine part-4 action pages that owed them.
 - 2026-10-28: book started. The PM team is the reference. No pages yet.

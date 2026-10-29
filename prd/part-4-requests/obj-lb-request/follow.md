@@ -170,6 +170,8 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 | obj-lb-request.follow.k.outside | outside | q.obj-lb-request-follow-what-arrives |
 | obj-lb-request.follow.k.who-may | who-may | obj-lb-request.follow.x.one-mark-shared |
 | obj-lb-request.follow.k.time | time | n/a: following takes effect at once, and nothing about it is timed |
+| obj-lb-request.follow.k.changed-while-open | changed-while-open | q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.follow.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

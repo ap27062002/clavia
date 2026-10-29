@@ -441,6 +441,7 @@ None: a request is made here, so nobody is yet part way through it. The two wait
 | obj-lb-request.lb-intake-create-request.k.who-may | who-may | obj-lb-request.r.who-may |
 | obj-lb-request.lb-intake-create-request.k.time | time | obj-lb-request.lb-intake-create-request.x.provisional-due-date |
 | obj-lb-request.lb-intake-create-request.k.part-done | part-done | obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind |
+| obj-lb-request.lb-intake-create-request.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
