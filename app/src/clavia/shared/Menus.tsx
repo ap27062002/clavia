@@ -231,3 +231,80 @@ export function PeopleMenu({
     document.body,
   )
 }
+
+export interface FilterOption {
+  key: string
+  label: string
+  on: boolean
+  /** A face or a mark before the name. */
+  mark?: ReactNode
+}
+
+const BOX_TICK = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m4 8.3 2.6 2.6L12 5.4" />
+  </svg>
+)
+
+/**
+ * One field's choices as the prototype's filter panel (modules.js mxFilterPop / mxViewPop,
+ * `mx-fpop is-one`): a box per option, ticked when it is on. A filter stays open while you
+ * tick; `one` (a view) closes on the pick. `note` stands in for the list when there is
+ * nothing to choose from yet.
+ */
+export function FilterPop({
+  anchor,
+  label,
+  options,
+  onToggle,
+  onClose,
+  one = false,
+  note,
+}: {
+  anchor: HTMLElement
+  label: string
+  options: FilterOption[]
+  onToggle: (key: string) => void
+  onClose: () => void
+  one?: boolean
+  note?: string
+}) {
+  const el = usePopover(anchor, onClose, false)
+  return createPortal(
+    <div
+      ref={el}
+      className="cv-app mx-fpop is-one"
+      role="dialog"
+      aria-label={label}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => arrowKeys(e, '.mx-fpop-opt')}
+    >
+      <div className="mx-fpop-secs">
+        {note ? (
+          <div className="mx-ap-none">{note}</div>
+        ) : (
+          <div className="mx-fpop-sec">
+            {options.map((o) => (
+              <button
+                key={o.key}
+                className={`mx-fpop-opt${o.on ? ' is-on' : ''}`}
+                type="button"
+                role={one ? 'menuitemradio' : 'menuitemcheckbox'}
+                aria-checked={o.on}
+                onClick={() => {
+                  if (one) onClose()
+                  onToggle(o.key)
+                }}
+              >
+                <span className="mx-fpop-box">{BOX_TICK}</span>
+                {o.mark}
+                <span className="mx-fpop-t">{o.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  )
+}
