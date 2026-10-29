@@ -21,7 +21,7 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import PopMenu from '@/clavia/chat/PopMenu'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
@@ -31,6 +31,7 @@ import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import {
   AssigneeButton,
   Due,
+  useAssign,
   FollowButton,
   StatusButton,
   daysUntil,
@@ -75,6 +76,9 @@ import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 
 type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
+
+/** A Deal Team row, and what its ⋯ Remove does: a deal-team remove, an unassign, or nothing. */
+type TeamRow = { name: string; role: string; remove: { userId: string } | 'assignee' | null }
 const TABS: [Tab, string][] = [
   ['summary', 'Overview'],
   ['docs', 'Documents'],
@@ -314,6 +318,7 @@ export default function RequestPage() {
   // asking for them again on this screen.
   const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
   const addTeam = useMenuAnchor()
+  const { assign, isPending: assigning } = useAssign()
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -412,7 +417,7 @@ export default function RequestPage() {
   const [note, setNote] = useState('')
   const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' | 'team'; userId?: string } | null>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' | 'team'; row?: TeamRow } | null>(null)
 
   const docs = useMemo(
     () => readDocuments(docRows ?? [], versionRows ?? [], index),
@@ -702,26 +707,25 @@ export default function RequestPage() {
     </section>
   )
 
-  // One shape for every row, including `userId`. The assignee and the submitter deliberately
-  // carry none: they are not deal-team rows, nothing in `dealTeam` holds them, and
-  // `Change Deal Team` could not remove them. That absence is what decides whether a Remove
-  // is offered, so it is stated here rather than left to a union the renderer has to narrow.
-  const teamNames: { name: string; role: string; userId?: string }[] = [
-    ...(assignee ? [{ name: assignee, role: 'Has this request' }] : []),
-    ...(submitter ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}` }] : []),
-    // The deal team the legal request keeps, beside who has it and who asked.
-    // `title` and `side` are separate fields since LB-92, so both are shown: the title is
-    // what they do on this deal, the side is which side they are on, and collapsing them
-    // into one line lost which of the two you were looking at.
+  // Every row reads as Clavia's teamOf() does — name, then title — and every row has a ⋯.
+  // What its Remove can do differs, because the store keeps the three kinds apart:
+  //   * a deal-team row with a `user_id` → `Change Deal Team` remove
+  //   * the assignee → unassign, as Clavia's Remove does for the attorney
+  //     (proto:src/modules-work.js:2369 "removed … as assignee")
+  //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
+  //     Remove is shown but not pickable, with the reason as its tooltip
+  const memberTitle = (ref?: string | null) => (ref ? (index.byId.get(ref) ?? index.byKey.get(ref))?.title : undefined)
+  const teamNames: TeamRow[] = [
+    ...(assignee ? [{ name: assignee, role: memberTitle(r.assignee) || 'Has this request', remove: 'assignee' as const }] : []),
+    ...(submitter
+      ? [{ name: submitter, role: memberTitle(r.submitter) || `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}`, remove: null }]
+      : []),
     ...(r.deal_team ?? [])
       .filter((p) => p.name !== assignee && p.name !== submitter)
       .map((p) => ({
         name: p.name,
-        role: [p.title, p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : undefined]
-          .filter(Boolean)
-          .join(' · ') || 'Deal team',
-        // the handle a remove needs; absent on a row the store kept without one
-        userId: p.user_id,
+        role: p.title || (p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : 'Deal team'),
+        remove: p.user_id ? { userId: p.user_id } : null,
       })),
   ]
 
@@ -751,6 +755,24 @@ export default function RequestPage() {
             : 'They could not be removed from the deal team.',
         ),
       )
+    }
+  }
+
+  const teamRemove = (row: TeamRow): MenuEntry => {
+    const base = { label: 'Remove', icon: 'trash' as const, danger: true }
+    if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }
+    if (row.remove) {
+      const { userId } = row.remove
+      return { ...base, run: () => void changeTeam('remove', userId) }
+    }
+    return {
+      ...base,
+      disabled: true,
+      why:
+        row.name === submitter
+          ? 'They asked for this request, so they stay on it.'
+          : 'This person was saved without a user id, so they cannot be removed here.',
+      run: () => {},
     }
   }
 
@@ -938,23 +960,15 @@ export default function RequestPage() {
                 <span className="rqp-pc-n">{p.name}</span>
                 <span className="rqp-pc-r">{p.role}</span>
               </span>
-              {/* Remove only where the store kept a user id: that id IS the handle the
-                  automation takes, so a row without one cannot be removed and must not
-                  offer a button that would fail. Who HAS the request and who ASKED for it
-                  are not deal-team rows and carry no id, so neither gets a Remove — they
-                  are changed with the assignee control, not here. The dots+menu shape
-                  (rqp-pc-dots) is Clavia's own (proto:src/modules-work.js:2365-2374). */}
-              {p.userId && (
-                <button
-                  className="br-dots rqp-pc-dots"
-                  type="button"
-                  aria-label={`More for ${p.name}`}
-                  disabled={teamPending}
-                  onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'team', userId: p.userId })}
-                >
-                  {DOTS}
-                </button>
-              )}
+              <button
+                className="br-dots rqp-pc-dots"
+                type="button"
+                aria-label={`More for ${p.name}`}
+                disabled={teamPending || assigning}
+                onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'team', row: p })}
+              >
+                {DOTS}
+              </button>
             </div>
           ))}
           {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
@@ -1176,11 +1190,11 @@ export default function RequestPage() {
             .reverse()}
         />
       )}
-      {menu?.kind === 'team' && menu.userId && (
+      {menu?.kind === 'team' && menu.row && (
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
-          items={[{ label: 'Remove', icon: 'trash', danger: true, run: () => void changeTeam('remove', menu.userId!) }]}
+          items={[teamRemove(menu.row)]}
         />
       )}
       {menu?.kind === 'dots' && (
