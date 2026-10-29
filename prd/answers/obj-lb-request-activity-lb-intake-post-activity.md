@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
 - **Started from:** "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button); "Send Answer, and Sending… while it runs" on Requester view (under the answer box); the Comment kind on Request activity kinds; the Internal note kind on Request activity kinds; the Reply kind on Request activity kinds; Clavia (agent).
 - **Where the code starts it:** `screen.request-page.say-send`, `screen.request-page.say-box`, `screen.requester-portal.send-answer`.
-- **Its own rules:** 15 (14 today, 1 unknown).
+- **Its own rules:** 15 (3 removed, 11 today, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-request-activity.l.request → keep; obj-lb-request-activity.l.who → copy. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -45,9 +45,9 @@ The deployment note beside it is still worth reading, because it says what the l
 - Status: today.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row: Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note may be posted
-**If** the kind asked for is not reply, comment or note, **then the system shall** refuse and write nothing, and shall say that the other kinds are written by the automations that cause them.
-- Status: today.
+#### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note could be posted — superseded
+**If** the kind asked for is not reply, comment or note, **then the system shall** refuse and write nothing, and shall say that the other kinds are written by the automations that cause them. That is what `LB | intake.post_activity` does, and it is **no longer what any composer calls**, under chg.2026-10-29.intake-moves-to-legal-objects, where the PM decided on 2026-10-29 to document both layers and mark one superseded. The automation is still on disk at the version cited; LB-72 stopped calling it and LB-74 deletes it (`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
+- Status: removed.
 - Uses the test [obj-lb-request-activity.c.postable-kind](../part-4-requests/obj-lb-request-activity/00-about.md) (may be posted from a composer): the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself
 - Example obj-lb-request-activity.lb-intake-post-activity.x.only-three-kinds: Given request RQ-1052 exists. When a caller asks to post a row of kind status on RQ-1052. Then nothing is written; the answer says that kind cannot be posted from the composer, and that status rows are written by the automation that moves a status.
 
@@ -71,9 +71,9 @@ The deployment note beside it is still worth reading, because it says what the l
 - Status: today.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member: Given Ana is signed in and is a lawyer, not an admin; Ana's browser asks for the post to be recorded as Ben. When Ana posts a comment on RQ-1052. Then the row is recorded as Ana, with Ana's own full name on it; the answer tells the screen it was recorded as Ana, and the screen says so under the confirmation; Ben appears nowhere on the row.
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request may not post on it
-**If** the person signed in may not act on the request (obj-lb-request.c.may-touch), **then the system shall** refuse without writing anything, and shall report back which member it decided they were.
-- Status: today.
+#### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request could not post on it — superseded
+**If** the person signed in may not act on the request (obj-lb-request.c.may-touch), **then the system shall** refuse without writing anything, and shall report back which member it decided they were. That is what `LB | intake.post_activity` does, and it is **no longer what any composer calls**, under chg.2026-10-29.intake-moves-to-legal-objects.
+- Status: removed.
 - Uses the test [obj-lb-request.c.may-touch](../part-4-requests/obj-lb-request/00-about.md) (the caller may touch this request): the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not
 - Example obj-lb-request-activity.lb-intake-post-activity.x.refuses-who-may-not-act: Given Roger is a requester and submitted RQ-1040, not RQ-1052; Roger guesses the address of RQ-1052 and opens its requester view. When Roger sends an answer on RQ-1052. Then nothing is written on RQ-1052; Roger is told his answer could not be sent.
 
@@ -89,9 +89,9 @@ The deployment note beside it is still worth reading, because it says what the l
 - Uses the test [obj-lb-request-activity.c.requester-may-see](../part-4-requests/obj-lb-request-activity/00-about.md) (the requester may see the row): the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value
 - Example obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-every-row: Given RQ-1052 has one reply and one internal note on it; Roger submitted RQ-1052 and opens its requester view. When the page loads. Then the Messages area shows the reply and not the note; the read that filled the page came back with both rows, so the note's words were in Roger's browser.
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number is read and then added to, so two posts can collide
-**When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment names ticket LB-52 as the open fix; nothing that runs names it, so the ticket is the comment's word, not the code's. What makes the collision harmless here and not elsewhere is the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which is not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
-- Status: today; open: q.obj-lb-request-activity-seq-collides.
+#### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number was read and then added to, so two posts could collide — superseded
+**When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment named ticket LB-52 as the open fix; nothing that ran named it, so the ticket was the comment's word, not the code's. What made the collision harmless here and not elsewhere was the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which was not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
+- Status: removed; open: q.obj-lb-request-activity-seq-collides.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.seq-is-max-plus-one: Given RQ-1052's highest order number is 7; Ana and Ben both have RQ-1052 open. When Ana and Ben each press send in the same instant. Then both rows are written, and both carry order number 8; the timeline puts them in clock order, and the numbers no longer say which came first.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
@@ -164,9 +164,9 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **copy**: n/a, an activity row is never copied, and the request it sits on is never copied either.
 - **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (today; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
 - **part-done**: [q.obj-lb-request-activity-half-written](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md). Open question: The run writes the activity row first and then stamps the request as updated. If it stops between the two, the timeline has the post and the request's updated moment is behind it. What should a half-finished run leave?
-- **same-time**: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · The order number is read and then added to, so two posts can collide (today; open: q.obj-lb-request-activity-seq-collides).
+- **same-time**: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · The order number was read and then added to, so two posts could collide — superseded (removed; open: q.obj-lb-request-activity-seq-collides).
 - **time**: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md). Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.
-- **who-may**: [obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · Somebody who may not touch the request may not post on it (today).
+- **who-may**: [obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · Somebody who may not touch the request could not post on it — superseded (removed).
 
 ## 8. Where the screen says something else
 

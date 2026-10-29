@@ -213,7 +213,7 @@ examples: [obj-lb-request.lb-intake-create-request.x.a-date-asked-for-is-kept]
 proofs: []
 sources:
   - pm:answers.md:11 "a phrase like next week is resolved to a definite working day when the request is submitted"
-  - fe:clavia/intake/RequestForm.tsx:159 "counterpartyKey: party?.counterparty_key"
+  - fe:clavia/intake/RequestForm.tsx:134 "Create Request decides the number and the due date"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
@@ -232,7 +232,7 @@ examples: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it]
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:114 "add(makeRequest(d, id, tpl))"
-  - fe:clavia/intake/RequestForm.tsx:99 "useCreateRequest()"
+  - fe:clavia/intake/RequestForm.tsx:112 "useCreateRequest()"
   - fe:clavia/intake/RequestArtifact.tsx:30 "Submit the request"
 ```
 
@@ -423,7 +423,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written; the request stores its key, and only when the typed name matched a party on record | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx:159 "counterpartyKey: party?.counterparty_key" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written, and no key to it is stored either: the form sends the counterparty as the name the person typed, and the request it writes keeps that name as text rather than as a lookup | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx:136 "the legal request keeps it as text, not as a lookup" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal row is not written; the request stores its key when the caller gives one | n/a: the deal row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "deal_key" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.submitter | obj-lb-request.l.submitter | keep | the member row is read to work out who is filing, and is never written | n/a: the member row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:409 "objects[0].properties.member_key" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread | obj-lb-request.l.thread | keep | nothing of this app is written: the thread handle is stored on the request as it was given | n/a: the thread lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "thread_id" |

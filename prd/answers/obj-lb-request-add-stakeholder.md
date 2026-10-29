@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Add a stakeholder" on Request page (target, no code yet: on the Deal Team tab, screen.request-page.tab-deal-team, which lists the assignee and the submitter and holds no control at all, under dec.2026-10-28.prototype-is-the-target. The reference's own class survives on the button that now reads Upload a document).
+- **Started from:** "Add a stakeholder" on Request page (target, no code yet: on the Deal Team tab, screen.request-page.tab-deal-team, under dec.2026-10-28.prototype-is-the-target. **The write exists and the control does not**: `Legal Intake | Change Deal Team` writes the request's `dealTeam` list, and the tab now reads that list back beside the assignee and the submitter (fe:clavia/intake/RequestPage.tsx:568 "...(r.deal_team ?? [])"), but the tab still holds no control of any kind, so there is nothing on a screen that adds a person. The PM settled on 2026-10-29 that a deal-team member is a list on the request, not a person row).
 - **Where the code starts it:** `screen.request-page.add-stakeholder`.
 - **Its own rules:** 3 (2 decided, 1 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -85,7 +85,7 @@ None: no history rule names this action.
 ## 8. Where the screen says something else
 
 - screen.request-page.add-stakeholder shows: Add a stakeholder. What really happens: a target: the tab holds no control today, and the class the reference used for this button now sits on Upload a document; dec.2026-10-28.stakeholder-is-a-person-row settles what it would write (rule [obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today](../part-4-requests/obj-lb-request/add-stakeholder.md)).
-- screen.request-page.tab-deal-team shows: Deal Team. What really happens: the tab shows the owner and the person who asked, worked out from two fields, and calls itself a team (rule [obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today](../part-4-requests/obj-lb-request/add-stakeholder.md)).
+- screen.request-page.tab-deal-team shows: Deal Team. What really happens: the tab now names a real team: beside the owner and the person who asked, worked out from two fields, it lists the deal team the request itself keeps, each with the part that person plays, and leaves out anybody already shown as owner or asker. So the tab is no longer a label over two derived names. It still holds no control that adds one, and the store it reads is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list (rule [obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today](../part-4-requests/obj-lb-request/add-stakeholder.md)).
 
 ## 9. Rules on other pages that decide part of this
 

@@ -59,8 +59,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:955 "properties.updated_at"
 ```
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note may be posted
-**If** the kind asked for is not reply, comment or note, **then the system shall** refuse and write nothing, and shall say that the other kinds are written by the automations that cause them.
+#### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note could be posted — superseded
+**If** the kind asked for is not reply, comment or note, **then the system shall** refuse and write nothing, and shall say that the other kinds are written by the automations that cause them. That is what `LB | intake.post_activity` does, and it is **no longer what any composer calls**, under chg.2026-10-29.intake-moves-to-legal-objects, where the PM decided on 2026-10-29 to document both layers and mark one superseded. The automation is still on disk at the version cited; LB-72 stopped calling it and LB-74 deletes it (`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds
@@ -68,7 +68,7 @@ ears: unwanted
 uses: [obj-lb-request-activity.c.postable-kind, obj-lb-request-activity.f.kind]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.only-three-kinds]
@@ -76,8 +76,21 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "cannot be posted from the composer"
-  - fe:data/intakeActions.ts:340 "kind: 'reply' | 'comment' | 'note'"
+  - fe:data/intakeActions.ts:339 "Those are the only two kinds the automation knows"
 ```
+
+**Why this is removed and not re-cited: it is wrong twice over against the code that runs.** The
+composer now calls `Legal Intake | Add Note`, which knows **two** kinds and not three — comment is
+gone, and the wrapper takes `reply` or `note` only
+(`fe:data/intakeActions.ts:348 "kind: 'reply' | 'note'"`, and the composer offers just those two,
+`fe:clavia/intake/RequestPage.tsx:144 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
+refused for being an unknown kind: the run asks one question of it and treats everything that is not
+a reply as a note
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"`),
+so a kind outside the two is written silently rather than refused. Its only refusal is an empty note
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`). The closed
+list this rule rests on, obj-lb-request-activity.c.postable-kind, belongs to the superseded layer
+with it; what the new layer's values are is kind.legal-activity-ev, which this run does not write.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.needs-a-request-and-words · A post needs a request, a kind and some words
 **If** the request number, the kind or the body is missing or is only spaces, **then the system shall** refuse and write nothing, naming the one that is missing.
@@ -158,8 +171,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
 ```
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request may not post on it
-**If** the person signed in may not act on the request (obj-lb-request.c.may-touch), **then the system shall** refuse without writing anything, and shall report back which member it decided they were.
+#### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request could not post on it — superseded
+**If** the person signed in may not act on the request (obj-lb-request.c.may-touch), **then the system shall** refuse without writing anything, and shall report back which member it decided they were. That is what `LB | intake.post_activity` does, and it is **no longer what any composer calls**, under chg.2026-10-29.intake-moves-to-legal-objects.
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act
@@ -167,7 +180,7 @@ ears: unwanted
 uses: [obj-lb-request.c.may-touch]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.refuses-who-may-not-act]
@@ -175,8 +188,22 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:581 "Refuse without writing anything"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:533 "n_6779w.outputs.may_act"
-  - fe:data/intakeActions.ts:370 "unwrap<PostActivityResult>(envelope"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
 ```
+
+**Why this is removed: the layer that replaced it makes no such check.** `Legal Intake | Add Note` is
+seven nodes — work out the row, ask whether there is anything to post, write it, stamp the request,
+answer — and the only question it asks before writing is whether there are any words:
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"`. It never reads
+the request it is posting on, so it cannot ask who may touch it, and obj-lb-request.c.may-touch is
+tested nowhere in it. The author is not refused but simply overwritten: the run takes the signed-in
+user from the platform and ignores any actor the caller passes
+(`fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"`), which is the half of the old
+behaviour that survived — see obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member.
+So a person who may not act on a request is no longer stopped from posting on it by this automation.
+**That is a widening of what the old layer allowed, and no rule in this book covers it**, because the
+page that would is legal-activity.legal-intake-add-note, an added row of
+chg.2026-10-29.intake-moves-to-legal-objects that this run does not write.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
@@ -195,7 +222,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:920 "n_pb8ew.outputs.result.portal"
-  - fe:clavia/intake/RequesterPortal.tsx:82 "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)"
 ```
 
 **What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md:24 "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
@@ -215,13 +242,25 @@ questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-every-row]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:49 "useRequestActivity(r?.id)"
-  - fe:data/intakeRecords.ts:536 "property: 'properties.request'"
-  - fe:clavia/intake/RequesterPortal.tsx:82 "filter((a) => a.portal === true)"
+  - fe:clavia/intake/RequesterPortal.tsx:50 "useRequestActivity(r?.id)"
+  - fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'"
+  - fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)"
 ```
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number is read and then added to, so two posts can collide
-**When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment names ticket LB-52 as the open fix; nothing that runs names it, so the ticket is the comment's word, not the code's. What makes the collision harmless here and not elsewhere is the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which is not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
+**This rule survived the re-point unchanged, and that is the finding.** The read moved objects and
+kept its shape: `useRequestActivity` now reads `legal_activity`, and its only condition is still the
+request — there is no condition on the flag, so every row of the request is sent to the browser of
+whoever opens the requester view, capped at 200. The flag itself is now worked out in the browser too,
+from the stored `internal` field the automations write
+(`fe:data/intakeRecords.ts:849 "portal: row.internal === false"`), and the requester view still drops
+the unmarked rows after they have arrived (`:84` above). The new screen says so in its own words:
+`fe:clavia/intake/RequesterPortal.tsx:7 "every legal activity row the automations"`. So
+q.obj-lb-request-activity-portal-is-the-only-boundary is **not** closed by LB-72 — the boundary is
+still browser-side on the new layer, and the question carries over to legal-activity with the same
+recommended option.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number was read and then added to, so two posts could collide — superseded
+**When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment named ticket LB-52 as the open fix; nothing that ran named it, so the ticket was the comment's word, not the code's. What made the collision harmless here and not elsewhere was the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which was not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one
@@ -229,7 +268,7 @@ ears: event
 uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.activity-key, obj-lb-request-activity.r.key-is-built-three-ways]
 cases: [same-time]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-seq-collides]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.seq-is-max-plus-one]
@@ -237,8 +276,26 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:683 "Read the highest activity seq on this request"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L"
-  - fe:clavia/intake/RequestPage.tsx:9 "two writes landing together can share a number"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "seq allocation and duplicate retry removed"
 ```
+
+**Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
+no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
+platform id as its key and composes nothing
+(`fe:data/intakeRecords.ts:830 "activity_key: row.id"`). That the allocation itself is gone is not an
+absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
+sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
+the same words on `LB | review.decide_clause`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:23 "seq allocation and duplicate retry removed"`)
+and on `LB | review.complete`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:23 "seq allocation and duplicate retry removed"`).
+
+**So LB-52 is answered by deletion, not by a fix, and q.obj-lb-request-activity-seq-collides loses
+its subject.** Two posts landing together can no longer share a number because there is no number.
+What orders the timeline instead is the clock and the row id, which is
+obj-lb-request-activity.r.ordered-by-seq's own supersession — read it there. The question stays open
+on this page as the record of what was asked; **nobody should answer it against the new layer**,
+where the mechanism it offers (a unique index on request and order number) has nothing to index.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
 **When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
@@ -256,7 +313,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outwa
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:27 "Sends nothing outward."
-  - fe:clavia/intake/RequesterPortal.tsx:154 "Or reply to the"
+  - fe:clavia/intake/RequesterPortal.tsx:161 "Or reply to the"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply · From the requester view, the only thing postable is a reply
@@ -274,9 +331,15 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-posts-a-reply]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:91 "kind: 'reply', body })"
-  - fe:clavia/intake/RequesterPortal.tsx:84 "r.waiting_on === 'requester'"
+  - fe:clavia/intake/RequesterPortal.tsx:98 "kind: 'reply', text: body })"
+  - fe:clavia/intake/RequesterPortal.tsx:91 "r.waiting_on === 'requester'"
 ```
+
+This rule survived the re-point with only the call under it changed: the requester view's one send
+still asks for a reply and for nothing else, now through `Legal Intake | Add Note` rather than
+`LB | intake.post_activity`. It is the one kind of the two that automation knows which marks the row
+for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"`),
+so a requester still cannot post anything the requester cannot then read.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it · In the request composer, Enter posts and Shift with Enter adds a line
 **While** the request composer's box has what someone is typing, **when** Enter is pressed without Shift, **the system shall** post it there and then, and with Shift held **shall** add a line instead.
@@ -293,8 +356,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:592 "if (e.key === 'Enter' && !e.shiftKey) {"
-  - fe:clavia/intake/RequestPage.tsx:601 "disabled={!note.trim() || posting}"
+  - fe:clavia/intake/RequestPage.tsx:600 "if (e.key === 'Enter' && !e.shiftKey) {"
+  - fe:clavia/intake/RequestPage.tsx:609 "disabled={!note.trim() || posting}"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
@@ -312,9 +375,9 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:152 "onChange={(e) => setAnswer(e.target.value)}"
-  - fe:clavia/intake/RequesterPortal.tsx:155 "disabled={!answer.trim() || isPending}"
-  - fe:clavia/intake/RequesterPortal.tsx:89 "if (!body || isPending) return"
+  - fe:clavia/intake/RequesterPortal.tsx:159 "onChange={(e) => setAnswer(e.target.value)}"
+  - fe:clavia/intake/RequesterPortal.tsx:162 "disabled={!answer.trim() || isPending}"
+  - fe:clavia/intake/RequesterPortal.tsx:96 "if (!body || isPending) return"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague in a note is not settled
@@ -334,7 +397,7 @@ proofs: []
 sources:
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:590 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/RequestPage.tsx:598 "onChange={(e) => setNote(e.target.value)}"
 ```
 
 ## 3. Examples

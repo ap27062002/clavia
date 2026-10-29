@@ -44,7 +44,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
-  - fe:clavia/intake/RequestPage.tsx:549 "<li key={label}>{label}</li>"
+  - fe:clavia/intake/RequestPage.tsx:553 "<li key={label}>{label}</li>"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:774 "Store the missing details on the request"
 ```
 
@@ -124,7 +124,7 @@ sources:
 ```
 
 #### obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor · This one run never asks who is calling it
-**If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, against a note in the app that says every one of them resolves the acting member.
+**If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, and nothing outside it supplies one: the app that calls an intake run passes no actor of its own at all, so there is no acting member for the run to be refused against.
 
 ```rule
 id: obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor
@@ -140,7 +140,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:750 "object_type"
-  - fe:data/intakeActions.ts:26 "Every intake automation resolves the acting member"
+  - fe:data/intakeActions.ts:35 "Nothing here passes an actor"
 ```
 
 ## 3. Examples

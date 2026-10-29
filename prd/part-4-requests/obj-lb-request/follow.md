@@ -69,8 +69,8 @@ sources:
   - pm:request-2026-10-28.md:38 "Follow (get updates on it)"
 ```
 
-#### obj-lb-request.follow.r.one-mark-for-everybody-today · One true-or-false on the request cannot say who follows it
-**While** the mark is a single true-or-false stored on the request itself, **the system shall** show the same requests in everybody's Following view, because nothing in the stored shape says which person follows which request; dec.2026-10-28.follower-is-a-person-row replaces that mark with a row per person, and until it is built this is what the store can do.
+#### obj-lb-request.follow.r.one-mark-for-everybody-today · Following is a list of people kept on the request, not the one true-or-false this object declares
+**While** Intake reads the request the app writes today rather than this object, **the system shall** show each person only the requests they themselves follow, because the Following view filters on a list of platform user ids held on the request, and not on the single true-or-false this object declares; a member the tenant has no platform user for matches nothing and so follows nothing. The list is still kept on the request and is not the row per person dec.2026-10-28.follower-is-a-person-row chose, and q.obj-lb-request-person-rows-are-arrays settled that: the PM took the code on 2026-10-29, so both that decision and dec.2026-10-28.stakeholder-is-a-person-row are replaced, and a hard delete takes the list with the request because it is a field of it.
 
 ```rule
 id: obj-lb-request.follow.r.one-mark-for-everybody-today
@@ -85,8 +85,10 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:455 "property: 'properties.followed'"
-  - fe:clavia/intake/IntakeListScreen.tsx:44 "k: 'following', label: 'Following'"
+  - fe:data/intakeRecords.ts:963 "followers holds platform USER ids; a member with none follows nothing"
+  - fe:data/intakeRecords.ts:965 "property: 'properties.followers'"
+  - fe:clavia/intake/IntakeListScreen.tsx:45 "k: 'following', label: 'Following'"
+  - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 
 ## 3. Examples
@@ -126,12 +128,12 @@ rules: [obj-lb-request.follow.r.one-mark-for-everybody-today]
 case: who-may
 states: []
 given:
-  - the stored mark on RQ-1052 is set to true by any means at all
+  - RQ-1052's list of followers holds Tom's platform user id and nobody else's
 when: Tom and Priya each open their own Following view
 then:
-  - both see RQ-1052, although only one of them asked to follow it
-  - neither view can be told apart from the other
-  - the view works the same for actor.link-guesser, who may not read the request at all but could read its number from a list they are shown
+  - Tom sees RQ-1052 and Priya does not, so the two views can be told apart
+  - a member the tenant has no platform user for sees nothing at all in the view, because the list is searched for an empty id
+  - the view is filtered on that id alone and asks nothing about whether the person may read the request, so it would work the same for actor.link-guesser
 proof: none
 ```
 
@@ -153,8 +155,8 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | a target: no such item is on the row menu today | obj-lb-request.follow.r.marks-it-followed | no |
-| obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true of every person today, because nothing writes the mark, so the view reads as a choice nobody has made rather than a feature that is not built; dec.2026-10-28.follower-is-a-person-row is the shape that fills it | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
+| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | a target: no such item is on the row menu today, which holds Open and one status item and nothing else. A run that writes a follower does now exist — it takes the whole list of people and replaces it — but no control on any screen calls it, and the list it writes is not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.follow.r.marks-it-followed | no |
+| obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true of every person today, because no screen writes the list the view filters on, so the view reads as a choice nobody has made rather than a feature that is not built; dec.2026-10-28.follower-is-a-person-row is the shape that was to fill it, and the PM replaced it on 2026-10-29 with the list the request itself keeps | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
 
 ## 8. Open questions
 
@@ -169,6 +171,18 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: a new record, one row per person per request, the same record that stores a stakeholder, with the part they play in a column (dec.2026-10-28.follower-is-a-person-row, pm:answers.md:10 "the same record that stores a stakeholder")
+```
+
+```question
+id: q.obj-lb-request-person-rows-are-arrays
+blocks: [obj-lb-request.follow.r.marks-it-followed, obj-lb-request.follow.r.one-mark-for-everybody-today, obj-lb-request.follow.t.row-item, obj-lb-request.follow.t.empty-view, obj-lb-request.f.followed, obj-lb-request.add-stakeholder.r.records-the-person-and-their-part, obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today, obj-lb-request.add-stakeholder.t.tab]
+ask: dec.2026-10-28.follower-is-a-person-row and dec.2026-10-28.stakeholder-is-a-person-row chose one shape between them: a record of its own, one row per person per request, with a column for the part the person plays. The code that landed afterwards does it the other way, and it does it for both. A follower is an entry in a list of platform user ids held on the request, which the Following view filters on. A deal-team member is an entry in a list of maps held on the request, each carrying the part they play, the side they are on, who added them and when, and removing the one who had the request unassigns it. Both were one-way doors, and neither one's may_change_if covers this: each named following turning out not to need a person at all, not a store that holds the person somewhere else. So which shape is the one that is built, now that there is working code for the shape nobody chose?
+options: [the lists on the request are right and both decisions are replaced, so a follower and a deal-team member are fields of the request, a hard delete takes both away with it, and no record of its own is ever built; the record of its own is right and the lists are the gap, so the code is rewritten to the shape both decisions chose and the two lists are migrated into it; keep the lists for following, which needs only an id, and the record of its own for the deal team, which needs the part a person plays, splitting what the two decisions deliberately joined]
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the lists on the request are right and both decisions are replaced (pm:answers.md:28 "the code is right and the two decisions change"). A follower and a deal-team member are held as lists on the request itself, not as rows of a record of their own, and a hard delete then takes both lists with the request because they are fields of it. The decision page that records the replacing shape is owed by the re-point plan, which writes the legal-request pages those fields live on; until it lands this answer row is the authority, and both older decision pages point forward to it.
 ```
 
 ```question

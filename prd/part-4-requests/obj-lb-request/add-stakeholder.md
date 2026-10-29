@@ -75,10 +75,10 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:560 "const teamNames = ["
-  - fe:clavia/intake/RequestPage.tsx:561 "name: assignee, role: 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:562 "name: submitter, role: `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:714 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:564 "const teamNames = ["
+  - fe:clavia/intake/RequestPage.tsx:565 "name: assignee, role: 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:566 "name: submitter, role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:734 "Nobody is on this request yet."
 ```
 
 #### obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own · A stakeholder takes part on the requester's side of the thread and sees nothing else
@@ -171,7 +171,7 @@ None: adding a stakeholder does not touch the status, so nobody's wait starts or
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-request.add-stakeholder.t.add | screen.request-page.add-stakeholder | Add a stakeholder | a target: the tab holds no control today, and the class the reference used for this button now sits on Upload a document; dec.2026-10-28.stakeholder-is-a-person-row settles what it would write | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | no |
-| obj-lb-request.add-stakeholder.t.tab | screen.request-page.tab-deal-team | Deal Team | the tab shows the owner and the person who asked, worked out from two fields, and calls itself a team | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | no |
+| obj-lb-request.add-stakeholder.t.tab | screen.request-page.tab-deal-team | Deal Team | the tab now names a real team: beside the owner and the person who asked, worked out from two fields, it lists the deal team the request itself keeps, each with the part that person plays, and leaves out anybody already shown as owner or asker. So the tab is no longer a label over two derived names. It still holds no control that adds one, and the store it reads is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | no |
 
 ## 8. Open questions
 

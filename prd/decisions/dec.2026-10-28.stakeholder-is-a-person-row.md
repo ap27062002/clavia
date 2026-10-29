@@ -7,6 +7,18 @@ status: agreed
 
 # A stakeholder is a row of its own, one per person per request, in the record that also holds a follower
 
+> **Replaced on 2026-10-29. The decision page that records the new shape is still owed.**
+> Code landed that holds the deal team as a list of maps on the request itself — each entry carrying
+> the part the person plays, the side they are on, who added them and when — and the PM accepted it:
+> `q.obj-lb-request-person-rows-are-arrays` on
+> [the follow page](../part-4-requests/obj-lb-request/follow.md), answered from
+> `prd-work/pm/answers.md:28`. So the record of its own chosen below is not what is built, and
+> [dec.2026-10-28.follower-is-a-person-row](dec.2026-10-28.follower-is-a-person-row.md) goes the same
+> way, because the two chose one shape together. What still holds from this page is that the part a
+> person plays must be recorded and that a stakeholder takes part without owning the request — the
+> list keeps both, in `title` and `side`. The replacing decision is deferred deliberately: it must name
+> the rows on the `legal_request` pages that the re-point plan has yet to write.
+
 ## 1. Question
 The request record carries no stakeholder field and no list of people, and its own description already calls the deal team a child object that does not exist. Where is a stakeholder stored?
 

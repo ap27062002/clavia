@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Clavia (`actor.clavia`).
-- **Started from:** "Run the routing rules again" on Intake list (the only item in the assignee menu); "Run the routing rules again" on Request page (the request menu); the Assignment kind on Request activity kinds; the Set by a routing rule kind on Where a due date came from; Clavia (agent); the action Submit a request.
+- **Started from:** "Run the routing rules again" on Intake list (**gone from the code: a control of the superseded layer**, kept under the rule set out above the tables. LB-72 took the re-route item out of the assignee menu, which now holds the legal person list instead, and that list is screen.intake-list.assignee-option. No screen reaches `intake.route_request` any more); "Run the routing rules again" on Request page (**gone from the code: a control of the superseded layer**. The request menu holds two items today, screen.request-page.more-requester-view and screen.request-page.more-copy-link, and neither re-routes); the Assignment kind on Request activity kinds; the Set by a routing rule kind on Where a due date came from; Clavia (agent); the action Submit a request.
 - **Where the code starts it:** `6ae1a4eee88be842a1321ac6`, `screen.intake-list.assignee-reroute`, `screen.request-page.more-reroute`.
 - **Its own rules:** 9 (4 decided, 5 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.

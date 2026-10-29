@@ -51,8 +51,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | draft | 3 | 0 | 8 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 3 | 2 |
-| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 1 | 2 |
-| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | draft | 3 | 1 | 2 |
+| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 1 | 3 |
+| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | draft | 3 | 1 | 3 |
 | [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | draft | 18 | 0 | 4 |
 | [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | draft | 6 | 1 | 2 |
 | [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | draft | 10 | 0 | 4 |

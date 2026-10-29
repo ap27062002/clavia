@@ -30,7 +30,7 @@ does not write.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| obj-lb-request-activity.f.activity-key | activity key | `activity_key` | text | yes | no | n/a: the row's own key, not a link | the row's own handle, and the table's primary key. Seven automations write rows and they build it three different ways; see obj-lb-request-activity.r.key-is-built-three-ways for which, and for which of them two runs at once can collide on | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:48 "activity_key" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:52 "primaryKey" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq" |
+| obj-lb-request-activity.f.activity-key | activity key | `activity_key` | text | yes | no | n/a: the row's own key, not a link | the row's own handle, and the table's primary key. Seven automations wrote rows and built it three different ways; four write it today and build it two ways, the three Contracts review runs having moved to `legal_activity` and stopped composing a key at all. See obj-lb-request-activity.r.key-is-built-three-ways for which, for which of them two runs at once can collide on, and for why none of it can be reached from the product any more | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:48 "activity_key" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:52 "primaryKey" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq" |
 | obj-lb-request-activity.f.request | request | `request` | id | no | no | obj-lb-request-activity.l.request | the request the row sits on; exactly one of request or contract is set | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:63 "exactly one of request or contract is set" |
 | obj-lb-request-activity.f.seq | order | `seq` | number | yes | no | n/a: not an id | where the row sits in the timeline; the writer reads the highest number on the request and adds one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:65 "seq" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L" |
 | obj-lb-request-activity.f.who | who | `who` | id | no | no | obj-lb-request-activity.l.who | the member the row is recorded as, resolved from the signed-in user | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:75 "ENTITY_ID:OBJ_lb_member" |
@@ -46,8 +46,8 @@ does not write.
 | obj-lb-request-activity.f.rule-text | rule | `rule_text` | text | no | yes | n/a: not an id | the routing rule sentence that decided the assignment the row records. It is built by joining words, and when the rule names an owner the sentence ends with that person's own full name, read off their member row — which is why it is marked personal. Under dec.2026-10-29.kept-for-ever-and-only-free-text-masked the name stays composed into the sentence and neither is ever erased; of all the places a name sits this is the hardest to reach, because it is words and not a field, which is why q.obj-lb-request-member-name-erasure's recommended option is to compose the sentence from the member's key instead. See obj-lb-request-activity.r.names-stay-and-free-text-is-masked | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:195 "rule_text" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1471 "rule_text" |
 | obj-lb-request-activity.f.links | linked requests | `links` | json | no | no | obj-lb-request-activity.l.links | other requests this row names, kept as a list of strings and never joined into one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:200 "links" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:202 "Linked requests" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "if (!s.isEmpty()) links << s.toString()" |
 | obj-lb-request-activity.f.portal | requester link sent | `portal` | bool | no | no | n/a: not an id | true when the requester view shows the row, and the whole of the line between what legal says to itself and what the requester reads. The composer sets it from the kind; the status-move automation does not read a kind at all and writes it true on every row it logs, so a status move crosses to the requester too — and under the PM's answer a move that stops a request waiting logs **two** such rows, not one, so the requester sees both — see q.obj-lb-request-activity-status-rows-reach-the-requester | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:207 "portal" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1458 "portal" · pm:answers.md:24 "say both, as two entries" |
-| obj-lb-request-activity.f.first-pass | first pass ready | `first_pass` | bool | no | no | n/a: not an id | true on the row that records a contract review's first pass; only the Contracts part writes it | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:211 "first_pass" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_1.json:27 "logs a first-pass activity row" |
-| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:105 "first_pass?: boolean" |
+| obj-lb-request-activity.f.first-pass | first pass ready | `first_pass` | bool | no | no | n/a: not an id | true on the row that records a contract review's first pass; only the Contracts part wrote it. **Nothing writes it any more.** `LB \| review.complete` still logs a first-pass row, but it logs it to `legal_activity` and dropped this marker when it moved, so the field is declared on the stored object and written by nothing saved | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:211 "first_pass" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:28 "logs a first-pass activity row" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:23 "first_pass marker dropped" |
+| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row — which is still true after the re-point, where the row the screens are handed ends at the requester flag | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:270 "portal?: boolean" |
 
 ## 3. States
 None: an activity row has no state. Every automation that touches the table creates a row or
@@ -101,7 +101,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | id | name | test, in plain words | source |
 |---|---|---|---|
 | obj-lb-request-activity.c.postable-kind | may be posted from a composer | the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" |
-| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:clavia/intake/RequesterPortal.tsx:82 "filter((a) => a.portal === true)" |
+| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)" |
 
 ## 9. Always-true rules
 
@@ -142,11 +142,11 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record"
   - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled"
-  - fe:data/intakeRecords.ts:533 "intake-request-activity"
+  - fe:data/intakeRecords.ts:1041 "intake-request-activity"
 ```
 
-#### obj-lb-request-activity.r.ordered-by-seq · The order is `seq`, then `at`, then the row id
-**When** a request's timeline is read, **the system shall** order it by `seq`, then by `at`, then by the row's own id, so two rows that share a number and a millisecond still come back in the same order on every read.
+#### obj-lb-request-activity.r.ordered-by-seq · The order was `seq`, then `at`, then the row id — superseded
+**When** a request's timeline is read, **the system shall** order it by `seq`, then by `at`, then by the row's own id, so two rows that share a number and a millisecond still come back in the same order on every read. That is how the read of `OBJ_lb_request_activity` was built, and it is **no longer how any Intake screen reads a timeline**, under chg.2026-10-29.intake-moves-to-legal-objects.
 
 ```rule
 id: obj-lb-request-activity.r.ordered-by-seq
@@ -154,16 +154,36 @@ ears: event
 uses: [obj-lb-request-activity.f.seq, obj-lb-request-activity.f.at]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-request-activity.x.ordered-by-seq]
 proofs: []
 sources:
-  - fe:data/intakeRecords.ts:539 "field: 'properties.seq', order: 'ASC'"
-  - fe:data/intakeRecords.ts:540 "field: 'properties.at', order: 'ASC'"
-  - fe:data/intakeRecords.ts:541 "{ field: 'id', order: 'ASC' }"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:65 "seq"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:258 "request_seq"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L"
 ```
+
+**The ordering fact itself moved, and it lost a rung.** The timeline is now read from
+`legal_activity`, which has no `seq` field, so the first of the three keys is simply not there to sort
+on. What is left is two: the clock, then the row's own id
+(`fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"` and
+`fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"`), which the reader names in its own
+words as `fe:data/intakeRecords.ts:1038 "A request's activity, oldest first"`.
+
+**What that costs is the promise this rule was written to make.** Under the old read, two rows written
+in the same millisecond were separated by their order numbers; now the clock is the first key, so two
+rows that share a millisecond fall through to the row id, and the row id is the store's own handle
+rather than anything that records which write landed first. The order is still **stable** — the same
+on every read, which is what the tiebreak is for — but it is no longer **true to the order of
+writing** for two rows inside one millisecond. Nothing on the new layer records that order at all,
+because the number that used to was removed with the allocation
+(obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
+timeline has not caught up with this: its own header comment still says the server ordered the list by
+`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:243 "ordered by (seq, at)"`), which is a stale comment
+over a read that no longer sorts on `seq` — a defect for the developers, and the rule that replaces
+this one belongs on legal-activity, an added row of chg.2026-10-29.intake-moves-to-legal-objects.
 
 #### obj-lb-request-activity.r.names-stay-and-free-text-is-masked · A member's name stays for ever; the free text is masked once the request is done
 **The system shall** keep every activity row for as long as its request, which is for ever, and **shall** mask the free text in it once the request is done — the words a person typed and the body of a message — while leaving a member's own name, in the field that holds it and inside the routing sentence it is composed into, readable for as long as the row exists.
@@ -208,8 +228,8 @@ sentence. Separately, the masking is named as typed words and message bodies, wh
 reaches `f.message-body` and says nothing about `f.message-subject` or `f.to-name`, both of which are
 marked personal; q.obj-lb-request-what-else-is-masked-at-completion asks whether it should reach them too.
 
-#### obj-lb-request-activity.r.key-is-built-three-ways · One primary key, three constructions, and only one of them is safe against two runs at once
-**The system shall** give every activity row a primary key built in one of three ways, depending on which automation writes it: the request key, `-a`, the order number and the clock (the composer and the status move); the request key, `-a` and the order number, with no clock (the creation of a request, where the number is fixed at 1, and a routing run, where it is read and added to); or the contract key, `-act-` and the order number (the three Contracts review runs). Only the first can never collide, because only it carries the clock.
+#### obj-lb-request-activity.r.key-is-built-three-ways · One primary key, three constructions, and only one of them was safe against two runs at once — superseded
+**The system shall** give every activity row a primary key built in one of three ways, depending on which automation writes it: the request key, `-a`, the order number and the clock (the composer and the status move); the request key, `-a` and the order number, with no clock (the creation of a request, where the number is fixed at 1, and a routing run, where it is read and added to); or the contract key, `-act-` and the order number (the three Contracts review runs). Only the first can never collide, because only it carries the clock. Two of those three writers have since stopped writing this table and the third shape has gone with them, and none of the four that remain is called — so this is the record of a layer, not of what runs, under chg.2026-10-29.intake-moves-to-legal-objects.
 
 ```rule
 id: obj-lb-request-activity.r.key-is-built-three-ways
@@ -217,7 +237,7 @@ ears: ubiquitous
 uses: [obj-lb-request-activity.f.activity-key, obj-lb-request-activity.f.seq]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-key-shape]
 examples: [obj-lb-request-activity.x.key-is-built-three-ways]
@@ -226,8 +246,36 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "activity_key: (text(value('request_key')) + '-a' + nextSeq).toString()"
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1687 "activity_key: (rk + '-a1').toString()"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_0.json:1997 "activity_key: (ck + '-act-' + next).toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "instead of OBJ_lb_request_activity"
 ```
+
+**Re-checked against the new layer: it is now four writers and two constructions, and the third
+construction is gone.** The `-act-` shape was the three Contracts review runs', and all three moved to
+`legal_activity`. Their write nodes say which object they write, so this does not rest on a
+deployment note: `LB | review.start`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:2012 "legal_activity"`),
+`LB | review.decide_clause`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_1.json:1604 "legal_activity"`) and
+`LB | review.complete`
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:1232 "legal_activity"`) each name
+`legal_activity` there, and not one of the three names `OBJ_lb_request_activity` on any node.
+On that object they compose no key at all and allocate no number; each writes a row whose author and
+kind are set directly (`be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:1238 "clavia"`).
+Nothing on disk builds a `-act-` key any longer. The four writers left — the composer, the status
+move, the creation of a request and the routing run — are exactly the four superseded
+`LB | intake.*` automations, which are all still on disk at the versions cited here and are all no
+longer called (`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
+
+**What that does to the exposure this rule was written to carry.** The unsafe construction — a key
+with no clock, which two runs at once compute the same — is still unsafe and still in the code, on the
+creation and routing runs. But nothing calls either of them, so the collision can no longer be
+reached from the product. **It was not fixed; it was stranded.** And the new layer does not inherit it:
+there is no composed key to collide, because the store gives each row its own id and the adapter uses
+that (`fe:data/intakeRecords.ts:830 "activity_key: row.id"`). So
+q.obj-lb-request-activity-key-shape has lost its subject along with
+q.obj-lb-request-activity-seq-collides and q.obj-lb-request-route-same-time — the three that had to be
+answered together are now all three about code the app does not run. None of them should be answered
+against the new layer; what shape a `legal_activity` key has is legal-activity's to say.
 
 **The routing collision is now prevented upstream, and the key is unchanged.** The PM settled that a second routing run on a request that is already triaged refuses unless somebody asks for it again on purpose, so two routing runs no longer race (`pm:answers.md:17 "so the second entry never arises"`). That closes the one case this book had an example for; it does **not** put a clock in the routing key. The PM was shown that option and chose the refusal instead. So two of the three constructions still cannot tell two writes apart, nothing prevents two Contracts review runs on one contract, and the shape itself is still undecided — q.obj-lb-request-activity-key-shape is where it gets decided, and this answer did not answer it.
 
@@ -246,10 +294,16 @@ questions: [q.obj-lb-request-activity-read-cap]
 examples: [obj-lb-request-activity.x.read-caps-at-200]
 proofs: []
 sources:
-  - fe:data/intakeRecords.ts:523 "const ACTIVITY_LIMIT = 200"
-  - fe:data/intakeRecords.ts:543 "limit: ACTIVITY_LIMIT"
-  - fe:data/intakeRecords.ts:539 "field: 'properties.seq', order: 'ASC'"
+  - fe:data/intakeRecords.ts:1036 "const ACTIVITY_LIMIT = 200"
+  - fe:data/intakeRecords.ts:1050 "limit: ACTIVITY_LIMIT"
+  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
 ```
+
+**The cap came through the re-point unchanged, and so did the silence about it.** The read is now of
+`legal_activity`, but the number is the same 200 and the sort is still ascending, so it is still the
+**oldest** 200 rows that come back and still the newest entries that reach no screen. Only the field
+the cap counts along changed: it was the order number, and it is now the clock
+(the third source above). Nothing on either screen says rows are missing.
 
 ```example
 id: obj-lb-request-activity.x.one-owner
@@ -346,9 +400,9 @@ proof: none
 | verb | action | source |
 |---|---|---|
 | create | obj-lb-request-activity.lb-intake-post-activity | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:161 "LB \| intake.post_activity" |
-| update | n/a: no automation updates an activity row; the seven that touch the table only create and read | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+| update | n/a: no automation updates an activity row; the seven that touched the table, and the four that still do, only create and read | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
 | delete | n/a: no action of this thing deletes a row; the only thing that takes one away is the cascade from a request delete, obj-lb-request.delete.r.takes-the-thread | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled" |
-| archive | n/a: no archive. The evidence is an absence, so no running line can carry it: the stored object declares the row as one finished entry and none of the seven automations that touch the table does anything but create and read, so no code path to search for was found | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
+| archive | n/a: no archive. The evidence is an absence, so no running line can carry it: the stored object declares the row as one finished entry and none of the automations that touch the table — the seven that did, or the four that still do — does anything but create and read, so no code path to search for was found | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
 | restore | n/a: nothing to restore, for the same absence as the archive row above: no code path takes a row away, so there is none to put back. The declared description and the create-only node are the whole of the evidence | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
 | move | n/a: a row cannot move to another request; `request` is written with the row and never updated | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:904 "n_ql5ty.outputs.result.request_key" |
 | copy | n/a: never copied. An absence again: every write to the table is a create built from fresh values, and no code path was found that reads one row to write another | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:18 "One entry in a request's Activity" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record" |
@@ -369,7 +423,7 @@ proof: none
 |---|---|---|---|---|
 | obj-lb-request-activity.conflict.history-personal | the code copies free text that people wrote straight into obj-lb-request-activity.history.timeline — the message, its subject, the full name of whoever acted, the first name a reply is addressed to, and the owner's own full name inside the routing rule sentence — and the store marks no field as personal and encrypts none, and nothing erases or masks any of them | the PM has agreed that a thread row may hold a person's name, and then that a member's name is never taken out of it: the row is kept for ever and only the free text is masked once the request is done (dec.2026-10-29.kept-for-ever-and-only-free-text-masked, carried by obj-lb-request-activity.r.names-stay-and-free-text-is-masked). So the whether is settled, the storage is unchanged, and there is no date on which any of it changes. The sources no longer disagree; this row is kept for the history of how they came to agree. What a member who must be taken out of the record is owed is not asked here — the keep row below carries it, and names the question | q.obj-lb-request-history-personal | pm:answers.md:26 "the name of a member stays, because a member is staff" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "ruleText = ruleText + ', assigned to ' + nameOf(assignee)" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
 | obj-lb-request-activity.conflict.what-names-people | in every saved automation `what` is picked from a fixed set of sentences, so obj-lb-request-activity.f.what carries no personal value and is marked not personal | the walkthrough's timeline has Clavia entries that name a person, such as writing to Tom, which would put a person's name in that same field | q.obj-lb-request-activity-what-names-people | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · pm:request-2026-10-28.md:97 "wrote to Tom," |
-| obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs use the contract key with `-act-` instead, so three of the seven writers build a key the declared shape does not describe | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
+| obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs used the contract key with `-act-` instead, so three of the seven writers built a key the declared shape does not describe. Those three have since moved to `legal_activity` and compose no key, which leaves two of the four remaining writers still undescribed by the declared shape — and neither of the four is called any more, so the disagreement stands in the code and is unreachable from the product | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
 
 ## 14. Open questions
 

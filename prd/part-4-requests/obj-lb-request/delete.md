@@ -80,7 +80,7 @@ sources:
   - pm:answers.md:8 "refuse the delete while a contract opened from it exists"
   - be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json:53 "ENTITY_ID:OBJ_lb_request"
   - be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json:58 "ENTITY_ID:OBJ_lb_request_document"
-  - be:entities/ENTITY_TYPE/OBJ_lb_contract_1.json:261 "ENTITY_ID:OBJ_lb_request"
+  - be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:262 "ENTITY_ID:OBJ_lb_request"
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1687 "document_key: dk.toString()"
 ```
 
@@ -210,9 +210,9 @@ None: a delete takes the request away, so nobody is left part way through it. Th
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.delete.t.row-item | screen.intake-list.row-delete | Delete | a target: the row menu holds Open and one status item today, and no delete | obj-lb-request.delete.r.takes-the-thread | no |
-| obj-lb-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | a target: the request menu holds four items today, and no delete | obj-lb-request.delete.r.takes-the-thread | no |
-| obj-lb-request.delete.t.no-warning | screen.request-page.more-delete | Delete Request | no wording is settled, and the thread and the replies the person who asked can read go with it, which a bare Delete Request does not say | obj-lb-request.delete.r.takes-the-thread | no |
+| obj-lb-request.delete.t.row-item | screen.intake-list.row-delete | Delete | a target: the row menu holds Open and one status item today, and no delete; dec.2026-10-28.delete-is-a-hard-delete is what the item would have to do, and the PM confirmed on 2026-10-29 that it stands | obj-lb-request.delete.r.takes-the-thread | no |
+| obj-lb-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | a target: the request menu holds two items today — open the requester's view of it, and copy a link to it — and no delete; dec.2026-10-28.delete-is-a-hard-delete is what the item would have to do, and the PM confirmed on 2026-10-29 that it stands | obj-lb-request.delete.r.takes-the-thread | no |
+| obj-lb-request.delete.t.no-warning | screen.request-page.more-delete | Delete Request | a target: no such item exists on the screen, so no wording is settled, and whatever is written must say that the thread and the replies the person who asked can read go with it, which a bare Delete Request does not. The only delete in the code is a flag the list stops showing, which the same run can turn back off, so it warrants no warning and is not the permanent removal dec.2026-10-28.delete-is-a-hard-delete settles; the PM confirmed on 2026-10-29 that the decision stands and the code is the gap, which obj-lb-request.delete.r.takes-the-thread carries | obj-lb-request.delete.r.takes-the-thread | no |
 
 ## 8. Open questions
 
@@ -227,6 +227,18 @@ door: one-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
 status: answered
 answer: take the request, its thread, its documents and their versions away for good at once, refuse the delete while a contract opened from it exists, and keep the number reserved so it is never handed out again (dec.2026-10-28.delete-is-a-hard-delete, pm:answers.md:8 "away for good at once")
+```
+
+```question
+id: q.obj-lb-request-delete-code-soft-deletes
+blocks: [obj-lb-request.delete.r.takes-the-thread, obj-lb-request.delete.r.takes-the-documents-and-the-contract, obj-lb-request.delete.r.a-number-is-never-used-again, obj-lb-request.delete.t.no-warning, obj-lb-request.delete.t.menu-item, obj-lb-request.delete.t.row-item]
+ask: The code that landed after dec.2026-10-28.delete-is-a-hard-delete does not delete. The run that changes one field of a request takes a `removed` flag: true hides the request from every list, false puts it back, and the run refuses a second true with 'already deleted' and a false on a live request with 'not deleted'. Its own comment calls it a soft delete the list stops showing, with false as the toast's Undo. Nothing anywhere takes the row, its thread, its documents or their versions away, and no number is either freed or reserved, because the allocator is now a stored counter that only counts up. So which way does this go, now that there is code and it says the opposite of what was decided?
+options: [the decision stands and the code is the gap, so Delete takes the request, its thread, its documents and their versions away for good, the Undo goes, and the soft-delete flag is not what Delete means; the soft delete replaces the decision, so Delete marks the request removed, every list stops showing it, an Undo puts it back and nothing is ever taken away, which sits more easily with dec.2026-10-29.kept-for-ever-and-only-free-text-masked than a hard delete did; keep both, with the flag behind the screen's Delete and a separate admin-only purge that is the hard delete, which is the only option needing two controls and two sets of words]
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit, with whoever owns records in legal
+status: answered
+answer: the decision stands and the code is the gap (dec.2026-10-28.delete-is-a-hard-delete, pm:answers.md:27 "the decision stands and the code is wrong"). Delete takes the request, its thread, its documents and their versions away for good, so the Undo goes and the soft-delete flag is not what Delete means. That is a gap for the developers to close, not a change to the decision, so no rule on this page moves to match the code.
 ```
 
 ```question

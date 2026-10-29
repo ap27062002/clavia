@@ -7,6 +7,18 @@ status: agreed
 
 # A follower is a row of its own, one per person per request, in the record that also holds a stakeholder
 
+> **Replaced on 2026-10-29. The decision page that records the new shape is still owed.**
+> Code landed that holds a follower as a list of platform user ids on the request itself, and the PM
+> accepted it: `q.obj-lb-request-person-rows-are-arrays` on
+> [the follow page](../part-4-requests/obj-lb-request/follow.md), answered from
+> `prd-work/pm/answers.md:28`. So the record of its own chosen below is not what is built, and
+> [dec.2026-10-28.stakeholder-is-a-person-row](dec.2026-10-28.stakeholder-is-a-person-row.md) goes the
+> same way, because the two chose one shape together. What still holds from this page is why following
+> has to be per person at all, and why one true-or-false on the request could never say it — the list
+> answers both. The replacing decision is deferred deliberately: it must name the rows on the
+> `legal_request` pages that the re-point plan has yet to write, and a `changes:` list written now
+> could only name rules that plan retires.
+
 ## 1. Question
 Following has to be per person, and the request carries one true-or-false mark that cannot say who follows it. Where is a follower stored?
 
