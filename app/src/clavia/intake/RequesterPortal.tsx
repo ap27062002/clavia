@@ -8,7 +8,9 @@
 //
 //   * WHO IS ASKING. The address used to be the only key, so anyone holding the link could
 //     read the request — `actor.link-guesser` is in the book as an actor for that reason.
-//     Legal may always look; otherwise only the submitter gets in. See `maySeeRequesterView`.
+//     Legal may always look; otherwise the submitter and the request's own deal team get in,
+//     and nobody else. A refusal reads identically to a request that is not there, so the
+//     two cannot be told apart by someone guessing addresses. See `maySeeRequesterView`.
 //   * WHAT REACHES THE BROWSER. Every activity row the automations write says whether it is
 //     `internal`, and every document says whether it is `shared`. Those are still the facts
 //     that decide, but they are now applied in the READ: an internal note is not fetched and
@@ -69,7 +71,29 @@ export default function RequesterPortal() {
   const { addNote, isPending } = useAddRequestNote()
   const [answer, setAnswer] = useState('')
 
-  if (loading) {
+  // ONE FRAME FOR EVERY REFUSAL, so the words cannot be used to learn anything — see
+  // `legal` below.
+  const refused = (
+    <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+      <main className="rqo-page">
+        <p className="rqo-none">
+          This request is not yours to view. If you think it should be, ask the person in
+          legal who is handling it to share it with you.
+        </p>
+      </main>
+    </div>
+  )
+
+  // Legal may see any request, so telling THEM a number does not exist gives away nothing
+  // they could not already look up. Telling anyone else would: "no such request" and "not
+  // yours" are different answers, and that difference is exactly how somebody working
+  // through guessed addresses learns which requests are real.
+  const legal = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+
+  // The identity reads are waited on HERE rather than lower down, because the answer below
+  // depends on who is asking — and refusing before they land would show a stranger's
+  // message to the actual requester for a moment.
+  if (loading || me.loading || index.loading) {
     return (
       <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
         <main className="rqo-page">
@@ -78,17 +102,26 @@ export default function RequesterPortal() {
       </div>
     )
   }
-  if (error || !r) {
+  if (error) {
     return (
       <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
         <main className="rqo-page">
-          <p className="rqo-none">
-            {error
-              ? 'This request could not be loaded. Try the link again in a moment.'
-              : `There is no request called “${requestId}”.`}
-          </p>
+          {/* A load failure asserts nothing either way about whether the request exists, so
+              this one stays honest for everybody. */}
+          <p className="rqo-none">This request could not be loaded. Try the link again in a moment.</p>
         </main>
       </div>
+    )
+  }
+  if (!r) {
+    return legal ? (
+      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+        <main className="rqo-page">
+          <p className="rqo-none">There is no request called “{requestId}”.</p>
+        </main>
+      </div>
+    ) : (
+      refused
     )
   }
 
@@ -96,33 +129,13 @@ export default function RequesterPortal() {
   // which is why `actor.link-guesser` exists in the book as an actor in its own right.
   //
   // Legal may always look — "Open requester view" on the request page is a lawyer checking
-  // what the requester is being shown. Otherwise only the submitter gets in.
+  // what the requester is being shown. Otherwise the submitter and the deal team get in.
   //
-  // The wait is deliberate: `me` and the member index are two reads, and refusing before
-  // they land would show a stranger's message to the actual requester for a moment.
-  if (me.loading || index.loading) {
-    return (
-      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
-        <main className="rqo-page">
-          <p className="rqo-none">Loading your request…</p>
-        </main>
-      </div>
-    )
-  }
+  // This returns the SAME frame as the not-found branch above, deliberately: a refusal and a
+  // request that is not there must read identically to anyone who may not see it, or the
+  // pair of messages becomes a way to find out which requests are real.
   if (!maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)) {
-    return (
-      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
-        <main className="rqo-page">
-          {/* Deliberately says nothing about the request — not its title, not who submitted
-              it, not whether that number even exists. Confirming a request is there to a
-              person who may not see it is the leak this guard is for. */}
-          <p className="rqo-none">
-            This request is not yours to view. If you think it should be, ask the person in
-            legal who is handling it to share it with you.
-          </p>
-        </main>
-      </div>
-    )
+    return refused
   }
 
   const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
