@@ -10,7 +10,9 @@ status: removed
 # Where an ask arrived from
 
 ## 1. What the list is
-**Superseded: not what Intake does now.** A request's channel is now stored on `legal_request`, and its ten values, chat included, are kind.legal-request-source. This list of nine still sits on the retired object in the repo, and no screen or automation the app calls reads it. Its rows are marked removed and kept as the old layer's record (chg.2026-10-29.intake-moves-to-legal-objects).
+**Superseded: not what Intake does now.** A request's channel is now stored on `legal_request`, and its ten values, `form` and `chat` included, are kind.legal-request-source. That list is **longer than this one**: it adds two places the eight below never had, so a row-for-row mapping is not enough and whoever writes it has to say what the new places are and who sends from them.
+
+This list of eight still sits on the retired object in the repo, at version 2 (`be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:6 "version"`), and the create run that refused a value off the list is still on disk too, unchanged (`fe:data/automationTypes.ts:33 "The five retired intake automations"`). No screen or automation the app calls reads it: the Source filter and every other reader of this field now read `legal_request` (`fe:data/intakeRecords.ts:5 "LB-72: requests, their activity and their documents are read from the agent team"`). Its rows are marked removed and kept as the old layer's record (chg.2026-10-29.intake-moves-to-legal-objects).
 
 The closed list of places an ask can reach legal from. The value is stored on the request in `source`, beside the one channel or mailbox inside it. The list's Source filter reads it. The routing rules may test it as a condition. The thread reference stored next to it says where to answer the person who asked. The create automation refuses a value that is not on this list, and falls back to the manual one when the caller gives none.
 

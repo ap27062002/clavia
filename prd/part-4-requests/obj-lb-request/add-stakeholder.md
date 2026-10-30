@@ -22,7 +22,14 @@ old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** The Deal Team tab's Add and Remove call legal-activity.legal-intake-change-deal-team, which keeps each person as an entry on the request. This page and its rules, marked removed, record how the target looked against the old record.
+**Superseded: not what Intake does now.** The old record is untouched on disk and so are its runs; what moved is the caller. The Deal Team tab's Add and Remove now call legal-activity.legal-intake-change-deal-team, which keeps each person as an entry on the request. This page and its rules, marked removed, record how the target looked against the old record.
+
+**The live record answers both of this page's loose ends, and its rule comes first.** The PM settled
+on 2026-10-30 that this same control is what Follow means, and that the deal-team list on the record
+Intake keeps now is where the person is written — legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both
+and legal-request.f.deal-team. So the thing this page was written to ask has been answered on another
+page, and what follows is the 2026-10-28 reading of the control against the retired record, kept for
+its history.
 
 dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
 one per person per request, carrying the part the person plays, in the same record that holds a follower under
@@ -35,12 +42,12 @@ reads: a stakeholder takes part as freely as the person who asked, and on the sa
 the requester's side, and nothing else. A comment and an internal note stay invisible to them, so
 duty.intake-note-never-reaches-requester holds for a stakeholder exactly as it holds for a requester, with no
 qualification. What the answer grants is freedom of participation, not breadth of sight. That grant still
-carries a prerequisite, and it is not a small one. The page a stakeholder would
-take part on is the requester view, and that page has no authority check at all: its route sits outside the
-shell and its activity read filters on the request alone, so a request number is already enough to read every
-row on it. Sending a third kind of person to that page widens who reaches it, so the boundary has to be
-closed first; q.obj-lb-request-stakeholder-boundary-first asks in what order. That the grant is narrow does
-not make the page safe: the leak is that anybody with a request number reads every row already. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab is now that: it lists the owner and the person who asked, read from fields the request already has, and under them the deal team the request itself keeps, each with the title they hold and the side they are on; below the list are a picker, a title box, a Business-or-Legal choice and an Add, and each deal-team row carries a Remove. So the question this page was written to ask — where a stakeholder is stored — has been answered twice over, once by the PM and once by the code, and the two answers do not match: the PM chose a record of its own and the code uses a list on the request. q.obj-lb-request-person-rows-are-arrays is where that was settled, in the code's favour.
+carries a prerequisite, and it was not a small one. The page a stakeholder would
+take part on is the requester view, and when this page was written that page had no authority check at all:
+its route sat outside the shell and its activity read filtered on the request alone, so a request number was
+enough to read every row on it. Sending a third kind of person to that page widens who reaches it, so the
+boundary had to be
+closed first, and q.obj-lb-request-stakeholder-boundary-first settled that it is: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so no new person is put on an ungated page. **That order was kept, and it is written up elsewhere.** LB-85 shut the view before this control shipped, so the leak this paragraph warned about is closed and a request number alone no longer reads anything; obj-lb-request-activity.lb-intake-post-activity.r.the-read-asks-for-marked-rows-only is where that is set out, and legal-request is where it now lives. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab is now that: it lists the owner and the person who asked, read from fields the request already has, and under them the deal team the request itself keeps, each with the title they hold and the side they are on; below the list are a picker, a title box, a Business-or-Legal choice and an Add, and each deal-team row carries a Remove. So the question this page was written to ask — where a stakeholder is stored — has been answered twice over, once by the PM and once by the code, and the two answers do not match: the PM chose a record of its own and the code uses a list on the request. q.obj-lb-request-person-rows-are-arrays is where that was settled, in the code's favour.
 
 ## 2. Rules
 
@@ -78,18 +85,18 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:943 "const teamNames: TeamRow[] = ["
-  - fe:clavia/intake/RequestPage.tsx:944 "role: memberTitle(r.assignee) || 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:946 "role: memberTitle(r.submitter) || `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:1239 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
-  - fe:clavia/intake/RequestPage.tsx:1004 "They asked for this request, so they stay on it."
-  - fe:clavia/intake/RequestPage.tsx:948 "...(r.deal_team ?? [])"
-  - fe:clavia/intake/RequestPage.tsx:953 "remove: p.user_id ? { userId: p.user_id } : null"
-  - fe:clavia/intake/RequestPage.tsx:1210 "Nobody is on this request yet."
-  - fe:clavia/intake/RequestPage.tsx:1220 "Add a stakeholder"
-  - fe:clavia/intake/RequestPage.tsx:526 "!!m.platform_user_id?.trim()"
-  - fe:data/intakeActions.ts:631 "export function useChangeDealTeam()"
-  - fe:data/callables.ts:444 "export const LEGAL_CHANGE_DEAL_TEAM = {"
+  - fe:clavia/intake/RequestPage.tsx:1469 "const teamNames: TeamRow[] = ["
+  - fe:clavia/intake/RequestPage.tsx:1470 "role: memberTitle(r.assignee) || 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:1472 "role: memberTitle(r.submitter) || `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:1765 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx:1530 "They asked for this request, so they stay on it."
+  - fe:clavia/intake/RequestPage.tsx:1474 "...(r.deal_team ?? [])"
+  - fe:clavia/intake/RequestPage.tsx:1479 "remove: p.user_id ? { userId: p.user_id } : null"
+  - fe:clavia/intake/RequestPage.tsx:1736 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:1494 "Add a stakeholder"
+  - fe:clavia/intake/RequestPage.tsx:617 "!!m.platform_user_id?.trim()"
+  - fe:data/intakeActions.ts:638 "export function useChangeDealTeam()"
+  - fe:data/callables.ts:296 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
 
 **The id and the heading keep the words of the thing this rule used to say, because
@@ -244,6 +251,6 @@ recommended: yes: the requester view resolves who is asking and refuses a strang
 default_if_no_answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so nobody new is put on an ungated page (pm:answers.md:39 "before any stakeholder is given a seat on it")
 ```

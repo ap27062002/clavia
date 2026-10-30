@@ -11,6 +11,35 @@ Made by `build.py`. Do not edit by hand.
 
 For each thing: every link that points at it, what each end-of-life action does to that link, and every action row that reaches people in its part-way states.
 
+## canvas
+None.
+
+## chat-thread
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| chat-turn.l.artifact-thread | chat-turn | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation shows a message and changes nothing | n/a: conversations are never merged; no action folds two into one |
+
+## chat-turn
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| chat-thread.remove~chat-turn.l.artifact-thread | cascade | chat-thread.remove.r.takes-its-turns |
+
+Actions that reach people in this thing's part-way states:
+
+| part-way row | answer | rule |
+|---|---|---|
+| chat-thread.ask~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.playbook-thread~chat-turn.s.running | keep | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read |
+| chat-thread.remove~chat-turn.s.running | cascade | chat-thread.remove.r.takes-its-turns |
+| chat-thread.rename~chat-turn.s.running | keep | n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list |
+| chat-thread.request-thread~chat-turn.s.running | keep | n/a: this action puts a finished reply in a new conversation and reads no turn of any other |
+| chat-thread.seed~chat-turn.s.running | keep | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
+| chat-thread.start~chat-turn.s.running | keep | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
+
 ## legal-activity
 None.
 
@@ -18,7 +47,8 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
-| legal-intake-settings.legal-intake-create-request~legal-activity.l.request | keep | legal-intake-settings.legal-intake-create-request.r.writes-two-lines |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.request | keep | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | copy | legal-intake-settings.legal-intake-create-request.r.writes-two-lines |
 | legal-request.delete~legal-activity.l.request | cascade | legal-request.delete.r.takes-the-thread |
 
 ## legal-comment
@@ -33,7 +63,8 @@ Actions of other things that change links this thing holds:
 ## legal-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-comment.l.document | legal-comment | id only | n/a: no automation in the export deletes a document; taking one off sets its `removed` flag and keeps the row | n/a: a document has no archived state | n/a: documents are never merged |
+| legal-comment.l.document | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
+| legal-request.l.main-document | legal-request | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged |
 
 Actions of other things that change links this thing holds:
 
@@ -47,9 +78,9 @@ None.
 ## legal-request
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-activity.l.request | legal-activity | id only | cascade legal-request.delete.r.takes-the-thread | n/a: a request has no archived state | n/a: requests are never merged |
-| legal-comment.l.request | legal-comment | id only | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | n/a: a request has no archived state | n/a: requests are never merged |
-| legal-document.l.request | legal-document | id only | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | n/a: a request has no archived state | n/a: requests are never merged |
+| legal-activity.l.request | legal-activity | id only | cascade legal-activity.r.a-request-delete-takes-the-whole-thread | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
+| legal-comment.l.request | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
+| legal-document.l.request | legal-document | id only | cascade legal-document.r.a-request-delete-takes-every-document-and-version | n/a: a request has no archive and no archived state | n/a: requests are never merged |
 
 Actions of other things that change links this thing holds:
 
@@ -57,9 +88,11 @@ Actions of other things that change links this thing holds:
 |---|---|---|
 | legal-activity.legal-intake-change-deal-team~legal-request.l.assignee | clear | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns |
 | legal-activity.legal-intake-change-deal-team~legal-request.l.deal-team-member | keep | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once |
-| legal-activity.legal-intake-update-field~legal-request.l.assignee | keep | legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name |
+| legal-activity.legal-intake-update-field~legal-request.l.assignee | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-activity.legal-intake-update-field~legal-request.l.followers | keep | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list |
-| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path |
+| legal-activity.legal-intake-update-field~legal-request.l.main-document | keep | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
 
 Actions that reach people in this thing's part-way states:
 
@@ -96,6 +129,4 @@ Actions of other things that change links this thing holds:
 | obj-lb-request.delete~obj-lb-request-activity.l.request | cascade | obj-lb-request.delete.r.takes-the-thread |
 
 ## service-hub-message
-| link | held by | depends on | if deleted | if archived | if merged |
-|---|---|---|---|---|---|
-| obj-lb-request.l.thread-message | obj-lb-request | id only | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target |
+None.

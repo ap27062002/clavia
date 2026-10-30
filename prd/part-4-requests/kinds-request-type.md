@@ -10,7 +10,9 @@ status: removed
 # Request types
 
 ## 1. What the list is
-**Superseded: not what Intake does now.** Since LB-72 the Intake screens write a request's type to `legal_request`, whose seven values are kind.legal-request-type and are stored as their labels. `OBJ_lb_request` and the `LB | intake.*` automations that read this list are still in the repo, untouched; the app calls none of them. Every row below is marked removed and kept as history, under chg.2026-10-29.intake-moves-to-legal-objects.
+**Superseded: not what Intake does now.** Since LB-72 the Intake screens write a request's type to `legal_request` (`fe:data/intakeRecords.ts:5 "LB-72: requests, their activity and their documents are read from the agent team"`), whose seven values are kind.legal-request-type and are stored as their labels rather than as these codes. It is the same seven kinds of work; what differs is how each one is written down, so the two lists must be compared value by value rather than assumed to be one list under two ids.
+
+`OBJ_lb_request` is still in the repo at version 2 (`be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:6 "version"`), every quote below still resolves, and the `LB | intake.*` automations that read this list are untouched; the app calls none of them (`fe:data/automationTypes.ts:33 "The five retired intake automations"`). So `status: removed` means no screen and no run reads these codes now, and nobody should read this page as saying the values were withdrawn from the store. Every row below is marked removed and kept as history, under chg.2026-10-29.intake-moves-to-legal-objects.
 
 The closed list of kinds of work the business asks legal for. The value is stored on the request in `type`, and three things read it: the create automation derives the request's pipeline and opening stage from it, the detail check reads the workspace's checklist for it, and the routing rules may test it as a condition. The list is closed: the object declares these values and the create automation refuses any other.
 

@@ -38,7 +38,7 @@ Two things about the code a reader of this page needs, because neither is a rule
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. q.legal-request-delete-is-not-atomic asks whether that is acceptable.
 
-**Who may delete is wider in the code than this page's question recommends.** Vinay chose a lawyer or a legal admin on 2026-10-30 and the control ships that way, matching the screens table. q.obj-lb-request-delete-who-may is still open and still recommends a legal admin only, so this may have to narrow; it is the PM's to settle under dec.2026-10-27.pm-is-the-reference.
+**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admits a lawyer as well (`fe:clavia/intake/RequestPage.tsx:541 "index.current?.role === 'admin' || index.current?.role === 'lawyer'"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:139`), so a lawyer can destroy a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it. The `who_may` line of this page and the who-may column of the screens page both say what ships today, so a reader meets the wider gate where it is real.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -158,7 +158,7 @@ None: a delete takes the request away, so nobody is left waiting on it.
 | legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page | legal-request.delete.r.takes-the-thread | yes |
 
 ## 8. Open questions
-Who may delete is q.obj-lb-request-delete-who-may, still open and now shipped wider than it recommends. The second is this page's own.
+Who may delete is answered; §1 says what the answer was and where the code departs from it. One question is left, and it is this page's own.
 
 ```question
 id: q.legal-request-delete-is-not-atomic

@@ -528,3 +528,178 @@ decision point at it rather than repeating it, after K42 caught two sentences I 
 `R14 0 · R31 6` (all four history rows, by the decided road; one of the six is activity-writer's row still on
 the old decision). `R06 0` — no open one-way door is left. `R15 2`, both expected renames.
 `R05: today=48 · decided=25 · unknown=6 · conflict=1 · removed=0`.
+
+## 16. Rows 34-39 carried in: masking dropped entirely (2026-10-29)
+
+### The relay's line numbers were wrong; I used the file's
+The brief gave row 37 for the masking answer, 36 for due-source, and 38-41 for the four access answers.
+The file says **36** masking, **35** due-source, **37-40** access. Everything from due-source on was shifted
+by one. Every `pm:answers.md:<line>` quote below is against the real line, verified by re-finding each quote
+in its own answer cell. Of the seven answers, **five are mine**; rows 37 and 40 are activity-writer's
+(`.../obj-lb-request-activity/lb-intake-post-activity.md` and `kinds-request-activity-kind.md`).
+
+### New decision: `dec.2026-10-29.nothing-is-masked-access-is-the-protection`
+`decided_by: Apoorva Ankit`, `answers: [q.obj-lb-request-what-else-is-masked-at-completion]`, quoting
+row 36. `changes` names twelve rows: `obj-lb-request.r.history-keeps-every-word-for-ever`,
+`obj-lb-request.keep.for-ever`, `obj-lb-request.f.detail`, the three request history rows,
+`obj-lb-request.conflict.history-personal`,
+`obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever`,
+`obj-lb-request-activity.keep.with-request`, `obj-lb-request-activity.history.timeline`,
+`obj-lb-request-activity.conflict.history-personal`, and `duty.intake-keep-request`.
+
+It supersedes the **masking half only** of `dec.2026-10-29.kept-for-ever-and-only-free-text-masked`; that
+page now carries a block quote at the top saying so and saying the retention half stands. Its §3 records that
+the older page's `may_change_if` did not cover this, because this removes a protection rather than adding one.
+
+**The whole position is written once, in that decision's §3**, as five numbered facts: kept for ever, nothing
+masked, nothing erased, Delete the only erasure, so access is the whole protection — followed by a section
+headed "The protection this rests on does not exist yet", which names the four answers of the same day that
+would make it real and says the trade is not yet made. That section is the one a reader must not miss.
+
+### Masking rules removed, not qualified
+| row | before | after |
+|---|---|---|
+| `obj-lb-request.r.history-keeps-its-names-and-masks-free-text` | masked the free text at completion | renamed `obj-lb-request.r.history-keeps-every-word-for-ever`; masks nothing, erases nothing |
+| `obj-lb-request.x.free-text-masked-names-stay` | showed Ana's words being masked | renamed `obj-lb-request.x.every-word-stays`; shows them still stored years later |
+| `obj-lb-request.keep.for-ever` | masked the free text once done | no masking at any point; names Delete as the one erasure and points at the new decision for the whole position |
+| `obj-lb-request.f.detail` | "masked once the request is done" | "kept as free text for ever and never masked" |
+| three history rows + the conflict row | masking mentioned in each | masking gone from all four |
+Five ids are now in `00-about.md`'s `old_ids`; **K45 is 0**.
+
+### The other four of mine
+- **row 34** `q.obj-lb-request-member-name-erasure` → answered: nothing takes a name out, no path, none to be built, so a request to be forgotten cannot be met today. The keep row says it.
+- **row 35** `q.obj-lb-request-due-source-hides-the-real-origin` → answered. New target field `obj-lb-request.f.due-asked-for` (`due_asked_for`, a column the object does not declare yet), and `route.r.a-date-the-requester-asked-for-is-kept` now writes it beside the stored date.
+- **row 38** `q.obj-lb-request-check-details-gate` → answered. New decided rule `r.is-gated-like-the-others` with `x.the-guesser-is-refused`; the old `conflict` rule drops to `today` as the as-built fact and names its replacement. **`conflict` is now 0 book-wide.**
+- **row 39** `q.obj-lb-request-stakeholder-boundary-first` → answered: the boundary is closed before any stakeholder gets a seat. §1 of `add-stakeholder.md` states it as settled rather than asked.
+
+### Three claims in the brief that were already stale
+- **`K24` failing on a broken `properties.request` quote** — `K24` is **0**; the quote is gone from the book.
+- **The narrow gate at exit 1 because of it** — it was already at exit 0 before I started.
+- **"54 uncommitted insertions attributed to you" in `obj-lb-request-activity/00-about.md`** — not mine. I
+  have never edited that file; 17 of its added lines are the masking removal, and `notes/activity-writer.md`
+  describes the change and reports its own exit codes. I did not finish or revert another owner's page.
+
+### Hand-off: one line on front-pages' page is blocking the gate, and my carry-in caused it
+`part-0-front/goals-duties-cost.md:24`, the `duty.intake-keep-request` row, needs two edits and is the only
+thing keeping `--changed-since origin/main` at exit 1:
+1. it says **"mask the free text once the request is done"** — row 36 dropped masking entirely;
+2. it says **"q.obj-lb-request-member-name-erasure stays open"** — row 34 answered that question, so `K58`
+   blocks. The id they want is the finding, `f.embedded-people-have-no-erasure-route`, which does stay open
+   (`findings.md:54`).
+I did not edit their page.
+
+### Also for activity-writer
+My decision's `changes` names your rule by its real id,
+`obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever` — I had guessed a different one and K03
+caught it. Point that rule and your three masking rows at
+`dec.2026-10-29.nothing-is-masked-access-is-the-protection` in place of the three bare `pm:` quotes, and
+`D3`'s remaining 2 are your rows 37 and 40.
+
+### Two further answers appeared mid-task and are carried too
+`answers.md` grew to 43 lines while I worked, and `D3` named three more. Two are mine:
+- **row 42** `q.obj-lb-request-route-rule-read-cap` → the cap is removed. New decided rule
+  `route.r.reads-every-rule-that-is-on` with `x.every-rule-is-read`; the 200-rule rule drops to the
+  as-built `today` fact and names its replacement.
+- **row 43** `q.obj-lb-request-ai-path-reaches-the-automation` → the conversation calls the automation and
+  shows the stored number. New decided rule `create.r.the-conversation-submits-for-real` with
+  `x.the-conversation-stores-it`; `r.conversation-stores-nothing` stays as `today` and names it.
+Row 41, `q.obj-lb-request-activity-read-cap`, is activity-writer's.
+
+### A loose replacement clobbered a question, and how it was caught
+Answering row 43 I matched on a generic four-line pattern (`door` / `who` / `status: open` / `answer: none`)
+instead of anchoring on the question id. It hit the first such block on the page, which was
+`q.obj-lb-request-create-due-zero` — a question **I raised and the PM has never answered** — and wrote row
+43's answer into it. `D3` caught it by still naming the ai-path question, and a scan of every question of mine
+against the answer rows found the stray. `q.obj-lb-request-create-due-zero` is back to `status: open` /
+`answer: none`, and every later edit is anchored on the id. The scan now reports **0 mismatches** between my
+question statuses and the rows in `answers.md`.
+
+### Row 44, which arrived last
+`q.obj-lb-request-create-undo-is-achievable` is answered: no rollback is needed, because the request is
+written **last**, after its documents, their versions and the thread entry, so a failure before that point
+leaves no request anybody can find. `r.a-failed-run-leaves-nothing-behind` keeps its id — still true — and now
+says the write order rather than an undo. Its example changed accordingly, and says plainly that the document,
+the version and the thread entry are left as orphans with nothing undoing them, which is the cost of the
+chosen mechanism.
+
+## 17. The last twelve answers carried in (2026-10-29)
+
+Found by question id, not by line number — the numbering in the brief has been wrong twice. Five of the
+twelve were already carried in §16 (`check-details-gate`, `stakeholder-boundary-first`,
+`route-rule-read-cap`, `ai-path-reaches-the-automation`, `create-undo-is-achievable`); **seven were new.**
+
+| row | question | what changed |
+|---|---|---|
+| 48 | `q.obj-lb-request-create-due-zero` | zero means no date and today's behaviour is the settled one, not a defect; the rule says the connector contract is where callers are told so. Quote added to `r.due-date-and-where-it-came-from`. |
+| 49 | `q.obj-lb-request-delete-who-may` | `delete.r.only-an-admin-deletes` → `decided`, and it now says the control is shown to nobody but a legal admin, with the reason written out: a delete is permanent, nothing is recoverable, and this is the only hand in the product that can destroy a record. |
+| 50 | `q.obj-lb-request-assign-beats-the-rules` | **not the recommended option.** Both assign rules → `decided`; `r.points-it-at-the-person-picked` now marks the request hand-assigned. New `route.r.leaves-a-hand-assigned-request-alone` (`decided`) changes nothing on such a request — not owner, not handling, not due date. The route ripple row flips from "overwritten the same way" to "not overwritten at all". |
+| 51 | `q.obj-lb-request-assign-who-may-be-picked` | `r.only-the-legal-side-may-be-picked` → `decided`, picker offers nobody else. |
+| 52 | `q.obj-lb-request-follow-what-arrives` | `follow.r.the-same-control-stops-following` → `decided`; a follower gets the three the requester gets — picked up, waiting on you, done — and the example says so. |
+| 53 | `q.intake-split-ids-target` | `obj-lb-request.l.split-from` is now `to: obj-lb-request` — a self-link. One message asking three things gives three requests each naming the other two. |
+| 54 | `q.intake-thread-ref-target` | `l.thread` and `l.thread-message` are **not** links into this app: both `to` cells are now `n/a:` naming an outside handle kept to reply into the same thread, with all four end-of-life cells `n/a:` for the same reason. No `to: unknown` row is left on the page. |
+
+### The consequence row 50 asked me to write down
+`route.r.a-date-the-requester-asked-for-is-kept` now says the floor **does not re-apply** to a request whose
+owner was picked by hand, and `x.a-hand-assigned-request-is-untouched` makes it concrete: a date sooner than
+the rule's days stands on a hand-assigned request, because the run that would have raised it to the floor
+leaves the request alone entirely. That is the price of the option taken, and it is on the page rather than
+left to be discovered.
+
+### What row 53 forced, which the answer did not settle
+Making `split_ids` a real self-link means `obj-lb-request` now has a link **into** itself, and it has a delete
+action — so `K54` requires a delete ripple row for it, and `K15` requires it in `touches`. Both are added. But
+the PM settled only the *target*, not what a permanent delete does to the two siblings that name the deleted
+number, so that cell is `unknown` against a new question, **`q.obj-lb-request-split-sibling-deleted`**
+(two-way, open, recommended: clear it). `K53` holds — the link cell and the ripple row both read `unknown`.
+It is the only question of mine still open, and it is one I raised rather than one left unanswered.
+
+### Counts
+`D1 0 · D2 0 · D3 13`, **none of the thirteen mine** — two are activity-writer's on
+`kinds-request-activity-kind.md` and the rest belong to the chat and canvas owners from the re-point.
+Of my 37 questions, **0 mismatches** against `answers.md`.
+No rule on any page of mine is `unknown` or `conflict` any more: every one is `today` or `decided`.
+`K03 0 · K45 0 · K24 0 · K42 0 · K50 0 · K51 0 · K53 0 · K54 0 · K55 0 · K57 0 · K58 0 · K61 0 · K63 0 ·
+K64 0 · F2 0 · R14 0`. `R05: today=131 · decided=44 · unknown=1 · conflict=3 · removed=5` — the one
+`unknown` and all three `conflict` rules are other owners'.
+
+## 18. The split_ids chain reversed (2026-10-29)
+
+`q.intake-split-ids-target` was re-read by id, as the quote no longer matched. The corrected row: three asks
+in one message go into **one** request, not three, so no message is ever split and splitting is not a
+behaviour this product has.
+
+### Removed
+| what | why it existed |
+|---|---|
+| `obj-lb-request.delete~obj-lb-request.l.split-from` | K54 demanded it only because the link pointed at `obj-lb-request` |
+| `obj-lb-request.l.split-from` in `delete.md`'s `touches` | K15 demanded it only because that ripple row existed |
+| `delete.md` §4's "Two rows" paragraph | back to "One row", the activity thread |
+| `q.obj-lb-request-split-sibling-deleted` | **withdrawn, not answered** — it asked what a delete does to sibling requests, and there are no siblings. `grep -rn "split-sibling-deleted" prd` returns nothing |
+| the `to: obj-lb-request` self-link | a message is never split, so nothing is on the other end |
+
+The `merge` verb row no longer rests on splitting either: it used to read "two asks from one message are
+linked by split_ids", which was the old answer leaking into an unrelated cell.
+
+### What the field says now
+`obj-lb-request.l.split-from` keeps its row, because the inventory still lists the `json_id_paths` entry and
+INV3 wants one, but `to:` now reads `n/a: nothing is on the other end` with the reason, and all four
+end-of-life cells say the column names no request. `obj-lb-request.f.split-ids`'s meaning says it was declared
+for the numbers of asks split out of one message and that nothing writes it and nothing will.
+
+The fact itself is `decided`, not a cell: new always-true rule **`obj-lb-request.r.one-message-is-one-request`**
+(`decided`, `dec.2026-10-27.pm-is-the-reference`, two quotes from the corrected row) with
+`obj-lb-request.x.three-asks-one-request`, which shows one email asking three things becoming one request with
+an empty `split_ids`.
+
+### Why this is worth recording
+Second reversal of the run, and the second where the question did the work. I raised
+`q.obj-lb-request-split-sibling-deleted` because the PM had settled the *target* of `split_ids` and not what a
+permanent delete does to the siblings — a gap I could have filled by guessing "clear the reference", which is
+what the recommended option said. Had I guessed, the book would now carry a `decided` delete ripple rule, a
+`touches` entry and a self-link for a case that cannot arise, and **no check could ever have found it**: K54,
+K15 and K53 would all have been satisfied by the invented link, and they were in fact satisfied by it for an
+hour. The only thing that surfaced the wrong premise was asking rather than filling in.
+
+The same shape as §13: there, reading the PM's own sentence instead of a paraphrase caught an inverted floor;
+here, asking instead of guessing caught an invented behaviour. Both failures would have been invisible to the
+checks, which is the argument for the question block over the confident default.

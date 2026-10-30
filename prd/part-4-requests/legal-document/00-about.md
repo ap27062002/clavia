@@ -15,46 +15,61 @@ old_ids: []
 # Legal document
 
 ## 1. What it is
-A document on a request - their paper, our draft, or a comparison of two versions - with its versions, newest last. Its text is not on this row: it lives in an editable doc that `artifactId` names.
+One document hanging off one request: the other side's paper, a draft of ours, Clavia's first draft from a template, or a comparison of two of them. Its wording is not kept here — the row holds a handle to the editable doc the platform stores, and a list of versions, newest last.
 
-Documents are out of this book's run (dec.2026-10-28.intake-documents-out), so the actions that write this record are not-written rows on part-0-front/features.md. The record is still written whenever a request is: `Legal Intake | Create Request` adds a document per attachment. This page gives the stored shape so the links into it, from the request, its thread and its comments, have a home.
+Documents are back in scope, by [dec.2026-10-30.intake-documents-back-in](../../decisions/dec.2026-10-30.intake-documents-back-in.md), which reversed the decision of 2026-10-28 that had put them out. The seven automations that write this record are still not-written rows on [features.md](../../part-0-front/features.md), and each of those rows now says the page is owed rather than that the feature is out: writing them is a pass of its own and is not this one. What this pass did carry in is the PM's answers of 2026-10-30 to four of the one-way doors on the record itself, so section 9 now holds four rules where it held none. The table was written before any of that, because `Legal Intake | Create Request` adds one row of it per attachment and per template picked, so a reader of the request's own page meets this record whether or not the feature is written.
 
 ## 2. Fields
-The store declares 13 fields, every one optional.
+The store declares 13 fields, every one of them optional.
 
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-document.f.request-id | request | `requestId` | id | no | no | legal-document.l.request | the request the document is on | be:entities/ENTITY_TYPE/legal_document_4.json:54 "requestId" |
-| legal-document.f.title | title | `title` | text | no | no | n/a: not an id | the document's name | be:entities/ENTITY_TYPE/legal_document_4.json:66 "title" |
-| legal-document.f.kind | kind | `kind` | choice | no | no | n/a: not an id | a document or a comparison; the closed list is kind.legal-document-kind | be:entities/ENTITY_TYPE/legal_document_4.json:73 "kind" |
-| legal-document.f.source | source | `source` | text | no | no | n/a: not an id | where the document came from, as plain text; see legal-document.conflict.source-is-text | be:entities/ENTITY_TYPE/legal_document_4.json:91 "source" |
-| legal-document.f.shared | shared with the requester | `shared` | bool | no | no | n/a: not an id | true lets the person who asked see it | be:entities/ENTITY_TYPE/legal_document_4.json:98 "shared" |
-| legal-document.f.current-version | current version | `currentVersion` | number | no | no | n/a: a version number, not an id | which version is the current one | be:entities/ENTITY_TYPE/legal_document_4.json:104 "currentVersion" |
-| legal-document.f.signing | signing | `signing` | json | no | no | legal-document.l.signing-envelope | where the document stands with signing, as a state and an envelope id | be:entities/ENTITY_TYPE/legal_document_4.json:110 "signing" |
-| legal-document.f.locked | locked | `locked` | bool | no | no | n/a: not an id | true stops the document being edited | be:entities/ENTITY_TYPE/legal_document_4.json:123 "locked" |
-| legal-document.f.artifact-id | artifact | `artifactId` | id | no | no | legal-document.l.artifact | the editable doc that holds the document's text | be:entities/ENTITY_TYPE/legal_document_4.json:129 "artifactId" · be:entities/ENTITY_TYPE/legal_document_4.json:18 "its text is the editable doc artifactId names" |
-| legal-document.f.last-edited | last edited | `lastEdited` | json | no | yes | legal-document.l.last-edited-by | who last edited it and when, as a map of user id, name, time and version | be:entities/ENTITY_TYPE/legal_document_4.json:136 "lastEdited" |
-| legal-document.f.removed | removed | `removed` | bool | no | no | n/a: not an id | true takes the document off the request and keeps the row | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" |
-| legal-document.f.versions | versions | `versions` | json | no | yes | q.legal-document-version-ids | every version, newest last: its number and name, whose it is, who made it, its file, its comparison, its tracked changes, its approval and where it was sent | be:entities/ENTITY_TYPE/legal_document_4.json:161 "versions" |
-| legal-document.f.contract-id | contract | `contractId` | id | no | no | legal-document.l.contract | set when the document belongs to a contract | be:entities/ENTITY_TYPE/legal_document_4.json:300 "contractId" |
+| legal-document.f.request-id | request | `requestId` | id | no | no | legal-document.l.request | the request this document hangs off. Declared a foreign key to the request object, and the constraint is switched off, so a key with no row behind it is stored without complaint | be:entities/ENTITY_TYPE/legal_document_4.json:54 "requestId" · be:entities/ENTITY_TYPE/legal_document_4.json:64 "foreignKeyConstraintEnforced" |
+| legal-document.f.title | title | `title` | text | no | no | n/a: not an id | what the document is called in the request's document list. For a template draft it is the template's own title; for an uploaded file it is the file name with its extension taken off | be:entities/ENTITY_TYPE/legal_document_4.json:66 "title" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1088 "title = doc.title ? str(doc.title) : fname.replaceAll" |
+| legal-document.f.kind | kind | `kind` | choice | no | no | n/a: not an id | whether the row is a document or a comparison of two of them; the closed list is on [kinds-legal-document-kind.md](../kinds-legal-document-kind.md). A comparison is read-only: it takes no new version | be:entities/ENTITY_TYPE/legal_document_4.json:73 "kind" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1088 "a comparison is read-only: it takes no new version" |
+| legal-document.f.source | whose it is | `source` | text | no | no | n/a: not an id | whose paper the document is, as one of three words the code writes: `ours`, `theirs` or `clavia`. The object titles the column Source and declares no list, so nothing stops a fourth word being stored. A template draft is Clavia's, an upload follows the request's own paper | be:entities/ENTITY_TYPE/legal_document_4.json:91 "source" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "source: whose, shared: false, currentVersion: 1, locked: false, removed: false" · fe:data/intakeRecords.ts:165 "whose it is: ours \| theirs \| clavia" |
+| legal-document.f.shared | shared with the requester | `shared` | bool | no | no | n/a: not an id | a column nothing uses. It was declared to mean that the person who asked may see this document on their own page, and the PM dropped the idea of sharing whole on 2026-10-30: everyone on a request sees every document on it (legal-document.r.everyone-on-the-request-sees-every-document). The column stays declared and stays among the columns a query may filter on, and no reader, no writer and no rule in this book turns on it. Every row is still created false | be:entities/ENTITY_TYPE/legal_document_4.json:100 "Shared with the requester" · be:entities/ENTITY_TYPE/legal_document_4.json:361 "shared" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "shared: false" · pm:answers.md:81 "legal_document.shared becomes a column nothing uses" |
+| legal-document.f.current-version | current version | `currentVersion` | number | no | no | n/a: not an id | which numbered version in `versions` is the one being worked on; it is set to the new version's own number each time one is saved | be:entities/ENTITY_TYPE/legal_document_4.json:104 "currentVersion" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "fieldName: 'properties.currentVersion', setValue: n" |
+| legal-document.f.signing | signing | `signing` | json | no | no | legal-document.l.signing-envelope | where the document stands with the signers: a state of `out`, `signed`, `declined` or `voided`, and the handle of the envelope it went out in | be:entities/ENTITY_TYPE/legal_document_4.json:110 "signing" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:699 "[signing: [state: 'out', envelopeId: envId], locked: true]" |
+| legal-document.f.locked | locked | `locked` | bool | no | no | n/a: not an id | true while the document is out for signature or signed, so no new version may be saved over it; a declined or voided envelope puts it back to false | be:entities/ENTITY_TYPE/legal_document_4.json:123 "locked" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:699 "[signing: [state: 'declined', envelopeId: e.id], locked: false]" |
+| legal-document.f.artifact-id | artifact | `artifactId` | id | no | no | legal-document.l.artifact | the handle of the editable doc the platform stores, which is where the wording actually lives; the object's own description says the text is the editable doc this names | be:entities/ENTITY_TYPE/legal_document_4.json:129 "artifactId" · be:entities/ENTITY_TYPE/legal_document_4.json:18 "its text is the editable doc artifactId names" |
+| legal-document.f.last-edited | last edited | `lastEdited` | json | no | yes | legal-document.l.last-edited-by | declared to hold who last edited the wording and when: a platform user id, that person's name, a moment and a version number. It holds a person's name, so it is personal. Nothing in the app or in any automation writes it, and nothing reads it | be:entities/ENTITY_TYPE/legal_document_4.json:136 "lastEdited" · be:entities/ENTITY_TYPE/legal_document_4.json:144 "name" |
+| legal-document.f.removed | removed | `removed` | bool | no | no | n/a: not an id | a column the product is not meant to have. The PM ruled on 2026-10-30 that a document's own Delete destroys the row and every version on it (legal-document.r.a-documents-own-delete-is-permanent), so there is nothing for a flag to hold. What the code does instead is set this true and offer a restore that sets it back, leaving the row and all its versions in the store; that is one of the two code gaps against that one ruling, the other being the same flag on a request | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" · be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "fieldName: 'properties.removed', setValue: del" · pm:answers.md:79 "these are now two code gaps against one decision and not two decisions" |
+| legal-document.f.versions | versions | `versions` | list | no | yes | n/a: the only ids inside a version are the file handles of an outside store, and no thing page in this book stands behind them | every saved version of the document, newest last, each with its number, its name, whose it is, who made it, the file or the preview file it came from, the note typed with it, its tracked changes, its comparison marks, its approval and its moment. It is personal: `by` holds a person's id and name, `note` holds words a person typed, and a file's name is whatever the person called it | be:entities/ENTITY_TYPE/legal_document_4.json:161 "versions" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "Map by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]" |
+| legal-document.f.contract-id | contract | `contractId` | id | no | no | legal-document.l.contract | declared a foreign key to the contract object, with the constraint switched off, for the contract a document ends up under. Nothing writes it: the automation that opens a contract from a request copies the request's documents into the retired document and version objects instead. legal-document.conflict.contract-is-never-written is that gap | be:entities/ENTITY_TYPE/legal_document_4.json:300 "contractId" · be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" |
 
 ## 3. States
-None: the store gives a document no status field. `locked` and `removed` are flags, and where it stands with signing is a value inside `signing`.
+Two stored places hold a state. `removed` says whether the document is still in the list. `signing.state` says where it stands with the signers, and a document that has never gone out for signature has no signing state at all. The enters-by and leaves-by cells name the automation in words, because every action on this thing is a not-written row rather than a page.
+
+The first two rows are what the store does today and not what the product is meant to do. Under [dec.2026-10-28.delete-is-a-hard-delete](../../decisions/dec.2026-10-28.delete-is-a-hard-delete.md), as the PM extended it to a single document on 2026-10-30, a deleted document has no state to be in: the row is gone. Both rows are kept because they are the shape a reader meets in the store, and `f.document-delete-is-a-flag-with-a-restore` in `prd-work/findings.md` is the gap.
+
+| id | state | meaning | stored as | enters by | leaves by | final? | source |
+|---|---|---|---|---|---|---|---|
+| legal-document.s.live | In the list | the document is one of the request's documents | `removed = false` | `Legal Document \| Add`, which creates every row with the flag false | `Legal Document \| Change`, told to delete | no | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "removed: false" |
+| legal-document.s.removed | Deleted | the document has been deleted and the list stops showing it, while the row and its versions stay in the store | `removed = true` | `Legal Document \| Change`, told to delete, which refuses when the flag is already true | `Legal Document \| Change`, told to restore, which refuses when the flag is not true | no | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "already deleted" |
+| legal-document.s.out-for-signature | Out for signature | the document has gone to the signers and is locked against a new version | `signing.state = out` | `Legal Intake \| Signing`, when the envelope is sent | `Legal Intake \| Signing`, when the envelope completes, is declined or is voided | no | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:699 "[signing: [state: 'out', envelopeId: envId], locked: true]" |
+| legal-document.s.signed | Signed | every side has signed, and the document stays locked | `signing.state = signed` | `Legal Intake \| Signing`, when the envelope completes | n/a: nothing in any automation moves a signed document to another signing state | yes | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:699 "[signing: [state: 'signed', envelopeId: e.id], locked: true]" |
+| legal-document.s.declined | Declined | a signer refused, and the document is unlocked so a new version may be saved | `signing.state = declined` | `Legal Intake \| Signing`, when a signer declines | `Legal Intake \| Signing`, when a later envelope is sent | no | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:699 "[signing: [state: 'declined', envelopeId: e.id], locked: false]" |
+| legal-document.s.voided | Voided | the envelope was withdrawn, and the document is unlocked again | `signing.state = voided` | `Legal Intake \| Signing`, when the envelope is voided | `Legal Intake \| Signing`, when a later envelope is sent | no | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:699 "[signing: [state: 'voided', envelopeId: e.id], locked: false]" |
 
 ## 4. Part-way states
-None: a document holds nobody part way through anything. Who is waiting to sign is held on the request's signature requests.
+None: a document holds nobody part way through anything. A signer waiting to sign is held on the envelope the signing automation keeps on the request, not on the document, which carries only the state that envelope last put on it.
 
 ## 5. Part-way things that reach it
-None: no link carries a wait into a document.
+None: no link carries a wait from another thing into a document, and this thing has no action page that could own a part-way row.
 
 ## 6. Links it stores
+Two of the five rows say `to: unknown`, and each names a question of its own. The map of who last edited the wording holds a platform user id and a name, and nothing writes or reads it, so what record stands behind that id cannot be read off the code at all. The envelope id names the envelope the document went out in, which the signing automation keeps as a list on the request rather than as a record of its own, so there is no row anywhere for it to point at today.
+
+The request row's own answer is a cascade, which the PM closed again in as many words on 2026-10-30 and which legal-document.r.a-request-delete-takes-every-document-and-version states in full. No code performs it: a request's delete sets a flag on the request and touches no document.
+
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-document.l.request | legal-request | `requestId` | one | nothing | id only | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | n/a: a request has no archived state | n/a: requests are never merged | n/a: the actions that write a document are not written; see the Not written table on part-0-front/features.md | be:entities/ENTITY_TYPE/legal_document_4.json:62 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_document_4.json:64 "foreignKeyConstraintEnforced" |
-| legal-document.l.last-edited-by | unknown | `lastEdited.userId` | one | nothing | id only | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:141 "userId" |
-| legal-document.l.signing-envelope | unknown | `signing.envelopeId` | one | nothing | id only | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:118 "envelopeId" |
-| legal-document.l.artifact | unknown | `artifactId` | one | nothing | id only | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | unknown q.legal-document-outside-ids | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:129 "artifactId" |
-| legal-document.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId` | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: the actions that write a document are not written | be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" |
+| legal-document.l.request | legal-request | `requestId` | one | nothing | id only | cascade legal-document.r.a-request-delete-takes-every-document-and-version | n/a: a request has no archive and no archived state | n/a: requests are never merged | n/a: a document is never copied; a second draft is a second version of the same document | be:entities/ENTITY_TYPE/legal_document_4.json:62 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_document_4.json:64 "foreignKeyConstraintEnforced" · pm:answers.md:80 "deleting a request destroys every document on it and every version of each" |
+| legal-document.l.last-edited-by | unknown | `lastEdited.userId` | one | nothing | id only | unknown q.legal-document-last-edited-by | unknown q.legal-document-last-edited-by | unknown q.legal-document-last-edited-by | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:141 "userId" |
+| legal-document.l.signing-envelope | unknown | `signing.envelopeId` | one | nothing | id only | unknown q.legal-document-signing-envelope | unknown q.legal-document-signing-envelope | unknown q.legal-document-signing-envelope | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:118 "envelopeId" |
+| legal-document.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page is not written this run | `contractId` | one | nothing | id only | n/a: nothing writes this column, so no contract's delete can reach a document through it; legal-document.conflict.contract-is-never-written names the gap | n/a: contracts have no archive in this app | n/a: contracts are never merged | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" |
+| legal-document.l.artifact | n/a: the platform's own stored doc record, which is the `e-artifact-detail` not-written row on the features page | `artifactId` | one | nothing | id only | n/a: nothing in this app deletes a platform doc record | n/a: a platform doc record has no archive in this app | n/a: a platform doc record is never merged by this app | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_4.json:129 "artifactId" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -64,102 +79,324 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
-| legal-comment.l.document | [legal-comment](../legal-comment/00-about.md) | id only | n/a: no automation in the export deletes a document; taking one off sets its `removed` flag and keeps the row | n/a: a document has no archived state | n/a: documents are never merged |
+| legal-comment.l.document | [legal-comment](../legal-comment/00-about.md) | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
+| legal-request.l.main-document | [legal-request](../legal-request/00-about.md) | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged |
 
-**Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
+**Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-request). The answer and its rule live on the page in the last column.
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | A deleted request's documents and comments go with it, and a contract opened from it blocks the delete | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
+| legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | A request's delete takes every document on it and every version of each | legal-document.r.a-request-delete-takes-every-document-and-version | [open](../../answers/legal-request-delete.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-request.delete (Delete a request for good) | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-legal | clear | a wait on legal is cleared when the status leaves Waiting, and a second line says legal is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting from another status, and taken out of it when the status leaves Waiting, with a second line saying so | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 
 <!-- made by build.py: end -->
 
 ## 8. Conditions
-None: documents are out of this run, so no rule here shares a test.
+None: a condition is a test several rules share, and the four rules below share none. Each stands on the whole record rather than on a test of it, and three of the four are about what a delete takes or who may read what, which no stored value on this record decides.
 
 ## 9. Always-true rules
-None: documents are out of this run (dec.2026-10-28.intake-documents-out).
+
+The four rules here are the PM's answers of 2026-10-30 to four one-way doors on this record, and not one of them is what the code does. Each says what must happen; the gap beneath it is named on the rule and kept as a row in `prd-work/findings.md`.
+
+#### legal-document.r.everyone-on-the-request-sees-every-document · Everyone on a request sees every document on it, draft or not
+**The system shall** show every document on a request to everyone who is on that request, with no document ever marked or held back, so reaching the request is the whole of what decides who reads a draft.
+
+```rule
+id: legal-document.r.everyone-on-the-request-sees-every-document
+ears: ubiquitous
+uses: [legal-document.f.shared, legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.x.everyone-on-the-request-sees-every-document]
+proofs: []
+sources:
+  - pm:answers.md:81 "nobody marks a document shared, because the idea of sharing goes"
+  - pm:answers.md:81 "everyone on a request sees every document on it, and reaching the request is the whole protection"
+  - pm:answers.md:81 "a draft is visible while it is being written"
+```
+
+The idea of marking one document for one reader is gone, not deferred. A draft is visible from the moment somebody starts writing it, with no ready state and no moment of release, and `legal-document.f.shared` becomes a declared column that nothing uses.
+
+**The PM was shown that this reads as an asymmetry, and chose it.** A comment on the same request stays hidden unless the person is named in it (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), and a document does not. The ground given was that the two are different things: `pm:answers.md:81 "a comment is a discussion and a document is the work itself"`.
+
+**What this answer widens, in plain words.** This rule and the one about comments both rest on access being tested, and on this product access is not tested at all. The requester view is a route outside the app shell whose read filters on the request number alone and resolves nobody, so anybody holding or guessing a request number reads that request's page (`f.requester-view-leaks-every-request`). Until that is closed, what sits behind the missing boundary is no longer only the internal notes it was before this answer: it is **every draft document on every request**, including the half-written ones, with the counterparty's name and the commercial terms in them. The answer did not create that hole and the PM did not pretend otherwise — `pm:answers.md:81 "this widens that hole rather than resting on a boundary that exists"` — but it is the sharpest consequence of the day's answers and the place a reader will meet it is here.
+
+#### legal-document.r.a-documents-own-delete-is-permanent · Deleting one document destroys it and every version on it, with no undo
+**When** somebody deletes one document on a request, **the system shall** take the row and every version on it away for good in the same run, and **shall** offer no restore, so one rule covers a request and a single document alike.
+
+```rule
+id: legal-document.r.a-documents-own-delete-is-permanent
+ears: event
+uses: [legal-document.f.removed, legal-document.f.versions]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-document.x.a-documents-own-delete-is-permanent]
+proofs: []
+sources:
+  - pm:answers.md:79 "permanently, like a request: a document's own Delete destroys the row and every version on it for good, with no undo"
+  - pm:answers.md:79 "One rule covers a request and a single document alike"
+```
+
+**The code does the opposite, and that is now one gap and not two.** `legal_document.removed` is a flag with a restore behind it, exactly as `legal_request.removed` is, so the two soft deletes are two code gaps measured against this one ruling rather than two different product decisions (`pm:answers.md:79 "these are now two code gaps against one decision and not two decisions"`). `f.document-delete-is-a-flag-with-a-restore` and `f.update-field-delete-is-soft` in `prd-work/findings.md` are the two rows.
+
+**What the answer costs, put to the PM and accepted.** A mis-click loses drafting history that nobody can recover: every version of the document, every note typed with a version, and the comparison rows made from it (`pm:answers.md:79 "a mis-click loses drafting history that nobody can recover"`).
+
+#### legal-document.r.a-request-delete-takes-every-document-and-version · A request's delete takes every document on it and every version of each
+**When** a request is deleted, **the system shall** destroy every document on it and every version of each in the same run, along with the request's thread and its comments, so nothing is left behind naming a request that has gone.
+
+```rule
+id: legal-document.r.a-request-delete-takes-every-document-and-version
+ears: event
+uses: [legal-document.f.request-id, legal-document.f.versions]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-document.x.a-request-delete-takes-every-document-and-version]
+proofs: []
+sources:
+  - pm:answers.md:80 "deleting a request destroys every document on it and every version of each, along with its thread and its comments"
+  - pm:answers.md:80 "it is now closed explicitly rather than left to be inferred"
+```
+
+This is what [dec.2026-10-28.delete-is-a-hard-delete](../../decisions/dec.2026-10-28.delete-is-a-hard-delete.md) already said; what 2026-10-30 adds is that it was closed in as many words rather than read out of a list. **Nothing in the new layer performs any of it:** a request's delete sets a flag on the request and touches no document, so the whole cascade is owed by the code (`pm:answers.md:80 "the whole cascade is owed by the code"`).
+
+#### legal-document.r.a-version-line-keeps-the-name-it-quotes · A thread line may keep a version name a person typed
+**When** a document is written to, **the system shall** put the version's own name into the words of the activity line it leaves on the request's thread, and **shall** neither mask it nor take it out later, so the thread reads as what happened rather than as a sequence of numbers.
+
+```rule
+id: legal-document.r.a-version-line-keeps-the-name-it-quotes
+ears: event
+uses: [legal-document.f.title, legal-document.f.versions]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-29.nothing-is-masked-access-is-the-protection
+questions: []
+examples: [legal-document.x.a-version-line-keeps-the-name-it-quotes]
+proofs: []
+sources:
+  - pm:answers.md:77 "an activity line may keep a typed value copied off a document"
+  - pm:answers.md:77 "a version line reads as nothing without the name it quotes"
+  - pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"
+```
+
+The ground is the same one the rest of the thread stands on: nothing on a request or its thread is masked or erased. **Taken knowingly.** Whatever a person types as a version name — a counterparty, a price, a deal detail — sits in the permanent thread with no route to take it out (`pm:answers.md:77 "sits in the permanent thread with no route to take it out"`).
+
+```example
+id: legal-document.x.everyone-on-the-request-sees-every-document
+rules: [legal-document.r.everyone-on-the-request-sees-every-document]
+case: n/a: an always-true rule, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1052 has two documents on it, a Clavia first draft half rewritten and the other side's paper
+  - Roger asked for the request; Ana in legal is drafting; Priya was added to the deal team
+when: each of the three opens the request
+then:
+  - all three see both documents, the half-rewritten draft among them, and nothing offers to mark either one shared
+  - Ana cannot hold the draft back until she is happy with it, because there is no state for that and no control for it
+  - a stranger who guesses the request number sees both as well, because the requester view tests nobody
+proof: none
+```
+
+```example
+id: legal-document.x.a-documents-own-delete-is-permanent
+rules: [legal-document.r.a-documents-own-delete-is-permanent]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - the Northwind NDA on RQ-1052 has four versions, the third of them the one that went out
+when: Ana deletes that document, meaning to delete the comparison row beside it
+then:
+  - the row and all four versions are gone for good, and nothing offers to put them back
+  - the drafting history of that paper cannot be recovered from this app by anybody
+  - today the code instead sets a flag and offers a restore, which is the gap and not the rule
+proof: none
+```
+
+```example
+id: legal-document.x.a-request-delete-takes-every-document-and-version
+rules: [legal-document.r.a-request-delete-takes-every-document-and-version]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 has three documents, nine versions between them, a thread of forty lines and two comment threads
+when: a legal admin deletes RQ-1052
+then:
+  - all three documents, all nine versions, every thread line and both comment threads are gone in the same run
+  - nothing is left in the store holding RQ-1052's number
+  - today none of it happens: a flag is set on the request and the documents stay exactly where they were
+proof: none
+```
+
+```example
+id: legal-document.x.a-version-line-keeps-the-name-it-quotes
+rules: [legal-document.r.a-version-line-keeps-the-name-it-quotes]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana saves a version of the Northwind NDA and names it "Northwind — Priya's price cut"
+when: the line is written, the request is marked done, and a year passes
+then:
+  - the thread line still reads back with that name in it, word for word
+  - no operation anywhere can take the name out of the line, and none is to be built
+  - reaching RQ-1052 is the only thing that keeps the line from a reader
+proof: none
+```
 
 ## 10. Actions
-Every action that writes a document is a not-written row on part-0-front/features.md, because documents are out of this run.
+Seven automations write this object and not one of them has a page yet. Each cell therefore names what writes the row and says the page is owed, rather than an action id this book has not defined. Writing the seven is a pass of its own under [dec.2026-10-30.intake-documents-back-in](../../decisions/dec.2026-10-30.intake-documents-back-in.md); this pass carried in the four answers in section 9 and nothing more.
 
 | verb | action | source |
 |---|---|---|
-| create | n/a: not written: documents are out of this run. `Legal Document \| Add` adds one, and `Legal Intake \| Create Request` adds one per attachment | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:371 "Legal Document \| Add" |
-| update | n/a: not written: documents are out of this run. `Legal Document \| Change` changes one | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:93 "Legal Document \| Change" |
-| delete | n/a: no automation in the export deletes a document; `removed` takes one off the request and keeps the row | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" |
-| archive | n/a: a document has no archived state | be:entities/ENTITY_TYPE/legal_document_4.json:18 "A document on a request" |
-| restore | n/a: not written: documents are out of this run | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" |
-| move | n/a: a document is written with its request and never moved to another | be:entities/ENTITY_TYPE/legal_document_4.json:54 "requestId" |
-| copy | n/a: not written: documents are out of this run. A comparison is a document of its own made by `Legal Document \| Compare`, not a copy | be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_0.json:209 "Legal Document \| Compare" |
-| merge | n/a: documents are never merged; a new version goes onto the same document | be:entities/ENTITY_TYPE/legal_document_4.json:18 "with its versions, newest last" |
+| create | n/a: `Legal Document \| Add` creates a row. Its page is owed and not written yet; the features page carries the not-written row | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:371 "Legal Document \| Add" |
+| update | n/a: `Legal Document \| Change` renames a document or a version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:93 "Legal Document \| Change" |
+| delete | n/a: `Legal Document \| Change`, told to delete, sets the removed flag; its page is owed and not written yet, and legal-document.conflict.delete-is-a-flag says what the flag is not | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "op must be rename, delete or restore" |
+| archive | n/a: a document has no archive; the object declares no archived state and the removed flag is the only way one leaves the list | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" |
+| restore | n/a: `Legal Document \| Change`, told to restore, puts the removed flag back to false. It is an operation the product is not meant to have at all, under dec.2026-10-28.delete-is-a-hard-delete as the PM extended it on 2026-10-30; its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "not deleted" |
+| move | n/a: a document belongs to one request and moves nowhere; nothing writes its request column after the row is created | be:entities/ENTITY_TYPE/legal_document_4.json:54 "requestId" |
+| copy | n/a: a document is never copied; a second draft is a second version on the same row | be:entities/ENTITY_TYPE/legal_document_4.json:161 "versions" |
+| merge | n/a: two documents are never merged; a comparison of two of them is a third row of its own kind | be:entities/ENTITY_TYPE/legal_document_4.json:86 "comparison" |
+| save a version | n/a: `Legal Document \| Save Version` adds one version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json:229 "Legal Document \| Save Version" |
+| compare | n/a: `Legal Document \| Compare` writes a comparison row. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_0.json:209 "Legal Document \| Compare" |
+| approve | n/a: `Legal Document \| Approval` writes the approval onto a version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json:101 "Legal Document \| Approval" |
+| send for signature | n/a: `Legal Intake \| Signing` sets the signing state and the lock. Its page is owed and not written yet; it also writes the request, so the request's own page names the fields it sets there | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_2.json:337 "Legal Intake \| Signing" |
+| take what a chat turn produced | n/a: `Legal Intake \| After Turn` saves what an assistant turn wrote as a new version. Its page is owed and not written yet | be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json:201 "Legal Intake \| After Turn" |
 
 ## 11. History rule
+Every automation that writes a document writes one row on the request's activity thread beside it, which is the `legal_activity` record and its own page. The automation is named in words below, because none of the seven has a page yet.
+
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-document.history.version-lines | n/a: not written: documents are out of this run; today the writers are the `Legal Document \| …` automations and `Legal Intake \| Signing` | one legal-activity line of kind.legal-activity-ev.version, saying which version of which document was added, published or sent | legal-document.f.title | yes: the line keeps the document's title in its words | for as long as the request's thread, which is for ever | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "ev: 'version'" |
+| legal-document.history.version-line | n/a: every one of the seven automations above, each a not-written row whose page is owed | one activity row with an event of `version`, whose words name the document and the version: `deleted <title>`, `renamed v2 from <old> to <new>`, `added v3 of <title>` | legal-document.f.title · legal-document.f.versions | yes, for ever: the row keeps the title and the version name it copied, and under dec.2026-10-29.nothing-is-masked-access-is-the-protection nothing masks either and nothing erases either. The PM closed that expressly for a document on 2026-10-30, knowing what a typed version name can hold | for ever, until the request is deleted, which takes the thread with it under dec.2026-10-28.delete-is-a-hard-delete | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "ev: 'version', what: what" · pm:answers.md:77 "an activity line may keep a typed value copied off a document" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-document.keep.with-request | No PM answer says how long a document is kept, and no automation in the export deletes one or sweeps one away: taking a document off a request sets `removed` and keeps the row, its versions and the editable doc. Whether a document follows its request's keeping is q.legal-document-keep. | duty.intake-keep-request | be:entities/ENTITY_TYPE/legal_document_4.json:155 "removed" |
+| legal-document.keep.for-ever | A document and every version on it are kept as long as the request they hang off, which is for ever: nothing sweeps either away on a timer. Nothing is masked and nothing is dropped at any point, under dec.2026-10-29.nothing-is-masked-access-is-the-protection, so the values a version carries — who made it, what they typed in the note, what they called the file — stay in clear for as long as the row does. There are now two erasures and both are a person pressing Delete, under dec.2026-10-28.delete-is-a-hard-delete: a legal admin deleting the whole request, which the PM closed again on 2026-10-30 as destroying every document on it and every version of each; and somebody deleting one document, which the same answers settled as destroying that row and its versions for good with no undo. Neither is performed by any code today — a request delete sets a flag on the request and touches no document, and a document's own delete sets a flag with a restore behind it — so what the book promises as an erasure, the store does not yet do. And the protection the rest of it rests on is who may reach the request, which is also not built: the requester view resolves nobody, and since the PM dropped sharing on 2026-10-30 what sits behind that missing boundary is every draft on every request. | n/a: no duty on the goals page names a document; duty.intake-keep-request names a request and its activity thread | pm:answers.md:26 "a request and its activity thread are kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped" · pm:answers.md:79 "a document's own Delete destroys the row and every version on it for good, with no undo" · pm:answers.md:80 "deleting a request destroys every document on it and every version of each" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| legal-document.conflict.source-is-text | a request keeps its `source` as a closed list of channels | a document keeps its `source` as plain text, with no list, so the same stored name holds different things on the two records | q.legal-document-source-values | be:entities/ENTITY_TYPE/legal_request_1.json:251 "source" · be:entities/ENTITY_TYPE/legal_document_4.json:91 "source" |
+| legal-document.conflict.nothing-shares-one | the object declares a Shared with the requester column, and the requester's own page filters its document list down to the rows marked shared, so the whole feature of showing a requester their documents rests on that one flag | every row is created with the flag false and no automation ever sets it true, so the filter can never match and a requester's page shows nothing but its empty line. Nothing on any screen writes it either | settled: the PM dropped sharing whole on 2026-10-30 (pm:answers.md:81 "the idea of sharing goes"). Source b wins and source a was never the product: everyone on a request sees every document on it, legal-document.r.everyone-on-the-request-sees-every-document is the rule, and the column and the filter both become dead code. The row stays because the dead filter is still in the app | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1571 "shared: false" · fe:clavia/intake/RequesterPortal.tsx:69 "filter((d) => d.shared === true)" |
+| legal-document.conflict.contract-is-never-written | the object declares legal-document.f.contract-id, a Contract column, as a foreign key to the contract object, and indexes it, so a document is meant to be findable from the contract it ended up under | the automation that opens a contract from a request writes the key back onto the request and copies the request's documents into the retired document and version objects, so it never writes this column; no other automation writes it, and no screen reads it | q.legal-document-contract-never-written, which the PM handed to the developers on 2026-10-30 (pm:answers.md:78 "the developers' call") with the drift in front of them. This book asserts neither target, so the conflict stands as read and the choice is theirs | be:entities/ENTITY_TYPE/legal_document_4.json:308 "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:28 "copies the request's legal_document rows into OBJ_lb_request_document / OBJ_lb_document_version" |
+| legal-document.conflict.delete-is-a-flag | dec.2026-10-28.delete-is-a-hard-delete, a one-way door the PM closed on 2026-10-28 and confirmed again on 2026-10-29, says a delete takes the request, its thread, its documents and their versions away for good | the code's own delete of one document sets a removed flag and offers a restore that puts it back, so the row and every version on it stay in the store and the word delete means hidden from a list | settled: the PM ruled on 2026-10-30 that a document's own Delete is the same permanent delete (pm:answers.md:79 "permanently, like a request"). Source a is the product and source b is a defect, so this stopped being a conflict between two sources and became one code gap under one decision — legal-document.r.a-documents-own-delete-is-permanent under dec.2026-10-28.delete-is-a-hard-delete, with `f.document-delete-is-a-flag-with-a-restore` in `prd-work/findings.md` as the row the developers work from | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "op must be rename, delete or restore" · pm:answers.md:8 "take the request, its thread, its documents and their versions away for good at once" |
+| legal-document.conflict.source-means-two-things | legal-document.f.source is a column named `source` whose meaning on this record is whose paper the document is: ours, theirs or Clavia's. The frontend says so in as many words where it reads the row | a request stores a column of the same name, `source`, whose meaning is which channel the ask arrived on — Slack, Outlook, a form — and it is a declared pick list where this one is free text. A reader who meets both records on one screen meets one stored name with two unrelated meanings and two different shapes | q.legal-document-source-means-two-things | be:entities/ENTITY_TYPE/legal_document_4.json:91 "source" · fe:data/intakeRecords.ts:165 "whose it is: ours \| theirs \| clavia" |
+| legal-document.conflict.history-personal | the activity row each of the seven automations writes carries the document's title and the version's name into its words, and the version name a person typed is part of a field this page marks personal | the book's own rule is that history never copies a personal field. dec.2026-10-29.nothing-is-masked-access-is-the-protection settles that nothing on a request or its thread is masked or erased, which keeps the copy there rather than taking it out, and leaves who may reach the request as the only protection on it | settled: the PM ruled on 2026-10-30 that a version line may keep the name it quotes, on that same ground (pm:answers.md:77 "a version line reads as nothing without the name it quotes"). Source b wins under dec.2026-10-29.nothing-is-masked-access-is-the-protection, and the row stays as the record of what the book's own rule gave up | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_0.json:246 "renamed v' + n + ' from ' + old + ' to ' + str(p.name)" |
 
 ## 14. Open questions
 
 ```question
-id: q.legal-document-outside-ids
-blocks: [legal-document.l.last-edited-by, legal-document.l.signing-envelope, legal-document.l.artifact]
-ask: A document stores three ids the store does not declare as keys: who last edited it (`lastEdited.userId`), its signature envelope (`signing.envelopeId`) and its editable doc (`artifactId`). What does each name?
-options: [a platform user id, the signing provider's own envelope handle, and the platform's doc artifact; none is a record of this app, so each stays as data (recommended); the same, except that the envelope id names one of the request's signature requests; leave all three unread until documents come into the book]
-recommended: a platform user id, the signing provider's own envelope handle, and the platform's doc artifact; none is a record of this app, so each stays as data
-default_if_no_answer: a platform user id, the signing provider's own envelope handle, and the platform's doc artifact; none is a record of this app, so each stays as data
+id: q.legal-document-last-edited-by
+blocks: [legal-document.l.last-edited-by, legal-document.f.last-edited]
+ask: The Last edited map on a document holds a platform user id and a name. Nothing writes it and nothing reads it, so the code does not show what record the id points at. What should it point at, and should it be written at all?
+options: [the platform user, as the id already suggests, written by the save-version automation whenever a person saves one; the legal team member record, so a document's last editor reads the same way as a request's assignee; nothing: the column comes out, because the newest version already carries who made it and when]
+recommended: nothing: the column comes out, because the newest version already carries who made it and when
+default_if_no_answer: nothing: the column comes out, because the newest version already carries who made it and when
 door: two-way
-who: the agent team that owns the Legal Intake automations (LB-68)
-status: open
-answer: none
-```
-
-```question
-id: q.legal-document-version-ids
-blocks: [legal-document.f.versions]
-ask: Each version of a document carries maps the store declares no keys for: who made it, a drive item, a comparison, an approval, and the lists it was sent in. Which of these hold ids, and of what?
-options: [read the `Legal Document | …` automations when documents come into the book, and write a link row for each id found (recommended); none of them holds an id of this app; each holds a platform user id for a person and nothing else]
-recommended: read the `Legal Document | …` automations when documents come into the book, and write a link row for each id found
-default_if_no_answer: read the `Legal Document | …` automations when documents come into the book, and write a link row for each id found
-door: two-way
-who: the agent team that owns the Legal Intake automations (LB-68)
-status: open
-answer: none
-```
-
-```question
-id: q.legal-document-keep
-blocks: [legal-document.keep.with-request]
-ask: dec.2026-10-29.kept-for-ever-and-only-free-text-masked settled that a request and its thread are kept for ever. It says nothing of the request's documents, which are records of their own with every version and the editable doc. How long is a document kept, and is anything in it masked once the request is done?
-options: [as long as its request, which is for ever, with nothing masked: a document is the work itself, not free text about it (recommended); as long as its request, with the versions' personal values masked once the request is done; for a period of its own, after which the versions and the editable doc are erased]
-recommended: as long as its request, which is for ever, with nothing masked: a document is the work itself, not free text about it
-default_if_no_answer: wait
-door: one-way
 who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```
 
 ```question
-id: q.legal-document-source-values
-blocks: [legal-document.conflict.source-is-text]
-ask: A request's `source` is a closed list of channels; a document's `source` is plain text. What does a document's source hold, and should it be a closed list too?
-options: [read what the `Legal Document | …` automations write when documents come into the book, and make it a closed list of those values (recommended); leave it as plain text; rename it, so one stored name does not mean two things]
-recommended: read what the `Legal Document | …` automations write when documents come into the book, and make it a closed list of those values
-default_if_no_answer: read what the `Legal Document | …` automations write when documents come into the book, and make it a closed list of those values
+id: q.legal-document-signing-envelope
+blocks: [legal-document.l.signing-envelope, legal-document.f.signing, legal-document.s.out-for-signature]
+ask: A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at?
+options: [an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record; a record of its own for an envelope, so several documents in one envelope share a row and the signers hang off it; the signing provider's own envelope handle only, so the pair is an outside handle and not a link into this app]
+recommended: a record of its own for an envelope, so several documents in one envelope share a row and the signers hang off it
+default_if_no_answer: an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
 door: two-way
-who: the agent team that owns the Legal Intake automations (LB-68)
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-document-nothing-shares-one
+blocks: [legal-document.conflict.nothing-shares-one, legal-document.f.shared]
+ask: A requester's page showed only the documents marked shared, and nothing anywhere ever marked one. Who marks a document shared, and when?
+options: [a person in legal marks each document shared, one at a time, and nothing is shared until they do; a document is shared when it is sent out for signature, so the final copy appears on the requester's page by itself; every document on a request is visible to the person who asked, and the column comes out]
+recommended: a person in legal marks each document shared, one at a time, and nothing is shared until they do
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: nobody, because the idea of sharing goes — pm:answers.md:81 "nobody marks a document shared, because the idea of sharing goes" and pm:answers.md:81 "everyone on a request sees every document on it, and reaching the request is the whole protection". The third option, with one addition the option did not have: a draft is visible while it is being written, and `legal_document.shared` stays declared as a column nothing uses. Carried by legal-document.r.everyone-on-the-request-sees-every-document, which also records the two things the PM took knowingly — the asymmetry beside legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned, and that this widens a boundary that does not exist
+```
+
+```question
+id: q.legal-document-contract-never-written
+blocks: [legal-document.conflict.contract-is-never-written, legal-document.f.contract-id, legal-document.l.contract]
+ask: A document declares a Contract column, indexed as a foreign key, and nothing writes it. The automation that opens a contract from a request copies the request's documents into the two retired document objects instead of pointing the live rows at the contract. Which of the two is the target?
+options: [point the live document rows at the contract and stop copying them, so one document has one row whatever part of the app is looking at it; keep the copy into the retired objects, and take the Contract column off the document; keep both, because the contract part of the app reads its own copies and the request part reads these rows]
+recommended: point the live document rows at the contract and stop copying them, so one document has one row whatever part of the app is looking at it
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit, with whoever owns the Contracts part
+status: answered
+answer: the developers hold this — pm:answers.md:78 "the developers' call". None of the three options was taken and the book asserts no target. What was put to the PM before they handed it over is on the record, because this is a one-way door: pm:answers.md:78 "a document edited in Intake and the same document read from a contract are already two separate rows that can disagree, and every contract opened adds another pair". They delegated with that in front of them, so the delegation cannot be read as the drift never having been named. legal-document.conflict.contract-is-never-written stands as the record of the split, and `f.a-document-never-reaches-its-contract` in `prd-work/findings.md` is the row the developers work from
+```
+
+```question
+id: q.legal-document-delete-is-a-flag
+blocks: [legal-document.conflict.delete-is-a-flag, legal-document.f.removed, legal-document.s.removed]
+ask: dec.2026-10-28.delete-is-a-hard-delete says a delete takes the request, its thread, its documents and their versions away for good, and the PM confirmed on 2026-10-29 that the decision stands and that a soft-delete flag on a request is the code being wrong. Deleting one document on its own is not the same operation. Is a document's own Delete meant to be the same permanent delete?
+options: [yes, the same as the request's: deleting a document takes the row and every version on it away for good, so the restore goes and the flag is a defect like the request's; no: a document's own Delete is a hide with an undo, which is what the flag and the restore are, and the permanent delete is the request's alone; no, and it is renamed on every screen, so nobody reads the word delete as permanent on a document]
+recommended: no: a document's own Delete is a hide with an undo, which is what the flag and the restore are, and the permanent delete is the request's alone
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, the same as the request's — pm:answers.md:79 "permanently, like a request: a document's own Delete destroys the row and every version on it for good, with no undo" and pm:answers.md:79 "One rule covers a request and a single document alike". Not the recommended option. So the two soft deletes in the code are pm:answers.md:79 "two code gaps against one decision and not two decisions", and the cost was put and accepted: pm:answers.md:79 "a mis-click loses drafting history that nobody can recover". Carried by legal-document.r.a-documents-own-delete-is-permanent under dec.2026-10-28.delete-is-a-hard-delete
+```
+
+```question
+id: q.legal-document-history-personal
+blocks: [legal-document.conflict.history-personal, legal-document.history.version-line]
+ask: Every write to a document puts one activity row on the request's thread, and its words carry the version's name, which is whatever the person saving it typed. May an activity row keep a typed value copied off a document, on the same ground that dec.2026-10-29.nothing-is-masked-access-is-the-protection keeps the request's own typed words?
+options: [yes, on the same ground: nothing on a request or its thread is masked or erased, and a version line is unreadable without the name it quotes; the row keeps the version number and drops the name, so the thread reads as a sequence without quoting anybody's words; the row keeps the name until the document is deleted and the name goes with it]
+recommended: yes, on the same ground: nothing on a request or its thread is masked or erased, and a version line is unreadable without the name it quotes
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, the first option, on exactly that ground — pm:answers.md:77 "an activity line may keep a typed value copied off a document" and pm:answers.md:77 "a version line reads as nothing without the name it quotes", under dec.2026-10-29.nothing-is-masked-access-is-the-protection. Taken knowingly: pm:answers.md:77 "sits in the permanent thread with no route to take it out". Carried by legal-document.r.a-version-line-keeps-the-name-it-quotes
+```
+
+```question
+id: q.legal-document-when-the-request-goes
+blocks: [legal-document.l.request, legal-document.keep.for-ever]
+ask: dec.2026-10-28.delete-is-a-hard-delete says deleting a request takes its documents and their versions away for good. In the layer the app reads now, deleting a request sets a flag on the request itself and nothing touches its documents at all, so a deleted request's documents stay in the store with their request key still pointing at it. What is meant to happen to a document when its request goes?
+options: [cascade: the request's delete takes every document on it and every version of each, which is what dec.2026-10-28.delete-is-a-hard-delete says and what no code does; block: a request with a document on it may not be deleted until its documents are dealt with one by one; keep: the documents stay and lose their request, so a record of what was drafted survives the request being removed]
+recommended: cascade: the request's delete takes every document on it and every version of each, which is what dec.2026-10-28.delete-is-a-hard-delete says and what no code does
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: cascade, the recommended option, and confirmed in as many words rather than inferred — pm:answers.md:80 "deleting a request destroys every document on it and every version of each, along with its thread and its comments". What 2026-10-30 adds is that dec.2026-10-28.delete-is-a-hard-delete pm:answers.md:80 "is now closed explicitly rather than left to be inferred", and that pm:answers.md:80 "the whole cascade is owed by the code". Carried by legal-document.r.a-request-delete-takes-every-document-and-version
+```
+
+```question
+id: q.legal-document-source-means-two-things
+blocks: [legal-document.conflict.source-means-two-things, legal-document.f.source]
+ask: A document's `source` column holds whose paper it is, as one of ours, theirs or clavia, and it is free text. A request's `source` column holds which channel the ask arrived on, and it is a pick list. One stored name, two unrelated meanings, on two records a reader reads side by side. Should the document's column be renamed, and should it become a closed list?
+options: [rename it to whose and declare the three values as a closed list, so the name says what it holds and a fourth word cannot be stored; rename it to whose and leave it free text, because a comparison may yet want a fourth word; leave the name alone and write the clash down, because renaming a stored column costs more than the confusion does]
+recommended: rename it to whose and declare the three values as a closed list, so the name says what it holds and a fourth word cannot be stored
+default_if_no_answer: leave the name alone and write the clash down, because renaming a stored column costs more than the confusion does
+door: two-way
+who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```

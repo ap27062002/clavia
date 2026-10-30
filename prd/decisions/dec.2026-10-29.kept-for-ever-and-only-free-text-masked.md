@@ -7,6 +7,22 @@ status: agreed
 
 # A request and its thread are kept for ever, only free text is masked, and a member's name stays
 
+> **The masking half of this decision was replaced later the same day, by
+> [dec.2026-10-29.nothing-is-masked-access-is-the-protection](dec.2026-10-29.nothing-is-masked-access-is-the-protection.md).**
+> Nothing is masked at all now, at completion or ever: masking was judged the wrong tool and dropped in
+> favour of making the access rules real. **The retention half of this page stands** — a request and its
+> thread are kept for ever, nothing sweeps them away, and a member's name stays. Read the two together:
+> this page for how long things are kept, that one for what is done to them.
+>
+> **The code went the other way, and the code is the gap.** `LB-95` shipped masking after the reversal:
+> `Legal Intake | Mask at completion` is deployed, and the run that changes one field of a request calls
+> it synchronously when the call is the one that moved the request into Done
+> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:914 "LB-95: this call moved the request into Done?").
+> So a request's free text is masked at completion today. That does not revive this half of the page. The
+> PM reversed masking on 2026-10-29, on their own ground and not in answer to any code, and a dated human
+> answer is not stale because a later commit disagrees with it. What the book records is the decision, and
+> the masking that runs is a defect to be taken out.
+
 ## 1. Question
 How long is a request and its activity thread kept, and what happens to the personal values in them when the period ends? Every option put to the PM had something expire at a date.
 
@@ -22,7 +38,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
 answers: [q.intake-keep-years]
-changes: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request, legal-request.history.thread, legal-request.keep.for-ever, legal-activity.history.itself, legal-activity.keep.for-ever, legal-comment.history.event-lines, legal-request.r.names-stay-and-free-text-is-masked, legal-activity.r.names-stay-and-free-text-is-masked]
+changes: [obj-lb-request.r.history-keeps-every-word-for-ever, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request, legal-request.keep.for-ever, legal-request.history.activity, legal-activity.r.a-thread-row-is-kept-whole-and-for-ever, legal-activity.history.thread, legal-activity.keep.with-request, legal-comment.keep.with-request]
 may_change_if: a records rule is named that requires a request to be destroyed at a date, or a staff erasure request has to be met and no erase exists to meet it with
 ```
 

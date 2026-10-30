@@ -22,7 +22,21 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** The New request form now calls legal-intake-settings.legal-intake-create-request. `LB | intake.create_request` is still saved at version 3 and nothing starts it. Its rules are marked removed; the two the PM decided are carried on the new page under new ids.
+**This page is retired, and the automation it describes is not.** `LB | intake.create_request` is
+still in the repo, still at saved version 3, and still the version the platform holds live
+(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:25 "workflowVersion"`). Not a node
+of it changed. What changed is the caller: Submit Request now reaches
+`Legal Intake | Create Request` instead
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), so nothing in the app
+starts this run any more. Taking it off disk is a later ticket that has not happened
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So `status: removed` here means **no screen starts this run now** — it does not mean the automation
+was deleted. Anybody who opens the workflow folder will find it, and that is the expected state
+rather than a stale book. The submit path Intake uses now is
+`legal-intake-settings.legal-intake-create-request`, under
+chg.2026-10-29.intake-moves-to-legal-objects, and the two rules below that a person settled are
+carried onto that page under new ids, so nothing here is the only copy of a decision.
 
 The automation behind it is `LB | intake.create_request`, at saved version 3
 (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:6`), which is the version the platform
@@ -103,7 +117,7 @@ sources:
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.due-date-and-where-it-came-from · A date the caller gives wins over the provisional one
-**When** the caller gives a due date above zero, **the system shall** store that date and record the due source as the requester; **when** the date is missing, blank or zero, it shall store a provisional date of one working day for an urgent ask and five working days otherwise, at five in the afternoon London time, and record the due source as the default, so a caller that sends zero meaning the epoch gets a date it did not ask for under a source saying nobody asked.
+**When** the caller gives a due date above zero, **the system shall** store that date and record the due source as the requester; **when** the date is missing, blank or zero, it shall store a provisional date of one working day for an urgent ask and five working days otherwise, at five in the afternoon London time, and record the due source as the default, so a caller that sends zero meaning the epoch gets a date it did not ask for under a source saying nobody asked. That is the settled behaviour, not a defect: zero means no date, and the connector contract is where callers are told so.
 
 ```rule
 id: obj-lb-request.lb-intake-create-request.r.due-date-and-where-it-came-from
@@ -121,6 +135,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "atTime(17, 0)"
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "if (dueRaw != null && text(dueRaw) != '' && text(dueRaw) != '0') {"
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "dueSource = 'requester'"
+  - pm:answers.md:48 "treat zero as no date, carry on as today"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.takes-the-next-number-again · A number already taken is given up and a new one taken
@@ -181,12 +196,12 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:2064 "Routing did not complete"
 ```
 
-#### obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind · A run that cannot finish leaves nothing stored
-**If** any step of the submission fails after something has been stored, **then the system shall** undo everything that run wrote — the request, its documents, their versions and the thread entry — and tell the person the submission failed, so a half-finished submission never reaches the list.
+#### obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind · A run that cannot finish leaves no request anybody can see
+**The system shall** write the request last, after its documents, their versions and the thread entry, so **if** any step before that fails, **then** no request exists for anybody to find and there is nothing half-made to undo; it shall tell the person the submission failed, and no rollback is needed because nothing reachable was ever written.
 
 ```rule
 id: obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind
-ears: unwanted
+ears: ubiquitous
 uses: [obj-lb-request.f.request-key]
 cases: [part-done]
 states: []
@@ -197,6 +212,7 @@ examples: [obj-lb-request.lb-intake-create-request.x.a-failed-run-is-undone]
 proofs: []
 sources:
   - pm:answers.md:18 "undo everything and tell the person the submission failed"
+  - pm:answers.md:44 "the request is written last, after the documents and the thread entry"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.a-date-the-person-asked-for-must-be-captured · A date the person asked for is resolved to a working day and recorded as theirs
@@ -218,6 +234,24 @@ sources:
   - fe:clavia/intake/RequestForm.tsx:136 "Create Request decides the number"
 ```
 
+#### obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real · Submitting from the conversation calls this automation
+**When** somebody submits from the conversation beside the request preview, **the system shall** call this automation as the form does, and **shall** show them the request number it stored rather than one made up in the browser. **This is met.** LB-99 made Submit with AI open the Clavia Intake agent, whose submit tool calls Create Request, so the number a person is shown is the stored one (dec.2026-10-29.submit-with-ai-opens-the-agent).
+
+```rule
+id: obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real
+ears: event
+uses: [obj-lb-request.f.request-key]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request.lb-intake-create-request.x.the-conversation-stores-it]
+proofs: []
+sources:
+  - pm:answers.md:43 "the conversation calls the create automation when the person submits, and the number it shows them is the stored one"
+```
+
 #### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
 **If** an ask is submitted from the conversation beside the request preview, **then the system shall** store no request: the conversation fills a draft and adds a row to a store in the browser only, so the number it shows is not a stored number and the ask is gone on reload. Since LB-99 this conversation is no longer reached from Intake: Submit with AI opens the Clavia Intake agent, whose submit tool calls this automation, so the number it gives is the stored one (dec.2026-10-29.submit-with-ai-opens-the-agent).
 
@@ -233,7 +267,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:114 "add(makeRequest(d, id, tpl))"
+  - fe:clavia/chat/chatStore.ts:143 "add(makeRequest(d, id, tpl))"
   - fe:clavia/intake/RequestForm.tsx:112 "useCreateRequest()"
   - fe:clavia/intake/RequestArtifact.tsx:30 "Submit the request"
 ```
@@ -276,11 +310,11 @@ rules: [obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-be
 case: part-done
 states: []
 given:
-  - RQ-1060 has been stored with one document and a first version under it
-when: the thread entry fails to write
+  - a submission has stored one document, its first version and the thread entry, and has not yet written the request
+when: the step that writes the request fails
 then:
-  - the request, the document and the version are all undone, and RQ-1060 does not exist
-  - the list is unchanged and no number has been used up
+  - no request row exists, so nothing of the attempt appears on the list or on any view
+  - the document, the version and the thread entry are orphans with no request to reach them, and nothing undoes them
   - Ana is told the submission failed, and submits again rather than finding a half-made request
 proof: none
 ```
@@ -408,6 +442,21 @@ proof: none
 ```
 
 ```example
+id: obj-lb-request.lb-intake-create-request.x.the-conversation-stores-it
+rules: [obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real]
+case: outside
+states: []
+given:
+  - Ana has described an NDA in the conversation and the preview beside it shows the whole request
+when: Ana presses Submit Request on the preview and then reloads the page
+then:
+  - the automation runs, stores the row, and allocates its number
+  - the number the chat shows Ana is that stored number, and opening it finds the request
+  - after the reload the request is still there, on the Intake list like any other
+proof: none
+```
+
+```example
 id: obj-lb-request.lb-intake-create-request.x.ai-path-loses-it
 rules: [obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing]
 case: outside
@@ -463,8 +512,8 @@ recommended: no date: carry on as today, and say so in the connector contract so
 default_if_no_answer: no date: carry on as today, and say so in the connector contract so nobody sends zero meaning the epoch
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: treat zero as no date, carry on as today, and say so in the connector contract so nobody sends zero meaning the epoch (pm:answers.md:48 "treat zero as no date, carry on as today, and say so in the connector contract")
 ```
 
 ```question
@@ -489,8 +538,8 @@ recommended: no: the run deletes what it wrote itself, in reverse order, before 
 default_if_no_answer: no: the run deletes what it wrote itself, in reverse order, before it reports the failure
 door: two-way
 who: whoever builds the automations, with the PM
-status: open
-answer: none
+status: answered
+answer: no rollback is needed: the request is written last, after the documents and the thread entry, so a failure before that point leaves no request for anybody to see and there is nothing half-made to undo (pm:answers.md:44 "the request is written last, after the documents and the thread entry")
 ```
 
 ```question
@@ -503,5 +552,5 @@ default_if_no_answer: the conversation calls the create automation when the pers
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: "the conversation calls the create automation when the person submits, and the number it shows is the stored one. Decided as a two-way door in dec.2026-10-29.submit-with-ai-opens-the-agent: Submit with AI now opens the Clavia Intake agent, whose submit tool calls Create Request"
+answer: the conversation calls the create automation when the person submits, and the number it shows them is the stored one (pm:answers.md:43 "the number it shows them is the stored one"). Carried into dec.2026-10-29.submit-with-ai-opens-the-agent as a two-way door, and shipped under LB-99: Submit with AI opens the Clavia Intake agent, whose submit tool calls Create Request.
 ```

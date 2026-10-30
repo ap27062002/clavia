@@ -9,15 +9,37 @@ parent: none
 held_by: []
 runs: yes
 status: removed
-old_ids: [obj-lb-request.r.history-keeps-a-name-until-erasure, obj-lb-request.x.names-erased-at-the-end, obj-lb-request.keep.until-the-period-ends]
+old_ids: [obj-lb-request.r.history-keeps-a-name-until-erasure, obj-lb-request.x.names-erased-at-the-end, obj-lb-request.keep.until-the-period-ends, obj-lb-request.r.history-keeps-its-names-and-masks-free-text, obj-lb-request.x.free-text-masked-names-stay]
 ---
 
 # Request
 
 ## 1. What it is
-**Superseded: not what Intake does now.** Since LB-72 the screens read and write legal-request instead of `OBJ_lb_request`. The object and its automations are still in the repo, untouched, so a search finds them; nothing the app calls uses them. This page and its rows are kept with `status: removed` as the record of the old layer (chg.2026-10-29.intake-moves-to-legal-objects).
+**Read this first: nothing on this page has been deleted.** The object is still in the repo, at
+the same version every row below quotes (`be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:6 "version"`,
+which reads 2), and so are all five automations that write it. One thing changed, and only one: the
+Intake screens stopped reading this object. They read `legal_request` through an adapter now
+(`fe:data/intakeRecords.ts:5 "LB-72: requests, their activity and their documents are read from the agent team"`)
+and write through the `Legal Intake | …` set
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`). Deleting the old
+automations is a separate ticket that has not run
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
 
-One ask from the business to legal, stored as a row with a number people say out loud, a stage, an owner, a due date and a status. Every Intake screen reads it, and the five intake automations are the only things that write it. Its documents, its activity thread and its approvals are separate records that point back at it.
+So `status: removed` here means **this is not the record Intake keeps now** — not "these files are
+gone". Somebody who greps the repo will find `OBJ_lb_request_2.json` exactly where this page says it
+is. That is expected and is not the book being out of date. What Intake keeps now is on the
+`legal-request` pages, under chg.2026-10-29.intake-moves-to-legal-objects.
+
+Rules below that still read `status: decided` are not descriptions of this layer: they are what a
+person decided the product owes, and a refactor does not unmake that. Each outlives the object and is
+owed a new id under the `legal_*` action that now holds its subject; until those are written these
+rows are the book's only statement of them.
+
+What this row held, while Intake kept it: one ask from the business to legal, with a number people
+said out loud, a stage, an owner, a due date and a status. Every Intake screen read this row until
+2026-10-29, and the five intake automations were the only things that ever wrote it. Its documents,
+its activity thread and its approvals were separate records pointing back at it. What a request is
+now, rather than what it was stored in here, is the `legal-request` page.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
@@ -39,7 +61,7 @@ One ask from the business to legal, stored as a row with a number people say out
 | obj-lb-request.f.created-at | created on | `created_at` | date | yes | no | n/a: not an id | when the row was made | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:306 "created_at" |
 | obj-lb-request.f.updated-at | updated | `updated_at` | date | no | no | n/a: not an id | when an automation last wrote to the row | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:313 "updated_at" |
 | obj-lb-request.f.urgent | urgent | `urgent` | bool | no | no | n/a: not an id | true shows the priority as Urgent and shortens the first due date to one working day | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:320 "urgent" |
-| obj-lb-request.f.detail | what was asked | `detail` | text | no | yes | n/a: not an id | the words the person who asked wrote, kept as free text and masked once the request is done, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:325 "detail" |
+| obj-lb-request.f.detail | what was asked | `detail` | text | no | yes | n/a: not an id | the words the person who asked wrote, kept as free text for ever and never masked, under dec.2026-10-29.nothing-is-masked-access-is-the-protection | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:325 "detail" |
 | obj-lb-request.f.source | source | `source` | choice | no | no | n/a: not an id | which channel the ask arrived on; the closed list is on [kinds-request-source.md](../kinds-request-source.md) | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:331 "source" |
 | obj-lb-request.f.source-where | channel or mailbox | `source_where` | text | no | no | n/a: not an id | the one channel, mailbox or deal inside that source | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:370 "source_where" |
 | obj-lb-request.f.template-key | template | `template_key` | text | no | no | n/a: a template key, and Templates has no thing page in this book yet | the template the first draft comes from | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:375 "template_key" |
@@ -54,7 +76,7 @@ One ask from the business to legal, stored as a row with a number people say out
 | obj-lb-request.f.handling | handled by | `handling` | choice | no | no | n/a: not an id | how much Clavia does alone; one of clavia, first, lawyer | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:440 "handling" |
 | obj-lb-request.f.rule | routing rule | `rule` | id | no | no | obj-lb-request.l.rule | the routing rule that decided the owner, the handling and the due date | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:459 "rule" |
 | obj-lb-request.f.triaged | triaged | `triaged` | bool | no | no | n/a: not an id | true once the routing rules have been run over it, whether or not one fitted | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:467 "triaged" |
-| obj-lb-request.f.split-ids | split from one email with | `split_ids` | json | no | no | obj-lb-request.l.split-from | the other request numbers made from the same message | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
+| obj-lb-request.f.split-ids | split from one email with | `split_ids` | json | no | no | obj-lb-request.l.split-from | declared for the request numbers of other asks split out of the same message. Nothing writes it and nothing will: obj-lb-request.r.one-message-is-one-request settles that a message is never split, so the column has no use | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
 | obj-lb-request.f.ai-summary-intro | AI summary | `ai_summary_intro` | text | no | yes | n/a: not an id | Clavia's paragraph about who needs what and why, which names the people it is about | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:479 "ai_summary_intro" |
 | obj-lb-request.f.ai-summary-points | AI summary points | `ai_summary_points` | list | no | yes | n/a: not an id | the bullets under that paragraph, which also name the people it is about | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:484 "ai_summary_points" |
 | obj-lb-request.f.approvals-requested-at | approvals requested at | `approvals_requested_at` | date | no | no | n/a: not an id | when approval was last asked for | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:499 "approvals_requested_at" |
@@ -67,6 +89,7 @@ One ask from the business to legal, stored as a row with a number people say out
 | obj-lb-request.f.overdue-notified-at | overdue notified | `overdue_notified_at` | date | no | no | n/a: not an id | when somebody was last told it is late | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:550 "overdue_notified_at" |
 | obj-lb-request.f.completed-at | completed | `completed_at` | date | no | no | n/a: not an id | when the status last became done | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:556 "completed_at" |
 | obj-lb-request.f.thread-ref | thread reference | `thread_ref` | json | no | no | obj-lb-request.l.thread · obj-lb-request.l.thread-message | where to answer the person who asked: the channel, the thread, the one message, a link and the address it came from | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:562 "thread_ref" |
+| obj-lb-request.f.due-asked-for | date asked for | `due_asked_for`, a column the object does not declare yet | date | no | no | n/a: not an id | the date the person who asked actually named, resolved to a working day at submission and kept whatever the matched rule's floor then sets, so the record shows both what was asked for and what was set. A target: nothing stores it today, which is why the stored date's real origin could not be read off due_source | pm:answers.md:35 "keep the date the requester actually asked for, always, in a field of its own beside the stored one" |
 | obj-lb-request.f.due-source | due source | `due_source` | choice | no | no | n/a: not an id | which of three things set the due date, except that it records the requester whenever the person asked for one even if the matched rule's floor overrode their date; the closed list is on [kinds-request-due-source.md](../kinds-request-due-source.md), and q.obj-lb-request-due-source-hides-the-real-origin asks how the stored date's real origin should be recorded | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:584 "due_source" |
 
 ## 3. States
@@ -108,9 +131,9 @@ None: no link carries a wait from another thing into a request. The two waits ab
 | obj-lb-request.l.submitter | n/a: a member of the team, stored in `OBJ_lb_member`, whose thing page is not written this run | `submitter` | one | nothing | id only | n/a: members are Settings records, and nothing in Intake deletes one | n/a: members have no archive | n/a: members are never merged | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:282 "submitter" |
 | obj-lb-request.l.assignee | n/a: a member of the team, stored in `OBJ_lb_member`, whose thing page is not written this run | `assignee` | one | nothing | id only | n/a: members are Settings records, and nothing in Intake deletes one | n/a: members have no archive | n/a: members are never merged | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:290 "assignee" |
 | obj-lb-request.l.rule | n/a: one routing rule, stored in `OBJ_lb_routing_rule`, whose thing page is not written this run | `rule` | one | nothing | id only | n/a: routing rules are Settings records, and the Routing rules page is not written this run | n/a: routing rules are switched off rather than archived | n/a: routing rules are never merged | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:459 "rule" |
-| obj-lb-request.l.split-from | unknown | `split_ids[]` | many | nothing | id only | unknown q.intake-split-ids-target | unknown q.intake-split-ids-target | unknown q.intake-split-ids-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
-| obj-lb-request.l.thread | unknown | `thread_ref.thread_id` | one | nothing | id only | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:570 "thread_id" |
-| obj-lb-request.l.thread-message | service-hub-message | `thread_ref.message_id` | one | nothing | id only | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | unknown q.intake-thread-ref-target | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:573 "message_id" |
+| obj-lb-request.l.split-from | n/a: nothing is on the other end. The column was declared for request numbers of asks split out of one message, and q.intake-split-ids-target settled that a message is never split, so there is nothing for it to name | `split_ids[]` | many | nothing | id only | n/a: the column names no request, so no request's delete reaches it | n/a: the column names no request | n/a: the column names no request | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
+| obj-lb-request.l.thread | n/a: an outside handle, kept to reply back into the same thread, and not a record of this app | `thread_ref.thread_id` | one | nothing | id only | n/a: nothing in this app deletes a thread in Slack or a mailbox | n/a: an outside thread has no archive in this app | n/a: an outside thread is never merged by this app | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:570 "thread_id" |
+| obj-lb-request.l.thread-message | n/a: an outside handle, kept to reply to the one message, and not a record of this app | `thread_ref.message_id` | one | nothing | id only | n/a: nothing in this app deletes a message in Slack or a mailbox | n/a: an outside message has no archive in this app | n/a: an outside message is never merged by this app | n/a: requests are never copied | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:573 "message_id" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -135,6 +158,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | started by | runs | full answer |
 |---|---|---|
 | the Status kind on Request activity kinds (`kind.obj-lb-request-activity-kind.status`) | obj-lb-request.lb-intake-change-status | [open](../../answers/obj-lb-request-lb-intake-change-status.md) |
+| Clavia (agent) (`actor.clavia`) | obj-lb-request.lb-intake-change-status | [open](../../answers/obj-lb-request-lb-intake-change-status.md) |
 | the Requester gave a date, whether or not the date stored is theirs kind on Where a due date came from (`kind.obj-lb-request-due-source.requester`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Advice kind on Request types (`kind.obj-lb-request-type.advice`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Contract review kind on Request types (`kind.obj-lb-request-type.contract-review`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
@@ -143,6 +167,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Privacy kind on Request types (`kind.obj-lb-request-type.privacy`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Signature kind on Request types (`kind.obj-lb-request-type.signature`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Termination kind on Request types (`kind.obj-lb-request-type.termination`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
+| Clavia (agent) (`actor.clavia`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the action Submit a request (`obj-lb-request.lb-intake-create-request`) | obj-lb-request.lb-intake-check-details | [open](../../answers/obj-lb-request-lb-intake-check-details.md) |
 | the Event kind on Request activity kinds (`kind.obj-lb-request-activity-kind.event`) | obj-lb-request.lb-intake-create-request | [open](../../answers/obj-lb-request-lb-intake-create-request.md) |
 | the Default, nobody asked kind on Where a due date came from (`kind.obj-lb-request-due-source.default`) | obj-lb-request.lb-intake-create-request | [open](../../answers/obj-lb-request-lb-intake-create-request.md) |
@@ -164,6 +189,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Termination kind on Request types (`kind.obj-lb-request-type.termination`) | obj-lb-request.lb-intake-create-request | [open](../../answers/obj-lb-request-lb-intake-create-request.md) |
 | the Assignment kind on Request activity kinds (`kind.obj-lb-request-activity-kind.assign`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
 | the Set by a routing rule kind on Where a due date came from (`kind.obj-lb-request-due-source.rule`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
+| Clavia (agent) (`actor.clavia`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
 | the action Submit a request (`obj-lb-request.lb-intake-create-request`) | obj-lb-request.lb-intake-route-request | [open](../../answers/obj-lb-request-lb-intake-route-request.md) |
 
 <!-- made by build.py: end -->
@@ -171,7 +197,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| obj-lb-request.c.may-touch | the caller may touch this request | the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test was read off the retired layer, and one run on the new layer applies it.** It was read off the actor-resolving automation that the six `LB \| intake.*` runs called, and the app no longer calls any of them. `Legal Intake \| Add Note` has since been given the same test in its own words, under LB-84: it reads the request and the team, and refuses without writing when the signed-in person has no member row, or is a requester who did not submit the request. The run that changes a field still carries no role test of any kind. **One read has a test of its own since LB-85, and it is the only read that has.** The requester view asks who is looking before it draws anything, by this same shape of question but a narrower one: legal or the submitter and nobody else, with the submitter matched on platform user id **or** on the address, because on this tenant one person legitimately holds two ids — see obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking. Every other read, and every lawyer-facing screen, still goes straight to the stored object asking nothing. So everywhere but posting and that one screen the test is what the app must do rather than what any code does, and the missing test is a gap for the developers | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:396 "may not act on it" · fe:data/intakeActions.ts:35 "Nothing here passes an actor" · fe:data/intakeRecords.ts:866 "if (role === 'admin' \|\| role === 'lawyer') return true" |
+| obj-lb-request.c.may-touch | the caller may touch this request | the signed-in platform user matches a member row by platform user id, or failing that by the address on it; an admin or a lawyer may touch any request; a requester may touch only a request whose submitter is their own member row; anybody else, and anybody with no member row at all, may not. **This test was read off the retired layer, and one run on the new layer applies it.** It was read off the actor-resolving automation that the six `LB \| intake.*` runs called, and the app no longer calls any of them. `Legal Intake \| Add Note` has since been given the same test in its own words, under LB-84: it reads the request and the team, and refuses without writing when the signed-in person has no member row, or is a requester who did not submit the request. The run that changes a field still carries no role test of any kind. **One read has a test of its own since LB-85, and it is the only read that has.** The requester view asks who is looking before it draws anything, by this same shape of question but a narrower one: legal or the submitter and nobody else, with the submitter matched on platform user id **or** on the address, because on this tenant one person legitimately holds two ids — see obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking. Every other read, and every lawyer-facing screen, still goes straight to the stored object asking nothing. So everywhere but posting and that one screen the test is what the app must do rather than what any code does, and the missing test is a gap for the developers | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:396 "may not act on it" · fe:data/intakeActions.ts:35 "Nothing here passes an actor" · fe:data/intakeRecords.ts:950 "if (role === 'admin' \|\| role === 'lawyer') return true" |
 | obj-lb-request.c.status-move-allowed | the status move is allowed | New may go to In progress; In progress may go to Waiting or Done; Waiting may go to In progress or Done; Done may go nowhere, so a reopen is the Waiting-to-In-progress move and not a Done-to-In-progress one. Under obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target the first three each gain Cancelled, and Done does not | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "'done': []" |
 | obj-lb-request.c.stage-in-ladder | the stage belongs to this pipeline | the asked-for stage is one of the rungs the request's own pipeline declares, and the pipeline itself is one of the five the ladder table holds; the test is membership only, and asks nothing about which rung the request is on now | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "does not belong to the" |
 
@@ -215,38 +241,39 @@ then:
 proof: none
 ```
 
-#### obj-lb-request.r.history-keeps-its-names-and-masks-free-text · A history row keeps every name for ever, and masks its free text once the request is done
-**While** a history row exists, **the system shall** keep every name that row holds, including the one composed into the routing sentence, and **when** the request is done **it shall** mask the free text on the row — the words the person who asked typed, and the bodies of the messages — and nothing else.
+#### obj-lb-request.r.history-keeps-every-word-for-ever · A history row keeps every word it copied, for ever
+**The system shall** keep every personal value the request record itself stores for as long as the request exists, which is for ever — the words the person who asked typed, the address typed over the counterparty's own, the AI summary and its bullets, the seeded source state, and the member keys for the submitter and the assignee — masking none of them at any point and erasing none of them. What the rows of its activity thread keep is obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever. Who may reach the request is the only thing that limits who reads either.
 
 ```rule
-id: obj-lb-request.r.history-keeps-its-names-and-masks-free-text
-ears: complex
+id: obj-lb-request.r.history-keeps-every-word-for-ever
+ears: ubiquitous
 uses: [obj-lb-request.f.submitter, obj-lb-request.f.detail]
 cases: []
 states: []
-status: removed
-decision: dec.2026-10-29.kept-for-ever-and-only-free-text-masked
-questions: [q.obj-lb-request-member-name-erasure, q.obj-lb-request-what-else-is-masked-at-completion]
-examples: [obj-lb-request.x.free-text-masked-names-stay]
+status: decided
+decision: dec.2026-10-29.nothing-is-masked-access-is-the-protection
+questions: []
+examples: [obj-lb-request.x.every-word-stays]
 proofs: []
 sources:
-  - pm:answers.md:26 "what is masked once the request is done is the free text only, the words a requester typed and the bodies of messages"
-  - pm:answers.md:26 "the name of a member stays, because a member is staff acting in their job"
+  - pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped"
+  - pm:answers.md:34 "nothing takes a name out: it stays"
+  - pm:answers.md:26 "a request and its activity thread are kept for ever and nothing sweeps them away"
 ```
 
 ```example
-id: obj-lb-request.x.free-text-masked-names-stay
-rules: [obj-lb-request.r.history-keeps-its-names-and-masks-free-text]
+id: obj-lb-request.x.every-word-stays
+rules: [obj-lb-request.r.history-keeps-every-word-for-ever]
 case: time
 states: []
 given:
-  - RQ-1052 holds the words Ana typed about why she needed the NDA, two status rows naming Tom, and an assign row whose routing sentence reads "assigned to Priya Shah"
-when: RQ-1052 is marked done
+  - RQ-1052 holds the words Ana typed about why she needed the NDA, an address she typed over Northwind's own, an AI summary naming her, and the seeded source state it was imported with
+when: RQ-1052 is marked done, and years pass
 then:
-  - the words Ana typed are masked, and so are the bodies of the messages on the thread
-  - Tom's name on both status rows and Priya's name inside the routing sentence are untouched, and stay for ever
-  - nothing sweeps the request or the thread away at any later date, so those names are still there years afterwards
-  - the only thing that would remove them is a legal admin deleting the request outright
+  - every one of those values is still stored, unchanged and unmasked
+  - nothing sweeps the request away at any later date, and no operation blanks any field on it
+  - the only thing that would remove any of it is a legal admin deleting the request outright
+  - whether a reader sees any of it turns on whether they may reach the request, which is the one protection left
 proof: none
 ```
 
@@ -283,6 +310,40 @@ then:
 proof: none
 ```
 
+#### obj-lb-request.r.one-message-is-one-request · One message is one request, however many things it asks for
+**The system shall** make one request out of one incoming message, whatever number of things that message asks for, and **shall** never split a message into several requests; so the `split_ids` column, declared to hold the numbers of asks split out of one message, is written by nothing and will be written by nothing.
+
+```rule
+id: obj-lb-request.r.one-message-is-one-request
+ears: ubiquitous
+uses: [obj-lb-request.f.split-ids, obj-lb-request.l.split-from]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request.x.three-asks-one-request]
+proofs: []
+sources:
+  - pm:answers.md:53 "three asks in one message go into ONE request, not three"
+  - pm:answers.md:53 "splitting is not a thing the product does"
+```
+
+```example
+id: obj-lb-request.x.three-asks-one-request
+rules: [obj-lb-request.r.one-message-is-one-request]
+case: outside
+states: []
+given:
+  - one email to the legal mailbox asks for an NDA, a contract review and some advice
+when: the ask is turned into a request
+then:
+  - one request is stored, not three, and it carries the whole message in what was asked
+  - its split_ids column is empty, as it is on every request, because nothing writes it
+  - nobody has to reconcile three request numbers that each name the other two
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -293,7 +354,7 @@ proof: none
 | restore | n/a: nothing archives a request, so nothing restores one | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:203 "status" |
 | move | n/a: a request belongs to a workspace and moves nowhere | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:76 "request_key" |
 | copy | n/a: a request is never copied; a second ask is a second request with its own number | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1266 "RQ-" |
-| merge | n/a: two asks from one message are linked by split_ids, never merged into one row | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
+| merge | n/a: requests are never merged, and nothing ever makes two of them out of one message to be merged back; see obj-lb-request.r.one-message-is-one-request | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:471 "split_ids" |
 | route | obj-lb-request.lb-intake-route-request | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:243 "LB \| intake.route_request" |
 | check what is missing | obj-lb-request.lb-intake-check-details | be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:147 "LB \| intake.check_details" |
 | follow | obj-lb-request.follow | pm:request-2026-10-28.md:38 "Follow (get updates on it)" |
@@ -305,19 +366,19 @@ Every live intake write puts one row on the request's activity thread, which is 
 
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.history.submitted | obj-lb-request.lb-intake-create-request | one activity row of kind.obj-lb-request-activity-kind.event, with the words "submitted this request" | obj-lb-request.f.request-key · obj-lb-request.f.submitter | yes, for ever: the row keeps the submitter key it copied, so the thread still names who asked after the member row has gone, and dec.2026-10-29.kept-for-ever-and-only-free-text-masked keeps it there with nothing to erase it | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1848 "submitted this request" |
-| obj-lb-request.history.status-moves | obj-lb-request.lb-intake-change-status | one activity row of kind.obj-lb-request-activity-kind.status, with the move in words, the note the caller typed, and the acting member's own full name | obj-lb-request.f.request-key · obj-lb-request-activity.f.message-body · obj-lb-request-activity.f.who-label | yes, for ever: the row keeps the name it copied, so the thread reads the same afterwards; under dec.2026-10-29.kept-for-ever-and-only-free-text-masked the name stays and only the typed note on the row is masked once the request is done | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1454 "n_bnjq2.outputs.result.note" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1456 "n_2pkm0.outputs.result.who_label" |
-| obj-lb-request.history.routed | obj-lb-request.lb-intake-route-request | one activity row of kind.obj-lb-request-activity-kind.assign, with the rule that fitted and, when the rule named an owner, that owner's full name in the rule text | obj-lb-request.f.request-key · obj-lb-request-activity.f.rule-text | yes, for ever: the row keeps the rule text it copied, with the owner's name composed into the middle of it, where no field marks it and no masking can find it; dec.2026-10-29.kept-for-ever-and-only-free-text-masked settles that it stays there for ever, because a member's name is not free text, and settles nothing about composing it in the first place | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "assigned to ' + nameOf(assignee)" |
+| obj-lb-request.history.submitted | obj-lb-request.lb-intake-create-request | one activity row of kind.obj-lb-request-activity-kind.event, with the words "submitted this request" | obj-lb-request.f.request-key · obj-lb-request.f.submitter | yes, for ever: the row keeps the submitter key it copied, so the thread still names who asked after the member row has gone, and dec.2026-10-29.nothing-is-masked-access-is-the-protection keeps it there with nothing to mask it and nothing to erase it | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1848 "submitted this request" |
+| obj-lb-request.history.status-moves | obj-lb-request.lb-intake-change-status | one activity row of kind.obj-lb-request-activity-kind.status, with the move in words, the note the caller typed, and the acting member's own full name | obj-lb-request.f.request-key · obj-lb-request-activity.f.message-body · obj-lb-request-activity.f.who-label | yes, for ever: the row keeps the name it copied and the note typed with it, so the thread reads the same afterwards; under dec.2026-10-29.nothing-is-masked-access-is-the-protection neither is masked at any point | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1454 "n_bnjq2.outputs.result.note" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1456 "n_2pkm0.outputs.result.who_label" |
+| obj-lb-request.history.routed | obj-lb-request.lb-intake-route-request | one activity row of kind.obj-lb-request-activity-kind.assign, with the rule that fitted and, when the rule named an owner, that owner's full name in the rule text | obj-lb-request.f.request-key · obj-lb-request-activity.f.rule-text | yes, for ever: the row keeps the rule text it copied, with the owner's name composed into the middle of it, where no field marks it; dec.2026-10-29.nothing-is-masked-access-is-the-protection settles that it stays there for ever and that nothing masks it, and settles nothing about composing it in the first place | for ever | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "assigned to ' + nameOf(assignee)" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-request.keep.for-ever | A request and its activity thread are kept for ever, and nothing sweeps either away on a timer. Once the request is done the free text is masked: the words the person who asked typed, and the bodies of the messages on the thread. A member's name is not free text and is not masked, so the name a status row holds and the name composed into the routing sentence stay for as long as the row does, and no erase of its own reaches either one — q.obj-lb-request-member-name-erasure asks how a member who must be erased leaves these rows. The one erasure that does exist is obj-lb-request.delete, which takes the request, its thread, its documents and their versions at once: with nothing expiring, a legal admin's hand is the whole of it. Which of the request's own other personal values the masking reaches is q.obj-lb-request-what-else-is-masked-at-completion, and this row names dec.2026-10-29.kept-for-ever-and-only-free-text-masked, which settled all of it. What is kept for ever, said plainly, because people are now copied into the rows rather than pointed at: **a person's name and their email address on every request row**, written at creation as a map of platform user id, name, email and team; **a person's name on every activity row**, as the map of id and name each entry stores for who acted; and **the owner's name composed into the words of the routing sentence**. None of the three is free text, so the masking at completion reaches none of them, and no operation anywhere removes any of them. Erasing the member row reaches nothing, because not one of these is a reference to it: the copies are the record. q.obj-lb-request-embedded-people-kept-for-ever put exactly this to the PM, who answered on 2026-10-29 that the keeping decision stands and the wider exposure is accepted knowingly. Accepted is not handled: there is no route by which a person who must be erased leaves these rows, and q.obj-lb-request-member-name-erasure stays open and is harder than it was, because building a name at read time reaches neither an email on a request row nor a name on every thread entry. | duty.intake-keep-request | pm:answers.md:26 "a request and its activity thread are kept for ever and nothing sweeps them away" · pm:answers.md:29 "a name and an email sit on every request row and a name on every thread entry" · fe:data/intakeRecords.ts:18 "PEOPLE ARE EMBEDDED, NOT LOOKED UP" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "email: str(p.submitterEmail) ?: userEmail" |
+| obj-lb-request.keep.for-ever | A request and its activity thread are kept for ever, and nothing sweeps either away on a timer. Nothing on either is masked, at completion or at any other time, and nothing is erased: no operation takes a person's name or a typed word out of a row that holds it, and none is to be built for now, so a request to be forgotten cannot be met today. The one erasure that does exist is obj-lb-request.delete, which takes the request, its thread, its documents and their versions at once: with nothing expiring, a legal admin's hand is the whole of it. Because none of it is hidden, the only protection left on any of it is who may reach the request, and dec.2026-10-29.nothing-is-masked-access-is-the-protection sets out that whole position together with the fact that those access checks are not built yet. | duty.intake-keep-request | pm:answers.md:26 "a request and its activity thread are kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped" · pm:answers.md:34 "nothing takes a name out: it stays" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| obj-lb-request.conflict.history-personal | the create automation copies the submitter key onto the activity row it writes, and the status and routing automations copy a person's full name into the words on theirs, so the thread carries personal values the request itself holds | the book's own rule is that history never copies a personal field, and nothing said these three rows were the exception until dec.2026-10-28.history-keeps-a-name-until-erasure made them one. dec.2026-10-29.kept-for-ever-and-only-free-text-masked then took the erasure away: the names stay for the life of the row, the row lasts for ever, and only the free text on it is masked | q.obj-lb-request-history-personal | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1847 "n_sauu2.outputs.result.submitter" |
+| obj-lb-request.conflict.history-personal | the create automation copies the submitter key onto the activity row it writes, and the status and routing automations copy a person's full name into the words on theirs, so the thread carries personal values the request itself holds | the book's own rule is that history never copies a personal field, and nothing said these three rows were the exception until dec.2026-10-28.history-keeps-a-name-until-erasure made them one. The erasure went first, and then dec.2026-10-29.nothing-is-masked-access-is-the-protection took the masking too: every name and every word stays, the row lasts for ever, and access is the only thing that limits who reads it | q.obj-lb-request-history-personal | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1847 "n_sauu2.outputs.result.submitter" |
 | obj-lb-request.conflict.counterparty-foreign-key | the object declares the counterparty, deal, submitter, assignee and rule columns as foreign keys | the form that filled them sends no counterparty key at all any more: it now sends the counterparty as the name the person typed, because the request it writes keeps that name as text and not as a lookup, so nothing on a screen exercises the declared foreign key. q.obj-lb-request-counterparty-enforced settled the intent: a key that is stored must point at a row that exists, and all five may be left empty, which obj-lb-request.r.ids-are-checked-at-the-write carries. The `enforced by` cells below still read nothing, because that is what the store does today | q.obj-lb-request-counterparty-enforced | be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:230 "foreignKey" · fe:clavia/intake/RequestForm.tsx:138 "the legal request keeps it as text, not as a lookup" · fe:clavia/intake/RequestForm.tsx:161 "counterpartyName: cp.trim()" |
 
 ## 14. Open questions
@@ -325,7 +386,7 @@ Every live intake write puts one row on the request's activity thread, which is 
 ```question
 id: q.obj-lb-request-input-while-a-call-runs
 blocks: [obj-lb-request.assign.k.input-while-busy, obj-lb-request.follow.k.input-while-busy, obj-lb-request.lb-intake-change-status.k.input-while-busy, obj-lb-request.lb-intake-check-details.k.input-while-busy, obj-lb-request.lb-intake-create-request.k.input-while-busy, obj-lb-request.lb-intake-route-request.k.input-while-busy]
-ask: Every write from an Intake screen is a call that leaves the browser and takes time, and what the screen does with a second press meanwhile is not one answer but five. Nothing is ever locked record-wide or page-wide: each control holds its own busy flag, so a running follow leaves the status control, the assignee picker and the composer on the same request all live. Adding a stakeholder is the only place where a whole sub-form goes dead, text boxes included (`fe:clavia/intake/RequestPage.tsx:1203 "disabled={teamPending || assigning"`). The submit form disables its button and tests the flag again in the handler before it calls (before LB-127 the handler read `if (!can || isPending) return`), while its own fields stay typeable and Cancel stays live. Follow, the assignee picker, the status control and Check again disable their own button only and test nothing in the handler, so a second route in through a dropdown's items is unguarded (`fe:clavia/intake/common.tsx:285 "disabled={isPending}"`). Re-routing disables nothing at all and guards in the handler alone, deliberately, because the menu closes on select and a label nobody can see is no label (`fe:clavia/intake/RequestPage.tsx:540 "if (!r || routing) return"`). And Mark as Completed on a list row throws its busy flag away altogether, so nothing on screen changes and a second press starts a second move (`fe:clavia/intake/IntakeListScreen.tsx:112 "const { move } = useStatusMove(index)"`). What should a screen do with new input while its own call is still running?
+ask: Every write from an Intake screen is a call that leaves the browser and takes time, and what the screen does with a second press meanwhile is not one answer but five. Nothing is ever locked record-wide or page-wide: each control holds its own busy flag, so a running follow leaves the status control, the assignee picker and the composer on the same request all live. Adding a stakeholder is the only place where a whole sub-form goes dead, text boxes included (`fe:clavia/intake/RequestPage.tsx:1729 "disabled={teamPending || assigning"`). The submit form disables its button and tests the flag again in the handler before it calls (before LB-127 the handler read `if (!can || isPending) return`), while its own fields stay typeable and Cancel stays live. Follow, the assignee picker, the status control and Check again disable their own button only and test nothing in the handler, so a second route in through a dropdown's items is unguarded (`fe:clavia/intake/common.tsx:295 "disabled={isPending}"`). Re-routing disables nothing at all and guards in the handler alone, deliberately, because the menu closes on select and a label nobody can see is no label (`fe:clavia/intake/RequestPage.tsx:781 "if (!r || routing) return"`). And Mark as Completed on a list row throws its busy flag away altogether, so nothing on screen changes and a second press starts a second move (`fe:clavia/intake/IntakeListScreen.tsx:130 "const { move } = useStatusMove(index)"`). What should a screen do with new input while its own call is still running?
 options: [each control keeps its own busy state, as today, and every handler tests that flag again before it calls, so a press that slips past a missing disabled state is dropped instead of sent twice (recommended); the whole record goes dead while any write on it runs, and the screen shows one busy state rather than each control showing its own; new input is held and sent when the call ends, so nothing a person did is lost and nothing is sent twice; nothing changes: a second press starts a second call, and the automations are left to make a repeat harmless]
 recommended: each control keeps its own busy state, as today, and every handler tests that flag again before it calls, so a press that slips past a missing disabled state is dropped instead of sent twice
 default_if_no_answer: each control keeps its own busy state, as today, and every handler tests that flag again before it calls, so a press that slips past a missing disabled state is dropped instead of sent twice
@@ -338,7 +399,7 @@ answer: "each control keeps its own busy state, and every handler tests a flag s
 ```question
 id: q.obj-lb-request-another-writer-changes-it-while-open
 blocks: [obj-lb-request.assign.k.changed-while-open, obj-lb-request.follow.k.changed-while-open, obj-lb-request.lb-intake-change-status.k.changed-while-open, obj-lb-request.lb-intake-check-details.k.changed-while-open, obj-lb-request.lb-intake-route-request.k.changed-while-open]
-ask: A request page or a list row stays open while somebody else changes the same request, and nothing tells it. The one thing that re-reads request data is a successful write from that same tab, which re-reads every list and detail of the objects it names (`fe:lib/data.ts:202 "Re-read every list and detail of the named objects"`). There is no polling, no subscription and no refetch-on-focus set anywhere in this app, so a screen left open shows what it first read until its own person writes, navigates or reloads. Two of the writes then read from that stale copy and lose the other person's change. Following replaces the whole follower list rather than adding to it (`fe:clavia/intake/common.tsx:253 "value: toggleFollower(r.followers, me)"`), so one person's follow silently unfollows everybody who started following since the page loaded. And the status move's own no-op test reads the stale status (before LB-127 the hook read `if (statusOf(r) === status) return false`), so it cannot tell that the status has already been moved and writes the move again. Typed text is safe either way: unsaved edits live in the screen's own state, which a re-read does not touch. What should an open screen do when another person changes the record on it?
+ask: A request page or a list row stays open while somebody else changes the same request, and nothing tells it. The one thing that re-reads request data is a successful write from that same tab, which re-reads every list and detail of the objects it names (`fe:lib/data.ts:202 "Re-read every list and detail of the named objects"`). There is no polling, no subscription and no refetch-on-focus set anywhere in this app, so a screen left open shows what it first read until its own person writes, navigates or reloads. Two of the writes then read from that stale copy and lose the other person's change. Following replaces the whole follower list rather than adding to it (`fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me)"`), so one person's follow silently unfollows everybody who started following since the page loaded. And the status move's own no-op test reads the stale status (before LB-127 the hook read `if (statusOf(r) === status) return false`), so it cannot tell that the status has already been moved and writes the move again. Typed text is safe either way: unsaved edits live in the screen's own state, which a re-read does not touch. What should an open screen do when another person changes the record on it?
 options: [the screen re-reads the record when it comes back into view and when what it holds is more than a few seconds old, and a write that replaces a whole list reads that list fresh immediately before it writes (recommended); every write that replaces a list is turned into an add or a remove at the server, so a stale copy cannot lose another person's change, and the screen is otherwise left to go stale; the screen follows the record and redraws whenever anybody writes to it, leaving unsaved text alone; nothing changes: a screen goes stale until its own person writes, and a follower lost that way is accepted]
 recommended: the screen re-reads the record when it comes back into view and when what it holds is more than a few seconds old, and a write that replaces a whole list reads that list fresh immediately before it writes
 default_if_no_answer: the screen re-reads the record when it comes back into view and when what it holds is more than a few seconds old, and a write that replaces a whole list reads that list fresh immediately before it writes
@@ -382,8 +443,8 @@ recommended: stop storing the name and build it at read time from the member rec
 default_if_no_answer: an erase of its own: given a member, the system finds every row holding their name and blanks the name while leaving the rest of the row, including the name inside a routing sentence
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
-status: open
-answer: none
+status: answered
+answer: none of the three: nothing takes a name out and it stays, with no erasure path and none to be built for now, which makes explicit that a request to be forgotten cannot be met today (pm:answers.md:34 "nothing takes a name out: it stays")
 ```
 
 ```question
@@ -395,8 +456,8 @@ recommended: all of them: anything personal on the request is masked once it is 
 default_if_no_answer: only the two named, and the other four stay for ever like a member's name
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: none of the three: nothing is masked at all, masking is dropped as the wrong tool, and the access rules are made real instead (dec.2026-10-29.nothing-is-masked-access-is-the-protection, pm:answers.md:36 "masking is the wrong tool and it is dropped")
 ```
 
 ```question
@@ -434,8 +495,8 @@ recommended: other requests, by their request number, so the row is a link to th
 default_if_no_answer: other requests, by their request number, so the row is a link to this same thing
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: none of the three: three asks in one message go into one request, not three, so no message is ever split and the field has nothing to name (pm:answers.md:53 "three asks in one message go into ONE request, not three")
 ```
 
 ```question
@@ -447,8 +508,8 @@ recommended: outside handles only, so the pair is data and not a link into this 
 default_if_no_answer: outside handles only, so the pair is data and not a link into this app
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: outside handles only: keep the thread and message ids for the one purpose of replying back into the same email thread and the same Slack channel, so the pair is data and not a link into this app (pm:answers.md:54 "the pair is data and not a link into this app")
 ```
 
 ```question

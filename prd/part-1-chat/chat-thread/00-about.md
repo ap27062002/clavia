@@ -1,0 +1,581 @@
+---
+id: chat-thread
+kind: thing
+title: Conversation
+part: part-1-chat
+features: [feat.chat-ask, feat.chat-threads, feat.chat-flows]
+stored_as: nothing: no table holds a conversation
+parent: none
+held_by: []
+runs: no
+status: draft
+old_ids: []
+---
+
+# Conversation
+
+## 1. What it is
+One conversation in the master chat — the surface the PM says every AI flow begins in, including
+Submit with AI (`pm:request-2026-10-29-chat.md:15 "even submit with ai starts with that chat"`). It
+carries a handle, a name, a line of text the rail shows where a time would go, and the turns in
+order. A person renames one and deletes one; the rail's History lists them all, newest at the top.
+
+**Nothing writes one down.** The whole list lives in one store in the browser with no middleware
+under it, and its starting value is the five written seeds, so every conversation a person starts is
+gone the next time the page loads and the five come back untouched — see
+chat-thread.r.nothing-is-stored. The four tables the platform has for a stored chat
+(`service_hub_case`, `service_hub_message`, `e_ai_agent_conversation_state`, `e_artifact_detail`)
+belong to the `/assistant` copilot and not to this surface; each has its reason in the Not written
+table on [part-0-front/features.md](../../part-0-front/features.md).
+
+The handle is not just a key. It is the only thing that decides which of the three flows answers a
+message in this conversation, by what its first few characters are
+(chat-thread.ask.r.dispatch-is-by-prefix), and nobody sets it deliberately: each of the six screens
+that makes a conversation composes its own.
+
+## 2. Fields
+| id | name | stored as | type | required | personal | holds ids of | meaning | source |
+|---|---|---|---|---|---|---|---|---|
+| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Six shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `ses-<slug>` for the five seeds; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook worked on in chat; `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/chatStore.ts:254 "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts:41 "threadId.startsWith('rq-ses-')" |
+| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header and the rail show for it. A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {" |
+| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail prints beside the name. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. Only the five seeds carry anything else, and those are typed into the seed file. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/chatStore.ts:227 "meta: 'now'" · fe:clavia/chat/sessions.ts:11 "meta: '12m'" |
+| chat-thread.f.messages | turns | `messages` | json | yes | yes | n/a: keys are role, text, files, steps, cites, artifact, suggest and thinking, and not one of them is an id | the turns of the conversation in the order they happened, each one a person's bubble or the assistant's reply. The shape of a turn, and everything hanging off it, is chat-turn. It is marked personal because a person's own words are in it, word for word as typed | fe:clavia/chat/types.ts:86 "messages: Message[]" · fe:clavia/chat/types.ts:79 "export type Message = UserMessage" |
+| chat-thread.f.cost | what the chat has cost | nothing: added up on read from the turns | number | no | no | n/a: not an id | the running total the header's dial shows, added up over the finished assistant turns of this conversation and compared against a budget of five dollars written into the code. It is stored nowhere and is worked out again on every draw. How each turn's share of it is arrived at, and why the figure is worth doubting, is chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts:31 "export const threadCost = (t: Thread) =>" · fe:clavia/chat/cost.ts:35 "export const costBand = (n: number)" |
+
+## 3. States
+None: a conversation holds no state. `interface Thread` declares four fields — a handle, a name, the
+rail's line of text and the turns — and not one of them records where the conversation has got to
+(fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" ·
+fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]"). The rail marks the open one from the
+address in the browser rather than from anything in the record
+(`fe:clavia/Shell.tsx:118 "aria-current={String(pathname ==="`). Pin, Mark as
+unread and Archive look like states and are not: see
+chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold.
+
+## 4. Part-way states
+None: a conversation itself holds nobody waiting. The waiting in this part happens inside one
+assistant turn while it plays out, which is chat-turn.s.running, and the reach row below is how this
+thing's actions meet it.
+
+## 5. Part-way things that reach it
+| id | part-way states | through link | source |
+|---|---|---|---|
+| chat-thread.reach.running-turn | chat-turn.s.running | n/a: a turn is kept inside the conversation's own turn list and is joined to it by position, not by a stored id — see chat-turn.r.a-turn-has-no-id | fe:clavia/chat/chatStore.ts:215 "messages: [...x.messages, thinking]" · fe:clavia/chat/ThreadScreen.tsx:351 "const busy = thread.messages.some((m)" |
+
+## 6. Links it stores
+| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| chat-thread.l.draft | n/a: the request being put together, which is `useDraftStore` — a browser store with no record of its own, and no inventory thing. The request it turns into is obj-lb-request, whose own create action is obj-lb-request.lb-intake-create-request in part-4-requests | `id` on `Thread`, everything after the `rq-ses-` prefix | one | nothing | id only | n/a: nothing deletes a draft; `useDraftStore` has a create and a patch and no way to remove one | n/a: a draft has no archive and no archived state | n/a: drafts are never merged | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/chat/chatStore.ts:266 "const id = `rq-ses-${draftId}`" · fe:clavia/intake/draftStore.ts:17 "interface DraftStore {" |
+| chat-thread.l.playbook | n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md | `id` on `Thread`, everything after the `pb-ses-` prefix | one | nothing | id only | n/a: no action in this book deletes a playbook. The code has one, in the Playbooks part, and that part is not written, so this book has nothing to answer with yet | n/a: archiving a playbook is a Playbooks action, and that part is not written, so this book has nothing to answer with yet | n/a: playbooks are never merged; no action merges one | n/a: a conversation is never copied; no code reads one to write another | fe:clavia/playbooks/playbookChat.ts:14 "export const pbThreadId = (pbId: string)" |
+
+## 7. Points at me
+Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Send a message in a conversation, and get the turn it runs](../../answers/chat-thread-ask.md), [Open the conversation a playbook is changed in](../../answers/chat-thread-playbook-thread.md), [Delete a conversation](../../answers/chat-thread-remove.md), [Rename a conversation](../../answers/chat-thread-rename.md), [Start Submit with AI](../../answers/chat-thread-request-thread.md), [Take in a conversation another screen wrote](../../answers/chat-thread-seed.md), [Start a conversation from a message](../../answers/chat-thread-start.md).
+
+**Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
+
+| link | held by | depends on | if I am deleted | if I am archived | if I am merged |
+|---|---|---|---|---|---|
+| chat-turn.l.artifact-thread | [chat-turn](../chat-turn/00-about.md) | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation shows a message and changes nothing | n/a: conversations are never merged; no action folds two into one |
+
+**Everything that reaches me.** Every action on another thing that changes this thing or its members (chat-turn). The answer and its rule live on the page in the last column.
+
+Nothing on another thing reaches it.
+
+<!-- made by build.py: end -->
+
+## 8. Conditions
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| chat-thread.c.runs-a-flow | this conversation runs one of the two flows | the handle begins `pb-ses-`, which runs the playbook flow, or `rq-ses-`, which runs the intake flow. Every other handle is answered by the written planner, and no third prefix is tested anywhere | fe:clavia/chat/chatStore.ts:217 "const pbId = pbIdOfThread(threadId)" · fe:clavia/chat/chatStore.ts:219 "const draftId = draftIdOfThread(threadId)" |
+| chat-thread.c.there-is-something-to-send | the send button will take what is in the box | words have been typed, or at least one pill is sitting above the box. An empty box with one pill in it sends, and so does a box with words and no pill | fe:clavia/chat/Composer.tsx:162 "const canSend = !!text.trim() \|\| sorted.length > 0" · fe:clavia/chat/Composer.tsx:239 "if (!t && !sorted.length) return" |
+
+## 9. Always-true rules
+
+#### chat-thread.r.nothing-is-stored · Every conversation lives in the browser and nowhere else
+**The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** build that list again from the five written seeds every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next.
+
+```rule
+id: chat-thread.r.nothing-is-stored
+ears: ubiquitous
+uses: [chat-thread.f.id, chat-thread.f.messages]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.chat-is-not-stored]
+examples: [chat-thread.x.nothing-is-stored]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {"
+  - fe:clavia/chat/chatStore.ts:252 "threads: SEED_THREADS,"
+  - fe:clavia/chat/sessions.ts:7 "export const SEED_THREADS: Thread[] = ["
+```
+
+This is the fact that shapes the whole part, and it is worth saying what it is not. It is not that
+the chat is unfinished in places: it is that there is no record anywhere of a conversation held in
+this surface. No call leaves the browser from the chat layer, no store in it carries persistence,
+and the code says in its own words that nothing answers
+(`fe:clavia/chat/chatStore.ts:30 "There is no model behind this, so"`). What the PM has settled is
+only that this surface is the one the product must have, not that it stores anything today.
+The requirement that replaces this one is chat-thread.r.a-conversation-is-kept, settled by the PM on
+2026-10-29; what it deliberately does not settle is which store carries it.
+
+#### chat-thread.r.a-conversation-is-kept · A conversation survives a reload, and the store is the developers' to choose
+**The system shall** keep a conversation so that it is still there after the page is reloaded, and **shall** leave the choice of what keeps it — a browser store, a row of its own, a row per turn, or the platform's own chat runtime — to whoever builds it, because the requirement is that a conversation is not lost and not that it is held in any particular shape.
+
+```rule
+id: chat-thread.r.a-conversation-is-kept
+ears: ubiquitous
+uses: [chat-thread.f.id, chat-thread.f.messages]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.a-conversation-is-kept]
+proofs: []
+sources:
+  - pm:answers.md:32 "a conversation survives a reload: that is the requirement"
+  - pm:answers.md:32 "Which shape carries it is the developers' call, not a product decision"
+```
+
+**The delegation is part of the answer, not a gap in it.** The PM was offered five shapes and chose
+none, saying in terms that which one carries a conversation is the developers' call. So this rule is
+deliberately silent on the mechanism, and a reader must not take the recommendation on
+q.chat-is-not-stored as the decision: it is what an agent put forward, and it was not what was
+taken.
+
+**Nothing in the code does this yet.** Every rule under chat-thread.r.nothing-is-stored still
+describes what runs, and what runs loses every conversation on reload. This rule is the requirement
+that replaces it, and the distance between the two is the whole of the work.
+
+**What the choice of store still decides, so that it is weighed and not defaulted.** Whether a turn
+gets an id of its own, which is what Retry, Edit, putting one reply in a project and attributing a
+price all wait on (chat-turn.r.a-turn-has-no-id); and whether a second person can ever be given
+access, which the ownership rule below now requires a mechanism for.
+
+#### chat-thread.r.only-the-starter-may-read-it · Only the person who started a conversation may read it, and only they can let anybody else in
+**The system shall** let only the person who started a conversation read it, and **shall** give nobody else any route to it — no role, no seat and no membership of the legal team — unless that person has shared it with them.
+
+```rule
+id: chat-thread.r.only-the-starter-may-read-it
+ears: ubiquitous
+uses: [chat-thread.f.id]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.only-the-starter-may-read-it]
+proofs: []
+sources:
+  - pm:answers.md:33 "only the person who started a conversation may read it"
+  - pm:answers.md:33 "sharing is a grant the starter makes"
+```
+
+**The second half is the sharper half.** Sharing is a grant the starter makes, so being in the legal
+team is not a route in. That rules out the arrangement the code has today, where the list is simply
+whatever is in the reader's own page (chat-thread.r.who-may), and it also rules out the easiest
+thing to build instead, which is letting any seat read any conversation.
+
+**The grant has no mechanism, and the control that would carry it is a stub.** Share is a
+message-only control: pressing it says sharing comes in a later phase and changes nothing
+(`fe:clavia/chat/ThreadScreen.tsx:375 "onClick={() => toast('Sharing a conversation comes in a later phase.')}"`),
+and the header's presence element is empty (q.chat-presence-is-empty). So today this rule is met by
+accident rather than by design — nobody can reach anybody else's conversation because nothing is
+kept and nothing is shared — and the moment chat-thread.r.a-conversation-is-kept is built, Share
+becomes the only thing standing between one person's conversation and everybody else's. It has to be
+built with the store, not after it.
+
+#### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
+**The system shall** let a person pin a conversation, mark one as unread and archive one, and **shall** keep all three on the record so each survives a reload — leaving how each is stored, and how pinning and archiving change the order and the contents of the rail, to whoever builds it.
+
+```rule
+id: chat-thread.r.pin-unread-and-archive-are-real
+ears: ubiquitous
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.pin-unread-and-archive-are-real]
+proofs: []
+sources:
+  - pm:answers.md:61 "all three become real and are built"
+  - pm:answers.md:61 "how each is stored and sorted is the developers' call"
+```
+
+**Three fields' worth of requirement, and not one of them exists.** `interface Thread` declares a
+handle, a name, the rail's line of text and the turns, so all three of these need somewhere new to
+live, and that is part of the same choice of store as
+chat-thread.r.a-conversation-is-kept. Marking unread needs more than a field: it needs to know who
+is reading, which the ownership answer now supplies
+(chat-thread.r.only-the-starter-may-read-it), and a conversation only one person may read is the
+case where a single unread flag is enough.
+
+**What the five message-only controls become.** Pin is offered twice, from two menus, in the same
+word; Mark as unread once; Archive once. Today all four show a message and change nothing
+(chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold). Under this rule each becomes a
+control that works, and the duplication is the developers' to resolve along with the storage — the
+book does not say whether Pin keeps two homes.
+
+#### chat-thread.r.newest-first · A new conversation goes to the top
+**When** a conversation is added to the list, **the system shall** put it in front of every other one, so History reads newest first and the one just started is the first row under it.
+
+```rule
+id: chat-thread.r.newest-first
+ears: event
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.newest-first]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:256 "threads: [{ id, title: titleFor(text), meta: 'now', messages: [{ role: 'user', text }] }, ...s.threads]"
+  - fe:clavia/chat/chatStore.ts:251 "threads: [thread, ...s.threads]"
+  - fe:clavia/Shell.tsx:113 "{threads.map((t) => ("
+```
+
+#### chat-thread.r.meta-is-the-word-now-for-ever · The rail's time never moves
+**The system shall** print beside each conversation in the rail a piece of text that was written when the conversation was made and is never written again — the word `now` for every conversation the app itself makes — so the rail cannot tell a conversation held a minute ago from one held an hour ago.
+
+```rule
+id: chat-thread.r.meta-is-the-word-now-for-ever
+ears: ubiquitous
+uses: [chat-thread.f.meta]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.meta-is-the-word-now-for-ever]
+proofs: []
+sources:
+  - fe:clavia/chat/chatStore.ts:227 "meta: 'now'"
+  - fe:clavia/chat/chatStore.ts:241 "meta: 'now',"
+  - fe:clavia/projects/ProjectPage.tsx:47 "meta: 'now',"
+  - fe:clavia/templates/TemplatePage.tsx:267 "meta: 'now',"
+```
+
+It is filed for the developers as `f.chat-thread-meta-is-a-literal` rather than asked as a product
+question, because no option is in doubt: a list ordered by recency needs the moment, and the field
+holds a rendered phrase instead. The five seeds read `12m`, `40m`, `2h`, `5h` and `1d` only because
+those words are typed into the seed file.
+
+#### chat-thread.r.who-may · Anyone with the app open may read, rename and delete any conversation
+**The system shall** let whoever has the app open open, rename and delete every conversation in the list, and **shall** check nothing before it does — no conversation records whose it is, no role is read, and no call leaves the page for anything to check.
+
+```rule
+id: chat-thread.r.who-may
+ears: ubiquitous
+uses: [chat-thread.f.id]
+cases: [who-may]
+states: []
+status: today
+decision: none
+questions: [q.chat-conversation-ownership]
+examples: [chat-thread.x.who-may]
+proofs: []
+sources:
+  - fe:clavia/chat/types.ts:82 "id: string"
+  - fe:clavia/chat/types.ts:83 "title: string"
+  - fe:clavia/chat/types.ts:85 "meta: string"
+  - fe:clavia/chat/types.ts:86 "messages: Message[]"
+  - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
+  - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
+```
+
+**This rule is superseded as a requirement, and stays as a record of what runs.** What the product
+must do is chat-thread.r.only-the-starter-may-read-it: the starter alone may read a conversation, and
+nobody else without a grant from them. Storing conversations without that would be this rule again
+on a database instead of in a page, which is the one outcome the ownership answer rules out.
+
+There is no hole here to close **yet**, because there is nothing to reach: the list is in the
+reader's own page and holds only what they themselves put there. That is the only thing protecting
+it, and it stops protecting anything the moment a conversation is kept.
+
+```example
+id: chat-thread.x.nothing-is-stored
+rules: [chat-thread.r.nothing-is-stored]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana has five seeded conversations in History and has started two of her own
+  - she has renamed one seeded conversation and deleted another
+when: Ana reloads the page
+then:
+  - her two conversations are gone, and nothing anywhere records that they happened
+  - the renamed conversation reads under its old name again
+  - the deleted conversation is back in History
+  - History holds exactly the five seeds, as it does on a machine that has never opened the app
+proof: none
+```
+
+```example
+id: chat-thread.x.pin-unread-and-archive-are-real
+rules: [chat-thread.r.pin-unread-and-archive-are-real]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana has one conversation she keeps coming back to, one she has not finished reading, and one she is done with
+when: Ana pins the first, marks the second unread, archives the third, and reloads the page
+then:
+  - the first is still pinned, the second still reads as unread, and the third is still out of the rail's main list
+  - nothing in this book says where the rail puts a pinned conversation, or where an archived one goes, or how either is stored
+  - today none of this happens: all four controls show a message and the record has no field for any of them
+proof: none
+```
+
+```example
+id: chat-thread.x.a-conversation-is-kept
+rules: [chat-thread.r.a-conversation-is-kept]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana holds a conversation about Acme's cap and renames it Acme cap
+when: Ana closes the tab, comes back the next morning and opens the app
+then:
+  - the conversation is there, under the name she gave it, with every turn in it
+  - nothing in this book says whether that was a browser store, one row, a row per turn or the platform's chat runtime
+  - today none of this happens: the conversation is gone and the five written seeds are back
+proof: none
+```
+
+```example
+id: chat-thread.x.only-the-starter-may-read-it
+rules: [chat-thread.r.only-the-starter-may-read-it]
+case: who-may
+states: []
+given:
+  - Ana started a conversation in which she asked what the company would concede on termination
+  - Roger is a lawyer on the same team, and actor.link-guesser is Mo, who has a seat and no part in it
+when: Roger looks for it, Mo guesses its address, and then Ana shares it with Roger
+then:
+  - Roger cannot reach it before she shares it, and being in the legal team gives him no route to it
+  - Mo cannot reach it at all
+  - after she shares it, Roger can read it and Mo still cannot
+  - none of this is built: Share shows a message, so there is no way for Ana to make that grant today
+proof: none
+```
+
+```example
+id: chat-thread.x.newest-first
+rules: [chat-thread.r.newest-first]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - History lists the five seeds, with the Acme one at the top
+when: Ana asks something new from the home screen
+then:
+  - the new conversation is the first row of History
+  - the Acme seed is the second
+proof: none
+```
+
+```example
+id: chat-thread.x.meta-is-the-word-now-for-ever
+rules: [chat-thread.r.meta-is-the-word-now-for-ever]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana started a conversation about Brightline at nine in the morning
+when: she opens the rail at five in the afternoon, without reloading
+then:
+  - the Brightline row still reads now
+  - the seeded Northwind row still reads 2h, which is the text its seed was written with
+  - no row in the rail has moved its text since the page loaded
+proof: none
+```
+
+```example
+id: chat-thread.x.who-may
+rules: [chat-thread.r.who-may]
+case: who-may
+states: []
+given:
+  - actor.link-guesser is Mo, who has the app open in a browser of his own
+when: Mo opens /chat/ses-acme-cap, renames it and deletes it
+then:
+  - every one of the three works, and nothing refuses him
+  - nobody else sees any of it, because the list he changed is the one in his own page
+  - Ana's own copy of the five seeds is untouched
+proof: none
+```
+
+## 10. Actions
+| verb | action | source |
+|---|---|---|
+| create | chat-thread.start | fe:clavia/home/HomeScreen.tsx:22 "void navigate(`/chat/${start(text)}`)" |
+| create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx:264 "const id = seed({" |
+| create | chat-thread.playbook-thread | fe:clavia/artifact/ArtifactPanel.tsx:384 "const id = playbookThread(pb)" |
+| update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())" |
+| delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx:288 "label: 'Delete'," |
+| archive | n/a: no archive action exists in the code. Archive sits in the More menu and shows a message, and the record declares no field it could be written to. It is nonetheless **required**: chat-thread.r.pin-unread-and-archive-are-real settles that archiving is to work, with the store and the second list left to the developers, so this row is an absence in the code and not a decision that archiving is out | fe:clavia/chat/ThreadScreen.tsx:397 "run: () => toast('Archived.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
+| restore | n/a: nothing to restore, because nothing is taken away but a delete, and a delete drops the conversation from the list outright | fe:clavia/chat/chatStore.ts:309 "threads: s.threads.filter((t) => t.id !== threadId)" |
+| move | n/a: a conversation cannot be moved anywhere, and is not to be. Moving one into a project is offered from three menus today and every one of them shows a message; the PM has dropped the behaviour everywhere until the Projects part is written (q.chat-move-to-project-says-two-things), so this is a withdrawn offer rather than an unbuilt one | fe:clavia/chat/ThreadScreen.tsx:390 "run: () => toast('Moving chats into projects comes with the project page.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
+| copy | n/a: never copied. No code reads one conversation to write another: the five makers each build a fresh one, and Copy on a turn writes to the clipboard | fe:clavia/chat/chatStore.ts:251 "return {" · fe:clavia/chat/ThreadScreen.tsx:139 "const copy = (text: string) =>" |
+| merge | n/a: never merged. Nothing anywhere folds two conversations into one; the only write that takes a conversation out of the list is the delete | fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) }))," |
+| ask | chat-thread.ask | fe:clavia/chat/chatStore.ts:260 "ask: (threadId, text) => {" |
+| create | chat-thread.request-thread | fe:clavia/chat/chatStore.ts:264 "requestThread: () => {" |
+
+**The fourth create row is a maker nothing reaches.**
+`requestThread` makes the conversation the intake flow answers — the only handle shape that points at
+another thing — and since LB-99 the one control that called it opens the real Clavia Intake agent
+instead (`fe:clavia/intake/IntakeListScreen.tsx:272 "k === 'ai' ? navigate('/assistant')"`), under
+[dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
+The code still holds the maker whole (`fe:clavia/chat/chatStore.ts:264 "requestThread: () => {"`),
+and the comment above the control says why it was left there
+(`fe:clavia/intake/IntakeListScreen.tsx:267 "It used to open a /chat thread whose request turn was a simulation"`).
+No screen, hook or store calls it anywhere in the frontend source. Its page,
+[request-thread.md](request-thread.md), stays in the book at `status: removed`; the page's own
+heading says why that shape was chosen over deleting it. The fuller working notes are in
+`prd-work/notes/unreached-submit-with-ai-thread.md`, to be picked up the day a caller lands. What
+goes with it is chat-thread.l.draft, which now has no writer, and the intake branch of
+chat-thread.ask.r.dispatch-is-by-prefix, which now has nothing to dispatch.
+
+## 11. History rule
+| id | action | record written | copies fields | name readable after target delete | kept for | source |
+|---|---|---|---|---|---|---|
+| chat-thread.history.none | n/a: no action of this thing writes a history row | n/a: no history, audit, activity or log row is written anywhere in this part. The turn list is the conversation's own content and not a record of what was done to it, and nothing outside the page is told that anything happened | n/a: nothing is copied, because there is no row to copy into | n/a: no history row exists, so there is no name in one to read back | n/a: no history row is kept, because none is written | fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts:251 "return {" |
+
+## 12. Keep and erase rule
+| id | rule | duty | source |
+|---|---|---|---|
+| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list is built again from the five written seeds. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. That is what chat-thread.r.a-conversation-is-kept now requires to change — and it says nothing about a keeping period or an erasure, so once a conversation is kept, how long it is kept and what takes one away are both unwritten. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts:252 "threads: SEED_THREADS," |
+
+## 13. Conflicts
+| id | source a says | source b says | question | source |
+|---|---|---|---|---|
+| chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded; all four menu items show a message and change nothing. **The two sources no longer disagree about what should be true**: the PM settled it in favour of the menus, and all three are to be built (chat-thread.r.pin-unread-and-archive-are-real). This row is kept for the record of how they came to agree, and because the second half of it is still exactly what the code does | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:275 "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx:396 "{ label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.') }," · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
+
+## 14. Open questions
+
+```question
+id: q.chat-is-not-stored
+blocks: [chat-thread.r.nothing-is-stored, chat-thread.keep.until-the-page-reloads, chat-turn.r.a-turn-has-no-id, chat-turn.keep.with-its-conversation]
+ask: The master chat keeps nothing: reload the page and every conversation held in it is gone, and the five written seeds are back. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second.
+options: [keep it in the browser and nowhere else: the conversation list takes the persistence middleware it does not use today, so a reload no longer loses anything, with no table, no backend and no migration; one row for the conversation, with its turns kept as JSON on it; a row for the conversation and a row for each turn, every turn with an id of its own; rebuild the master chat's surface on the platform's own Enterprise Chat runtime, which already has a conversation row (service_hub_case), a turn row (service_hub_message), a record of which agent is answering (e_ai_agent_conversation_state) and a canvas row (e_artifact_detail), with the Legal Intake agent already wired into its turns; it stays a prototype and nothing is ever kept]
+recommended: a row for the conversation and a row for each turn, every turn with an id of its own
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: a conversation survives a reload, and which store carries it is the developers' call rather than a product decision (pm:answers.md:32 "a conversation survives a reload: that is the requirement"). None of the five shapes offered was chosen; the requirement is carried by chat-thread.r.a-conversation-is-kept
+```
+
+**The answer took none of the five options, and that is the whole of it.** What the PM settled is
+the requirement — a conversation survives a reload — and explicitly not the mechanism: which store
+carries it is the developers' call. So the book carries the requirement as
+chat-thread.r.a-conversation-is-kept and names the choice of shape as theirs; nobody should read an
+option below as chosen. The five are kept here because they are what was offered, and because the
+trade-offs under them are what a developer choosing a store will have to weigh.
+
+**What is still true, and still unpriced.** The requirement does not by itself give a turn an id, so
+everything that absence costs stands until a store is picked that provides one: Retry and Edit stay
+messages, one reply cannot be put in a project, and a price cannot be attributed to a reply
+afterwards (chat-turn.r.a-turn-has-no-id). And the build cost below is unchanged by the answer.
+
+**Why the recommendation had been the third option.** A turn has no identity at all today
+(chat-turn.r.a-turn-has-no-id), and that single absence is what makes Retry and Edit messages rather
+than controls, what makes one reply impossible to put in a project, and what makes the price on a
+reply impossible to attribute to anything afterwards. Giving a turn its own row is the only option
+that settles all three.
+
+**Why the first option is in the list, and what it does not buy.** It is the cheapest thing that
+answers the harm this question actually states, and it is cheap for a reason that is on disk: the
+chat's list is a plain store built with no middleware under it
+(`fe:clavia/chat/chatStore.ts:62 "export const useChatStore = create<ChatStore>((set, get) => {"`),
+from a library this app already depends on
+(`fe:../package.json:42 "zustand": "^5.0.14"`) whose own persistence middleware is imported nowhere
+in the app today. Turning it on needs no table, no server call and nothing to migrate.
+What it does not buy is anybody else: a conversation kept in one browser cannot be shared, cannot be
+read by a second person, cannot show who else is in it (q.chat-presence-is-empty), cannot be handed
+to a colleague picking up the work, and cannot be produced later if anybody is ever asked for it. If
+none of those is wanted, this is the whole answer and the door is not one-way at all. If any of them
+is wanted, this option delays the door rather than closing it.
+
+**What already exists, and what does not — because the fourth option is a build-cost judgement.**
+What exists, and would be reused: four stored tables, and three Legal automations that touch them —
+two read the conversation row, one renames it after the draft request it produced, two read the
+record of which agent is answering, and the turn read takes the ten newest. That is real and it is
+not small.
+
+What does **not** exist, under every option including the fourth, is everything the master chat's
+surface is: the eight written planner turns and the trace design behind them (`planner.ts`), the
+price chip and its arithmetic (`cost.ts`), the canvas frame beside the conversation
+(`artifactStore.ts`, `ArtifactPanel.tsx`), the three flows and the six handle prefixes they dispatch
+on (`chatStore.ts:188-193`), and the bindings of every control on
+[screens/part-1-chat.md](../../screens/part-1-chat.md). **None of that is priced, scoped or listed
+anywhere in this book**, and nothing in the four tables supplies any of it. So the contrast to put
+to the PM is not cheap against expensive: the second and third options keep this surface and put
+storage under it, while the fourth keeps the storage and moves the surface onto a runtime whose
+screens are not these. Which is cheaper depends entirely on a number nobody has produced, and this
+question should not be answered as though the fourth were free.
+
+**Why it was a one-way door.** Every id in this part, every screen that reads the list and every flow
+that writes it rests on a list that lives in one page, and a conversation held before the answer
+landed could not be recovered afterwards under any option, because there was nothing to migrate
+from. The cost of waiting was paid in conversations rather than in work, which is why this was asked
+first.
+
+**What this answer does not settle.** Who may read, rename or delete a conversation once one is
+kept. That is q.chat-conversation-ownership below, which the PM answered in the same pass.
+
+```question
+id: q.chat-conversation-ownership
+blocks: [chat-thread.r.who-may]
+ask: Once a conversation is kept at all, who does it belong to, and who may read, rename and delete one? Nothing records whose a conversation is today — the record has a handle, a name, a line of text and the turns, and no field for a person — and nothing is checked, because the list is in the reader's own page. A conversation in this surface can hold a counterparty's redline, what a lawyer thinks of it, and a request before anybody outside legal has seen it.
+options: [the person who started it owns it, nobody else may reach it, and sharing is a separate grant decided later; the person who started it owns it, and anybody in the legal team may read but not rename or delete; the workspace owns it and anybody with a seat may read any conversation, which is what happens today; ownership follows whatever the conversation is about, so a request conversation is reachable by whoever may see that request and a playbook conversation by whoever may see that playbook]
+recommended: the person who started it owns it, nobody else may reach it, and sharing is a separate grant decided later
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: only the person who started a conversation may read it, and nobody else may reach it unless that person shares it with them (pm:answers.md:33 "only the person who started a conversation may read it"). The recommended option, carried by chat-thread.r.only-the-starter-may-read-it
+```
+
+**This was a second one-way door, for the same reason as the first.** A conversation stored with no
+record of who started it cannot be given an owner afterwards: there is nothing in the row to work it
+out from. So the answer had to come before the first conversation was written, which is why it was
+asked here rather than left to whoever writes the table.
+
+The narrow option was taken, and it is the only one of the four that cannot leak. What the answer
+adds to the recommendation is the second half of the sentence: sharing is a grant the starter makes,
+so reaching somebody else's conversation is never a consequence of being in the legal team. That
+settles more than it looks: it means no role, no seat and no team membership is a route in, and it
+means the Share control is now the whole of how a second person ever reads a conversation — see
+chat-thread.r.only-the-starter-may-read-it, which says what that costs while Share is still a stub.
+
+```question
+id: q.chat-thread-has-no-pin-unread-or-archive
+blocks: [chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold]
+ask: Pin, Mark as unread and Archive are offered from two menus on a conversation, and Pin is offered from both in the same word. All four items show a message and change nothing, and the conversation's record has no field any of them could be written to. Which of the three are real?
+options: [all three become fields, and pinning sorts the rail; pin only, and the other two items go; none of the three, and all four menu items go]
+recommended: pin only, and the other two items go
+default_if_no_answer: pin only, and the other two items go
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: all three become real and are built, and how each is stored and sorted is the developers' call (pm:answers.md:61 "all three become real and are built — pin, mark as unread and archive — and how each is stored and sorted is the developers' call"). The first of the three options, not the recommended one; carried by chat-thread.r.pin-unread-and-archive-are-real
+```
+
+**The widest of the three options was taken, and not the recommended one.** All three are to work.
+What the answer leaves to the developers is narrower than the question offered: how each is stored,
+and how pinning and archiving change what the rail shows. So the behaviour is settled and the
+mechanism is not — see chat-thread.r.pin-unread-and-archive-are-real.
+
+The argument the recommendation rested on, which the answer overrode: pinning is the one of the
+three with a visible job, because the rail is ordered newest first
+(chat-thread.r.newest-first) and a conversation somebody keeps coming back to has nowhere to sit.
+Unread needs a mark per person against something that records who read what, and archive needs a
+second list and a way back to it; both are features rather than fields, and both now have somewhere
+to live, because a conversation is kept (chat-thread.r.a-conversation-is-kept). An unread mark also
+needs to know who is reading, which the ownership answer now supplies
+(chat-thread.r.only-the-starter-may-read-it).

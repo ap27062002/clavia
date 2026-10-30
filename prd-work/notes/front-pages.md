@@ -97,6 +97,506 @@ part-4 table from a part-7 job, points at `obj-lb-request-activity/00-about.md` 
 writes, and records that the planner's own named default was taken rather than spent as a PM
 question.
 
+# ============ part-1-chat (run of 2026-10-29) ============
+
+## What I wrote
+Four feature pages (`prd/part-1-chat/feature-chat-ask.md`, `-chat-threads.md`, `-chat-flows.md`,
+`-chat-canvas.md`), the decision `prd/decisions/dec.2026-10-29.a-thing-with-no-table.md`, and edits
+to `part-0-front/features.md` (4 feature rows, 3 new not-written rows, 1 reworded, `q.chat-depth`,
+two recounted paragraphs), `glossary.md` (11 rows) and `actors.md` (2 sentences, no new actor).
+
+## Two ids I needed, and what happened to each
+- **`screen.shell.history-item`** — I derived the slug from the inventory's own convention
+  (component name, kebab-cased: `bot-turn`, `user-turn`, `request-page`, and the action pages' own
+  `screen.thread-screen.*` and `screen.home-screen.send`). `Shell.tsx` gives `shell`. The screens
+  page landed mid-run using **`screen.rail.*`** instead, so I swapped to `screen.rail.history-item`.
+  Worth knowing for the next part: the slug convention is not actually derivable, and canvas-writer
+  hit the same thing (`screen.canvas.*` against the inventory's `screen.playbook-artifact.*` for one
+  file). The screens page is the only authority; derive nothing.
+- **`q.chat-see-all-has-no-screen`** — named in `feat.chat-threads.scope.see-all` as an `unknown`.
+  The screens page says it will be asked on `conventions/not-built-yet.md`, which does not exist
+  yet, so it is one of the six `K03` items outstanding. If `prd/conventions/` is never created, that
+  row of mine has to come off `unknown`; it is the one thing of mine that depends on another owner's
+  unwritten file.
+
+## Where I checked the plan rather than inheriting it, and the one place I would sharpen it
+The decision page's reasoning is the planner's and it holds. I re-read `STRUCTURE.md`'s two bullets
+and both `agents/planner.md` precedents myself: the split test really is three legs with no mention
+of storage, the id sentence really does state its own purpose, and `checklist-item` (leg 1) and
+`party` (leg 3) really do get folders with no table.
+
+**One gap the plan glides over, and the decision page now states instead of leaning on it.** Both
+precedents are things that are *stored* — a checklist item is JSON in a saved task row, a party is
+JSON in two saved things — just not in a table of their own. A chat conversation is not stored
+anywhere at all. So the decision goes one step further than either precedent, from "no table of its
+own" to "no persistence of any kind". That step is the thing actually being decided, and §3 of the
+decision says so in those words rather than implying the precedents cover it. Everything else in the
+planner's §1 I verified and kept.
+
+## One check behaviour worth recording
+`K02` fired on `chat-thread`, `chat-turn` and `canvas` the moment my decision page landed, because a
+table whose first column header is literally `id` **defines** every id in that column
+(`parse.py:356`). My decision page had an `| id | the shape it names | source |` table listing the
+three, which defined them a second time. Renaming the header to `the id it gets` cleared it. Any
+decision page that tabulates ids has to avoid an `id` column header.
+
+## What is left in the gate, and whose
+`check.py prd --changed-since origin/main`, after my pages:
+
+| check | count | whose |
+|---|---|---|
+| K03 | 6 | 5 are `conv.money.*` and `conv.not-built-yet.*` rules cited by the screens page — **chat-screens-writer**, whose `prd/conventions/` folder does not exist yet. The 6th is `obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own`, pre-existing part-4 |
+| K06, K24 | 1 each | both `screens/part-1-chat.md:135` — **chat-screens-writer** |
+| K13 | 1 | `chat-thread.request-thread` — **chat-writer**/screens, down from 10 once the screens page landed |
+| K42 | 1 | `part-1-chat/canvas/close.md:94` — **canvas-writer** |
+| K36 | 40 | the build; **integrator** |
+
+`K44` went from 29 to 0 and `K13` from 10 to 1 when the screens page landed, which is the wave order
+working. **Nothing in the gate is mine.** My own pages are clean on K03, K06, K23, K24, K27, K28,
+K32, K42, K43, K49 and R02.
+
+## q.chat-depth answered: full for all four, and what the three still owe (2026-10-29)
+
+Found by question id: `q.chat-depth` at `answers.md:64`, *"full for all four Chat features"*. Not the
+medium/medium/full/medium I proposed. All four pages are now `depth: full` in front matter and in the
+`features.md` table, the question is `status: answered` with the row quoted, and the `answer` records
+that it is **not the option as proposed** — three of the four were written at medium and owe the
+difference.
+
+**I have not written the missing depth.** The scope below is so it can be planned.
+
+### What the numbers say before any opinion
+| | part-1 controls | named by a journey step of mine | not named | of those, reaching an action |
+|---|---|---|---|---|
+| | 70 | 17 | 53 | **5** |
+
+That fifth column is the finding that shapes the whole scope. Full depth is **not** 53 new journey
+steps: 48 of the 53 reach no action at all — they open a menu, toggle screen state, or are a stub
+whose one rule lives on `conv.not-built-yet`. A feature page carries one row per step that *calls*
+something. The five that do and are missing are `screen.composer.enter`,
+`screen.thread-screen.request-canvas`, `screen.canvas.back`, `screen.canvas.escape` and
+`screen.canvas.route-change`.
+
+### Per page, what full adds
+| page | today | the actions it reaches | their rules | their other-case rows | what full adds |
+|---|---|---|---|---|---|
+| `feature-chat-ask` | 13 scope, 6 steps, 0 work-with-no-screen | 2 | 22, of which 4 are refusals | 11, 3 of them `n/a` | 1 journey step (`composer.enter`); 4 scope rows, one per refusal, so a reader of the feature knows the refusals are in it; the `Work with no screen` section becomes a table rather than a `None:` line, because the display pace is a real unattended behaviour; and the 3 `n/a` other-cases have to be re-read, since `n/a` is a medium-depth answer and full wants a reason or a row |
+| `feature-chat-threads` | 12 scope, 4 steps, 0 work | 3 | 13, of which 1 is a refusal | 16, **10 of them `n/a`** | the 10 `n/a` cases are the bulk of the work here and the reason this page is the furthest from full; 1 refusal scope row; and `chat-thread.seed` has no journey step at all, because the five conversations arrive without a person, so it needs the `Work with no screen` table |
+| `feature-chat-canvas` | 13 scope, 7 steps, 2 work | 6 | 26, of which 5 are refusals | 30, **15 of them `n/a`** | 3 journey steps (`canvas.back`, `canvas.escape`, `canvas.route-change` — the last two being the cases where the canvas closes without anybody closing it); 5 refusal scope rows; and 15 `n/a` other-cases to re-read. Most actions per feature in the part, so most surface |
+| `feature-chat-flows` | 12 scope, 8 steps, 1 work | 5 | — | — | nothing: already written at full |
+
+**The one honest caveat.** Those `n/a` counts are the biggest number in the table and they are not all
+work. `n/a: <reason>` is a legitimate answer at any depth — K26 requires the six other cases be
+*answered*, and "this action writes only its own thing, so a half-finished run cannot split it" is an
+answer. What full depth changes is that each `n/a` must be re-read to confirm it is a reason and not a
+shrug. My estimate is that most survive. **This is chat-writer's and canvas-writer's call, not mine** —
+the other-case rows are on their pages. They were asked the same question and their counts should
+match the table above; if they do not, the difference is the thing to look at.
+
+### What I would do, and what I would not
+Worth doing in one pass: the 5 missing journey steps, the 10 refusal scope rows, and the two
+`Work with no screen` tables. That is ~17 rows across three pages and it is mechanical.
+
+**Two caveats that would badly over-scope this if dropped, matching chat-writer's.**
+1. **The nine message-only controls are control and conventions rows, not action rules, and not
+   journey steps.** When Pin, Archive, Mark as unread, View files and the rest become real they land
+   on the screens page and on `conv.not-built-yet`; a feature page gains a row only for the ones that
+   call an action. This is the same fact as the 48-of-53 column above, counted from the other end, and
+   it is why full depth here is tens of rows and not hundreds.
+2. **The two flows' substance stays `not-written` for part-2.** `feat.chat-flows` is the page that
+   would otherwise swell: full depth does not make this chapter write what the playbook flow does to
+   a playbook, its versions or its clauses. That stays part-2's, with one ripple row pointing out of
+   `chat-thread.ask`, exactly as it is today — which is also why `feature-chat-flows` needs nothing
+   from this pass.
+
+Worth raising before doing: **all four pages say `None:` under Targets**, because
+`part-0-front/goals-duties-cost.md` was out of scope for the 2026-10-29 run. A feature at full depth
+with no target at all is a gap a reviewer will find, and the honest reasons on those pages
+("no number on this surface is worth a target while nothing measured produces one") are a medium-depth
+answer. Opening that page for part-1 is a decision, not a row — it was explicitly not touched this
+run — so I have not done it.
+
+## Three rows came off `unknown`, and one is the opposite of its default
+
+| row | was | now | why |
+|---|---|---|---|
+| `feat.chat-threads.scope.see-all` | `unknown (q.chat-see-all-has-no-screen)` | **in** | the PM chose that the History screen is built, design left to the devs. The default was *remove it* — so holding this at `unknown` rather than writing the default was worth it twice over now |
+| `feat.chat-threads.scope.into-a-project` | `unknown (q.chat-move-to-project-says-two-things)` | **out** | dropped everywhere until Projects is written; no menu offers it in any wording |
+| `feat.chat-threads.scope.presence` | `unknown (q.chat-presence-is-empty)` | **in**, behaviour open | see below |
+
+One row of mine is still `unknown`: `feat.chat-threads.scope.pin-unread-archive`, on
+`q.chat-thread-has-no-pin-unread-or-archive`.
+
+### The four developer choices, written as choices
+The PM answered these four by **handing the choice to the developers**, which is an answer and not a
+deferral — so `unknown` was wrong for them, and so would be any row saying what the control will do.
+All four are now `in`, each saying what the control does *today* and then naming the open choice and
+who holds it:
+
+- `feat.chat-ask.scope.cost` — whether a money figure, a measure of use, or nothing is shown
+- `feat.chat-ask.scope.model-picker` — whether the picker stays, carries the choice onto the record, or comes out
+- `feat.chat-ask.scope.apps` — what the menu shows and whether it claims anything about being connected
+- `feat.chat-threads.scope.presence` — whether the slot is removed, shows who is reading, or shows the answering agent
+
+Each `§7` now says in words that none of them may be written as though its outcome were known.
+
+### duty.intake-keep-request's "None is built"
+The cell now names the three that became decided rules —
+`...post-activity.r.the-read-asks-for-marked-rows-only`,
+`...check-details.r.is-gated-like-the-others` and
+`obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own` — and says the fourth,
+keeping a lawyer's note off the status row that reaches the requester, is still only what the code
+does today (`r.writes-the-move` is `today`, not `decided`). It ends "None of the four is built."
+
+### The gates
+`--changed-since origin/main` is **exit 1**, and I am reporting that rather than claiming otherwise.
+Neither failure is mine and neither is caused by my edits:
+- `K05` on `screens/part-1-chat.md` — a Controls table header shape, chat-screens-writer's file, which
+  I have never touched.
+- `K50` on `conv.money.r.a-sum-under-a-cent-is-never-rounded-to-nothing` — a `conflict` rule whose
+  every question is now answered, which fired the moment the PM's `q.chat-cost-is-invented` answer
+  landed. chat-screens-writer's rule, needing the same carry-in I have just done.
+
+Both are the same answers batch reaching another owner's pages. From my pages: `K03 0`, `K05 0`,
+`K23 0`, `K24 0`, `K28 0`, `K32 0`, `K42 0`, `K43 0`, `K50 0`, `K57 0`, `K58 0`, `R02 0`.
+
+## Masking is gone, and the duty now states the whole position (2026-10-29)
+
+Two things on `duty.intake-keep-request` were false at once, and I read `answers.md` **by question
+id** rather than by line number, as asked — the ids I needed are at rows 26, 34 and 36 in the file as
+it stands, and quoting a line number would have been the third mistake of that kind this run.
+
+### What the five answers actually leave
+| answer | what it settles |
+|---|---|
+| `q.intake-keep-years` | kept for ever, nothing sweeps |
+| `q.obj-lb-request-what-else-is-masked-at-completion` | **nothing is masked at all** — masking dropped, including the free text the earlier answer the same day had masked |
+| `q.obj-lb-request-member-name-erasure` | **nothing takes a name out: it stays.** No erasure path, and none to be built for now |
+| `q.obj-lb-request-activity-portal-is-the-only-boundary` | the requester view's read asks the server for marked rows only |
+| `q.obj-lb-request-check-details-gate`, `q.obj-lb-request-stakeholder-boundary-first`, `q.obj-lb-request-activity-status-rows-reach-the-requester` | the three other rules the protection needs |
+
+### The duty, corrected
+It had said *"mask the free text once the request is done"* and that
+`q.obj-lb-request-member-name-erasure` stays open — the second of which is what `K58` blocked on. It
+now reads: keep for ever, **mask nothing, erase nothing**, and let who may reach a request be the
+whole of the protection. The rule sentence spells out that nothing is masked or erased at any point —
+not a requester's typed words, not a message body, not a member's name on a status row or inside the
+routing sentence — and that what keeps any of it from the wrong reader is access and nothing else.
+
+The part worth having is what the "rows that follow it" cell now carries. The protection is no longer
+merely absent: **four answers of the same day give it rules**, and the cell names all four — the
+requester view asking the server for marked rows only so an unmarked row never leaves it;
+`check_details` gated like the other four; the requester view resolving who is asking and refusing a
+stranger before any stakeholder is given a seat; and a status change reaching the requester while the
+note typed with it does not. It ends *"None is built."*
+
+### The id I used, and the one I could not write
+Decision: **`dec.2026-10-29.nothing-is-masked-access-is-the-protection`**, taken from request-writer's
+page, which has `duty.intake-keep-request` in its `changes`. I point at its section on what the
+position rests on rather than restating the five facts, which K42 would have caught.
+
+The open item is the **finding**, not a question, and I wrote it as
+`` `f.embedded-people-have-no-erasure-route` `` **in backticks on purpose**. A bare `f.<slug>` parses
+as an action id and `K03` would demand it be defined — the same trap I hit early in part-4 with a
+findings id. Backticks put it in `code_words` (`parse.py:279`), which K03 skips. That is the way to
+name a work-folder id inside the book.
+
+### Every other place of mine that assumed masking
+I grepped for the fact and not the sentence, which is now the third time that has been the lesson.
+Three places, all corrected:
+1. the duty's own name and rule sentence (above);
+2. the subsection's second paragraph, which was headed *"A member's name is kept for ever, and nothing
+   can erase it"* and explained what masking covered. It is now **"Nothing is masked and nothing is
+   erased, so access is the whole of the protection"**, and it says openly that masking was the other
+   half of this page as recently as the same morning;
+3. `q.intake-keep-years`'s `answer`, which quoted the masking half of row 26 faithfully. That row is
+   still in `answers.md` unchanged, so the quote stays true as a quote — but it is superseded, and the
+   `answer` now says so and names the decision that superseded it. A reader comparing the page to
+   `answers.md` would otherwise have found the book agreeing with a withdrawn answer.
+
+**No cost or target row assumed masking.** The three targets are a list read, a keystroke pause and an
+acknowledgement; `cost.intake-first-pass` is one pass per request; `cost.intake-person-per-request`
+counts rows and says a hard delete is the only way the count falls. None of the four claimed masking
+reduced what is held, so none moved. `q.chat-depth`'s `ask` says nothing about masking either — it is
+about the chat's four features.
+
+### Both gates
+`check.py prd --changed-since origin/main` — **exit 0**.
+`check.py prd --inventory prd-work/repoint/inventory.json --done` — **exit 1**, and nothing in it is
+mine: `K36` (the build, integrator's), `INV1/INV2/INV3/INV4` (the repoint note's `legal-*` layer and
+part-1's non-inventory action pages, the shape plan-chat §12 flagged), and `D3` 7, every one of whose
+questions sits on an activity-writer or request-writer page. From my pages: `K03 0`, `K06 0`,
+`K23 0`, `K24 0`, `K42 0`, `K43 0`, `K50 0`, `K57 0`, **`K58 0`**, `R02 0`.
+
+## The cost-tier fact, corrected (2026-10-29)
+
+`feat.chat-ask.scope.cost` said the two tier names *"match none of the models the picker offers"*.
+False, and I verified the true shape myself before rewriting rather than taking it on report:
+
+- `Composer.tsx:86-93` offers six — Auto, Claude Fable 5, **Claude Sonnet 5 (`sonnet`)**, GPT-5,
+  Qwen 3, Luna.
+- `cost.ts:7-8` has two tiers, `opus` and `sonnet`. So **`sonnet` is a picker id**; only `opus` is
+  offered nowhere.
+- `cost.ts:21` is `const R = art || rows > 4 ? TIER.opus : TIER.sonnet` — the cheaper `sonnet` tier is
+  the **default** branch; `opus` applies only when the reply carded something or claimed more than
+  four rows.
+
+The row now says that, and it is a worse fact than the false one, which is why it was worth carrying:
+
+> the cheaper tier is named sonnet, which is one of the six models a person really can pick, while
+> opus is offered nowhere. Picking Sonnet changes nothing, which is
+> q.chat-model-picker-does-nothing, and the cheaper tier is the default branch, taken unless the
+> reply carded something or claimed more than four rows — so the commonest case prices at the tier
+> whose name the person just chose, and confirms a belief that the choice took effect.
+
+It points at `q.chat-model-picker-does-nothing` for the picker rather than restating it (K42), and it
+gained three running-line sources where it had one comment: the tier table at `cost.ts:8`, the
+picker's own entry at `Composer.tsx:89`, and the default branch at `cost.ts:21`.
+
+**One near-miss worth recording.** The natural quote for the default branch is the whole of
+`cost.ts:21`, which contains `||` — two table pipes. I checked every quote for a pipe before writing
+this time (the trap that bit me two rounds ago on `flash: string | null`) and cut it to
+`? TIER.opus : TIER.sonnet`, which carries the same fact with no pipe.
+
+### Grepping for the fact, not the sentence
+My own r1.08 diagnosis applied here, so I ran the search the way that diagnosis says to: not for the
+phrase I remembered writing, but for every token the fact could be worded with — `tier`, `opus`,
+`sonnet`, `two-row`, `rate table`, `six models`, `models the picker`, `price`, `cost` — across all
+four feature pages, `features.md`, `glossary.md`, `actors.md` and the decision.
+
+**One place had it, and only one.** Two others touch the picker and are already true:
+`feat.chat-ask.scope.model-picker` and the glossary's `word.model-picker` both say the choice is
+never read when the message is sent, and neither makes a claim about tier names. Nothing in
+`feat.chat-canvas`, the `features.md` cells or the decision page words it at all.
+
+That is the fifth place this one wrong fact has lived, and it reached me the same way the blanket
+no-automation claim did: through a brief, from the plan's §7. The pattern across both is that a wrong
+fact in a plan propagates to every page written from it, and the only reliable way to clear it is to
+grep the book for the fact once it is known to be wrong — which is now written into the two findings
+above as well as here.
+
+### Two confirmations, no action
+Rename was already right (`screen.title.rename` carries
+`n/a: it turns the title into a box and writes nothing yet`), and the presence slot stays `unknown`
+with the question landing on chat-screens-writer's new convention rule.
+
+Gate: **exit 0**.
+
+## r1.08, the second home of the blanket claim (2026-10-29)
+
+chat-screens-writer was right that r1.08 was unresolved, and the reason is worth recording: **the
+false claim lived in two places and the review cited one.** I fixed
+`feat.chat-flows.scope.nothing-behind-it` last round and stopped there, because that is the row the
+finding named.
+
+The other home was **`q.chat-depth`'s own `ask`**, on `features.md`:
+
+> One thing is worth knowing before answering: the master chat reaches no model and no automation,
+> and stores nothing, so most of what there is to write is what the surface does not do.
+
+That is the blanket version, in the worst possible place — the one sentence of mine a person outside
+the project reads, framing a decision they are about to make, and carried into
+`prd-work/pm/questions.md` by the script. It now reads:
+
+> the conversation itself reaches nothing — no model, no automation, nothing stored — so for three of
+> the four features most of what there is to write is what the surface does not do yet. The fourth is
+> not like that: the canvas frames a panel that does call real automations and does write records, so
+> what is open there is how much of the frame's own behaviour to write down.
+
+That is also a better question, not just a truer one: it tells the PM why one of the four features is
+unlike the other three, which is the thing the depth answer turns on.
+
+**How I verified it this time, having got it wrong twice.** Not a keyword grep over folders I chose.
+I listed every import in `clavia/chat/` and `clavia/artifact/` and followed the ones that leave the
+chat layer: `clavia/chat/` has **no** live import at all — no `@/data`, no `usePlaybookEditor`, no
+callable, nothing. `clavia/artifact/ArtifactPanel.tsx` has two, at `:18` (`@/data`, bringing in
+`usePublishPlaybook`, `useArchivePlaybook`, `useRestorePlaybookVersion`) and `:25`
+(`usePlaybookEditor`, used at `:600`). So the boundary is exactly the folder line, which is why "the
+chat layer" is the right scope for the claim and "the surface" never was. Following the import graph
+out of the directory is the test; grepping inside it cannot find this.
+
+### The lesson, since it is the same one a fourth time
+A finding names the row where a reviewer *found* a claim, not every row that *makes* it. Three times
+this run I have fixed the cited instance and left a copy: the due-date gloss, the K63/K64 wording,
+and now this. When a claim is wrong, the job is to grep the whole book for the claim, not to patch
+the line in the finding. I did grep last round — but only for the exact phrases I remembered writing
+("no request of any kind", "whole surface"), and the `ask` said it in different words. Grep for the
+fact, not for the sentence.
+
+### Nothing else of mine in that review
+Four findings name `front-pages` — r1.08, r1.27, r1.28, r1.33 — and I scanned every finding in the
+file for a path of mine regardless of its owner column: no other one cites `part-0-front/`,
+`feature-chat-*`, `part-4-requests/feature-*` or the decision. The three besides r1.08 were done last
+round and the reviewer's own summary lists them as such.
+
+### One thing for the question audit
+`q.chat-depth` is in the review's **fit to send** list, and its `ask` contained a false sentence at
+the time. The audit checked each question's `blocks`, options, door and default — its shape — and not
+the truth of its prose. Worth a line in whatever the next review's floor is: a question can be
+perfectly formed and still tell the PM something untrue.
+
+### Two from the other owners, neither needing action
+- **The presence slot.** chat-screens-writer solved it from their side with
+  `conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row`, which the question now
+  blocks alone. My `feat.chat-threads.scope.presence` stays `unknown` — it does no harm, it is still
+  the honest cell while the question is open, and the row no longer needs to be the landing place.
+- **Rename.** My rows were already right: `screen.title.rename` carries
+  `n/a: it turns the title into a box and writes nothing yet`, and `screen.thread-rename.commit` is
+  the row that carries `chat-thread.rename`. Checked rather than assumed.
+
+Gate: **exit 0**.
+
+## chat-round-1 review: the blanket claim, and three smaller fixes
+
+### r1.08 (blocking) — the no-automation claim was too wide, and had nothing holding it
+The row read *"no flow here reaches a model or an automation: **the whole surface makes no request of
+any kind**"*. The canvas is a thing of this same part and its panel calls four real automations
+(`ArtifactPanel.tsx:242` publish, `:265` and `:393` archive, `:423` restore) and writes clause
+records through `usePlaybookEditor`. I verified all five before rewriting. `canvas/00-about.md`
+already said so, so the chapter contradicted itself.
+
+The row now says the narrow thing: **the conversation itself reaches nothing** — no model, no
+automation, no stored data anywhere in the chat layer, so a reply comes from a function in the same
+file as the words it returns — and then points at
+`canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not` for the panel rather than
+restating its facts, which is what K42 would have caught. The reason cell says in words why the
+narrow version is the only true one: *widened to the whole surface it is false, because the panel the
+canvas frames does call real automations and does write records.*
+
+It also gained a running line. The row's only source was a code **comment**
+(`chatStore.ts:18 "There is no model behind this"`), which is why the overstatement had nothing
+holding it — the reviewer's point, and the right one. `chatStore.ts:193 "const turn = planTurn(prompt)"`
+is now beside it: the dispatch landing in a local function is the running evidence that the
+conversation calls out to nothing.
+
+**My own grep is what let this through.** I ran it over `clavia/chat/`, `clavia/artifact/` and
+`draftStore.ts` and got zero hits, and read that as "the surface calls nothing". But
+`ArtifactPanel.tsx` lives in `clavia/artifact/` and delegates to `usePlaybookEditor`, which lives in
+`clavia/playbooks/` — outside the scope I searched. A grep that returns zero over the folders you
+chose is evidence about those folders, not about the feature. The claim needed following one import
+out of the directory.
+
+### No other row had inherited it
+I grepped my pages for every wording of the blanket claim. One row carried it, the one above.
+`feat.chat-ask.scope.no-model` was already scoped to replies and the planner; `feat.chat-canvas.scope.playbook-contents`
+already said the panel is **live**; `features.md`'s cells carry no such claim. Nothing else moved.
+
+### r1.27 + r1.28 (one blocking, one not) — a sentence about four tables evidenced by one
+`feat.chat-flows.scope.four-stored-things-unused` names a stored conversation, stored turns, a stored
+canvas and a stored agent pointer, and all three of its sources were lines of one automation about
+the conversation. It now carries **one running line per table**: `service_hub_case` and the
+`properties.subject` write, `service_hub_message` at `6adcef0b…:390`,
+`e_ai_agent_conversation_state` at `…:1082`, `e_artifact_detail` at `6adf523f…:574`.
+
+And I **dropped the node-name quote** (`:1052 "Title the chat after the request"`). Last round I kept
+it deliberately, as the part-4 shape, and offered to drop it; the reviewer's r1.28 is the second
+voice saying a `"title"` field is prose whose words stay true while the step under them changes. With
+a running line now there for every table, the name was the only non-running source left and it earned
+nothing. **`R32` for the chapter is 0** — the whole book's count went 28 → 27, and none is mine.
+
+### r1.33 (not blocking) — quoting the PM, not the file's gloss of the PM
+`feat.chat-flows.scope.intake-substance` cited `pm:request-2026-10-29-chat.md:27`, which is inside
+the request file's own "What the PM did not say" section — my summary of the PM, not the PM. Now
+`:13 "rest remains the same flow"`, which is the PM's own sentence. The claim was never in doubt; the
+quote was of the wrong speaker.
+
+### r1.12 — the presence question now lands on a row, and the row is mine
+The question's two blocked rows were a Share stub and a convention rule, neither of which an answer
+about the presence slot settles, and the slot had no row anywhere. It does have one, and it was
+mine: `feat.chat-threads.scope.presence`, which I had written **out**.
+
+That was the wrong cell for the same reason r2.10 caught on `feat.intake-list.scope.reopen`: `out` is
+the question's own first option, so writing it asserted the recommendation. The row is now
+`unknown (q.chat-presence-is-empty)` and its reason names all three scopes the three options give —
+take it out, show the other readers once sharing exists, or show the agent that is answering. So an
+answer to that question now changes a row, without my touching chat-screens-writer's file.
+
+**For chat-screens-writer:** please add `feat.chat-threads.scope.presence` to
+`q.chat-presence-is-empty`'s `blocks:` on `conventions/not-built-yet.md:229`. That closes r1.12 from
+both sides; the two rows already there are the ones the reviewer called unrelated, and whether they
+stay is yours.
+
+### The 26 → 25 count
+No cell of mine carries a count of controls reaching an action. The only count I had of that kind was
+the `feat.chat-threads` "two do something, nine are toasts", which I removed last round for being
+uncheckable. Nothing to correct.
+
+### Gate
+`check.py prd --changed-since origin/main` — **exit 0**, no blocking lines. From my pages: `K03 0`,
+`K24 0`, `K42 0`, `K43 0`, `R02 0`, `R32 0`.
+
+## part-1-chat, the report-only pass (2026-10-29)
+
+`R02` is back to **0** and `K24` to 0. Seven citations had moved line; every one was mine and every
+one is now verified against the file rather than against the check's suggestion:
+
+| page | was | is | what is on that line |
+|---|---|---|---|
+| feature-chat-canvas | ArtifactPanel.tsx:622 | **:626** | `if (o && pathname !== o.route) close()` |
+| feature-chat-canvas | ArtifactPanel.tsx:644 | **:655** | `PlaybookArtifactLive` |
+| feature-chat-canvas | RequestArtifact.tsx:31 | **:30** | `ask(threadId, 'Submit the request')` |
+| feature-chat-canvas | artifactStore.ts:33 | **:24 and :26** | the `flash` and `idxHidden` declarations |
+| feature-chat-flows | …6adcfd7f…:1051 | **:1039, :1040, :1052** | see below |
+| feature-chat-threads | ThreadScreen.tsx:248 | **:256** | `onKeyDown={(e) => {` |
+| feature-chat-threads | ThreadScreen.tsx:360 | **:371** | `Share` |
+
+None of chat-screens-writer's four corrections was a citation of mine (the trace toggle, Delete, the
+rail handler and the vault's Ask Clavia are all control rows on its page, not sources on mine), but I
+checked each against the file before concluding that.
+
+### The pipe trap, walked into once
+Fixing the `flash` citation I first wrote `"flash: string | null"` — a quote containing a table pipe,
+which broke the cell and put `K24` to 1. The quote is now the comment above the field. Writing a
+source quote always means checking it holds no `|`; I have avoided this all run and still did it once
+when copying a declaration verbatim.
+
+### The subTitle citation
+`feat.chat-flows.scope.four-stored-things-unused` rested on a node's `subTitle`, which is evidence of
+what a thing is *called* and not of what it does. It now carries **three** sources, the two running
+lines first: `:1039 "properties.subject"` and `:1040 "n_merge.outputs.result.subject"` — the field
+write that actually renames the platform's chat case — and then the node's own name at `:1052`,
+which is the one thing that tells a reader *which* automation does it. That is the shape the part-4
+pages settled on, so `R32` still lists this row by design: 1 of 28, and the other 27 are part-4's
+documented residue and one other agent's decision page. Say the word if you would rather I drop the
+name quote and take it to 0.
+
+### Three things from the screens pass
+- **The third Ask Clavia** (`VaultPage.tsx:64`, the quick look) shares its handler with the file row,
+  and the screens page folded both into `screen.vault-file.ask-clavia`. No count of mine was wrong,
+  but `feat.chat-flows` had one journey step spanning a whole vault and a single file on one control
+  id. It is now two steps, one per control: `step.ask-about-a-vault` and `step.ask-about-a-file`.
+- **A project item is one button with two starts.** No row of mine counts project controls, so
+  nothing moved.
+- **`q.chat-see-all-has-no-screen` has a home** (`conventions/not-built-yet.md:208`), so `K03` is
+  clear on it. I **kept** `feat.chat-threads.scope.see-all` at `unknown`, and that is deliberate: the
+  question having a home does not settle it, and the row genuinely turns on the answer. This is the
+  same judgement r2.10 corrected me into on `feat.intake-list.scope.reopen` — writing a row `out` or
+  `in` while its question is open asserts one option. It comes off `unknown` when the PM answers.
+
+### One count of mine I could not verify, so I removed it
+`features.md`'s `feat.chat-threads` cell said *"two of its controls do something and nine only say
+they will"*. The two is right. The **nine** I inherited from the plan's §2.1, and counting the
+screens page I get seven message-only stubs in this feature's menus, an eighth if Share is counted,
+and a ninth only if See All is called a stub when it has no handler at all. So the number is not
+checkable as written. The cell now says it without a number: only renaming and deleting do anything,
+and every other item in its menus shows a message and changes nothing. Given how many times an
+inherited number has gone wrong this run, an uncountable count does not belong in the book.
+
+### Three part-4 cells of mine that the screens pass made false
+The part-4 screens page corrected three controls from `no action:` to the part-1 actions they start.
+The same three appeared in my part-4 journey tables with `n/a:` cells, true when part-1 was unwritten
+and false now:
+
+| row | was | now |
+|---|---|---|
+| `feat.intake-submit.step.say-it` | `n/a: the conversation fills a draft…` | `chat-thread.request-thread` |
+| `feat.intake-submit.step.submit-draft` | `n/a: it sends the words into the chat thread…` | `chat-thread.ask` |
+| `feat.intake-work.step.ask-clavia` | `n/a: it opens a conversation…` | `chat-thread.start` |
+
+The fact those `n/a:` cells carried — that the conversation path files nothing — is not lost: it is
+`feat.intake-submit.scope.ai-path-writes-nothing-real`, which is its one home, and the submit-draft
+step's own text now points at it in words. The gate is at **exit 0**.
+
 ## The delegated scope calls of 2026-10-28
 
 The three decision pages dated 2026-10-28 rest on this and on nothing else. Recorded here because the

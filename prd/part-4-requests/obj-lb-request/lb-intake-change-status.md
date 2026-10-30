@@ -22,9 +22,23 @@ old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** The status menu and Mark as Completed call legal-activity.legal-intake-update-field. The old status automation is in the repo and never called. All nine rules the PM decided here moved to the new page under new ids; what remains below is marked removed.
+**Retired here does not mean gone from the repo.** `LB | intake.change_status` is still on disk at
+saved version 1, which is still the live workflow version
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:25 "workflowVersion"`), and every
+quote on this page still resolves against it. The only thing that moved is who calls it: a status
+move is written by `Legal Intake | Update Field` now, through its `status` case
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), and the five retired
+intake runs are kept on disk until a later ticket removes them
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`).
 
-Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed or Reopen on a list row. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
+Read `status: removed` on this page as **this is not how Intake moves a status now**. It is the
+record of the run that used to, kept because nine of the rules below carry PM rulings the move did
+not unmake. A reader who finds the automation in the repo has found what this page describes. What
+moves a status now is `legal-activity.legal-intake-update-field`, under
+chg.2026-10-29.intake-moves-to-legal-objects, and all nine of those PM rulings are carried onto that
+page under new ids, so nothing below is the only copy of a decision.
+
+Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed on a list row. Reopen was a fifth start when this page was written; LB-100 took it off the row menu, which is what q.obj-lb-request-reopen-a-done-request asked for. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
 
 ## 2. Rules
 
@@ -193,7 +207,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "newIndex = (ladder.indexOf(wantStage)) as Long"
-  - fe:clavia/intake/common.tsx:183 "const move = async (r: RequestRow, status: RequestStatus)"
+  - fe:clavia/intake/common.tsx:194 "const move = async (r: RequestRow, status: RequestStatus)"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.needs-something-to-change · A call that would change nothing writes nothing
@@ -677,10 +691,10 @@ None: this action writes fields of the request itself and an entry on its activi
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.lb-intake-change-status.t.reopen | screen.intake-list.row-reopen | Reopen | the item is offered on every request that is not open, and Done is the end of the allowed moves, so pressing it on a Done request can only ever end in a refusal; q.obj-lb-request-reopen-a-done-request settled that the item comes off the row menu rather than the move being opened up | obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed | no |
+| obj-lb-request.lb-intake-change-status.t.reopen | screen.intake-list.row-reopen | Reopen | the finding this row carried was that the item was offered on every request that is not open, including a cancelled one, while Done is the end of the allowed moves, so pressing it could only ever end in a refusal. It has been acted on: q.obj-lb-request-reopen-a-done-request settled that the item comes off the row menu rather than the move being opened up, and LB-100 took it off, so a closed row's menu now offers only Open. There is no such control left to match | obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed | no |
 | obj-lb-request.lb-intake-change-status.t.status-menu | screen.intake-list.status-option | New, In progress, Waiting, Done | the menu offers all four whatever the request stands at, and three of the four are refused from Done, so the menu offers moves that cannot be made | obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed | no |
 | obj-lb-request.lb-intake-change-status.t.waiting-side | screen.intake-list.status-option | Waiting | the menu never asks which side the work is waiting on, so a move to Waiting from a screen leaves the stored side as it was | obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side | no |
-| obj-lb-request.lb-intake-change-status.t.cancelled | screen.request-page.status-option-cancelled | Cancelled | a target: no such item exists on the menu today, and the stored statuses hold no cancelled value for it to write, which q.obj-lb-request-cancelled-stored settled is to be added | obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target | no |
+| obj-lb-request.lb-intake-change-status.t.cancelled | screen.request-page.status-option-cancelled | Cancelled | was a target: this record's stored statuses hold no cancelled value, which q.obj-lb-request-cancelled-stored settled is to be added, and nothing added it here. The item itself is no longer missing — the status menu now offers Cancelled against the live record, so what it writes and what refuses it are settled on legal-activity.legal-intake-update-field | obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target | no |
 
 ## 8. Open questions
 

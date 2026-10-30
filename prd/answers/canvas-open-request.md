@@ -1,0 +1,106 @@
+---
+id: book.answer-canvas-open-request
+kind: generated
+title: What happens when someone does this: Open a request draft in the canvas
+status: generated
+---
+
+# What happens when: Open a request draft in the canvas
+
+Action `canvas.open-request`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-1-chat/canvas/open-request.md](../part-1-chat/canvas/open-request.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
+- **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words); "Open <the thing's name> (the aria-label)" on One conversation (the header, and only while this conversation has carded something); "no words: nobody presses it" on One conversation (`event: auto`. It runs when a conversation whose handle begins rq-ses- is opened); the Request kind on Canvas kinds; the a request being put together, opened beside the conversation kind on What a card under a reply leads to.
+- **Where the code starts it:** `screen.thread-screen.request-canvas`, `screen.bot-turn.artifact-card`.
+- **Its own rules:** 3 (3 today).
+- **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
+- **At a glance:** canvas.l.request-draft → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+
+## 1. What it does
+
+Puts a request that is being put together in the canvas beside the conversation that is putting it
+together. Nobody clicks it the first time: a conversation whose id begins with `rq-ses-` opens its
+own draft as the page draws, so the request is beside the chat from before the first turn. What the
+panel then draws — the request's name, its fields as they fill in, and Submit — is part-4-requests'.
+
+**Nothing can reach this today.** The only maker of an `rq-ses-` handle lost its caller in LB-99, so
+the rules below describe a panel that is built, dispatched to and unreachable
+(feat.chat-flows.scope.the-intake-flow-has-no-door). The page stays, because the code and the
+dispatch are untouched and a caller is expected back; what is gone is the door in front of it.
+
+(from [part-1-chat/canvas/open-request.md](../part-1-chat/canvas/open-request.md))
+
+## 2. Rules it follows
+
+#### canvas.open-request.r.a-request-conversation-opens-its-own-draft · A request's conversation puts the request beside itself, with nobody clicking anything
+**When** a conversation whose id begins with `rq-ses-` is drawn, **the system shall** open the draft named by the rest of that id in the canvas for the conversation's own address, so the request is beside the conversation from before the first turn and the person sees what is being filled in as they talk.
+- Status: today.
+- Example canvas.open-request.x.a-request-conversation-opens-its-own-draft: Given draft D1 exists with a conversation `rq-ses-D1` against it, which only the maker LB-99 left with no caller can produce (feat.chat-flows.scope.the-intake-flow-has-no-door). When the conversation opens. Then D1 is in the canvas beside the conversation before Ana has typed anything; nothing Ana clicked opened it: the conversation's own id is what chose the draft.
+
+#### canvas.open-request.r.never-full-screen-and-never-from-a-list · A request canvas always opens beside the conversation, never over it
+**When** a request draft is opened in the canvas, **the system shall** put it beside the conversation and never over it, and **shall** mark it as not having come from a list — so a canvas that was full screen before is beside the conversation afterwards, and Close goes nowhere but away.
+- Status: today.
+- Example canvas.open-request.x.never-full-screen-and-never-from-a-list: Given Ana has playbook PB-1 full screen in the canvas, opened from the Playbooks list. When Ana moves to a request conversation `rq-ses-D1`. Then the canvas is beside the conversation, not over it; Close on it simply closes, rather than going back to the Playbooks list the playbook came from.
+
+#### canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here · Before the flow has worked out what the request is, the canvas says so
+**While** the draft in the canvas has no request type worked out yet, **the system shall** show, in the canvas, that the request takes shape there and that the details fill in as the person talks, rather than an empty form or a blank column.
+- Status: today.
+- Example canvas.open-request.x.an-empty-draft-says-the-request-takes-shape-here: Given draft D1 has just been made and nothing about it is known yet. When its conversation opens and Ana reads the canvas before typing. Then the canvas says the request takes shape there, and that the details fill in as she talks; no field, no form and no Submit of any use is shown, because there is nothing in the draft to show.
+
+## 3. What happens to linked things
+
+### Links this action changes
+
+- **canvas.l.request-draft** (canvas → n/a: a request draft, which is a row of `useDraftStore` in the browser's memory and not a stored record at all; the request it becomes is part-4-requests'): **keep**. Nothing happens to the draft: the canvas writes its id into the browser's memory and the panel reads the draft out of the store the conversation is already writing. A draft that is not in that store leaves the canvas open with the id in it and the panel saying the draft is gone.
+  - Rule [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) (today): **When** the canvas is opened for something, **the system shall** keep what it needs to draw a frame — its kind, its handle, the version being read, the page it was opened for and whether it came from a list — and **shall not** check that a record with that handle exists or that the person may read it; the panel asks for the record when it draws, and says on screen which of a failed read, a read still running, or a record that is not there it got.
+
+## 4. People part way through
+
+None: no part-way state reaches this action.
+
+
+## 5. Step kinds and triggers it reaches
+
+Kinds that run this action:
+
+- Request (kind.canvas.request): the Request kind on Canvas kinds. Home: [kind.canvas.request](../part-1-chat/kinds-canvas.md).
+- a request being put together, opened beside the conversation (kind.chat-artifact.request): the a request being put together, opened beside the conversation kind on What a card under a reply leads to. Home: [kind.chat-artifact.request](../part-1-chat/kinds-chat-artifact.md).
+
+Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
+
+- canvas.l.request-draft: Request (kind.canvas.request).
+
+## 6. History rows it writes
+
+- [canvas.history.none](../part-1-chat/canvas/00-about.md): none: not one of the six writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone. Copies: n/a: no history row is written, so no field is copied into one. Name readable after the target is deleted: n/a: no history row is written, so there is no copied name to read back. Kept for: n/a: nothing is kept; see the keep rule below.
+
+## 7. Other cases
+
+- **changed-while-open**: n/a, a request draft lives in a browser store with no persist and one writer per visit, the intake flow in the conversation beside it, and the frame keeps only the handle (canvas.r.the-frame-never-checks-what-it-points-at) — so there is no second writer anywhere outside this page that could change the draft under an open canvas, and no stored row for one to change. This is where the request canvas parts company with the playbook canvas beside it, whose panel hands a real record to a real editor (canvas.open-playbook.k.changed-while-open). Nothing can start this action at all since LB-99, which is feat.chat-flows.scope.the-intake-flow-has-no-door.
+- **copy**: n/a, a canvas is never copied, and a draft is never copied either; nothing writes a second draft from an existing one.
+- **input-while-busy**: n/a, nothing leaves the browser on either side of this one. The request panel imports two zustand stores and no data hook (`fe:clavia/intake/RequestArtifact.tsx:21 "const st = useDraftStore((s) => s.drafts[draftId])"`), the open itself is one write of the frame, and the conversation it sits beside calls no model (`fe:clavia/chat/chatStore.ts:30 "There is no model behind this"`) — so there is no call to be busy during. What a person does while a turn is playing out on its display timer is the conversation's, under chat-thread.ask.r.one-typed-message-at-a-time.
+- **outside**: [canvas.open-request.x.a-request-conversation-opens-its-own-draft](../part-1-chat/canvas/open-request.md). Given draft D1 exists with a conversation `rq-ses-D1` against it, which only the maker LB-99 left with no caller can produce (feat.chat-flows.scope.the-intake-flow-has-no-door). When the conversation opens. Then D1 is in the canvas beside the conversation before Ana has typed anything; nothing Ana clicked opened it: the conversation's own id is what chose the draft.
+- **same-time**: [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
+- **time**: n/a, the canvas opens as the page draws and nothing about it is timed.
+- **who-may**: [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
+
+## 8. Where the screen says something else
+
+- screen.thread-screen.request-canvas shows: Your request takes shape here. As you talk, the details fill in: who it is with, the deal, the dates, and what legal still needs.. What really happens: true of the flow, and it is what the person sees for the whole of the first exchange because the canvas opens before the first turn. What it does not say is that none of it is stored: the draft and the conversation both live in the browser, so a reload loses the request that was taking shape and nothing says so (rule [canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here](../part-1-chat/canvas/open-request.md)).
+
+## 9. Rules on other pages that decide part of this
+
+- [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) · The frame keeps a handle, not a record (today).
+- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (today).
+- [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
+- [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
+
+## 10. Open questions on the way
+
+None.
+
+
+See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

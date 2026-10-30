@@ -22,7 +22,23 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** What a request still lacks is now worked out by legal-request.legal-intake-update-draft as the assistant fills a draft, and no button checks again. This automation remains saved but unreachable, and its rules are kept as removed history.
+**Nothing here was deleted; the detail check simply has nobody left to call it.** The workflow file
+this page quotes throughout is still in the repo, and the version it declares live
+(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:25 "workflowVersion"`) is the same
+1 the file name carries, so every quote below still lands on the definition it was read from. The
+three starts it had are gone from the frontend: the
+two menu controls were not rewritten, and the create run that called it is retired with it
+(`fe:data/automationTypes.ts:33 "The five retired intake automations"`). Intake's writes now go to
+the Legal set (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), where
+`legal_request.missing` and `legal_request.ready` are the fields that carry what is still wanted.
+
+Read `status: removed` as **no screen and no run reaches this check now**. That matters for one rule
+in particular: this run never resolved who was calling it, which was an open hole. It was not closed;
+it was stranded, because the control that reached it is no longer on any screen. Which is a different
+claim from "fixed", and the difference is why this page is kept.
+
+What works out what a request still lacks now is legal-request.legal-intake-update-draft, as the
+assistant fills a draft, and no button checks again.
 
 Each request type has its own checklist of details legal must have before the work starts, kept in the workspace's settings. This run reads that checklist, tests the request against the ones it knows how to test, and stores the labels it still does not have. The create automation calls it once; a lawyer calls it again from the request menu or from Check again beside "What legal still needs".
 
@@ -46,7 +62,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
-  - fe:clavia/intake/RequestPage.tsx:917 "<li key={label}>{label}</li>"
+  - fe:clavia/intake/RequestPage.tsx:1443 "<li key={label}>{label}</li>"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:774 "Store the missing details on the request"
 ```
 
@@ -125,8 +141,26 @@ sources:
   - pm:answers.md:19 "leave the stored list alone when nothing could be checked, and say on screen that nothing was checked"
 ```
 
-#### obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor · This one run never asks who is calling it
-**If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, and nothing outside it supplies one: the app that calls an intake run passes no actor of its own at all, so there is no acting member for the run to be refused against.
+#### obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others · This run resolves who is calling it and refuses a stranger
+**If** a caller who may not touch the request calls this run on it, **then the system shall** refuse and write nothing, resolving the acting member first exactly as the other four intake automations do.
+
+```rule
+id: obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others
+ears: unwanted
+uses: [obj-lb-request.c.may-touch]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request.lb-intake-check-details.x.the-guesser-is-refused]
+proofs: []
+sources:
+  - pm:answers.md:38 "gate it like the others, and refuse a caller who may not touch the request"
+```
+
+#### obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor · Today this one run never asks who is calling it
+**If** somebody who may not touch a request calls this run on it, **then the system shall** read that request and write to it anyway, because this is the one intake automation whose saved definition holds no call to the actor-resolving automation, and nothing outside it supplies one: the app that calls an intake run passes no actor of its own at all, so there is no acting member for the run to be refused against. obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others is what must replace this.
 
 ```rule
 id: obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor
@@ -136,7 +170,7 @@ cases: []
 states: []
 status: removed
 decision: none
-questions: [q.obj-lb-request-check-details-gate]
+questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.guesser-can-run-it]
 proofs: []
 sources:
@@ -225,6 +259,21 @@ proof: none
 ```
 
 ```example
+id: obj-lb-request.lb-intake-check-details.x.the-guesser-is-refused
+rules: [obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others]
+case: who-may
+states: []
+given:
+  - actor.link-guesser is signed in as a requester and did not submit RQ-1052
+when: the guesser calls this run on RQ-1052
+then:
+  - the run resolves the acting member, finds they may not touch RQ-1052, and refuses
+  - no missing details are written, and RQ-1052 is unchanged
+  - the same caller is refused by all five intake automations rather than four of them
+proof: none
+```
+
+```example
 id: obj-lb-request.lb-intake-check-details.x.guesser-can-run-it
 rules: [obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor]
 case: who-may
@@ -253,7 +302,7 @@ None: this run records what legal is waiting for in words, and never writes whic
 | obj-lb-request.lb-intake-check-details.k.same-time | same-time | n/a: the run reads and writes one list on one request, and two runs in a row leave the same list |
 | obj-lb-request.lb-intake-check-details.k.copy | copy | n/a: a request is never copied, so a checklist result is never copied either |
 | obj-lb-request.lb-intake-check-details.k.outside | outside | obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose |
-| obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.runs-without-resolving-the-actor |
+| obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others |
 | obj-lb-request.lb-intake-check-details.k.time | time | obj-lb-request.lb-intake-check-details.x.when-it-is-needed |
 | obj-lb-request.lb-intake-check-details.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
 | obj-lb-request.lb-intake-check-details.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
@@ -276,8 +325,8 @@ recommended: gate it like the others, and refuse a caller who may not touch the 
 default_if_no_answer: gate it like the others, and refuse a caller who may not touch the request
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: gate it like the others, and refuse a caller who may not touch the request (pm:answers.md:38 "gate it like the others, and refuse a caller who may not touch the request")
 ```
 
 ```question

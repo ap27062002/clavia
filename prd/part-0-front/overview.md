@@ -12,6 +12,11 @@ Legal Brain is the legal team's front door and workbench. Anyone in the company 
 
 Two lines of that paragraph are promises the code has still to keep: an ask raised in the conversation is not stored anywhere yet, and the drafts on a request wait on file storage. Both are written where they belong, on the feature pages of part-4-requests, rather than smoothed over here.
 
+## What this release ships with
+**Intake reads how it behaves out of Settings — which rule routes a request, whether a version needs an approval, who signs for our side — and in this release every one of those rules is switched off.** Only the fallback applies to each: a new request arrives with nobody on it and three working days to run, no approval is ever asked for, and an envelope goes to the fallback signer through DocuSign. Legal approvals are being built, in phase 2 and not now. This is the configuration that ships and not a simplification for writing it down, under [dec.2026-10-30.part-1-ships-with-the-rules-switched-off](../decisions/dec.2026-10-30.part-1-ships-with-the-rules-switched-off.md), and it is said here because it frames every page that follows: read any of them as describing a workspace with its rules off.
+
+What it does not mean is that the decisions are hard-coded. Each one is still asked of Settings, so the day a rule is switched on the behaviour changes and the flow does not.
+
 ## The main flow
 An ask arrives on a **channel** and becomes a **request**; a **routing rule** decides who owns it, how much Clavia does alone and the soonest it may be due; legal works it through its **activity** thread and its **documents**; and the person who asked watches it on the **requester view**.
 
@@ -33,14 +38,17 @@ flowchart LR
 | feat.intake-triage | decide who owns a request and chase what is missing | full | in |
 | feat.intake-work | move a request along and keep everyone told | full | in |
 | feat.intake-requester-view | show the person who asked where their request stands | medium | in |
-| feat.intake-documents | keep the request's drafts and their versions | small | out |
+| feat.intake-documents | keep the request's drafts and their versions | small | in |
 
 The full list, with the parts left out, is on [features.md](features.md).
 
 ## What it is not
 | not doing | reason |
 |---|---|
-| a request's documents and their versions | out of scope this run: upload, Email with Outlook and Open in Word are all messages with nothing behind them |
 | routing rules and intake channels | they are Settings, and part-9-settings writes them; this run writes only the action that routes a request |
 | side-by-side version compare | out of scope: the compare dialog and its redline are in the code and nothing imports either one |
-| Chat, Playbooks, Templates, Agents, Vault, Contracts and Projects | out of scope: this run wrote part-4-requests only |
+| Playbooks, Agents, Vault, Contracts and Projects | out of scope: no page is written for any of them |
+
+**Documents came back into scope on 2026-10-30** and are no longer in the table above. `dec.2026-10-30.intake-documents-back-in` reversed `dec.2026-10-28.intake-documents-out` and sets out why; it is not restated here. What a reader of this page needs is the consequence: the seven document action pages are **owed and not yet written**, which is a gap rather than a scope decision.
+
+**Chat, Templates and Settings are no longer out either.** `part-1-chat` holds the Chat part in full, and `part-3-templates` and `part-9-settings` were opened by the re-point with a thing page, a kinds page and a feature page each. `part-2-playbooks`, `part-5-agents`, `part-6-vault`, `part-7-contracts` and `part-8-projects` hold no pages.

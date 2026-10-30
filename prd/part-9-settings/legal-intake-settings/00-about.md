@@ -3,7 +3,7 @@ id: legal-intake-settings
 kind: thing
 title: Intake settings
 part: part-9-settings
-features: []
+features: [feat.settings-intake]
 stored_as: legal_intake_settings
 parent: none
 held_by: []
@@ -15,55 +15,102 @@ old_ids: []
 # Intake settings
 
 ## 1. What it is
-The one settings record Intake reads: whether an ask is acknowledged and in what words, what Clavia does with an ask, working days and holidays, the default due date, what each request type must say, signing, and the counter that numbers requests. The Clavia Settings window reads and saves it through `Legal Intake | Settings`; the Settings screens in the app only read it today (`fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now"`).
+One row that holds how Intake behaves for the whole workspace: what Clavia does with an ask, which days count as working days, how long a request is due in, what each request type must carry before it goes to legal, and the number the next request will be given.
 
-`Legal Intake | Create Request` takes each new request's number from this row's counter and moves the counter on, which is why its page, legal-intake-settings.legal-intake-create-request, is under this thing. `Legal Intake | Settings`, the other writer, has no caller in the app and is listed as not written.
+It is one record, not a list: every reader asks for the row keyed `default` and takes the first one. Twenty-two columns are declared on it, and they fall into three groups. Six are read by the automations and really decide what Intake does — the working-day arithmetic, the default due days, the details per type, the currency, the counter and the settings window. Three more are read by one read-only screen and by no automation. The remaining nine are read by nothing at all, and two of those are free-shape objects whose contents cannot be read off the code; section 13 and section 14 are where that is set down.
+
+This page opens `part-9-settings`. [feature-settings-intake.md](../feature-settings-intake.md) is the part's one feature, at a depth nobody has settled yet under q.settings-depth on [features.md](../../part-0-front/features.md); there is no screens page, and there cannot honestly be one until a run reads the Settings screens off the files, because the inventory holds no control for any of them. So this page, that feature and the two action pages beside it are the whole of the part so far.
 
 ## 2. Fields
-The store declares 22 fields, every one optional.
+The store declares 22 fields, every one of them optional. The Clavia Settings window reads and saves the row through `Legal Intake | Settings`; the Settings screens in the app only read it today.
 
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-intake-settings.f.automation-ids | automation ids | `automationIds` | json | no | no | q.legal-intake-settings-free-json | the automations Intake calls, by id; the store declares no keys | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:52 "automationIds" |
-| legal-intake-settings.f.key | key | `key` | text | no | no | n/a: the row's own handle, not a pointer | the handle the one row is found by | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:57 "key" |
-| legal-intake-settings.f.ack | acknowledge | `ack` | bool | no | no | n/a: not an id | true sends the person who asked an acknowledgement | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:65 "ack" |
-| legal-intake-settings.f.ack-text | acknowledgement text | `ackText` | text | no | no | n/a: not an id | the words of the acknowledgement | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:71 "ackText" |
-| legal-intake-settings.f.split | split asks | `split` | bool | no | no | n/a: not an id | true lets Clavia make two requests from one message that asks two things | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:77 "split" |
-| legal-intake-settings.f.ignore | ignore non-asks | `ignore` | bool | no | no | n/a: not an id | true lets Clavia leave a message that asks nothing | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:83 "ignore" |
-| legal-intake-settings.f.ask | ask for missing details | `ask` | bool | no | no | n/a: not an id | true lets Clavia ask the person who asked for what is missing | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:89 "ask" |
-| legal-intake-settings.f.updates | status updates | `updates` | json | no | no | n/a: keys are picked, waiting and done, three switches, none an id | which status moves the person who asked is told about | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:95 "updates" |
-| legal-intake-settings.f.who-may-ask | who may ask | `whoMayAsk` | text | no | no | n/a: not an id | who may send legal an ask | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:111 "whoMayAsk" |
-| legal-intake-settings.f.cutoff | cutoff | `cutoff` | text | no | no | n/a: not an id | the cutoff time of day, as HH:MM, that due dates are counted against | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:118 "cutoff" |
-| legal-intake-settings.f.timezone | timezone | `timezone` | text | no | no | n/a: not an id | the time zone the cutoff and working days are read in | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:125 "timezone" |
-| legal-intake-settings.f.working-days | working days | `workingDays` | list | no | no | n/a: day names, not ids | the days legal works | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:132 "workingDays" |
-| legal-intake-settings.f.holidays | holidays | `holidays` | list | no | no | n/a: dates, not ids | the days legal does not work | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:139 "holidays" |
-| legal-intake-settings.f.currency | currency | `currency` | text | no | no | n/a: not an id | the currency amounts are shown in | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:146 "currency" |
-| legal-intake-settings.f.next-number | next request number | `nextNumber` | number | no | no | n/a: a counter, not an id | the number the next request is given; submitting a request moves it on by one | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:153 "nextNumber" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1129 "INCREMENT" |
-| legal-intake-settings.f.default-due-in | default due in working days | `defaultDueIn` | number | no | no | n/a: not an id | how many working days a request gets when nothing else sets its due date | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:159 "defaultDueIn" |
-| legal-intake-settings.f.details-by-type | details per type | `detailsByType` | json | no | no | n/a: keys are type and fields, a request type and a list of field names, none an id | what each request type must say before it can go to legal | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:165 "detailsByType" |
-| legal-intake-settings.f.signing | signing | `signing` | json | no | no | q.legal-intake-settings-free-json | how signing is set up; the store declares no keys. See legal-intake-settings.conflict.signing-name | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:185 "signing" |
-| legal-intake-settings.f.channels | channels | `channels` | json | no | no | q.legal-intake-settings-free-json | which channels asks arrive on; the store declares no keys | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:190 "channels" |
-| legal-intake-settings.f.company | company name | `company` | text | no | no | n/a: not an id | the company's own name, as documents and messages use it | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:195 "company" |
-| legal-intake-settings.f.portal-base-url | portal base URL | `portalBaseUrl` | text | no | no | n/a: an address, not an id | the address the page for the person who asked is reached at | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:202 "portalBaseUrl" |
-| legal-intake-settings.f.design | settings window | `design` | json | no | no | q.legal-intake-settings-free-json | what the Clavia Settings window shows; the store declares no keys | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:209 "design" |
+| legal-intake-settings.f.automation-ids | automation ids | `automationIds` | json | no | no | n/a: keys are a short name for each automation another automation needs to call, and every value is an automation id, which is a platform entity and not a thing of this book | a map from a short name to the id of another automation, so one automation can call another without the id being written into it. `add_doc` is the automation `Legal Intake \| Create Request` calls once per attachment and once per template picked; `doc_api` is the one every document automation calls to make or change the editable doc | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:52 "automationIds" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:2001 "automationIds.add_doc" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:1209 "automationIds.doc_api" |
+| legal-intake-settings.f.key | key | `key` | text | no | no | n/a: it is this record's own key, not a pointer | the row's own unique key. There is meant to be one row and it is keyed `default`, which is what every reader filters on; see legal-intake-settings.r.one-row-keyed-default | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:57 "key" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:63 "uniqueKey" |
+| legal-intake-settings.f.ack | acknowledge | `ack` | bool | no | no | n/a: not an id | true means Clavia answers an ask in the thread or the email it arrived in, to say it has been seen. The Channels screen shows it; no automation reads it, so switching it has no effect on anything that runs. legal-intake-settings.conflict.switches-reach-nothing names that | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:65 "ack" · fe:clavia/settings/ChannelsPage.tsx:44 "const shown = readChannels(workspace)" |
+| legal-intake-settings.f.ack-text | acknowledgement text | `ackText` | text | no | no | n/a: not an id | the words of that acknowledgement, kept as a text area. Three placeholders may stand in it and are carried through as written: the requester's first name, the request's number and the link to their own view of it. The Channels screen shows it; no automation reads it | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:71 "ackText" · fe:data/intakeRecords.ts:1889 "export const ACK_PLACEHOLDERS: [string, string][] = [" |
+| legal-intake-settings.f.split | split asks | `split` | bool | no | no | n/a: not an id | declared to say whether one message holding several asks becomes several requests. Nothing reads it, and nothing will: dec.2026-10-27.pm-is-the-reference carries the PM's answer that three asks in one message go into one request and that splitting is not a thing the product does. legal-intake-settings.conflict.the-split-switch-was-decided-away names it | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:77 "split" · pm:answers.md:53 "splitting is not a thing the product does" |
+| legal-intake-settings.f.ignore | ignore non-asks | `ignore` | bool | no | no | n/a: not an id | declared to say whether a message that is not an ask is left alone rather than turned into a request. Nothing reads it and nothing writes it | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:83 "ignore" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:85 "Ignore non-asks" |
+| legal-intake-settings.f.ask | ask for missing details | `ask` | bool | no | no | n/a: not an id | declared to say whether Clavia asks in the thread for what a request is still missing. Nothing reads it, and it is not made harmless by the run doing the asking itself: the measuring happens in one branch only, which the note under this table sets out | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:89 "ask" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:91 "Ask for missing details" |
+| legal-intake-settings.f.updates | status updates | `updates` | json | no | no | n/a: keys are picked, waiting and done, and all three hold a true or a false, not an id | three switches for which status changes the person who asked hears about: picked up, waiting on them, and done. The Channels screen shows all three; no automation reads any of them | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:95 "updates" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:100 "picked" |
+| legal-intake-settings.f.who-may-ask | who may ask | `whoMayAsk` | text | no | yes | n/a: not an id | declared to say who in the business may ask legal, as one text value. Nothing reads it and nothing writes it, so what it holds cannot be read off the code: it could be a single policy word or it could name the people allowed to ask. It is marked personal on the cautious side, because the mark is cheap to carry and expensive to have missed. What belongs in it went to the developers with the other eight unread columns on 2026-10-30 (q.legal-intake-settings-unread-columns), so this page says what the column holds — one text value, written by nothing, read by nothing — and nothing about what it ought to hold | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:111 "whoMayAsk" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:113 "Who may ask" |
+| legal-intake-settings.f.cutoff | cutoff | `cutoff` | text | no | no | n/a: not an id | the time of day, as hours and minutes, after which an ask is treated as having arrived on the next working day. The working-day arithmetic reads it and falls back to 17:00 when the column is empty or cannot be read as a time | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:118 "cutoff" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "String cutoff = str(st.cutoff) ?: '17:00'" |
+| legal-intake-settings.f.timezone | timezone | `timezone` | text | no | no | n/a: not an id | which timezone the cutoff, the working days and the end-of-day due time are all read in. The arithmetic falls back to Asia/Kolkata when the column is empty, and to UTC when the value is not a timezone it knows | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:125 "timezone" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')" |
+| legal-intake-settings.f.working-days | working days | `workingDays` | list | no | no | n/a: not an id | which days of the week count as working days, each as a day name whose first three letters are read. The arithmetic falls back to Monday through Friday when the list is empty | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:132 "workingDays" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) }" |
+| legal-intake-settings.f.holidays | holidays | `holidays` | list | no | no | n/a: not an id | dates that are not working days, each as a plain date. A date in this list is skipped when a due date is counted out, the same as a day of the week that is not a working day | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:139 "holidays" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Set hol = asList(st.holidays).collect { str(it) } as Set" |
+| legal-intake-settings.f.currency | currency | `currency` | text | no | no | n/a: not an id | which currency a deal's value is read in when the ask itself names none. The create run falls back to this column, and then to GBP when it is empty too | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:146 "currency" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "str(deal.currency) ?: str(st.currency) ?: 'GBP'" |
+| legal-intake-settings.f.next-number | next request number | `nextNumber` | number | no | no | n/a: not an id | the number the next request will be given: a request's handle is `RQ-` and this number. **It is a stored counter, not a count of what exists.** Before a request is written, the create run raises this column by one with a compare-and-set guarded on the value it had just read, retries up to three times if another run got there first, and gives the request the number its own claim returned. So the number is never worked out from the highest number still stored, and a request being deleted never puts its number back in the pool | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:153 "nextNumber" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1130 "properties.nextNumber" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "String number = 'RQ-' + next" |
+| legal-intake-settings.f.default-due-in | default due in working days | `defaultDueIn` | number | no | no | n/a: not an id | how many working days a request is due in when the routing rule that fitted names no number of its own. The create run falls back to this column, and then to five working days when it is empty | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:159 "defaultDueIn" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "(st.defaultDueIn instanceof Number) ? st.defaultDueIn as int : 5" |
+| legal-intake-settings.f.details-by-type | details per type | `detailsByType` | list | no | no | n/a: a row names a request type by its label, not a record by its id | one row per request type, each naming that type's label and the labels of the details a request of that type must carry. The create run reads the row whose type matches, and falls back to a list written into the automation when the workspace has written none for that type. Three of the labels block a submission outright rather than only being listed as missing. It reads this column in one branch only — see the note under this table | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:165 "detailsByType" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:963 "Map hit = asList(st.detailsByType).collect { asMap(it) }.find { str(it.type) == type }" |
+| legal-intake-settings.f.signing | signing | `signing` | json | no | no | q.legal-intake-settings-free-shape-objects: no key is declared inside the column and nothing reads or writes it, so whether anything in it is an id cannot be read | declared as a free-shape object titled Signing, with no keys declared inside it. Nothing in the app and nothing in any automation reads it or writes it, so what belongs in it is not readable. What it is meant to hold was deferred to the Settings chapter on 2026-10-30 (q.legal-intake-settings-free-shape-objects), and until that chapter settles it this meaning says only that the column cannot be read | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:185 "signing" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:188 "additionalProperties" |
+| legal-intake-settings.f.channels | channels | `channels` | json | no | no | q.legal-intake-settings-free-shape-objects: no key is declared inside the column and nothing reads or writes it, so whether anything in it is an id cannot be read | declared as a free-shape object titled Channels, with no keys declared inside it. Nothing reads it or writes it. The Channels screen's own name is no guide: that screen reads the acknowledgement and the update switches off the row's top-level columns and the connectors from their own record, and never opens this column | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:190 "channels" · fe:data/intakeRecords.ts:1861 "which this screen does not touch and" |
+| legal-intake-settings.f.company | company name | `company` | text | no | no | n/a: not an id | declared for the workspace's own company name, which a template's wording or an outgoing message would need. Nothing reads it and nothing writes it | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:195 "company" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:197 "Company name" |
+| legal-intake-settings.f.portal-base-url | portal base URL | `portalBaseUrl` | text | no | no | n/a: not an id | declared for the address a requester's own view of their request is reached at, which is what a link sent to them would be built from. Nothing reads it and nothing writes it, so nothing builds such a link | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:202 "portalBaseUrl" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:204 "Portal base URL" |
+| legal-intake-settings.f.design | settings window | `design` | json | no | no | n/a: keys are settings, signRules and apRules, and none of them is an id; a routing rule inside the settings part is a shape held in this column and names a member by name, not a row of another record by id | what the settings window keeps, in three named parts: `settings`, `signRules` and `apRules`. It is the only column anything writes, and the title undersells it badly: the create run reads the ordered routing rules, the fallback rule and the member list out of the `settings` part and routes every request with them, falling back to lists written into the automation when the part is empty. So the rules that decide who owns a request are read out of a settings-window blob by the create run, while a routing rule record of its own exists, is what the Routing rules screen reads, and is what the newer `Legal Intake \| Route Request` reads when the gated create calls it after the create run; legal-intake-settings.conflict.routing-rules-live-in-two-places names that. **The record won.** dec.2026-10-30.the-routing-rule-record-is-the-rules settled on 2026-10-30 that the routing-rule record is the rules and this column's copy of them comes out, so the `settings` part's routing half is owed a removal and the create run is owed a read of the record. The other two parts, `signRules` and `apRules`, are not covered by that decision and nothing reads either of them | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:209 "design" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:211 "Settings window" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Map w = asMap(asMap(st.design).settings)" |
+
+**A correction about the checklist, because an earlier reading of this page overstated it.** It said
+the create run works out what a request is still missing from the details per type every time. It
+does not. The reading of this column, and the writing of the two columns that hold the answer, sit
+inside the branch for a draft being sent to legal
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1658 "Submitting a draft?"`), and
+that branch is taken only when the caller named an existing draft or the chat one was built in
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1651 "{{ n_id.outputs.result.asked }}"`).
+A request that arrives any other way — typed into the form, entered by hand, or carried in from a
+channel such as email or Slack — is built by the other branch
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Map req = [number: number, title: title ?: 'Untitled request'"`),
+which names neither column. Such a request is never measured against its type's checklist at all,
+and the two columns are left absent rather than empty.
+
+**And the draft branch stores a verdict rather than the measurement.** Having worked the list out, it
+writes two constants over it
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1704 "set.missing = []"`,
+`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1704 "set.ready = true"`), because
+by that point the blocking labels have already stopped the run. So no request this automation writes
+ever carries a non-empty missing list. `f.a-request-is-only-measured-when-it-was-a-draft` in
+`prd-work/findings.md` is the row for the developers; it is a gap in the code and not a thing the PM
+has ruled on, so no rule here claims otherwise.
+
+**The nine columns nothing reads, and who holds the choice about them.** On 2026-10-30 the PM handed
+this to the developers rather than answering it: `pm:answers.md:76 "the developers' call, whether each of the nine is built or taken off the screen"`.
+So the whole of what this book says about the nine is what each one holds and that nothing reads it —
+the meaning cells above, one per column — and **no rule here asserts an outcome.** There is no rule to
+find: a rule would say what the system shall do, the PM declined to choose, and minting one would be
+a guess wearing a rule's clothes. The PM's own words for that are
+`pm:answers.md:76 "The PM delegated with that in front of them, so the book says what each column holds and that nothing reads it, and asserts no outcome"`.
+
+The choice space is theirs, in their words: whether each of the nine **is built** — an automation
+starts reading it — **or is taken off the screen**. The two are not symmetrical, which is the one
+fact to carry into that choice. Five of the nine are on display:
+`pm:answers.md:76 "five of the nine are drawn on the Channels screen as though they govern what Clavia does with every ask"`
+— `pm:answers.md:76 "the acknowledgement, its words and the three update switches"` — and
+`pm:answers.md:76 "no automation reads any of them, so an admin can set them, believe them, and be wrong about what the product does"`.
+The other four are not on display at all:
+`pm:answers.md:76 "The remaining four (ignore non-asks, ask for missing details, who may ask, and the rest) are read by nothing and shown nowhere"`.
+
+That distinction was put to the PM before they delegated, and it is written here so that the
+delegation cannot later be read as the distinction never having been put:
+`pm:answers.md:76 "Recorded with what was put to the PM first, because this is a one-way door"`.
+legal-intake-settings.conflict.switches-reach-nothing is the row that holds the display half, and
+q.legal-intake-settings-unread-columns carries the record of the handover.
 
 ## 3. States
-None: the one row has no status field.
+None: the settings row holds no state. Nothing switches it on or off, nothing archives it and nothing deletes it; it exists or the automation that reads it refuses, which is legal-intake-settings.r.one-row-keyed-default.
 
 ## 4. Part-way states
-None: the settings row holds nobody part way through anything.
+None: the settings row holds nobody part way through anything. The one thing on it that moves, the request-number counter, is raised and read inside a single run.
 
 ## 5. Part-way things that reach it
-None: no link carries a wait into the settings row.
+None: no link carries a wait from another thing into the settings row.
 
 ## 6. Links it stores
-None: the store declares no key on this row. Whether `automationIds`, `signing`, `channels` or `design` hold ids of other records is q.legal-intake-settings-free-json.
+None: the settings row stores no id of another record of this book. Two columns hold values that look like ids and are not. `automationIds` holds the ids of other automations, which are platform entities and not things of this book. A row of `detailsByType` names a request type by its label, so it points at a kind and not at a row; the labels it uses are the stored values on [kinds-legal-request-type.md](../../part-4-requests/kinds-legal-request-type.md).
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Submit a request to legal](../../answers/legal-intake-settings-legal-intake-create-request.md).
+**What happens when someone acts on it:** [Submit a request](../../answers/legal-intake-settings-legal-intake-create-request.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -73,8 +120,6 @@ Nothing on another thing reaches it.
 
 | started by | runs | full answer |
 |---|---|---|
-| the Comparison kind on Legal document kinds (`kind.legal-document-kind.comparison`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| the Document kind on Legal document kinds (`kind.legal-document-kind.document`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the Clavia, end to end kind on Who handles a legal request (`kind.legal-request-handling.ai`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the Clavia first, then a lawyer kind on Who handles a legal request (`kind.legal-request-handling.ai-then-lawyer`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the A lawyer kind on Who handles a legal request (`kind.legal-request-handling.lawyer`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
@@ -105,19 +150,50 @@ Nothing on another thing reaches it.
 | the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| the Addendum kind on Legal template kinds (`kind.legal-template-kind.addendum`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| the Agreement kind on Legal template kinds (`kind.legal-template-kind.agreement`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| the Letter kind on Legal template kinds (`kind.legal-template-kind.letter`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| the Order form kind on Legal template kinds (`kind.legal-template-kind.order-form`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | Clavia (agent) (`actor.clavia`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 
 <!-- made by build.py: end -->
 
 ## 8. Conditions
-None: no rule about the settings row shares a test.
+None: no test on this row is shared by two or more rules. The one rule below carries its own test in its sentence.
 
 ## 9. Always-true rules
-None: the rules about the settings row are on legal-intake-settings.legal-intake-create-request, the one action that writes it.
+
+#### legal-intake-settings.r.one-row-keyed-default · There is one settings row, keyed default, and a run with no row refuses
+**The system shall** keep the workspace's Intake settings as one record keyed `default`, **shall** have every reader ask for that one row, and **shall** refuse a settings run outright, writing nothing, when no such record exists.
+
+```rule
+id: legal-intake-settings.r.one-row-keyed-default
+ears: ubiquitous
+uses: [legal-intake-settings.f.key]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [legal-intake-settings.x.no-settings-row]
+proofs: []
+sources:
+  - be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record"
+  - be:entities/ENTITY_TYPE/legal_intake_settings_0.json:63 "uniqueKey"
+  - be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json:247 "no settings record (legal_seed.py writes it)"
+  - fe:data/intakeRecords.ts:1614 "value: 'default'"
+```
+
+```example
+id: legal-intake-settings.x.no-settings-row
+rules: [legal-intake-settings.r.one-row-keyed-default]
+case: outside
+states: []
+given:
+  - a workspace whose settings record has never been written
+when: somebody opens the settings window and asks it to save a part
+then:
+  - the run refuses and writes nothing, and its own words say there is no settings record
+  - the window is given an empty set of parts back rather than a half-made one
+  - a create run in the same workspace falls back on every default written into it: five working days, Monday through Friday, a cutoff of 17:00, Asia/Kolkata, GBP, and a first request number of 1001
+proof: none
+```
 
 ## 10. Actions
 | verb | action | source |
@@ -132,32 +208,80 @@ None: the rules about the settings row are on legal-intake-settings.legal-intake
 | merge | n/a: there is one row, so nothing to merge | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 | submit a request | legal-intake-settings.legal-intake-create-request | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:369 "Legal Intake \| Create Request" |
 
+**Why this action's page sits in this folder.** `Legal Intake | Create Request` never inserts a settings row — it searches for the row keyed `default` and updates it — so the create verb above is the seed's and not its. It is filed here because it is the only automation that ever raises the request-number counter.
+
+**Claiming the next number is not a verb of its own.** An earlier draft of this table gave it a row, and that was wrong: the number is something the run touches on the way through, which belongs with the fields it writes and the rows it ripples, not with its name. What the allocation actually does — claim the stored counter, raise it, and never work the number out from the requests that exist — is legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter, and that rule is its one home.
+
+**The save has no row at all.** The settings window's own save writes the `design` column and nothing else, and nothing calls it, so the screens that read the acknowledgement, the update switches and the details per type are read-only in both senses: no control on them writes, and a save through that automation would look saved and change nothing those readers read.
+
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-intake-settings.history.none | legal-intake-settings.legal-intake-create-request | none about the settings row: moving the counter on writes no line of its own, and the lines a submission writes are the request's (legal-request.history.thread). The store marks the object auditable, and what the platform's own audit keeps is not read here | none | n/a: nothing is copied | n/a: nothing is written | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:224 "auditable" |
+| legal-intake-settings.history.none | legal-intake-settings.legal-intake-create-request | n/a: neither write to this row leaves a record of itself. The create run writes one activity row, and that row is about the request it made and never names the counter it raised; the uncalled save writes the design column and writes nothing beside it. The object is marked auditable, so the platform keeps its own trail of writes to it, and this book defines no history record for the settings row | n/a: nothing is copied off this row onto any record, because no record of a change to it is written | n/a: nothing on this row names a person whose name could become unreadable, and the one column that might name people, legal-intake-settings.f.who-may-ask, is written by nothing | n/a: whatever the platform's own trail keeps is kept on the platform's terms, which this book does not set | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:224 "auditable" · be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json:247 "design[part] = p.value" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-intake-settings.keep.one-row | The one settings row stays for as long as the app does; no automation in the export deletes it. It holds no personal value. | n/a: no duty names the settings row | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
+| legal-intake-settings.keep.with-the-workspace | The settings row is kept for as long as the workspace: nothing sweeps it away on a timer, nothing deletes it, and no column on it is cleared once it has been written. Nothing on it is masked, under dec.2026-10-29.nothing-is-masked-access-is-the-protection, and almost nothing on it is about a person at all: twenty-one of its twenty-two columns hold how Intake behaves, not who anybody is. The exception is legal-intake-settings.f.who-may-ask, which is written by nothing today, so what it would hold cannot be read off the code: it could be a policy word or it could name people. That went to the developers on 2026-10-30 with the other unread columns (q.legal-intake-settings-unread-columns). This row therefore keeps the cautious personal mark and states the consequence rather than a plan: if what they build names people, an erase for that column is owed and this row is rewritten with it. The request-number counter is the one value a reader should not expect to be able to walk back: it only ever goes up, so what numbers were handed out before cannot be recovered from it. | n/a: no duty on the goals page names the settings row; duty.intake-keep-request names a request and its activity thread | pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:17 "The one settings record" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| legal-intake-settings.conflict.signing-name | a document's `signing` is a map with a state and an envelope id | the settings row's `signing` declares no keys, so the same stored name may hold a different shape on the two records | q.legal-intake-settings-free-json | be:entities/ENTITY_TYPE/legal_document_4.json:110 "signing" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:185 "signing" |
+| legal-intake-settings.conflict.switches-reach-nothing | the Channels screen shows an acknowledgement switch, the words it sends, and three switches for which status changes the requester hears about, laid out as the five steps every ask goes through, so a reader takes them for what governs Clavia's behaviour | no automation reads any of the five. The create run acknowledges, works out what is missing and routes without ever opening them, and the row also carries three more switches and a who-may-ask column that nothing reads at all. The screen itself says it is read-only and why, so nobody can even change them to find out | handed to the developers on 2026-10-30, with this gap in front of them: q.legal-intake-settings-unread-columns records the handover and what was put first, pm:answers.md:76 "no automation reads any of them, so an admin can set them, believe them, and be wrong about what the product does". The book asserts no outcome, so this row stands as read and the choice — build each one or take it off the screen — is theirs | fe:clavia/settings/ChannelsPage.tsx:5 "READ-ONLY for now" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:65 "ack" |
+| legal-intake-settings.conflict.routing-rules-live-in-two-places | there is a routing rule record of its own, and the Routing rules screen reads it in the order the rules are tried, so that record is where the rules a workspace maintains appear to live | the create run routes every request from the ordered rules, the fallback rule and the member list it reads out of the settings row's `design.settings` part, so the rules a person edits and the rules that decide who owns a request are two different stores, and the ones that run first sit inside a column titled Settings window. The split is now half closed rather than whole: `Legal Intake \| Route Request` is deployed and the gated create calls it straight after the create run, and it does read the routing-rule record (`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:858 "OBJ_lb_routing_rule"`), so a request is routed inline from the settings blob and then routed again from the record | settled: the senior lead ruled on 2026-10-30 that the routing-rule record is the rules, under dec.2026-10-30.the-routing-rule-record-is-the-rules, which overrides the deferral Apoorva had made to the Settings chapter. **Source a wins.** The record is where a workspace's rules live, the copy inside the settings window comes out, and the create run is owed a read of the record in rule order. The row stays because the create run still routes inline from the settings blob, so the split is live code until that half is taken out; the consequence Apoorva had accepted meanwhile, pm:answers.md:75 "an admin can edit the Routing rules screen and change nothing that routing does", is true today and is now an owed fix rather than an accepted cost. The free-shape half of her deferral was not put to him and is untouched, on legal-intake-settings.conflict.free-shape-objects | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Map w = asMap(asMap(st.design).settings)" · fe:data/intakeRecords.ts:1647 "object: ENTITY.routingRule," |
+| legal-intake-settings.conflict.the-split-switch-was-decided-away | the settings row declares a Split asks switch, which says splitting one message into several requests is something the workspace turns on or off | dec.2026-10-27.pm-is-the-reference carries the PM's answer of 2026-10-29 that three asks in one message go into one request and that splitting is not a thing the product does, so there is nothing for the switch to turn on. Nothing reads it either | q.legal-intake-settings-split-switch | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:79 "Split asks" · pm:answers.md:53 "splitting is not a thing the product does" |
+| legal-intake-settings.conflict.free-shape-objects | the row declares legal-intake-settings.f.signing and legal-intake-settings.f.channels as free-shape objects, each with no keys inside it, which says there is a shape the product meant to keep in each | nothing in the app and nothing in any automation reads or writes either one, so neither has a shape that can be read off the code. Writing a meaning for either would be inventing one. The `signing` name is not even its own: a document declares a `signing` of its own that is a map with a state and an envelope id in it, so one stored name carries two shapes across two records and only one of them is readable | deferred to the Settings chapter on 2026-10-30, paired with the routing-rules question so the two would be settled together there; q.legal-intake-settings-free-shape-objects carries the deferral. **The pair has since come apart.** The routing half was escalated and settled the same day by dec.2026-10-30.the-routing-rule-record-is-the-rules; this half was not put to the senior lead, so it stays with the chapter on its own and pm:answers.md:74 "The book guesses at neither" still holds. The deferral was then confirmed as it stands, with the break in front of the PM: pm:answers.md:90 "the deferral is confirmed as it stands on 2026-10-30" | be:entities/ENTITY_TYPE/legal_intake_settings_0.json:187 "Signing" · be:entities/ENTITY_TYPE/legal_intake_settings_0.json:192 "Channels" · be:entities/ENTITY_TYPE/legal_document_4.json:110 "signing" |
 
 ## 14. Open questions
 
 ```question
-id: q.legal-intake-settings-free-json
-blocks: [legal-intake-settings.f.automation-ids, legal-intake-settings.f.signing, legal-intake-settings.f.channels, legal-intake-settings.f.design, legal-intake-settings.conflict.signing-name]
-ask: Four maps on the settings row declare no keys: `automationIds`, `signing`, `channels` and `design`. Which hold ids of other records, and is the settings row's `signing` the same shape as a document's?
-options: [read `Legal Intake | Settings` once LB-103 re-exports it, write a link row for each id it stores, and give the settings `signing` its own name if its shape is not a document's (recommended); none of them holds an id of a record of this app, and `automationIds` holds platform automation ids only; leave them unread until the Settings part is written]
-recommended: read `Legal Intake | Settings` once LB-103 re-exports it, write a link row for each id it stores, and give the settings `signing` its own name if its shape is not a document's
-default_if_no_answer: read `Legal Intake | Settings` once LB-103 re-exports it, write a link row for each id it stores, and give the settings `signing` its own name if its shape is not a document's
+id: q.legal-intake-settings-unread-columns
+blocks: [legal-intake-settings.conflict.switches-reach-nothing, legal-intake-settings.f.ack, legal-intake-settings.f.ack-text, legal-intake-settings.f.updates, legal-intake-settings.f.ignore, legal-intake-settings.f.ask, legal-intake-settings.f.who-may-ask, legal-intake-settings.f.company, legal-intake-settings.f.portal-base-url, legal-intake-settings.keep.with-the-workspace]
+ask: Nine columns on the settings row are read by no automation. Five of them are shown on the Channels screen as though they govern what Clavia does with every ask — the acknowledgement, its words, and the three update switches — and four more are read by nothing at all: ignore non-asks, ask for missing details, who may ask, the company name and the portal address. Which of them does Intake have to honour, and what does who-may-ask hold? That last half matters beyond tidiness: it decides whether the column is marked personal.
+options: [all of them are honoured: the automations read each one, the acknowledgement and the updates stop being promises, and who-may-ask holds a role word such as anyone or only named requesters; the five on the Channels screen are honoured and the other four come off the row, so the screen stops showing what nothing reads; none are honoured for now: all nine come off the row, and the behaviour they describe is written into the automations where it already is]
+recommended: all of them are honoured: the automations read each one, the acknowledgement and the updates stop being promises, and who-may-ask holds a role word such as anyone or only named requesters
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the developers hold this — pm:answers.md:76 "the developers' call, whether each of the nine is built or taken off the screen". None of the three options was taken and this book asserts no outcome; there is no rule, because a rule would say what the system shall do and the PM declined to choose. What the book does instead is what the answer asked of it, pm:answers.md:76 "the book says what each column holds and that nothing reads it" — the nine meaning cells in the Fields table, and the note beneath it. What was put to the PM before they delegated is carried onto this row, so the delegation cannot be read as the distinction never having been put: pm:answers.md:76 "Recorded with what was put to the PM first, because this is a one-way door". The distinction is that the nine are not alike. Five are on display — pm:answers.md:76 "five of the nine are drawn on the Channels screen as though they govern what Clavia does with every ask", namely pm:answers.md:76 "the acknowledgement, its words and the three update switches" — and pm:answers.md:76 "no automation reads any of them, so an admin can set them, believe them, and be wrong about what the product does". The other four are invisible: pm:answers.md:76 "The remaining four (ignore non-asks, ask for missing details, who may ask, and the rest) are read by nothing and shown nowhere". The who-may-ask half, which decides whether that column is personal, went with the rest; the column keeps its cautious personal mark and legal-intake-settings.keep.with-the-workspace says what is owed if the developers build it as a list of people
+```
+
+```question
+id: q.legal-intake-settings-routing-rules-live-in-two-places
+blocks: [legal-intake-settings.conflict.routing-rules-live-in-two-places, legal-intake-settings.f.design]
+ask: The routing rules that decide who owns a request, how far Clavia goes on its own and when it is due are read out of the settings row's design.settings part. A routing rule record of its own also exists, and it is what the Routing rules screen reads. Which of the two is the rules?
+options: [the routing rule record is the rules: the create run reads it in order, and the copy inside the settings window goes; the settings window part is the rules, and the routing rule record goes, with the screen reading and writing the window part instead; the record is the rules and the window part becomes a cache the save keeps in step, so a reader of either sees the same rules]
+recommended: the routing rule record is the rules: the create run reads it in order, and the copy inside the settings window goes
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit, then the senior lead, Abhishek Singh
+status: answered
+answer: the first option, and answered twice over. Apoorva deferred it on 2026-10-30 — pm:answers.md:75 "deferred to the Settings chapter, to be settled there with its own evidence rather than from the Intake side" — and that deferral held for part of one day. The new Intake spec then specified a Routing rules screen that drives routing, which is a position on this very question, so it was escalated rather than taken from the spec. The senior lead answered the eighth of fifteen conflicts with pm:ruling-2026-10-30-abhishek.md:32 "Yes for Routing rules", taking the recommended option he had been given: the routing-rule record is the rules and the copy inside the settings window comes out. His answer is final where it differs from hers, under dec.2026-10-30.the-senior-lead-is-the-final-word, and dec.2026-10-30.the-routing-rule-record-is-the-rules carries it. legal-intake-settings.f.design and legal-intake-settings.conflict.routing-rules-live-in-two-places both say which store won. What Apoorva had accepted meanwhile, pm:answers.md:75 "an admin can edit the Routing rules screen and change nothing that routing does", is still true of the deployed code and is now an owed change, not an accepted cost. Her deferral had paired this with the free-shape columns so the two would be settled together; only this half was put to him, so the pair has come apart and q.legal-intake-settings-free-shape-objects still belongs to the Settings chapter
+```
+
+```question
+id: q.legal-intake-settings-split-switch
+blocks: [legal-intake-settings.conflict.the-split-switch-was-decided-away, legal-intake-settings.f.split]
+ask: The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column.
+options: [the column comes off the row, so nothing in the store suggests splitting is a thing a workspace can ask for; the column stays and is documented as never read, so a workspace upgrading from the reference product does not lose a value it had set; the column stays and is read, which would reopen a settled answer and is named here only so the option is not hidden]
+recommended: the column comes off the row, so nothing in the store suggests splitting is a thing a workspace can ask for
+default_if_no_answer: the column stays and is documented as never read, so a workspace upgrading from the reference product does not lose a value it had set
 door: two-way
-who: the agent team that owns the Legal Intake automations (LB-68)
+who: the PM, Apoorva Ankit
 status: open
 answer: none
+```
+
+```question
+id: q.legal-intake-settings-free-shape-objects
+blocks: [legal-intake-settings.conflict.free-shape-objects, legal-intake-settings.f.signing, legal-intake-settings.f.channels]
+ask: Two columns on the settings row are free-shape objects with no keys declared and no reader or writer anywhere: Signing and Channels. What is each meant to hold? The book will not guess, so until this is answered their meanings say only that they cannot be read.
+options: [Signing holds the workspace's signing defaults — the provider, whether signers sign in turn, the reminder days — and Channels holds nothing, because the connectors already have a record of their own and the column comes off; both come off the row: signing defaults belong on the signing rules part of the settings window, and the channels belong on the connector record; both stay and are given declared keys, so the shape is readable from the object rather than from whatever first writes them]
+recommended: Signing holds the workspace's signing defaults — the provider, whether signers sign in turn, the reminder days — and Channels holds nothing, because the connectors already have a record of their own and the column comes off
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: deferred to the same place as the routing-rules question, and deliberately with it — pm:answers.md:74 "deferred to the Settings chapter, with the routing-rules question, so the two are settled together there". The Settings chapter is part-9-settings. **The pairing did not survive the day:** the routing half was escalated to the senior lead when the new Intake spec took a position on it and he settled it under dec.2026-10-30.the-routing-rule-record-is-the-rules, while this half was never put to him. So it is now deferred on its own, which is less than Apoorva arranged and is said here rather than left to be noticed. **She has since looked at the break and left the deferral where it is**, on 2026-10-30: pm:answers.md:90 "leave it deferred: the answer is unchanged and the Settings chapter still settles Signing and Channels", having been shown that the routing half went up and was settled without this one — pm:answers.md:90 "I have looked at the pairing coming apart". So the answer above is not altered by that confirmation and nothing new is decided by it; what it adds is that the broken pairing was examined and the deferral held, pm:answers.md:90 "the break is examined rather than unnoticed and nothing about the two columns is guessed meanwhile". None of the three options was taken, and until the chapter settles it the two meanings stay exactly as narrow as the evidence: pm:answers.md:74 "the meanings of Signing and Channels say only that they cannot be read", because pm:answers.md:74 "both are free-shape objects on the settings row with no keys declared, no reader and no writer anywhere". pm:answers.md:74 "The book guesses at neither", which is why legal-intake-settings.f.signing and legal-intake-settings.f.channels still name this question in their 'holds ids of' cells: whether anything in either column is an id is not readable either
 ```

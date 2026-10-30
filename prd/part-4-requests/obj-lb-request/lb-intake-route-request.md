@@ -22,7 +22,23 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** Routing runs inside legal-intake-settings.legal-intake-create-request, and no screen re-runs it. The old routing automation survives in the repo unused. The four rules the PM decided here now live on the submit page with new ids; these copies are marked removed.
+**The routing run still exists; what no longer exists is anything that calls it.** Open
+`be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:25 "workflowVersion"` and it reads
+1, matching the saved version in the file name, so `LB | intake.route_request` is in the repo exactly
+as this page quotes it and not a node of it moved. The two controls that started it by hand — the reroute items on the assignee menu and the request
+menu — are not in the rewritten frontend, and the automation that started it on submit is retired
+alongside it (`fe:data/automationTypes.ts:33 "The five retired intake automations"`). Intake's writes
+go to the Legal set now (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`).
+
+So `status: removed` here means **nothing routes a request this way now**, not that the rules engine
+was deleted. Both the automation and the `OBJ_lb_routing_rule` rows it reads are still where this
+page says they are. Because no screen can start it, this page is also where INV1 cannot be satisfied
+honestly: there is no control left in the code to name as its start, which is recorded as a known
+blocking count in chg.2026-10-29.intake-moves-to-legal-objects §3.3.
+
+Routing itself still happens: it runs inside
+legal-intake-settings.legal-intake-create-request on submit, and the four rules the PM decided here
+are carried onto that page under new ids.
 
 Every rule that is switched on is read in its own order, and the first whose conditions all fit takes the request. That one rule settles the owner, the amount Clavia may do unwatched and the number of working days allowed. The run stores those on the request, marks it triaged, and adds one entry to the activity thread naming the rule. The create automation calls it once; a lawyer calls it again from the assignee menu or the request menu.
 
@@ -39,7 +55,7 @@ cases: []
 states: []
 status: removed
 decision: none
-questions: [q.obj-lb-request-assign-beats-the-rules]
+questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper]
 proofs: []
 sources:
@@ -48,6 +64,24 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "hit = r; break"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1254 "properties.handling"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:699 "Read the rules that are switched on, in rule order"
+```
+
+#### obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone · A request whose owner was picked by hand is left entirely alone
+**If** a request's owner was picked by hand rather than by a rule, **then the system shall** change nothing on it when the rules are run again — not the owner, not the handling and not the due date — unless the caller asks for the hand-picked owner to be overwritten.
+
+```rule
+id: obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone
+ears: unwanted
+uses: [obj-lb-request.f.assignee, obj-lb-request.f.handling, obj-lb-request.f.due, obj-lb-request.f.due-source]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request.lb-intake-route-request.x.a-hand-assigned-request-is-untouched]
+proofs: []
+sources:
+  - pm:answers.md:50 "running the rules again leaves the request alone entirely, unless somebody asks for it to be overwritten"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.refuses-a-second-run-on-a-triaged-request · A request already triaged is not routed again by accident
@@ -86,8 +120,26 @@ sources:
   - pm:answers.md:23 "at both, because a rule saved before the builder was tightened would still run"
 ```
 
-#### obj-lb-request.lb-intake-route-request.r.reads-at-most-two-hundred-rules · Only the first two hundred rules that are switched on are ever read
-**While** more than two hundred routing rules are switched on, **the system shall** read only the first two hundred in rule order, so a rule below that never fits a request and a request only it would have caught is treated as fitting no rule at all.
+#### obj-lb-request.lb-intake-route-request.r.reads-every-rule-that-is-on · Every rule that is switched on is read, however many there are
+**When** the routing rules are run, **the system shall** page through every rule that is switched on, in rule order, so no rule is ever out of reach of a request it would have fitted.
+
+```rule
+id: obj-lb-request.lb-intake-route-request.r.reads-every-rule-that-is-on
+ears: event
+uses: [obj-lb-request.f.rule]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request.lb-intake-route-request.x.every-rule-is-read]
+proofs: []
+sources:
+  - pm:answers.md:42 "a read cap to remove: page through every rule that is switched on, so no rule is ever unreachable"
+```
+
+#### obj-lb-request.lb-intake-route-request.r.reads-at-most-two-hundred-rules · Today only the first two hundred rules that are switched on are read
+**While** more than two hundred routing rules are switched on, **the system shall** read only the first two hundred in rule order, so a rule below that never fits a request and a request only it would have caught is treated as fitting no rule at all; obj-lb-request.lb-intake-route-request.r.reads-every-rule-that-is-on is what must replace this.
 
 ```rule
 id: obj-lb-request.lb-intake-route-request.r.reads-at-most-two-hundred-rules
@@ -97,7 +149,7 @@ cases: []
 states: []
 status: removed
 decision: none
-questions: [q.obj-lb-request-route-rule-read-cap]
+questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.the-two-hundred-and-first-rule]
 proofs: []
 sources:
@@ -125,22 +177,23 @@ sources:
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.a-date-the-requester-asked-for-is-kept · The rule's working days are a floor the requester may exceed and never undercut
-**While** the person who asked has named a date, **the system shall** store the later of that date and the matched rule's working days counted from today to five in the afternoon London time, so the rule's days are a floor: a requester may ask for more time than the rule gives and never for less, and **shall** record the requester as the due source either way, including when the floor overrode the sooner date they asked for; **when** nobody named a date, it shall store the rule's days with the source set to the rule; and **if** the rule names no days, **then it shall** leave both the date and the source alone.
+**While** the person who asked has named a date, **the system shall** store the later of that date and the matched rule's working days counted from today to five in the afternoon London time, so the rule's days are a floor: a requester may ask for more time than the rule gives and never for less, and **shall** record the requester as the due source either way, including when the floor overrode the sooner date they asked for, and **shall** keep the date they actually named in obj-lb-request.f.due-asked-for beside the stored one, so the record shows both; the floor does not re-apply to a request whose owner was picked by hand, which obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone leaves untouched; **when** nobody named a date, it shall store the rule's days with the source set to the rule; and **if** the rule names no days, **then it shall** leave both the date and the source alone.
 
 ```rule
 id: obj-lb-request.lb-intake-route-request.r.a-date-the-requester-asked-for-is-kept
 ears: complex
-uses: [obj-lb-request.f.due, obj-lb-request.f.due-source]
+uses: [obj-lb-request.f.due, obj-lb-request.f.due-source, obj-lb-request.f.due-asked-for]
 cases: []
 states: []
 status: removed
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.obj-lb-request-due-source-hides-the-real-origin]
+questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.requester-date-kept, obj-lb-request.lb-intake-route-request.x.rule-with-no-due-days, obj-lb-request.lb-intake-route-request.x.a-date-sooner-than-the-floor]
 proofs: []
 sources:
   - pm:answers.md:11 "the matched routing rule's working days are a floor, so a requester may ask for more time than the rule gives and never for less"
   - pm:answers.md:25 "the source records the requester, because they did answer and their date was only overridden by the floor"
+  - pm:answers.md:35 "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "boolean hasDue = matched && dueDays > 0 && !requesterSetDue"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "def dueSource = hasDue ? 'rule' : existingSource"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "due date unchanged because the rule sets no due_days."
@@ -257,6 +310,22 @@ proof: none
 ```
 
 ```example
+id: obj-lb-request.lb-intake-route-request.x.a-hand-assigned-request-is-untouched
+rules: [obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone]
+case: time
+states: []
+given:
+  - RQ-1052 was given to Priya by hand, and carries the due date and handling it had at the time
+  - the rule that would fit it names a different owner, a different handling and two working days
+when: a lawyer runs the routing rules again on RQ-1052, without asking for an overwrite
+then:
+  - Priya still owns it, the handling is unchanged, and the due date is unchanged
+  - the floor in obj-lb-request.lb-intake-route-request.r.a-date-the-requester-asked-for-is-kept does not re-apply, so a date sooner than the rule's days is left standing on a hand-assigned request
+  - asking for the overwrite on purpose does route it, and then the rule's owner, handling and days all apply
+proof: none
+```
+
+```example
 id: obj-lb-request.lb-intake-route-request.x.a-second-run-is-refused
 rules: [obj-lb-request.lb-intake-route-request.r.refuses-a-second-run-on-a-triaged-request]
 case: same-time
@@ -299,7 +368,8 @@ when: the routing rules are run over RQ-1052
 then:
   - RQ-1052 is due on the 30th, not the 29th: the rule's two working days are a floor Ana cannot undercut
   - the due source records the requester, because Ana did answer, so the detail check stops asking for a date
-  - so RQ-1052 now carries the rule's date under a source that says the requester: the field says who answered, not where the stored number came from
+  - the date Ana named is kept in its own field beside the stored one, so the record shows both what she asked for and what the floor set
+  - so the due source says who answered rather than where the stored number came from, and the field beside it is what makes the difference readable
 proof: none
 ```
 
@@ -316,6 +386,21 @@ then:
   - RQ-1052 keeps its provisional date, and its due source is still the default
   - the message says the due date is unchanged because the rule sets no working days
   - the detail check still reports a date as missing, because the due source is not the requester
+proof: none
+```
+
+```example
+id: obj-lb-request.lb-intake-route-request.x.every-rule-is-read
+rules: [obj-lb-request.lb-intake-route-request.r.reads-every-rule-that-is-on]
+case: outside
+states: []
+given:
+  - two hundred and one routing rules are switched on, and only the last one fits RQ-1090
+when: the routing rules are run over RQ-1090
+then:
+  - the run pages past the two hundredth rule and reads the last one
+  - RQ-1090 is routed by it, with the owner, handling and due date that rule names
+  - no rule is ever unreachable merely for sitting low in the order
 proof: none
 ```
 
@@ -398,7 +483,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee | obj-lb-request.l.assignee | new-for-all | the request is pointed at the member the rule names, or at nobody when no rule fits; the member row is read for their name and never written. An owner picked by hand is overwritten the same way, which q.obj-lb-request-assign-beats-the-rules asks about and would overturn | obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1249 "properties.assignee" |
+| obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee | obj-lb-request.l.assignee | new-for-all | the request is pointed at the member the rule names, or at nobody when no rule fits; the member row is read for their name and never written. An owner picked by hand is not overwritten at all, under obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone | obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1249 "properties.assignee" |
 | obj-lb-request.lb-intake-route-request~obj-lb-request.l.rule | obj-lb-request.l.rule | new-for-all | the request is pointed at the rule that fitted, and the pointer is cleared when none fits; the rule row itself is only read | obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1417 "properties.rule" |
 | obj-lb-request.lb-intake-route-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal is read for its amount when a rule tests the value, and is never written | obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "dealRows.isEmpty() ? null" |
 
@@ -447,8 +532,8 @@ recommended: a second field holding the date the person actually asked for, besi
 default_if_no_answer: nothing more: the activity thread already says which rule fitted and what it set, and that is the audit trail
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: keep the date the requester actually asked for, always, in a field of its own beside the stored one, so the record shows both what was asked for and what was set (pm:answers.md:35 "in a field of its own beside the stored one")
 ```
 
 ```question
@@ -473,8 +558,8 @@ recommended: a read cap to remove: page through every rule that is switched on
 default_if_no_answer: a read cap to remove: page through every rule that is switched on
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: a read cap to remove: page through every rule that is switched on, so no rule is ever unreachable (pm:answers.md:42 "page through every rule that is switched on")
 ```
 
 ```question
