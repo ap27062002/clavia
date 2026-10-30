@@ -76,7 +76,7 @@ examples: [canvas.open-request.x.never-full-screen-and-never-from-a-list]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts:47 "fromList: false }, expanded: false })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:714 "onClick={() => setExpanded(!expanded)}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:755 "onClick={() => setExpanded(!expanded)}"
 ```
 
 The request panel does offer full screen once it is open — that is canvas.set-expanded — so this

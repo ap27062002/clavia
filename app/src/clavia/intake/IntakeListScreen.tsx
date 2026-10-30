@@ -404,8 +404,30 @@ export default function IntakeListScreen() {
         rowHref={(r) => `/intake/${r.request_key}`}
         loading={loading}
         errorLabel={error ? 'Intake could not be loaded. Try again in a moment.' : undefined}
+        // EMPTY (LB-185). A filter that leaves nothing is not an empty view: saying "everything
+        // the business asked for is done" there would report the filter as the state of the
+        // work. It says what narrowed the list and offers the way back instead.
+        emptyIcon={activeFilters > 0 ? 'search' : view === 'unassigned' ? 'people' : 'inbox'}
+        emptyTitle={
+          activeFilters > 0
+            ? 'No requests match these filters'
+            : !index.current && !index.loading && (view === 'mine' || view === 'following')
+              ? 'You are not on the team yet'
+              : view === 'open'
+                ? 'No open requests'
+                : view === 'mine'
+                  ? 'Nothing assigned to you'
+                  : view === 'unassigned'
+                    ? 'Nothing unassigned'
+                    : view === 'following'
+                      ? 'Not following anything'
+                      : 'No requests yet'
+        }
+        emptyAction={activeFilters > 0 ? { label: 'Clear filters', onClick: () => setPicked(NO_FILTERS) } : undefined}
         emptyLabel={
-          // The two personal views cannot say anything about "you" when we do not know who
+          activeFilters > 0
+            ? 'Take a filter off, or clear them all to see every request in this view.'
+            : // The two personal views cannot say anything about "you" when we do not know who
           // you are. Since LB-106 the member comes from the platform session, so a session
           // no member row claims resolves to nobody and `requestWhere` correctly narrows
           // both views to nothing — but "Nothing is with you right now" would report that

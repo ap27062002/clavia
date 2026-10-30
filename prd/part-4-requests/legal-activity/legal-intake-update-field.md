@@ -748,7 +748,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx:631 "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx:1520 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - fe:clavia/intake/RequestPage.tsx:1509 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 Most of the seeded team has no platform user yet, so the name-only form is the common one rather than

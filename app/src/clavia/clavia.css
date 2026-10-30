@@ -5036,3 +5036,20 @@ body[data-bare] .br-pane { display: none; }
 
 /* a cascade off a menu row (styles.css .menu-sub) */
 .menu-sub { position: fixed; z-index: 430; min-width: 232px; animation: menuIn .14s var(--ease) backwards; }
+
+/* ── Empty states (LB-185): one shape for Intake and Playbooks, from the reference's
+   comments pane `rqp-cp-empty` (modules.css) — see shared/EmptyState.tsx ── */
+.cv-empty { display: grid; justify-items: center; align-content: center; gap: 6px; text-align: center; }
+.cv-empty-ic { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 4px; border-radius: 50%; background: #F6F4F0; color: var(--text-soft); }
+.cv-empty-t { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.cv-empty-s { margin: 0; max-width: 300px; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
+.cv-empty-a { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.cv-empty--box { margin: 8px 0; padding: 28px 24px; border: 1.5px dashed #DDD8CF; border-radius: 12px; }
+/* a page's own empty state fills what it is given and sits in the middle of it */
+.cv-empty--page { box-sizing: border-box; width: 100%; padding: 56px 24px; }
+.cv-empty--page .cv-empty-s { max-width: 360px; }
+.cv-empty--inline { display: block; margin: 0; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--text-faint); text-align: left; }
+.cv-empty--inline b { font-weight: 500; color: var(--text-soft); }
+.cv-empty.is-error .cv-empty-ic { background: #FBEFEC; color: #B4442F; }
+.cv-empty--inline.is-error { color: #B4442F; }
+.mx-pick-empty { margin: 4px 10px 14px; }

@@ -39,6 +39,7 @@ import {
   useMemberIndex,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
+import EmptyState from '@/clavia/shared/EmptyState'
 import { Tile } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
@@ -81,10 +82,12 @@ export default function RequesterPortal() {
   const refused = (
     <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
       <main className="rqo-page">
-        <p className="rqo-none">
-          This request is not yours to view. If you think it should be, ask the person in
-          legal who is handling it to share it with you.
-        </p>
+        <EmptyState
+          size="page"
+          icon="lock"
+          title="Not yours to view"
+          line="This request is not yours to view. If you think it should be, ask the person in legal who is handling it to share it with you."
+        />
       </main>
     </div>
   )
@@ -113,7 +116,7 @@ export default function RequesterPortal() {
         <main className="rqo-page">
           {/* A load failure asserts nothing either way about whether the request exists, so
               this one stays honest for everybody. */}
-          <p className="rqo-none">This request could not be loaded. Try the link again in a moment.</p>
+          <EmptyState size="page" tone="error" title="This request could not be loaded" line="Try the link again in a moment." />
         </main>
       </div>
     )
@@ -122,7 +125,7 @@ export default function RequesterPortal() {
     return legal ? (
       <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
         <main className="rqo-page">
-          <p className="rqo-none">There is no request called “{requestId}”.</p>
+          <EmptyState size="page" icon="search" title="Request not found" line={<>There is no request called “{requestId}”.</>} />
         </main>
       </div>
     ) : (
@@ -260,14 +263,14 @@ export default function RequesterPortal() {
                 )
               })
             ) : (
-              <p className="rqo-none">Nothing shared yet. Legal will add documents here as they are ready.</p>
+              <EmptyState size="box" icon="doc" title="No documents yet" line="Nothing shared yet. Legal will add documents here as they are ready." />
             )}
           </div>
         </section>
         <section>
           <h2 className="rqo-h">Messages</h2>
           <div className="rqo-talk">
-            {said.length === 0 && <p className="rqo-none">No messages yet.</p>}
+            {said.length === 0 && <EmptyState size="box" icon="chat" title="No messages yet" line="Legal's replies to you will show here." />}
             {[...said].reverse().map((a) => {
               const mine = isRequester(a)
               return (

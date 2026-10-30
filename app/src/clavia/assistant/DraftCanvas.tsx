@@ -22,6 +22,7 @@
 // labels and is rendered verbatim, as it is on the request page.
 import type { ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
+import EmptyState from '@/clavia/shared/EmptyState'
 import {
   PAPER_LABEL,
   REQUEST_STATUS_LABEL,
@@ -60,9 +61,7 @@ export default function DraftCanvas() {
   if (error) {
     return (
       <Panel>
-        <p className="pb-empty mx-alt">
-          This draft could not be loaded. It will appear here once the read succeeds.
-        </p>
+        <EmptyState size="page" tone="error" title="This draft could not be loaded" line="It will appear here once the read succeeds." />
       </Panel>
     )
   }
@@ -70,9 +69,7 @@ export default function DraftCanvas() {
   if (!r) {
     return (
       <Panel>
-        <p className="pb-empty mx-alt">
-          There is no request stored under “{requestId ?? 'no id'}”.
-        </p>
+        <EmptyState size="page" icon="search" title="Draft not found" line={<>There is no request stored under “{requestId ?? 'no id'}”.</>} />
       </Panel>
     )
   }
@@ -161,7 +158,7 @@ export default function DraftCanvas() {
             {r.detail}
           </p>
         ) : (
-          <p className="pb-empty mx-alt">Nothing written down yet.</p>
+          <EmptyState size="inline" line="Nothing written down yet." />
         )}
       </section>
     </Panel>

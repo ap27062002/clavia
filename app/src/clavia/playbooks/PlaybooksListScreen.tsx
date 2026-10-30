@@ -238,6 +238,14 @@ export default function PlaybooksListScreen() {
       defaultSort={{ key: 'updated', dir: -1 }}
       rowHref={(p) => `/playbooks/${p.playbook_key}`}
       emptyLabel={emptyLabel}
+      emptyIcon="book"
+      emptyTitle={tab === 'live' ? 'Nothing published' : tab === 'draft' ? 'No drafts' : tab === 'archived' ? 'Nothing archived' : 'No playbooks yet'}
+      // the header's own New Playbook, so the menu opens where it always does
+      emptyAction={
+        tab === 'archived' || tab === 'live'
+          ? undefined
+          : { label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }
+      }
       // The reference's menu (playbooks.js pbMenu): View, Edit with Chat, Rename, Duplicate,
       // then Delete below a rule, each with its glyph. Edit with Chat and Rename open the
       // playbook and ask its panel to do what its own header does (see `PlaybookArtifact`).

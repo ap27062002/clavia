@@ -283,7 +283,7 @@ examples: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-reques
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantWaiting.isEmpty()) {"
-  - fe:clavia/intake/RequesterPortal.tsx:156 "waiting_on === 'requester'"
+  - fe:clavia/intake/RequesterPortal.tsx:159 "waiting_on === 'requester'"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two entries, the move and the side let go
