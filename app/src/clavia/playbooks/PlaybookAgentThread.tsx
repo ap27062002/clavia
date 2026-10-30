@@ -9,11 +9,19 @@
 // Build with AI lands here with its brief in the route's state. It is sent once as the
 // first message, and the conversation's id then replaces it in the address (`?case=`), so a
 // reload reopens this conversation instead of sending the brief again.
+//
+// The agent saves what it builds as its own `e_playbook` record, named in its reply's canvas
+// (`previewDetails.canvas.props.pageInputs.data.entityId`). `LB | playbook.import_from_eb`
+// copies that record into ours, and finds the playbook to update by
+// `source_eb_playbook_id`. The import takes the reply's `e_artifact_detail` id (`pageInputs.artifactId`). So this playbook is tagged with the agent's record id first, and
+// the import then writes into it: the same key, the same docked editor, never a second
+// playbook. An import runs only for a reply newer than the playbook's last save, so a
+// conversation reopened later never writes over edits made by hand since.
 import { useEffect, useMemo, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCopilotChat, type CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, usePlaybook, useRefresh } from '@/data'
+import { ENTITY, failureMessage, toPayload, useImportPlaybooksFromEb, usePlaybook, useRefresh, useUpdatePlaybook } from '@/data'
 import { useConversationHistory } from '@/data/copilotCase'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ThreadView } from '@/clavia/chat/ThreadScreen'
@@ -29,29 +37,41 @@ const thoughtStep = (m: CopilotMessage): TraceStep => ({
 
 /**
  * The agent's conversation as Clavia's turns. Its thoughts become the trace of the reply
- * they led to; a reply still coming is a turn that is thinking. The first reply carries the
- * playbook's card, as the prototype's build reply does.
+ * they led to; a reply still coming is a turn that is thinking. The first reply that built the
+ * playbook carries its card, as the prototype's build reply does; a question back carries none.
  */
 export function toMessages(all: CopilotMessage[], generating: boolean, current: string | undefined, card: ChatArtifact | undefined): Message[] {
   const out: Message[] = []
   let steps: TraceStep[] = []
+  // the canvas rides on its own message beside the reply's text, so the card goes on the
+  // last finished reply of the first turn that built the playbook
+  let turnBuilt = false
+  let turnReply: BotMessage | undefined
   let carded = false
+  const closeTurn = () => {
+    if (card && !carded && turnBuilt && turnReply) {
+      turnReply.artifact = card
+      carded = true
+    }
+    turnBuilt = false
+    turnReply = undefined
+  }
   for (const m of all) {
+    if (agentPlaybookOf([m])) turnBuilt = true
     if (isUser(m)) {
+      closeTurn()
       out.push({ role: 'user', text: m.text ?? '' })
       steps = []
     } else if (m.isThought) {
       steps.push(thoughtStep(m))
     } else if (m.text) {
       const bot: BotMessage = { role: 'bot', steps, text: m.text, thinking: !!m.isStreaming }
-      if (card && !carded && !m.isStreaming) {
-        bot.artifact = card
-        carded = true
-      }
+      if (!m.isStreaming) turnReply = bot
       out.push(bot)
       steps = []
     }
   }
+  closeTurn()
   const last = out[out.length - 1]
   if (generating && !(last?.role === 'bot' && last.thinking)) {
     const running = current ? [...steps, { source: 'think' as const, query: current, running: true }] : steps
@@ -60,12 +80,28 @@ export function toMessages(all: CopilotMessage[], generating: boolean, current: 
   return out
 }
 
+/** The agent's own playbook record in a reply's canvas, with when that reply was written. */
+export function agentPlaybookOf(all: CopilotMessage[]): { artifactId: string; entityId: string; at: number } | undefined {
+  for (let i = all.length - 1; i >= 0; i--) {
+    const m = all[i]!
+    type Canvas = { type?: string; props?: { pageInputs?: { artifactId?: string; data?: { entityType?: string; entityId?: string } } } }
+    const canvas = (m as { previewDetails?: { canvas?: Canvas } }).previewDetails?.canvas
+    const inputs = canvas?.props?.pageInputs
+    const data = inputs?.data
+    if (canvas?.type === 'playbook_viewer' && inputs?.artifactId && data?.entityType === 'e_playbook' && data.entityId)
+      return { artifactId: inputs.artifactId, entityId: data.entityId, at: m.createdTime ?? 0 }
+  }
+  return undefined
+}
+
 export default function PlaybookAgentThread({ playbookKey }: { playbookKey: string }) {
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
   const [params] = useSearchParams()
   const { playbook } = usePlaybook(playbookKey)
   const refresh = useRefresh()
+  const updatePlaybook = useUpdatePlaybook()
+  const { importFromEb } = useImportPlaybooksFromEb()
 
   const chat = useCopilotChat({ aiAgentId: CLAVIA_AGENT_ID, chatId: params.get('case') ?? undefined })
   const { allMessages, isGenerating, isSending, agentState, currentThought, chatId, isConfigured, error, send } = chat
@@ -117,6 +153,38 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     was.current = working
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [working, refresh])
+
+  // the agent's playbook into ours, once its reply has landed
+  const agentPlaybook = agentPlaybookOf(merged)
+  const importing = useRef('')
+  useEffect(() => {
+    if (working || !agentPlaybook || !playbook) return
+    const { artifactId, entityId, at } = agentPlaybook
+    if (at && at <= (playbook.updated_at ?? 0)) return
+    const once = `${entityId}:${at}`
+    if (importing.current === once) return
+    importing.current = once
+    void (async () => {
+      try {
+        if (playbook.source_eb_playbook_id !== entityId) {
+          await updatePlaybook(playbook.id, { ...toPayload(playbook), source_eb_playbook_id: entityId })
+        }
+        const result = await importFromEb({ artifactIds: [artifactId], ownerMemberKey: playbook.owner })
+        const landed = result?.imported?.[0]
+        if (!landed) {
+          toast(`Clavia's playbook could not be brought in${result?.skipped?.[0]?.reason ? ` (${result.skipped[0].reason.replace(/_/g, ' ')})` : ''}.`)
+          return
+        }
+        await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+        // tagged elsewhere already: follow the playbook the import wrote into
+        if (landed.playbook_key !== playbookKey) navigate(`/chat/${pbThreadId(landed.playbook_key)}${chatId ? `?case=${chatId}` : ''}`, { replace: true })
+      } catch (e) {
+        importing.current = ''
+        toast(failureMessage(e, "Clavia's playbook could not be brought in."))
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [working, agentPlaybook?.entityId, agentPlaybook?.at, playbook?.id, playbook?.updated_at])
 
   useEffect(() => {
     if (error) toast(failureMessage(error, 'Clavia could not answer just now.'))
