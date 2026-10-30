@@ -95,7 +95,9 @@ export default function App() {
             <Route
               path="/intake/:requestId/ask"
               element={
-                <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Opening the assistant…</div>}>
+                // No words while the chat's code loads: the page must not flash a screen
+                // that is not the chat. The request page prefetches this on ask-bar focus.
+                <Suspense fallback={<div className="h-full" />}>
                   <AskAboutRequest />
                 </Suspense>
               }

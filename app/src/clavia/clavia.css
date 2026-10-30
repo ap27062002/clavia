@@ -4929,3 +4929,18 @@ body[data-bare] .br-pane { display: none; }
 }
 
 .cv-cal-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
+
+/* Ask about a request: the copilot pads its composer 16px a side but its message rows
+   40px / 28px (+ a 15px scrollbar gutter), so in a narrow window the two columns sit at
+   different insets. Give the composer the message rows' insets. Scoped to that screen. */
+.lb-ask-chat .ps-xl.pe-xl.pb-xl:has(.ProseMirror) { padding-inline-start: 40px; padding-inline-end: 43px; }
+/* The agent has no picture on the tenant, so the copilot falls back to its initial, a bare
+   "C". AskAboutRequest adds a slot of its own to each avatar and draws Clavia's quill there,
+   as the activity timeline does (.rqx-av--clavia); the letter is hidden. */
+.lb-ask-chat .MuiAvatar-root { position: relative; color: transparent; background: #EEF3EC !important; }
+.lb-quill-slot { position: absolute; inset: 0; display: grid; place-items: center; }
+.lb-quill-slot .cq, .lb-quill-slot .cq svg { width: 12px; height: 12px; display: block; }
+/* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
+   message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
+   before that text, at the column's own start — in line with the header and composer. */
+.lb-ask-chat [class*="max-w-[var(--copilot-chat-message-max-width)]"]:has(.MuiAvatar-root) { padding-inline-start: 32px; }
