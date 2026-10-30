@@ -96,12 +96,10 @@ const initials = (n: string) =>
     .toUpperCase()
 
 function Avatar({ p, small }: { p: Pick<Person, 'name' | 'photo'>; small?: boolean }) {
-  const cls = small ? 'sh-av sh-av-sm' : 'sh-av'
-  return p.photo ? (
-    <img className={cls} src={p.photo} alt="" />
-  ) : (
-    <span className={cls} data-tint={tintOf(p.name)} aria-hidden="true">
-      {initials(p.name)}
+  // the prototype's face: a round peer-av holding the photo, or the initials when there is none
+  return (
+    <span className={small ? 'peer-av sh-av sh-av-sm' : 'peer-av sh-av'} data-tint={tintOf(p.name)} aria-hidden="true">
+      {p.photo ? <img src={p.photo} alt="" /> : initials(p.name)}
     </span>
   )
 }
@@ -284,7 +282,7 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
               <Avatar p={p} />
               <span className="sh-sugg-main">
                 <span className="sh-name">{p.name}</span>
-                {p.email ? <span className="sh-sub">{p.email}</span> : null}
+                {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
               </span>
             </button>
           )
@@ -307,7 +305,6 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
       {X_IC}
     </button>
   )
-  const notLive = <p className="sh-note">Sharing is not live yet: these choices stay in this browser and give nobody access.</p>
 
   let head: ReactNode
   let body: ReactNode
@@ -377,7 +374,6 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
         {notify ? (
           <textarea className="sh-message" rows={4} placeholder="Message" aria-label="Message" value={message} onChange={(e) => setMessage(e.target.value)} />
         ) : null}
-        {notLive}
       </>
     )
     foot = (
@@ -429,7 +425,6 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
           </div>
           {suggestions(stage)}
         </div>
-        {notLive}
         <div className="sh-sec">People with access</div>
         <div className="sh-list">
           {S.people.map((p, i) => (
@@ -440,7 +435,7 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
                   {p.name}
                   {p.key === me?.key ? <span className="sh-you">you</span> : null}
                 </span>
-                {p.email ? <span className="sh-sub">{p.email}</span> : null}
+                {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
               </span>
               {p.role === 'owner' ? (
                 <span className="sh-owner">Owner</span>

@@ -5607,10 +5607,6 @@ body[data-bare] .br-pane { display: none; }
   pointer-events: none;
 }
 .btn-quiet:hover { background: var(--tint); border-color: transparent; color: var(--text); }
-.sh-note {
-  margin: 2px 2px 2px; font-size: 12.8px; line-height: 1.5;
-  color: var(--text-soft);
-}
 .spk-foot .sh-foot-end { flex: 1; justify-content: flex-end; }
 .upd-card .sh-body { padding-top: 4px; }
 .cx-foot .sh-foot-end { display: flex; gap: 8px; flex: none; }
@@ -5628,4 +5624,4 @@ body[data-bare] .br-pane { display: none; }
 .site-main .sh-sub { white-space: normal; }
 /* the share card inside the app's own dialog: its size and frame, not the playbook dialog's */
 .pb-dim:has(> .sh-card) { place-items: center; padding: 24px; }
-.pb-dlg.sh-card { width: min(468px, calc(100vw - 32px)); padding: 0; }
+.pb-dlg.sh-card { width: calc(100vw - 48px); padding: 0; }
