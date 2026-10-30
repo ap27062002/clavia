@@ -1,0 +1,10 @@
+{
+  "made_at": "2026-10-20T10:00:00Z",
+  "rows": [
+    {"id": "g1", "kind": "rule-differs", "book_id": "task.create.r.needs-project", "part": "part-2-tasks", "severity": "one-way-door", "slice": "slice.task-create", "status": "confirmed", "reason": ""},
+    {"id": "g2", "kind": "missing", "book_id": "task.delete", "part": "part-2-tasks", "severity": "normal", "slice": "slice.task-delete", "status": "dropped", "reason": "fixed: TB-2 (2026-10-21)"},
+    {"id": "g3", "kind": "access", "book_id": "task.archive", "part": "part-2-tasks", "severity": "privacy", "slice": "slice.task-archive", "status": "confirmed", "reason": ""},
+    {"id": "g4", "kind": "rule-differs", "book_id": "task.edit", "part": "part-2-tasks", "severity": "normal", "slice": "slice.task-edit", "status": "candidate", "reason": ""},
+    {"id": "g5", "kind": "rule-differs", "book_id": "label.rename.r.name-unique", "part": "part-4-labels", "severity": "normal", "slice": "slice.label-recolour", "status": "dropped", "reason": "same as g1"}
+  ]
+}

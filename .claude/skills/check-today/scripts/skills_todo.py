@@ -38,7 +38,7 @@ LINE_SKILLS = ["scan-gaps", "check-today", "decide-cases", "make-decisions", "wr
 # the skills a slice runs before review-pack checks went-wrong.md (S1 to S9)
 SLICE_SKILLS = LINE_SKILLS[1:-1]
 OWNED_ELSEWHERE = ["write-prd", "fix-group", "dev-loop", "pm-loop", "design-loop", "lead-loop",
-                    "improve-loop"]  # the persona loops own their own lines, like dev-loop
+                    "improve-loop", "doctor-prd"]  # the persona loops own their own lines, like dev-loop
 
 
 def read(p):
