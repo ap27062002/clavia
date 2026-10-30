@@ -186,9 +186,16 @@ export default function AskAboutRequest() {
               the question already sits where the copilot will show it, so the swap to the
               live chat moves nothing. */}
           {!started && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto flex max-w-[760px] justify-end px-6 pt-6">
-              <div className="max-w-[80%] rounded-2xl bg-[#F1EFEB] px-4 py-2.5 text-[14px] leading-relaxed text-[#1A1A18]">
-                {asking}
+            // Drawn exactly where and how the copilot draws a user message (measured from
+            // its DOM): an 8px thread inset plus the row's 20px, 40px start / 28px end
+            // padding plus the thread's 15px scrollbar gutter, a 760px column, and the
+            // bubble right-aligned at most 85% wide, #F7F7F7, 12/16px padding, 12px radius,
+            // 15/24px text. Any difference here shows as a jump when the chat appears.
+            <div className="pointer-events-none absolute inset-x-0 top-0 pt-[28px] ps-[40px] pe-[43px]">
+              <div className="mx-auto flex w-full max-w-[760px] justify-end">
+                <div className="max-w-[85%] rounded-[12px] bg-[#F7F7F7] px-4 py-3 text-[15px] leading-6 text-[rgb(28,28,28)]">
+                  {asking}
+                </div>
               </div>
             </div>
           )}
