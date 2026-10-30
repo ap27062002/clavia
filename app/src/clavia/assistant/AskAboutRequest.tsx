@@ -13,7 +13,8 @@
 // screen a lawyer navigates to from the request page. `useRequest` resolves it to the row,
 // and the row's `id` is what the agent needs — never the number.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   Copilot,
@@ -26,6 +27,7 @@ import {
 // separate export AssistantScreen imports — see its note.
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
+import { ClaviaQuill } from '@/clavia/Quill'
 
 /** The same agent `/assistant` mounts. Unprefixed is correct — see AssistantScreen. */
 const AGENT_ID = 'legal_intake_agent'
@@ -109,6 +111,39 @@ function AskOnce({
   return null
 }
 
+/**
+ * Clavia's quill in place of the copilot's letter avatar.
+ *
+ * The agent has no picture on the tenant, so the copilot draws a bare "C". Each avatar gets a
+ * slot of OUR own appended to it — never a change to the copilot's own nodes, which its
+ * React owns — and the quill is portalled into that slot. The letter is hidden in CSS.
+ */
+function ClaviaAvatars({ root }: { root: RefObject<HTMLDivElement | null> }) {
+  const [slots, setSlots] = useState<HTMLElement[]>([])
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const scan = () => {
+      const found: HTMLElement[] = []
+      el.querySelectorAll<HTMLElement>('.MuiAvatar-root').forEach((av) => {
+        let slot = av.querySelector<HTMLElement>(':scope > .lb-quill-slot')
+        if (!slot) {
+          slot = document.createElement('span')
+          slot.className = 'lb-quill-slot'
+          av.appendChild(slot)
+        }
+        found.push(slot)
+      })
+      setSlots((prev) => (prev.length === found.length && prev.every((x, i) => x === found[i]) ? prev : found))
+    }
+    scan()
+    const watch = new MutationObserver(scan)
+    watch.observe(el, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [root])
+  return <>{slots.map((slot, i) => createPortal(<ClaviaQuill tone="paper" />, slot, `q${i}`))}</>
+}
+
 export default function AskAboutRequest() {
   const { requestId } = useParams()
   const { data: found, loading, error: readError } = useRequest(requestId)
@@ -130,13 +165,11 @@ export default function AskAboutRequest() {
   const [question, setQuestion] = useState('')
   const [started, setStarted] = useState(false)
   const host = useRef<HTMLDivElement>(null)
+  const chatBox = useRef<HTMLDivElement>(null)
   const { isLoadingConfig, isConfigured } = useStartRequestChat()
 
-  // In the chat's own message column (40px start, 28px end + its 15px scrollbar gutter, a
-  // 760px centred column), so "← RQ-…" lines up with the messages at every width.
   const header = (
-    <div className="ps-[40px] pe-[43px] pt-5">
-     <div className="mx-auto flex w-full max-w-[760px] items-center gap-2">
+    <div className="flex items-center gap-2 px-6 pt-5">
       <Link className="mx-link" to={`/intake/${r?.request_key ?? requestId ?? ''}`}>
         ← {r?.request_key ?? requestId}
       </Link>
@@ -146,7 +179,6 @@ export default function AskAboutRequest() {
           <span className="rqp-from">{r.title ?? 'Untitled request'}</span>
         </>
       )}
-     </div>
     </div>
   )
 
@@ -185,7 +217,8 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         {header}
-        <div className="lb-ask-chat relative min-h-0 flex-1">
+        <div ref={chatBox} className="lb-ask-chat relative min-h-0 flex-1">
+          <ClaviaAvatars root={chatBox} />
           {/* While the copilot warms up (it reads its config before its composer exists),
               the question already sits where the copilot will show it, so the swap to the
               live chat moves nothing. */}
@@ -233,7 +266,8 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         {header}
-        <div className="lb-ask-chat min-h-0 flex-1">
+        <div ref={chatBox} className="lb-ask-chat min-h-0 flex-1">
+          <ClaviaAvatars root={chatBox} />
           <Copilot agentId={AGENT_ID} chatId={resuming} {...COPILOT} className="h-full min-h-0" />
         </div>
       </Frame>
