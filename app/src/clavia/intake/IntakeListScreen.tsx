@@ -43,6 +43,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { pageSay } from './pageSay'
 import { NavIcon } from '@/clavia/icons'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
@@ -146,7 +147,7 @@ export default function IntakeListScreen() {
   const index = useMemberIndex()
   const meId = index.current?.id
   const filters = useMemo<RequestFilters>(() => toFilters(view, picked, meId), [view, picked, meId])
-  const { data, loading, error, hasMore } = useRequestsPage({ filters, page, query })
+  const { data, loading, error, hasMore, total } = useRequestsPage({ filters, page, query })
   const rows = data ?? []
   const { move } = useStatusMove(index)
   const follow = useFollow(index)
@@ -358,7 +359,11 @@ export default function IntakeListScreen() {
   const pager =
     rows.length > 0 || page > 0 ? (
       <div className="flex items-center justify-end gap-3 px-4 py-2.5">
-        <span className="mx-created">{rows.length === 0 ? '0' : `${first + 1}–${first + rows.length}`}</span>
+        {/* "1–25" alone does not say whether you are near the end. The read already asks for
+            the count (`includeTotalCount`) and `useStorage` hands it back, so the footer was
+            throwing away the one number that makes the range mean anything. It stays silent
+            when the server states no total rather than guessing one from the page size. */}
+        <span className="mx-created">{pageSay(first, rows.length, total)}</span>
         <button className="pb-btn" type="button" disabled={page === 0 || loading} onClick={() => setPage((p) => Math.max(0, p - 1))}>
           Previous
         </button>

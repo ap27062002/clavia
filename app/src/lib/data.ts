@@ -158,7 +158,12 @@ function useStorage<T>(config: StorageBinding): UseDataResult<T> {
     loading: query.isLoading ?? false,
     error: query.error ?? (page && 'error' in page ? page.error : undefined),
     refetch: query.refetch ?? NOOP,
-    total: page && 'total' in page ? page.total : undefined,
+    // THE ONE THE RESPONSE STATED, never `extractPage`'s. That one substitutes
+    // `records.length` and says so — so reading it here made `total` always equal the rows on
+    // this page, and a footer saying "of N" would have printed the page size on every full
+    // page while looking like a real count. `pageHasMore` below already took `statedTotal`
+    // for exactly this reason; the returned value now agrees with it.
+    total: statedTotal,
     hasMore:
       page && 'records' in page
         ? pageHasMore(
