@@ -2696,6 +2696,14 @@ body[data-bare] .br-pane { display: none; }
 .doc-page [contenteditable]:hover { background: rgba(132,115,71,.045); }
 .doc-page [contenteditable]:focus { background: rgba(132,115,71,.075); }
 .doc-page[data-readonly="true"] [contenteditable] { pointer-events: none; opacity: .82; }
+/* The original .docx, drawn by docx-preview (LB-140). Only the frame around its pages is ours:
+   the pages themselves carry the document's own fonts, sizes, spacing and margins. */
+.rqp-docx { max-width: 100%; overflow-x: auto; }
+.docx-preview-host[data-hyphens="manual"] .docx { hyphens: manual; }
+.rqp-docx .docx-wrapper { background: transparent; padding: 0; align-items: center; }
+.rqp-docx .docx-wrapper > section.docx { margin: 0 auto 24px; box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3); border-radius: 3px; }
+.docx-preview-note { font-size: 13px; color: var(--text-faint); text-align: center; margin: 24px 0; }
+.docx-preview-warn { font-size: 13px; color: var(--text); background: #f9eeda; border-radius: 6px; padding: 8px 12px; margin: 0 auto 16px; max-width: 720px; }
 .artifact-shell[data-commenting="true"] .slide,
 .artifact-shell[data-commenting="true"] .pc-card,
 .artifact-shell[data-commenting="true"] .pc-kpi,

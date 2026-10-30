@@ -97,6 +97,11 @@ function textChunks(root: HTMLElement) {
   return { nodes, chunks }
 }
 
+/** The page's text as a quote is searched in: its text nodes, joined, in document order. */
+export function pageText(root: HTMLElement): string {
+  return textChunks(root).chunks.join('')
+}
+
 /** The Range a span names, or nothing when either end lands outside the nodes walked. */
 function rangeOf(root: HTMLElement, quote: string | undefined): Range | null {
   const { nodes, chunks } = textChunks(root)
