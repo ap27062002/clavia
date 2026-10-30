@@ -40,6 +40,7 @@ import {
   FollowButton,
   StatusButton,
   daysUntil,
+  DUE_SOURCE_KNOWN,
   dueSourceSaid,
   isOpen,
   statusOf,
@@ -770,7 +771,7 @@ export default function RequestPage() {
 
   /* ── Details: every field, in groups ── */
   // a fact we do not have is left out, not dashed (the reference's cell)
-  const cell = (label: string, value: ReactNode | null, run?: () => void) =>
+  const cell = (label: string, value: ReactNode | null, run?: (e: React.SyntheticEvent<HTMLElement>) => void) =>
     value == null || value === '' ? null : (
       <div className="rqd-c" key={label}>
         <span className="rqd-l">{label}</span>
@@ -783,7 +784,7 @@ export default function RequestPage() {
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
-                run()
+                run(e)
               }
             }}
           >
@@ -823,13 +824,12 @@ export default function RequestPage() {
               onPick={(code) => void setField(r, typeEdit(code))}
             />,
           )}
-          {cell(
-            'Status',
-            <span className="rqv-who">
-              <span className="rqv-ring mx-st-mi" style={{ color: STATUS_STYLE[status].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[status].svg }} />
-              {labelOf(REQUEST_STATUS_LABEL, status)}
-            </span>,
-          )}
+          {/* EDITABLE. `StatusButton` is the control the list rows and the page header
+              already use, so a status moves the same way wherever it is moved from — and it
+              carries the guards that come with it (Done is the end, a backwards move asks
+              first). A second status control of this tab's own would be a second set of
+              rules to keep in step. */}
+          {cell('Status', <StatusButton r={r} index={index} chev />)}
           {/* NOT editable, deliberately. `legal_request.stage` is an INTEGER index into the
               request's `pipe`, while this screen and the book speak in named rungs and the
               ladders do not line up — the book models 9 names plus a separate index, and the
@@ -865,16 +865,37 @@ export default function RequestPage() {
                           : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
                   </span>
                 )}
-                {/* the hidden input the value opens — see `useDatePicker` */}
-                {duePicker.input}
+                {/* our own calendar, anchored to this value — see `useDatePicker` */}
+                {duePicker.picker}
               </span>
             ) : null,
             // Clicking the DATE picks a new one, as the prototype does. There is no second
             // "change it" row: one fact, one row, and the row is the control.
             editing ? undefined : duePicker.open,
           )}
-          {cell('Where the date came from', dueSourceSaid(r.due_source))}
-          {cell('Assignee', who(assignee))}
+          {/* ONLY WHEN IT IS ACTUALLY RECORDED. `dueSourceSaid` answers "where this date
+              came from is not recorded" for an absent value, and on this tenant that is 13
+              requests out of 15 — every one of which carries a `ruleName` and a `due`, so a
+              rule plainly set the date and simply did not write the field. A row that says
+              "not recorded" on nearly every request is noise, and `cell()` drops a null, so
+              it is only built when there is a real value.
+
+              It is also kept out of the header for the same reason: it used to render as a
+              visible line beside "Due Tomorrow", which is where most people met it.
+
+              WORTH KNOWING: `dueSource` is NOT on Update Field's contract, so setting the
+              date by hand on this tab cannot record `manual`. A hand-edited date therefore
+              keeps whatever source it had — which is why showing a stale "set by a routing
+              rule" beside a date a person just changed would be worse than showing nothing.
+              Writing it on a hand edit is a backend change. */}
+          {cell(
+            'Where the date came from',
+            r.due_source && DUE_SOURCE_KNOWN.has(r.due_source) ? dueSourceSaid(r.due_source) : null,
+          )}
+          {/* EDITABLE, same reasoning: `AssigneeButton` is the control the list and the
+              header use, and it already knows that a member with no platform user id is
+              assigned by name. */}
+          {cell('Assignee', <AssigneeButton r={r} index={index} />)}
           {cell('Handled by', labelOf(HANDLING_LABEL, r.handling) || null)}
           {cell(
             'Waiting on',
@@ -1402,8 +1423,6 @@ export default function RequestPage() {
                   <span className="rqp-wait">Waiting on {eventCtx.first}</span>
                 </span>
               )}
-              <span className="mt-sep">·</span>
-              <span className="rqp-from">{dueSourceSaid(r.due_source)}</span>
             </div>
             <div className="rqp-ctl">
               <AssigneeButton r={r} index={index} />

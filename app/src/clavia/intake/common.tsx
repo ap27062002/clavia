@@ -32,6 +32,7 @@ import {
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { PeopleMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { useState } from 'react'
 import {
@@ -127,6 +128,13 @@ const DUE_SOURCE_SAID: Record<string, string> = {
   manual: 'set by hand',
   agent: 'set by Clavia',
 }
+/**
+ * The sources `dueSource` is actually declared to hold. A value outside this set — including
+ * the empty string one routing run has already written — is not a source, and a screen
+ * should say nothing rather than guess at it.
+ */
+export const DUE_SOURCE_KNOWN = new Set(Object.keys(DUE_SOURCE_SAID))
+
 export const dueSourceSaid = (source: string | undefined) =>
   source ? (DUE_SOURCE_SAID[source] ?? `set by ${source}`) : 'where this date came from is not recorded'
 
@@ -393,64 +401,39 @@ export function FieldPicker({
 }
 
 /**
- * A date you can change, in the prototype's own shape (`modules-work.js` `pickDate`).
+ * A date you can change: the value is the control, and clicking it opens OUR calendar.
  *
- * THE VALUE IS THE CONTROL. The input itself is a hidden 1×1 element — `.rqv-date` is
- * `position: absolute; width: 1px; opacity: 0; pointer-events: none` in clavia.css, already
- * ported — and `showPicker()` opens the system calendar over it. The row shows the date, a
- * chevron appears on hover, and clicking it picks a new one.
+ * THE NATIVE PICKER IS GONE. This used to be a hidden `<input type="date">` opened with
+ * `showPicker()`. That took the browser's calendar, which wears none of Clavia's type or
+ * colour, cannot mark today the way the rest of the app does, looks different on every
+ * platform, and is click-gated in some browsers — so pressing Enter on the value could open
+ * nothing at all. `DatePicker` in `@/clavia/shared/DatePicker` replaces it.
  *
- * This replaced a visible `<input type="date">` in its own separate "Change the due date"
- * row. That was wrong twice over: it ignored the styling the app already carried, and it put
- * the same fact on screen twice — one row to read the date and another to change it, which
- * the prototype never does and nobody asked for.
+ * The value keeps the prototype's affordance: `.rqd-v.is-act` with a chevron that fades in
+ * on hover, which `cell()` applies when it is given a `run`.
  *
- * THE TIME OF DAY IS 17:00 LOCAL, as the prototype also sets (`T17:00:00`). The routing
- * automation lands its dates on the workspace cutoff, which `legal_intake_settings` puts at
- * 17:00 `Asia/Kolkata` while the written rule says 17:00 London (LB-112, open), so a
- * hand-set date may sit a few hours from an automation-set one.
+ * 17:00 LOCAL is set HERE rather than in the calendar, because it is a fact about a due
+ * date, not about choosing a square on a grid. The routing automation lands its dates on the
+ * workspace cutoff, which `legal_intake_settings` puts at 17:00 `Asia/Kolkata` while the
+ * written rule says 17:00 London (LB-112, open), so a hand-set date may sit a few hours from
+ * an automation-set one.
  */
 export function useDatePicker(value: number | undefined, onPick: (ms: number) => void) {
-  const ref = useRef<HTMLInputElement>(null)
+  const { anchor, toggle, close } = useMenuAnchor()
 
-  const open = () => {
-    const el = ref.current
-    if (!el) return
-    // `showPicker` is what puts the system calendar under the value; focus is the fallback
-    // where a browser does not have it.
-    try {
-      el.showPicker()
-    } catch {
-      el.focus()
-    }
-  }
+  const chosen =
+    typeof value === 'number' && Number.isFinite(value) ? new Date(value) : undefined
 
-  // `toISOString` is UTC, which can be the wrong DAY either side of it, so the value is
-  // built from the local parts instead.
-  const asInput = (epoch?: number) => {
-    if (typeof epoch !== 'number' || !Number.isFinite(epoch)) return ''
-    const d = new Date(epoch)
-    const p = (n: number) => String(n).padStart(2, '0')
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-  }
-
-  const input = (
-    <input
-      ref={ref}
-      className="rqv-date"
-      type="date"
-      tabIndex={-1}
-      aria-hidden="true"
-      value={asInput(value)}
-      onChange={(e) => {
-        const [y, m, d] = e.target.value.split('-').map(Number)
-        if (!y || !m || !d) return
-        onPick(new Date(y, m - 1, d, 17, 0, 0, 0).getTime())
-      }}
+  const picker = anchor ? (
+    <DatePicker
+      anchor={anchor}
+      value={chosen}
+      onClose={close}
+      onPick={(day) => onPick(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 17, 0, 0, 0).getTime())}
     />
-  )
+  ) : null
 
-  return { open, input }
+  return { open: toggle, picker }
 }
 
 /** Where it stands, as a button that moves it and says so in Activity. */
