@@ -8,21 +8,25 @@
 // never repeats or skips a row between pages. Deriving a filter's choices from the rows
 // on screen — which is what the seeded version did — would offer only the values that
 // happen to be on page one.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  DUE_WINDOWS,
+  DUE_WINDOW_LABEL,
   REQUESTS_PAGE_SIZE,
-  REQUEST_TYPE_LABEL,
+  REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
-  TEAM_LABEL,
+  UNASSIGNED,
   labelOf,
   memberName,
   useMemberIndex,
+  useRequestCount,
   useRequestsPage,
   useSoftDeleteRequest,
   useRefresh,
   failureMessage,
   ENTITY,
+  type DueWindow,
   type RequestFilters,
   type RequestRow,
   type RequestView,
@@ -50,8 +54,10 @@ import {
   Due,
   Person,
   Source,
+  STATUS_STYLE,
   StatusButton,
   DueButton,
+  channelByKey,
   isOpen,
   useFollow,
   useStatusMove,
@@ -65,12 +71,41 @@ const VIEWS: { k: RequestView; label: string }[] = [
   { k: 'all', label: 'All' },
 ]
 
-/** The filters, each a closed set the OBJECT declares — not a set read off the page. */
-type FilterKey = 'types' | 'sources' | 'assignees' | 'submitters'
-const CODE_FILTERS: { key: 'types' | 'sources'; label: string; options: Record<string, string> }[] = [
-  { key: 'types', label: 'Type', options: REQUEST_TYPE_LABEL },
-  { key: 'sources', label: 'Source', options: SOURCE_LABEL },
+/**
+ * The filters, in the reference's order: Status · Assigned to · Submitted by · Source · Due
+ * (pm:request-2026-10-28.md:31). Each is a closed set the OBJECT declares — not a set read
+ * off the page.
+ */
+type FilterKey = 'statuses' | 'assignees' | 'submitters' | 'sources' | 'due'
+const FILTER_ORDER: { key: FilterKey; label: string }[] = [
+  { key: 'statuses', label: 'Status' },
+  { key: 'assignees', label: 'Assigned to' },
+  { key: 'submitters', label: 'Submitted by' },
+  { key: 'sources', label: 'Source' },
+  { key: 'due', label: 'Due' },
 ]
+const NO_FILTERS: Record<FilterKey, string[]> = { statuses: [], assignees: [], submitters: [], sources: [], due: [] }
+const STATUS_CHOICES = (['new', 'progress', 'waiting', 'done', 'cancelled'] as const).map((k) => ({
+  key: k,
+  label: REQUEST_STATUS_LABEL[k],
+}))
+
+/** What a filter set asks the server for. */
+const toFilters = (view: RequestView, p: Record<FilterKey, string[]>, meId?: string): RequestFilters => ({
+  view,
+  statuses: p.statuses,
+  sources: p.sources,
+  assignees: p.assignees,
+  submitters: p.submitters,
+  due: p.due[0] as DueWindow | undefined,
+  meId,
+})
+
+/** How many rows a filter set lists, as the reference's faint number beside a choice. */
+function Count({ filters, className = 'mx-fpop-n' }: { filters: RequestFilters; className?: string }) {
+  const n = useRequestCount(filters)
+  return <span className={className}>{n ?? ''}</span>
+}
 
 const Chev = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
@@ -96,12 +131,7 @@ const shortDate = (epoch?: number) =>
 export default function IntakeListScreen() {
   const navigate = useNavigate()
   const [view, setView] = useState<RequestView>('open')
-  const [picked, setPicked] = useState<Record<FilterKey, string[]>>({
-    types: [],
-    sources: [],
-    assignees: [],
-    submitters: [],
-  })
+  const [picked, setPicked] = useState<Record<FilterKey, string[]>>(NO_FILTERS)
   const [page, setPage] = useState(0)
   // What is typed, and what has been SENT. The search box reads the server, so the two
   // are kept apart and the read waits for a pause in typing — otherwise every keystroke
@@ -114,17 +144,8 @@ export default function IntakeListScreen() {
   const [form, setForm] = useState(false)
 
   const index = useMemberIndex()
-  const filters = useMemo<RequestFilters>(
-    () => ({
-      view,
-      types: picked.types,
-      sources: picked.sources,
-      assignees: picked.assignees,
-      submitters: picked.submitters,
-      meId: index.current?.id,
-    }),
-    [view, picked, index.current?.id],
-  )
+  const meId = index.current?.id
+  const filters = useMemo<RequestFilters>(() => toFilters(view, picked, meId), [view, picked, meId])
   const { data, loading, error, hasMore } = useRequestsPage({ filters, page, query })
   const rows = data ?? []
   const { move } = useStatusMove(index)
@@ -173,10 +194,16 @@ export default function IntakeListScreen() {
 
   // Any change to what is being asked for starts at the first page again — otherwise a
   // narrower filter can land the list on a page that no longer exists.
+  // Due is one window, and Unassigned stands alone among the people: the read's filters
+  // only AND, so neither "Overdue or Later" nor "nobody or Grace" can be asked for.
   const narrow = <K extends FilterKey>(key: K, value: string) =>
     setPicked((p) => {
       const on = p[key]
-      return { ...p, [key]: on.includes(value) ? on.filter((x) => x !== value) : [...on, value] }
+      if (on.includes(value)) return { ...p, [key]: on.filter((x) => x !== value) }
+      if (key === 'due') return { ...p, due: [value] }
+      if (key === 'assignees')
+        return { ...p, assignees: value === UNASSIGNED ? [UNASSIGNED] : [...on.filter((x) => x !== UNASSIGNED), value] }
+      return { ...p, [key]: [...on, value] }
     })
   useEffect(() => setPage(0), [view, picked, query])
   // a timer is an external system, which is what an effect is for
@@ -191,7 +218,6 @@ export default function IntakeListScreen() {
   const columns: ListColumn<RequestRow>[] = [
     { key: 'id', label: 'Request #', cellClass: 'pb-td-name', render: (r) => <span className="mx-req-id">{r.request_key}</span> },
     { key: 'title', label: 'Request', render: (r) => <span className="pb-row-name">{r.title ?? 'Untitled request'}</span> },
-    { key: 'type', label: 'Type', render: (r) => <span>{labelOf(REQUEST_TYPE_LABEL, r.type) || '—'}</span> },
     { key: 'status', label: 'Status', render: (r) => <StatusButton r={r} index={index} /> },
     { key: 'assignee', label: 'Assigned to', render: (r) => <AssigneeButton r={r} index={index} /> },
     {
@@ -217,35 +243,37 @@ export default function IntakeListScreen() {
   ]
 
   const activeFilters = (Object.keys(picked) as FilterKey[]).reduce((n, k) => n + picked[k].length, 0)
+  const nameOf = (key: FilterKey, v: string): string => {
+    if (key === 'statuses') return labelOf(REQUEST_STATUS_LABEL, v) || v
+    if (key === 'sources') return labelOf(SOURCE_LABEL, v) || v
+    if (key === 'due') return DUE_WINDOW_LABEL[v as DueWindow] ?? v
+    if (v === UNASSIGNED) return 'Unassigned'
+    const m = index.byId.get(v)
+    return m?.full_name ?? m?.member_key ?? v
+  }
   const toolbar = (
     <div className="mx-drops">
       <button className="mx-dd is-view" type="button" aria-haspopup="menu" aria-expanded={pop?.key === 'view'} onClick={(e) => (e.stopPropagation(), setPop({ key: 'view', anchor: e.currentTarget }))}>
         {VIEWS.find((v) => v.k === view)!.label}
+        <Count filters={filters} className="mx-dd-n" />
         <span className="mx-dd-c">
           <Chev />
         </span>
       </button>
       <span className="mx-drops-sep" />
-      {CODE_FILTERS.map((f) => (
-        <button key={f.key} className={`mx-dd${picked[f.key].length ? ' is-on' : ''}`} type="button" aria-haspopup="true" aria-expanded={pop?.key === f.key} onClick={(e) => (e.stopPropagation(), setPop({ key: f.key, anchor: e.currentTarget }))}>
-          {f.label}
-          {picked[f.key].length > 0 && <span className="mx-dd-n">{picked[f.key].length}</span>}
-          <span className="mx-dd-c">
-            <Chev />
-          </span>
-        </button>
-      ))}
-      {(['assignees', 'submitters'] as const).map((k) => (
-        <button key={k} className={`mx-dd${picked[k].length ? ' is-on' : ''}`} type="button" aria-haspopup="true" aria-expanded={pop?.key === k} onClick={(e) => (e.stopPropagation(), setPop({ key: k, anchor: e.currentTarget }))}>
-          {k === 'assignees' ? 'Assigned to' : 'Submitted by'}
-          {picked[k].length > 0 && <span className="mx-dd-n">{picked[k].length}</span>}
-          <span className="mx-dd-c">
-            <Chev />
-          </span>
-        </button>
-      ))}
+      {FILTER_ORDER.map((f) => {
+        const on = picked[f.key]
+        return (
+          <button key={f.key} className={`mx-dd${on.length ? ' is-on' : ''}`} type="button" aria-haspopup="true" aria-expanded={pop?.key === f.key} onClick={(e) => (e.stopPropagation(), setPop({ key: f.key, anchor: e.currentTarget }))}>
+            {on.length ? `${f.label}: ${nameOf(f.key, on[0])}${on.length > 1 ? ` +${on.length - 1}` : ''}` : f.label}
+            <span className="mx-dd-c">
+              <Chev />
+            </span>
+          </button>
+        )
+      })}
       {activeFilters > 0 && (
-        <button className="mx-dd" type="button" onClick={() => setPicked({ types: [], sources: [], assignees: [], submitters: [] })}>
+        <button className="mx-dd" type="button" onClick={() => setPicked(NO_FILTERS)}>
           Clear filters
         </button>
       )}
@@ -279,46 +307,50 @@ export default function IntakeListScreen() {
           anchor={pop.anchor}
           onClose={closePop}
           label="View"
-          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view }))}
+          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view, n: <Count filters={toFilters(x.k, picked, meId)} /> }))}
           onToggle={(k) => setView(k as RequestView)}
         />
       )
-    const codeFilter = CODE_FILTERS.find((f) => f.key === pop.key)
-    if (codeFilter) {
-      const on = picked[codeFilter.key]
-      return (
-        <FilterPop
-          anchor={pop.anchor}
-          onClose={closePop}
-          label={codeFilter.label}
-          options={Object.entries(codeFilter.options).map(([code, label]) => ({ key: code, label, on: on.includes(code) }))}
-          onToggle={(code) => narrow(codeFilter.key, code)}
-        />
-      )
-    }
-    if (pop.key === 'assignees' || pop.key === 'submitters') {
-      const key = pop.key
-      const people = key === 'assignees' ? legal : business
-      const on = picked[key]
-      return (
-        <FilterPop
-          anchor={pop.anchor}
-          onClose={closePop}
-          label={key === 'assignees' ? 'Assigned to' : 'Submitted by'}
-          note={index.loading ? 'Loading people…' : people.length === 0 ? 'Nobody to choose from yet.' : undefined}
-          options={people.map((m) => {
-            const n = m.full_name ?? m.member_key
-            return {
-              key: m.id,
-              label: m.team ? `${n} · ${labelOf(TEAM_LABEL, m.team)}` : n,
-              on: on.includes(m.id),
-              mark: <Face name={n} className="pb-av mx-fpop-av" />,
-            }
-          })}
-          onToggle={(id) => narrow(key, id)}
-        />
-      )
-    }
+    const key = pop.key as FilterKey
+    const f = FILTER_ORDER.find((x) => x.key === key)
+    if (!f) return null
+    const on = picked[key]
+    // each choice's count is the list as it stands, with this filter set to that one choice
+    const countOf = (value: string) => <Count filters={toFilters(view, { ...picked, [key]: [value] }, meId)} />
+    const people = key === 'assignees' ? legal : key === 'submitters' ? business : []
+    const choices: { key: string; label: string; mark?: ReactNode }[] =
+      key === 'statuses'
+        ? STATUS_CHOICES.map((c) => ({
+            ...c,
+            mark: <span className="mx-st-mi mx-fpop-st" style={{ color: STATUS_STYLE[c.key].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[c.key].svg }} />,
+          }))
+        : key === 'sources'
+          ? Object.entries(SOURCE_LABEL).map(([code, label]) => {
+              const ch = channelByKey(code)
+              return { key: code, label, mark: ch ? <img className="mx-fpop-av mx-fpop-logo" src={ch.logo} alt="" /> : undefined }
+            })
+          : key === 'due'
+            ? DUE_WINDOWS.map((w) => ({ key: w, label: DUE_WINDOW_LABEL[w] }))
+            : [
+                ...(key === 'assignees' ? [{ key: UNASSIGNED, label: 'Unassigned', mark: <span className="mx-fpop-none mx-fpop-av" aria-hidden="true" /> }] : []),
+                // you first, then everyone else, as the reference orders its people
+                ...[...people]
+                  .sort((a, b) => Number(b.id === meId) - Number(a.id === meId))
+                  .map((m) => {
+                    const n = m.full_name ?? m.member_key
+                    return { key: m.id, label: m.id === meId ? `${n} (You)` : n, mark: <Face name={n} className="pb-av mx-fpop-av" /> }
+                  }),
+              ]
+    return (
+      <FilterPop
+        anchor={pop.anchor}
+        onClose={closePop}
+        label={f.label}
+        note={(key === 'assignees' || key === 'submitters') && index.loading ? 'Loading people…' : undefined}
+        options={choices.map((c) => ({ ...c, on: on.includes(c.key), n: countOf(c.key) }))}
+        onToggle={(v) => narrow(key, v)}
+      />
+    )
     return null
   })()
 
@@ -365,7 +397,7 @@ export default function IntakeListScreen() {
         getId={(r) => r.id}
         columns={columns}
         tabs={[]}
-        cols="minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(100px, 1fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(76px, 1fr) minmax(76px, 1fr) minmax(80px, 1fr) 28px"
+        cols="minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(76px, 1fr) minmax(76px, 1fr) minmax(80px, 1fr) 28px"
         searchPlaceholder="Search intake"
         onQuery={setTyped}
         searchText={(r) => `${r.request_key} ${r.title ?? ''}`}
@@ -393,13 +425,14 @@ export default function IntakeListScreen() {
         }
         footer={pager}
         rowMenu={(r) => [
-          { label: 'Open', onSelect: () => navigate(`/intake/${r.request_key}`) },
+          { label: 'Open', icon: 'files', onSelect: () => navigate(`/intake/${r.request_key}`) },
           // FOLLOW (screen.intake-list.row-follow): the request page's own toggle, so the row and
           // the page write the same followers list. Not offered to someone with no id to record.
           ...(follow.canFollow
             ? [
                 {
                   label: follow.following(r) ? 'Unfollow' : 'Follow',
+                  icon: 'look' as const,
                   onSelect: () => void follow.toggle(r),
                 },
               ]
@@ -418,12 +451,12 @@ export default function IntakeListScreen() {
           // the request page — a deliberate act on the request itself rather than one item
           // in a list-row menu. `move` is still used just above for Mark as Completed.
           ...(isOpen(r)
-            ? [{ label: 'Mark as Completed', onSelect: () => void move(r, 'done') }]
+            ? [{ label: 'Mark as Completed', icon: 'use' as const, onSelect: () => void move(r, 'done') }]
             : []),
           // DELETE. Last, separated and marked danger, so it is not adjacent to Open in a
           // menu where the rows are one click apart. It only opens the dialog.
           ...(mayDelete
-            ? [{ label: 'Delete Request', danger: true, separator: true, onSelect: (row: RequestRow) => setConfirmRow(row) }]
+            ? [{ label: 'Delete Request', icon: 'trash' as const, danger: true, separator: true, onSelect: (row: RequestRow) => setConfirmRow(row) }]
             : []),
         ]}
       />

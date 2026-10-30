@@ -423,7 +423,7 @@ submits the draft built in that chat, the draft itself is a stored request the a
 date, and a screen mounts the real Intake agent
 (`fe:clavia/assistant/AssistantScreen.tsx:48 "const AGENT_ID = 'legal_intake_agent'"`). LB-99 pointed
 Submit with AI on the Intake list at that screen
-(`fe:clavia/intake/IntakeListScreen.tsx:272 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
+(`fe:clavia/intake/IntakeListScreen.tsx:300 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
 under dec.2026-10-29.submit-with-ai-opens-the-agent. It used to open a simulated conversation that
 filled a draft in the browser and showed a number that was gone on reload — which is what
 obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records on the retired page.

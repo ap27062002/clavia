@@ -24,3 +24,4 @@ slice: gaps
 | write-prd | K03 / INV3 | todo.11 |
 | dev-loop | sync_items.py fix-up | todo.12 |
 | write-prd | K58 | todo.20 |
+| write-prd | - | none |
