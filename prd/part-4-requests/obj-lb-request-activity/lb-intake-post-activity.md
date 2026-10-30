@@ -682,7 +682,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
 proofs: []
 sources:
   - fe:clavia/intake/RequestPage.tsx:1620 "if (e.key === 'Enter' && !e.shiftKey) {"
-  - fe:clavia/intake/RequestPage.tsx:1626 "disabled={!note.trim() || posting"
+  - fe:clavia/intake/RequestPage.tsx:1740 "disabled={!note.trim() || posting"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
@@ -724,11 +724,11 @@ sources:
   - pm:answers.md:69 "the name is stored, and the person named is told"
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:1618 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/RequestPage.tsx:1732 "onChange={(e) => setNote(e.target.value)}"
 ```
 
 Nothing of this is built. The live box is a plain text area with no picker and no notification
-(`fe:clavia/intake/RequestPage.tsx:1618 "onChange={(e) => setNote(e.target.value)}"`), and the only
+(`fe:clavia/intake/RequestPage.tsx:1732 "onChange={(e) => setNote(e.target.value)}"`), and the only
 working version of it is the prototype's own comment box, which offers the names and stores them but
 tells nobody (`proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"`).
 Telling the person named is the half that exists nowhere yet. **Telling somebody is an outside

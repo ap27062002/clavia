@@ -5,7 +5,7 @@ thing: legal-activity
 verb: domain
 title: Change one field of a request
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.follow, screen.request-page.remove-stakeholder, screen.request-page.status-option-cancelled]
+started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.follow, screen.request-page.remove-stakeholder, screen.request-page.status-option-cancelled, screen.request-page.more-message]
 started_by: []
 touches: [legal-activity.l.request, legal-activity.l.who, legal-request.l.assignee, legal-request.l.followers, legal-request.l.main-document]
 writes_fields: [legal-request.f.title, legal-request.f.status, legal-request.f.stage, legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.delegated-to, legal-request.f.urgent, legal-request.f.due, legal-request.f.followers, legal-request.f.waiting-on, legal-request.f.paper, legal-request.f.proposed-in, legal-request.f.governing-law, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.type, legal-request.f.main-document-id, legal-request.f.fields, legal-request.f.obligations, legal-request.f.removed, legal-request.f.last-activity-at, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
@@ -748,7 +748,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx:631 "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx:1560 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - fe:clavia/intake/RequestPage.tsx:1674 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 Most of the seeded team has no platform user yet, so the name-only form is the common one rather than
