@@ -1,14 +1,7 @@
 // New Playbook: the three ways in.
 //
-// "BUILD WITH AI" IS STILL NOT BUILT, and still says so. It describes a composer page the
-// prototype has (`pbCreatePage`: an attach menu, six connected sources, web and
-// deep-research toggles, a live progress line) and this app has not ported.
-//
-// It used to call `makeBlank` as well — every row in the menu produced the same empty
-// playbook, with no error and nothing to tell you the thing you asked for had not happened.
-// A person picking "Build with AI" got a blank page and no reason, which reads as the
-// feature being broken rather than absent. Saying "not yet" is worse product and better
-// information.
+// "BUILD WITH AI" opens /playbooks/new: a fresh conversation with the Clavia agent, headed
+// "Create a new Playbook", as New Playbook does in the enterprise chat.
 //
 // "CHOOSE FROM TEMPLATE" IS BUILT NOW (LB-166), AND NEEDED NO BACKEND. `LB | playbook.
 // duplicate` already copies a playbook and every one of its clauses as a new draft at v1,
@@ -211,7 +204,7 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
       key: 'ai',
       icon: <ClaviaQuill tone="paper" className="pb-way-quill" />,
       name: 'Build with AI',
-      desc: 'Not available yet. Clavia will draft starting positions and fallbacks from a description.',
+      desc: 'Describe the playbook to Clavia, and it drafts starting positions and fallbacks.',
     },
     {
       key: 'template',
@@ -234,8 +227,8 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
   const pick = (key: string) => {
     if (key === 'blank') return void makeBlank()
     if (key === 'template') return setPicking(true)
-    toast('Building a playbook with Clavia is not available yet. Choose from template or build manually to start one now.')
     onClose()
+    navigate('/playbooks/new')
   }
 
   // BEFORE the `anchor` guard, not after: the menu closes as it hands the pick over, so the

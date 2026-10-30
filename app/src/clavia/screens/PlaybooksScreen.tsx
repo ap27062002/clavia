@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation, useParams } from 'react-router-dom'
 import PlaybooksListScreen from '@/clavia/playbooks/PlaybooksListScreen'
+import PlaybookCreateScreen from '@/clavia/playbooks/PlaybookCreateScreen'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 
 /* A playbook opened from the list takes the window over the list, as an
@@ -19,6 +20,8 @@ export default function PlaybooksScreen() {
   return (
     <Routes>
       <Route index element={<PlaybooksListScreen />} />
+      {/* Build with AI; matched before :playbookId, so `new` is never read as a key */}
+      <Route path="new" element={<PlaybookCreateScreen />} />
       <Route path=":playbookId" element={<PlaybookOpen />} />
     </Routes>
   )
