@@ -10,7 +10,15 @@ actors: [actor.lawyer, actor.clavia]
 
 # A request's documents
 
-This feature is **out** of the 2026-10-28 run, by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md). It comes back as its own change note once file storage lands. The page is here so the reason is written down and nothing on it is read as a promise.
+This feature was **out** of the 2026-10-28 run, by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md), and it is **in** again from 2026-10-30, by [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), which replaced that decision once file storage had landed.
+
+> **This page has not yet been rewritten for that, and nothing on it should be read as current scope.**
+> The six rows in §2 below, five of them `out` "by the decision above", were written under the replaced
+> decision; so were the reasons in §3 and §4. Rewriting them belongs with the seven document action pages,
+> which are owed and are a pass of their own. What has moved so far is the `feat.intake-documents` row on
+> [features.md](../part-0-front/features.md), which reads `in`, and the four rules the PM's answers of
+> 2026-10-30 put on [legal-document/00-about.md](legal-document/00-about.md). The page is kept, rather than
+> emptied, so the reasoning is on the record and the pass that rewrites it starts from what was claimed.
 
 ## 1. Job
 When a request has a draft and somebody has changed it twice, I want every version of it on the request with who saved it and when, so I can send out the right one and show what changed.
@@ -44,4 +52,4 @@ None: no target is written for documents while the feature is proposed out.
 None: no slice is written yet; the slices page is not part of the 2026-10-28 run.
 
 ## 7. Questions about scope
-None: whether this feature is in at all was settled by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md), whose question block is on [features.md](../part-0-front/features.md).
+None here: whether this feature is in at all was settled by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) and then settled the other way by [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). Both question blocks are on [features.md](../part-0-front/features.md), q.intake-documents-in-or-out and q.intake-documents-back-in. What is open is not a scope question but the work: the seven document action pages, and this page's own six scope rows, are owed by the documents pass.

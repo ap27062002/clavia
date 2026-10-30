@@ -7,6 +7,14 @@ status: agreed
 
 # A request's documents stay out until file storage lands
 
+> **Superseded on 2026-10-30 by [dec.2026-10-30.intake-documents-back-in](dec.2026-10-30.intake-documents-back-in.md).**
+> Documents are back in scope. The choice on this page — out until file storage lands — was reversed by the
+> same person two days later, once storage had landed and the ground this page stood on had gone. What still
+> holds from this page is the reading of what is and is not built, which the re-reading of 2026-10-30 in §3
+> below sets out, and the one clause of its original reason that survived: Email with Outlook is still a
+> message that sends nothing. The page is kept because the reasoning is the record of how the book got here.
+> The last section below says what was replaced.
+
 ## 1. Question
 A request can carry documents and each document can carry versions. The request page draws the draft that the create-request automation attached, and offers upload, Email with Outlook, Open in Word and a version picker. Of those, upload says file storage comes in a later phase and stores nothing, Email with Outlook says the connector comes in a later phase and sends nothing, Open in Word writes the blocks into a plain text file, and the compare dialog and the redline behind it are both in the code with nothing importing either one. Is this a feature of the book now?
 
@@ -48,3 +56,24 @@ A feature written now would therefore be a page about a call that 404s, not a pa
 **`may_change_if` has half fired.** Its first condition was that file storage lands. It has: the upload control puts the file in platform storage today. Its second condition — a customer needing the attached draft sent out before storage arrives — has not. So the trigger as written is met in part, and this decision is not reversed by that. Reversing it is the PM's call and nobody else's; what this section does is make sure the call is made against what is true now rather than against a reason that was true on 2026-10-28. The question to put is whether a feature whose single blocker is a 404 is still out of scope, and the recommended answer is not ours to give.
 
 **What did not change.** The chosen option, the depth, the in-or-out on the feature page, the not-written rows on `part-0-front/features.md` and the `changes` list are all as they were. No rule in the book was re-statused by this re-reading.
+
+### What was replaced, later on 2026-10-30
+The question §3 said was the PM's call and nobody else's was put to them, and they reversed this decision.
+pm:answers.md:82 "documents come back into scope, reversing dec.2026-10-28.intake-documents-out".
+
+The chosen option above is therefore no longer the book's answer. Three things carried the reversal, and
+each of them is a paragraph of §3 read the other way round. The ground this page gave — every control a
+message with nothing behind it — had fallen to one surviving clause, because
+pm:answers.md:82 "Upload stores for real, Compare is a deployed automation, and seven automations write the object with real refusals".
+The `may_change_if` this page wrote for itself named file storage landing, and it had landed. And the one
+thing still broken, a single call answered 404, is a ticket and a depth rather than a reason to leave a
+built record undescribed.
+
+What this page's own terms did not cover is the direction of travel. `may_change_if` anticipated storage
+arriving *and* said nothing about what should then happen beyond "as its own change note". What happened
+instead was a plain reversal of the scope call, so this is a later decision replacing this one rather than
+this one changing under its own terms — which is why the pointer at the top is a supersession.
+
+[dec.2026-10-30.intake-documents-back-in](dec.2026-10-30.intake-documents-back-in.md) is where the new
+choice, and what it owes, are written. The `changes` list above is left as it was: this page changed
+`feat.intake-documents` when it was taken, and it is the new page that changes the rows now.

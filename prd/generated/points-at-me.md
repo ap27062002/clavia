@@ -56,8 +56,8 @@ None.
 ## legal-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-comment.l.document | legal-comment | id only | unknown q.legal-comment-a-request-delete-and-its-comments | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
-| legal-request.l.main-document | legal-request | id only | n/a: documents are out of this run under dec.2026-10-28.intake-documents-out, so no delete of one is written yet | n/a: documents have no archive | n/a: documents are never merged |
+| legal-comment.l.document | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
+| legal-request.l.main-document | legal-request | id only | n/a: this book has no delete action for a document — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in — so no delete of one is written yet | n/a: documents have no archive | n/a: documents are never merged |
 
 ## legal-intake-settings
 None.
@@ -66,15 +66,15 @@ None.
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | legal-activity.l.request | legal-activity | id only | cascade legal-activity.r.a-request-delete-takes-the-whole-thread | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
-| legal-comment.l.request | legal-comment | id only | unknown q.legal-comment-a-request-delete-and-its-comments | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
-| legal-document.l.request | legal-document | id only | unknown q.legal-document-when-the-request-goes | n/a: a request has no archive and no archived state | n/a: requests are never merged |
+| legal-comment.l.request | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
+| legal-document.l.request | legal-document | id only | cascade legal-document.r.a-request-delete-takes-every-document-and-version | n/a: a request has no archive and no archived state | n/a: requests are never merged |
 
 Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
 | legal-activity.legal-intake-update-field~legal-request.l.assignee | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
-| legal-activity.legal-intake-update-field~legal-request.l.main-document | keep | n/a: the document row itself is not touched, and documents are out of this run under dec.2026-10-28.intake-documents-out |
+| legal-activity.legal-intake-update-field~legal-request.l.main-document | keep | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
 

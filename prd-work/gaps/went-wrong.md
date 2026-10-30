@@ -16,3 +16,4 @@ slice: gaps
 | write-prd | planner | todo.8 |
 | write-prd | reviewer | todo.9 |
 | write-prd | INV1 | todo.10 |
+| write-prd | K28 and R18 | todo.19 |
