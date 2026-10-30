@@ -29,6 +29,7 @@
 
 import { useMemo } from 'react'
 
+import type { LegalUpdateFieldName } from './automationTypes'
 import type { MemberRow } from './members'
 import { ENTITY } from './bindings'
 import type { LeafFilter } from './bindings'
@@ -528,6 +529,20 @@ export const PROPOSED_IN_LABEL = {
   their_redline: 'Their redline',
 } as const satisfies Record<string, string>
 
+/** The deal stages, as the prototype's Details tab offers them (modules-work.js:1986). The
+ *  store holds this as free text on `deal.stage`, so these are the offered set, not a
+ *  constraint the object enforces — a CRM-set value outside the list still displays. */
+export const DEAL_STAGE_LABEL = {
+  Discovery: 'Discovery',
+  Pilot: 'Pilot',
+  Proposal: 'Proposal',
+  Negotiation: 'Negotiation',
+  Closing: 'Closing',
+  Renewal: 'Renewal',
+  'Closed won': 'Closed won',
+  'Closed lost': 'Closed lost',
+} as const satisfies Record<string, string>
+
 export const WAITING_ON_LABEL = {
   requester: 'the requester',
   counterparty: 'the counterparty',
@@ -972,9 +987,71 @@ export function maySeeRequesterView(
  * ./intakeActions, which imports FROM this file, so reaching back for it would close a cycle.
  */
 export type DetailEdit = {
-  field: 'type' | 'urgent' | 'waitingOn' | 'due' | 'paper'
+  field: LegalUpdateFieldName
   value: unknown
   said: string
+}
+
+/* ── the counterparty and the deal (LB-135) ──────────────────────────────────
+ *
+ * These read as a backend gap and were not one. `Legal Intake | Update Field` has always
+ * taken `counterpartyName`, `governingLaw`, `proposedIn`, `dealName`, `counterparty` and
+ * `deal`; only the app's `LegalField` alias was short, so the hook refused to type them.
+ *
+ * `counterparty` and `deal` are a PARTIAL MERGE on the automation side —
+ * `asMap(pr.counterparty) + asMap(value)` — so one key can be sent without reading the rest
+ * of the object first. That matters: a read-modify-write here would race the CRM sync that
+ * also writes these, and would drop whatever it had not read.
+ *
+ * THE KEYS BELOW ARE THE STORED ONES, not the adapted ones. The row a screen reads is
+ * snake_case (`company_type`, `expected_close`, `owner_user_id`) because the adapter renames
+ * them; the object itself holds camelCase (`kind`, `expectedClose`, `ownerUserId`). Sending
+ * an adapted name would write a second, ignored key beside the real one and look like it
+ * worked.
+ */
+
+export function proposedInEdit(code: string): DetailEdit {
+  return { field: 'proposedIn', value: code, said: `Proposed in is ${labelOf(PROPOSED_IN_LABEL, code)}` }
+}
+
+export function governingLawEdit(text: string): DetailEdit {
+  return { field: 'governingLaw', value: text, said: `Governing law is ${text}` }
+}
+
+/** Writes BOTH `counterpartyName` and `counterparty.name` — the automation keeps the two in
+ *  step itself, which is why this is its own op rather than a `counterparty` merge. */
+export function counterpartyNameEdit(text: string): DetailEdit {
+  return { field: 'counterpartyName', value: text, said: `Counterparty is ${text}` }
+}
+
+/** One key of the stored `counterparty`, merged. `said` is passed in because only the caller
+ *  knows which row was edited — the patch alone cannot name itself readably. */
+export function counterpartyEdit(patch: Record<string, unknown>, said: string): DetailEdit {
+  return { field: 'counterparty', value: patch, said }
+}
+
+export function dealNameEdit(text: string): DetailEdit {
+  return { field: 'dealName', value: text, said: `Deal is ${text}` }
+}
+
+/** One key of the stored `deal`, merged. Same reason for `said` as `counterpartyEdit`. */
+export function dealEdit(patch: Record<string, unknown>, said: string): DetailEdit {
+  return { field: 'deal', value: patch, said }
+}
+
+/** `deal.expectedClose` is epoch ms and an INTEGER — never a formatted string. */
+export function expectedCloseEdit(epochMs: number): DetailEdit {
+  return {
+    field: 'deal',
+    value: { expectedClose: epochMs },
+    said: `Expected close is ${new Date(epochMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+  }
+}
+
+/** `deal.ownerUserId` is a platform USER id, not a member row id. An empty string clears it,
+ *  which is how "nobody" is stored rather than by deleting the key. */
+export function dealOwnerEdit(userId: string, name: string): DetailEdit {
+  return { field: 'deal', value: { ownerUserId: userId }, said: userId ? `Deal owner is ${name}` : 'Deal owner cleared' }
 }
 
 export function typeEdit(code: string): DetailEdit {

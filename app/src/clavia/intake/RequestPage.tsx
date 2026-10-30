@@ -45,6 +45,8 @@ import {
   AssigneeButton,
   Due,
   FieldPicker,
+  FieldText,
+  DealOwnerButton,
   STATUS_STYLE,
   channelByKey,
   useAssign,
@@ -93,6 +95,15 @@ import {
   useRouteRequest,
   useSoftDeleteRequest,
   useChangeDocument,
+  counterpartyEdit,
+  counterpartyNameEdit,
+  governingLawEdit,
+  dealEdit,
+  dealNameEdit,
+  dealOwnerEdit,
+  expectedCloseEdit,
+  proposedInEdit,
+  DEAL_STAGE_LABEL,
   type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
@@ -762,6 +773,9 @@ export default function RequestPage() {
   const { set: setField, isPending: editing } = useEditField()
   // the hidden date input the Due row's value opens
   const duePicker = useDatePicker(r?.due, (ms) => void setField(r!, dueEdit(ms)))
+  // The deal's expected close gets its own picker instance. One shared picker would need to
+  // know which field opened it, and two anchors cannot be open at once anyway.
+  const closePicker = useDatePicker(r?.deal_info?.expected_close, (ms) => void setField(r!, expectedCloseEdit(ms)))
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
@@ -1127,7 +1141,20 @@ export default function RequestPage() {
               All read-only, and not by choice: none of them is on `Legal Intake | Update
               Field`'s contract, so there is no way to write them from here at all. Four come
               off the CRM deal and would be changed there; `proposedIn` is set at intake. */}
-          {cell('Proposed in', labelOf(PROPOSED_IN_LABEL, r.proposed_in) || null)}
+          {/* EDITABLE (LB-135): `proposedIn` has always been on Update Field's contract. It sits
+              in Request rather than in Counterparty, where the prototype has it, because it
+              describes what WE are starting from — `paper` is its coarse twin two rows up, and
+              splitting the pair across two sections would hide that they can disagree. */}
+          {cell(
+            'Proposed in',
+            <FieldPicker
+              value={r.proposed_in}
+              options={Object.entries(PROPOSED_IN_LABEL).map(([code, label]) => ({ code, label }))}
+              placeholder="Set"
+              disabled={editing}
+              onPick={(code) => void setField(r, proposedInEdit(code))}
+            />,
+          )}
           {cell(
             'Their contact',
             r.contact?.name
@@ -1142,12 +1169,81 @@ export default function RequestPage() {
         <section className="rqv">
           <h3 className="rqv-h">Counterparty</h3>
           <div className="rqv-rows">
-            {cell('Name', cp.legal_name || cp.name || null)}
-            {cell('Company type', cp.company_type ?? null)}
-            {cell('Registered in', cp.registered_in ?? null)}
-            {cell('Company no.', cp.registration_no?.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '') ?? null)}
-            {cell('Registered office', r.address ?? cp.registered_office ?? null)}
-            {cell('Governing law', r.governing_law ?? null)}
+            {/* EDITABLE (LB-135). These read as a backend gap and were not one: Update Field
+                has always taken `counterpartyName`, `governingLaw` and a partial `counterparty`
+                merge, and only the app's own `LegalField` alias was short.
+
+                NAME SHOWS `name` FIRST NOW, where it used to prefer `legal_name`. The row has
+                to display the field it writes — `counterpartyName` is the canonical name the
+                list screens and the routing rules read, and the automation keeps
+                `counterparty.name` in step with it. Preferring `legal_name` would have made a
+                successful edit look lost on any counterparty that carries both. */}
+            {cell(
+              'Name',
+              <FieldText
+                value={cp.name || cp.legal_name || ''}
+                label="Counterparty name"
+                placeholder="Who the other side is"
+                busy={editing}
+                onSave={(v) => void setField(r, counterpartyNameEdit(v))}
+              />,
+            )}
+            {cell(
+              'Company type',
+              <FieldText
+                value={cp.company_type ?? ''}
+                label="Company type"
+                placeholder="Ltd, Inc, GmbH…"
+                busy={editing}
+                // `kind` is the STORED key; `company_type` is the adapter's rename of it.
+                // Sending the adapted name would write a second, ignored key beside the real
+                // one and look like it had worked.
+                onSave={(v) => void setField(r, counterpartyEdit({ kind: v }, `Company type is ${v}`))}
+              />,
+            )}
+            {cell(
+              'Registered in',
+              <FieldText
+                value={cp.registered_in ?? ''}
+                label="Registered in"
+                placeholder="Where it is incorporated"
+                busy={editing}
+                onSave={(v) => void setField(r, counterpartyEdit({ registeredIn: v }, `Registered in ${v}`))}
+              />,
+            )}
+            {cell(
+              'Company no.',
+              <FieldText
+                value={cp.registration_no?.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '') ?? ''}
+                label="Company number"
+                placeholder="Its registration number"
+                busy={editing}
+                // The display strips a leading "Company no." and the like, so what is edited is
+                // the stripped form — writing the prefix back would double it on the next read.
+                onSave={(v) => void setField(r, counterpartyEdit({ number: v }, `Company no. is ${v}`))}
+              />,
+            )}
+            {cell(
+              'Registered office',
+              <FieldText
+                value={r.address ?? cp.registered_office ?? ''}
+                label="Registered office"
+                placeholder="Its registered address"
+                multiline
+                busy={editing}
+                onSave={(v) => void setField(r, counterpartyEdit({ address: v }, 'Registered office updated'))}
+              />,
+            )}
+            {cell(
+              'Governing law',
+              <FieldText
+                value={r.governing_law ?? ''}
+                label="Governing law"
+                placeholder="Which law governs it"
+                busy={editing}
+                onSave={(v) => void setField(r, governingLawEdit(v))}
+              />,
+            )}
           </div>
         </section>
       )}
@@ -1155,13 +1251,61 @@ export default function RequestPage() {
         <section className="rqv">
           <h3 className="rqv-h">Deal</h3>
           <div className="rqv-rows">
-            {cell('Name', deal.name ?? null)}
+            {cell(
+              'Name',
+              <FieldText
+                value={deal.name ?? ''}
+                label="Deal name"
+                placeholder="What the deal is called"
+                busy={editing}
+                onSave={(v) => void setField(r, dealNameEdit(v))}
+              />,
+            )}
+            {/* VALUE STAYS READ-ONLY, and not because the contract refuses it. `value_text` is
+                not a stored field: the adapter FORMATS it from `deal.value` (a number) and
+                `deal.currency`. A free-text box over it would have to parse "£2.5m" back into
+                those two, and a parser that silently reads 2.5 as 2.5 rather than 2,500,000
+                writes a wrong number into a deal field where nobody would question it. Doing
+                this properly means two controls, an amount and a currency, which is a
+                different row from this one. */}
             {cell('Value', deal.value_text ?? null)}
-            {cell('Deal stage', deal.stage ?? null)}
-            {cell('Expected close', longDate(deal.expected_close))}
+            {cell(
+              'Deal stage',
+              <FieldPicker
+                value={deal.stage}
+                options={Object.entries(DEAL_STAGE_LABEL).map(([code, label]) => ({ code, label }))}
+                placeholder="Set a stage"
+                disabled={editing}
+                // The offered set comes from the prototype's own list. The store holds this as
+                // free text, so a CRM-set value outside the list still displays — `FieldPicker`
+                // simply shows no tick against it rather than hiding it.
+                onPick={(code) => void setField(r, dealEdit({ stage: code }, `Deal stage is ${code}`))}
+              />,
+            )}
+            {cell(
+              'Expected close',
+              <span className="rqd-v is-act" role="button" tabIndex={0} onClick={closePicker.open} onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  closePicker.open(e)
+                }
+              }}>
+                {longDate(deal.expected_close) || <span className="rqv-none">Set a date</span>}
+                {closePicker.picker}
+              </span>,
+            )}
             {/* the deal's owner is a platform USER id; `memberName` resolves it when a member
                 row carries that id, and hands the raw value back when none does */}
-            {cell('Owner', deal.owner_user_id ? (memberName(index, deal.owner_user_id) ?? deal.owner_user_id) : null)}
+            {cell(
+              'Owner',
+              <DealOwnerButton
+                r={r}
+                index={index}
+                userId={deal.owner_user_id}
+                busy={editing}
+                onPick={(id, name) => void setField(r, dealOwnerEdit(id, name))}
+              />,
+            )}
           </div>
         </section>
       )}
