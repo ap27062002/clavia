@@ -49,10 +49,10 @@ sit with part-2-playbooks, which this run does not write, and so do the two writ
 see the Actions table below.
 
 **`idxHidden` does have a consumer, and it is not in the canvas frame at all.** The reader of it is
-the playbook view (`fe:clavia/playbooks/PlaybookView.tsx:164 "const idxHidden = useArtifactStore"`),
+the playbook view (`fe:clavia/playbooks/PlaybookView.tsx:149 "const idxHidden = useArtifactStore"`),
 which hides its clause list on it and offers two controls that write it: Hide Clause List
-(`fe:clavia/playbooks/PlaybookView.tsx:476 "onClick={() => setIdxHidden(true)}>"`) and Show Clause
-List (`fe:clavia/playbooks/PlaybookView.tsx:861 "onClick={() => setIdxHidden(false)}>"`). It is one
+(`fe:clavia/playbooks/PlaybookView.tsx:719 "onClick={() => setIdxHidden(true)}>"`) and Show Clause
+List (`fe:clavia/playbooks/PlaybookView.tsx:1147 "onClick={() => setIdxHidden(false)}>"`). It is one
 value for the whole app rather than one per playbook, which is what the field's own comment says —
 "on every playbook" — and it is never put back when a canvas closes, which is the second half of
 canvas.r.the-width-and-the-hidden-clause-list-outlive-it.
