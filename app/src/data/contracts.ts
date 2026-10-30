@@ -322,7 +322,13 @@ export function useLinkedRequest(requestRowId: string | undefined) {
   const index = useMemberIndex()
   const { data, loading, error } = useData<LegalRequestRow[]>('contract-linked-request', 'storage', {
     object: requestRowId ? ENTITY.legalRequest : '',
-    where: [eq('id', requestRowId ?? '')],
+    where: [
+      // A deleted request is not shown here either (LB-138). A contract opened from one is a
+      // real case: the delete does not cascade, so the contract outlives it and would
+      // otherwise keep rendering a request nobody can reach any more.
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      eq('id', requestRowId ?? ''),
+    ],
     limit: 1,
   })
   const request = useMemo<RequestRow | undefined>(

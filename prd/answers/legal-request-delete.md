@@ -23,7 +23,15 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap.
 
-**That gap is now closed.** `Legal Intake | Delete Request` (`6ae43df83687116aedfd403d`) is the hard delete, and it is reached from the request menu and from a list row. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
+**That gap was closed and then stood down.** `Legal Intake | Delete Request`
+(`6ae43df83687116aedfd403d`) is the hard delete and is still deployed, but **no screen calls
+it**. dec.2026-10-30.delete-is-reversible-for-now overrides the decision above: Vinay chose the
+reversible delete on 2026-10-30, after seeing the permanent one, so the request menu and the
+list row now set the `removed` flag and offer an Undo. That decision is his and not the PM's,
+its door is two-way, and restoring the hard delete is repointing two call sites.
+
+So the rules on this page describe what Delete is DECIDED to do and what the automation does
+when it is called. They do not describe what the control currently does. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
 
 Two things about the code a reader of this page needs, because neither is a rule and both change what to expect:
 

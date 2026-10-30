@@ -906,6 +906,43 @@ export function useDeleteRequest() {
   return { deleteRequest, isPending, error, reset }
 }
 
+/**
+ * Delete a request REVERSIBLY, and put it back (LB-138).
+ *
+ * This is the `removed` flag on `Legal Intake | Update Field`: `true` hides the request
+ * everywhere, `false` is the undo, and the automation refuses a second `true` with
+ * `'already deleted'` and a `false` on a live request with `'not deleted'`.
+ *
+ * IT OVERRIDES A DECIDED PM RULE, deliberately and on the record.
+ * `dec.2026-10-28.delete-is-a-hard-delete` is a one-way door that says Delete removes the
+ * request, its thread and its documents for good, and
+ * `q.obj-lb-request-delete-code-soft-deletes` had already answered that this flag "is not what
+ * Delete means". Vinay chose the reversible delete on 2026-10-30 after seeing the permanent
+ * one, and `dec.2026-10-30.delete-is-reversible-for-now` records that as his, pending the PM.
+ *
+ * `useDeleteRequest` and `Legal Intake | Delete Request` are LEFT IN PLACE and deployed,
+ * unused by any screen, so the decision can be put back by repointing two call sites rather
+ * than by rebuilding a cascade.
+ */
+export function useSoftDeleteRequest() {
+  const { updateField, isPending, error, reset } = useUpdateRequestField()
+
+  const setRemoved = useCallback(
+    async (input: { id: string; removed: boolean }) =>
+      updateField({
+        id: input.id,
+        field: 'removed',
+        // A BOOLEAN. Anything that is not `true` (or the string 'true') coerces to false on
+        // the automation side, so a mistyped value here is an accidental RESTORE, not a
+        // rejection — which is why the argument is typed and not passed through.
+        value: input.removed === true,
+      }),
+    [updateField],
+  )
+
+  return { setRemoved, isPending, error, reset }
+}
+
 // ─── Legal Document | Change ─────────────────────────────────────────────────
 
 /**

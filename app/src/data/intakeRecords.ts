@@ -1361,6 +1361,11 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
   const result = useData<LegalRequestRow[]>('intake-request', 'storage', {
     object: requestKey ? ENTITY.legalRequest : '',
     where: [
+      // A DELETED REQUEST IS NOT RETURNED (LB-138). The soft delete sets `removed`, and until
+      // now only the list filtered it — so a "deleted" request still opened in full from its
+      // address, from the requester portal and from a contract. Hiding it in one read and not
+      // the others is not a delete, it is a filter.
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
       { property: 'properties.number', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
     ],
     limit: 1,
@@ -1385,7 +1390,11 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
   const index = useMemberIndex()
   const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
     object: id ? ENTITY.legalRequest : '',
-    where: [{ property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } }],
+    where: [
+      // deleted requests are not returned here either — see `useRequest` (LB-138)
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      { property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } },
+    ],
     limit: 1,
   })
   return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])

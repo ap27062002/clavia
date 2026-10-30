@@ -91,7 +91,7 @@ import {
   useRequestActivity,
   useRequestDocuments,
   useRouteRequest,
-  useDeleteRequest,
+  useSoftDeleteRequest,
   useChangeDocument,
   type CheckDetailsResult,
   type DocumentVersionRow,
@@ -499,7 +499,7 @@ export default function RequestPage() {
   // DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete). The dialog's open
   // state lives HERE, not in the menu's item array: `PopMenu` unmounts on select, so a dialog
   // owned by the item would be torn down in the same tick it was asked for.
-  const { deleteRequest, isPending: deleting } = useDeleteRequest()
+  const { setRemoved, isPending: deleting } = useSoftDeleteRequest()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
@@ -611,13 +611,33 @@ export default function RequestPage() {
     if (deleting) return
     const key = target.key
     try {
-      await deleteRequest({ id: target.id })
+      await setRemoved({ id: target.id, removed: true })
       // The request is GONE, so there is nothing on this screen left to show. Navigate before
       // refreshing: `useRequest` does not filter deleted rows (it keys on the number alone),
       // so staying would re-render a request that no longer exists until the refetch failed.
       navigate('/intake')
       refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-      toast.success(`${key} is deleted.`)
+      toast.success(`${key} is deleted.`, {
+        duration: 10000,
+        action: {
+          label: 'Undo',
+          // Not gated. The gate is held by the delete that produced this toast, and an Undo
+          // refused because its own delete was still settling is the one press a person is
+          // most likely to make quickly.
+          onClick: () => {
+            void (async () => {
+              try {
+                await setRemoved({ id: target.id, removed: false })
+                refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+                toast.success(`${key} is back`)
+                navigate(`/intake/${key}`)
+              } catch (failure) {
+                toast.error(failureMessage(failure, `${key} could not be restored.`))
+              }
+            })()
+          },
+        },
+      })
     } catch (failure) {
       // The automation's own words, deliberately. A refusal names the contract that blocks it
       // or says the caller may not delete; a part-way failure says what has already gone for
@@ -1884,12 +1904,12 @@ export default function RequestPage() {
       <AlertDialog open={confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {r.request_key} for good?</AlertDialogTitle>
+            <AlertDialogTitle>Delete {r.request_key}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This takes the request away permanently, with its whole thread — including the
-              messages and replies {submitter ?? 'the person who asked'} can read — and every
-              document on it with all its versions. It cannot be undone.
-              {docs.length > 0 && ` ${plural(docs.length, 'document')} will go.`}
+              It stops showing on Intake, with its whole thread — including the messages and
+              replies {submitter ?? 'the person who asked'} can read — and every document on
+              it. It is not gone: Undo in the message, or ask an administrator to put it back.
+              {docs.length > 0 && ` ${plural(docs.length, 'document')} will stop showing.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1902,7 +1922,7 @@ export default function RequestPage() {
                 void runDelete(target)
               }}
             >
-              Delete it for good
+              Delete it
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
