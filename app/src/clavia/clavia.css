@@ -4255,6 +4255,13 @@ body[data-bare] .br-pane { display: none; }
 .rqx-file-x:hover { background: #F0EDE8; color: var(--text); }
 .rqx-at { color: #2E5E9E; font-weight: 500; }
 .rqx-compose--rich { border-radius: 999px; padding-left: 8px; }
+/* Once the box is more than a line tall the pill stops working: a 999px radius on a tall box
+   draws balloon ends and eats the first and last words. Same radius the attachment case
+   already drops to, so a composer that is both tall and carrying files looks like one thing. */
+.rqx-compose--rich.is-tall { border-radius: 20px; padding-left: 14px; }
+/* and the send button goes to the bottom, where the caret is, rather than floating in the
+   middle of a paragraph */
+.rqx-compose--rich.is-tall .rqx-c-row { align-items: flex-end; }
 .rqx-compose--rich:has(.rqx-c-files:not([hidden])) { border-radius: 20px; padding-top: 10px; }
 .rqx-c-b { border-radius: 50%; }
 .rqx-up-ic { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #F3F1EC; color: var(--text-soft); }

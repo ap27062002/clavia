@@ -37,6 +37,7 @@ import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
+import { isTall } from './composerHeight'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
@@ -487,6 +488,12 @@ export default function RequestPage() {
   const checkGate = useOneAtATime()
   const routeGate = useOneAtATime()
   const sayGate = useOneAtATime()
+
+  // THE COMPOSER SQUARES OFF ONCE IT GROWS. Its radius is a full pill, which is right for the
+  // one line it usually is and wrong the moment it is three — the ends balloon. No selector
+  // can ask "is this taller than a line", because the box grows by `field-sizing: content`
+  // and `:has()` matches structure, not size, so the measurement is made here.
+  const [tallBox, setTallBox] = useState(false)
   const deleteGate = useOneAtATime()
 
   // DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete). The dialog's open
@@ -532,6 +539,7 @@ export default function RequestPage() {
   // would still be standing over the next one — reading its key, and deleting it. Closing it
   // means a navigation under an open dialog loses the press, which is the right way to lose.
   useEffect(() => setConfirmDelete(false), [r?.id])
+
 
   const runCheck = () => checkGate.run(runCheckOnce)
 
@@ -753,6 +761,25 @@ export default function RequestPage() {
   // the rule under the tab you are on, and the soft edge once the tabs hold at the top
   const tabsRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLTextAreaElement>(null)
+  // Measured against the box's OWN line-height so it holds at any type scale. `useLayoutEffect`
+  // rather than `useEffect`: the class decides the radius, and reading it a frame late would
+  // show the pill ends for one paint on every keystroke that wraps.
+  //
+  // A RESIZE OBSERVER, not just the typed value. Text re-wraps when the window or the dock
+  // changes width, so the same words are two lines at one width and one line at another —
+  // and typing is not involved, so a `[note]` dependency never fires. Without this, widening
+  // the window leaves a one-line box still square.
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const measure = () => setTallBox(isTall(box.scrollHeight, parseFloat(getComputedStyle(box).lineHeight)))
+    measure()
+    // Observing the box itself rather than the window catches the dock and the sidebar too,
+    // which change its width without changing the window's.
+    const ro = new ResizeObserver(measure)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [note, sayKind])
   const inkRef = useRef<HTMLSpanElement>(null)
   const [stuck, setStuck] = useState(false)
   useLayoutEffect(() => {
@@ -1312,7 +1339,7 @@ export default function RequestPage() {
           ))}
         </div>
       </div>
-      <div className="mx-rq-composer rqx-compose rqx-compose--rich">
+      <div className={`mx-rq-composer rqx-compose rqx-compose--rich${tallBox ? ' is-tall' : ''}`}>
         <div className="rqx-c-row">
           <textarea
             ref={boxRef}
