@@ -220,10 +220,6 @@ export function whenOf(epochMs: number) {
   })
 }
 
-/** "24 Sept", the list's Last updated column — from epoch milliseconds. */
-export const dayOf = (epochMs: number | undefined) =>
-  epochMs ? new Date(epochMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''
-
 /**
  * The playbooks a new one can be started from (LB-166, "Choose from template").
  *
