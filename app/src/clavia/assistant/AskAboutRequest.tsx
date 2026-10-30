@@ -132,8 +132,11 @@ export default function AskAboutRequest() {
   const host = useRef<HTMLDivElement>(null)
   const { isLoadingConfig, isConfigured } = useStartRequestChat()
 
+  // In the chat's own message column (40px start, 28px end + its 15px scrollbar gutter, a
+  // 760px centred column), so "← RQ-…" lines up with the messages at every width.
   const header = (
-    <div className="flex items-center gap-2 px-6 pt-5">
+    <div className="ps-[40px] pe-[43px] pt-5">
+     <div className="mx-auto flex w-full max-w-[760px] items-center gap-2">
       <Link className="mx-link" to={`/intake/${r?.request_key ?? requestId ?? ''}`}>
         ← {r?.request_key ?? requestId}
       </Link>
@@ -143,6 +146,7 @@ export default function AskAboutRequest() {
           <span className="rqp-from">{r.title ?? 'Untitled request'}</span>
         </>
       )}
+     </div>
     </div>
   )
 
@@ -181,7 +185,7 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         {header}
-        <div className="relative min-h-0 flex-1">
+        <div className="lb-ask-chat relative min-h-0 flex-1">
           {/* While the copilot warms up (it reads its config before its composer exists),
               the question already sits where the copilot will show it, so the swap to the
               live chat moves nothing. */}
@@ -229,7 +233,7 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         {header}
-        <div className="min-h-0 flex-1">
+        <div className="lb-ask-chat min-h-0 flex-1">
           <Copilot agentId={AGENT_ID} chatId={resuming} {...COPILOT} className="h-full min-h-0" />
         </div>
       </Frame>

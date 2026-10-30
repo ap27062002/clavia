@@ -4880,3 +4880,8 @@ body[data-bare] .br-pane { display: none; }
 .mx-seg--sm .mx-seg-b { height: 24px; padding: 0 10px; font-size: 12px; }
 .mx-seg[data-on="note"] .mx-seg-thumb { transform: translateX(100%); }
 .rqx-say { margin-bottom: 8px; }
+
+/* Ask about a request: the copilot pads its composer 16px a side but its message rows
+   40px / 28px (+ a 15px scrollbar gutter), so in a narrow window the two columns sit at
+   different insets. Give the composer the message rows' insets. Scoped to that screen. */
+.lb-ask-chat .ps-xl.pe-xl.pb-xl:has(.ProseMirror) { padding-inline-start: 40px; padding-inline-end: 43px; }
