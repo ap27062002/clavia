@@ -32,12 +32,12 @@ export default function MembersPage() {
   }
 
   return (
-    <div>
+    <div className="sx-page">
       <PageHeader
         title="Members"
         action={<Button>Invite</Button>}
       />
-      <div className="px-8 py-6">
+      <div className="sx-sec is-first">
         <div className="mb-4 flex items-center justify-between gap-4">
           <div className="flex gap-1">
             {TABS.map((t) => {

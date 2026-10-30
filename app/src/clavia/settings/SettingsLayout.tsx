@@ -1,39 +1,38 @@
+// Settings' frame, in the reference's markup (settings.js settingsView): a side nav with
+// the serif title and the groups in sentence case, the number beside Connectors, and the
+// page column beside it. The sx- styles are in clavia.css, scoped under `.sx`.
 import { NavLink, Outlet } from 'react-router-dom'
-import { ST_NAV } from '@/clavia/data/settings'
+import { ST_CONNECTORS, ST_NAV } from '@/clavia/data/settings'
+import { useConnectorStore } from '@/clavia/settings/connectorStore'
 
 export default function SettingsLayout() {
+  const byId = useConnectorStore((s) => s.byId)
+  // the same count the Connectors page heads with ("N of M connected"), from the same store
+  const connected = ST_CONNECTORS.filter((c) => byId[c.id]?.st === 'on').length
+
   return (
-    <div className="flex h-full">
-      <aside className="w-56 flex-none overflow-y-auto border-r border-[var(--cv-line)] bg-[var(--cv-panel)] p-4">
-        <h1 className="cv-serif mb-4 px-2 text-lg text-[var(--cv-text)]">Settings</h1>
-        <nav className="flex flex-col gap-4">
-          {ST_NAV.map((g) => (
-            <div key={g.group}>
-              <div className="px-2 pb-1 text-[11px] font-medium tracking-wide text-[var(--cv-text-soft)] uppercase">
-                {g.group}
-              </div>
-              <div className="flex flex-col">
-                {g.items.map(([slug, label]) => (
-                  <NavLink
-                    key={slug}
-                    to={`/settings/${slug}`}
-                    className={({ isActive }) =>
-                      `rounded-md px-2 py-1.5 text-[13px] ${
-                        isActive ? 'bg-[var(--cv-gold)]/15 font-medium text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)] hover:bg-black/5'
-                      }`
-                    }
-                  >
-                    {label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          ))}
-        </nav>
+    <div className="sx">
+      <aside className="sx-side">
+        <h1 className="sx-side-t">Settings</h1>
+        {ST_NAV.map((g) => (
+          <nav key={g.group} className="sx-side-g" aria-label={g.group}>
+            <div className="sx-side-l">{g.group}</div>
+            {g.items.map(([slug, label]) => (
+              <NavLink
+                key={slug}
+                to={`/settings/${slug}`}
+                className={({ isActive }) => `sx-side-i${isActive ? ' is-on' : ''}`}
+              >
+                {label}
+                {slug === 'connectors' && <span className="sx-side-n">{connected}</span>}
+              </NavLink>
+            ))}
+          </nav>
+        ))}
       </aside>
-      <div className="min-w-0 flex-1 overflow-y-auto">
+      <main className="sx-main">
         <Outlet />
-      </div>
+      </main>
     </div>
   )
 }
