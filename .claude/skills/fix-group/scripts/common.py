@@ -27,8 +27,8 @@ NORMAL_SEVERITY = "normal"
 SCREEN_ID_SHAPES = {"control", "screen-text"}
 
 # Atlas facts. They come from the app's product-book.json (`atlas.*`, see SETTINGS.md), never
-# from this file, and are never guessed. An id there is only a copy of a live lookup: read it
-# again with fetch_teams / fetch_statuses / fetch_custom_fields before you trust it.
+# from this file, and are never guessed. Statuses, fields and options are held by the name the
+# board shows, because the tracker's list tool returns names and its batch tools take them.
 # The names below (ATLAS_TEAM_ID, ATLAS_STATUS, ...) are read when first used, so a missing
 # key stops with a plain message at the place it is needed.
 # statuses sync_atlas.py set automatically and may therefore move again automatically; any
@@ -102,13 +102,31 @@ def __getattr__(name):  # module-level, read when first used (PEP 562)
     raise AttributeError("module %r has no attribute %r" % (__name__, name))
 
 
+def ticket_status_key(row):
+    """One list-tool row's status as this line's plain key ("done", "dev-todo", ...). The row
+    holds the status name, and atlas.statuses maps each key to a name. Another name is
+    "unknown:<name>"."""
+    by_name = {name.lower(): key for key, name in atlas_setting("ATLAS_STATUS").items()}
+    name = row.get("status") or ""
+    return by_name.get(name.lower(), f"unknown:{name}")
+
+
+def ticket_field(row, constant):
+    """One custom field's value on a list-tool row, which keys custom fields by field name."""
+    return (row.get("customFields") or {}).get(atlas_setting(constant))
+
+
+def ticket_book_id(row):
+    return ticket_field(row, "ATLAS_BOOK_ID_FIELD")
+
+
 def work_folder_name():
     """The work folder's name from product-book.json (`folders.work`), for messages."""
     return _settings.load().get("folders.work") or "prd-work"
 
 
 def area_option_for(gap_rows):
-    """The Area dropdown option id for a slice, from its gaps' own book `part`.
+    """The Area option name for a slice, from its gaps' own book `part`.
 
     A slice's gaps all come from `scan-gaps`, which already stamps each row with the book
     part it was found in; fix-group never re-derives the part from the module name, because

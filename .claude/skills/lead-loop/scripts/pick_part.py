@@ -11,6 +11,8 @@ product-book.json, when set, replaces the folder list. --part skips the pick and
 --report creates the night's report.json with date, part, and empty counts, failures and
 not_written. When the file is already there, it only fills keys that are missing; it never
 overwrites counts a step already wrote. A report that is not a JSON object is refused (exit 1).
+The report's folder is the night's scratch folder, which is never committed: inside a git repo,
+--report is refused (exit 1) until git ignores <work>/nightly/, and the refusal names the line to add.
 """
 import argparse
 import datetime
@@ -18,6 +20,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -43,6 +46,22 @@ def pick(book_dir, date, parts):
     if day == 6 or day >= len(parts):
         return "cleanup-only"
     return parts[day]
+
+
+def unignored_scratch_line(report):
+    """The ignore line to add when git would commit the night's scratch folder, else None.
+    The scratch folder is <work>/nightly/, two folders above report.json."""
+    nightly = os.path.dirname(os.path.dirname(os.path.abspath(report)))
+    probe = nightly
+    while not os.path.isdir(probe):
+        probe = os.path.dirname(probe)
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=probe, capture_output=True, text=True)
+    if top.returncode != 0:
+        return None  # not in a git repo: nothing can be committed
+    root = os.path.realpath(top.stdout.strip())
+    line = os.path.relpath(os.path.realpath(nightly), root) + "/"
+    ignored = subprocess.run(["git", "check-ignore", "-q", line + "report.json"], cwd=root)
+    return None if ignored.returncode == 0 else line
 
 
 def start_report(path, date, part):
@@ -78,6 +97,10 @@ if __name__ == "__main__":
         sys.exit(1)
     part = a.part or pick(a.book, day, _settings().get("nightly.parts"))
     if a.report:
+        line = unignored_scratch_line(a.report)
+        if line:
+            print(f"refused: git does not ignore the night's scratch folder. Add this line to .gitignore: {line}")
+            sys.exit(1)
         try:
             start_report(a.report, a.date, part)
         except (OSError, ValueError) as e:

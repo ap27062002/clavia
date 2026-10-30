@@ -75,6 +75,30 @@ def is_slice_id(v):
     return shape((v or "").strip()) == "slice"
 
 
+ONE_WAY_REASON = "cannot undo:"
+
+
+def row_problems(r):
+    """{check id: why} for the checks a row fails on its own fields. check.py's G2, G3, G4,
+    G5 and G10 read this, and so does any other skill that writes gap rows."""
+    out = {}
+    if r.get("kind") not in KINDS:
+        out["G3"] = f"kind {r.get('kind')!r} is not on the list"
+    if r.get("severity") not in SEVERITIES:
+        out["G4"] = f"severity {r.get('severity')!r} is not on the list"
+    if r.get("status") != "confirmed":
+        return out
+    if not SRC.fullmatch((r.get("source") or "").strip()):
+        out["G2"] = f"source {r.get('source')!r} is not alias:path:line \"quote\" (a quote holds no double quote)"
+    if not is_slice_id(r.get("slice")):
+        out["G5"] = f"slice {r.get('slice')!r} is not slice.<thing>-<slug>"
+    reason = (r.get("reason") or "").strip()
+    if r.get("severity") == "one-way-door" and not (reason.lower().startswith(ONE_WAY_REASON)
+                                                     and len(reason) > len(ONE_WAY_REASON) + 3):
+        out["G10"] = "a one-way-door row's reason must say 'cannot undo: <what is sent or lost for good>'"
+    return out
+
+
 def load_json(path):
     with open(path) as fh:
         return json.load(fh)

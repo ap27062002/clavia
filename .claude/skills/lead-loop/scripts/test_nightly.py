@@ -108,6 +108,34 @@ def test_code_findings_bad_input():
     check("newlines in code_does become spaces", "line one line two" in open(os.path.join(w2, "findings", "part-2-tasks.md")).read())
 
 
+def test_code_findings_rows_pass_the_gap_check():
+    """#67: a gap row the night writes passes scan-gaps' own row checks, and a quote with a double quote is kept."""
+    cf = load("code_findings")
+    with open(os.path.join(FIX, "judged.json")) as fh:
+        gap = json.load(fh)[0]
+    alias_map = {"fe": os.path.join(FIX, "repo", "app")}
+    findings = [
+        dict(gap, id="k1", kind="value-at-limit"),
+        dict(gap, id="d1", severity="one-way-door", book_id="task.task-delete.r.d1"),
+        dict(gap, id="d2", severity="one-way-door", book_id="task.task-delete.r.d2",
+             reason="cannot undo: the task and its comments are gone for good"),
+        dict(gap, id="q1", book_id="task.task-delete.r.q1", source='fe:pages/tasks.tsx:7 "<span title="Delete task">"'),
+        dict(gap, id="v1", severity="urgent", book_id="task.task-delete.r.v1"),
+    ]
+    got = cf.route(findings, nightly_work(), "part-2-tasks", "2026-10-27", alias_map)
+    why = {r["id"]: r["why"] for r in got["refused"]}
+    written = {r["id"].rsplit(":", 1)[-1]: r for r in got["gap_rows"]}
+    check(f"planted: a kind not on scan-gaps' list is refused ({why.get('k1')})", "G3" in why.get("k1", ""))
+    check(f"planted: a one-way-door gap with no 'cannot undo:' reason is refused ({why.get('d1')})", "G10" in why.get("d1", ""))
+    check(f"planted: a severity not on scan-gaps' list is refused ({why.get('v1')})", "G4" in why.get("v1", ""))
+    check("a one-way-door gap with its reason is kept, reason on the row",
+          written.get("d2", {}).get("reason") == "cannot undo: the task and its comments are gone for good")
+    check(f"planted: a finding quoting a line with a double quote is kept ({why.get('q1')})",
+          "q1" in written and '"' not in written["q1"]["source"].split(" ", 1)[1][1:-1])
+    sc = cf._scan_common()
+    check("every written row passes scan-gaps' own row checks", all(not cf.row_problems(r, sc) for r in got["gap_rows"]))
+
+
 def test_code_findings_twice():
     cf = load("code_findings")
     with open(os.path.join(FIX, "judged.json")) as fh:
@@ -357,6 +385,46 @@ def test_pick_part_report():
     check("planted: a bad date is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr)
 
 
+def test_pick_part_scratch_ignored():
+    """#77: the night's scratch folder is never committed, so git must ignore it before N0 starts."""
+    td = tempfile.mkdtemp(prefix="nightly-ignore-")
+    g = lambda *a: subprocess.run(["git", *a], cwd=td, capture_output=True, text=True, check=True)
+    g("init", "-q")
+    rep = os.path.join(td, "prd-work", "nightly", "2026-10-27", "report.json")
+    script = os.path.join(HERE, "pick_part.py")
+    args = [sys.executable, script, "--book", os.path.join(FIX, "repo", "prd"), "--date", "2026-10-27", "--report", rep]
+    r = subprocess.run(args, capture_output=True, text=True)
+    check(f"planted: with no ignore line, pick_part.py refuses and names the line to add ({r.stdout.strip()})",
+          r.returncode == 1 and "prd-work/nightly/" in r.stdout and not os.path.exists(rep))
+    with open(os.path.join(td, ".gitignore"), "w") as fh:
+        fh.write("prd-work/nightly/\n")
+    r = subprocess.run(args, capture_output=True, text=True)
+    check("with the ignore line, pick_part.py starts the night", r.returncode == 0 and os.path.exists(rep))
+
+
+def test_new_candidates_find_under_zsh():
+    """#73: N1's find step gets each --only flag as its own word, in zsh too."""
+    if not shutil.which("zsh"):
+        check("zsh is not installed, so the zsh case is not run", True)
+        return
+    td = tempfile.mkdtemp(prefix="nightly-zsh-")
+    book = os.path.join(td, "prd")
+    for d in ("part-2-tasks/task", "part-2-tasks/task-label"):
+        os.makedirs(os.path.join(book, d))
+    script = os.path.join(HERE, "new_candidates.py")
+    line = next(l for l in open(os.path.join(SKILL, "SKILL.md")) if l.startswith("| N1 |"))
+    cmd = re.search(r"`(python3 <plugin>/skills/lead-loop/scripts/new_candidates\.py find [^`]*)`", line)
+    check("SKILL.md's N1 runs find.py through new_candidates.py find", cmd is not None)
+    if not cmd:
+        return
+    text = (cmd.group(1).replace("<plugin>", PLUGIN).replace("<book>", book).replace("<part>", "part-2-tasks")
+            .replace("<inventory.json>", os.path.join(td, "inventory.json")).replace("<as-built book>", os.path.join(td, "as-built"))
+            .replace("<work>", os.path.join(td, "prd-work")).replace("<date>", "2026-10-27"))
+    r = subprocess.run(["zsh", "-f", "-c", text], capture_output=True, text=True)
+    check(f"planted: under zsh, find.py accepts every --only flag ({r.stderr.strip()[-160:]})",
+          "unrecognized arguments" not in r.stderr and "--only task --only task-label" not in r.stderr)
+
+
 def test_new_candidates():
     nc = load("new_candidates")
     td = tempfile.mkdtemp(prefix="nightly-nc-")
@@ -366,9 +434,7 @@ def test_new_candidates():
     open(os.path.join(book, "part-2-tasks", "feature-tasks.md"), "w").close()
     check("the --only list is the thing folders of the part, not its files", nc.things(book, "part-2-tasks") == ["task", "task-label"])
     script = os.path.join(HERE, "new_candidates.py")
-    r = subprocess.run([sys.executable, script, "only", "--book", book, "--part", "part-2-tasks"], capture_output=True, text=True)
-    check("only prints one --only per thing", r.stdout.strip() == "--only task --only task-label")
-    r = subprocess.run([sys.executable, script, "only", "--book", book, "--part", "part-4-labels"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, script, "find", "--book", book, "--part", "part-4-labels", "--", "--inventory", "x"], capture_output=True, text=True)
     check("planted: a part with no things is refused, so find.py never scans the whole book", r.returncode == 1 and "refused" in r.stdout)
     work = os.path.join(td, "prd-work")
     os.makedirs(os.path.join(work, "gaps"))

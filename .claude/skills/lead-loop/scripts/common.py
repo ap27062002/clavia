@@ -83,42 +83,20 @@ SCAN_GAPS_SCRIPTS = os.path.join(SKILLS, "scan-gaps", "scripts")
 if SCAN_GAPS_SCRIPTS not in sys.path:
     sys.path.insert(0, SCAN_GAPS_SCRIPTS)
 
-# Re-exported so every lead-loop script imports one module, not two. The Atlas ids
-# (ATLAS_TEAM_ID, ATLAS_STATUS, ATLAS_BOOK_ID_FIELD, STATUS_KEY_OF_ID) are read from
-# product-book.json when first used, so a missing key stops with a plain message there.
+# Re-exported so every lead-loop script imports one module, not two. The Atlas settings are
+# read from product-book.json when first used, so a missing key stops with a plain message there.
 book_id_of = fix_group_common.book_id_of
 gaps_rows = fix_group_common.gaps_rows
 module_of = fix_group_common.module_of
 slices_in_module = fix_group_common.slices_in_module
-
-_LAZY = {"ATLAS_TEAM_ID", "ATLAS_STATUS", "ATLAS_BOOK_ID_FIELD"}
-
-
-def status_key_of_id():
-    """Atlas statusId -> the plain status key this skill reports with ("done", "dev-todo", ...),
-    built from fix-group's own ATLAS_STATUS map, so lead-loop keeps no second copy of the ids.
-    A function, not a bare global: module `__getattr__` serves `common.X` from outside, never
-    a bare name read inside this file."""
-    return {v: k for k, v in fix_group_common.ATLAS_STATUS.items()}
-
-
-def __getattr__(name):  # module-level, read when first used (PEP 562)
-    if name in _LAZY:
-        return getattr(fix_group_common, name)
-    if name == "STATUS_KEY_OF_ID":
-        return status_key_of_id()
-    raise AttributeError("module %r has no attribute %r" % (__name__, name))
+ticket_status_key = fix_group_common.ticket_status_key
+ticket_book_id = fix_group_common.ticket_book_id
+ticket_field = fix_group_common.ticket_field
 
 
 def read_json(p):
     with open(p, encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def write_json(p, data):
-    with open(p, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, indent=2)
-        fh.write("\n")
 
 
 def all_gaps_rows(work, statuses=None):
@@ -134,9 +112,11 @@ def all_gaps_rows(work, statuses=None):
 
 
 def rows_by_slice(rows):
+    """{slice id: rows}. A row with no slice is in no group: it is not a slice."""
     out = {}
     for r in rows:
-        out.setdefault(r.get("slice"), []).append(r)
+        if r.get("slice"):
+            out.setdefault(r["slice"], []).append(r)
     return out
 
 
@@ -145,29 +125,4 @@ def slice_of_book_id(book_id):
     question) -> None, so a caller never mistakes a parent issue for a slice issue."""
     if book_id and book_id.startswith("slice."):
         return book_id
-    return None
-
-
-def atlas_status_key(issue):
-    """The plain status key for an issue read from a fetch_issues JSON file.
-
-    Accepts either `statusKey` (what slices_for.py / fix-group assume once the real tool
-    returns it) or `statusId` (the raw id, mapped back through status_key_of_id()), so a lead-
-    loop fixture or a real Atlas read can use either shape without a second script to adapt
-    it.
-    """
-    if issue.get("statusKey"):
-        return issue["statusKey"]
-    sid = issue.get("statusId")
-    return status_key_of_id().get(sid, f"unknown:{sid}")
-
-
-def atlas_book_id(issue):
-    """The `book_id` custom field's text value, from either a decoded `book_id` key (a
-    fixture's own shorthand) or the raw `customFieldValues` shape `fetch_issues` returns."""
-    if issue.get("book_id"):
-        return issue["book_id"]
-    for f in issue.get("customFieldValues", []):
-        if f.get("customFieldId") == fix_group_common.ATLAS_BOOK_ID_FIELD:
-            return f.get("textValue")
     return None

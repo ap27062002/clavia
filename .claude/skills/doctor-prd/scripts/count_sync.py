@@ -34,15 +34,6 @@ def _read_one(path):
         return None, data.get("fetched_at"), f"{name} has no issues list"
 
 
-def fill_status_keys(issues, statuses):
-    """Give every issue a non-empty statusKey. Keep a real one. Else use the key in `statuses`
-    (key -> id) whose id is the issue's statusId. Else "other" (a status the app does not list)."""
-    key_of_id = {v: k for k, v in (statuses or {}).items()}
-    for issue in issues:
-        if not (isinstance(issue.get("statusKey"), str) and issue["statusKey"]):
-            issue["statusKey"] = key_of_id.get(issue.get("statusId"), "other")
-
-
 def read_tracker(path):
     """Read tracker.json. When it is missing, read every tracker-*.json next to it and join their
     issues; fetched_at is the earliest. One failed file makes the whole read fail:
@@ -61,11 +52,6 @@ def read_tracker(path):
         if part is None:
             return None, min(times) if times else None, why
         issues.extend(part)
-    try:
-        statuses = common.settings().load().get("atlas.statuses")
-    except Exception:
-        statuses = {}
-    fill_status_keys(issues, statuses if isinstance(statuses, dict) else {})
     return issues, min(times) if times else None, None
 
 
@@ -118,6 +104,6 @@ def count_sync(root, folders, issues, today):
 
 def awaiting_pm(rc, issues, today):
     waiting = [common.days_since(i.get("updatedAt"), today) for i in issues
-               if rc.common.atlas_status_key(i) == "awaiting-pm"]
+               if rc.common.ticket_status_key(i) == "awaiting-pm"]
     return {"awaiting_pm": len(waiting),
             "awaiting_pm_oldest_days": max([w for w in waiting if w is not None], default=0)}

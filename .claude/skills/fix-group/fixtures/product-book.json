@@ -25,44 +25,44 @@
     "project_id": "fake-project-1",
     "project_name": "Taskboard book gaps",
     "statuses": {
-      "dev-todo": "e_fake_status_dev_todo",
-      "design-todo": "e_fake_status_design_todo",
-      "in-dev": "e_fake_status_in_dev",
-      "dev-blocked": "e_fake_status_dev_blocked",
-      "dev-review": "e_fake_status_dev_review",
-      "done": "e_fake_status_done",
-      "awaiting-pm": "e_fake_status_awaiting_pm"
+      "dev-todo": "Dev Todo",
+      "design-todo": "Design Todo",
+      "in-dev": "In Dev",
+      "dev-blocked": "Dev Blocked",
+      "dev-review": "Dev Review",
+      "done": "Done",
+      "awaiting-pm": "Awaiting Customer"
     },
     "fields": {
-      "book_id": "e_fake_field_book_id",
-      "severity": "e_fake_field_severity",
-      "area": "e_fake_field_area",
-      "dev_category": "e_fake_field_dev_category",
-      "category": "e_fake_field_category"
+      "book_id": "Book id",
+      "severity": "Severity",
+      "area": "Area",
+      "dev_category": "Dev Category",
+      "category": "Category"
     },
     "options": {
       "severity": {
-        "law": "e_fake_severity_law",
-        "one-way-door": "e_fake_severity_one_way_door",
-        "privacy": "e_fake_severity_privacy",
-        "part-way": "e_fake_severity_part_way",
-        "normal": "e_fake_severity_normal"
+        "law": "Law",
+        "one-way-door": "One-way door",
+        "privacy": "Privacy",
+        "part-way": "Part-way",
+        "normal": "Normal"
       },
       "dev_category": {
-        "UI": "e_fake_devcat_UI",
-        "BE": "e_fake_devcat_BE",
-        "UI+BE": "e_fake_devcat_UI_BE",
-        "Product": "e_fake_devcat_Product"
+        "UI": "UI",
+        "BE": "BE",
+        "UI+BE": "UI+BE",
+        "Product": "Product"
       },
       "category": {
-        "Bug": "e_fake_category_bug",
-        "Feature": "e_fake_category_feature"
+        "Bug": "Bug",
+        "Feature": "Feature"
       },
       "area_by_part": {
-        "part-1-projects": "e_fake_area_projects",
-        "part-2-tasks": "e_fake_area_tasks",
-        "part-3-people": "e_fake_area_people",
-        "part-4-labels": "e_fake_area_labels"
+        "part-1-projects": "Projects",
+        "part-2-tasks": "Tasks",
+        "part-3-people": "People",
+        "part-4-labels": "Labels"
       }
     }
   }

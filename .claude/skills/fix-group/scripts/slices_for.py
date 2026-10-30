@@ -6,7 +6,7 @@
     python3 slices_for.py --work <work> --atlas-titles titles.json   # {key: title}
 
 `--atlas-titles` reads a small JSON file of {issue_key: issue_title} (an agent makes this with
-fetch_issues; this script has no network call of its own, so it never guesses an Atlas fact). A
+list_issues; this script has no network call of its own, so it never guesses an Atlas fact). A
 title holding `[slice.<id>]` resolves to that slice; a title with no bracket is skipped and
 printed to stderr, so a caller can see an issue that fix-group cannot resolve.
 
