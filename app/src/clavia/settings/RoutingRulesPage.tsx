@@ -5,6 +5,11 @@
 // `slack`, `marketing`; `conditionInWords` turns that into "Type is NDA" for reading, and
 // nothing here ever writes a label back — the toggle and the due-days field change their
 // own fields and leave `conditions` exactly as they were read.
+//
+// The reference's table (intake-rules.js mxRulesTable), LB-161: # · Rule · When · Assign
+// to · Handled by · Due in · On, a "Rules N" tab and a search. Its row menu (Edit, Move,
+// Delete) and opening a row have nothing behind them here, so they are left out; New Rule
+// is shown, disabled, with the reason.
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
@@ -20,7 +25,12 @@ import {
   type RoutingRuleRow,
 } from '@/data'
 import PageHeader from '@/clavia/settings/PageHeader'
-import { Switch } from '@/components/ui/switch'
+import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
+import { Face } from '@/clavia/shared/Face'
+import { ClaviaQuill } from '@/clavia/Quill'
+import { NavIcon } from '@/clavia/icons'
+
+const NO_NEW_RULE = 'Writing a rule here is not available yet.'
 
 export default function RoutingRulesPage() {
   const { data: rules, loading, error } = useRoutingRules()
@@ -41,53 +51,123 @@ export default function RoutingRulesPage() {
     }
   }
 
+  const list = rules ?? []
+  const nameOf = (r: RoutingRuleRow) => r.name ?? r.rule_key
+  // mxRuleWhen: the conditions in words, joined the way a rule reads them (all must fit)
+  const whenOf = (r: RoutingRuleRow) => {
+    const said = (r.conditions ?? []).map(conditionInWords).filter(Boolean)
+    return said.length ? said.join(' and ') : 'Fits every request'
+  }
+  const handledBy = (r: RoutingRuleRow) => labelOf(HANDLING_LABEL, r.handling) || 'Handled by whoever picks it up'
+
+  const columns: ListColumn<RoutingRuleRow>[] = [
+    { key: 'n', label: '#', render: (r) => <span className="mx-req-id">{list.indexOf(r) + 1}</span>, sortValue: (r) => list.indexOf(r) },
+    {
+      key: 'name',
+      label: 'Rule',
+      render: (r) => <span className={`pb-row-name${r.on ? '' : ' is-off'}`}>{nameOf(r)}</span>,
+      sortValue: (r) => nameOf(r).toLowerCase(),
+    },
+    { key: 'when', label: 'When', render: (r) => <span className="mx-rule-when">{whenOf(r)}</span>, sortValue: whenOf },
+    {
+      key: 'assign',
+      label: 'Assign to',
+      render: (r) => {
+        const who = memberName(index, r.assign_to)
+        return who ? (
+          <span className="mx-rule-who">
+            <Face name={who} className="pb-av" />
+            <span className="pb-owner-n">{who}</span>
+          </span>
+        ) : (
+          <span className="mx-none">No one</span>
+        )
+      },
+      sortValue: (r) => (memberName(index, r.assign_to) ?? '~').toLowerCase(),
+    },
+    {
+      key: 'handle',
+      label: 'Handled by',
+      render: (r) =>
+        r.handling ? (
+          <span className="mx-rule-h">
+            {r.handling !== 'lawyer' && <ClaviaQuill tone="paper" className="mx-rule-q" />}
+            {handledBy(r)}
+          </span>
+        ) : (
+          <span className="mx-none">{handledBy(r)}</span>
+        ),
+      sortValue: (r) => r.handling ?? '~',
+    },
+    {
+      key: 'due',
+      label: 'Due in',
+      render: (r) =>
+        typeof r.due_days === 'number' ? (
+          `${r.due_days} day${r.due_days === 1 ? '' : 's'}`
+        ) : (
+          <span className="mx-none">Not set</span>
+        ),
+      sortValue: (r) => (typeof r.due_days === 'number' ? r.due_days : Number.MAX_SAFE_INTEGER),
+    },
+    {
+      key: 'on',
+      label: 'On',
+      render: (r) => (
+        <button
+          className="arep-sw mx-rule-sw"
+          type="button"
+          role="switch"
+          aria-checked={r.on === true}
+          aria-label={`Turn “${nameOf(r)}” ${r.on ? 'off' : 'on'}`}
+          disabled={busy === r.id}
+          onClick={(e) => {
+            e.stopPropagation()
+            void setOn(r, !(r.on === true))
+          }}
+        >
+          <span className="arep-knob" aria-hidden="true" />
+        </button>
+      ),
+      sortValue: (r) => (r.on ? 0 : 1),
+    },
+  ]
+
   return (
-    <div>
+    <div className="sx-page">
       <PageHeader
         title="Routing rules"
         line="When a request comes in, from any channel, the first rule that fits decides who has it, how far Clavia goes on its own, and when it’s due."
+        action={
+          // a disabled button shows no tooltip of its own, so the reason sits on its wrapper
+          <span title={NO_NEW_RULE}>
+            <button className="btn btn--primary pb-new" type="button" disabled>
+              <NavIcon name="plus" className="ico ico-14" />
+              New Rule
+            </button>
+          </span>
+        }
       />
-      <div className="px-8 py-6">
-        {error ? (
-          <p className="text-sm text-[var(--cv-text-soft)]">The routing rules could not be loaded. Try again in a moment.</p>
-        ) : loading ? (
-          <p className="text-sm text-[var(--cv-text-soft)]">Loading the routing rules…</p>
-        ) : (rules ?? []).length === 0 ? (
-          <p className="text-sm text-[var(--cv-text-soft)]">
-            No rule yet. Until one is on, a new request waits in Intake for someone to pick it up.
-          </p>
-        ) : (
-          <div className="divide-y divide-[var(--cv-line)] rounded-lg border border-[var(--cv-line)]">
-            {(rules ?? []).map((rule) => {
-              const assignee = memberName(index, rule.assign_to)
-              const said = (rule.conditions ?? []).map(conditionInWords).filter(Boolean)
-              return (
-                <div key={rule.id} className="flex items-center gap-3 px-4 py-3">
-                  <Switch
-                    checked={rule.on === true}
-                    disabled={busy === rule.id}
-                    aria-label={`Turn “${rule.name ?? rule.rule_key}” ${rule.on ? 'off' : 'on'}`}
-                    onCheckedChange={(v) => void setOn(rule, v)}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-medium text-[var(--cv-text)]">{rule.name ?? rule.rule_key}</div>
-                    <div className="text-xs text-[var(--cv-text-soft)]">
-                      {said.length ? said.join(' · ') : 'Fits every request'}
-                    </div>
-                    <div className="mt-0.5 text-xs text-[var(--cv-text-soft)]">
-                      {assignee ? `${assignee} has it · ` : ''}
-                      {labelOf(HANDLING_LABEL, rule.handling) || 'Handled by whoever picks it up'}
-                      {typeof rule.due_days === 'number'
-                        ? ` · due in ${rule.due_days} working day${rule.due_days === 1 ? '' : 's'}`
-                        : ''}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
+      <section className="sx-sec is-first">
+        <div className="mx-rules">
+          <ListTable
+            label="Routing rules"
+            allLabel="Rules"
+            items={list}
+            getId={(r) => r.id}
+            columns={columns}
+            tabs={[]}
+            searchPlaceholder="Search routing rules"
+            searchText={(r) => [nameOf(r), whenOf(r), memberName(index, r.assign_to) ?? '', handledBy(r)].join(' ')}
+            defaultSort={{ key: 'n', dir: 1 }}
+            cols="34px minmax(120px, 1fr) minmax(200px, 2.2fr) minmax(140px, 1fr) minmax(170px, 1fr) minmax(64px, 1fr) 44px 28px"
+            loading={loading}
+            errorLabel={error ? 'The routing rules could not be loaded. Try again in a moment.' : undefined}
+            emptyTitle="No rules yet"
+            emptyLabel="Until one is on, a new request waits in Intake for someone to pick it up."
+          />
+        </div>
+      </section>
     </div>
   )
 }

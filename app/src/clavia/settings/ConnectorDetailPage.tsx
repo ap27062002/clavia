@@ -31,7 +31,7 @@ export default function ConnectorDetailPage() {
   const dayStr = status?.at ? new Date(status.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
   return (
-    <div className="px-8 py-6">
+    <div className="sx-page">
       <Link to="/settings/connectors" className="mb-4 inline-flex items-center gap-1 text-sm text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]">
         <ArrowLeft size={14} /> Connectors
       </Link>
