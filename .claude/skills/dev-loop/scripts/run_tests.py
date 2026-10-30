@@ -46,6 +46,11 @@ UnifyApps Headless in both modes.
 (for example "approved-email-template"): its steps run in place, their saved values join the
 row's, and its cleanup steps run after the row's own cleanup. Write a setup once, reuse it in
 every file, so no test writer has to learn again how to make the same test data.
+A setup checks the STATE it promises (read back its records and their fields). Of the call that
+makes the data, it checks only that the call was accepted, never its happy-path answer: once the
+records exist, a second run's creating call answers differently (a conflict per record), and a
+setup that checked `status: ok` passes once and fails every run after. Check a new setup with
+`--check-setup <name>`: it runs the setup twice in a row and passes only when both runs pass.
 Inside any input or expected value, "${name}" is a saved value, a file or `_vars.json` value, or
 "${run}", a tag unique to this run (name test records "QA ${run} ..." so they can be found and removed),
 or "${row}", the row's id (rows run 4 at a time, so a shared setup names its records with it).
@@ -362,7 +367,8 @@ def call_deployed(automation, inputs, data_source):
                 return json.loads(res.read()).get("response")
         except urllib.error.HTTPError as e:
             if e.code == 401:
-                raise SystemExit("run_tests: the test sign-in expired (401); copy a fresh _at cookie into app/.env.local")
+                raise SystemExit(f"run_tests: the test sign-in expired (401); copy a fresh _at cookie into "
+                                 f"{_S.get('folders.frontend')}/.env.local")
             raise StepError(f"HTTP {e.code}: {e.read()[:300]!r}")
         except (urllib.error.URLError, OSError) as e:
             # A dropped connection is one row's error, never the whole run's; one retry, then report it.
@@ -462,8 +468,8 @@ def load_suites(folder, automations):
     return suites
 
 
-def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_record, setups=None):
-    tag = time.strftime("%m%d-%H%M%S")
+def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_record, setups=None, tag=None):
+    tag = tag or time.strftime("%m%d-%H%M%S")
     jobs = []
     for suite in suites:
         names = {**shared_vars, **suite.get("vars", {}), "run": tag}
@@ -477,6 +483,24 @@ def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_
         return list(pool.map(lambda j: run_row(j[0], j[1], call, j[2], read, setups), jobs))
 
 
+def check_setup(name, call, shared_vars, read, setups):
+    """Run one shared setup twice in a row, each with its own run tag and its cleanup, the way two
+    later test runs would. Exit 0 only when both runs pass."""
+    if name not in setups:
+        print(f"run_tests: no setup {name!r} in _setups.json", file=sys.stderr)
+        return 2
+    suite = {"automation": None, "rows": [{"id": f"setup-{name}", "steps": [{"setup": name}]}]}
+    base = time.strftime("%m%d-%H%M%S")
+    for which in ("first", "second"):
+        result = run([suite], call, shared_vars, read=read, setups=setups, tag=f"{base}-{which[0]}")[0]
+        if result["status"] != "pass":
+            print(f"run_tests: setup {name!r} failed on its {which} run: {result['why'][:300]}. A setup checks "
+                  "the records it promises, and of the creating call only that it was accepted.", file=sys.stderr)
+            return 1
+    print(f"run_tests: setup {name!r} passed twice in a row")
+    return 0
+
+
 def main(argv=None, call=None, read=read_record):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--mode", choices=["draft", "deployed"])
@@ -484,6 +508,7 @@ def main(argv=None, call=None, read=read_record):
     ap.add_argument("--automation", action="append", default=[], help="an automation id; repeat for more; default all")
     ap.add_argument("--rule", help="only rows for this book rule id")
     ap.add_argument("--ticket", help="only rows for this ticket, e.g. TB-289")
+    ap.add_argument("--check-setup", metavar="NAME", help="run one shared setup twice in a row; both runs must pass")
     ap.add_argument("--tests", default=os.path.join(ROOT, "tests", "automations"))
     ap.add_argument("--out", default=os.path.join(str(_S.folder("work")), "test-runs", "latest"))
     a = ap.parse_args(argv)
@@ -518,6 +543,8 @@ def main(argv=None, call=None, read=read_record):
                                         else call_setup_deployed(aid, inputs))
     setups_file = os.path.join(a.tests, "_setups.json")
     setups = json.load(open(setups_file, encoding="utf-8")) if os.path.exists(setups_file) else {}
+    if a.check_setup:
+        return check_setup(a.check_setup, call, shared_vars, read, setups)
     results = run(suites, call, shared_vars, a.rule, a.ticket, read=read, setups=setups)
 
     leaked = [{"row": r["id"], "ticket": r["ticket"], "leak": leak}

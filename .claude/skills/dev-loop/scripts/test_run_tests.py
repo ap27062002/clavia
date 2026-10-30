@@ -130,6 +130,38 @@ print("ok    a shared setup runs in place, its values join the row, its cleanup 
 code, res = go_setups([{"id": "s2", "steps": [{"setup": "no-such"}]}], SETUPS)
 assert code == 1 and "unknown setup" in res[0]["why"], res
 print("ok    planted: an unknown setup is an error, never skipped")
+
+# A loader that makes permanent people: the first call answers ok, every later call refuses
+# each person as a conflict (correct behaviour, since they already exist).
+PEOPLE = {}
+def fake_loader(automation, inputs, data_source):
+    conflicts = [p for p in ("p1", "p2") if p in PEOPLE]
+    PEOPLE.update({"p1": {"name": "Mia"}, "p2": {"name": "Sam"}})
+    return {"status": "failed" if conflicts else "ok", "conflicts": len(conflicts)}
+
+
+def check_setup(name, setups):
+    d = suite_dir([])
+    json.dump(setups, open(os.path.join(d, "_setups.json"), "w"))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = run_tests.main(["--mode", "draft", "--tests", d, "--out", tempfile.mkdtemp(), "--check-setup", name],
+                              call=fake_loader, read=lambda spec: PEOPLE.get(spec["id"]) or {"missing": True})
+    return code, out.getvalue()
+
+
+load = {"call": "loader", "input": {"action": "load-people"}}
+PEOPLE.clear()
+code, said = check_setup("people", {"people": {"steps": [dict(load, expect={"status": "ok", "conflicts": 0})]}})
+assert code == 1 and "second run" in said, (code, said)
+print("ok    planted: a setup that checks its creating call's happy path fails when run twice")
+PEOPLE.clear()
+code, said = check_setup("people", {"people": {"steps": [
+    dict(load, expect={"status": {"exists": True}}),
+    {"read": {"object": "person", "id": "p1"}, "expect": {"name": "Mia"}},
+    {"read": {"object": "person", "id": "p2"}, "expect": {"name": "Sam"}}]}})
+assert code == 0, (code, said)
+print("ok    a setup that checks the records it promises passes twice in a row")
 calls = []
 def fake_nebula(tool, args, *a, **k):
     calls.append((tool, args.get("runType")))

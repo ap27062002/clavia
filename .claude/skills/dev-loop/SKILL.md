@@ -59,6 +59,7 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` and `proof.md` for each short-path slice in the batch, so write-back can read it. Never overwrites a file. | `pick`, after `pick.py` |
 | `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --slice-dir <dir>` (`--rows-only` before the build) | refuses a screen row with no address, a built message with a branch missing, and an evidence row with no text seen or a pass whose text does not hold the expected text. | `test`, before the build and after the browser check |
+| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, and a changed script with a home-folder default path. | `review`, before ready or merge |
 | `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
 
 ## Test rows: `tests/automations/` and `scripts/run_tests.py`
@@ -91,6 +92,12 @@ python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --ticket TB-1
   data, so the next writer does not learn it again (a test writer once spent 81
   turns on exactly this). Setups name their records with `${run}` and `${row}`, because rows run
   4 at a time.
+  A setup checks the **records it promises** (a `read` step per record, with its fields). Of the
+  call that makes them, it checks only that the call was accepted. Records some calls make are
+  permanent, so the second run's creating call answers with a conflict per record, which is
+  correct. A setup that checked `status: ok` and zero conflicts once failed 12 of 14 rows on
+  its second run. Before a new setup is used, `run_tests.py --mode draft --check-setup <name>`
+  runs it twice in a row and must exit 0.
 
 **Thinking example (a first suite).** A "new project" rule says a new project starts with 3
 default labels: To do, Doing and Done. A weak row checks `status: ok` and passes even when the
@@ -287,6 +294,12 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     7. *Other readers*: if you changed a list, a constant or what a function returns, search for every
        other place that reads it. Say what each one does now. A field list once grew for the picker, but
        the auto-match next to it still read the old list, so 2 of 3 columns opened unmapped.
+    8. *Test data*: for each stored field your change reads, name the writer (the automation or
+       app call) that writes it, with the search that found it. Make your test data by calling
+       that writer, never by setting the field directly. If no writer writes the field, stop and
+       report it: that is the finding, and the task does not go on. A builder once set a
+       task's `reminder_status` by hand; no writer ever writes it (the read joins it in), so 10
+       test runs passed and the live screen answered zero.
   - **One builder per automation at a time, and re-open before save.** Two builds of
     Project CRUD from different versions both saved; the later one silently dropped the other's
     deployed fix. Inside a batch, `pick.py` makes one group per automation,
@@ -332,7 +345,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     of those automations run, not only this ticket's, so an older rule this change broke shows up
     here. Any FAIL or ERROR goes back to `build`, same branch.
   - **UI change:** first run `run_tests.py --check-sign-in`; exit 2 stops the stage with its named
-    reason (Part 2). It also confirms the target host is the test tenant, never production. Then run
+    reason (Part 2). It also confirms the target host is the test tenant, never production. Sign the
+    browser in with `sign_in_browser.py` (Part 2). Then run
     each row of `screen-rows.md` for real in a browser (Claude in Chrome or Chrome DevTools MCP),
     starting from the row's own address. No address means stop and say so; never explore by clicking.
     - Set the window to a desktop width before the first read; a narrow window hides side panes.
@@ -370,9 +384,17 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Method:** a **fresh** agent (did not write the code) reviews the diff and the new test rows
   against the book rule for correctness and scope: a row that checks only `status: ok`, or misses a
   touched rule, is a blocking finding. So is a diff that removes a line a gap row's `keep_near` names
-  (in `batch.json`), and a builder report that does not answer each edge-case line, hazards included. Runs the frontend's own test and lint commands when `<frontend>/` changed
-  (read from `<frontend>/package.json`, never guessed); checks CI (`gh pr checks`). On no blocking
-  finding: mark the PR ready, run `write-back` (S9) for the slice, comment on Atlas with the PR link
+  (in `batch.json`), and a builder report that does not answer each edge-case line, hazards included.
+  A report whose test data set a stored field directly, instead of calling its writer, is blocking too. Runs the frontend's own test and lint commands when `<frontend>/` changed
+  (read from `<frontend>/package.json`, never guessed); checks CI (`gh pr checks`). Then, before
+  ready or merge, save the PR thread (`gh pr view <n> --comments > <work>/pr-thread.txt`, not
+  committed) and run
+  `python3 <plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <each ticket's slice dir> --results <work>/test-runs/latest/results.json --thread <work>/pr-thread.txt --changed <each file in gh pr diff --name-only>`.
+  It fails a committed `evidence.md` with no result, or one that disagrees with the newest run;
+  a result the thread states that no committed note states (copy it into `evidence.md`); two
+  notes giving one row two results (keep one standing per row); and a changed script whose
+  default path is in the home folder. A correction written only in prose in the thread is the
+  reviewer's to carry into the files. On no blocking finding: mark the PR ready, run `write-back` (S9) for the slice, comment on Atlas with the PR link
   and `evidence.md`, and move the ticket to **Dev Review**.
 - **Gap rows close when the PR opens, as "fixed, not yet verified".**
   `write-back` drops each gap row this PR fixes with the reason `fixed in PR #<n>, not yet
@@ -387,7 +409,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   Book id, linked to the old one, named in the PR body), so the old ticket can still reach Done
   with all of its own rows closed (CLAUDE.md: Done means the gap rows are closed).
 - **Writes:** a PR review comment; `write-back`'s book changes; Atlas comment + status.
-- **Judged by:** zero blocking findings from the fresh reviewer; CI green on the current head.
+- **Judged by:** zero blocking findings from the fresh reviewer; `check_review.py` exit 0; CI
+  green on the current head.
 - **Must ask:** a blocking finding routes back to `build`, never silently fixed by the reviewer.
 - **After merge** (a person merges): a backend ticket moves to **In QA**; a UI-only ticket to
   **Done**, since its browser check already ran in Dev Testing.
@@ -437,7 +460,7 @@ The app's own login has no step an agent can do, so a browser test signs in with
 | credential | file | which step uses it |
 |---|---|---|
 | `APP_AUTH_TOKEN` | `<frontend>/.env` | the dev server, on every call the browser makes |
-| `TEST_SESSION_COOKIE` (with `TEST_SESSION_HOST`) | `<frontend>/.env.local` | the browser step, set as the `_at` cookie before the first page opens; and `run_tests.py --mode deployed` |
+| `TEST_SESSION_COOKIE` (with `TEST_SESSION_HOST`) | `<frontend>/.env.local` | the browser step, set as the `_at` cookie by `sign_in_browser.py` before the first page opens; and `run_tests.py --mode deployed` |
 
 Both files are gitignored. A worktree reads them from the main checkout. Before any browser step,
 `run_tests.py --check-sign-in` must exit 0. Exit 2 names each missing credential, or a
@@ -445,6 +468,15 @@ Both files are gitignored. A worktree reads them from the main checkout. Before 
 `test` stops with that reason; it never skips the screen check and never records a pass. A missing
 or expired cookie: a person copies a fresh `_at` cookie from a signed-in test-tenant session into
 `.env.local` once. Every later ticket reuses it until it expires.
+
+**How the browser gets the cookie.** Run
+`python3 <plugin>/skills/dev-loop/scripts/sign_in_browser.py --to http://localhost:<dev port><row address>`,
+then open `http://localhost:8765/` in the test browser once. The script reads the cookie into its
+own process, answers that one visit with the `_at` cookie and a redirect to `--to`, and exits.
+The cookie is never in a file, a tool call or the transcript. Never write the cookie into a page
+inside the checkout (for example a `<frontend>/public/` page that sets `document.cookie`): the
+agent's own checks refuse that as writing a secret to disk, and they are right. One session
+treated that refusal as a hard stop and shipped a PR with no browser check.
 
 **Backend (UnifyApps Headless).** This repo's UnifyApps Headless solution root is `<backend>/` (`<backend>/.nebula`,
 `<backend>/CLAUDE.md`). Every UnifyApps Headless command and builder agent runs with `<backend>/` as the working
