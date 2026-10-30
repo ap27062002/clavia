@@ -31,7 +31,7 @@ import { useMemo } from 'react'
 
 import type { LegalUpdateFieldName } from './automationTypes'
 import type { MemberRow } from './members'
-import { ENTITY } from './bindings'
+import { ENTITY, gte, lt } from './bindings'
 import type { LeafFilter } from './bindings'
 import { resolveSignedInMember, useSignedInUser } from './signedInUser'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
@@ -1323,13 +1323,59 @@ export const REQUESTS_PAGE_SIZE = 25
 /** Which slice of intake the list is looking at. Each one is a SERVER filter. */
 export type RequestView = 'open' | 'unassigned' | 'mine' | 'following' | 'all'
 
+/** The Due filter's windows, as the PM's list names them (pm:request-2026-10-28.md:35). */
+export const DUE_WINDOWS = ['overdue', 'today', 'week', 'next', 'later'] as const
+export type DueWindow = (typeof DUE_WINDOWS)[number]
+export const DUE_WINDOW_LABEL: Record<DueWindow, string> = {
+  overdue: 'Overdue',
+  today: 'Today',
+  week: 'This week',
+  next: 'Next week',
+  later: 'Later',
+}
+
+/**
+ * A due window as [from, to) in epoch ms, `undefined` for an open end. Weeks end on
+ * Sunday, as the reference's buckets do: "This week" is tomorrow to Sunday, "Next week"
+ * the seven days after.
+ */
+export function dueWindowRange(w: DueWindow, now = new Date()): [number | undefined, number | undefined] {
+  const t0 = new Date(now)
+  t0.setHours(0, 0, 0, 0)
+  const day = (n: number) => {
+    const d = new Date(t0)
+    d.setDate(d.getDate() + n)
+    return d.getTime()
+  }
+  const toSunday = (7 - t0.getDay()) % 7
+  switch (w) {
+    case 'overdue':
+      return [undefined, day(0)]
+    case 'today':
+      return [day(0), day(1)]
+    case 'week':
+      return [day(1), day(toSunday + 1)]
+    case 'next':
+      return [day(toSunday + 1), day(toSunday + 8)]
+    case 'later':
+      return [day(toSunday + 8), undefined]
+  }
+}
+
+/** The assignee filter's "nobody has it" choice, beside the member row ids. */
+export const UNASSIGNED = 'unassigned'
+
 export interface RequestFilters {
   view: RequestView
+  /** UI status codes (new, progress, waiting, done, cancelled) */
+  statuses?: string[]
+  /** one due window; windows do not combine, because a read's filters only AND */
+  due?: DueWindow
   /** request type CODES */
   types?: string[]
   /** source codes */
   sources?: string[]
-  /** OBJ_lb_member row ids */
+  /** OBJ_lb_member row ids, or UNASSIGNED on its own */
   assignees?: string[]
   /** OBJ_lb_member row ids */
   submitters?: string[]
@@ -1387,8 +1433,27 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
   if (filters.sources?.length) {
     where.push({ property: 'properties.source', filter: { operator: 'IN', value: filters.sources } })
   }
-  if (filters.assignees?.length) {
-    const names = filters.assignees.flatMap((id) => index.byId.get(id)?.full_name ?? [])
+  if (filters.statuses?.length) {
+    where.push({
+      property: 'properties.status',
+      filter: { operator: 'IN', value: filters.statuses.flatMap(legalStatusesFor) },
+    })
+  }
+  if (filters.due) {
+    const [from, to] = dueWindowRange(filters.due)
+    if (from !== undefined) where.push(gte('properties.due', from))
+    if (to !== undefined) where.push(lt('properties.due', to))
+  }
+  if (filters.assignees?.includes(UNASSIGNED)) {
+    // Nobody, on its own: the screen clears the people when it is picked, and the other way
+    // round, since "nobody or Grace" would need an OR the read cannot send.
+    where.push({ property: 'properties.assigneeName', filter: { operator: 'MISSING', value: true } })
+  } else if (filters.assignees?.length) {
+    // a member with no full name is written under their member key (liam.oconnor)
+    const names = filters.assignees.flatMap((id) => {
+      const m = index.byId.get(id)
+      return m ? [m.full_name ?? m.member_key] : []
+    })
     where.push({ property: 'properties.assigneeName', filter: { operator: 'IN', value: names } })
   }
   if (filters.submitters?.length) {
@@ -1430,6 +1495,21 @@ export function useRequestsPage(args: {
     offset: page * REQUESTS_PAGE_SIZE,
   })
   return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
+}
+
+/**
+ * How many requests one set of filters would list — the count beside each view and each
+ * filter option. One row is read; the number is the total the read states.
+ */
+export function useRequestCount(filters: RequestFilters, enabled = true): number | undefined {
+  const index = useMemberIndex()
+  const where = useMemo(() => requestWhere(filters, index), [filters, index])
+  const result = useData<LegalRequestRow[]>('intake-request-count', 'storage', {
+    object: enabled ? ENTITY.legalRequest : '',
+    where,
+    limit: 1,
+  })
+  return result.loading ? undefined : result.total
 }
 
 /** One request, by the number its page is routed on (`RQ-1107`). */
