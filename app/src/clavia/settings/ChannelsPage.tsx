@@ -6,6 +6,9 @@
 // intake reads `ack`, `ackText` and `updates` from the row itself — so a save through it
 // would look saved and change nothing. Until there is a save that writes what intake
 // reads, this page shows the live values and offers no Save.
+//
+// The markup is the reference's stChannelsPage (settings-intake.js), LB-161: brand-marked
+// rows with a coloured state, then the numbered journey of an ask with its switches.
 import { Link } from 'react-router-dom'
 import {
   ACK_PLACEHOLDERS,
@@ -14,11 +17,13 @@ import {
   readChannels,
   useConnectors,
   useIntakeSettings,
+  useRequestCount,
   useRoutingRules,
+  type ConnectorRow,
 } from '@/data'
+import { channelByKey } from '@/clavia/intake/common'
 import PageHeader from '@/clavia/settings/PageHeader'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
+import EmptyState from '@/clavia/shared/EmptyState'
 
 const STEPS: { title: string; line: string }[] = [
   { title: 'Clavia acknowledges it', line: 'In the same thread or email, within a minute.' },
@@ -34,6 +39,61 @@ const UPDATE_LINES = [
   ['updateDone', 'When it’s done, with the outcome'],
 ] as const
 
+// the reference's `ask` glyph (modules.js mxGlyphs), for a channel we have no logo for
+const ASK_GLYPH = '<path d="M20.5 12a7.5 7.5 0 0 1-10.9 6.7L4.5 20l1.3-5.1A7.5 7.5 0 1 1 20.5 12z"/>'
+
+/* stMark: the vendor's own mark where the app has it, else a quiet tile */
+function Mark({ c }: { c: ConnectorRow }) {
+  const ch = channelByKey(c.connector_key)
+  if (ch) {
+    return (
+      <span className="sx-mk">
+        <img src={ch.logo} alt="" />
+      </span>
+    )
+  }
+  return (
+    <span className="sx-mk is-plain" title={`${c.name ?? c.connector_key} logo to come`} aria-hidden="true">
+      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ASK_GLYPH }} />
+    </span>
+  )
+}
+
+/* stState: where it stands, with the dot; anything not connected, waiting or broken is "Set up" */
+function State({ c }: { c: ConnectorRow }) {
+  const st = c.connection_state
+  const said = labelOf(CONNECTOR_STATE_LABEL, st) || 'Set up'
+  if (st === 'on' || st === 'wait' || st === 'fix') {
+    return (
+      <span className={`sx-state is-${st}`}>
+        <span className="sx-dot" />
+        {st === 'on' ? c.health_label || said : said}
+      </span>
+    )
+  }
+  return <span className="sx-row-go">{said}</span>
+}
+
+/* the open requests that came in through this channel, as the Intake filter counts them */
+function OpenCount({ c }: { c: ConnectorRow }) {
+  const n = useRequestCount({ view: 'open', sources: [c.connector_key] })
+  return <span className="sx-row-u">{n ? `${n} open request${n === 1 ? '' : 's'}` : ''}</span>
+}
+
+/* stToggle, shown and not changeable: these switches are the values intake runs on */
+function Toggle({ on, label }: { on: boolean; label: string }) {
+  return (
+    <label className="sx-tg">
+      <button className="arep-sw" type="button" role="switch" aria-checked={on} aria-label={label} disabled>
+        <span className="arep-knob" aria-hidden="true" />
+      </button>
+      <span className="sx-tg-m">
+        <span className="sx-tg-t">{label}</span>
+      </span>
+    </label>
+  )
+}
+
 export default function ChannelsPage() {
   const { data: settingsRows, loading, error } = useIntakeSettings()
   const { data: connectors, loading: connectorsLoading, error: connectorsError } = useConnectors('asks')
@@ -46,105 +106,95 @@ export default function ChannelsPage() {
   const activeRules = (rules ?? []).filter((r) => r.on).length
 
   return (
-    <div>
+    <div className="sx-page">
       <PageHeader title="Channels" line="Where the business asks legal, and what Clavia does with every ask, whichever channel it came in on." />
-      <div className="px-8 py-6">
-        <section className="mb-8">
-          <h3 className="mb-3 text-sm font-semibold text-[var(--cv-text)]">Where people ask</h3>
-          {connectorsError ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">The connectors could not be loaded. Try again in a moment.</p>
-          ) : connectorsLoading ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">Loading the channels…</p>
-          ) : (connectors ?? []).length === 0 ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">No channel is set up yet. Connect one and the business can ask legal from the tools they already use.</p>
-          ) : (
-            <div className="divide-y divide-[var(--cv-line)] rounded-lg border border-[var(--cv-line)]">
-              {(connectors ?? []).map((c) => (
-                <Link key={c.id} to={`/settings/connectors/${c.connector_key}`} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--cv-panel)]">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px] font-medium text-[var(--cv-text)]">{c.name ?? c.connector_key}</span>
-                    <span className="block truncate text-xs text-[var(--cv-text-soft)]">
-                      {c.connected && c.can_see?.length ? c.can_see.join(' · ') : (c.what_for ?? '')}
-                    </span>
+      <section className="sx-sec is-first">
+        <h3 className="sx-sec-t">Where people ask</h3>
+        {connectorsError ? (
+          <EmptyState tone="error" title="The channels could not be loaded" line="Try again in a moment." />
+        ) : connectorsLoading ? (
+          <p className="sx-flow-s">Loading the channels…</p>
+        ) : (connectors ?? []).length === 0 ? (
+          <EmptyState icon="chat" title="No channel yet" line="Connect one and the business can ask legal from the tools they already use." />
+        ) : (
+          <div className="sx-list">
+            {(connectors ?? []).map((c) => (
+              <Link key={c.id} to={`/settings/connectors/${c.connector_key}`} className="sx-row">
+                <Mark c={c} />
+                <span className="sx-row-m">
+                  <span className="sx-row-n">{c.name ?? c.connector_key}</span>
+                  <span className="sx-row-s">
+                    {c.connected && c.can_see?.length ? c.can_see.join(' · ') : (c.what_for ?? '')}
                   </span>
-                  <span className="text-xs text-[var(--cv-text-soft)]">
-                    {labelOf(CONNECTOR_STATE_LABEL, c.connection_state) || 'Set up'}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+                </span>
+                <OpenCount c={c} />
+                <span className="sx-row-r">
+                  <State c={c} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
-        <section className="mb-8">
-          <h3 className="mb-3 text-sm font-semibold text-[var(--cv-text)]">What happens when someone asks</h3>
-          {error ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">These settings could not be loaded. Try again in a moment.</p>
-          ) : loading ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">Loading these settings…</p>
-          ) : !workspace ? (
-            <p className="text-sm text-[var(--cv-text-soft)]">This workspace has no intake settings yet, so there is nothing to show here.</p>
-          ) : (
-            <>
-              <ol className="flex flex-col gap-5">
-                {STEPS.map((s, i) => (
-                  <li key={s.title} className="flex gap-4">
-                    <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[var(--cv-panel)] text-xs font-medium text-[var(--cv-text-soft)]">
-                      {i + 1}
-                    </span>
-                    <div className="flex-1">
-                      <h4 className="text-sm font-medium text-[var(--cv-text)]">{s.title}</h4>
-                      <p className="mt-0.5 text-xs text-[var(--cv-text-soft)]">{s.line}</p>
-                      {i === 0 && (
-                        <div className="mt-2 flex flex-col gap-2">
-                          <label className="flex items-center gap-2 text-sm">
-                            <Switch checked={shown.acknowledge} disabled />
-                            Reply with a link to follow the request
-                          </label>
-                          <Textarea
-                            rows={2}
-                            aria-label="What the acknowledgement says"
-                            value={shown.acknowledgeText}
-                            readOnly
-                            className="max-w-md"
-                          />
-                          {/* the sender fills these in — say so, or they read as typos */}
-                          <p className="max-w-md text-xs text-[var(--cv-text-soft)]">
-                            {ACK_PLACEHOLDERS.map(([token, means], i) => (
-                              <span key={token}>
-                                {i > 0 && ' · '}
-                                <code>{token}</code> {means}
-                              </span>
-                            ))}
-                          </p>
-                        </div>
-                      )}
-                      {i === 3 && (
-                        <Link to="/settings/rules" className="mt-1 inline-block text-xs text-[var(--cv-gold)] underline">
-                          {activeRules} routing rule{activeRules === 1 ? '' : 's'} on →
-                        </Link>
-                      )}
-                      {i === 4 && (
-                        <div className="mt-2 flex flex-col gap-2">
-                          {UPDATE_LINES.map(([key, label]) => (
-                            <label key={key} className="flex items-center gap-2 text-sm">
-                              <Switch checked={shown[key]} disabled />
-                              {label}
-                            </label>
+      <section className="sx-sec">
+        <h3 className="sx-sec-t">What happens when someone asks</h3>
+        {error ? (
+          <EmptyState tone="error" title="These settings could not be loaded" line="Try again in a moment." />
+        ) : loading ? (
+          <p className="sx-flow-s">Loading these settings…</p>
+        ) : !workspace ? (
+          <EmptyState title="No intake settings yet" line="This workspace has no intake settings yet, so there is nothing to show here." />
+        ) : (
+          <>
+            <ol className="sx-flowsteps">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="sx-flowstep">
+                  <span className="sx-flowstep-n">{i + 1}</span>
+                  <div className="sx-flowstep-m">
+                    <h4>{s.title}</h4>
+                    <p className="sx-flowstep-s">{s.line}</p>
+                    {i === 0 && (
+                      <>
+                        <Toggle on={shown.acknowledge} label="Reply with a link to follow the request" />
+                        <textarea
+                          className="mx-rqf-in sx-ta"
+                          rows={2}
+                          aria-label="What the acknowledgement says"
+                          value={shown.acknowledgeText}
+                          readOnly
+                        />
+                        {/* the sender fills these in — say so, or they read as typos */}
+                        <p className="sx-flowstep-s is-hint">
+                          {ACK_PLACEHOLDERS.map(([token, means], i) => (
+                            <span key={token}>
+                              {i > 0 && ' · '}
+                              <code>{token}</code> {means}
+                            </span>
                           ))}
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-6 max-w-md text-xs text-[var(--cv-text-soft)]">
-                These are the settings intake runs on today. Changing them here is not available yet.
-              </p>
-            </>
-          )}
-        </section>
-      </div>
+                        </p>
+                      </>
+                    )}
+                    {i === 2 && (
+                      <Link to="/settings/details" className="sx-link">
+                        What each type needs →
+                      </Link>
+                    )}
+                    {i === 3 && (
+                      <Link to="/settings/rules" className="sx-link">
+                        {activeRules} routing rule{activeRules === 1 ? '' : 's'} on →
+                      </Link>
+                    )}
+                    {i === 4 &&
+                      UPDATE_LINES.map(([key, label]) => <Toggle key={key} on={shown[key]} label={label} />)}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="sx-flow-s">These are the settings intake runs on today. Changing them here is not available yet.</p>
+          </>
+        )}
+      </section>
     </div>
   )
 }
