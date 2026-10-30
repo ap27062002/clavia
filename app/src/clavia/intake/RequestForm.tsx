@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   ENTITY,
+  PAPER_LABEL,
   TEAM_LABEL,
   failureMessage,
   labelOf,
@@ -29,6 +30,7 @@ import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { paperOf, paperSay } from './requestPaper'
 
 const PLUS = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -127,8 +129,17 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
   const fileIn = useRef<HTMLInputElement>(null)
+  // the live templates behind the chosen ids. One resolved list, so the paper the screen
+  // states and the paper Submit sends are counted from the same thing.
+  const picked = useMemo(() => tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean), [tpls, templates])
+  // GATES ON `picked`, NOT `tpls`. `picked` is the chosen ids that still resolve to a live
+  // template; `tpls` is the raw ids. If one leaves the store between choosing and submitting,
+  // the two disagree — Submit would enable while `paperOf` and the add-documents loop, which
+  // both read `picked`, saw nothing, and the request would be made with no document and no
+  // paper. Reading the same list everywhere makes that disagreement impossible rather than
+  // unlikely.
   const can =
-    !!title.trim() && (tpls.length > 0 || files.length > 0) && !upload.isUploading
+    !!title.trim() && (picked.length > 0 || files.length > 0) && !upload.isUploading
 
   /**
    * Submit the request: create it (the server numbers and routes it), then add its documents.
@@ -141,14 +152,17 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
 
   const submitOnce = async (close: () => void) => {
     if (!can || creating || adding) return
-    const chosen = tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean)
     // our type CODE; the legal object gets its label
-    const type = !chosen.length
+    const type = !picked.length
       ? 'contract_review'
-      : chosen.every((t) => /nda|non-?disclosure/i.test(`${t.id} ${t.name}`)) && !files.length
+      : picked.every((t) => /nda|non-?disclosure/i.test(`${t.id} ${t.name}`)) && !files.length
         ? 'nda'
         : 'drafting'
-    const paper = files.length ? 'theirs' : 'ours'
+    // the two routes decide it, not the presence of an upload (LB-189). Counted from the
+    // resolved templates, so an id whose template has gone cannot claim our paper for a
+    // document that will never be added. Undefined when neither route was taken: the key is
+    // dropped and Create Request reads the type, which is all that is left to read.
+    const paper = paperOf({ templates: picked.length, theirFiles: files.length })
     const me = index.current
     let created
     try {
@@ -169,7 +183,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     // Each document is its own call, so one that fails is named with its reason and the
     // rest still land. The request itself is already submitted either way.
     const failed: string[] = []
-    for (const t of chosen) {
+    for (const t of picked) {
       try {
         await addDocument({ requestId: created.id, templateKey: t.id, whose: 'clavia', name: 'First draft' })
       } catch (failure) {
@@ -197,10 +211,14 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     }
   }
 
+  // Each chosen item says whose paper it is, in the labels the object declares for the two
+  // values, so the list shows which route it came down and not only what it is called.
   const items = [
-    ...tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean).map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: `${t.kind} · v${t.version}`, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
-    ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: 'Uploaded, ready to send', x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
+    ...picked.map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: `${PAPER_LABEL.ours} · ${t.kind} · v${t.version}`, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
+    ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: `${PAPER_LABEL.theirs} · Uploaded, ready to send`, x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
   ]
+  // the decision, beside the label: the person submitting reads it rather than inferring it
+  const says = paperSay({ templates: picked.length, theirFiles: files.length })
 
   return (
     <ClaviaDialog label="Submit New Request" className="mx-rqf" onClose={onClose}>
@@ -218,7 +236,9 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
               <input className="mx-rqf-in" type="text" placeholder="e.g. Fleetwise Mobility — Enterprise MNDA" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
             </label>
             <div className="mx-rqf-f">
-              <span className="mx-rqf-l">Documents</span>
+              <span className="mx-rqf-l">
+                Documents{says && <span className="mx-rqf-hint">{says}</span>}
+              </span>
               <div className={`mx-rqf-stack${items.length ? ' has-items' : ''}`}>
                 {items.length > 0 && (
                   <div className="mx-rqf-list">
