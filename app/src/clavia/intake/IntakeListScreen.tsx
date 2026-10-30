@@ -52,6 +52,7 @@ import {
   Source,
   StatusButton,
   isOpen,
+  useFollow,
   useStatusMove,
 } from '@/clavia/intake/common'
 
@@ -126,6 +127,7 @@ export default function IntakeListScreen() {
   const { data, loading, error, hasMore } = useRequestsPage({ filters, page, query })
   const rows = data ?? []
   const { move } = useStatusMove(index)
+  const follow = useFollow(index)
 
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
   // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
@@ -373,6 +375,16 @@ export default function IntakeListScreen() {
         footer={pager}
         rowMenu={(r) => [
           { label: 'Open', onSelect: () => navigate(`/intake/${r.request_key}`) },
+          // FOLLOW (screen.intake-list.row-follow): the request page's own toggle, so the row and
+          // the page write the same followers list. Not offered to someone with no id to record.
+          ...(follow.canFollow
+            ? [
+                {
+                  label: follow.following(r) ? 'Unfollow' : 'Follow',
+                  onSelect: () => void follow.toggle(r),
+                },
+              ]
+            : []),
           // NO REOPEN. A request that is finished stays finished: product answered
           // `q.obj-lb-request-reopen-a-done-request` with "no: Done is the end, and Reopen
           // is taken off the row menu". A closed row's menu offers only Open.
