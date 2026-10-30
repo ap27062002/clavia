@@ -61,6 +61,7 @@ import {
   statusOf,
   useDatePicker,
   useEditField,
+  useStatusMove,
 } from '@/clavia/intake/common'
 import {
   ENTITY,
@@ -462,6 +463,8 @@ export default function RequestPage() {
   const navigate = useNavigate()
   const index = useMemberIndex()
   const refresh = useRefresh()
+  // the menu's Mark as Completed: the status control's own move, with its guards and toast
+  const { move } = useStatusMove(index)
 
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
@@ -2077,8 +2080,18 @@ export default function RequestPage() {
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
+          // The PM's menu, in the reference's order (pm:request-2026-10-28.md:90): Mark as
+          // Completed, Open Requester View, Share, Copy Link, then Delete Request below a rule.
+          // The reference's "Message <first name>" is not here: it writes to the requester in
+          // their own channel, a send to a real person the book has not decided.
           items={[
+            ...(isOpen(r)
+              ? [{ label: 'Mark as Completed', icon: 'use' as const, run: () => void move(r, 'done') }]
+              : []),
             { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`) },
+            // Share is the link, said for legal: it grants nothing, anyone in legal can already open it
+            { label: 'Share', icon: 'share', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied. Anyone in legal can open it.')) },
+            { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },
             // Re-route (LB-87). Nothing could re-route a request before this. The label
             // says "again" because the automation refuses a triaged request unless the
             // caller asks on purpose, and this control is that asking.
@@ -2087,8 +2100,9 @@ export default function RequestPage() {
             // "Running…" label would never be on screen to read. The toast is the
             // feedback, and `reroute` guards on `routing` so a second click cannot start a
             // second run.
+            // Kept, after the reference's items: the reference has no re-route, and this is how
+            // a request is routed again (LB-87).
             { label: 'Run the Routing Rules Again', icon: 'retry', run: () => void reroute() },
-            { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },
             // DELETE (legal-request.delete.t.menu-item). Offered only to a lawyer or a legal
             // admin — `q.obj-lb-request-delete-who-may` is still open and recommends admins
             // only, so this is the WIDER of the two readings and may have to narrow; the

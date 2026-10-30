@@ -111,7 +111,7 @@ sources:
 composer now calls `Legal Intake | Add Note`, which knows **two** kinds and not three — comment is
 gone, and the wrapper takes `reply` or `note` only
 (`fe:data/intakeActions.ts:393 "kind: 'reply' | 'note'"`, and the composer offers just those two,
-`fe:clavia/intake/RequestPage.tsx:192 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
+`fe:clavia/intake/RequestPage.tsx:193 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
 (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"`),
@@ -681,8 +681,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1569 "if (e.key === 'Enter' && !e.shiftKey) {"
-  - fe:clavia/intake/RequestPage.tsx:1575 "disabled={!note.trim() || posting"
+  - fe:clavia/intake/RequestPage.tsx:1572 "if (e.key === 'Enter' && !e.shiftKey) {"
+  - fe:clavia/intake/RequestPage.tsx:1578 "disabled={!note.trim() || posting"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
@@ -724,11 +724,11 @@ sources:
   - pm:answers.md:69 "the name is stored, and the person named is told"
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:1567 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/RequestPage.tsx:1570 "onChange={(e) => setNote(e.target.value)}"
 ```
 
 Nothing of this is built. The live box is a plain text area with no picker and no notification
-(`fe:clavia/intake/RequestPage.tsx:1567 "onChange={(e) => setNote(e.target.value)}"`), and the only
+(`fe:clavia/intake/RequestPage.tsx:1570 "onChange={(e) => setNote(e.target.value)}"`), and the only
 working version of it is the prototype's own comment box, which offers the names and stores them but
 tells nobody (`proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"`).
 Telling the person named is the half that exists nowhere yet. **Telling somebody is an outside

@@ -39,7 +39,7 @@ different ways:
    nothing and takes no press. It gets no control row, because a row on a screens index is a promise
    that a person can find the thing, and nobody can find an element that draws nothing. It is named
    in prose with its line and asked about as a question. The chat has one: the empty slot in the
-   conversation's header (fe:clavia/chat/ThreadScreen.tsx:349 "<div className=").
+   conversation's header (fe:clavia/chat/ThreadScreen.tsx:74 "<div className=").
 
 One rule each, below, and the fourth is the one to read if you are about to add a row for something
 you cannot see on screen.
@@ -77,10 +77,10 @@ verbatim and because the repetitions are themselves a finding:
 | Sharing a conversation comes in a later phase. | screen.thread-screen.share | fe:clavia/chat/ThreadScreen.tsx:375 "Sharing a conversation comes in a later phase." |
 | File upload comes with the Vault, in a later phase. | screen.composer.upload-file | fe:clavia/chat/Composer.tsx:453 "File upload comes with the Vault, in a later phase." |
 | No files in this conversation yet. | screen.thread-screen.more-view-files | fe:clavia/chat/ThreadScreen.tsx:395 "No files in this conversation yet." |
-| Pinned. | screen.title.pin, and again from screen.thread-screen.more-pin-chat | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:396 "label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.')" |
+| Pinned. | screen.title.pin, and again from screen.thread-screen.more-pin-chat | fe:clavia/chat/ThreadScreen.tsx:274 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:396 "label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.')" |
 | Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx:275 "run: () => toast('Marked unread.')" |
 | Archived. | screen.thread-screen.more-archive | fe:clavia/chat/ThreadScreen.tsx:397 "run: () => toast('Archived.')" |
-| Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx:390 "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx:182 "Moving chats into projects comes with the project page." |
+| Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx:183 "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx:183 "Moving chats into projects comes with the project page." |
 | Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx:285 "Adding chats to projects comes with the project page." |
 
 **Three of the twelve are going.** Putting a chat in a project is dropped from every menu, in every
@@ -189,7 +189,7 @@ questions: [q.chat-presence-is-empty]
 examples: [conv.not-built-yet.x.a-reserved-element-draws-nothing-and-gets-no-row]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:349 "<div className="
+  - fe:clavia/chat/ThreadScreen.tsx:74 "<div className="
 ```
 
 This is the fourth shape, and it is the only one of the four that is **not** a control. The master
