@@ -150,6 +150,8 @@ export interface LegalDocumentVersion {
   by?: LegalPerson
   file?: LegalFileRef
   note?: string
+  /** the file's text, kept only when no editable doc could be made for it */
+  text?: string
   redline?: unknown[]
   at?: number
 }
@@ -363,7 +365,7 @@ export interface DocumentVersionRow {
   note?: string
   file_name?: string
   file_url?: string
-  /** the legal object keeps no text on the version; the text lives in its doc */
+  /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
 }
@@ -1179,6 +1181,7 @@ export function documentVersionsOf(
           note: v.note,
           file_name: v.file?.name,
           file_url: v.file?.url,
+          content: typeof v.text === 'string' ? v.text : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
         } satisfies DocumentVersionRow
       })
