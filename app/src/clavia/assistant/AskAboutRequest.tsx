@@ -117,6 +117,39 @@ export default function AskAboutRequest() {
     void startWith(handedOver, r.id)
   }, [handedOver, resuming, r, caseId, isLoadingConfig, isConfigured, startWith])
 
+  // A question handed over from the ask bar goes straight to the chat's own layout: the
+  // header the chat will have, the question as the first message, and a pending line until
+  // the case exists and the copilot takes over in the same frame. Showing the ask form (or
+  // a bare loading line) first made the page flash a different screen before the chat.
+  // The form is kept for arriving with no question, and for a start that failed.
+  if (handedOver && !resuming && !caseId && !failed && !readError && (loading || r)) {
+    return (
+      <Frame>
+        <div className="flex items-center gap-2 px-6 pt-5">
+          <Link className="mx-link" to={`/intake/${r?.request_key ?? requestId ?? ''}`}>
+            ← {r?.request_key ?? requestId}
+          </Link>
+          {r && (
+            <>
+              <span className="mt-sep">·</span>
+              <span className="rqp-from">{r.title ?? 'Untitled request'}</span>
+            </>
+          )}
+        </div>
+        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-3 px-6 py-8" aria-live="polite">
+          <div className="max-w-[80%] self-end rounded-2xl bg-[#F1EFEB] px-4 py-2.5 text-[14px] leading-relaxed text-[#1A1A18]">
+            {handedOver}
+          </div>
+          <p className="rqp-from self-start">
+            {!isLoadingConfig && !isConfigured
+              ? 'The assistant is not configured on this tenant, so this question cannot be asked yet.'
+              : `Clavia is reading ${r?.request_key ?? requestId}…`}
+          </p>
+        </div>
+      </Frame>
+    )
+  }
+
   if (loading) {
     return (
       <Frame>
