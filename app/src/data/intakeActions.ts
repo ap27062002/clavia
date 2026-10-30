@@ -22,6 +22,9 @@
 //   * Update Field   — `{ok, errors[], request}`: `ok: false`, the reasons in `errors`.
 //   * Add Note       — `{ok, error, activity}`.
 //   * Document Add   — `{ok, error, documentId, versionN, artifactId, title}`.
+//   * Change Comment — `{ok, error, comment, commentId}`: `ok: false`, the reason in the
+//     SINGULAR `error`. `comment` and `commentId` come back on a successful `op: 'add'` and
+//     on no other op — read off the automation's four return statements, not guessed.
 //
 // So the outcome is decided here, once per automation, and thrown with the automation's
 // own words. A component's `catch` reads it with `failureMessage` from './callable'
@@ -42,6 +45,8 @@ import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import type {
   ImportPlaybooksFromEbInput,
   LegalAddNoteInput,
+  LegalChangeCommentInput,
+  LegalChangeCommentResult,
   LegalCreateRequestInput,
   LegalDocumentAddInput,
   LegalDeleteRequestResult,
@@ -53,6 +58,7 @@ import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
+  LEGAL_CHANGE_COMMENT,
   LEGAL_CHANGE_DEAL_TEAM,
   LEGAL_CHECK_DETAILS,
   LEGAL_CREATE_REQUEST_GATED,
@@ -1000,4 +1006,87 @@ export function useChangeDocument() {
   )
 
   return { changeDocument, isPending, error, reset }
+}
+
+// ─── Legal Intake | Change Comment ───────────────────────────────────────────
+
+/**
+ * Every write a comment thread takes (LB-162): start one, reply, resolve, reopen, set a
+ * status, edit or delete your own words, edit or delete your own reply.
+ *
+ * ONE WRAPPER FOR NINE OPS, because it is one automation with one refusal shape — the same
+ * reason `useChangeDocument` covers rename, delete and restore. `LegalChangeCommentInput`'s
+ * `op` is what decides which fields matter, and `only` drops the rest, so a resolve sends no
+ * `text` and a reply sends no `version`.
+ *
+ * THE INPUT TYPE IS THE AUTOMATION'S OWN (`LegalChangeCommentInput`), spread rather than
+ * re-listed. Two things that buys, both of which have bitten this file before:
+ *
+ *   * `version` is an INTEGER and `mentions` / `assignTo` are an array and an object. A
+ *     `String(n)` or a joined list typechecks nowhere now instead of 500ing at run time.
+ *   * `blockId` is typed `never` there, so a future caller CANNOT send one — the anchoring
+ *     decision is enforced by the compiler rather than by a comment. See that field's note.
+ *
+ * REFUSES WITH A SINGULAR `error` ON AN HTTP 200, like `Document | Change`. The refusals are
+ * written for a person to read ("only its author can edit a comment", "no such reply"), so
+ * callers show `failureMessage(failure, …)` and get the automation's own sentence.
+ *
+ * `!result.ok` rather than `result.ok === false`, for the reason `useDeleteRequest` spells
+ * out: `responseOf` answers `{}` for an envelope it could not parse, and reading that as a
+ * success would report a resolve, a delete or a new thread that never happened.
+ *
+ * WHAT THIS CANNOT DO, and what that means for a screen (both read off the automation's
+ * body, both recorded on `LegalChangeCommentInput`):
+ *
+ *   * An existing thread is assigned ONLY by `op: 'reply'` with words — `resolve`, `reopen`,
+ *     `status` and the edit ops ignore `assignTo` entirely. So "hand this to someone" belongs
+ *     in the reply composer, not on a menu of its own.
+ *   * An assignment CANNOT BE CLEARED by any op. An empty `assignTo` is a no-op, so an
+ *     "Unassign" control would do nothing and report success. Do not draw one.
+ */
+export function useChangeComment() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const changeComment = useCallback(
+    async (input: LegalChangeCommentInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_CHANGE_COMMENT.context,
+          id: LEGAL_CHANGE_COMMENT.id,
+          inputs: {
+            ...LEGAL_CHANGE_COMMENT.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `only` drops the keys left undefined, so a stored `{{ }}` template is never
+              // replaced by an empty value. That matters most for `version`: sent as an empty
+              // string it would not cast, and left out it means "the document's current
+              // version", which is right for a comment on the version being read.
+              ...only({
+                op: input.op,
+                commentId: input.commentId,
+                documentId: input.documentId,
+                version: input.version,
+                quote: input.quote,
+                clause: input.clause,
+                text: input.text,
+                mentions: input.mentions,
+                assignTo: input.assignTo,
+                replyId: input.replyId,
+                status: input.status,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalChangeCommentResult>(envelope)
+      if (!result.ok) {
+        throw new Error(result.error || 'This comment could not be saved.')
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { changeComment, isPending, error, reset }
 }

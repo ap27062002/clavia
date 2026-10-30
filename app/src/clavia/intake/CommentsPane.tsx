@@ -1,0 +1,945 @@
+// Comments on a request's documents, beside the document (LB-162, phase 1).
+//
+// ── THE ANCHOR ──
+//
+// A comment anchors on `documentId` + `version` + `quote`, and nothing else. The quote is
+// FOUND IN THE RENDERED TEXT when the words are marked, not stored as a position — the
+// prototype's own mechanism, and it needs nothing in the object that is not already there.
+//
+// `blockId` IS NEVER WRITTEN. The document pane manufactures its paragraphs by splitting a
+// version's markdown in the browser (`readDocuments` in RequestPage) and keys them by array
+// index. That index is a derived position: re-split the same text differently and it points
+// at other words. Putting it in `blockId` would be a stored guarantee the data cannot keep,
+// so the field is typed `never` on `LegalChangeCommentInput` and the compiler holds the line.
+//
+// A COMMENT STAYS ON THE VERSION IT WAS MADE ON. Nothing migrates it. A reader on another
+// version sees the thread with a line naming its version, and its words are NOT marked —
+// they are not on the page in front of them, and guessing at the same sentence in a newer
+// draft would be an anchor the data never claimed.
+//
+// ── A VERSION WITH NO TEXT ──
+//
+// One document on this tenant is PDF-only: the pane renders "Download it to read it" and
+// there is nothing to select. Such a version still takes comments — a thread on the version
+// as a whole, with no quote, no highlight and no selection gesture — and that is handled
+// explicitly rather than left to fall through:
+//
+//   * the selection button is not wired at all (`anchorable` is false), so the gesture that
+//     cannot work is not armed rather than armed and silent;
+//   * the empty state says to comment on the version instead of telling someone to select
+//     words they cannot select;
+//   * `quote` is simply not sent, so the automation stores `''` and `adaptComment` reads
+//     that back as "no anchor" rather than as an anchor on the first character.
+//
+// ── WHAT THE AUTOMATION CANNOT DO, AND SO NEITHER CAN THIS ──
+//
+// `Legal Intake | Change Comment` reads `assignTo` on `op: 'add'` and `op: 'reply'` and
+// nowhere else, and no op clears an assignment (both branches are guarded by
+// `if (str(assignTo.userId))`). So:
+//
+//   * handing a thread to someone lives IN THE COMPOSER, where words are being typed anyway
+//     — never on a menu of its own, which would need words it has not got;
+//   * the assignee band is a LABEL, not a control;
+//   * there is no Unassign. One would do nothing and report success, which is the dead-grip
+//     shape this repo has already removed three of. The composer's picker says so where
+//     somebody would go looking for it.
+//
+// Out of scope for this PR and deliberately absent: the Comments TAB (LB-160), @-mention
+// autocomplete (`q.obj-lb-request-activity-mentions` is still open, so a typed `@name` is
+// stored as plain text and no `mentions` are sent from here), and the counts on the Intake
+// list.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { Face } from '@/clavia/shared/Face'
+import { PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { pbWhen } from '@/clavia/data/playbookStore'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { quoteSpan } from './quoteRange'
+import {
+  COMMENT_STATUS_LABEL,
+  ENTITY,
+  commentCounts,
+  failureMessage,
+  splitCommentsByVersion,
+  toIso,
+  unresolvedComments,
+  useChangeComment,
+  useRefresh,
+  type CommentRow,
+  type CommentStatus,
+  type MemberIndex,
+} from '@/data'
+
+/* ── the words a thread is about, marked in the document ───────────────────── */
+
+/** The highlight registry's name for the focused thread's words. `::highlight(rqp-wc)`. */
+const FOCUS_HIGHLIGHT = 'rqp-wc'
+/** And for the words a draft comment is being written about, while it is being written. */
+const DRAFT_HIGHLIGHT = 'rqp-draft'
+
+/**
+ * The page's text nodes and what each one holds, in document order.
+ *
+ * Empty nodes are dropped: a Range anchored inside one marks nothing, and leaving them in
+ * puts zero-length chunks on the boundaries `quoteSpan` searches.
+ */
+function textChunks(root: HTMLElement) {
+  const nodes: Text[] = []
+  const chunks: string[] = []
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    if (!node.data) continue
+    nodes.push(node)
+    chunks.push(node.data)
+  }
+  return { nodes, chunks }
+}
+
+/** The Range a span names, or nothing when either end lands outside the nodes walked. */
+function rangeOf(root: HTMLElement, quote: string | undefined): Range | null {
+  const { nodes, chunks } = textChunks(root)
+  const span = quoteSpan(chunks, quote)
+  if (!span) return null
+  const [si, so] = span.start
+  const [ei, eo] = span.end
+  const from = nodes[si]
+  const to = nodes[ei]
+  if (!from || !to) return null
+  const range = new Range()
+  range.setStart(from, so)
+  range.setEnd(to, eo)
+  return range
+}
+
+/**
+ * Mark the focused thread's words in the document, and bring them into view.
+ *
+ * `CSS.highlights` rather than wrapping the words in a `<mark>`: the paragraphs are rendered
+ * from tenant text as TEXT, deliberately (a document's content is data, never markup), so
+ * there is nothing to wrap and nowhere to put an element without re-introducing that risk.
+ * A highlight paints over the live text and touches no DOM.
+ *
+ * FEATURE-DETECTED, and silent when it is missing. `CSS.highlights` is unsupported in older
+ * Safari; the pane still lists, opens, replies and resolves there, which is the whole feature
+ * minus a visual aid. Falling back to anything that edits the paragraphs would be worse.
+ */
+function useQuoteHighlight(
+  pageRef: React.RefObject<HTMLElement | null>,
+  quote: string | undefined,
+  /** re-run when the page's text changes under the same quote (another version, another doc) */
+  paintKey: string,
+  scroller?: React.RefObject<HTMLElement | null>,
+) {
+  useEffect(() => {
+    const registry = CSS.highlights
+    if (!registry) return
+    registry.delete(FOCUS_HIGHLIGHT)
+    const page = pageRef.current
+    if (!page || !quote) return
+    const range = rangeOf(page, quote)
+    if (!range) return
+    registry.set(FOCUS_HIGHLIGHT, new Highlight(range))
+    const box = scroller?.current
+    if (box) {
+      // Measured against the scroll box, not the viewport: the document scrolls inside its own
+      // pane, so `scrollIntoView` on the range would move the page behind it.
+      const top = range.getBoundingClientRect().top - box.getBoundingClientRect().top
+      box.scrollTo({ top: box.scrollTop + top - 160, behavior: 'smooth' })
+    }
+    return () => {
+      registry.delete(FOCUS_HIGHLIGHT)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageRef, scroller, quote, paintKey])
+}
+
+/* ── select words → a Comment button beside them ───────────────────────────── */
+
+/** What a selection in the document became: the words, and where to float the button. */
+interface Selected {
+  quote: string
+  top: number
+  left: number
+}
+
+/** The automation truncates a stored quote to 400 characters, so a longer one is cut here
+ *  too — otherwise the pane would look for words the row does not hold. */
+const QUOTE_MAX = 400
+
+/**
+ * The words a selection covers, EXACTLY as they will be searched for later.
+ *
+ * `range.toString()`, not `String(selection)`, and the difference is the whole feature across
+ * a paragraph break. The page text a quote is found in is the concatenation of its text nodes,
+ * so `<p>…fees</p><p>Payment…</p>` reads as `"…feesPayment…"`. `String(selection)` inserts the
+ * block breaks (`"…fees\n\nPayment…"`), which after whitespace-squashing becomes `"…fees
+ * Payment…"` — a string that is NOT in the page text, so every quote spanning two paragraphs
+ * would store fine, fail to be found, lose its highlight and sort to the bottom of the pane.
+ * `Range.toString()` concatenates the same text nodes the TreeWalker walks, so what is stored
+ * is a substring of what is searched, by construction.
+ *
+ * Trimmed, cut, and trimmed AGAIN: the automation stores `str(quote).take(400)` and its `str`
+ * trims, so a cut that lands on a space would be stored shorter than it was sent. Each step
+ * keeps the result a contiguous substring, which is what matters.
+ */
+const quoteOf = (range: Range) => range.toString().trim().slice(0, QUOTE_MAX).trim()
+
+/**
+ * Watch for a selection inside the document and offer to comment on it.
+ *
+ * ARMED ONLY WHEN THE VERSION HAS TEXT. On a PDF-only version there is nothing to select, so
+ * the listeners are never attached rather than attached and never firing.
+ */
+function useSelectionComment(
+  pageRef: React.RefObject<HTMLElement | null>,
+  scroller: React.RefObject<HTMLElement | null>,
+  armed: boolean,
+) {
+  const [selected, setSelected] = useState<Selected | null>(null)
+
+  useEffect(() => {
+    if (!armed) {
+      setSelected(null)
+      return
+    }
+    const page = pageRef.current
+    if (!page) return
+    const place = () => {
+      const selection = getSelection()
+      if (!selection?.rangeCount || selection.isCollapsed || !page.contains(selection.anchorNode)) {
+        setSelected(null)
+        return
+      }
+      const range = selection.getRangeAt(0)
+      const quote = quoteOf(range)
+      if (!quote) {
+        setSelected(null)
+        return
+      }
+      const box = range.getBoundingClientRect()
+      setSelected({ quote, top: box.top, left: box.left + box.width / 2 })
+    }
+    // `mouseup`, not `selectionchange`, to OFFER: the selection changes on every pixel of a
+    // drag, and a button that re-places itself under the moving pointer cannot be aimed at.
+    const onUp = () => setTimeout(place, 0)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.shiftKey) place()
+    }
+    // `selectionchange` only to WITHDRAW it, which should be immediate.
+    const onChange = () => {
+      if (getSelection()?.isCollapsed) setSelected(null)
+    }
+    const onScroll = () => setSelected(null)
+    page.addEventListener('mouseup', onUp)
+    page.addEventListener('keyup', onKey)
+    document.addEventListener('selectionchange', onChange)
+    scroller.current?.addEventListener('scroll', onScroll, { passive: true })
+    const box = scroller.current
+    return () => {
+      page.removeEventListener('mouseup', onUp)
+      page.removeEventListener('keyup', onKey)
+      document.removeEventListener('selectionchange', onChange)
+      box?.removeEventListener('scroll', onScroll)
+    }
+  }, [pageRef, scroller, armed])
+
+  return { selected, clear: useCallback(() => setSelected(null), []) }
+}
+
+/**
+ * The button that appears beside selected words.
+ *
+ * Fixed-position, because the selection rectangle is measured in viewport coordinates and the
+ * document scrolls inside a pane of its own.
+ */
+function SelectionButton({ at, onPick }: { at: Selected; onPick: () => void }) {
+  return (
+    <button
+      className="rqp-selc"
+      type="button"
+      style={{ top: Math.max(8, at.top - 38), left: Math.max(8, at.left - 54) }}
+      // Keep the selection alive: the mousedown that would focus the button clears it first,
+      // and the words being commented on are the whole point of the press.
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onPick}
+    >
+      <span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" />
+        </svg>
+      </span>
+      Comment
+    </button>
+  )
+}
+
+/* ── small pieces ──────────────────────────────────────────────────────────── */
+
+/**
+ * The CSS class for a status.
+ *
+ * `resolved` renders as `is-closed`: the pane's stylesheet came across from the prototype,
+ * whose word for it was "closed", and every one of its ~20 rules spells it that way.
+ */
+const statusClass = (status: CommentStatus) => (status === 'resolved' ? 'is-closed' : `is-${status}`)
+
+const STATUS_MARK: Record<CommentStatus, string> = {
+  open: 'M8 4.5v7M4.5 8h7',
+  replied: 'M3.5 8.5 6.5 11.5l6-7',
+  resolved: 'M3.5 8.5 6.5 11.5l6-7',
+}
+
+function StatusTag({ status }: { status: CommentStatus }) {
+  return (
+    <span className={`wd-st ${statusClass(status)}`}>
+      <span className={`rqp-st-ic ${statusClass(status)}`}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d={STATUS_MARK[status]} />
+        </svg>
+      </span>
+      {COMMENT_STATUS_LABEL[status]}
+    </span>
+  )
+}
+
+const SEND_ICON = (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+  </svg>
+)
+
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+
+/** Who said it, in words: a member row's name, else the name the legal row carries. */
+const nameOf = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
+  (who ? index.byId.get(who)?.full_name : undefined) ?? label ?? 'Someone'
+
+/**
+ * Who has the thread, in words. NEVER A RAW ID — the same rule `AssigneeButton` keeps.
+ *
+ * `assignee` is a PLATFORM user id, which is not a member row id, so it is matched against
+ * `platform_user_id` rather than looked up in `byId`. The name the row carries
+ * (`assigneeName`) is the fallback, for somebody with no member row at all; an id with
+ * neither reads as "someone", because printing `116065` at a lawyer is worse than vague.
+ */
+function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
+  if (!comment.assignee) return comment.assignee_name ?? null
+  const member = index.members.find((m) => m.platform_user_id?.trim() === comment.assignee)
+  return member?.full_name ?? member?.member_key ?? comment.assignee_name ?? 'someone'
+}
+
+/* ── the composer, shared by a new comment and a reply ─────────────────────── */
+
+/**
+ * The one place words are typed, and the one place a thread can be handed over.
+ *
+ * `assignTo` is offered HERE and only here, because `op: 'add'` and `op: 'reply'` are the
+ * only two ops that read it — see the file header. The picker holds a person until the words
+ * are sent; nothing is written until then, so choosing one and then thinking better of it
+ * costs nothing.
+ */
+function Composer({
+  placeholder,
+  sendLabel,
+  busy,
+  index,
+  assignee,
+  assigneeName,
+  onSend,
+  autoFocus,
+}: {
+  placeholder: string
+  sendLabel: string
+  busy: boolean
+  index: MemberIndex
+  /** who has it now, so the picker can tick them */
+  assignee?: string
+  /** and their name, for the picker's heading */
+  assigneeName?: string | null
+  onSend: (text: string, assignTo: { userId: string; name: string } | null) => void
+  autoFocus?: boolean
+}) {
+  const [text, setText] = useState('')
+  const [hand, setHand] = useState<{ userId: string; name: string } | null>(null)
+  const { anchor, toggle, close } = useMenuAnchor()
+  const box = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (autoFocus) box.current?.focus()
+  }, [autoFocus])
+
+  // Only people the field can hold. `assignee` is a PLATFORM user id, so a member row without
+  // one cannot be assigned — offering them would write nothing and report a hand-over.
+  const people = index.members.filter((m) => !!m.platform_user_id?.trim())
+  const ready = text.trim().length > 0 && !busy
+  const send = () => {
+    if (!ready) {
+      box.current?.focus()
+      return
+    }
+    onSend(text.trim(), hand)
+    setText('')
+    setHand(null)
+  }
+
+  return (
+    <div className={`wd-reply-box${hand ? ' is-tall' : ''}`} onClick={() => box.current?.focus()}>
+      <textarea
+        ref={box}
+        className="wd-in"
+        rows={1}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        value={text}
+        disabled={busy}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            send()
+          }
+        }}
+      />
+      <div className="wd-reply-bar">
+        <span className={`wd-asg2${hand ? ' is-on' : ''}`}>
+          <button
+            className="wd-asg2-t"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={!!anchor}
+            disabled={busy}
+            onClick={(e) => {
+              e.stopPropagation()
+              toggle(e)
+            }}
+          >
+            <span className="wd-asg2-ck">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 12.5 4 4 8-9" />
+              </svg>
+            </span>
+            {hand ? `Assign to ${hand.name.split(' ')[0]}` : 'Assign to'}
+          </button>
+        </span>
+        <span className="pb-grow" />
+        <button
+          className="wd-send"
+          type="button"
+          aria-label={sendLabel}
+          title={sendLabel}
+          disabled={!ready}
+          onClick={(e) => {
+            e.stopPropagation()
+            send()
+          }}
+        >
+          {SEND_ICON}
+        </button>
+      </div>
+      {anchor && (
+        <PeopleMenu
+          anchor={anchor}
+          onClose={close}
+          label="Hand this thread to someone"
+          // THE HEADING SHAPE, NOT THE SEARCH ONE, so `sub` can carry the one fact a reader
+          // needs and cannot see anywhere else: there is no way to take an assignment off.
+          // `Change Comment` has no op that clears `assignee`, so an Unassign row would do
+          // nothing and report success. Saying so here is where somebody would go looking.
+          head={assigneeName ? `${assigneeName} has this thread` : 'Nobody has this thread'}
+          sub={
+            assigneeName
+              ? 'Pick someone else to hand it over — a thread cannot be left with nobody.'
+              : 'Whoever you pick gets it when you send.'
+          }
+          empty={
+            index.loading
+              ? 'Loading people…'
+              : 'Nobody has a platform user id, so no thread can be handed over yet.'
+          }
+          rows={people.map((m) => {
+            const name = m.full_name ?? m.member_key
+            const userId = m.platform_user_id!.trim()
+            return {
+              key: userId,
+              name,
+              sub: m.title ?? undefined,
+              // `on` marks who has it; it also stops the row being picked again, which is
+              // right — sending a reply assigned to the person who already has it is a no-op.
+              on: userId === assignee && !hand,
+              face: <Face name={name} className="pb-av mx-ap-av" />,
+            }
+          })}
+          onPick={(userId) => {
+            const m = people.find((x) => x.platform_user_id?.trim() === userId)
+            setHand({ userId, name: m ? (m.full_name ?? m.member_key) : userId })
+            box.current?.focus()
+          }}
+          remove={hand ? { label: 'Send without handing it over', run: () => setHand(null) } : undefined}
+        />
+      )}
+    </div>
+  )
+}
+
+/* ── one thread ────────────────────────────────────────────────────────────── */
+
+function CommentCard({
+  comment,
+  index,
+  open,
+  /** this thread is on a version the reader is not looking at */
+  elsewhere,
+  replying,
+  changingStatus,
+  onOpen,
+  onReply,
+  onResolve,
+  onReopen,
+}: {
+  comment: CommentRow
+  index: MemberIndex
+  open: boolean
+  elsewhere: boolean
+  /** ONE GATE PER CONTROL: a reply in flight must not disable Resolve, and the reverse */
+  replying: boolean
+  changingStatus: boolean
+  onOpen: () => void
+  onReply: (text: string, assignTo: { userId: string; name: string } | null) => void
+  onResolve: () => void
+  onReopen: () => void
+}) {
+  const who = nameOf(index, comment.who, comment.who_label)
+  const when = comment.at ? pbWhen(toIso(comment.at)) : ''
+  const assignedTo = assigneeLabel(index, comment)
+  // The context line carries what the card cannot show: which version this belongs to when it
+  // is not the one on screen, and how much conversation is folded away when it is shut.
+  const context = [
+    elsewhere && comment.version ? `On v${comment.version}` : null,
+    !open && comment.replies.length ? plural(comment.replies.length, 'reply') : null,
+    comment.edited_at ? 'edited' : null,
+  ].filter(Boolean)
+
+  const head = (
+    <>
+      {assignedTo && (
+        <div className={`wd-band${comment.status === 'resolved' ? ' is-done' : ''}`}>
+          {/* A LABEL, not a control: this automation assigns only through `add` and `reply`,
+              so the tick that would mark it done lives on Resolve and the hand-over in the
+              composer. A grip here would have nothing to call. */}
+          <span className="wd-band-t">
+            Assigned to <b>{assignedTo}</b>
+          </span>
+        </div>
+      )}
+      <div className="wd-top">
+        <Face name={who} className="pb-av wd-av" />
+        <div className="wd-mh">
+          <b>{who}</b>
+          {when && <span className="wd-when">{when}</span>}
+        </div>
+        <span className="pb-grow" />
+        <StatusTag status={comment.status} />
+      </div>
+      {comment.quote ? (
+        <div className="wd-q">{comment.quote}</div>
+      ) : (
+        /* A thread with no words behind it is said so, rather than silently losing a line.
+           It is the only kind a PDF-only version can carry, and it is also what the header's
+           Comment button makes. */
+        <div className="wd-ctx">On this version as a whole</div>
+      )}
+      <div className="wd-t">{comment.text}</div>
+      {context.length > 0 && <div className="wd-ctx">{context.join(' · ')}</div>}
+    </>
+  )
+
+  if (!open) {
+    return (
+      <div
+        className={`wd-card ${statusClass(comment.status)}${assignedTo ? ' has-band' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-expanded={false}
+        onClick={onOpen}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onOpen()
+          }
+        }}
+      >
+        {head}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`wd-card is-on ${statusClass(comment.status)}${assignedTo ? ' has-band' : ''}`}>
+      {head}
+      <div className="wd-thread">
+        {comment.replies.map((reply) => {
+          const by = nameOf(index, reply.who, reply.who_label)
+          return (
+            <div className="wd-msg is-reply" key={reply.id}>
+              <Face name={by} className="pb-av wd-av" />
+              <div className="wd-mb">
+                <div className="wd-mh">
+                  <b>{by}</b>
+                  <span className="wd-when">
+                    {reply.at ? pbWhen(toIso(reply.at)) : ''}
+                    {reply.edited ? ' · edited' : ''}
+                  </span>
+                </div>
+                <div className="wd-mt">{reply.text}</div>
+              </div>
+            </div>
+          )
+        })}
+        {comment.status === 'resolved' ? (
+          /* No composer on a resolved thread: `op: 'reply'` sets the status back to `replied`,
+             so a reply here would silently reopen what somebody closed. Reopen says so. */
+          <div className="wd-msg is-reply wd-reply">
+            <button className="mx-link" type="button" disabled={changingStatus} onClick={onReopen}>
+              Reopen this thread
+            </button>
+          </div>
+        ) : (
+          <div className="wd-msg is-reply wd-reply">
+            <div className="wd-reply-col">
+              <Composer
+                placeholder="Reply"
+                sendLabel="Reply"
+                busy={replying}
+                index={index}
+                assignee={comment.assignee}
+                assigneeName={assignedTo}
+                onSend={onReply}
+              />
+              <div className="wd-acts">
+                <button className="mx-link" type="button" disabled={changingStatus} onClick={onResolve}>
+                  Resolve
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ── the pane ──────────────────────────────────────────────────────────────── */
+
+/** A comment being written: on selected words, or on the version as a whole. */
+export interface CommentDraft {
+  /** the words, or `null` for a comment on the version as a whole */
+  quote: string | null
+}
+
+export function CommentsPane({
+  documentId,
+  version,
+  comments,
+  loading,
+  index,
+  pageRef,
+  scrollRef,
+  /** the version's rendered text — '' when there is none, which is the honest value */
+  text,
+  /** false when the version has no text to select: a PDF-only version */
+  anchorable,
+  draft,
+  onDraft,
+  onClose,
+}: {
+  documentId: string
+  version: number
+  comments: CommentRow[]
+  loading: boolean
+  index: MemberIndex
+  pageRef: React.RefObject<HTMLElement | null>
+  scrollRef: React.RefObject<HTMLElement | null>
+  text: string
+  anchorable: boolean
+  draft: CommentDraft | null
+  onDraft: (draft: CommentDraft | null) => void
+  onClose: () => void
+}) {
+  const { changeComment } = useChangeComment()
+  const refresh = useRefresh()
+  // One gate per control that calls out (dec.2026-10-29.one-call-at-a-time-per-control).
+  // Three, not one: a resolve must not be dropped because someone is mid-reply elsewhere.
+  const postGate = useOneAtATime()
+  const replyGate = useOneAtATime()
+  const statusGate = useOneAtATime()
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const [only, setOnly] = useState<CommentStatus | null>(null)
+
+  const { here, elsewhere } = useMemo(
+    () => splitCommentsByVersion(comments, documentId, version, text),
+    [comments, documentId, version, text],
+  )
+  const focused = comments.find((c) => c.id === focusId)
+  // Marked only when the thread belongs to the version ON SCREEN — a comment is never
+  // re-anchored to another version — and only when that version has text at all. On a
+  // PDF-only version the page holds the pane's own "Download it to read it" sentence, which
+  // is not the document and must never be searched for somebody's quote.
+  const markedQuote =
+    anchorable && focused && focused.version === version && focused.document === documentId
+      ? focused.quote
+      : undefined
+  useQuoteHighlight(pageRef, markedQuote, `${documentId}:${version}`, scrollRef)
+
+  // The draft's own words stay marked while it is being written, so it is obvious what the
+  // comment will be about. A second registry name, so it does not fight the focus highlight.
+  useEffect(() => {
+    const registry = CSS.highlights
+    if (!registry) return
+    registry.delete(DRAFT_HIGHLIGHT)
+    const page = pageRef.current
+    if (!page || !draft?.quote) return
+    const range = rangeOf(page, draft.quote)
+    if (range) registry.set(DRAFT_HIGHLIGHT, new Highlight(range))
+    return () => {
+      registry.delete(DRAFT_HIGHLIGHT)
+    }
+  }, [pageRef, draft])
+
+  const after = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
+
+  const post = (body: string, assignTo: { userId: string; name: string } | null) =>
+    void postGate.run(async () => {
+      try {
+        const result = await changeComment({
+          op: 'add',
+          documentId,
+          // An INTEGER, and ALWAYS SENT: left out, the automation anchors the comment to the
+          // document's current version, so a comment made while reading v2 of a four-version
+          // document would land on v4.
+          version,
+          // Left out for a comment on the version as a whole — the only kind a version with
+          // no text can carry. `only` drops it, so nothing stores an empty anchor.
+          quote: draft?.quote ?? undefined,
+          text: body,
+          assignTo: assignTo ?? undefined,
+        })
+        after()
+        onDraft(null)
+        if (result.commentId) setFocusId(result.commentId)
+        toast.success(assignTo ? `Comment added, and it is with ${assignTo.name}.` : 'Comment added.')
+      } catch (failure) {
+        // The gate is released by `run`'s own `finally`, so the draft survives a refusal and
+        // the words are not lost.
+        toast.error(failureMessage(failure, 'This comment could not be added.'))
+      }
+    })
+
+  const reply = (comment: CommentRow) => (body: string, assignTo: { userId: string; name: string } | null) =>
+    void replyGate.run(async () => {
+      try {
+        await changeComment({
+          op: 'reply',
+          commentId: comment.id,
+          text: body,
+          assignTo: assignTo ?? undefined,
+        })
+        after()
+        toast.success(assignTo ? `Replied, and it is with ${assignTo.name}.` : 'Replied.')
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This reply could not be posted.'))
+      }
+    })
+
+  /**
+   * Resolve and reopen, each with the other as its Undo.
+   *
+   * A TOAST WITH UNDO, not a dialog: both are exactly reversible by one call, and this repo's
+   * rule is that a dialog is for what cannot be taken back. The Undo is deliberately NOT
+   * gated — the gate is held by the call that produced the toast, and gating the Undo on the
+   * same one would drop it.
+   */
+  const setStatus = (comment: CommentRow, to: 'resolve' | 'reopen') =>
+    void statusGate.run(async () => {
+      const back = to === 'resolve' ? 'reopen' : 'resolve'
+      try {
+        await changeComment({ op: to, commentId: comment.id })
+        after()
+        if (to === 'resolve' && focusId === comment.id) setFocusId(null)
+        toast.success(to === 'resolve' ? 'Thread resolved.' : 'Thread reopened.', {
+          duration: 10000,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              void (async () => {
+                try {
+                  await changeComment({ op: back, commentId: comment.id })
+                  after()
+                } catch (failure) {
+                  toast.error(failureMessage(failure, 'That could not be undone.'))
+                }
+              })()
+            },
+          },
+        })
+      } catch (failure) {
+        toast.error(
+          failureMessage(failure, to === 'resolve' ? 'This thread could not be resolved.' : 'This thread could not be reopened.'),
+        )
+      }
+    })
+
+  // This document's threads only — the counts and the "N open" have to agree with the list
+  // underneath them, and `comments` is the whole request.
+  const onThisDoc = useMemo(() => [...here, ...elsewhere], [here, elsewhere])
+  const counts = useMemo(() => commentCounts(onThisDoc), [onThisDoc])
+  const shown = (list: CommentRow[]) => (only ? list.filter((c) => c.status === only) : list)
+  const visibleHere = shown(here)
+  const visibleElsewhere = shown(elsewhere)
+  const total = onThisDoc.length
+
+  const card = (comment: CommentRow, isElsewhere: boolean) => (
+    <CommentCard
+      key={comment.id}
+      comment={comment}
+      index={index}
+      open={focusId === comment.id}
+      elsewhere={isElsewhere}
+      replying={replyGate.busy}
+      changingStatus={statusGate.busy}
+      onOpen={() => setFocusId(comment.id)}
+      onReply={reply(comment)}
+      onResolve={() => setStatus(comment, 'resolve')}
+      onReopen={() => setStatus(comment, 'reopen')}
+    />
+  )
+
+  const draftCard = draft && (
+    <div className="wd-card is-on is-draft">
+      <div className="wd-top">
+        <Face name={index.current?.full_name ?? 'You'} className="pb-av wd-av" />
+        <div className="wd-mh">
+          <b>You</b>
+        </div>
+        <span className="pb-grow" />
+        <button
+          className="wd-dots wd-draft-x"
+          type="button"
+          aria-label="Discard this comment"
+          title="Discard"
+          onClick={() => onDraft(null)}
+        >
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      {draft.quote ? <div className="wd-q">{draft.quote}</div> : <div className="wd-ctx">On v{version} as a whole</div>}
+      <div className="wd-draft-box">
+        <Composer
+          placeholder="Comment"
+          sendLabel="Comment"
+          busy={postGate.busy}
+          index={index}
+          onSend={post}
+          autoFocus
+        />
+      </div>
+    </div>
+  )
+
+  return (
+    <aside className="rqp-cpanel" aria-label="Comments">
+      <div className="rqp-cp-head">
+        <b>Comments</b>
+        {total > 0 && <span className="rqp-cp-count">{unresolvedComments(onThisDoc)} open</span>}
+        <span className="pb-grow" />
+        <button
+          className="rqp-cp-add"
+          type="button"
+          // A comment on the version as a whole. This is the ONLY way in on a version with no
+          // text, and the second way in everywhere else.
+          onClick={() => {
+            setFocusId(null)
+            onDraft({ quote: null })
+          }}
+        >
+          <span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M12 6v12M6 12h12" />
+            </svg>
+          </span>
+          Comment
+        </button>
+        <button className="rqp-fold" type="button" aria-label="Hide the comments" title="Hide comments" onClick={onClose}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
+        </button>
+      </div>
+
+      {total > 0 && (
+        <div className="rqp-cp-tools">
+          <div className="rqp-cp-bar">
+            {(['open', 'replied', 'resolved'] as const)
+              .filter((key) => counts[key] > 0)
+              .map((key) => (
+                <button
+                  key={key}
+                  className={`rqp-cp-seg ${statusClass(key)}${only === key ? ' is-on' : ''}`}
+                  type="button"
+                  style={{ flexGrow: counts[key] }}
+                  aria-pressed={only === key}
+                  aria-label={`${counts[key]} ${COMMENT_STATUS_LABEL[key].toLowerCase()}`}
+                  title={`${counts[key]} ${COMMENT_STATUS_LABEL[key].toLowerCase()}`}
+                  onClick={() => setOnly(only === key ? null : key)}
+                >
+                  {counts[key]}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+
+      <div className="rqp-cp-list">
+        {/* A draft on selected words goes to the top, beside the words; a draft on the version
+            as a whole goes to the foot, where the + Comment button that started it is not. */}
+        {draft?.quote ? draftCard : null}
+        {visibleHere.map((c) => card(c, false))}
+        {visibleElsewhere.length > 0 && (
+          <>
+            <div className="rqp-cp-sec">On other versions</div>
+            {visibleElsewhere.map((c) => card(c, true))}
+          </>
+        )}
+        {draft && !draft.quote ? draftCard : null}
+
+        {loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+        {!loading && total === 0 && !draft && (
+          <div className="rqp-cp-empty">
+            <span className="rqp-cp-empty-ic">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+              </svg>
+            </span>
+            <b>No comments yet</b>
+            {/* Never "select any words" on a version that has none to select. */}
+            <p>
+              {anchorable
+                ? 'Select any words in the document and choose Comment, or comment on this version as a whole.'
+                : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'}
+            </p>
+          </div>
+        )}
+        {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && (
+          <p className="rqp-cp-none">
+            No {only ? COMMENT_STATUS_LABEL[only].toLowerCase() : ''} threads on this document.
+          </p>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+export { useSelectionComment, SelectionButton }
+export type { Selected }

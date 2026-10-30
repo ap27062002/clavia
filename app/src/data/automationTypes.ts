@@ -367,6 +367,113 @@ export type LegalDocumentChangeResult = {
   error?: string
 }
 
+/* ──────────────────── Legal Intake | Change Comment ────────────────────
+ * 6add009cf14ba609d4f88640 · no parameter is required, but `op` decides everything
+ *
+ * A comment thread on a document version: start one, reply, resolve, reopen, set a status,
+ * edit or delete your own words. The thread it writes is a `legal_comment` row.
+ *
+ * TWO LIMITS OF THIS AUTOMATION DECIDE WHAT THE SCREENS CAN OFFER, both read off its body:
+ *
+ *   1. AN EXISTING THREAD IS ASSIGNED ONLY BY REPLYING. `assignTo` is read on `op: 'add'`
+ *      and on `op: 'reply'` and NOWHERE ELSE — `resolve`, `reopen`, `status`, `edit` and the
+ *      reply ops never touch `assignee`. So handing a live thread to someone needs words.
+ *   2. AN ASSIGNMENT CANNOT BE CLEARED. Both branches are guarded by
+ *      `if (str(assignTo.userId))`, so an empty `assignTo` is a no-op rather than an unassign,
+ *      and no op removes the field. A pane must not draw an "Unassign" control: it would do
+ *      nothing and report success.
+ *
+ * `op` IS NOT VALIDATED BEFORE THE READ. A blank `op` on a call that carries a `commentId`
+ * silently becomes `'reply'` (`String op = str(p.op) ?: 'reply'`), so every caller sends one.
+ *
+ * REFUSES WITH A SINGULAR `error`, like `Document | Change` — not `Update Field`'s `errors`
+ * list. Reading the wrong one prints `undefined` as the reason.
+ */
+
+/** [body] The ops the automation's `switch` knows. Anything else is refused by name. */
+export type LegalCommentOp =
+  | 'add'
+  | 'reply'
+  | 'resolve'
+  | 'reopen'
+  | 'status'
+  | 'edit'
+  | 'delete'
+  | 'editReply'
+  | 'deleteReply'
+
+/** [body] What `status` holds, and what `op: 'status'` accepts — an off-list value is refused. */
+export type LegalCommentStatus = 'open' | 'replied' | 'resolved'
+
+/** A person as `assignTo` and `mentions` take one. `{userId, name}`, per the contract. */
+export type LegalCommentPerson = {
+  userId?: string
+  name?: string
+}
+
+export type LegalChangeCommentInput = {
+  op: LegalCommentOp
+  /** The thread. Required by every op EXCEPT `add`; `'no such comment'` when it misses. */
+  commentId?: string
+  /** `op: 'add'`: which document. `'no such document'` when it misses. */
+  documentId?: string
+  /** `op: 'add'`: which version. An INTEGER — the automation falls back to the document's
+   *  `currentVersion` when it is absent, so a comment on an older version MUST send it. */
+  version?: number
+  /** `op: 'add'`: the words the thread is about, truncated to 400 characters by the
+   *  automation. Left out for a comment on the version as a whole. */
+  quote?: string
+  /** `op: 'add'`: the clause the words sit in, when something knows it. */
+  clause?: string
+  /**
+   * NOT SENT BY THIS APP, and the omission is deliberate rather than an oversight.
+   *
+   * The document pane manufactures its paragraphs by splitting a version's markdown in the
+   * browser and keys them by array index, so any id we could put here would be a DERIVED
+   * POSITION, not a stored one: re-split the same text differently and it points at other
+   * words. A comment anchors on `documentId` + `version` + `quote` instead, and the quote is
+   * found in the rendered text at paint time. Writing an index into `blockId` would be a
+   * stored guarantee the data cannot keep.
+   */
+  blockId?: never
+  /** The comment, the reply, or the new text of an edit. Refused when empty on
+   *  `add` / `reply` / `edit` / `editReply`. */
+  text?: string
+  /** `op: 'add'`: the first mention GETS THE THREAD unless `assignTo` says otherwise. */
+  mentions?: LegalCommentPerson[]
+  /** Read on `add` and `reply` only, and only when `userId` is non-empty — see the note
+   *  above. `userId` is a PLATFORM user id, as `legal_comment.assignee` stores one. */
+  assignTo?: LegalCommentPerson
+  /** `op: 'editReply'` / `'deleteReply'`: which reply. `'no such reply'` when it misses. */
+  replyId?: string
+  /** `op: 'status'` only. */
+  status?: LegalCommentStatus
+  /** DO NOT SEND from the app. A non-empty `caseId` rewrites the author to
+   *  `{name: 'Clavia', agent: true, onBehalfOf: <caller>}`, which would mis-attribute a
+   *  person's comment to the AI. */
+  caseId?: never
+}
+
+/**
+ * What the automation answers. Read off its four `return` statements, not guessed:
+ *
+ *   op add,   ok   → `{ok: true,  error: '', comment: <the row it wrote>, commentId: <its id>}`
+ *   op add,   no   → `{ok: false, error: '<why>'}`                       — no `comment`, no id
+ *   other op, ok   → `{ok: true,  error: ''}`                            — NEITHER key
+ *   other op, no   → `{ok: false, error: '<why>'}`
+ *
+ * So `commentId` and `comment` are present on a successful `add` and on nothing else, and a
+ * caller that needs the id of a thread it just resolved has to re-read it.
+ */
+export type LegalChangeCommentResult = {
+  ok?: boolean
+  error?: string
+  /** `op: 'add'` only: the new `legal_comment` row id. */
+  commentId?: string
+  /** `op: 'add'` only: the row as it was written, BEFORE storage — so it carries no `id`. */
+  comment?: Record<string, unknown>
+}
+
 /* ═══════════════════════════ our own automations ═══════════════════════════
  * The LB set the app still calls. Snake_case, as these automations name their inputs. */
 

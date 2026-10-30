@@ -59,9 +59,9 @@ that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-a
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
 **The app reaches five of the automation's eight inputs.** The callable declares all eight
-(`fe:data/callables.ts:416 "overridable"`), and the wrapper the two screens call declares the
+(`fe:data/callables.ts:405 "overridable"`), and the wrapper the two screens call declares the
 request, the kind, the words, who a reply is to and the channel it goes out on
-(`fe:data/intakeActions.ts:400 "const params: LegalAddNoteInput = {"`). A mention, a document
+(`fe:data/intakeActions.ts:406 "const params: LegalAddNoteInput = {"`). A mention, a document
 reference and a file are therefore stored by nothing a person can press, which
 legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
 
@@ -109,12 +109,12 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"
-  - fe:data/intakeActions.ts:393 "kind: 'reply' | 'note'"
+  - fe:data/intakeActions.ts:399 "kind: 'reply' | 'note'"
 ```
 
 Those are the only two of the eleven values of kind.legal-activity-ev that a person can put on a
 request. The composer offers exactly the same two
-(`fe:clavia/intake/RequestPage.tsx:193 "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
+(`fe:clavia/intake/RequestPage.tsx:203 "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
 beside the box is what chooses between them.
 
 #### legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note · A kind the run does not know is stored as a note and is not refused
@@ -265,7 +265,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "Map me = [userId: meId, name: meName, email: meEmail]"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "[name: 'Clavia', agent: true, onBehalfOf: me]"
-  - fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"
+  - fe:data/intakeActions.ts:37 "WHO ACTS is the signed-in user"
 ```
 
 What decides between the two is whether a chat id came with the call
@@ -314,8 +314,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-mention-a-document-and-a-file-reach-no-screen]
 proofs: []
 sources:
-  - fe:data/callables.ts:416 "overridable"
-  - fe:data/intakeActions.ts:400 "const params: LegalAddNoteInput = {"
+  - fe:data/callables.ts:405 "overridable"
+  - fe:data/intakeActions.ts:406 "const params: LegalAddNoteInput = {"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "mentions: asList(p.mentions).collect { asMap(it) }"
 ```
 
@@ -665,7 +665,7 @@ and is answered on the request's own pages.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:940 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:988 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | The requester sees this in their own view of the request. | true of a reply, which is the one kind marked for the requester | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | no |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |

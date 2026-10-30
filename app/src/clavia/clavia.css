@@ -5218,3 +5218,12 @@ body[data-bare] .br-pane { display: none; }
 /* port: a row that only shows (Request details has no Edit yet) keeps the hairlines on hover */
 .sx .sx-row.is-plain.is-static { grid-template-columns: minmax(0, 1fr); }
 .sx .sx-row.is-static:hover::before, .sx .sx-row.is-static:hover + .sx-row::before { opacity: 1; }
+
+/* ── LB-162: the words a comment is about, marked in the document ──
+   The paragraphs are rendered from tenant text AS TEXT (a document's content is data, never
+   markup), so there is no element to style and nothing to wrap. `CSS.highlights` paints over
+   the live text instead and touches no DOM — the prototype's own mechanism (modules.css:2331,
+   :3312). Two registries: `rqp-wc` is the thread whose card is open, `rqp-draft` the words a
+   comment is being written about. */
+::highlight(rqp-wc) { background: #FBEBC7; }
+::highlight(rqp-draft) { background: #FBEBC7; }

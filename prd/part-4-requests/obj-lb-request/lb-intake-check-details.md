@@ -62,7 +62,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
-  - fe:clavia/intake/RequestPage.tsx:1435 "<li key={label}>{label}</li>"
+  - fe:clavia/intake/RequestPage.tsx:1483 "<li key={label}>{label}</li>"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:774 "Store the missing details on the request"
 ```
 
@@ -176,7 +176,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:750 "object_type"
-  - fe:data/intakeActions.ts:35 "Nothing here passes an actor"
+  - fe:data/intakeActions.ts:38 "Nothing here passes an actor"
 ```
 
 ## 3. Examples

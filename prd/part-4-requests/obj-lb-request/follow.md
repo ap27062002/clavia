@@ -96,12 +96,12 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:698 "export function followerId(index: MemberIndex)"
-  - fe:data/intakeRecords.ts:713 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1377 "property: 'properties.followers'"
+  - fe:data/intakeRecords.ts:803 "export function followerId(index: MemberIndex)"
+  - fe:data/intakeRecords.ts:818 "export function toggleFollower(followers"
+  - fe:data/intakeRecords.ts:1665 "property: 'properties.followers'"
   - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
   - fe:clavia/intake/common.tsx:290 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:1842 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/RequestPage.tsx:1890 "<FollowButton r={r} index={index} />"
   - fe:clavia/intake/IntakeListScreen.tsx:70 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```

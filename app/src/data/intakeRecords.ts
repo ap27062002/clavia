@@ -171,6 +171,53 @@ export interface LegalDocumentRow {
   versions?: LegalDocumentVersion[]
 }
 
+/** One reply inside a thread's `replies[]`. The automation ids them `r<epoch-ms>`. */
+export interface LegalCommentReply {
+  id?: string
+  author?: LegalPerson
+  text?: string
+  /** epoch ms */
+  at?: number
+  edited?: boolean
+}
+
+/**
+ * A comment thread on one version of one document (LB-162).
+ *
+ * `version` is THE VERSION IT WAS MADE ON and the row never moves off it: `Change Comment`
+ * writes it once on `op: 'add'` and no op rewrites it. A reader on another version is shown
+ * the thread with a line naming its version rather than being given a migrated anchor the
+ * data cannot support.
+ *
+ * `blockId` is declared because the object has it, and is LEFT UNSET by this app — see
+ * `LegalChangeCommentInput.blockId` for why an index into client-split paragraphs must not
+ * be stored as one.
+ */
+export interface LegalCommentRow {
+  id: string
+  createdTime?: number
+  requestId?: string
+  documentId?: string
+  version?: number
+  /** the words it is about; absent for a comment on the version as a whole */
+  quote?: string
+  blockId?: string
+  clause?: string
+  author?: LegalPerson
+  text?: string
+  mentions?: LegalPerson[]
+  /** a platform USER id */
+  assignee?: string
+  assigneeName?: string
+  /** open | replied | resolved */
+  status?: string
+  replies?: LegalCommentReply[]
+  /** epoch ms */
+  at?: number
+  editedAt?: number
+  removed?: boolean
+}
+
 export interface LegalIntakeSettingsRow {
   id: string
   key?: string
@@ -371,6 +418,50 @@ export interface DocumentVersionRow {
   is_redline?: boolean
 }
 
+/** A reply as a card draws it. */
+export interface CommentReplyRow {
+  /** the automation's own reply id — what `editReply` / `deleteReply` are sent */
+  id: string
+  /** an OBJ_lb_member row id, when one matches */
+  who?: string
+  /** who said it, as the legal row names them — "Clavia", someone with no member row */
+  who_label?: string
+  who_user_id?: string
+  text: string
+  /** epoch ms */
+  at?: number
+  edited?: boolean
+}
+
+/** A comment thread as the pane draws it. */
+export interface CommentRow {
+  id: string
+  comment_key: string
+  /** the legal_request row id */
+  request?: string
+  /** the legal_document row id */
+  document?: string
+  /** 1-based, and the version the thread BELONGS TO for good */
+  version?: number
+  /** the words it is about; absent for a comment on the version as a whole */
+  quote?: string
+  clause?: string
+  /** an OBJ_lb_member row id, when one matches */
+  who?: string
+  who_label?: string
+  who_user_id?: string
+  text: string
+  mentions: { user_id?: string; name?: string }[]
+  /** a platform USER id */
+  assignee?: string
+  assignee_name?: string
+  status: CommentStatus
+  replies: CommentReplyRow[]
+  /** epoch ms */
+  at?: number
+  edited_at?: number
+}
+
 export interface CounterpartyRow {
   id: string
   counterparty_key: string
@@ -478,6 +569,20 @@ export const REQUEST_STATUS_LABEL = {
 
 /** The UI statuses a request is still live in. The list's server filter uses LEGAL_OPEN_STATUSES. */
 export const OPEN_STATUSES = ['new', 'progress', 'waiting'] as const
+
+/**
+ * A comment thread's status (LB-162). The SAME three words the legal object stores and
+ * `Change Comment` accepts, so there is no vocabulary to bridge here — unlike a request's
+ * status, which has one set on each side.
+ */
+export const COMMENT_STATUS_LABEL = {
+  open: 'Open',
+  replied: 'Replied',
+  resolved: 'Resolved',
+} as const satisfies Record<string, string>
+
+export type CommentStatus = keyof typeof COMMENT_STATUS_LABEL
+export const COMMENT_STATUSES = ['open', 'replied', 'resolved'] as const satisfies readonly CommentStatus[]
 
 export const REQUEST_STAGE_LABEL = {
   intake: 'Intake',
@@ -1305,6 +1410,143 @@ export function documentVersionsOf(
   )
 }
 
+// ─── Comments on a document (LB-162) ─────────────────────────────────────────
+
+/**
+ * A stored `status` read as one of the three the app draws.
+ *
+ * An absent or unrecognised value reads as `open`, which matches the automation: it writes
+ * `'open'` on every `op: 'add'` and refuses an off-list value on `op: 'status'`, so a row
+ * holding anything else is a row nothing this app wrote — and "open" is the reading that
+ * keeps it visible and actionable rather than hiding it among the resolved.
+ */
+export function commentStatus(status: string | undefined | null): CommentStatus {
+  const key = (status ?? '').trim()
+  return key === 'replied' || key === 'resolved' ? key : 'open'
+}
+
+export function adaptComment(
+  row: LegalCommentRow,
+  index: Pick<MemberIndex, 'members'>,
+): CommentRow {
+  const member = row.author?.agent ? undefined : memberFor(index, row.author)
+  return {
+    id: row.id,
+    comment_key: row.id,
+    request: row.requestId,
+    document: row.documentId,
+    version: typeof row.version === 'number' ? row.version : undefined,
+    // An empty stored quote is NOT an anchor. The automation writes `str(p.quote)`, which is
+    // `''` for a comment on the version as a whole, and `''` would be found at index 0 of
+    // every document — so the whole-version thread would highlight the first character.
+    quote: row.quote?.trim() ? row.quote : undefined,
+    clause: row.clause?.trim() ? row.clause : undefined,
+    who: member?.id,
+    who_label: personLabel(row.author),
+    who_user_id: row.author?.userId,
+    text: row.text ?? '',
+    mentions: (row.mentions ?? []).flatMap((m) =>
+      m?.userId || m?.name ? [{ user_id: m.userId, name: m.name }] : [],
+    ),
+    assignee: row.assignee?.trim() || undefined,
+    assignee_name: row.assigneeName?.trim() || undefined,
+    status: commentStatus(row.status),
+    // `replies` is written whole by the automation on every reply op, so the stored order IS
+    // the order they were said in and nothing here re-sorts it. A reply with no id is dropped:
+    // `editReply` / `deleteReply` are addressed BY id, so a card could draw it and then be
+    // unable to act on it — which is the dead-control shape this repo removes.
+    replies: (row.replies ?? []).flatMap((rep) =>
+      rep?.id
+        ? [
+            {
+              id: rep.id,
+              who: rep.author?.agent ? undefined : memberFor(index, rep.author)?.id,
+              who_label: personLabel(rep.author),
+              who_user_id: rep.author?.userId,
+              text: rep.text ?? '',
+              at: rep.at,
+              edited: rep.edited === true,
+            },
+          ]
+        : [],
+    ),
+    at: row.at ?? row.createdTime,
+    edited_at: row.editedAt,
+  }
+}
+
+/**
+ * Where a thread's words sit in the rendered text, so the pane reads top to bottom like the
+ * document — the prototype's `posIn`.
+ *
+ * A quote that is not in this text answers `Infinity` rather than `-1`, so it sorts to the
+ * BOTTOM instead of to the top. That is not cosmetic: a quote goes missing whenever the
+ * version was edited under the comment, and `-1` would push exactly those unanchorable
+ * threads above every thread the reader can actually see in the page.
+ */
+export function quotePosition(text: string, quote: string | undefined): number {
+  if (!quote) return Number.POSITIVE_INFINITY
+  const at = text.indexOf(quote)
+  return at < 0 ? Number.POSITIVE_INFINITY : at
+}
+
+/**
+ * This request's threads, split the way the pane shows them (LB-162).
+ *
+ *   * `here` — made on the version being read, in the order their words appear in it.
+ *     A thread with no quote (a comment on the version as a whole, which is the only kind a
+ *     PDF-only version can carry) has no position, so it sorts after the anchored ones,
+ *     newest first among themselves.
+ *   * `elsewhere` — every other version of the SAME document, newest version first. These
+ *     are shown with a line naming their version and are never highlighted: a comment stays
+ *     bound to the version it was made on.
+ *
+ * Threads on another DOCUMENT are left out entirely — the pane sits beside one document, and
+ * the Comments tab (LB-160) is where the other documents' threads belong.
+ *
+ * `text` is the rendered text of the version on screen. An empty string is the honest value
+ * for a version with nothing to render, and it makes every `quotePosition` `Infinity`, so
+ * `here` falls back to newest-first rather than to an arbitrary order.
+ */
+export function splitCommentsByVersion(
+  comments: readonly CommentRow[],
+  documentId: string | undefined,
+  version: number | undefined,
+  text: string,
+): { here: CommentRow[]; elsewhere: CommentRow[] } {
+  if (!documentId) return { here: [], elsewhere: [] }
+  const mine = comments.filter((c) => c.document === documentId)
+  const newestFirst = (a: CommentRow, b: CommentRow) => (b.at ?? 0) - (a.at ?? 0)
+  const here = mine
+    .filter((c) => c.version === version)
+    .sort((a, b) => {
+      const d = quotePosition(text, a.quote) - quotePosition(text, b.quote)
+      // `Infinity - Infinity` is NaN, which a comparator must never answer: a NaN compare
+      // leaves the order up to the engine's sort. Two unanchored threads tie here instead.
+      return Number.isNaN(d) || d === 0 ? newestFirst(a, b) : d
+    })
+  const elsewhere = mine
+    .filter((c) => c.version !== version)
+    .sort((a, b) => (b.version ?? 0) - (a.version ?? 0) || newestFirst(a, b))
+  return { here, elsewhere }
+}
+
+/** How many threads stand in each status — what the pane's filter row shows. */
+export function commentCounts(comments: readonly CommentRow[]): Record<CommentStatus, number> {
+  const counts: Record<CommentStatus, number> = { open: 0, replied: 0, resolved: 0 }
+  for (const c of comments) counts[c.status] += 1
+  return counts
+}
+
+/**
+ * The count a document row and the pane's button carry: threads still wanting an answer.
+ *
+ * `replied` COUNTS. A thread someone answered is not finished — only `resolved` is — so a
+ * count of `open` alone would report zero on a document in the middle of a conversation.
+ */
+export const unresolvedComments = (comments: readonly CommentRow[]) =>
+  comments.filter((c) => c.status !== 'resolved').length
+
 /**
  * A read whose rows go through the adapter, with the states passed through. The adapted
  * rows are kept for as long as the rows read (and the member index) are the same.
@@ -1647,6 +1889,46 @@ export function useRequestDocuments(
     limit: DOCUMENT_LIMIT,
   })
   return useMapped(result, (rows) => rows.map(adaptDocument), [])
+}
+
+/** How many threads one read takes. A request with more than this has an older one hidden. */
+export const COMMENT_LIMIT = 200
+
+/**
+ * Every comment thread on a request (LB-162) — the first reader of `legal_comment`.
+ *
+ * ONE READ FOR THE WHOLE REQUEST, not one per document or per version, and that is what the
+ * pane's two groups need: "elsewhere" is by definition the threads on versions the reader is
+ * NOT looking at, so a read scoped to the current version could not produce it. Switching
+ * document or version then re-splits rows already in hand instead of refetching.
+ *
+ * `removed` IS FILTERED AT THE SERVER, as `useRequestDocuments` filters deleted documents.
+ * `Change Comment`'s `op: 'delete'` sets that flag, so a deleted thread must not reach the
+ * browser at all — filtering it here in JavaScript would fetch someone's withdrawn words into
+ * the reader's machine and merely not draw them. `NOT_EQUAL true` rather than `EQUAL false`
+ * because the automation writes `removed: false` on `add` but an older row may carry no
+ * `removed` key, and `EQUAL false` would drop it.
+ *
+ * READ NEWEST-FIRST, for `COMMENT_LIMIT`'s sake — the same reasoning as
+ * `useRequestActivity`. Threads accumulate at the newest end, so an ASC read that hits the
+ * cap drops the most recent ones, which are the ones someone is waiting on. The pane sorts
+ * each group itself (`splitCommentsByVersion`), so the read's order is free to serve the cap.
+ */
+export function useRequestComments(requestRowId: string | undefined): UseDataResult<CommentRow[]> {
+  const index = useMemberIndex()
+  const result = useData<LegalCommentRow[]>('intake-request-comments', 'storage', {
+    object: requestRowId ? ENTITY.legalComment : '',
+    where: [
+      { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+    ],
+    sort: [
+      { field: 'properties.at', order: 'DESC' },
+      { field: 'id', order: 'DESC' },
+    ],
+    limit: COMMENT_LIMIT,
+  })
+  return useMapped(result, (rows) => rows.map((row) => adaptComment(row, index)), [index])
 }
 
 /**

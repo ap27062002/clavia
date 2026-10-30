@@ -427,3 +427,32 @@ export const LEGAL_DOCUMENT_CHANGE = {
   overridable: ["documentId", "op", "title", "name", "version"],
 } as const
 // <<< callable 6add049ef14ba609d4f9200e
+
+// >>> callable 6add009cf14ba609d4f88640
+export const LEGAL_CHANGE_COMMENT = {
+  id: "e_6ae4c76e417713780ee16d58",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3194},
+  automationId: "6add009cf14ba609d4f88640",
+  storedInputs: {
+  "automationId": "6add009cf14ba609d4f88640",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "commentId": "{{commentId}}",
+    "documentId": "{{documentId}}",
+    "version": "{{version}}",
+    "blockId": "{{blockId}}",
+    "clause": "{{clause}}",
+    "quote": "{{quote}}",
+    "text": "{{text}}",
+    "mentions": "{{mentions}}",
+    "assignTo": "{{assignTo}}",
+    "replyId": "{{replyId}}",
+    "status": "{{status}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "commentId", "documentId", "version", "blockId", "clause", "quote", "text", "mentions", "assignTo", "replyId", "status"],
+} as const
+// <<< callable 6add009cf14ba609d4f88640
