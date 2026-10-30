@@ -33,6 +33,8 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   AssigneeButton,
   Due,
+  DueField,
+  FieldPicker,
   STATUS_STYLE,
   channelByKey,
   useAssign,
@@ -42,11 +44,13 @@ import {
   dueSourceSaid,
   isOpen,
   statusOf,
+  useEditField,
 } from '@/clavia/intake/common'
 import {
   ENTITY,
   HANDLING_LABEL,
   PAPER_LABEL,
+  PROPOSED_IN_LABEL,
   REQUEST_STAGE_LABEL,
   REQUEST_STATUS_LABEL,
   REQUEST_TYPE_LABEL,
@@ -58,6 +62,10 @@ import {
   memberName,
   toIso,
   toLegalFile,
+  typeEdit,
+  urgentEdit,
+  waitingOnEdit,
+  dueEdit,
   useAddLegalDocument,
   useAddRequestNote,
   useChangeDealTeam,
@@ -559,6 +567,10 @@ export default function RequestPage() {
     }
   }
 
+  // Editing the Details fields (LB-125). One hook for every field, so each change writes its
+  // Activity line the same way and a failure reads the automation's own words.
+  const { set: setField, isPending: editing } = useEditField()
+
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
   const [vi, setVi] = useState<number | null>(null)
@@ -795,7 +807,19 @@ export default function RequestPage() {
       <section className="rqv">
         <h3 className="rqv-h">Request</h3>
         <div className="rqv-rows">
-          {cell('Type', labelOf(REQUEST_TYPE_LABEL, r.type) || null)}
+          {/* EDITABLE (LB-125). Each control writes through Legal Intake | Update Field, so
+              every change also lands in Activity naming who made it. Only the fields that
+              automation accepts are editable; the rest are read-only and say why. */}
+          {cell(
+            'Type',
+            <FieldPicker
+              value={r.type}
+              options={Object.entries(REQUEST_TYPE_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Set a type"
+              onPick={(code) => void setField(r, typeEdit(code))}
+            />,
+          )}
           {cell(
             'Status',
             <span className="rqv-who">
@@ -803,8 +827,25 @@ export default function RequestPage() {
               {labelOf(REQUEST_STATUS_LABEL, status)}
             </span>,
           )}
+          {/* NOT editable, deliberately. `legal_request.stage` is an INTEGER index into the
+              request's `pipe`, while this screen and the book speak in named rungs and the
+              ladders do not line up — the book models 9 names plus a separate index, and the
+              status alphabet is 4 in the book against 8 in the store. A picker would mean
+              guessing which rung an index is, and a wrong guess writes a real request into
+              the wrong stage. LB-88 settles the model first. */}
           {cell('Stage', labelOf(REQUEST_STAGE_LABEL, r.stage) || null)}
-          {cell('Priority', <span className={`rqd-pri${r.urgent ? ' is-urgent' : ''}`}>{r.urgent ? 'Urgent' : 'Normal'}</span>)}
+          {cell(
+            'Priority',
+            <FieldPicker
+              value={r.urgent ? 'urgent' : 'normal'}
+              options={[
+                { code: 'normal', label: 'Normal' },
+                { code: 'urgent', label: 'Urgent' },
+              ]}
+              disabled={editing}
+              onPick={(code) => void setField(r, urgentEdit(code === 'urgent'))}
+            />,
+          )}
           {cell(
             'Due',
             longDate(r.due) ? (
@@ -824,13 +865,48 @@ export default function RequestPage() {
               </span>
             ) : null,
           )}
+          {/* The date itself is editable; the reading above stays as the quick glance.
+              Setting it by hand makes `due_source` a hand-set date rather than a rule's,
+              which is why that row is worth keeping beside it. */}
+          {cell(
+            'Change the due date',
+            <DueField due={r.due} disabled={editing} onPick={(ms) => void setField(r, dueEdit(ms))} />,
+          )}
           {cell('Where the date came from', dueSourceSaid(r.due_source))}
           {cell('Assignee', who(assignee))}
           {cell('Handled by', labelOf(HANDLING_LABEL, r.handling) || null)}
-          {cell('Waiting on', r.waiting_on ? labelOf(WAITING_ON_LABEL, r.waiting_on) : null)}
+          {cell(
+            'Waiting on',
+            <FieldPicker
+              value={r.waiting_on}
+              options={Object.entries(WAITING_ON_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Nobody"
+              // Clearing is a real state here — a request stops waiting on anyone — which is
+              // why this picker offers it and the others do not.
+              onClear={() => void setField(r, waitingOnEdit(''))}
+              onPick={(code) => void setField(r, waitingOnEdit(code))}
+            />,
+          )}
           {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined))}
           {cell('Submitted on', longDate(r.created_at))}
           {cell('Came in on', r.source_where ? `${labelOf(SOURCE_LABEL, r.source)} · ${r.source_where}` : labelOf(SOURCE_LABEL, r.source) || null)}
+          {/* SEVEN FIELDS THE STORE ALREADY HELD AND NOTHING READ (LB-125). Each is on
+              `legal_request` and was simply never adapted through, so the tab showed less
+              than the request knew about itself.
+
+              All read-only, and not by choice: none of them is on `Legal Intake | Update
+              Field`'s contract, so there is no way to write them from here at all. Four come
+              off the CRM deal and would be changed there; `proposedIn` is set at intake. */}
+          {cell('Proposed in', labelOf(PROPOSED_IN_LABEL, r.proposed_in) || null)}
+          {cell(
+            'Their contact',
+            r.contact?.name
+              ? `${r.contact.name}${r.contact.role ? ` · ${r.contact.role}` : ''}${r.contact.email ? ` · ${r.contact.email}` : ''}`
+              : null,
+          )}
+          {cell('Template', r.template_ids?.length ? plural(r.template_ids.length, 'template') : null)}
+          {cell('Playbook review', r.playbook_id ?? null)}
         </div>
       </section>
       {cp && (
@@ -852,6 +928,11 @@ export default function RequestPage() {
           <div className="rqv-rows">
             {cell('Name', deal.name ?? null)}
             {cell('Value', deal.value_text ?? null)}
+            {cell('Deal stage', deal.stage ?? null)}
+            {cell('Expected close', longDate(deal.expected_close))}
+            {/* the deal's owner is a platform USER id; `memberName` resolves it when a member
+                row carries that id, and hands the raw value back when none does */}
+            {cell('Owner', deal.owner_user_id ? (memberName(index, deal.owner_user_id) ?? deal.owner_user_id) : null)}
           </div>
         </section>
       )}
