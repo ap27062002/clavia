@@ -19,7 +19,7 @@
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import {
@@ -40,6 +40,7 @@ import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
 import { requestSummary } from './summary'
+import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import {
@@ -135,6 +136,7 @@ const TABS: [Tab, string][] = [
   ['team', 'Deal Team'],
   ['activity', 'Activity'],
 ]
+const TAB_KEYS: readonly Tab[] = TABS.map(([k]) => k)
 
 const S = ({ d, vb = '0 0 16 16', w = 1.4, size = 12 }: { d: string; vb?: string; w?: number; size?: number }) => (
   <svg width={size} height={size} viewBox={vb} fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
@@ -476,7 +478,14 @@ export default function RequestPage() {
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove(index)
 
-  const { data: found, loading, error } = useRequest(requestId)
+  // A key is read in any case, as Atlas reads lb-176 as LB-176 (LB-176): /intake/rq-1138 opens
+  // RQ-1138, and the address is put back in the form the app links to.
+  const requestKey = requestId && /^[a-z]+-\d+$/i.test(requestId) ? requestId.toUpperCase() : requestId
+  useEffect(() => {
+    if (requestKey && requestKey !== requestId)
+      navigate({ pathname: `/intake/${requestKey}`, search: window.location.search }, { replace: true })
+  }, [requestKey, requestId, navigate])
+  const { data: found, loading, error } = useRequest(requestKey)
   const r = found?.[0]
 
   const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)
@@ -842,9 +851,19 @@ export default function RequestPage() {
   // know which field opened it, and two anchors cannot be open at once anyway.
   const closePicker = useDatePicker(r?.deal_info?.expected_close, (ms) => void setField(r!, expectedCloseEdit(ms)))
 
-  const [tab, setTab] = useState<Tab>('summary')
-  const [docId, setDocId] = useState<string | null>(null)
-  const [vi, setVi] = useState<number | null>(null)
+  // THE TAB, THE OPEN DOCUMENT AND ITS VERSION LIVE IN THE ADDRESS (LB-176), as Atlas keeps an
+  // issue's tab in its own: /intake/RQ-1138?tab=docs&doc=<id>&v=2. A reload, Back/Forward or a
+  // shared link opens the same screen, and a different request is a different address, so all
+  // three reset on their own when the reader moves on.
+  const [params, setParams] = useSearchParams()
+  const at0 = readRequestUrl(params, TAB_KEYS, 'summary')
+  const tab = at0.tab
+  const docId = at0.doc ?? null
+  const vi = at0.v != null ? at0.v - 1 : null
+  const moveTo = (patch: Partial<RequestUrlState<Tab>>, replace = false) =>
+    setParams((p) => writeRequestUrl(p, { ...readRequestUrl(p, TAB_KEYS, 'summary'), ...patch }, 'summary'), { replace })
+  const setTab = (t: Tab) => moveTo({ tab: t })
+  const setVi = (i: number | null) => moveTo({ v: i == null ? undefined : i + 1 }, true)
   const [docHidden, setDocHidden] = useState(false)
   // The comments pane, open beside the document (LB-162), and the comment being written.
   // `draft` lives HERE rather than inside the pane because the selection gesture that starts
@@ -996,8 +1015,7 @@ export default function RequestPage() {
 
   const paperless = docs.length === 0
   const openDoc = (id: string, v?: number) => {
-    setDocId(id)
-    setVi(v != null ? v - 1 : null)
+    moveTo({ doc: id, v: v ?? undefined })
     setDocHidden(false)
   }
 
