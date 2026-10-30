@@ -70,7 +70,7 @@ value and an add — which is the race those three questions existed to describe
 
 ### What is still a defect, and is not this decision's to fix
 The screen that draws the thread still says in its own header comment that the server ordered the list
-by `(seq, at)` (`fe:clavia/intake/RequestPage.tsx:367 "ordered by (seq, at)"`), over a read that no
+by `(seq, at)` (`fe:clavia/intake/RequestPage.tsx:368 "ordered by (seq, at)"`), over a read that no
 longer sorts on `seq`. That is a stale comment, raised for the developers as
 `f.stale-seq-comment-over-the-thread-read` in `prd-work/findings.md`, and it changes nothing about the
 order the code actually produces.

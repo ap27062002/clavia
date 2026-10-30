@@ -111,7 +111,7 @@ proofs: []
 sources:
   - fe:clavia/chat/cost.ts:35 "n < 2 ? 'low' : n < 5 ? 'mid' : 'high'"
   - fe:clavia/chat/cost.ts:34 "past it, start a new one."
-  - fe:clavia/chat/ThreadScreen.tsx:351 "data-band={costBand(total)}"
+  - fe:clavia/chat/ThreadScreen.tsx:25 "data-band={costBand(total)}"
 ```
 
 #### conv.money.r.nothing-meters-a-money-figure-in-the-chat · No money figure in the chat is metered by anything

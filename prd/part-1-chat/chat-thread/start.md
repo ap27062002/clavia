@@ -7,7 +7,7 @@ title: Start a conversation from a message
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.home-screen.send, screen.composer.send, screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
 not_started_from:
-  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:994 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
+  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:997 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
@@ -128,16 +128,16 @@ questions: []
 examples: [chat-thread.start.x.a-request-page-ask-leaves-this-surface]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:994 "/ask?q=${encodeURIComponent(t)}"
-  - fe:clavia/intake/RequestPage.tsx:981 "It used to call `start(…)` and route to `/chat`"
-  - fe:clavia/intake/RequestPage.tsx:1865 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
+  - fe:clavia/intake/RequestPage.tsx:997 "/ask?q=${encodeURIComponent(t)}"
+  - fe:clavia/intake/RequestPage.tsx:984 "It used to call `start(…)` and route to `/chat`"
+  - fe:clavia/intake/RequestPage.tsx:1868 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
 ```
 
 **This rule used to say the opposite, and the behaviour moved rather than the line.** Until LB-81 the
 box called `start(…)` with the request's handle and title in front of the typed words and opened
 `/chat`, which is what the rule said and what its old id,
 `chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it`, named. The code now says
-in its own words why that went: `fe:clavia/intake/RequestPage.tsx:982 "could not see this request at all"`.
+in its own words why that went: `fe:clavia/intake/RequestPage.tsx:985 "could not see this request at all"`.
 The Enter key in the third source is the one half that did not move: the same keypress still sends
 the box, it simply sends it somewhere else. That is what makes this a behaviour change and not a
 line that slid down the file, and it is why the citation was not re-pointed at a lookalike call.
