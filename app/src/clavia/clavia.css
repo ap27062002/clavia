@@ -5213,3 +5213,5 @@ body[data-bare] .br-pane { display: none; }
 .sx .mx-rule-q { width: 14px; height: 14px; flex: none; }
 .sx .mx-rule-sw { flex: none; }
 .sx .mx-none { color: var(--text-faint); }
+/* port: a control shown with nothing behind it yet (New Rule) reads as unavailable */
+.sx .btn:disabled { opacity: .45; cursor: default; }
