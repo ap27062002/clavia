@@ -4,7 +4,7 @@
 // split can resize; opened from a list it takes the window, and the name
 // carries the menu (Rename, Versions, Delete) as well. The version button is in
 // both layouts: it is the only version history a lawyer can see is there.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -74,11 +74,14 @@ function publishedNumberOf(pb: Playbook) {
   return pb.published != null ? (pb.versions ?? [])[pb.published]?.number : undefined
 }
 
-/** The name, renamed where it is written: Enter or clicking away keeps it, Escape puts it back. */
+/** The name, renamed where it is written and saved as it is typed, like the sheet's own fields;
+ *  Escape puts back the name it had when the field was entered. */
 function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename: (v: string) => void; autoFocus?: boolean; onDone?: () => void }) {
   const el = useRef<HTMLSpanElement>(null)
   const was = useRef(pb.name)
-  useEffect(() => {
+  // the text is set here, never rendered as children: it is renamed on every keystroke, and
+  // React writing the name back into the span it is typed in would move the cursor
+  useLayoutEffect(() => {
     if (el.current && document.activeElement !== el.current) el.current.textContent = pb.name
   }, [pb.name])
   useEffect(() => {
@@ -90,13 +93,12 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
     getSelection()?.removeAllRanges()
     getSelection()?.addRange(r)
   }, [autoFocus])
+  const typed = () => (el.current?.textContent ?? '').replace(/\s+/g, ' ').trim()
   const settle = (keep: boolean) => {
-    const next = (el.current?.textContent ?? '').replace(/\s+/g, ' ').trim()
-    if (keep && next && next !== pb.name) {
-      onRename(next)
-      toast('Renamed')
-    }
-    if (el.current) el.current.textContent = keep && next ? next : was.current
+    const next = typed()
+    const name = keep && next ? next : was.current
+    if (name !== pb.name) onRename(name)
+    if (el.current) el.current.textContent = name
     onDone?.()
   }
   return (
@@ -113,6 +115,11 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
         was.current = pb.name
         e.currentTarget.dataset.editing = 'true'
       }}
+      onInput={() => {
+        // an emptied name is not saved; leaving puts the last one back
+        const next = typed()
+        if (next && next !== pb.name) onRename(next)
+      }}
       onBlur={(e) => {
         delete e.currentTarget.dataset.editing
         settle(true)
@@ -123,13 +130,11 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
           e.preventDefault()
           e.currentTarget.blur()
         } else if (e.key === 'Escape') {
-          e.currentTarget.textContent = was.current
+          settle(false)
           e.currentTarget.blur()
         }
       }}
-    >
-      {pb.name}
-    </span>
+    />
   )
 }
 
