@@ -378,10 +378,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     close()
     if (open.fromList) navigate('/playbooks')
   }
-  // the conversation it is edited in, with the playbook docked beside it
+  // the conversation it is edited in, with the playbook docked beside it — the
+  // editor goes along, because the turn writes through this panel's save path
   const editWithChat = () => {
-    const id = playbookThread(pb.id)
-    if (!id) return
+    const id = playbookThread(pb)
     const route = `/chat/${id}`
     navigate(route)
     openPlaybook(pb.id, { route })
