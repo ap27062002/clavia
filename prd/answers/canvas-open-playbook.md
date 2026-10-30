@@ -1,0 +1,107 @@
+---
+id: book.answer-canvas-open-playbook
+kind: generated
+title: What happens when someone does this: Open a playbook in the canvas
+status: generated
+---
+
+# What happens when: Open a playbook in the canvas
+
+Action `canvas.open-playbook`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-1-chat/canvas/open-playbook.md](../part-1-chat/canvas/open-playbook.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
+- **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words); "Edit with Chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list); "no words: nobody presses it" on screen.playbooks-list-screen.open-playbook (other part: part-2-playbooks. `event: auto`. Opening /playbooks/:id — by a link, a reload or the list — puts that playbook in the canvas, full screen and marked as from a list); "the item's own name" on screen.project-page.open-playbook (other part: part-8-projects. One item of a project's list, when that item is a playbook); "Open <the thing's name> (the aria-label)" on One conversation (the header, and only while this conversation has carded something); the Playbook kind on Canvas kinds; the a playbook, opened beside the conversation kind on What a card under a reply leads to.
+- **Where the code starts it:** `screen.bot-turn.artifact-card`, `screen.thread-screen.artifact-shortcut`, `screen.canvas.edit-with-chat`, `screen.playbooks-list-screen.open-playbook`, `screen.project-page.open-playbook`.
+- **Its own rules:** 4 (4 today).
+- **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
+- **At a glance:** canvas.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+
+## 1. What it does
+
+Puts a playbook in the canvas: beside a conversation when it is opened from a turn's card or the
+thread header's shortcut, or full screen over a list when it is opened from the Playbooks address or
+a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
+from a list, and it always starts at the latest version. What the panel then draws is the live
+playbook editor, which is part-2-playbooks and not written.
+
+(from [part-1-chat/canvas/open-playbook.md](../part-1-chat/canvas/open-playbook.md))
+
+## 2. Rules it follows
+
+#### canvas.open-playbook.r.ties-the-canvas-to-the-page-it-opened-on · A playbook canvas belongs to the page it was opened on
+**When** a playbook is opened in the canvas, **the system shall** record the address the router is on at that moment as the page the canvas belongs to, so the canvas lives beside that one conversation or that one list and is closed by a move to any other page.
+- Status: today.
+- Example canvas.open-playbook.x.ties-the-canvas-to-the-page-it-opened-on: Given Priya is reading conversation C1, whose address is `/chat/ses-nda`; a bot turn in C1 cards playbook PB-1. When Priya clicks the card, and then opens conversation C2 from the rail. Then PB-1 opens beside C1, with `/chat/ses-nda` recorded as the page it belongs to; moving to C2 closes the canvas, because C2's address is not the one recorded; nothing is carried into C2, so C2 opens with no canvas even though it is the same playbook's chat.
+
+#### canvas.open-playbook.r.always-starts-at-the-latest-version · Opening a playbook always starts at the latest version
+**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before.
+- Status: today.
+- Example canvas.open-playbook.x.always-starts-at-the-latest-version: Given playbook PB-1 is in the canvas and Priya has picked version 3 of its five from the version menu; the same conversation has a later turn carding playbook PB-2. When Priya clicks the card for PB-2. Then PB-2 opens at its own latest version; the read-only banner that version 3 of PB-1 put on the canvas is gone; nothing remembers that PB-1 was being read at version 3.
+
+#### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
+**When** a playbook is opened from the Playbooks address or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — Edit with Chat is drawn in its place, as a separate control of its own.
+- Status: today.
+- Example canvas.open-playbook.x.a-list-opens-it-full-screen: Given Priya is on the Playbooks list. When Priya opens playbook PB-1, so the address becomes `/playbooks/PB-1`. Then PB-1 fills the view, with the list behind it; the header shows a back arrow rather than the playbook mark, and Close goes back to the Playbooks list; the full-screen control is not on the header at all, because the canvas is already full screen and came from a list.
+
+#### canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation · Edit with Chat moves the canvas from the list to the playbook's conversation
+**When** somebody chooses Edit with Chat on a playbook that was opened full screen from a list, **the system shall** navigate to that playbook's own conversation and open the playbook again for that conversation's address, so the canvas survives the move that would otherwise close it; and **if** the playbook has no conversation that can be made, **then the system shall** do nothing at all, leaving the person on the list with no message.
+- Status: today.
+- Example canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation: Given playbook PB-1 is full screen, opened from the Playbooks list. When Priya chooses Edit with Chat. Then PB-1's own conversation opens, and PB-1 is in the canvas beside it rather than over it; the canvas is now tied to the conversation's address, so a move back to the list would close it; had PB-1 not been in the store the conversation is made from, nothing at all would have happened and no message would have been shown.
+
+## 3. What happens to linked things
+
+### Links this action changes
+
+- **canvas.l.playbook** (canvas → n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md): **keep**. Nothing happens to the playbook: opening it in the canvas writes a handle into the browser's memory and touches no record. The panel then reads the playbook live, which is a read and is part-2-playbooks', and if nothing reads back the canvas keeps the handle and the panel says the playbook is gone.
+  - Rule [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) (today): **When** the canvas is opened for something, **the system shall** keep what it needs to draw a frame — its kind, its handle, the version being read, the page it was opened for and whether it came from a list — and **shall not** check that a record with that handle exists or that the person may read it; the panel asks for the record when it draws, and says on screen which of a failed read, a read still running, or a record that is not there it got.
+
+## 4. People part way through
+
+None: no part-way state reaches this action.
+
+
+## 5. Step kinds and triggers it reaches
+
+Kinds that run this action:
+
+- Playbook (kind.canvas.playbook): the Playbook kind on Canvas kinds. Home: [kind.canvas.playbook](../part-1-chat/kinds-canvas.md).
+- a playbook, opened beside the conversation (kind.chat-artifact.playbook): the a playbook, opened beside the conversation kind on What a card under a reply leads to. Home: [kind.chat-artifact.playbook](../part-1-chat/kinds-chat-artifact.md).
+
+Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
+
+- canvas.l.playbook: Playbook (kind.canvas.playbook).
+
+## 6. History rows it writes
+
+- [canvas.history.none](../part-1-chat/canvas/00-about.md): none: not one of the six writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone. Copies: n/a: no history row is written, so no field is copied into one. Name readable after the target is deleted: n/a: no history row is written, so there is no copied name to read back. Kept for: n/a: nothing is kept; see the keep rule below.
+
+## 7. Other cases
+
+- **changed-while-open**: n/a, the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so nothing another writer does to the playbook reaches the five values this action writes. **The playbook behind the panel is a different matter, and this is the one canvas page where another writer is real:** the panel hands the record to the live playbook editor, which writes every clause edit to the stored clause table. That editor is built for exactly this case — the draft is re-seeded from the records only while nothing is dirty and no write is in flight (`fe:clavia/playbooks/usePlaybookEditor.ts:16 "A refetch must never clobber what someone is typing"`), so another writer's change appears when the person has no unsaved edits and is held off while they have. Opening a second thing starts its editor fresh rather than carrying the first one's draft across, which is canvas.r.one-at-a-time.
+- **copy**: n/a, a canvas is never copied; opening a second thing replaces the first, and there is no second canvas to copy into.
+- **input-while-busy**: n/a, the open writes one browser store and calls nothing, so there is no call of its own to be busy during. Pressing a second card while the panel's own read or save is in flight replaces the frame at once and is not refused: the panel is keyed on what is open (`fe:clavia/artifact/ArtifactPanel.tsx:692 "key={open.id} playbookKey={open.id}"`), so it starts again on the new handle, the old editor's pending save is flushed as it unmounts, and no answer meant for the old handle lands in the new panel.
+- **outside**: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation](../part-1-chat/canvas/open-playbook.md). Given playbook PB-1 is full screen, opened from the Playbooks list. When Priya chooses Edit with Chat. Then PB-1's own conversation opens, and PB-1 is in the canvas beside it rather than over it; the canvas is now tied to the conversation's address, so a move back to the list would close it; had PB-1 not been in the store the conversation is made from, nothing at all would have happened and no message would have been shown.
+- **same-time**: [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
+- **time**: n/a, the canvas opens at once and nothing about it is timed; the display pace the chat's turns play out at is a chat rule and reaches no canvas field.
+- **who-may**: [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
+
+## 8. Where the screen says something else
+
+- screen.thread-screen.artifact-shortcut shows: Open \<the thing's name\>. What really happens: the shortcut is the header's way to the last thing the conversation produced or pointed at, and it opens the canvas only when that thing is a playbook or a request; for a template or a contract the same control leaves the conversation instead, which the label does not say (rule [canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card](../part-1-chat/canvas/00-about.md)).
+- screen.canvas.edit-with-chat shows: Open the conversation and change this. What really happens: true of what it does, and silent about the one case where it does nothing: a playbook that is not in the store the conversation is made from gives no conversation, and the control then changes nothing and says nothing (rule [canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation](../part-1-chat/canvas/open-playbook.md)).
+
+## 9. Rules on other pages that decide part of this
+
+- [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) · The frame keeps a handle, not a record (today).
+- [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
+- [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
+- [canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card](../part-1-chat/canvas/00-about.md) · A turn can card five kinds of thing; the canvas takes two of them (today; open: q.chat-three-card-kinds-leave-the-chat).
+
+## 10. Open questions on the way
+
+- [q.chat-three-card-kinds-leave-the-chat](../part-1-chat/canvas/00-about.md) (two-way door, open): A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas? If no answer: all five open in the canvas, so the canvas always follows the flow and nothing the chat points at is reached by leaving the conversation.
+
+See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

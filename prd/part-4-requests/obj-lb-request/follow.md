@@ -29,7 +29,17 @@ per person per request, in the same record that holds a deal-team stakeholder, w
 person plays. dec.2026-10-28.stakeholder-is-a-person-row is the other half of that one shape. The single
 boolean on the request is superseded.
 
-Following a request is how somebody gets told what happens to it without owning it. The record this page is written about carries a mark titled Following, and nothing ever wrote it. The request the app keeps today carries a list of people instead, and since LB-90 a Follow button on the request page writes it, so the Following view the list has always offered now fills. This page says what Follow must do, says what the button does today, and names the one question that is still open about it: what a follower actually gets.
+**Read the live record's rule before this page's rules.** On 2026-10-30 the PM settled that following
+is not a concept of its own at all: putting somebody on a request's deal team is what makes them
+follow it, and no Follow item of its own is to be built anywhere. That is
+legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both, on the record Intake keeps
+now, and it is the live statement of what Follow means. Everything below describes the control as it
+was understood on 2026-10-28, against the retired record, and is kept as the history of how that was
+reached. A Follow button of its own did ship in the meantime, under LB-90, so what the code offers
+and what the product now wants point different ways; closing that is the live record's rule to do,
+not this page's.
+
+Following a request is how somebody gets told what happens to it without owning it. The record this page is written about carries a mark titled Following, and nothing ever wrote it. The request the app keeps today carries a list of people instead, and the Follow button writes that list, so the Following view the list has always offered now fills. This page says what Follow was to do, and what the button does.
 
 ## 2. Rules
 
@@ -49,11 +59,11 @@ examples: [obj-lb-request.follow.x.follow-from-the-row-menu]
 proofs: []
 sources:
   - pm:answers.md:10 "a new record, one row per person per request"
-  - pm:request-2026-10-28.md:38 "Follow (get updates on it)"
+  - pm:answers.md:52 "the same updates the person who asked gets: picked up, waiting on you, and done"
 ```
 
 #### obj-lb-request.follow.r.the-same-control-stops-following · The same item takes the mark off again
-**When** somebody who already follows a request chooses the item again, **the system shall** take their own row off the request, so it leaves their Following view and nothing further is sent to them about it, and anybody else following it is untouched; what is sent while they do follow it is not settled.
+**When** somebody who already follows a request chooses the item again, **the system shall** take their own row off the request, so it leaves their Following view and nothing further is sent to them about it, and anybody else following it is untouched. While they do follow it, what reaches them is the three updates the person who asked gets: that it has been picked up, that it is waiting on them, and that it is done.
 
 ```rule
 id: obj-lb-request.follow.r.the-same-control-stops-following
@@ -61,9 +71,9 @@ ears: event
 uses: [obj-lb-request.f.followed]
 cases: []
 states: []
-status: removed
+status: decided
 decision: dec.2026-10-28.follower-is-a-person-row
-questions: [q.obj-lb-request-follow-what-arrives]
+questions: []
 examples: [obj-lb-request.follow.x.stop-following]
 proofs: []
 sources:
@@ -86,13 +96,13 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:638 "export function followerId(index: MemberIndex)"
-  - fe:data/intakeRecords.ts:653 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1137 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:253 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:279 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:1321 "<FollowButton r={r} index={index} />"
-  - fe:clavia/intake/IntakeListScreen.tsx:46 "k: 'following', label: 'Following'"
+  - fe:data/intakeRecords.ts:698 "export function followerId(index: MemberIndex)"
+  - fe:data/intakeRecords.ts:713 "export function toggleFollower(followers"
+  - fe:data/intakeRecords.ts:1377 "property: 'properties.followers'"
+  - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
+  - fe:clavia/intake/common.tsx:290 "if (!canFollow) return null"
+  - fe:clavia/intake/RequestPage.tsx:1845 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/IntakeListScreen.tsx:64 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 
@@ -138,6 +148,7 @@ when: Tom chooses the same item again
 then:
   - RQ-1052 leaves Tom's Following view
   - Tom is told nothing further about RQ-1052
+  - while he did follow it he was told three things and no more: that it had been picked up, that it was waiting on him, and that it was done
 proof: none
 ```
 
@@ -169,7 +180,7 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 |---|---|---|
 | obj-lb-request.follow.k.same-time | same-time | obj-lb-request.follow.r.marks-it-followed |
 | obj-lb-request.follow.k.copy | copy | n/a: a request is never copied, so a follower list is never copied either |
-| obj-lb-request.follow.k.outside | outside | q.obj-lb-request-follow-what-arrives |
+| obj-lb-request.follow.k.outside | outside | obj-lb-request.follow.r.the-same-control-stops-following |
 | obj-lb-request.follow.k.who-may | who-may | obj-lb-request.follow.x.one-mark-shared |
 | obj-lb-request.follow.k.time | time | n/a: following takes effect at once, and nothing about it is timed |
 | obj-lb-request.follow.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
@@ -178,7 +189,7 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | still a target on the row menu, which holds Open and one status item and nothing else. Following can be turned on and off since LB-90, but only from the request page — obj-lb-request.follow.t.button — so it cannot be done without opening the request, which is what this item was for. The list it would write is not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.follow.r.marks-it-followed | no |
+| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | was a target on the row menu, which holds Open and one status item and nothing else, and is a target no longer: the PM settled on 2026-10-30 that no Follow control of its own is to be built, so this item is withdrawn rather than owed. Following from the request page shipped under LB-90 — obj-lb-request.follow.t.button — and is the thing that ruling has to be reconciled with, on the live record | obj-lb-request.follow.r.marks-it-followed | no |
 | obj-lb-request.follow.t.button | screen.request-page.follow | Follow, and Following once it is on | exactly that: the button reads the list on the request, says which way it stands for the person looking at it, and writes the list back with their id added or taken away. It is absent, not refusing, for somebody whose member row carries no platform user id. What it writes is the list the request itself keeps, not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.follow.r.one-mark-for-everybody-today | yes |
 | obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true now of a person who follows nothing, which is what the sentence says. It is also what somebody with no platform user id sees whatever they do, and for them it reads as a choice they have made rather than a record they cannot be part of; the Follow button is simply absent for them, which is the only thing that says so. dec.2026-10-28.follower-is-a-person-row is the shape that was to fill this view, and the PM replaced it on 2026-10-29 with the list the request itself keeps | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
 
@@ -218,6 +229,6 @@ recommended: the same updates the person who asked gets: picked up, waiting on y
 default_if_no_answer: the same updates the person who asked gets: picked up, waiting on you, and done
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the same updates the person who asked gets: picked up, waiting on you, and done (pm:answers.md:52 "picked up, waiting on you, and done")
 ```

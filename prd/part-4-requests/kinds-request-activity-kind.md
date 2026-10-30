@@ -23,16 +23,25 @@ refused — see obj-lb-request-activity.c.postable-kind.
 
 **Two of those three are what a person posts today, and the refusal is gone.** The composer that
 reads this list is no longer the one the app runs: `Legal Intake | Add Note` writes `legal_activity`
-and knows a reply and a note only (`fe:data/intakeActions.ts:377 "Those are the only two kinds the automation knows"`),
+and knows a reply and a note only (`fe:data/intakeActions.ts:384 "Those are the only two kinds the automation knows"`),
 so **Comment cannot be posted at all**, and a kind outside the two is not refused but written as a
 note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"`).
 The whole of this list is therefore the record of a superseded layer, kept here under
 chg.2026-10-29.intake-moves-to-legal-objects. It is still declared on the stored object, the object
 still exists, and nothing the app calls reads either of them.
 
-Three of the nine are declared and written by nothing saved: version, email and clavia. The
-part that would write each is outside this run, so each row below says so rather than naming an
-action it does not have.
+Three of the nine are declared and written by nothing saved: version, email and clavia. The PM
+settled that all three stay, each to be written when the part that owns it is built — documents for
+`version`, channels for `email`, and Clavia's own steps for `clavia` (`pm:answers.md:56 "all three stay, and each is written when the part that owns it is written"`).
+**That ruling stands, and on 2026-10-30 it was carried to the live list, which is what "moved rather
+than lapsed" had to mean and did not yet.** Those three rows read `planned` here until 2026-10-29;
+every row below now reads `removed`, because this is not the list the app reads. Until the 30th the
+ruling was quoted on this page alone, and a reader who found the PM's answer would have found it only
+on a page marked as not what Intake does. It is now quoted by the three rows that replace these on
+kind.legal-activity-ev — `kind.legal-activity-ev.version`, `.email` and `.clavia` — each under a new
+id, because these ids carry the retired record's name. All three have a writer on the new record, so
+the ruling is met there and not merely restated. Nothing in it is withdrawn by this page being
+retired: this page is where it was made, and that is why the rows below are kept rather than dropped.
 
 Three further facts about rows this list names, which belong here because the kind is what decides
 them, and which the Contracts and Intake action pages carry in full:
@@ -49,10 +58,17 @@ them, and which the Contracts and Intake action pages carry in full:
   is kind.legal-activity-ev, an added row of chg.2026-10-29.intake-moves-to-legal-objects that this
   run does not write.
 * a `status` row is written marked for the requester, so the person who asked reads every status
-  move and the words the lawyer typed with it
+  move and the words the lawyer typed with it — and **the second half of that is now settled against
+  the code**. The PM ruled yes for the move and no for the note: a status row stays marked for the
+  requester and the note the lawyer typed with it is kept off the row that reaches their page
+  (`pm:answers.md:40 "yes for the move, no for the note"`, `pm:answers.md:40 "the note the lawyer typed with it is kept off it"`). The rule that writes the row is
+  obj-lb-request.lb-intake-change-status.r.writes-the-move, and the field the note lands in today is
+  obj-lb-request-activity.f.message-body; both are request-writer's to change. What this list records
+  is that the kind stays `status`, the mark stays on, and the message body comes off
   (`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1458 "portal"`). That is the
   one kind other than `reply` that crosses to the requester, and
-  q.obj-lb-request-activity-status-rows-reach-the-requester asks whether it should.
+  q.obj-lb-request-activity-status-rows-reach-the-requester is where the PM settled what should
+  cross and what should not.
 * **a move that stops a request waiting writes two rows, not one.** The PM settled that the thread
   says both things, as two entries: one for the status move and one saying who is no longer being
   waited on (`pm:answers.md:24 "say both, as two entries"`). Both carry kind `status`, because that is the only
@@ -69,14 +85,14 @@ them, and which the Contracts and Intake action pages carry in full:
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
 | kind.obj-lb-request-activity-kind.event | `event` | Event | removed | obj-lb-request.lb-intake-create-request | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:94 "event" · be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1848 "submitted this request" |
-| kind.obj-lb-request-activity-kind.comment | `comment` | Comment | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:98 "comment" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" · fe:data/intakeActions.ts:386 "kind: 'reply' \| 'note'" |
-| kind.obj-lb-request-activity-kind.note | `note` | Internal note | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:102 "note" · fe:clavia/intake/RequestPage.tsx:681 "'Posted. This stays inside legal.'" |
+| kind.obj-lb-request-activity-kind.comment | `comment` | Comment | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:98 "comment" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" · fe:data/intakeActions.ts:393 "kind: 'reply' \| 'note'" |
+| kind.obj-lb-request-activity-kind.note | `note` | Internal note | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:102 "note" · fe:clavia/intake/RequestPage.tsx:950 "'Posted. This stays inside legal.'" |
 | kind.obj-lb-request-activity-kind.reply | `reply` | Reply | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:106 "reply" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" |
-| kind.obj-lb-request-activity-kind.version | `version` | Version | removed | n/a: nothing saved writes a version row; the documents part that would is out of this run | n/a: it would name a document version, through obj-lb-request-activity.l.version-ref, which nothing fills | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:110 "version" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:171 "ENTITY_ID:OBJ_lb_document_version" |
+| kind.obj-lb-request-activity-kind.version | `version` | Version | removed | n/a: nothing saved writes one yet; it stays in the list and the documents part owes it (pm:answers.md:56 "all three stay, and each is written when the part that owns it is written") | n/a: it would name a document version, through obj-lb-request-activity.l.version-ref, which nothing fills | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:110 "version" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:171 "ENTITY_ID:OBJ_lb_document_version" |
 | kind.obj-lb-request-activity-kind.status | `status` | Status | removed | obj-lb-request.lb-intake-change-status | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:114 "status" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1452 "status" · pm:answers.md:24 "say both, as two entries" |
 | kind.obj-lb-request-activity-kind.assign | `assign` | Assignment | removed | obj-lb-request.lb-intake-route-request | obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:118 "assign" · be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1469 "assign" |
-| kind.obj-lb-request-activity-kind.email | `email` | Email | removed | n/a: nothing saved writes an email row; the channel connectors that would bring a message in are part-9 and out of this run | n/a: it would name its request only, through obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:122 "email" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:131 "via" |
-| kind.obj-lb-request-activity-kind.clavia | `clavia` | Clavia | removed | n/a: nothing saved writes a clavia row; the unattended first pass that would is a target carried by actor.clavia | n/a: it would name its request only, through obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:126 "clavia" · pm:request-2026-10-28.md:22 "does the first pass on each one" |
+| kind.obj-lb-request-activity-kind.email | `email` | Email | removed | n/a: nothing saved writes one yet; it stays in the list and the channels part, part-9, owes it (pm:answers.md:56 "all three stay, and each is written when the part that owns it is written") | n/a: it would name its request only, through obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:122 "email" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:131 "via" |
+| kind.obj-lb-request-activity-kind.clavia | `clavia` | Clavia | removed | n/a: nothing saved writes one yet; it stays in the list and Clavia's own first pass, carried by actor.clavia, owes it (pm:answers.md:56 "all three stay, and each is written when the part that owns it is written") | n/a: it would name its request only, through obj-lb-request-activity.l.request | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:126 "clavia" · pm:request-2026-10-28.md:22 "does the first pass on each one" |
 
 ## 3. Open questions
 
@@ -89,8 +105,8 @@ recommended: yes for the move, no for the note: a status row stays marked for th
 default_if_no_answer: yes for the move, no for the note: a status row stays marked for the requester and its note is kept off it
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: yes for the move, no for the note: the row stays marked for the requester and the typed note comes off it (pm:answers.md:40 "yes for the move, no for the note")
 ```
 
 ```question
@@ -102,6 +118,6 @@ recommended: all three stay, and each is written when the part that owns it is w
 default_if_no_answer: all three stay, and each is written when the part that owns it is written: documents for version, channels for email, the unattended first pass for clavia
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: all three stay, each written when its part is built: documents for version, channels for email, Clavia for its own steps (pm:answers.md:56 "all three stay, and each is written when the part that owns it is written")
 ```

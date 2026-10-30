@@ -39,10 +39,10 @@ posted after Done (q.legal-request-mask-after-done-writes), a failed mask
 
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| legal-request.r.names-stay-and-free-text-is-masked | changed | part-4-requests/legal-request/00-about.md | "Today" says what masks `detail` and what is still open. Still `decided` |
-| legal-activity.r.names-stay-and-free-text-is-masked | changed | part-4-requests/legal-activity/00-about.md | "Today" says what masks a note, a reply and a message body, and that a line posted after Done is not masked. Still `decided` |
+| legal-request.r.every-word-is-kept-and-nothing-is-masked | changed | part-4-requests/legal-request/00-about.md | "Today" says what masks `detail` and what is still open. Still `decided` |
+| legal-activity.r.a-thread-row-is-kept-whole-and-for-ever | changed | part-4-requests/legal-activity/00-about.md | "Today" says what masks a note, a reply and a message body, and that a line posted after Done is not masked. Still `decided` |
 | legal-request.keep.for-ever | changed | part-4-requests/legal-request/00-about.md | no longer says no code masks anything |
-| legal-activity.keep.for-ever | changed | part-4-requests/legal-activity/00-about.md | no longer says no code masks anything |
+| legal-activity.keep.with-request | changed | part-4-requests/legal-activity/00-about.md | no longer says no code masks anything |
 
 ## 3. New and changed rows in full
 
@@ -58,6 +58,6 @@ id: chg.2026-10-29.masking-at-done
 why: LB-95 built the masking of free text at the move into Done that dec.2026-10-29.kept-for-ever-and-only-free-text-masked decided
 decisions: [dec.2026-10-29.kept-for-ever-and-only-free-text-masked, dec.2026-10-29.masked-text-reads-masked-once-done]
 added: []
-changed: [legal-request.r.names-stay-and-free-text-is-masked, legal-activity.r.names-stay-and-free-text-is-masked, legal-request.keep.for-ever, legal-activity.keep.for-ever]
+changed: [legal-request.r.every-word-is-kept-and-nothing-is-masked, legal-activity.r.a-thread-row-is-kept-whole-and-for-ever, legal-request.keep.for-ever, legal-activity.keep.with-request]
 removed: []
 ```

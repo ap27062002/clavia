@@ -15,54 +15,81 @@ old_ids: []
 # Legal comment
 
 ## 1. What it is
-A comment thread on one version of a request's document: the words it is about, who it is for, who has it, and the replies. `Legal Intake | Change Comment` starts a thread and replies to, resolves, reopens, edits or deletes one, and writes a line on the request's thread for each.
+A comment thread on one version of a request document: the quoted words it is about, who it is for,
+who has it, and the replies
+(`be:entities/ENTITY_TYPE/legal_comment_0.json:14 "columnCounts"`).
+One row is a whole thread — the first comment and every reply to it live in the same row, the
+replies as a list inside it — so a reply is not a record of its own and has no id the store issued.
 
-Documents are out of this book's run (dec.2026-10-28.intake-documents-out), and a comment hangs off a document, so this page gives the stored shape and the links. Nothing in the app calls `Legal Intake | Change Comment`, so it is a not-written row on part-0-front/features.md rather than an action page.
+One automation owns it. `Legal Intake | Change Comment` starts a thread, replies to one, resolves it,
+reopens it, sets its status, edits it, deletes it, and edits or deletes a single reply
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply"`).
+Two more automations read the object and none other writes it.
+
+**Nothing in the app reaches it.** No screen reads a comment and no screen writes one: the frontend
+names the object once, in its table of object names, and never queries it
+(`fe:data/bindings.ts:37 "legalComment: 'legal_comment',"`), and the automation that owns it is not
+among the four the app calls
+(`fe:data/automationTypes.ts:36 "entries below are what the app calls now"`). So this is a stored
+object with sixteen fields, a status ladder and people's names in it, and no way in or out of the
+product — see legal-comment.conflict.no-screen-reaches-it. Comments ride on documents, which
+dec.2026-10-28.intake-documents-out had put out of this book's scope and
+dec.2026-10-30.intake-documents-back-in brought back; what the first decision was weighed against was
+a message with nothing behind it, and this is a real store. The comment pages themselves are still
+owed: this record has no caller, so there is no behaviour on it a person can start.
+
+**Nothing on the stored object is required.** Its schema declares `"required": []`
+(`be:entities/ENTITY_TYPE/legal_comment_0.json:273 "required"`), so the "required" column reads `no`
+on every row below; what the automation always fills is said in each meaning instead.
 
 ## 2. Fields
-The store declares 16 fields, every one optional.
-
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-comment.f.request-id | request | `requestId` | id | no | no | legal-comment.l.request | the request the document is on | be:entities/ENTITY_TYPE/legal_comment_0.json:76 "requestId" |
-| legal-comment.f.document-id | document | `documentId` | id | no | no | legal-comment.l.document | the document the thread is on | be:entities/ENTITY_TYPE/legal_comment_0.json:88 "documentId" |
-| legal-comment.f.version | version | `version` | number | no | no | n/a: a version number, not an id | which version of the document the thread is on | be:entities/ENTITY_TYPE/legal_comment_0.json:100 "version" |
-| legal-comment.f.quote | quoted words | `quote` | text | no | no | n/a: not an id | the words of the document the thread is about | be:entities/ENTITY_TYPE/legal_comment_0.json:106 "quote" |
-| legal-comment.f.block-id | paragraph | `blockId` | text | no | no | n/a: names a paragraph inside the document's text, not a record | the paragraph the quoted words are in | be:entities/ENTITY_TYPE/legal_comment_0.json:112 "blockId" |
-| legal-comment.f.clause | clause | `clause` | text | no | no | n/a: not an id | the clause the words are in | be:entities/ENTITY_TYPE/legal_comment_0.json:119 "clause" |
-| legal-comment.f.author | person | `author` | json | no | yes | legal-comment.l.author | who started the thread, copied in as a map of user id, name, email address and team | be:entities/ENTITY_TYPE/legal_comment_0.json:126 "author" |
-| legal-comment.f.text | comment | `text` | text | no | yes | n/a: not an id | the words the person wrote | be:entities/ENTITY_TYPE/legal_comment_0.json:145 "text" |
-| legal-comment.f.mentions | mentioned | `mentions` | json | no | yes | legal-comment.l.mentions | the people the comment mentions, each a map of user id and name | be:entities/ENTITY_TYPE/legal_comment_0.json:151 "mentions" |
-| legal-comment.f.assignee | assigned to | `assignee` | id | no | yes | legal-comment.l.assignee | the platform user the thread is for; the first person mentioned, unless someone is named | be:entities/ENTITY_TYPE/legal_comment_0.json:167 "assignee" |
-| legal-comment.f.assignee-name | assigned to (name) | `assigneeName` | text | no | yes | n/a: a name, not an id | the name of the person the thread is for | be:entities/ENTITY_TYPE/legal_comment_0.json:179 "assigneeName" |
-| legal-comment.f.status | status | `status` | choice | no | no | n/a: not an id | where the thread stands; the three values are the states below | be:entities/ENTITY_TYPE/legal_comment_0.json:186 "status" |
-| legal-comment.f.replies | replies | `replies` | json | no | yes | legal-comment.l.reply-author | the replies, each with its own id, its author, its words, when, and whether it was edited | be:entities/ENTITY_TYPE/legal_comment_0.json:208 "replies" |
-| legal-comment.f.at | written at | `at` | date | no | no | n/a: not an id | when the thread was started | be:entities/ENTITY_TYPE/legal_comment_0.json:250 "at" |
-| legal-comment.f.edited-at | edited at | `editedAt` | date | no | no | n/a: not an id | when the comment was last edited | be:entities/ENTITY_TYPE/legal_comment_0.json:258 "editedAt" |
-| legal-comment.f.removed | removed | `removed` | bool | no | no | n/a: not an id | true takes the thread away and keeps the row | be:entities/ENTITY_TYPE/legal_comment_0.json:266 "removed" |
+| legal-comment.f.request-id | request | `requestId` | id | no | no | legal-comment.l.request | the request the thread belongs to, copied from the document row the comment was started on. The store declares the foreign key and switches the constraint off | be:entities/ENTITY_TYPE/legal_comment_0.json:84 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_comment_0.json:86 "foreignKeyConstraintEnforced" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map c = [requestId: str(doc.requestId), documentId: doc.id" |
+| legal-comment.f.document-id | document | `documentId` | id | no | no | legal-comment.l.document | the document the thread is on, taken from the row the automation has just read. The store declares the foreign key and switches the constraint off | be:entities/ENTITY_TYPE/legal_comment_0.json:96 "ENTITY_ID:legal_document" · be:entities/ENTITY_TYPE/legal_comment_0.json:98 "foreignKeyConstraintEnforced" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "if (!doc.id) return [ok: false, error: 'no such document']" |
+| legal-comment.f.version | version | `version` | number | no | no | n/a: not an id | which version of the document the thread hangs on. The caller may name it; when they do not, the automation takes the document's current version, and failing that 1. It is never changed afterwards, so a thread stays attached to the version it was written against even after a newer one is saved | be:entities/ENTITY_TYPE/legal_comment_0.json:100 "version" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "int v = (p.version instanceof Number) ? (p.version as int) : ((doc.currentVersion instanceof Number) ? doc.currentVersion as int : 1)" |
+| legal-comment.f.quote | quoted words | `quote` | text | no | no | n/a: not an id | the words of the document the comment is about, cut to the first 400 characters. It is marked not personal because it is text of a contract rather than anything a person said about themselves — but it is free text taken out of a document, so nothing guarantees it holds no name; see legal-comment.conflict.nothing-marks-a-comment-internal | be:entities/ENTITY_TYPE/legal_comment_0.json:106 "quote" · be:entities/ENTITY_TYPE/legal_comment_0.json:109 "textarea" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "quote: str(p.quote).take(400)" |
+| legal-comment.f.block-id | paragraph | `blockId` | text | no | no | n/a: not an id | which paragraph of the document version the quoted words sit in, as the caller passed it. Nothing checks it against the document | be:entities/ENTITY_TYPE/legal_comment_0.json:112 "blockId" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "blockId: str(p.blockId)" |
+| legal-comment.f.clause | clause | `clause` | text | no | no | n/a: not an id | which clause of the contract the comment is about, as the caller passed it. Nothing checks it either | be:entities/ENTITY_TYPE/legal_comment_0.json:119 "clause" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "clause: str(p.clause)" |
+| legal-comment.f.author | person | `author` | json | no | yes | legal-comment.l.author | who wrote the first comment of the thread, copied into the row as an object of `userId`, `name`, `email` and `team`. It is a copy and not a pointer, so no change to a member row reaches it, and it is marked personal because two of those keys are a person's own full name and their own email address held in clear. A run the agent made writes `name: 'Clavia'` with the signed-in person kept underneath in `onBehalfOf`. It is also the only authority test the object has: see legal-comment.c.mine and legal-comment.r.only-its-author-may-edit-or-delete-it | be:entities/ENTITY_TYPE/legal_comment_0.json:126 "author" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map me = [userId: meId, name: meName, email: meEmail]" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "[name: 'Clavia', agent: true, onBehalfOf: me]" |
+| legal-comment.f.text | comment | `text` | text | no | yes | n/a: not an id | the comment itself, free text exactly as it was typed. An empty one is refused, both when the thread is started and when it is edited. It is kept whole and for ever, with nothing masked and nothing erased — see legal-comment.r.a-thread-is-kept-whole-and-for-ever | be:entities/ENTITY_TYPE/legal_comment_0.json:145 "text" · be:entities/ENTITY_TYPE/legal_comment_0.json:148 "textarea" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "if (!text) return [ok: false, error: 'an empty comment']" |
+| legal-comment.f.mentions | mentioned | `mentions` | json | no | yes | legal-comment.l.mentions | the people the comment names, each an object of `userId` and `name`. An entry is kept only when one of the two is filled. It is marked personal because a person's own name is stored there. The first mentioned person also becomes the thread's assignee when the caller named nobody, and their name is put in front of the words of the activity line the same run writes | be:entities/ENTITY_TYPE/legal_comment_0.json:151 "mentions" · be:entities/ENTITY_TYPE/legal_comment_0.json:161 "name" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "else if (mentions && str(mentions[0].userId)) { c.assignee = str(mentions[0].userId); c.assigneeName = str(mentions[0].name) }" |
+| legal-comment.f.assignee | assigned to | `assignee` | id | no | no | legal-comment.l.assignee | who has the thread to answer, as a user id. It is set from the caller's `assignTo` or `assignee`, and failing that from the first mentioned person; a reply may move it to somebody else. The store declares the reference as the platform's own `USER` table and switches the constraint off | be:entities/ENTITY_TYPE/legal_comment_0.json:167 "assignee" · be:entities/ENTITY_TYPE/legal_comment_0.json:175 "USER" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }" |
+| legal-comment.f.assignee-name | assigned to, in words | `assigneeName` | text | no | yes | n/a: not an id | the name of whoever has the thread, copied in beside their id. It is a person's own name held as text, which is why it is marked personal, and it is a copy: nothing re-reads it from a member row and nothing takes it out again | be:entities/ENTITY_TYPE/legal_comment_0.json:179 "assigneeName" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "c.assignee = str(asg.userId); c.assigneeName = str(asg.name)" |
+| legal-comment.f.status | status | `status` | choice | no | no | n/a: not an id | where the thread stands: open, replied or resolved. The three stored values are the states in section 3. A new thread opens at open, a reply moves it to replied, and the resolve and reopen operations move it the two ways between resolved and open; an operation of its own may also set any of the three directly | be:entities/ENTITY_TYPE/legal_comment_0.json:186 "status" · be:entities/ENTITY_TYPE/legal_comment_0.json:193 "oneOf" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "if (!(str(p.status) in ['open', 'replied', 'resolved'])) return [ok: false, error: 'status must be open, replied or resolved']" |
+| legal-comment.f.replies | replies | `replies` | json | no | yes | legal-comment.l.reply-author | every reply in the thread, as a list inside the row. Each one carries an id the automation makes from the clock, the author as the same four-key person object as legal-comment.f.author, the typed words, the moment and whether it has been edited. It is marked personal because every reply holds its author's own name and email address beside free text they typed. A reply is not a row of its own, so the store issued none of these ids and nothing indexes them | be:entities/ENTITY_TYPE/legal_comment_0.json:208 "replies" · be:entities/ENTITY_TYPE/legal_comment_0.json:219 "author" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]" |
+| legal-comment.f.at | written at | `at` | date | no | no | n/a: not an id | the moment the thread was started, in epoch milliseconds from the server's own clock | be:entities/ENTITY_TYPE/legal_comment_0.json:250 "at" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "def nowMs = { System.currentTimeMillis() }" |
+| legal-comment.f.edited-at | edited at | `editedAt` | date | no | no | n/a: not an id | the moment the first comment of the thread was last edited. It is written only by the edit operation, so a thread never edited leaves it empty. There is no record of what the words said before the edit: the edit overwrites legal-comment.f.text in place | be:entities/ENTITY_TYPE/legal_comment_0.json:258 "editedAt" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('text', str(p.text)); set('editedAt', now)" |
+| legal-comment.f.removed | removed | `removed` | bool | no | no | n/a: not an id | whether the thread has been deleted. The delete operation sets it true and the row stays stored with every word in it; nothing sets it back, and the automation refuses every later operation on such a row. See legal-comment.s.removed and legal-comment.r.a-deleted-thread-is-kept-and-hidden | be:entities/ENTITY_TYPE/legal_comment_0.json:266 "removed" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('removed', true)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "error: 'no such comment'" |
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-comment.s.open | Open | the thread wants an answer | `status = open` | `Legal Intake \| Change Comment`, when it starts a thread or reopens one | `Legal Intake \| Change Comment`, on a reply or a resolve | no | be:entities/ENTITY_TYPE/legal_comment_0.json:195 "open" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "status: 'open', replies: []" |
-| legal-comment.s.replied | Replied | someone has answered it | `status = replied` | `Legal Intake \| Change Comment`, on a reply | `Legal Intake \| Change Comment`, on a resolve or a reopen | no | be:entities/ENTITY_TYPE/legal_comment_0.json:199 "replied" |
-| legal-comment.s.resolved | Resolved | the thread is settled | `status = resolved` | `Legal Intake \| Change Comment`, on a resolve | `Legal Intake \| Change Comment`, on a reopen | no | be:entities/ENTITY_TYPE/legal_comment_0.json:203 "resolved" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "case 'resolve': set('status', 'resolved')" |
+| legal-comment.s.open | Open | the thread is waiting for somebody to answer it | `status = open` | n/a: nothing a person can reach sets it. The uncalled automation described under the Actions table writes open when a thread is started, when it is reopened, and when its status operation names open | n/a: for the same reason. That automation would carry a thread out of this state on a reply and on a resolve | no | be:entities/ENTITY_TYPE/legal_comment_0.json:195 "open" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "status: 'open'" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "case 'reopen': set('status', 'open')" |
+| legal-comment.s.replied | Replied | somebody has answered the thread and it is not resolved | `status = replied` | n/a: for the same reason. That automation writes replied when somebody replies, and when its status operation names replied | n/a: for the same reason. Resolving the thread or reopening it would be the two ways out | no | be:entities/ENTITY_TYPE/legal_comment_0.json:199 "replied" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "replies << rep; set('replies', replies); set('status', 'replied')" |
+| legal-comment.s.resolved | Resolved | the point the thread was raised about is settled | `status = resolved` | n/a: for the same reason. That automation writes resolved when somebody resolves the thread, and when its status operation names resolved | n/a: for the same reason. This state was never meant to be an end: reopening, a reply or the status operation would each take a resolved thread back out, and nothing can perform any of the three | no | be:entities/ENTITY_TYPE/legal_comment_0.json:203 "resolved" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "case 'resolve': set('status', 'resolved')" |
+| legal-comment.s.removed | Removed | the thread has been deleted, and the row with every word in it is still stored | `removed = true` | n/a: for the same reason. That automation sets the flag on a delete, and only for the person who wrote the thread | n/a: nothing sets the flag back and no operation is accepted on such a row, so this state is never left | yes | be:entities/ENTITY_TYPE/legal_comment_0.json:266 "removed" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('removed', true)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "error: 'no such comment'" |
 
 ## 4. Part-way states
-None: a thread waits on someone through its assignee, which is a field, not a run a person moves through.
+None: a comment thread holds nobody part way through anything that moves on its own. The thread
+waits for a person, but nothing in the record runs on a timer, and no automation picks a waiting
+thread up (`be:entities/ENTITY_TYPE/legal_comment_0.json:378 "supportsWebhook"` is the only outside
+trigger the object offers, and nothing on disk subscribes to it).
 
 ## 5. Part-way things that reach it
-None: no link carries a wait into a thread.
+None: this thing has no part-way state, so nothing reaches one through it.
 
 ## 6. Links it stores
+Both cascades are the PM's answer of 2026-10-30 and neither is performed by any code: nothing in any automation deletes a `legal_comment` row at all. legal-comment.r.a-delete-takes-the-comments-with-it states both in full.
+
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-comment.l.request | legal-request | `requestId` | one | nothing | id only | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | n/a: a request has no archived state | n/a: requests are never merged | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:84 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_comment_0.json:86 "foreignKeyConstraintEnforced" |
-| legal-comment.l.document | legal-document | `documentId` | one | nothing | id only | n/a: no automation in the export deletes a document; taking one off sets its `removed` flag and keeps the row | n/a: a document has no archived state | n/a: documents are never merged | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:96 "ENTITY_ID:legal_document" · be:entities/ENTITY_TYPE/legal_comment_0.json:98 "foreignKeyConstraintEnforced" |
-| legal-comment.l.author | unknown | `author.userId` | one | nothing | id only | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:131 "userId" |
-| legal-comment.l.mentions | unknown | `mentions[].userId` | many | nothing | id only | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:158 "userId" |
-| legal-comment.l.reply-author | unknown | `replies[].author.userId` | many | nothing | id only | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:224 "userId" |
-| legal-comment.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | unknown q.legal-comment-person-ids | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:175 "USER" · be:entities/ENTITY_TYPE/legal_comment_0.json:177 "foreignKeyConstraintEnforced" |
+| legal-comment.l.request | legal-request | `requestId` | one | foreign key | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one | n/a: a comment thread is never copied; the only create builds a fresh row from the document and the caller's words | be:entities/ENTITY_TYPE/legal_comment_0.json:84 "ENTITY_ID:legal_request" · be:entities/ENTITY_TYPE/legal_comment_0.json:86 "foreignKeyConstraintEnforced" |
+| legal-comment.l.document | legal-document | `documentId` | one | foreign key | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one | n/a: a comment thread is never copied | be:entities/ENTITY_TYPE/legal_comment_0.json:96 "ENTITY_ID:legal_document" · be:entities/ENTITY_TYPE/legal_comment_0.json:98 "foreignKeyConstraintEnforced" |
+| legal-comment.l.author | unknown | `author.userId` | one | nothing | id only | unknown q.legal-comment-author-userid-target | unknown q.legal-comment-author-userid-target | unknown q.legal-comment-author-userid-target | n/a: a comment thread is never copied | be:entities/ENTITY_TYPE/legal_comment_0.json:131 "userId" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map me = [userId: meId, name: meName, email: meEmail]" |
+| legal-comment.l.mentions | unknown | `mentions[].userId` | many | nothing | id only | unknown q.legal-comment-mentions-userid-target | unknown q.legal-comment-mentions-userid-target | unknown q.legal-comment-mentions-userid-target | n/a: a comment thread is never copied | be:entities/ENTITY_TYPE/legal_comment_0.json:158 "userId" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "List mentions = asList(p.mentions).collect { asMap(it) }" |
+| legal-comment.l.reply-author | unknown | `replies[].author.userId` | many | nothing | id only | unknown q.legal-comment-reply-author-userid-target | unknown q.legal-comment-reply-author-userid-target | unknown q.legal-comment-reply-author-userid-target | n/a: a comment thread is never copied | be:entities/ENTITY_TYPE/legal_comment_0.json:219 "author" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "Map rep = [id: 'r' + now, author: by, text: str(p.text), at: now, edited: false]" |
+| legal-comment.l.assignee | n/a: the platform's own `USER` table, which is not an object of this app and has no page in this book; the Not written table on part-0-front/features.md carries it | `assignee` | one | foreign key | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a comment thread is never copied | be:entities/ENTITY_TYPE/legal_comment_0.json:175 "USER" · be:entities/ENTITY_TYPE/legal_comment_0.json:177 "foreignKeyConstraintEnforced" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -72,66 +99,410 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-request.delete (Delete a request for good) | legal-comment.l.request | cascade | A deleted request's documents and comments go with it, and a contract opened from it blocks the delete | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
+| legal-request.delete (Delete a request for good) | legal-comment.l.request | cascade | Deleting a document or a request destroys its comments for good | legal-comment.r.a-delete-takes-the-comments-with-it | [open](../../answers/legal-request-delete.md) |
 | legal-request.delete (Delete a request for good) | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | [open](../../answers/legal-request-delete.md) |
 
 <!-- made by build.py: end -->
 
 ## 8. Conditions
-None: no action page writes a thread, so no rule shares a test.
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| legal-comment.c.mine | the thread, or the reply, is the caller's own | the signed-in user's id equals the `userId` of the author object, or the `userId` inside that author's `onBehalfOf` — so an agent run made on a person's behalf counts as that person's. When nobody is signed in the test is false for everything. It is the only authority test anywhere on this object | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "def isMine = { Object author -> Map a = asMap(author); meId" |
 
 ## 9. Always-true rules
-None: every rule about a thread is about one change to it, and the automation that makes them is not written.
+
+#### legal-comment.r.only-its-author-may-edit-or-delete-it · Only the person who wrote it may change or delete it
+**If** somebody who did not write a comment or a reply asks to edit or delete it, **the system shall** refuse and change nothing, so the words of a thread are only ever rewritten by the person who typed them.
+
+```rule
+id: legal-comment.r.only-its-author-may-edit-or-delete-it
+ears: unwanted
+uses: [legal-comment.f.author, legal-comment.f.text, legal-comment.f.replies]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
+status: today
+decision: none
+questions: []
+examples: [legal-comment.x.a-stranger-cannot-edit-a-comment]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can edit a comment"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can delete a thread"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can change a reply"
+```
+
+**This is the only thing the object guards, and the guard is narrow.** It covers four of the eight
+operations — edit, delete, editReply and deleteReply. Replying, resolving, reopening and setting the
+status are tested against nobody at all, so anyone who can call the automation with a comment id can
+reply on a thread, resolve it or reopen it. Nothing anywhere asks whether the caller may touch the
+request the thread hangs on.
+
+#### legal-comment.r.a-deleted-thread-is-kept-and-hidden · Deleting a thread marks it and keeps every word
+**When** the author deletes a comment thread, **the system shall** mark the row removed and keep it stored with every word in it, and **shall** refuse every later operation on it, so the words are out of reach but not gone.
+
+```rule
+id: legal-comment.r.a-deleted-thread-is-kept-and-hidden
+ears: event
+uses: [legal-comment.f.removed, legal-comment.f.text, legal-comment.f.replies]
+cases: []
+states: [legal-comment.s.removed]
+status: today
+decision: none
+questions: []
+examples: [legal-comment.x.a-deleted-thread-is-kept-and-hidden]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('removed', true)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "error: 'no such comment'"
+  - be:entities/ENTITY_TYPE/legal_comment_0.json:266 "removed"
+```
+
+Nothing clears the flag, so there is no undo and no restore: the thread's words, its author's name
+and email, every reply and every mentioned person's name all stay stored for ever and only stop
+being offered. No automation on disk deletes a `legal_comment` row outright — every write node on
+this object is a create, a get or a field update
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:716 "storage_by_unifyapps_update_record_fields_by_id"`).
+
+#### legal-comment.r.a-reply-moves-the-thread-to-replied · A reply moves the thread to Replied and may hand it on
+**When** somebody replies on a comment thread, **the system shall** add the reply to the thread, move its status to Replied, and move the thread to the person the reply names when it names one — so a thread always says whether it has been answered and who has it next.
+
+```rule
+id: legal-comment.r.a-reply-moves-the-thread-to-replied
+ears: event
+uses: [legal-comment.f.replies, legal-comment.f.status, legal-comment.f.assignee, legal-comment.f.assignee-name]
+cases: []
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
+status: today
+decision: none
+questions: []
+examples: [legal-comment.x.a-reply-moves-the-thread-to-replied]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "replies << rep; set('replies', replies); set('status', 'replied')"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "an empty reply"
+```
+
+A reply with no words is refused before anything is written. The move to Replied happens from every
+status, including Resolved, so replying on a resolved thread reopens the question without going
+through the reopen operation.
+
+#### legal-comment.r.a-thread-is-kept-whole-and-for-ever · A comment thread is kept whole and for ever: nothing is masked, swept or erased
+**The system shall** keep every comment thread, and every word in it, for as long as its request, which is for ever: no thread is swept away at any date, nothing in one is masked at any point, and no name is ever taken out — so every typed comment, every reply, each author's full name and email address, and every mentioned person's name read back exactly as they were written.
+
+```rule
+id: legal-comment.r.a-thread-is-kept-whole-and-for-ever
+ears: ubiquitous
+uses: [legal-comment.f.author, legal-comment.f.text, legal-comment.f.mentions, legal-comment.f.replies, legal-comment.f.assignee-name, legal-comment.f.quote]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-29.nothing-is-masked-access-is-the-protection
+questions: []
+examples: [legal-comment.x.a-thread-is-kept-whole-and-for-ever]
+proofs: []
+sources:
+  - pm:answers.md:26 "kept for ever and nothing sweeps them away"
+  - pm:answers.md:34 "nothing takes a name out: it stays"
+  - pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"
+```
+
+The PM settled this of a request and its thread, hours apart and in two decisions:
+dec.2026-10-29.kept-for-ever-and-only-free-text-masked kept everything for ever, and
+dec.2026-10-29.nothing-is-masked-access-is-the-protection then dropped masking altogether on the
+ground that who may reach a request is the right protection. A comment thread hangs on a request
+through legal-comment.l.request and is swept away by nothing, so the same answer reaches it.
+
+**And this object is further from that protection than the thread is.** `legal_activity` at least
+carries a flag saying a line is internal; `legal_comment` carries nothing of the kind, so the record
+itself cannot say that a comment is for legal only — which is what the PM's answer on who may read
+one requires (`pm:answers.md:21 "never see a comment or an internal note"`). That gap is
+legal-comment.conflict.nothing-marks-a-comment-internal, and legal-comment.keep.with-request
+records the same hole from the keeping side. The store marks none of the values either:
+`piiFields` and `encryptedFields` are both empty
+(`be:entities/ENTITY_TYPE/legal_comment_0.json:337 "piiFields"` and
+`be:entities/ENTITY_TYPE/legal_comment_0.json:295 "encryptedFields"`).
+
+#### legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned · A comment is legal's own, and a mention is what lets the person who asked read one
+**Where** the person who asked is mentioned in a comment, **the system shall** show them that comment and let them reply to it, and **shall** show them nothing else of the thread — so a mention is not only a notice: it is what grants sight of one comment, and everything nobody named them in stays legal's own.
+
+```rule
+id: legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned
+ears: optional
+uses: [legal-comment.f.mentions, legal-comment.f.text, legal-comment.f.replies, legal-comment.f.author]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-comment.x.a-mention-is-what-lets-the-requester-read-a-comment]
+proofs: []
+sources:
+  - pm:answers.md:71 "a comment is hidden from the person who asked unless they are tagged or mentioned in it"
+  - pm:answers.md:71 "where they are mentioned they may read that comment and reply to it, and otherwise they see nothing of the thread"
+  - pm:answers.md:71 "a mention is not only a notice: it is what grants a person sight of one comment"
+```
+
+**This is a new requirement and not a confirmation of what the book already said.** Before 2026-10-30 the book had the person who asked reading no comment at all. A mention is now an access mechanism: naming somebody in a comment lets them read that comment, which is a thing no field on this record can express and no screen performs.
+
+**Three consequences follow, and all three are work nobody has done.**
+
+* **The requester's view must read exactly the comments this person is mentioned in.** Today it reads none: no screen queries `legal_comment` at all (legal-comment.conflict.no-screen-reaches-it). So the read that has to exist is a new one — a filter on the mention list, per person — and the view that would run it is the one route in this app with no authority check on it (`f.requester-view-leaks-every-request`).
+* **A requester replying needs the reply path to resolve who they are.** The reply is the one operation this rule gives somebody outside legal, and the automation that performs a reply tests nobody: it takes the comment id and the words and writes. Nothing asks whether the caller is on the request, let alone whether they are mentioned in the comment they are answering.
+* **Four of the eight operations on this record test nobody.** Reply, resolve, reopen and set-status are ungated; only edit, delete, editReply and deleteReply ask whose the comment is (legal-comment.r.only-its-author-may-edit-or-delete-it). Reply is one of the four, so the operation this rule hands to a requester is in the ungated half. `f.four-of-eight-comment-operations-test-nobody` is the row the developers work from.
+
+#### legal-comment.r.a-delete-takes-the-comments-with-it · Deleting a document or a request destroys its comments for good
+**When** a document or a request is deleted, **the system shall** destroy every comment thread on it in the same run and for good, so nothing of a thread is left hidden or orphaned behind a record that has gone.
+
+```rule
+id: legal-comment.r.a-delete-takes-the-comments-with-it
+ears: event
+uses: [legal-comment.f.request-id, legal-comment.f.document-id, legal-comment.f.text, legal-comment.f.replies]
+cases: []
+states: [legal-comment.s.removed]
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-comment.x.a-delete-takes-the-comments-with-it]
+proofs: []
+sources:
+  - pm:answers.md:83 "a comment goes with its document, and every comment on a request goes with the request"
+  - pm:answers.md:83 "Nothing is left hidden or orphaned behind a request that no longer exists"
+```
+
+Comments were simply not in the delete list before — the list named the request, its thread, its documents and their versions — and they are in it now (`pm:answers.md:83 "Comments were simply not named in the delete list before; they are in it now"`), which is what makes the delete the erasure legal-comment.keep.with-request says it is. A thread already marked removed goes too: the flag hides a row and keeps every word, so only the cascade reaches those words. **No code performs any of it:** nothing in any automation deletes a `legal_comment` row at all.
+
+```example
+id: legal-comment.x.a-stranger-cannot-edit-a-comment
+rules: [legal-comment.r.only-its-author-may-edit-or-delete-it]
+case: who-may
+states: [legal-comment.s.open]
+given:
+  - Ana started a comment thread on v2 of the Northwind NDA
+  - Roger is signed in and holds the thread's id
+when: Roger asks to edit Ana's comment, and then to delete the thread
+then:
+  - both are refused and the stored row is unchanged
+  - Roger may still reply on the same thread, resolve it and reopen it, because none of those is tested against anybody
+proof: none
+```
+
+```example
+id: legal-comment.x.a-deleted-thread-is-kept-and-hidden
+rules: [legal-comment.r.a-deleted-thread-is-kept-and-hidden]
+case: n/a: an always-true rule, not a case
+states: [legal-comment.s.removed]
+given:
+  - Ana's thread on v2 of the Northwind NDA has her comment and two replies
+when: Ana deletes the thread, and then asks to reopen it
+then:
+  - the row is marked removed and every word of the comment and both replies is still stored
+  - the reopen is refused, because the automation treats a removed row as no such comment
+  - nothing anywhere clears the mark, so there is no way back
+proof: none
+```
+
+```example
+id: legal-comment.x.a-reply-moves-the-thread-to-replied
+rules: [legal-comment.r.a-reply-moves-the-thread-to-replied]
+case: n/a: an always-true rule, not a case
+states: [legal-comment.s.resolved]
+given:
+  - a thread on v2 of the Northwind NDA was resolved yesterday
+when: Roger replies on it and names Ana as the person to answer
+then:
+  - the reply is added to the thread and its status becomes Replied
+  - the thread is handed to Ana, by id and by name
+  - a resolved thread is therefore reopened by a reply, without anybody using the reopen operation
+proof: none
+```
+
+```example
+id: legal-comment.x.a-thread-is-kept-whole-and-for-ever
+rules: [legal-comment.r.a-thread-is-kept-whole-and-for-ever]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - a thread on v2 of the Northwind NDA was written by Ana Flores, with her work email on the row, and names Roger as mentioned
+  - Roger replied once, and his own name and email are on the reply
+  - Ana leaves the company a year later and asks to be erased
+when: the request is marked done, the thread is resolved, and then a year passes
+then:
+  - every word of the comment and of the reply still reads back, because nothing is masked at any point
+  - Ana's and Roger's names and email addresses still read back, because no operation takes a name out
+  - no thread is swept away at any date, and Ana's request cannot be met by any operation that exists
+  - nothing in the record says the thread is for legal only, so nothing could keep it off a requester's page if one were ever built
+proof: none
+```
+
+```example
+id: legal-comment.x.a-mention-is-what-lets-the-requester-read-a-comment
+rules: [legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned]
+case: who-may
+states: [legal-comment.s.open]
+given:
+  - Ana in legal has two comment threads on v2 of the Northwind NDA
+  - the first names Roger, who asked for the request; the second names nobody outside legal
+when: Roger opens his own page for RQ-1052
+then:
+  - he reads the first comment, and may reply to it
+  - he sees nothing of the second, and nothing tells him it exists
+  - today he reads neither, because no screen queries the comment record at all
+  - and when the reply path is built, it has to resolve that the person replying is Roger and that Roger is named in that comment, which nothing in the four ungated operations does
+proof: none
+```
+
+```example
+id: legal-comment.x.a-delete-takes-the-comments-with-it
+rules: [legal-comment.r.a-delete-takes-the-comments-with-it]
+case: n/a: an always-true rule, not a case
+states: [legal-comment.s.removed]
+given:
+  - RQ-1052 has two documents, with four comment threads between them, one of them already marked removed
+when: Ana deletes one document, and later a legal admin deletes RQ-1052
+then:
+  - the document's own comment threads go with it, for good
+  - the request's delete takes every remaining thread, the removed one among them
+  - nothing is left in the store holding RQ-1052's number or that document's id
+  - today none of it happens: no automation deletes a comment row anywhere
+proof: none
+```
 
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: not written: nothing in the app calls `Legal Intake \| Change Comment`, whose add op starts a thread; see the Not written table on part-0-front/features.md | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:179 "Legal Intake \| Change Comment" |
-| update | n/a: not written: the same automation replies to, resolves, reopens and edits a thread, and nothing in the app calls it | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:179 "Legal Intake \| Change Comment" |
-| delete | n/a: not written, and not a delete: the same automation sets `removed`, only for the thread's author, and keeps the row | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can delete a thread" |
-| archive | n/a: a thread has no archived state; resolved is the nearest, and it can be reopened | be:entities/ENTITY_TYPE/legal_comment_0.json:186 "status" |
-| restore | n/a: no op in the automation sets `removed` back to false | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply" |
-| move | n/a: a thread is on one version of one document and never moved | be:entities/ENTITY_TYPE/legal_comment_0.json:17 "A comment thread on one version of a request document" |
-| copy | n/a: no automation writes a thread from another thread | be:entities/ENTITY_TYPE/legal_comment_0.json:17 "A comment thread on one version of a request document" |
-| merge | n/a: threads are never merged | be:entities/ENTITY_TYPE/legal_comment_0.json:17 "A comment thread on one version of a request document" |
+| create | n/a: the write exists and nobody can start it. The uncalled automation described under this table creates the row; this book has no action for it, and a not-written row on part-0-front/features.md accounts for it | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:469 "storage_by_unifyapps_create_record" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:483 "legal_comment" |
+| update | n/a: the same write and the same absence of a caller. Every later operation on a thread — a reply, an edit, a resolve, a reopen, a status set and the delete flag — is a field update by that one automation | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:716 "storage_by_unifyapps_update_record_fields_by_id" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:728 "legal_comment" |
+| delete | n/a: nothing deletes a comment row. The delete operation sets a flag and keeps the row, which is legal-comment.r.a-deleted-thread-is-kept-and-hidden, and no write node on this object is a delete | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('removed', true)" |
+| archive | n/a: no archive. The flag the delete operation sets is the only thing of the kind, and nothing reads it as an archive; the object declares no other state and keeps no versions | be:entities/ENTITY_TYPE/legal_comment_0.json:266 "removed" · be:entities/ENTITY_TYPE/legal_comment_0.json:386 "versioningEnabled" |
+| restore | n/a: nothing to restore. No operation clears the removed flag, and the automation refuses every operation on a row that carries it | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "error: 'no such comment'" |
+| move | n/a: a thread cannot move to another document or another version; `documentId` and `version` are written with the row and never updated | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map c = [requestId: str(doc.requestId), documentId: doc.id" |
+| copy | n/a: never copied. The one create builds a fresh row from the document row and the caller's words, and no code path was found that reads one thread to write another | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "Map c = [requestId: str(doc.requestId), documentId: doc.id" |
+| merge | n/a: never merged. Two threads on the same paragraph stay two rows; no code path was found that folds them together | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "blockId: str(p.blockId)" |
+
+**Every row above is `n/a`, and that is the whole finding about this object.** One automation,
+`Legal Intake | Change Comment` (`6add009cf14ba609d4f88640`), owns all eight operations on a comment
+thread — start, reply, edit, status, resolve, reopen, assign and delete — and nothing calls it. It
+is declared in no callable the frontend imports; the app names this object once, in its table of
+object names, and never queries it; and in the platform's wiring graph the automation is only ever
+the `from` end of an edge. Its first node is a callable trigger, so an explicit call is the only way
+it could run. A sixteen-column store with a status ladder, replies, mentions, an assignee and four
+authority refusals therefore has no behaviour anybody can reach.
+
+This is why the thing has a page and no action page. An action no screen, kind, actor or other
+action starts is not written up as one; it is a not-written row on part-0-front/features.md, and the
+finished reading of the automation is kept whole in `prd-work/notes/uncalled-legal-automations.md`
+so that it can go straight back into the book on the day a caller lands. The rules in heading 9
+above are what the store itself declares and what that automation would enforce, and they are the
+measure the gap is judged against; `f.the-whole-comment-store-has-no-caller` in
+`prd-work/findings.md` is the gap.
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-comment.history.event-lines | n/a: not written: today the writer is `Legal Intake \| Change Comment`, which nothing in the app calls | one legal-activity line of kind.legal-activity-ev.event per change, whose words name the version and the document and, for a new thread or a reply, carry the first 140 characters of what was written and the first person mentioned | legal-comment.f.text · legal-comment.f.mentions · legal-document.f.title · dec.2026-10-29.kept-for-ever-and-only-free-text-masked | yes, for ever: the line keeps the words it copied. Under dec.2026-10-29.kept-for-ever-and-only-free-text-masked the words are free text, to be masked once the request is done, and a name stays | for ever, under dec.2026-10-29.kept-for-ever-and-only-free-text-masked | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "what: 'commented on v' + v + ' of ' + str(doc.title)" |
+| legal-comment.history.activity-line | n/a: this book has no action of this thing for a history row to name, because nothing calls the one automation that writes here — see the note under the Actions table. That the line keeps the words and the name it copies is dec.2026-10-29.nothing-is-masked-access-is-the-protection, which names this row. The row below says what that automation would write, so that the record it promises is on paper before a caller arrives | one `legal_activity` line, of a kind from kind.legal-activity-ev — see legal-activity. It is written for starting a thread, replying, resolving and deleting, and for nothing else: an edit, a status set and a change to one reply leave no line at all | legal-comment.f.text, legal-comment.f.mentions, legal-comment.f.version, legal-comment.f.document-id | yes: the line keeps the first 140 characters of the typed comment and the name of the first mentioned person in front of them, so both read back after the thread row itself is marked removed, and after the member row behind the name is gone | for ever, like the line it writes: nothing sweeps an activity line away and nothing in one is masked or erased — see legal-activity.keep.with-request and legal-comment.r.a-thread-is-kept-whole-and-for-ever | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "writeActivity: what != ''" · be:entities/ENTITY_TYPE/legal_comment_0.json:337 "piiFields" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-comment.keep.with-request | No PM answer says how long a thread is kept, and no automation in the export deletes one or sweeps one away: deleting a thread sets `removed` and keeps the row, its words and its replies. Whether a thread follows its request's keeping is q.legal-comment-keep. | duty.intake-keep-request | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('removed', true)" |
+| legal-comment.keep.with-request | A comment thread lives as long as the request it hangs on, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and nothing sweeps a thread away. Nothing in one is masked, at completion or ever, because masking was dropped whole under dec.2026-10-29.nothing-is-masked-access-is-the-protection (pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"), and no name is taken out of one, with no erasure path and none to be built (pm:answers.md:34 "nothing takes a name out: it stays"). Deleting a thread does not change this: the flag hides the row and keeps every word (legal-comment.r.a-deleted-thread-is-kept-and-hidden). So each author's own full name and email address, every mentioned person's name, the name of whoever has the thread, every typed comment and every reply read back for as long as the row exists. The store marks none of it: `piiFields` and `encryptedFields` are both empty. The protection is meant to be who may reach a request (pm:answers.md:36 "Who may reach a request is the protection") and on this object there is less of it than on the thread: four of the eight operations test nobody, none of them tests the request, and no field says a comment is internal at all (legal-comment.conflict.nothing-marks-a-comment-internal). What a delete takes with it was settled on 2026-10-30: a comment goes with its document and every comment on a request goes with the request, for good (legal-comment.r.a-delete-takes-the-comments-with-it), so the book now does have an erase that reaches a comment — and it is the only one, and no code performs it. The protection was widened the same day rather than narrowed: a mention now grants the person mentioned sight of that one comment and a reply to it (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), so the words a comment holds are meant to reach somebody outside legal on a read that does not exist yet. | duty.intake-keep-request | be:entities/ENTITY_TYPE/legal_comment_0.json:337 "piiFields" · be:entities/ENTITY_TYPE/legal_comment_0.json:295 "encryptedFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool" · pm:answers.md:34 "nothing takes a name out: it stays" |
 
 ## 13. Conflicts
-None: no two sources disagree about a thread.
+| id | source a says | source b says | question | source |
+|---|---|---|---|---|
+| legal-comment.conflict.nothing-marks-a-comment-internal | the PM settled that a stakeholder and the person who asked read the requester-visible layer only and never see a comment or an internal note, so a comment is legal's own | the record has nothing that says so, and since 2026-10-30 it is further from saying so than before. `legal_activity` carries an `internal` flag and the screen withholds a line unless it is exactly false; `legal_comment` declares no flag of the kind on any of its sixteen fields. A flag would not be enough in any case: the PM made a mention grant sight of one comment, so what the read has to resolve is a person against a mention list, per comment, and no screen reads the object at all. legal-comment.history.activity-line then copies the first 140 characters of the comment and a mentioned person's name into an activity line whose own flag is left unset | settled as to what the product must do, and the record still cannot express it: the PM ruled on 2026-10-30 (pm:answers.md:71 "a mention is not only a notice: it is what grants a person sight of one comment"), carried by legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned. The row stays as the record of the distance between that rule and the store, which the rule's own three consequences set out | pm:answers.md:21 "never see a comment or an internal note" · be:entities/ENTITY_TYPE/legal_comment_0.json:14 "columnCounts" · be:entities/ENTITY_TYPE/legal_activity_1.json:146 "internal" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" |
+| legal-comment.conflict.assignee-means-three-things | `assignee` on this object is declared against the platform's own `USER` table and is marked not personal here, because it is an id and the name beside it has a field of its own | the same stored name on `legal_request` is a platform user id too but is marked personal there and names a question for its target, and on the superseded `OBJ_lb_request` it was a member row of `OBJ_lb_member`. So one stored name is a platform user on two objects and a member row on a third, with two different personal marks across them, which is read wrong by anybody joining them. What sits behind `assignee` should be one answer for all three | q.legal-comment-assignee-target | be:entities/ENTITY_TYPE/legal_comment_0.json:175 "USER" · be:entities/ENTITY_TYPE/legal_request_1.json:5 "legal_request" · be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:5 "OBJ_lb_request" |
+| legal-comment.conflict.no-screen-reaches-it | the backend has a whole object for comments, with sixteen fields, a status ladder, replies, mentions and an assignee, and one automation that performs eight operations on it | nothing in the app reaches any of it. The frontend names the object once in its table of object names and never queries it, and neither `Legal Intake \| Change Comment` nor `Legal Intake \| Get Request` is among the four automations the app calls. So the store, the operations and the refusals are all built and unreachable, which was always a different thing from dec.2026-10-28.intake-documents-out having put documents out of scope — that decision was weighed against a message with nothing behind it, and dec.2026-10-30.intake-documents-back-in has since reversed it without giving this record a caller | q.legal-comment-has-no-caller | fe:data/bindings.ts:37 "legalComment: 'legal_comment'," · fe:data/automationTypes.ts:36 "entries below are what the app calls now" · fe:data/intakeActions.ts:55 "LEGAL_ADD_NOTE," · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply" |
 
 ## 14. Open questions
 
 ```question
-id: q.legal-comment-person-ids
-blocks: [legal-comment.l.author, legal-comment.l.mentions, legal-comment.l.reply-author, legal-comment.l.assignee]
-ask: A thread stores four kinds of person id: its author, each person mentioned, each reply's author and its assignee. Only the assignee is declared, as a tenant user, and not enforced. What do the other three name, and what happens to a thread when that user is removed from the tenant?
-options: [all four are platform user ids; a removed user leaves the thread as it was, with the names it copied (recommended); all four are platform user ids, and a removed user is cleared from the assignee only; they are member ids of the legal team]
-recommended: all four are platform user ids; a removed user leaves the thread as it was, with the names it copied
-default_if_no_answer: all four are platform user ids; a removed user leaves the thread as it was, with the names it copied
+id: q.legal-comment-author-userid-target
+blocks: [legal-comment.l.author, legal-comment.f.author]
+ask: Every comment carries `author.userId`, and nothing on the record says which table that id belongs to. The object declares no foreign key on it and the automation takes it straight from the platform's signed-in user. What does it name, and must a stored one resolve?
+options: [the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it (recommended); the `OBJ_lb_member` row of the person, so a comment can be joined back to the legal team's own record; whatever the caller passed, with no target promised and no check]
+recommended: the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it
+default_if_no_answer: the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it
 door: two-way
-who: the agent team that owns the Legal Intake automations (LB-68)
+who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```
 
 ```question
-id: q.legal-comment-keep
-blocks: [legal-comment.keep.with-request]
-ask: dec.2026-10-29.kept-for-ever-and-only-free-text-masked settled that a request and its thread are kept for ever, with free text masked once the request is done. A comment thread is a record of its own on a document, with a person's words and the replies to them. How long is it kept, and are its words masked once the request is done?
-options: [as long as its request, which is for ever, with its words and its replies masked once the request is done, as free text is on the thread (recommended); as long as its request, with nothing masked; deleted with its document]
-recommended: as long as its request, which is for ever, with its words and its replies masked once the request is done, as free text is on the thread
-default_if_no_answer: wait
+id: q.legal-comment-mentions-userid-target
+blocks: [legal-comment.l.mentions, legal-comment.f.mentions]
+ask: A comment's `mentions` hold a `userId` beside a name, and nothing says which table the id belongs to. The object declares no foreign key on it, an entry is kept when either half is filled, and the first entry becomes the thread's assignee — which is stored against the platform's own `USER` table. So one field feeds another whose target is declared, while declaring none itself. What does a mention's id name?
+options: [the platform's own user id, the same table the assignee is declared against, which is what feeding the assignee from it implies (recommended); the `OBJ_lb_member` row of the person, with the assignee then needing a translation it does not have today; whatever the caller passed, with no target promised and no check]
+recommended: the platform's own user id, the same table the assignee is declared against, which is what feeding the assignee from it implies
+default_if_no_answer: the platform's own user id, the same table the assignee is declared against, which is what feeding the assignee from it implies
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-comment-reply-author-userid-target
+blocks: [legal-comment.l.reply-author, legal-comment.f.replies]
+ask: Every reply inside a comment thread carries its own `author.userId`, in the same four-key person shape as the thread's author, and the object declares no foreign key on it. The authority test for editing a reply compares it with the signed-in user's id. What does it name?
+options: [the platform's own user id, which is what the authority test compares it with (recommended); the `OBJ_lb_member` row of the person, with the authority test then comparing two different kinds of id; whatever the caller passed, with no target promised and no check]
+recommended: the platform's own user id, which is what the authority test compares it with
+default_if_no_answer: the platform's own user id, which is what the authority test compares it with
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-comment-internal-mark
+blocks: [legal-comment.conflict.nothing-marks-a-comment-internal, legal-comment.history.activity-line, legal-comment.keep.with-request, legal-comment.f.text]
+ask: The PM settled that a stakeholder and the person who asked never see a comment or an internal note. `legal_activity` has an `internal` flag that the screen honours; `legal_comment` has nothing of the kind on any of its sixteen fields, and the activity line a comment writes leaves the flag unset too. How is a comment kept off a requester's page once anything reads the object?
+options: [a comment is never for the requester, by its kind, so no flag is needed and the read for the requester never touches the object at all (recommended); `legal_comment` gets an `internal` flag like the thread's, so one mechanism covers both and a comment could one day be shared deliberately; the boundary is the authority check alone: a comment read refuses anybody who is not on the request, and no flag is stored]
+recommended: a comment is never for the requester, by its kind, so no flag is needed and the read for the requester never touches the object at all
+default_if_no_answer: a comment is never for the requester, by its kind, so no flag is needed and the read for the requester never touches the object at all
 door: one-way
 who: the PM, Apoorva Ankit
+status: answered
+answer: none of the three as written, and the answer adds a requirement the question had not contemplated — pm:answers.md:71 "a comment is hidden from the person who asked unless they are tagged or mentioned in it; where they are mentioned they may read that comment and reply to it, and otherwise they see nothing of the thread". So a mention is an access mechanism and not only a notice: pm:answers.md:71 "it is what grants a person sight of one comment, and the thread stays legal's own by default". Carried by legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned, which sets out the three consequences — a requester read that must match on the mention list and today reads nothing, a reply path that has to resolve who is replying, and the four of eight operations that test nobody
+```
+
+```question
+id: q.legal-comment-has-no-caller
+blocks: [legal-comment.conflict.no-screen-reaches-it, legal-comment.s.open]
+ask: The backend has a full comment store and one automation with eight operations on it, and nothing in the app calls or reads any of it. Comments ride on documents, which came back into scope on 2026-10-30 under dec.2026-10-30.intake-documents-back-in without anything being said about comments. Is a comment in or out, now that the store and the operations exist and a mention is meant to let a requester read one?
+options: [out, and the book records the store as built and unreached, so nobody takes its existence for a feature (recommended); in, at small depth: the screens are built against the automation that already exists, and this page's rules become the specification for them; in, and the store is redesigned first, because what exists guards four of its eight operations and none of them against the request]
+recommended: out, and the book records the store as built and unreached, so nobody takes its existence for a feature
+default_if_no_answer: out, and the book records the store as built and unreached, so nobody takes its existence for a feature
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-comment-a-request-delete-and-its-comments
+blocks: [legal-comment.l.request, legal-comment.l.document]
+ask: The PM settled that deleting a request takes the request, its thread, its documents and their versions away for good. Comments are not in that list, and they hang on both a request and a document. What does a request delete, or a document delete, do to a comment thread?
+options: [cascade from both: a comment goes with its document, and every comment on a request goes with the request, so the delete is the erasure the keep rule says it is (recommended); cascade from the request only, with a comment on a deleted document kept because it is evidence of what was said about that version; keep them, and the thread is left pointing at a document that has gone]
+recommended: cascade from both: a comment goes with its document, and every comment on a request goes with the request, so the delete is the erasure the keep rule says it is
+default_if_no_answer: cascade from both: a comment goes with its document, and every comment on a request goes with the request, so the delete is the erasure the keep rule says it is
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: cascade from both, permanently, the recommended option — pm:answers.md:83 "they go too, and permanently: a comment goes with its document, and every comment on a request goes with the request". The reason given: pm:answers.md:83 "Comments were simply not named in the delete list before; they are in it now, so the delete is the erasure the keep rule says it is", and pm:answers.md:83 "Nothing is left hidden or orphaned behind a request that no longer exists". Carried by legal-comment.r.a-delete-takes-the-comments-with-it under dec.2026-10-28.delete-is-a-hard-delete
+```
+
+```question
+id: q.legal-comment-assignee-target
+blocks: [legal-comment.conflict.assignee-means-three-things, legal-comment.f.assignee, legal-comment.l.assignee]
+ask: The stored name `assignee` holds a platform user id on `legal_comment`, a platform user id on `legal_request` that the book marks personal and leaves a question against, and a member row of `OBJ_lb_member` on the superseded `OBJ_lb_request`. Which record stands behind it, and is a user id a personal value?
+options: [the platform's own user, on every object that uses the name, and a bare user id is not a personal value on its own (recommended); the platform's own user, and a user id counts as a personal value, so every object marks it so and an erase has to reach it; the legal team's own member row, with the platform id translated to it on write, so the book has one record for a person]
+recommended: the platform's own user, on every object that uses the name, and a bare user id is not a personal value on its own
+default_if_no_answer: the platform's own user, on every object that uses the name, and a bare user id is not a personal value on its own
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the stored objects
 status: open
 answer: none
 ```

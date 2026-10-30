@@ -22,7 +22,33 @@ old_ids: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** The composer and the requester view's answer box post through legal-activity.legal-intake-add-note. The retired posting automation still exists and is not called. Its rules are marked removed; the one the PM decided is carried on the new page.
+**`status: removed` on this page is about the composer, not about the file.**
+`LB | intake.post_activity` is on disk at saved version 1, which is the live workflow version
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25 "workflowVersion"`), and it
+still accepts the three kinds, still refuses an unknown channel, still refuses somebody who may not
+act. None of that was taken out. What happened is that the composer stopped calling it: a post now
+goes to `Legal Intake | Add Note`
+(`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), which knows two kinds
+rather than three, and the retired set stays on disk until a later ticket removes it
+(`fe:data/automationTypes.ts:35 "the Legal Intake set and LB-74 deletes them"`).
+
+So this page is the record of how posting worked, kept for the rulings on it, not a claim that the
+automation vanished. Three things on it are deliberately **not** `removed`, and each is worth knowing
+apart from the rest:
+
+- the composer's own keyboard behaviour and the requester view's send button are screen rules, and
+  both screens still work that way, so those rules stay `today`;
+- the requester view no longer reads every row of a request and hides the internal ones in the
+  browser. That was this page's rule
+  obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row, and it is gone
+  from the book rather than retired, because LB-85 closed the hole: the view resolves who is
+  asking and refuses anyone but legal, the submitter and the deal team, and both of its reads are
+  narrowed at the server, so an internal note is never sent rather than sent and hidden. The id is
+  in this page's `old_ids` for the rows that still point at it;
+- the rules marked `decided` are PM rulings about what posting owes people, and they outlive the
+  automation; each is owed a new id under `legal-activity.legal-intake-add-note`.
+
+What posts a message now is that action, under chg.2026-10-29.intake-moves-to-legal-objects.
 
 A lawyer picks one of three things to say on a request — a reply the person who asked will
 read, a comment for legal, or an internal note — types it and sends it; the person who asked
@@ -78,14 +104,14 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "cannot be posted from the composer"
-  - fe:data/intakeActions.ts:377 "Those are the only two kinds the automation knows"
+  - fe:data/intakeActions.ts:384 "Those are the only two kinds the automation knows"
 ```
 
 **Why this is removed and not re-cited: it is wrong twice over against the code that runs.** The
 composer now calls `Legal Intake | Add Note`, which knows **two** kinds and not three — comment is
 gone, and the wrapper takes `reply` or `note` only
-(`fe:data/intakeActions.ts:386 "kind: 'reply' | 'note'"`, and the composer offers just those two,
-`fe:clavia/intake/RequestPage.tsx:156 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
+(`fe:data/intakeActions.ts:393 "kind: 'reply' | 'note'"`, and the composer offers just those two,
+`fe:clavia/intake/RequestPage.tsx:191 "const SAID_KINDS = ['reply', 'note']"`). And nothing is
 refused for being an unknown kind: the run asks one question of it and treats everything that is not
 a reply as a note
 (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"`),
@@ -279,6 +305,16 @@ obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-mark
 `f.requester-view-leaks-every-request` in `prd-work/findings.md` is closed for that screen, and what
 is left of its class is the write above and every lawyer-facing read, which ask nobody anything.
 
+**Since 2026-10-29 this rule is the whole of the thread's privacy position, not one gap among
+several.** The PM dropped masking altogether (`pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"`) on the
+ground that who may reach a request is the protection
+(`pm:answers.md:36 "Who may reach a request is the protection"`) — one protection done properly rather
+than two done partly (`pm:answers.md:36 "One protection done properly rather than two done partly"`). What a
+thread row therefore keeps, and for how long, is obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever
+on the thing page. All of it is guarded by this rule and by the read half beside it, and by nothing
+else at all — and both halves are unbuilt. That is why the two findings are the most consequential
+rows in this part rather than a pair of loose ends.
+
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
 
@@ -317,8 +353,8 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks
 proofs: []
 sources:
   - fe:clavia/intake/RequesterPortal.tsx:142 "maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)"
-  - fe:data/intakeRecords.ts:866 "if (role === 'admin' || role === 'lawyer') return true"
-  - fe:data/intakeRecords.ts:817 "return false"
+  - fe:data/intakeRecords.ts:950 "if (role === 'admin' || role === 'lawyer') return true"
+  - fe:data/intakeRecords.ts:901 "return false"
   - fe:clavia/intake/RequesterPortal.tsx:85 "This request is not yours to view."
 ```
 
@@ -343,14 +379,14 @@ tests is the one on the asker's own member row, not anything the browser passes.
 **It matches on platform user id or address, and it does not reuse samePerson, which sits beside it
 and compares the same shape.** samePerson is id-exclusive: when both sides carry an id it compares
 those and never looks at the address
-(`fe:data/intakeRecords.ts:815 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
+(`fe:data/intakeRecords.ts:899 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
 right where it is used, for deciding who wrote a thread entry, because two ids there mean two actors.
 It is wrong for letting somebody in on this tenant, where one person legitimately holds two ids
-(`fe:data/intakeRecords.ts:849 "ids: a session can carry"`), so
+(`fe:data/intakeRecords.ts:933 "ids: a session can carry"`), so
 id-exclusive matching would turn the actual requester away from their own request. Matching on id
 **or** address is a widening, and it is safe because an address names one person: it is the unique key
 on the member record and unique among platform users
-(`fe:data/intakeRecords.ts:854 "identifies one human: it is"`).
+(`fe:data/intakeRecords.ts:938 "identifies one human: it is"`).
 It can let nobody new in — only the same person arriving under their other id. Two absent values are
 never a match either, so a request with no submitter recorded does not open to somebody with nothing
 recorded.
@@ -385,7 +421,7 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-read
 proofs: []
 sources:
   - fe:clavia/intake/RequesterPortal.tsx:64 "useRequestActivity(r?.id, 1, true)"
-  - fe:data/intakeRecords.ts:1281 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
+  - fe:data/intakeRecords.ts:1530 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
   - fe:clavia/intake/RequesterPortal.tsx:149 "filter((a) => a.portal === true)"
 ```
 
@@ -399,7 +435,7 @@ server applies (`fe:clavia/intake/RequesterPortal.tsx:65 "useRequestDocuments(r?
 
 **The clause asks for the mark to be exactly false, and that is deliberate rather than careless.** It
 matches how the row the screens read is built, where the requester's mark *is* the stored mark being
-exactly false (`fe:data/intakeRecords.ts:1020 "portal: row.internal === false"`), so a row whose mark
+exactly false (`fe:data/intakeRecords.ts:1244 "portal: row.internal === false"`), so a row whose mark
 is missing altogether stays back too. Asking instead for anything that is not true would widen the
 read and start sending rows the page then hides, which is the fault being closed and not a tidier
 spelling of it.
@@ -431,6 +467,34 @@ as the product's rule, and because the option the question offers beyond that, a
 own that returns only the fields and rows a requester may have, is not built. What is closed is the
 exposure; what is open is which of the four the product means.
 
+#### obj-lb-request-activity.lb-intake-post-activity.r.the-read-asks-for-marked-rows-only · The server decides what the requester may see, not the browser
+**When** the requester view reads a request's thread, **the system shall** ask the server for the rows marked for the requester and no others, so a row that is not marked never leaves the server.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.the-read-asks-for-marked-rows-only
+ears: event
+uses: [obj-lb-request-activity.f.portal, obj-lb-request-activity.c.requester-may-see]
+cases: [outside, who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.the-read-asks-for-marked-rows-only]
+proofs: []
+sources:
+  - pm:answers.md:37 "asks the server for marked rows only"
+  - pm:answers.md:37 "the browser filter stops being the protection"
+```
+
+This is the rule that closes `f.requester-view-leaks-every-request`. Until it is built the row above,
+obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row, is what runs, and
+the words of an internal note are in the response before anything drops them.
+
+**With masking dropped, this rule and obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post are the whole
+privacy position of the thread between them** — one on the read, one on the write. Nothing in a row
+is masked, nothing is erased, and every row is kept for ever, so there is no second line of defence
+behind these two. Both are decided and neither is built.
+
 #### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number was read and then added to, so two posts could collide — superseded
 **When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment named ticket LB-52 as the open fix; nothing that ran named it, so the ticket was the comment's word, not the code's. What made the collision harmless here and not elsewhere was the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which was not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
 
@@ -454,7 +518,7 @@ sources:
 **Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
 no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
 platform id as its key and composes nothing
-(`fe:data/intakeRecords.ts:1001 "activity_key: row.id"`). That the allocation itself is gone is not an
+(`fe:data/intakeRecords.ts:1225 "activity_key: row.id"`). That the allocation itself is gone is not an
 absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
 sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
 the same words on `LB | review.decide_clause`
@@ -468,6 +532,53 @@ What orders the timeline instead is the clock and the row id, which is
 obj-lb-request-activity.r.ordered-by-seq's own supersession — read it there. The question stays open
 on this page as the record of what was asked; **nobody should answer it against the new layer**,
 where the mechanism it offers (a unique index on request and order number) has nothing to index.
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.the-store-issues-the-order-number · The store issues the number, so two posts can never share one
+**When** a row is written, **the system shall** take its order number from a counter the store keeps, so two posts landing together are given different numbers and the order of a thread can be proved.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.the-store-issues-the-order-number
+ears: event
+uses: [obj-lb-request-activity.f.seq]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.the-store-issues-the-order-number]
+proofs: []
+sources:
+  - pm:answers.md:47 "the number is taken from a counter the store keeps"
+  - pm:answers.md:47 "so two writes can never share one"
+```
+
+This is the PM's answer to the collision the row above records, and it closes LB-52 by making the
+race impossible rather than by catching it. Note what the PM kept and what was handed over: **the
+order number is a product decision**, because it is what lets a legal thread prove what was said in
+what order, while the **shape** of the primary key was given to the developers
+(obj-lb-request-activity.r.key-is-built-three-ways). The two were one mechanism in the book and are
+two decisions now.
+
+**This ruling is history, and nothing carries it forward, because the thing it is about does not
+exist on the record Intake writes now.** It was given about `seq`, the order number this retired
+record kept, and the counter it asks for is a counter for that number. `legal_activity` declares no
+order number at all: the whole of its order is the clock and the row's own handle, there is no column
+a counter could fill, and no automation on disk keeps one. So there is no successor rule to write and
+no page to write it on — the answer has become moot rather than been dropped, and that is the
+difference a reader meeting `pm:answers.md:47` needs to be able to tell.
+
+**The same person settled the new order the same day, the other way.** On 2026-10-29 the PM also
+answered that ordering a thread by time and then by row id is enough and that no field needs to
+record write order, accepting in terms that two entries landing in the same millisecond may read the
+wrong way round (`pm:answers.md:31 "no field needs to record write order"`). That is
+dec.2026-10-29.thread-order-is-time-then-row-id, carried by
+legal-activity.r.ordered-by-time-then-row-id on the live record. So the product requirement this
+ruling served — proving what was said in what order — was not abandoned when the counter went: it
+was re-answered with a weaker promise, knowingly, and the weaker promise is where it now lives.
+
+What did travel from the answer above is its other half, and it travelled under an id of its own.
+The product's one requirement, that neither of two simultaneous writes is lost, is now
+legal-activity.r.two-writes-never-lose-one-anothers-row, which quotes `pm:answers.md:46`.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
 **When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
@@ -485,8 +596,31 @@ examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outwa
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:27 "Sends nothing outward."
-  - fe:clavia/intake/RequesterPortal.tsx:228 "Or reply to the"
+  - fe:clavia/intake/RequesterPortal.tsx:237 "Or reply to the"
 ```
+
+#### obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread · A reply is sent back to where the person asked; a comment and a note never are
+**When** a reply is posted on a request, **the system shall** send it back to the thread the person asked in, and **shall** send nothing outward for a comment or an internal note.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread
+ears: event
+uses: [obj-lb-request-activity.f.portal, obj-lb-request-activity.f.via]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.a-reply-goes-back-to-the-thread]
+proofs: []
+sources:
+  - pm:answers.md:67 "a reply is sent back to the original thread the person asked in"
+  - pm:answers.md:67 "a comment and an internal note never are"
+```
+
+The row above, obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward, is what runs: nothing leaves the app at all. Two
+things this rule needs that the thread does not have yet — the channel a row came in on, which
+nothing writes (obj-lb-request-activity.f.via), and a connector to send through, which is part-9.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-posts-a-reply · From the requester view, the only thing postable is a reply
 **When** the person who asked sends an answer from their own view of the request, **the system shall** post it as a reply, which is the one kind that view ever asks for, so a requester can never leave a comment or an internal note.
@@ -513,6 +647,25 @@ still asks for a reply and for nothing else, now through `Legal Intake | Add Not
 for the requester (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"`),
 so a requester still cannot post anything the requester cannot then read.
 
+#### obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row · A failed stamp never takes a post back
+**If** the run writes the activity row and then fails to stamp the request as updated, **then the system shall** keep the row and retry the stamp, and **shall** never remove a row somebody wrote because a timestamp failed.
+
+```rule
+id: obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row
+ears: unwanted
+uses: [obj-lb-request-activity.f.activity-key, obj-lb-request.f.updated-at]
+cases: [part-done]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [obj-lb-request-activity.lb-intake-post-activity.x.a-half-written-run-keeps-the-row]
+proofs: []
+sources:
+  - pm:answers.md:45 "the row stands and the stamp is retried"
+  - pm:answers.md:45 "nothing a person wrote is taken back out because a timestamp failed"
+```
+
 #### obj-lb-request-activity.lb-intake-post-activity.r.enter-posts-it · In the request composer, Enter posts and Shift with Enter adds a line
 **While** the request composer's box has what someone is typing, **when** Enter is pressed without Shift, **the system shall** post it there and then, and with Shift held **shall** add a line instead.
 
@@ -528,8 +681,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.enter-posts-it]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1054 "if (e.key === 'Enter' && !e.shiftKey) {"
-  - fe:clavia/intake/RequestPage.tsx:1060 "disabled={!note.trim() || posting"
+  - fe:clavia/intake/RequestPage.tsx:1580 "if (e.key === 'Enter' && !e.shiftKey) {"
+  - fe:clavia/intake/RequestPage.tsx:1586 "disabled={!note.trim() || posting"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button · In the requester view, only the button sends
@@ -547,30 +700,42 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-box-needs-the-button]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:226 "onChange={(e) => setAnswer(e.target.value)}"
-  - fe:clavia/intake/RequesterPortal.tsx:229 "disabled={!answer.trim() || isPending}"
+  - fe:clavia/intake/RequesterPortal.tsx:235 "onChange={(e) => setAnswer(e.target.value)}"
+  - fe:clavia/intake/RequesterPortal.tsx:238 "disabled={!answer.trim() || isPending}"
   - fe:clavia/intake/RequesterPortal.tsx:163 "if (!body || posting) return"
 ```
 
-#### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague in a note is not settled
-**If** someone names a colleague in the words they type, **then the system shall** do what q.obj-lb-request-activity-mentions decides. Today there is nothing to name them with: the box is a plain text area, the typed words are stored as written, and nobody is told.
+#### obj-lb-request-activity.lb-intake-post-activity.r.mentions · Naming a colleague offers the team, stores the name, and tells them
+**When** someone writes a post and names a colleague, **the system shall** offer the legal team and the deal team to pick from, store the name in the words as written, and tell the person named.
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.mentions
-ears: unwanted
+ears: event
 uses: [obj-lb-request-activity.f.message-body]
-cases: []
+cases: [outside]
 states: []
-status: removed
-decision: none
-questions: [q.obj-lb-request-activity-mentions]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.mentions]
 proofs: []
 sources:
+  - pm:answers.md:69 "the box offers the legal team and the deal team to pick from"
+  - pm:answers.md:69 "the name is stored, and the person named is told"
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:1052 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/RequestPage.tsx:1578 "onChange={(e) => setNote(e.target.value)}"
 ```
+
+Nothing of this is built. The live box is a plain text area with no picker and no notification
+(`fe:clavia/intake/RequestPage.tsx:1578 "onChange={(e) => setNote(e.target.value)}"`), and the only
+working version of it is the prototype's own comment box, which offers the names and stores them but
+tells nobody (`proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"`).
+Telling the person named is the half that exists nowhere yet. **Telling somebody is an outside
+effect**, so it is the first thing on this page that reaches beyond the store, and it lands on a
+thread whose rows are kept whole and for ever: a name picked into a message body is stored in free
+text that no operation can find, exactly as
+obj-lb-request-activity.conflict.what-names-people records for the description line.
 
 ## 3. Examples
 
@@ -821,14 +986,77 @@ proof: none
 ```example
 id: obj-lb-request-activity.lb-intake-post-activity.x.mentions
 rules: [obj-lb-request-activity.lb-intake-post-activity.r.mentions]
-case: n/a: not settled; see q.obj-lb-request-activity-mentions
+case: outside
 states: []
 given:
-  - Ana has RQ-1052 open with Internal note picked
-when: Ana types "@Ben can you look at clause 7" and sends it
+  - Ana has RQ-1052 open with Internal note picked, and Ben is on the deal team
+when: Ana types an at sign, picks Ben from the list the box offers, finishes "can you look at clause 7" and sends it
 then:
-  - not settled; see q.obj-lb-request-activity-mentions
-  - today the row holds the text as typed, including the at sign, and Ben is told nothing
+  - the note is stored with Ben's name in the words, as written
+  - Ben is told that Ana named him on RQ-1052
+  - none of this happens today: the box offers no list, so Ana types the name herself and Ben is told nothing
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.the-read-asks-for-marked-rows-only
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.the-read-asks-for-marked-rows-only]
+case: who-may
+states: []
+given:
+  - RQ-1052 has one reply and one internal note on it
+  - Roger submitted RQ-1052 and opens its requester view
+when: the page loads
+then:
+  - the read comes back with the reply alone
+  - the note's words are never sent to Roger's browser, so there is nothing for a filter to drop
+  - before LB-85 the read came back with both rows and the browser dropped one, which was obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.a-reply-goes-back-to-the-thread
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread]
+case: outside
+states: []
+given:
+  - RQ-1052 came in on Outlook, in a thread Roger started
+when: Ana posts a reply, then a comment, then an internal note
+then:
+  - the reply lands in Roger's Outlook thread
+  - nothing is sent for the comment or the note
+  - today none of the three sends anything, and Roger learns of the reply only by opening his own view
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.a-half-written-run-keeps-the-row
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row]
+case: part-done
+states: []
+given:
+  - Ana posts a comment on RQ-1052 and the activity row is written
+when: the stamp of the request's updated moment fails
+then:
+  - Ana's comment is on the thread and stays there
+  - the stamp is retried until it lands
+  - the thread is never left short of a post somebody wrote
+proof: none
+```
+
+```example
+id: obj-lb-request-activity.lb-intake-post-activity.x.the-store-issues-the-order-number
+rules: [obj-lb-request-activity.lb-intake-post-activity.r.the-store-issues-the-order-number]
+case: same-time
+states: []
+given:
+  - RQ-1052's thread has seven rows
+  - Ana and Ben both have RQ-1052 open
+when: Ana and Ben each press send in the same instant
+then:
+  - the two rows are given two different numbers, 8 and 9
+  - the order of the thread can be read off the numbers alone
+  - today both would be given 8 and the clock would have to break the tie
 proof: none
 ```
 
@@ -849,7 +1077,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 | obj-lb-request-activity.lb-intake-post-activity.k.outside | outside | obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward |
 | obj-lb-request-activity.lb-intake-post-activity.k.who-may | who-may | obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post |
 | obj-lb-request-activity.lb-intake-post-activity.k.time | time | obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row |
-| obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | q.obj-lb-request-activity-half-written |
+| obj-lb-request-activity.lb-intake-post-activity.k.part-done | part-done | obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row |
 | obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-activity-input-while-a-call-runs |
 
 ## 7. Screen text that must match
@@ -871,7 +1099,7 @@ None: no reach row names this thing, and nothing waits inside an activity row. A
 ```question
 id: q.obj-lb-request-activity-who-may-post
 blocks: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post, obj-lb-request-activity.lb-intake-post-activity.k.who-may]
-ask: The automation that posts on a request never reads the request, so it cannot ask who is acting on it. Its only question before writing is whether there are any words. The automation it replaced did resolve the actor and refuse, so the re-point widened who may write to a thread — anybody signed in can post on any request whose id they have, and the thread is where legal talks to itself. Who may post on a request?
+ask: The automation that posts on a request never reads the request, so it cannot ask who is acting on it. Its only question before writing is whether there are any words. The automation it replaced did resolve the actor and refuse, so the re-point widened who may write to a thread — anybody signed in can post on any request whose id they have, and the thread is where legal talks to itself. Who may post on a request? Answering this is no longer one safeguard among several: on 2026-10-29 the PM dropped masking altogether and made who may reach a request the only protection there is (`pm:answers.md:36 "Who may reach a request is the protection"`), so a thread kept whole and for ever has nothing between it and anybody who can guess a request number except the answer to this question and its read half, f.requester-view-leaks-every-request. Both are unbuilt.
 options: [only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused; anybody signed in to the workspace may post on any request, which is what the code does today; legal may post on any request, and the person who asked may post only on their own, with the deal team left out; only the person a request is assigned to, and legal admins, may post, so a requester answers through their own view alone]
 recommended: only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused
 default_if_no_answer: only the people on a request may post to it — the person who asked, the person it is assigned to, the deal team and legal — and anybody else is refused
@@ -890,8 +1118,8 @@ recommended: the read for the requester view asks the server for marked rows onl
 default_if_no_answer: the read for the requester view asks the server for marked rows only, so an unmarked row never leaves the server
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the app's reads
-status: open
-answer: none
+status: answered
+answer: the read asks the server for marked rows only, so an unmarked row never leaves the server, and the browser filter stops being the protection (pm:answers.md:37 "asks the server for marked rows only")
 ```
 
 ```question
@@ -903,8 +1131,8 @@ recommended: a unique index on request and order number, so the second write is 
 default_if_no_answer: a unique index on request and order number, so the second write is refused and tried again with the next number
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns LB-52
-status: open
-answer: none
+status: answered
+answer: the store issues the number, so two writes can never share one (pm:answers.md:47 "the number is taken from a counter the store keeps")
 ```
 
 ```question
@@ -916,8 +1144,8 @@ recommended: yes: a reply is sent back to the original thread, and a comment and
 default_if_no_answer: yes: a reply is sent back to the original thread, and a comment and a note never are
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: yes: a reply goes back to the thread the person asked in, and a comment and a note never do (pm:answers.md:67 "a reply is sent back to the original thread the person asked in")
 ```
 
 ```question
@@ -929,8 +1157,8 @@ recommended: the box offers the legal team and the deal team to pick from, the n
 default_if_no_answer: the box offers the legal team and the deal team to pick from, the name is stored in the words, and the person named is told, as the prototype's own comment box does
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: built in full: the box offers the legal team and the deal team, the name is stored, and the person named is told (pm:answers.md:69 "the name is stored, and the person named is told")
 ```
 
 ```question
@@ -942,8 +1170,8 @@ recommended: the row stands and the stamp is retried, because a post that is on 
 default_if_no_answer: the row stands and the stamp is retried, because a post that is on the timeline is the thing that matters
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the automations
-status: open
-answer: none
+status: answered
+answer: the row stands and the stamp is retried (pm:answers.md:45 "the row stands and the stamp is retried")
 ```
 
 

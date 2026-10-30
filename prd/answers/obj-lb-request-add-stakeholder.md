@@ -20,7 +20,14 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 ## 1. What it does
 
-**Superseded: not what Intake does now.** The Deal Team tab's Add and Remove call legal-activity.legal-intake-change-deal-team, which keeps each person as an entry on the request. This page and its rules, marked removed, record how the target looked against the old record.
+**Superseded: not what Intake does now.** The old record is untouched on disk and so are its runs; what moved is the caller. The Deal Team tab's Add and Remove now call legal-activity.legal-intake-change-deal-team, which keeps each person as an entry on the request. This page and its rules, marked removed, record how the target looked against the old record.
+
+**The live record answers both of this page's loose ends, and its rule comes first.** The PM settled
+on 2026-10-30 that this same control is what Follow means, and that the deal-team list on the record
+Intake keeps now is where the person is written — legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both
+and legal-request.f.deal-team. So the thing this page was written to ask has been answered on another
+page, and what follows is the 2026-10-28 reading of the control against the retired record, kept for
+its history.
 
 dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
 one per person per request, carrying the part the person plays, in the same record that holds a follower under
@@ -33,12 +40,12 @@ reads: a stakeholder takes part as freely as the person who asked, and on the sa
 the requester's side, and nothing else. A comment and an internal note stay invisible to them, so
 duty.intake-note-never-reaches-requester holds for a stakeholder exactly as it holds for a requester, with no
 qualification. What the answer grants is freedom of participation, not breadth of sight. That grant still
-carries a prerequisite, and it is not a small one. The page a stakeholder would
-take part on is the requester view, and that page has no authority check at all: its route sits outside the
-shell and its activity read filters on the request alone, so a request number is already enough to read every
-row on it. Sending a third kind of person to that page widens who reaches it, so the boundary has to be
-closed first; q.obj-lb-request-stakeholder-boundary-first asks in what order. That the grant is narrow does
-not make the page safe: the leak is that anybody with a request number reads every row already. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab is now that: it lists the owner and the person who asked, read from fields the request already has, and under them the deal team the request itself keeps, each with the title they hold and the side they are on; below the list are a picker, a title box, a Business-or-Legal choice and an Add, and each deal-team row carries a Remove. So the question this page was written to ask — where a stakeholder is stored — has been answered twice over, once by the PM and once by the code, and the two answers do not match: the PM chose a record of its own and the code uses a list on the request. q.obj-lb-request-person-rows-are-arrays is where that was settled, in the code's favour.
+carries a prerequisite, and it was not a small one. The page a stakeholder would
+take part on is the requester view, and when this page was written that page had no authority check at all:
+its route sat outside the shell and its activity read filtered on the request alone, so a request number was
+enough to read every row on it. Sending a third kind of person to that page widens who reaches it, so the
+boundary had to be
+closed first, and q.obj-lb-request-stakeholder-boundary-first settled that it is: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it, so no new person is put on an ungated page. **That order was kept, and it is written up elsewhere.** LB-85 shut the view before this control shipped, so the leak this paragraph warned about is closed and a request number alone no longer reads anything; obj-lb-request-activity.lb-intake-post-activity.r.the-read-asks-for-marked-rows-only is where that is set out, and legal-request is where it now lives. The walkthrough showed a Deal Team tab listing the people involved with Add a stakeholder under it. The live tab is now that: it lists the owner and the person who asked, read from fields the request already has, and under them the deal team the request itself keeps, each with the title they hold and the side they are on; below the list are a picker, a title box, a Business-or-Legal choice and an Add, and each deal-team row carries a Remove. So the question this page was written to ask — where a stakeholder is stored — has been answered twice over, once by the PM and once by the code, and the two answers do not match: the PM chose a record of its own and the code uses a list on the request. q.obj-lb-request-person-rows-are-arrays is where that was settled, in the code's favour.
 
 (from [part-4-requests/obj-lb-request/add-stakeholder.md](../part-4-requests/obj-lb-request/add-stakeholder.md))
 
@@ -99,7 +106,7 @@ None.
 ## 10. Open questions on the way
 
 - [q.intake-stakeholder-store](../part-4-requests/obj-lb-request/add-stakeholder.md) (one-way door, answered): Where is a stakeholder stored? The request record has no stakeholder field and no list of people, and its own description already calls the deal team a child object that does not exist. Whatever is chosen here decides what every reader of the Deal Team tab joins to, so it is hard to undo once requests carry data in it. Two things to weigh beside the options. q.obj-lb-request-follow-per-person was the other one-way door on this thing, and its own recommended option minted the same shape of record — one row per person per request — so one record with a column for the part a person plays could answer both doors at once, and the two were put to the PM together. And option 3 would unwind dec.2026-10-28.prototype-is-the-target, which named Add a stakeholder in its own question and chose to make every such control a target; that decision leaves the door open for a control that turns out to have been a sketch nobody asked for, so option 3 is allowed, but taking it reverses an agreed choice rather than merely declining a new one. If no answer: wait.
-- [q.obj-lb-request-stakeholder-boundary-first](../part-4-requests/obj-lb-request/add-stakeholder.md) (two-way door, open): A stakeholder is to take part in the conversation freely, and the page they would take part on is the requester view, which has no authority check of its own: its route sits outside the shell and its activity read filters on the request alone, so anybody holding a request number already sees every row. Granting a third kind of person a seat there widens who reaches that page. Must the boundary be fixed before a stakeholder is given one? If no answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it.
+- [q.obj-lb-request-stakeholder-boundary-first](../part-4-requests/obj-lb-request/add-stakeholder.md) (two-way door, answered): A stakeholder is to take part in the conversation freely, and the page they would take part on is the requester view, which has no authority check of its own: its route sits outside the shell and its activity read filters on the request alone, so anybody holding a request number already sees every row. Granting a third kind of person a seat there widens who reaches that page. Must the boundary be fixed before a stakeholder is given one? If no answer: yes: the requester view resolves who is asking and refuses a stranger before any stakeholder is given a seat on it.
 - [q.obj-lb-request-stakeholder-may-read](../part-4-requests/obj-lb-request/add-stakeholder.md) (two-way door, answered): What may a stakeholder do? Today a requester may touch only a request they submitted, and a stakeholder is neither the submitter nor a lawyer, so adding one has to widen who may read a request. If no answer: read the request and its replies, and nothing more.
 
 See also: [the obj-lb-request page](../part-4-requests/obj-lb-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
