@@ -386,6 +386,17 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     navigate(route)
     openPlaybook(pb.id, { route })
   }
+  // What the Playbooks list's row menu asked for on the way in: Edit with Chat or Rename,
+  // done once, as this header's own buttons do them
+  const location = useLocation()
+  const then = (location.state as { then?: 'edit' | 'rename' } | null)?.then
+  useEffect(() => {
+    if (!then) return
+    navigate(location.pathname, { replace: true, state: null })
+    if (then === 'edit') editWithChat()
+    else setRenaming(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [then])
   const toggleFull = () => {
     if (!expanded) return setExpanded(true)
     if (open.fromList) return editWithChat()
@@ -480,7 +491,36 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
   const titleMenu: MenuEntry[] = [
     { label: 'Rename', icon: 'rename', run: () => setRenaming(true) },
-    { label: 'Version history', icon: 'files', run: () => setTimeout(() => setPop({ kind: 'ver', anchor: document.querySelector('.deck-title-btn') as HTMLElement })) },
+    // The reference's Versions cascade (artifacts.js titleMenu): oldest first, each a number
+    // and a date, the one on screen marked. Who made it is left off, as the reference does:
+    // it is the same answer on nearly every row.
+    {
+      label: 'Versions',
+      icon: 'files',
+      run: () => {},
+      sub: (closeAll) =>
+        versions.length === 0 ? (
+          <p className="ver-none">No versions yet. Publishing this playbook takes the first one.</p>
+        ) : (
+          versions.map((v, i) => (
+            <button
+              key={i}
+              className={`ver-row${i === current ? ' is-on' : ''}`}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeAll()
+                setVersion(i === versions.length - 1 ? null : i)
+              }}
+            >
+              <span className="ver-row-tag">v{v.number ?? i + 1}</span>
+              <span className="ver-row-main">
+                <span className="ver-row-when">{v.when}</span>
+              </span>
+            </button>
+          ))
+        ),
+    },
     { rule: true },
     { label: 'Delete', icon: 'trash', danger: true, run: () => void onDelete() },
   ]
@@ -535,11 +575,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               Saving…
             </span>
           )}
-          {/* In both layouts, including the full-screen one the Playbooks list
-              opens. It used to be `!full`, which left the whole list route with
-              no way to the history at all: the only other way in is the name's
-              menu, two clicks deep behind a name that is also the rename field,
-              and nothing on screen said the versions were there. */}
+          {/* Beside a conversation only, as the reference has it (artifacts.js: `full ? null
+              : vBtn`). On the full page the versions are the name menu's Versions cascade,
+              which opens under the pointer, so they are one hover away, not two clicks. */}
+          {!full && (
           <button
             className="ver-btn"
             type="button"
@@ -553,6 +592,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             <span className="ver-tag">v{versions[current]?.number ?? pb.version}</span>
             <span className="caret" aria-hidden="true" />
           </button>
+          )}
           <button
             className="xp-btn xp-publish"
             type="button"

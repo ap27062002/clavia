@@ -29,7 +29,7 @@ import {
 } from '@/data'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
-import { dayOf } from '@/clavia/playbooks/playbookModel'
+import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
 
 /** A row as the table reads it: the stored row plus what had to be looked up. */
@@ -129,7 +129,8 @@ export default function PlaybooksListScreen() {
         key: 'updated',
         label: 'Last updated',
         cellClass: 'pb-td-when',
-        render: (p) => dayOf(p.updated_at),
+        // the reference's pbWhen: "Today, 16:40", "Yesterday, 09:12", else "24 Sept"
+        render: (p) => (p.updated_at ? whenOf(p.updated_at) : ''),
         sortValue: (p) => p.updated_at ?? 0,
       },
     ],
@@ -237,14 +238,20 @@ export default function PlaybooksListScreen() {
       defaultSort={{ key: 'updated', dir: -1 }}
       rowHref={(p) => `/playbooks/${p.playbook_key}`}
       emptyLabel={emptyLabel}
+      // The reference's menu (playbooks.js pbMenu): View, Edit with Chat, Rename, Duplicate,
+      // then Delete below a rule, each with its glyph. Edit with Chat and Rename open the
+      // playbook and ask its panel to do what its own header does (see `PlaybookArtifact`).
+      // Archive stays, which the reference does not have. The reference's Share is not here:
+      // it opens a sharing dialog that sets who may see a playbook, which nothing here decides.
       rowMenu={(row) => [
-        { label: 'View', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`) },
-        { label: 'Edit', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`) },
-        { label: 'Duplicate', onSelect: (r) => void onDuplicate(r) },
+        { label: 'View', icon: 'look', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`) },
+        { label: 'Edit with Chat', icon: 'rename', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`, { state: { then: 'edit' } }) },
+        { label: 'Rename', icon: 'retitle', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`, { state: { then: 'rename' } }) },
+        { label: 'Duplicate', icon: 'copy', onSelect: (r) => void onDuplicate(r) },
         ...(row.status === 'archived'
-          ? [{ label: 'Restore to drafts', onSelect: (r: Row) => void onArchive(r, 'unarchive') }]
-          : [{ label: 'Archive', onSelect: (r: Row) => void onArchive(r, 'archive') }]),
-        { label: 'Delete', onSelect: (r) => void onDelete(r), danger: true, separator: true },
+          ? [{ label: 'Restore to drafts', icon: 'retry' as const, onSelect: (r: Row) => void onArchive(r, 'unarchive') }]
+          : [{ label: 'Archive', icon: 'archive' as const, onSelect: (r: Row) => void onArchive(r, 'archive') }]),
+        { label: 'Delete', icon: 'trash', onSelect: (r) => void onDelete(r), danger: true, separator: true },
       ]}
     >
       <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />

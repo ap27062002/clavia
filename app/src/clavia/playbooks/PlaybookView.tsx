@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { MAX_FALLBACKS } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import PopMenu from '@/clavia/chat/PopMenu'
+import { WaysMenu } from '@/clavia/shared/Menus'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import {
@@ -23,6 +23,21 @@ import {
 } from '@/components/ui/alert-dialog'
 
 /* ── marks and glyphs, from the reference ── */
+/* PBV_ADD_CLAUSE and PBV_ADD_SECTION (playbook-view.js) */
+const ADD_CLAUSE_IC = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2.5" y="3" width="11" height="10" rx="2" />
+    <path d="M5.3 6.4h5.4M5.3 9.4h3.2" />
+  </svg>
+)
+const ADD_SECTION_IC = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2.5 4h11" />
+    <rect x="2.5" y="7" width="11" height="2.6" rx="1" />
+    <rect x="2.5" y="11.4" width="11" height="2.6" rx="1" />
+  </svg>
+)
+
 const TRI = 'M8 11.6c-.25 0-.5-.13-.63-.36L4.6 6.5c-.28-.5.08-1.1.64-1.1h5.52c.56 0 .92.6.64 1.1l-2.77 4.74c-.13.23-.38.36-.63.36z'
 type PosKind = 'preferred' | 'walkaway' | 'fallback'
 function Mark({ k }: { k: PosKind }) {
@@ -835,14 +850,18 @@ export default function PlaybookView({
         {G.panel}
       </button>
 
+      {/* the reference's small ways menu (playbook-view.js pbWaysMenu, `small: true`), each
+          way with its own mark: a card for a clause, stacked bars for a section */}
       {addMenu && (
-        <PopMenu
+        <WaysMenu
+          small
           anchor={addMenu}
           onClose={() => setAddMenu(null)}
-          items={[
-            { label: 'Add New Clause', run: () => addClause(cur.sec) },
-            { label: 'Add New Section', run: addSection },
+          ways={[
+            { key: 'clause', name: 'Add New Clause', icon: ADD_CLAUSE_IC },
+            { key: 'section', name: 'Add New Section', icon: ADD_SECTION_IC },
           ]}
+          onPick={(k) => (k === 'clause' ? addClause(cur.sec) : addSection())}
         />
       )}
 
