@@ -82,8 +82,8 @@ export interface ListTableProps<T> {
    * the page already on screen.
    */
   onQuery?: (query: string) => void
-  /** What the search box starts with, when the caller keeps the search (in the address). */
-  initialQuery?: string
+  /** The search box's text, when the caller keeps it (with `onQuery`, it is then controlled). */
+  searchValue?: string
   /** Below the table: a live list's pager. */
   footer?: ReactNode
   /**
@@ -229,7 +229,7 @@ export function ListTable<T>({
   loading = false,
   errorLabel,
   onQuery,
-  initialQuery,
+  searchValue,
   footer,
   tab: tabProp,
   onTabChange,
@@ -242,7 +242,7 @@ export function ListTable<T>({
   // controlled when the page passes a tab, so its read and the underline agree
   const tab = tabProp ?? ownTab
   const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
-  const [query, setQuery] = useState(initialQuery ?? '')
+  const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
 
   const rows = useMemo(() => {
@@ -316,7 +316,7 @@ export function ListTable<T>({
               type="search"
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              value={query}
+              value={searchValue ?? query}
               onChange={(e) => {
                 setQuery(e.target.value)
                 onQuery?.(e.target.value)

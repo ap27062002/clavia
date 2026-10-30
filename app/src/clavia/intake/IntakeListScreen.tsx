@@ -8,7 +8,7 @@
 // never repeats or skips a row between pages. Deriving a filter's choices from the rows
 // on screen — which is what the seeded version did — would offer only the values that
 // happen to be on page one.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { readListUrl, writeListUrl, type ListUrlState } from './intakeUrl'
 import {
@@ -141,25 +141,39 @@ export default function IntakeListScreen() {
   const { view, picked, page, q: query } = listState
   // Any change to what is asked for goes back to the first page in the SAME write, so a
   // narrower filter cannot land the list on a page that no longer exists.
-  const setList = (patch: Partial<ListUrlState<RequestView>>, replace = false) =>
+  // A patch, or a function of the address AS IT IS NOW: a change computed from the render's
+  // copy could drop another change landing in the same tick.
+  type ListPatch = Partial<ListUrlState<RequestView>>
+  const setList = (patch: ListPatch | ((now: ListUrlState<RequestView>) => ListPatch), replace = false) =>
     setParams(
       (p) => {
         const now = readListUrl(p, VIEW_KEYS, 'open')
-        const asks = 'view' in patch || 'picked' in patch || 'q' in patch
-        return writeListUrl(p, { ...now, ...(asks ? { page: 0 } : {}), ...patch }, 'open')
+        const change = typeof patch === 'function' ? patch(now) : patch
+        const asks = 'view' in change || 'picked' in change || 'q' in change
+        return writeListUrl(p, { ...now, ...(asks ? { page: 0 } : {}), ...change }, 'open')
       },
       { replace },
     )
   const setView = (v: RequestView) => setList({ view: v })
   const setPicked = (next: Record<FilterKey, string[]> | ((p: Record<FilterKey, string[]>) => Record<FilterKey, string[]>)) =>
-    setList({ picked: typeof next === 'function' ? next(picked) : next })
-  const setPage = (next: number | ((p: number) => number)) => setList({ page: typeof next === 'function' ? next(page) : next })
+    setList((now) => ({ picked: typeof next === 'function' ? next(now.picked) : next }))
+  const setPage = (next: number | ((p: number) => number)) =>
+    setList((now) => ({ page: typeof next === 'function' ? next(now.page) : next }))
   // What is typed, and what has been SENT. The search box reads the server, so the two
   // are kept apart and the read waits for a pause in typing — otherwise every keystroke
   // is its own request. Typing replaces the address rather than adding a history entry.
   const [typed, setTyped] = useState(query)
+  // The box follows the address when the address moves on its own (Back, Forward, a link),
+  // and never when it is only catching up with what was typed here.
+  const sent = useRef(query)
+  if (query !== sent.current) {
+    sent.current = query
+    if (typed !== query) setTyped(query)
+  }
   const setQuery = (q: string) => {
-    if (q !== query) setList({ q }, true)
+    if (q === query) return
+    sent.current = q
+    setList({ q }, true)
   }
   const [pop, setPop] = useState<{ key: string; anchor: HTMLElement } | null>(null)
   const closePop = () => setPop(null)
@@ -426,7 +440,7 @@ export default function IntakeListScreen() {
         cols="minmax(76px, 1fr) minmax(190px, 2.2fr) minmax(116px, 1fr) minmax(92px, 1fr) minmax(116px, 1fr) minmax(76px, 1fr) minmax(76px, 1fr) minmax(80px, 1fr) 28px"
         searchPlaceholder="Search intake"
         onQuery={setTyped}
-        initialQuery={query}
+        searchValue={typed}
         searchText={(r) => `${r.request_key} ${r.title ?? ''}`}
         rowHref={(r) => `/intake/${r.request_key}`}
         loading={loading}
