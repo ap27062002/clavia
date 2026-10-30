@@ -428,15 +428,19 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
    */
   const onDelete = () => {
     if (working) return
+    const { fromList, route } = open
     deleteWithUndo({
       key: pb.id,
       name: pb.name,
       archive,
       refresh,
-      onUndo: () => navigate('/playbooks'),
+      // back to where it was: its page over the list, or docked beside the chat
+      onUndo: () => {
+        if (fromList) navigate(`/playbooks/${pb.id}`)
+        else openPlaybook(pb.id, { route })
+      },
     })
-    close()
-    navigate('/playbooks')
+    doClose()
   }
 
   const onRestore = async () => {

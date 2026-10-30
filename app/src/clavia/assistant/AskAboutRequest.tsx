@@ -31,7 +31,6 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 
-
 /** Every state of this screen is drawn in the same frame, so it does not jump on submit. */
 const Frame = ({ children }: { children: ReactNode }) => (
   <div className="flex h-full min-h-0 flex-col">{children}</div>
@@ -49,7 +48,6 @@ const Column = ({ children }: { children: ReactNode }) => (
   <div className="mx-auto w-full max-w-[640px] px-8 py-10">{children}</div>
 )
 
-
 /**
  * Sends the question once, as the person, the moment the chat can take it.
  *
@@ -58,7 +56,7 @@ const Column = ({ children }: { children: ReactNode }) => (
  * is the sign it has, so the question goes once, after that — never on a timer that could
  * send it twice.
  */
-export function AskOnce({
+function AskOnce({
   question,
   host,
   onStarted,
@@ -109,7 +107,7 @@ export function AskOnce({
  * slot of OUR own appended to it — never a change to the copilot's own nodes, which its
  * React owns — and the quill is portalled into that slot. The letter is hidden in CSS.
  */
-export function ClaviaAvatars({ root }: { root: RefObject<HTMLDivElement | null> }) {
+function ClaviaAvatars({ root }: { root: RefObject<HTMLDivElement | null> }) {
   const [slots, setSlots] = useState<HTMLElement[]>([])
   useEffect(() => {
     const el = root.current

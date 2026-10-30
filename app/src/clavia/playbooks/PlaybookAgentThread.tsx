@@ -115,6 +115,23 @@ export function playbookForAgent(pb: Pick<Playbook, 'name' | 'clauses'>): string
   return out.join('\n')
 }
 
+/** The conversation a playbook was last worked in, kept per browser so a reopen reads none. */
+const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`
+function knownCase(playbookKey: string) {
+  try {
+    return localStorage.getItem(CASE_KEY(playbookKey)) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+function rememberCase(playbookKey: string, caseId: string) {
+  try {
+    localStorage.setItem(CASE_KEY(playbookKey), caseId)
+  } catch {
+    // storage blocked: the next open looks it up again
+  }
+}
+
 export default function PlaybookAgentThread({ playbookKey }: { playbookKey: string }) {
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
@@ -181,6 +198,9 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   useEffect(() => {
     if (startCase || brief || chatId || !chats.length || searched.current) return
     searched.current = true
+    // remembered from the last visit, and still in the list: no conversation needs reading
+    const known = knownCase(playbookKey)
+    if (known && chats.some((c) => c.caseId === known)) return void openChat(known)
     let gone = false
     void (async () => {
       // the list rows do not carry the runtime context, so the newest few are read, together
@@ -217,6 +237,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       openChat(asked)
       return
     }
+    if (chatId && chatId !== 'new') rememberCase(playbookKey, chatId)
     if (chatId && chatId !== 'new' && asked !== chatId) {
       wrote.current = chatId
       navigate(`${pathname}?case=${chatId}`, { replace: true, state: null })
@@ -248,7 +269,16 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     void (async () => {
       try {
         if (playbook.source_eb_playbook_id !== entityId) {
-          await updatePlaybook(playbook.id, { ...toPayload(playbook), source_eb_playbook_id: entityId })
+          // the cached row can trail a save the sheet just made, so its name and description
+          // come from the editor's draft, once written
+          const editor = livePlaybookEditor(playbookKey)
+          if (editor) await editor.flush()
+          const draft = editor?.get()
+          await updatePlaybook(playbook.id, {
+            ...toPayload(playbook),
+            ...(draft ? { name: draft.name, description: draft.description } : {}),
+            source_eb_playbook_id: entityId,
+          })
         }
         const result = await importFromEb({ artifactIds: [artifactId], ownerMemberKey: playbook.owner })
         const landed = result?.imported?.[0]
@@ -260,7 +290,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         // tagged elsewhere already: follow the playbook the import wrote into
         if (landed.playbook_key !== playbookKey) navigate(`/chat/${pbThreadId(landed.playbook_key)}${chatId ? `?case=${chatId}` : ''}`, { replace: true })
       } catch (e) {
-        importing.current = ''
+        // not retried on the next refresh: the next canvas the agent sends is
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     })()
