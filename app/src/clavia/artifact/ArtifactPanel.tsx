@@ -13,6 +13,7 @@ import {
   useArchivePlaybook,
   useMemberNames,
   usePublishPlaybook,
+  useRefresh,
   useRestorePlaybookVersion,
   type PublishResult,
 } from '@/data'
@@ -22,6 +23,7 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import type { Playbook } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
+import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
 import { hasUnpublishedChanges } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import RequestArtifact, { SubmitButton } from '@/clavia/intake/RequestArtifact'
@@ -357,6 +359,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const { change, newClause, reload, flush, saving, saveError } = editor
   const { restore } = useRestorePlaybookVersion()
   const { archive } = useArchivePlaybook()
+  const refresh = useRefresh()
   // See the note on the other `useMemberNames` call in this file: since LB-106 the member
   // is resolved from the platform session, so `loading` is load-bearing and an absent
   // member is a permanent state for a session no row claims — not just a brief one.
@@ -417,37 +420,23 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   })
 
   /**
-   * Delete, honestly.
-   *
-   * The archive automation answers `success: true` with `downgraded_to:
-   * "archive"` when a playbook an open contract still uses cannot be deleted. So
-   * there is no Undo to offer and no "Deleted" to claim until the result says
-   * which of the two happened.
+   * Delete, the prototype's way: the page closes back to the list at once and
+   * Undo is offered; the archive automation goes out only when the window
+   * passes, and its answer — which may be an archive, not a delete — is read
+   * then (deleteWithUndo.ts). The editor's unmount flushes unsaved edits, so an
+   * Undo brings back what was typed.
    */
-  const onDelete = async () => {
+  const onDelete = () => {
     if (working) return
-    setWorking(true)
-    try {
-      const result = await archive({ playbookKey: pb.id, action: 'delete' })
-      const openContracts = result.open_contracts ?? 0
-      if (result.downgraded_to === 'archive') {
-        reload()
-        toast(
-          `“${pb.name || 'Untitled playbook'}” was archived, not deleted — ` +
-            `${openContracts === 1 ? '1 open contract still uses it' : `${openContracts} open contracts still use it`}.`,
-        )
-      } else if (result.action_taken === 'delete') {
-        doClose()
-        toast(`Deleted “${pb.name || 'Untitled playbook'}”.`)
-      } else {
-        reload()
-        toast(result.message || 'Nothing was changed.')
-      }
-    } catch (failure) {
-      toast(failureMessage(failure, 'This playbook could not be deleted.'))
-    } finally {
-      setWorking(false)
-    }
+    deleteWithUndo({
+      key: pb.id,
+      name: pb.name,
+      archive,
+      refresh,
+      onUndo: () => navigate('/playbooks'),
+    })
+    close()
+    navigate('/playbooks')
   }
 
   const onRestore = async () => {
@@ -523,7 +512,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         ),
     },
     { rule: true },
-    { label: 'Delete', icon: 'trash', danger: true, run: () => void onDelete() },
+    { label: 'Delete', icon: 'trash', danger: true, run: () => onDelete() },
   ]
 
   return (

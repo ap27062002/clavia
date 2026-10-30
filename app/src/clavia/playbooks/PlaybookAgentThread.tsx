@@ -17,15 +17,17 @@
 // the import then writes into it: the same key, the same docked editor, never a second
 // playbook. An import runs only for a reply newer than the playbook's last save, so a
 // conversation reopened later never writes over edits made by hand since.
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCopilotChat, type CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { ENTITY, failureMessage, toPayload, useImportPlaybooksFromEb, usePlaybook, useRefresh, useUpdatePlaybook } from '@/data'
-import { useConversationHistory } from '@/data/copilotCase'
+import { useConversationHistory, useReadConversation } from '@/data/copilotCase'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ThreadView } from '@/clavia/chat/ThreadScreen'
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
+import type { Playbook } from '@/clavia/data/playbooks'
 import type { BotMessage, ChatArtifact, Message, Thread, TraceStep } from '@/clavia/chat/types'
 
 /** The user's own messages are 'Fan' on the wire, not 'USER'. */
@@ -94,6 +96,25 @@ export function agentPlaybookOf(all: CopilotMessage[]): { artifactId: string; en
   return undefined
 }
 
+/**
+ * The playbook as it reads now, for the agent. It keeps its own copy of what it built, and
+ * that copy never sees edits made by hand on the sheet; without this, the agent's next save
+ * (and the import that follows it) would put them back the way the agent last wrote them.
+ */
+export function playbookForAgent(pb: Pick<Playbook, 'name' | 'clauses'>): string {
+  const out: string[] = [`# ${pb.name}`]
+  let section = ''
+  pb.clauses.forEach((c, i) => {
+    if ((c.section || 'General') !== section) {
+      section = c.section || 'General'
+      out.push('', `## ${section}`)
+    }
+    out.push('', `### ${i + 1}. ${c.topic || 'Untitled clause'}`, `Starting position: ${c.preferred}`, `Not acceptable: ${c.walkaway}`)
+    c.fallbacks.forEach((f, n) => f.text && out.push(`Fallback ${n + 1}: ${f.text}`))
+  })
+  return out.join('\n')
+}
+
 export default function PlaybookAgentThread({ playbookKey }: { playbookKey: string }) {
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
@@ -103,8 +124,12 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const updatePlaybook = useUpdatePlaybook()
   const { importFromEb } = useImportPlaybooksFromEb()
 
-  const chat = useCopilotChat({ aiAgentId: CLAVIA_AGENT_ID, chatId: params.get('case') ?? undefined })
-  const { allMessages, isGenerating, isSending, agentState, currentThought, chatId, isConfigured, error, send } = chat
+  // the conversation this page opened with, held still: the hook restarts on a new chatId,
+  // so feeding it the address — which gains `?case=` once a new conversation has its id —
+  // would drop the reply that is streaming in
+  const [startCase] = useState(() => params.get('case') ?? undefined)
+  const chat = useCopilotChat({ aiAgentId: CLAVIA_AGENT_ID, chatId: startCase })
+  const { allMessages, isGenerating, isSending, agentState, currentThought, chatId, isConfigured, error, send, chats, loadChats, openChat } = chat
   // working from the moment a message leaves until the agent answers or asks something back
   const working = isGenerating || isSending || agentState === 'THINKING' || agentState === 'GENERATING_THOUGHTS' || agentState === 'GENERATING_RESPONSE'
 
@@ -128,6 +153,36 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
 
   // Build with AI's brief: sent once, as soon as the copilot can take it
   const brief = (state as { brief?: string } | null)?.brief
+
+  // opened with no conversation (from the list, a link, the history rail): this playbook's
+  // latest one, found by the playbook every message names in its runtime context
+  const looked = useRef(false)
+  useEffect(() => {
+    if (startCase || brief || looked.current || !isConfigured) return
+    looked.current = true
+    void loadChats().catch(() => {})
+  }, [startCase, brief, isConfigured, loadChats])
+  const readConversation = useReadConversation()
+  useEffect(() => {
+    if (startCase || brief || chatId || !chats.length) return
+    let gone = false
+    void (async () => {
+      // the list rows do not carry the runtime context, so the newest few are read in turn
+      const newest = [...chats].sort((a, b) => (b.modifiedTime as number ?? b.createdTime ?? 0) - (a.modifiedTime as number ?? a.createdTime ?? 0)).slice(0, 12)
+      for (const c of newest) {
+        const got = await readConversation(c.caseId).catch(() => undefined)
+        if (gone) return
+        if (got?.runtimeContext?.playbookId === playbookKey) {
+          openChat(c.caseId)
+          return
+        }
+      }
+    })()
+    return () => {
+      gone = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chats, startCase, brief, playbookKey])
   const sent = useRef(false)
   useEffect(() => {
     if (!brief || sent.current || !isConfigured) return
@@ -198,8 +253,25 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   }
   const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card)
   const thread: Thread = { id: pbThreadId(playbookKey), title: name, meta: 'now', messages }
+  // what is typed on the sheet is saved first, and the agent is handed the playbook as it
+  // reads now, told to work from it rather than from its own last copy
+  const withPlaybook = async (more?: Record<string, unknown>) => {
+    const editor = livePlaybookEditor(playbookKey)
+    if (editor) await editor.flush()
+    const pb = editor?.get()
+    return {
+      ...extra,
+      runtimeContext: {
+        ...extra.runtimeContext,
+        ...more,
+        ...(pb ? { currentPlaybook: playbookForAgent(pb), currentPlaybookNote: 'This is the playbook as it reads now, including edits made by hand. Start every change from it, keep everything you are not asked to change exactly as written here, and save the whole playbook.' } : {}),
+      },
+    }
+  }
   const ask = (t: string) => {
-    send(t, extra).catch((e: unknown) => toast(failureMessage(e, 'That message could not be sent.')))
+    void withPlaybook()
+      .then((x) => send(t, x))
+      .catch((e: unknown) => toast(failureMessage(e, 'That message could not be sent.')))
   }
   return <ThreadView thread={thread} busy={working} onAsk={ask} onSend={ask} />
 }

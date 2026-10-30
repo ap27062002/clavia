@@ -5627,3 +5627,12 @@ body[data-bare] .br-pane { display: none; }
 /* the share card inside the app's own dialog: its size and frame, not the playbook dialog's */
 .pb-dim:has(> .sh-card) { place-items: center; padding: 24px; }
 .pb-dlg.sh-card { width: calc(100vw - 48px); padding: 0; }
+
+/* ── Playbook Delete with Undo (the prototype's playbooks.css pbLeave / is-new): the row
+   collapses out, and an Undo brings it back with the arrival glow */
+.pb-row.is-leaving {
+  opacity: 0; min-height: 0; padding-top: 0; padding-bottom: 0; border-bottom-color: transparent;
+  pointer-events: none;
+}
+.pb-row.is-new { animation: pbArrive 520ms var(--ease-out) backwards, pbGlow 1600ms var(--ease) 200ms; }
+@keyframes pbGlow { 0%, 30% { background: #F6F1E6; } 100% { background: transparent; } }

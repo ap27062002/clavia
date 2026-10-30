@@ -5,11 +5,10 @@
 // tab counts come from a second read of every playbook, since a list holding
 // only the selected tab's rows cannot count the others.
 //
-// Duplicate and Delete are automations, not row edits. Delete is the one to be
-// careful with: the archive automation answers `success: true` and
-// `downgraded_to: "archive"` when a playbook an open contract still uses cannot
-// be deleted, so the toast has to read what actually happened. A flat "Deleted"
-// there would be a lie someone acts on.
+// Duplicate and Delete are automations, not row edits. Delete waits out an
+// Undo first (deleteWithUndo.ts): the row slides out at once, and the archive
+// automation is only called when the six seconds pass — its answer is read
+// then, since it may have archived instead of deleting.
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -31,6 +30,7 @@ import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPag
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
+import { deleteWithUndo, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
 
 /** A row as the table reads it: the stored row plus what had to be looked up. */
 interface Row extends PlaybookRow {
@@ -57,8 +57,12 @@ export default function PlaybooksListScreen() {
   const [newAt, setNewAt] = useState<HTMLElement | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const { playbooks, loading, error } = usePlaybooks(STATUS_OF[tab])
-  const { playbooks: everyPlaybook } = useAllPlaybooks()
+  // a playbook waiting out its Undo is gone from the table and from the counts
+  const hidden = useHiddenPlaybooks()
+  const { playbooks: shown, loading, error } = usePlaybooks(STATUS_OF[tab])
+  const { playbooks: every } = useAllPlaybooks()
+  const playbooks = useMemo(() => shown.filter((p) => !hidden.has(p.playbook_key)), [shown, hidden])
+  const everyPlaybook = useMemo(() => every.filter((p) => !hidden.has(p.playbook_key)), [every, hidden])
   const { names } = useMemberNames()
 
   const { duplicate } = useDuplicatePlaybook()
@@ -85,7 +89,13 @@ export default function PlaybooksListScreen() {
         key: 'name',
         label: 'Name',
         cellClass: 'pb-td-name',
-        render: (p) => <NameCell name={p.name || 'Untitled playbook'} />,
+        // the marker is how Delete finds the row to slide out; ListPage's rows carry no id
+        render: (p) => (
+          <>
+            <NameCell name={p.name || 'Untitled playbook'} />
+            <i hidden data-pb-key={p.playbook_key} />
+          </>
+        ),
         sortValue: (p) => (p.name || '').toLowerCase(),
       },
       {
@@ -161,30 +171,14 @@ export default function PlaybooksListScreen() {
     }
   }
 
-  const onDelete = async (row: Row) => {
-    if (busy) return
-    setBusy(true)
-    try {
-      const result = await archive({ playbookKey: row.playbook_key, action: 'delete' })
-      refresh(ENTITY.playbook, ENTITY.playbookClause)
-      const open = result.open_contracts ?? 0
-      // `downgraded_to` is always present, so it is tested for its VALUE
-      if (result.downgraded_to === 'archive') {
-        toast(
-          `“${row.name || 'Untitled playbook'}” was archived, not deleted — ` +
-            `${open === 1 ? '1 open contract still uses it' : `${open} open contracts still use it`}.`,
-        )
-      } else if (result.action_taken === 'delete') {
-        toast(`Deleted “${row.name || 'Untitled playbook'}”.`)
-      } else {
-        toast(result.message || 'Nothing was changed.')
-      }
-    } catch (failure) {
-      toast(failureMessage(failure, 'This playbook could not be deleted.'))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const onDelete = (row: Row) =>
+    deleteWithUndo({
+      key: row.playbook_key,
+      name: row.name,
+      archive,
+      refresh,
+      row: playbookRow(row.playbook_key),
+    })
 
   const onArchive = async (row: Row, action: 'archive' | 'unarchive') => {
     if (busy) return

@@ -250,27 +250,49 @@ function normalizeMessage(raw: CopilotMessage): CopilotMessage {
  * So the page is read here, from every place it may sit, and merged with the hook's
  * live messages by the caller.
  */
-export function useConversationHistory(caseId: string | undefined) {
+type ConversationEnvelope = {
+  messages?: CopilotMessage[]
+  additional?: { runtimeContext?: Record<string, unknown> }
+  response?: { messages?: CopilotMessage[]; additional?: { runtimeContext?: Record<string, unknown> }; result?: { messages?: CopilotMessage[] } }
+}
+
+/** Read one conversation's latest page: its messages and the runtime context it runs under. */
+export function useReadConversation() {
   const { config } = useCopilotConfig(CopilotConfigType.AIAgent)
   const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (caseId: string) => {
+      const automationId = config?.[CopilotAction.FetchConversation]
+      if (!automationId) return undefined
+      const envelope = (await mutateAsync({
+        data: {
+          context: CALLABLES_CONTEXT,
+          inputs: {
+            automationId,
+            synchronous: true,
+            parameters: { copilotType: config.type, caseId, limit: 50, until: Date.now(), aiAgentId: CLAVIA_AGENT_ID },
+          },
+        },
+      })) as ConversationEnvelope | undefined
+      const page = envelope?.messages ?? envelope?.response?.messages ?? envelope?.response?.result?.messages ?? []
+      return {
+        messages: page.map(normalizeMessage),
+        runtimeContext: envelope?.response?.additional?.runtimeContext ?? envelope?.additional?.runtimeContext,
+      }
+    },
+    [config, mutateAsync],
+  )
+}
+
+export function useConversationHistory(caseId: string | undefined) {
+  const read = useReadConversation()
   const [messages, setMessages] = useState<CopilotMessage[]>([])
 
   const load = useCallback(async () => {
-    const automationId = config?.[CopilotAction.FetchConversation]
-    if (!caseId || !automationId) return
-    const envelope = (await mutateAsync({
-      data: {
-        context: CALLABLES_CONTEXT,
-        inputs: {
-          automationId,
-          synchronous: true,
-          parameters: { copilotType: config.type, caseId, limit: 50, until: Date.now(), aiAgentId: CLAVIA_AGENT_ID },
-        },
-      },
-    })) as { messages?: CopilotMessage[]; response?: { messages?: CopilotMessage[]; result?: { messages?: CopilotMessage[] } } } | undefined
-    const page = envelope?.messages ?? envelope?.response?.messages ?? envelope?.response?.result?.messages ?? []
-    setMessages(page.map(normalizeMessage))
-  }, [caseId, config, mutateAsync])
+    if (!caseId) return
+    const got = await read(caseId)
+    if (got) setMessages(got.messages)
+  }, [caseId, read])
 
   useEffect(() => {
     void load().catch(() => {})
