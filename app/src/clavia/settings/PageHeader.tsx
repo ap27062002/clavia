@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+// The reference's stHead (settings.js): the serif title, the grey line under it, and the
+// page's actions on the right. No rule under it; the page column draws none.
 export default function PageHeader({
   title,
   line,
@@ -10,12 +12,12 @@ export default function PageHeader({
   action?: ReactNode
 }) {
   return (
-    <header className="flex items-start justify-between gap-4 border-b border-[var(--cv-line)] px-8 py-6">
-      <div>
-        <h2 className="cv-serif text-xl text-[var(--cv-text)]">{title}</h2>
-        {line && <p className="mt-1 max-w-xl text-sm text-[var(--cv-text-soft)]">{line}</p>}
+    <header className="sx-head">
+      <div className="sx-head-m">
+        <h2 className="sx-title">{title}</h2>
+        {line && <p className="sx-line">{line}</p>}
       </div>
-      {action}
+      {action && <div className="sx-head-a">{action}</div>}
     </header>
   )
 }

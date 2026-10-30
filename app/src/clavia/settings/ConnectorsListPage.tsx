@@ -26,12 +26,12 @@ export default function ConnectorsListPage() {
   const attention = ST_CONNECTORS.filter((c) => ['fix', 'wait'].includes(byId[c.id]?.st))
 
   return (
-    <div>
+    <div className="sx-page">
       <PageHeader
         title="Connectors"
         line={`${on} of ${ST_CONNECTORS.length} connected. Each one says what it's for, where it shows up, and what it can see before you connect it.`}
       />
-      <div className="px-8 py-6">
+      <div className="sx-sec is-first">
         {attention.length > 0 && (
           <div className="mb-6 flex flex-col gap-2 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-subtle)] p-3">
             {attention.map((c) => (
