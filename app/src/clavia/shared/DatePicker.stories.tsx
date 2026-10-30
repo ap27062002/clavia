@@ -5,7 +5,7 @@
 // one detached from an anchor would be showing something the app never draws.
 import type { Meta, StoryObj } from '@storybook/react'
 import { useRef, useState } from 'react'
-import { DatePicker, monthGrid } from './DatePicker'
+import { DatePicker, monthGrid, YEAR_PAGE, yearPage } from './DatePicker'
 
 const meta: Meta = { title: 'Shared/DatePicker' }
 export default meta
@@ -78,4 +78,46 @@ export const Grid: StoryObj = {
       </table>
     )
   },
+}
+
+/**
+ * THE YEAR JUMP. The reason the three views exist: with the day view alone, a date two years
+ * out was 24 presses on a chevron. Press the heading once for the months of the shown year,
+ * twice for a page of twelve years. Open this one and work upwards — that path is the whole
+ * feature and it cannot be seen from a static grid.
+ */
+export const FarFuture: StoryObj = {
+  name: 'A date years out — press the heading to zoom out',
+  render: () => <Harness initial={new Date(2031, 5, 18)} label="Expected close" />,
+}
+
+/**
+ * `yearPage` as data. Alignment is the property that matters and it is invisible in the UI:
+ * every year in a block must yield that same block, or paging back then forward would land
+ * somewhere new. Each row below is one page; the pages must tile with no gap or overlap.
+ */
+export const YearPages: StoryObj = {
+  name: 'yearPage — the blocks, as a table',
+  render: () => (
+    <table style={{ borderCollapse: 'collapse', fontSize: 12 }}>
+      <tbody>
+        {[2026 - YEAR_PAGE, 2026, 2026 + YEAR_PAGE].map((y) => (
+          <tr key={y}>
+            {yearPage(y).map((v) => (
+              <td
+                key={v}
+                style={{
+                  border: '1px solid #DCE3E3',
+                  padding: '4px 8px',
+                  fontWeight: v === y ? 600 : 400,
+                }}
+              >
+                {v}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ),
 }

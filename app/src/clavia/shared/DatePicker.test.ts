@@ -5,7 +5,7 @@
 // the off-by-one between `getDay()`'s Sunday-first week and the Monday-first week this app
 // reads in. Each of those is a silently wrong calendar, so each has a test.
 import { describe, expect, it } from 'vitest'
-import { monthGrid, sameDay, WEEKDAYS } from './DatePicker'
+import { MONTHS_SHORT, monthGrid, sameDay, WEEKDAYS, YEAR_PAGE, yearPage } from './DatePicker'
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -84,5 +84,53 @@ describe('sameDay', () => {
     expect(sameDay(undefined, new Date())).toBe(false)
     expect(sameDay(new Date(), undefined)).toBe(false)
     expect(sameDay(undefined, undefined)).toBe(false)
+  })
+})
+
+// The year view's page. The whole point of it is that paging back and forth returns you to
+// where you were, which a window centred on the current year would not do — so alignment is
+// the thing worth testing, not the arithmetic.
+describe('yearPage', () => {
+  it('always holds YEAR_PAGE years, consecutively', () => {
+    for (const y of [1999, 2026, 2000, 2100, 2399]) {
+      const page = yearPage(y)
+      expect(page).toHaveLength(YEAR_PAGE)
+      expect(page.every((v, i) => i === 0 || v === page[i - 1] + 1)).toBe(true)
+    }
+  })
+
+  it('contains the year it was asked for', () => {
+    for (let y = 1990; y <= 2120; y++) expect(yearPage(y)).toContain(y)
+  })
+
+  it('is aligned, so every year in a page yields the same page', () => {
+    const page = yearPage(2026)
+    for (const y of page) expect(yearPage(y)).toEqual(page)
+  })
+
+  it('pages back and forward to the block it started on', () => {
+    // exactly what the header's chevrons do in the year view: step a whole page by adding
+    // YEAR_PAGE to the shown year, then step back. A window centred on the shown year would
+    // fail this, which is the bug the alignment exists to prevent.
+    const page = yearPage(2026)
+    const back = yearPage(2026 - YEAR_PAGE)
+    expect(back).not.toEqual(page)
+    expect(yearPage(back[0] + YEAR_PAGE)).toEqual(page)
+  })
+
+  it('tiles without a gap or an overlap between neighbouring pages', () => {
+    const a = yearPage(2026)
+    const b = yearPage(a[a.length - 1] + 1)
+    expect(b[0]).toBe(a[a.length - 1] + 1)
+  })
+})
+
+describe('MONTHS_SHORT', () => {
+  it('is twelve distinct names in calendar order', () => {
+    expect(MONTHS_SHORT).toHaveLength(12)
+    expect(new Set(MONTHS_SHORT).size).toBe(12)
+    // built from a fixed year, so it cannot drift with the clock
+    expect(MONTHS_SHORT[0]).toBe(new Date(2000, 0, 1).toLocaleDateString('en-GB', { month: 'short' }))
+    expect(MONTHS_SHORT[11]).toBe(new Date(2000, 11, 1).toLocaleDateString('en-GB', { month: 'short' }))
   })
 })

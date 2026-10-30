@@ -4928,6 +4928,23 @@ body[data-bare] .br-pane { display: none; }
   background: var(--text); color: var(--surface); font-weight: 600;
 }
 
+/* The month and year views. 3 wide, not 7, so twelve cells fill four rows — and the cell
+   height is raised so that four rows come out close to the day grid's six, which keeps the
+   popover from resizing as you move between views. */
+.cv-cal-mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; }
+.cv-cal-c { height: 44px; }
+
+/* The heading is a button now (the way up out of the day view), so it has to stop looking
+   like one at rest and still answer hover and focus. At the top view there is nowhere to go
+   and it is disabled, which must read as plain text rather than as something broken. */
+.cv-cal-m {
+  appearance: none; border: 0; background: none; font: inherit; cursor: pointer;
+  padding: 3px 8px; border-radius: 8px;
+  transition: background var(--fast) var(--ease);
+}
+.cv-cal-m:hover:enabled, .cv-cal-m:focus-visible { background: var(--tint); outline: 0; }
+.cv-cal-m:disabled { cursor: default; }
+
 .cv-cal-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
 
 /* Ask about a request: the copilot pads its composer 16px a side but its message rows
