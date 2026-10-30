@@ -1,0 +1,6 @@
+{
+  "jobs": [
+    {"what": "Ask the PM to answer the one-way door on task delete history.", "number": {"key": "tiles.one_way_doors_open", "value": 1}, "skill": "pm-loop", "owner": "the PM", "why_first": "A one-way door blocks every task delete slice."},
+    {"what": "Make a ticket for the privacy gap on task archive.", "number": {"key": "sync.missing_ticket", "value": 1}, "skill": "lead-loop", "owner": "no owner", "why_first": "A privacy gap with no ticket has no one working on it."}
+  ]
+}

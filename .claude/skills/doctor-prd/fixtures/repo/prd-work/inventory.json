@@ -1,0 +1,10 @@
+{
+  "made_at": "2026-10-19T09:00:00Z",
+  "things": [{"id": "task"}, {"id": "label"}, {"id": "comment"}],
+  "actions": [
+    {"id": "task.create", "thing": "task"},
+    {"id": "task.export", "thing": "task"},
+    {"id": "label.rename", "thing": "label"},
+    {"id": "comment.add", "thing": "comment"}
+  ]
+}

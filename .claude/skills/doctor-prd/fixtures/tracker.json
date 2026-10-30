@@ -1,0 +1,8 @@
+{
+  "fetched_at": "2026-10-30T08:00:00Z",
+  "issues": [
+    {"key": "TB-1", "title": "Task create needs a project", "statusKey": "done", "book_id": "slice.task-create", "updatedAt": "2026-10-25T08:00:00Z", "assignee": "Sam"},
+    {"key": "TB-2", "title": "Task delete", "statusKey": "dev-todo", "book_id": "slice.task-delete", "updatedAt": "2026-10-22T08:00:00Z", "assignee": null},
+    {"key": "TB-3", "title": "Label rename", "statusKey": "awaiting-pm", "book_id": "slice.label-rename", "updatedAt": "2026-10-10T08:00:00Z", "assignee": "Ana"}
+  ]
+}
