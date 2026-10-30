@@ -29,6 +29,7 @@ import { Copilot } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
+import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 
 // NO `welcomeText` below. The prop exists on `CopilotConfigProps` and `<Copilot>` ignores
 // it — verified in a browser, the string never reaches the DOM. What renders above an empty
@@ -37,16 +38,6 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 // greeting is edited on the AGENT, not here; passing it would be a dead prop that reads
 // like working copy.
 
-/**
- * Which agent answers.
- *
- * An id, not a name: the display name is "Clavia Intake". Unprefixed is correct even
- * though the prop is documented as an `e_ai_agent` id — the platform's own
- * `node_debugging_co_pilot_config` carries `aiAgentId: "node_debugging_agent"` the same
- * way.
- */
-const AGENT_ID = 'legal_intake_agent'
-
 export default function AssistantScreen() {
   return (
     // The copilot fills its container, so the container is what gives it a height.
@@ -54,7 +45,7 @@ export default function AssistantScreen() {
     // scroll and the composer is pushed off the bottom.
     <div className="flex h-full min-h-0 flex-col">
       <Copilot
-        agentId={AGENT_ID}
+        agentId={CLAVIA_AGENT_ID}
         // The wider layout, which suits drafting a request over a narrow panel.
         //
         // It does NOT currently give us the draft beside the thread, though the agent

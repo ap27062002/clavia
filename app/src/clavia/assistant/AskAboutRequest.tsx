@@ -29,9 +29,8 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
 import EmptyState from '@/clavia/shared/EmptyState'
+import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 
-/** The same agent `/assistant` mounts. Unprefixed is correct — see AssistantScreen. */
-const AGENT_ID = 'legal_intake_agent'
 
 /** Every state of this screen is drawn in the same frame, so it does not jump on submit. */
 const Frame = ({ children }: { children: ReactNode }) => (
@@ -50,15 +49,6 @@ const Column = ({ children }: { children: ReactNode }) => (
   <div className="mx-auto w-full max-w-[640px] px-8 py-10">{children}</div>
 )
 
-/*
- * The copilot props AssistantScreen uses, each load-bearing for the same reason here:
- *   size="lg"                  the wider layout
- *   colorScheme="light"        NOT `system` — a dark-mode machine paints white text on white
- *   allowAttachments={false}   attaching leads the agent to the Doc API orbit does not serve
- *   showMessageActions={false} Retry is dead on this tenant's AI_AGENT copilot config
- * If any change, change them in both places.
- */
-const COPILOT = { size: 'lg', colorScheme: 'light', allowAttachments: false, showMessageActions: false } as const
 
 /**
  * Sends the question once, as the person, the moment the chat can take it.
@@ -236,9 +226,9 @@ export default function AskAboutRequest() {
         <div ref={host} className="h-full min-h-0" style={{ visibility: started ? 'visible' : 'hidden' }}>
           {r && (
             <CopilotProvider
-              agentId={AGENT_ID}
+              agentId={CLAVIA_AGENT_ID}
               runtimeContext={{ legalRequestId: r.id }}
-              {...COPILOT}
+              {...CLAVIA_COPILOT}
               className="h-full min-h-0"
             >
               <AskOnce
@@ -265,7 +255,7 @@ export default function AskAboutRequest() {
         {header}
         <div ref={chatBox} className="lb-ask-chat min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
-          <Copilot agentId={AGENT_ID} chatId={resuming} {...COPILOT} className="h-full min-h-0" />
+          <Copilot agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="h-full min-h-0" />
         </div>
       </Frame>
     )

@@ -2,7 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -16,6 +16,10 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
 import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
+import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
+
+// A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
+const ClaviaCopilot = lazy(() => import('@/clavia/assistant/ClaviaCopilot'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 function CostRing({ total }: { total: number }) {
@@ -339,6 +343,20 @@ export default function ThreadScreen() {
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
   }, [size])
+
+  // A playbook's chat: the agent, told which playbook is docked beside it.
+  const pbId = threadId ? pbIdOfThread(threadId) : null
+  if (pbId)
+    return (
+      <Suspense fallback={<div className="h-full" />}>
+        <ClaviaCopilot
+          key={pbId}
+          placeholder="Tell me what to change in this playbook…"
+          runtimeContext={{ playbookId: pbId, playbookName: thread?.title }}
+          chatSource={`playbook:${pbId}`}
+        />
+      </Suspense>
+    )
 
   if (!thread)
     return (

@@ -73,6 +73,7 @@ import {
   CopilotConfigType,
   useCopilotConfig,
 } from '@unifyapps/app-builder-sdk/hooks/copilot'
+import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import type { CreateCopilotCaseInput } from './automationTypes'
 
 /** The callables app's non-streaming resource — see the header for why not `_streaming`. */
@@ -150,8 +151,6 @@ export function caseIdOf(envelope: unknown): string | undefined {
   return typeof found === 'string' && found !== '' ? found : undefined
 }
 
-/** Which agent answers. The same id `/assistant` mounts — see AssistantScreen's note. */
-const AGENT_ID = 'legal_intake_agent'
 
 /**
  * Start a conversation with the Clavia Intake agent about ONE existing request.
@@ -194,7 +193,7 @@ export function useStartRequestChat() {
         data: createCasePayload({
           automationId,
           copilotType: config.type,
-          agentId: AGENT_ID,
+          agentId: CLAVIA_AGENT_ID,
           legalRequestId: input.legalRequestId,
           message: input.message,
         }),
