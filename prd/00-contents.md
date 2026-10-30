@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 7 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 8 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -97,7 +97,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 21 | 0 | 3 |
 | [Comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 7 |
 | [Document on a request](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 4 | 0 | 8 |
-| [Request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 4 | 0 | 7 |
+| [Request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 4 | 0 | 8 |
 | [Build the draft request behind a Submit with AI chat, a turn at a time](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 11 | 0 | 0 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 9 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
@@ -143,7 +143,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Nothing is masked; who may reach a request is the whole of the protection](decisions/dec.2026-10-29.nothing-is-masked-access-is-the-protection.md) | dec.2026-10-29.nothing-is-masked-access-is-the-protection | decision | agreed | 0 | 0 | 0 |
 | [Only the people on a request may post to its thread, and no code tests it](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
 | [A thread is ordered by time then by row id, and two entries in one millisecond may read in the wrong order](decisions/dec.2026-10-29.thread-order-is-time-then-row-id.md) | dec.2026-10-29.thread-order-is-time-then-row-id | decision | agreed | 0 | 0 | 0 |
+| [DocuSign is the default signing service, and nothing can be sent until it is connected](decisions/dec.2026-10-30.docusign-is-the-default-signing-service.md) | dec.2026-10-30.docusign-is-the-default-signing-service | decision | agreed | 0 | 0 | 0 |
 | [A request's documents come back into scope, and the decision that put them out is replaced](decisions/dec.2026-10-30.intake-documents-back-in.md) | dec.2026-10-30.intake-documents-back-in | decision | agreed | 0 | 0 | 0 |
+| [Approvals are phase 2, and Part 1 ships with approvals, routing and signing rules all switched off](decisions/dec.2026-10-30.part-1-ships-with-the-rules-switched-off.md) | dec.2026-10-30.part-1-ships-with-the-rules-switched-off | decision | agreed | 0 | 0 | 0 |
+| [The 2026-10-30 Intake spec is what is being built, and its "Works today" means the prototype](decisions/dec.2026-10-30.the-intake-spec-is-the-target.md) | dec.2026-10-30.the-intake-spec-is-the-target | decision | agreed | 0 | 0 | 0 |
+| [The routing-rule record is the rules, and the copy inside the settings window goes](decisions/dec.2026-10-30.the-routing-rule-record-is-the-rules.md) | dec.2026-10-30.the-routing-rule-record-is-the-rules | decision | agreed | 0 | 0 | 0 |
+| [The senior lead's answer overrides the PM's where they differ, and his ruling of 2026-10-30 left eleven recorded answers standing](decisions/dec.2026-10-30.the-senior-lead-is-the-final-word.md) | dec.2026-10-30.the-senior-lead-is-the-final-word | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

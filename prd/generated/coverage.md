@@ -9,16 +9,16 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 1). Ripple rows: 37. Part-way rows: 12. Questions: 109.
+Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 1). Ripple rows: 37. Part-way rows: 12. Questions: 111.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 9 |
+| part-0-front | 0 | 0 | 10 |
 | part-1-chat | 89 | 1 | 12 |
 | part-3-templates | 0 | 0 | 2 |
-| part-4-requests | 159 | 0 | 79 |
+| part-4-requests | 159 | 0 | 80 |
 | part-9-settings | 20 | 0 | 5 |
 | conventions | 8 | 0 | 2 |
 
@@ -26,7 +26,7 @@ Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 7 |
+| part-0-front/features.md | 0 | 0 | 8 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
 | part-1-chat/canvas/close.md | 4 | 0 | 0 |
@@ -51,7 +51,7 @@ Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 
 | part-4-requests/legal-activity/legal-intake-update-field.md | 21 | 0 | 3 |
 | part-4-requests/legal-comment/00-about.md | 6 | 0 | 7 |
 | part-4-requests/legal-document/00-about.md | 4 | 0 | 8 |
-| part-4-requests/legal-request/00-about.md | 4 | 0 | 7 |
+| part-4-requests/legal-request/00-about.md | 4 | 0 | 8 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 11 | 0 | 0 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 9 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
