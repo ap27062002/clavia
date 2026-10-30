@@ -521,6 +521,12 @@ export default function RequestPage() {
   // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
   // the row nor the element it was pressed from can be read back off the menu.
   const [renameDoc, setRenameDoc] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  // RENAMING A VERSION reuses the version list rather than adding a third surface. The flag
+  // turns that menu's rows from "view this version" into "rename this version" for one pass;
+  // `renameVer` then holds the chosen one while the text popover is open, because the menu has
+  // unmounted by then and the row cannot be read back off it.
+  const [verRenameMode, setVerRenameMode] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  const [renameVer, setRenameVer] = useState<{ d: IntakeDocument; n: number; name: string; anchor: HTMLElement } | null>(null)
   // Which document a picked file becomes the next version OF. One hidden input is shared by
   // every row rather than one per row, so the count does not grow with the document list.
   // The document AND whose paper the file is. `whose` cannot be guessed: the automation names
@@ -551,6 +557,16 @@ export default function RequestPage() {
   // would still be standing over the next one — reading its key, and deleting it. Closing it
   // means a navigation under an open dialog loses the press, which is the right way to lose.
   useEffect(() => setConfirmDelete(false), [r?.id])
+
+  // AND THE DOCUMENT POPOVERS, for the same reason. `/intake/:requestId` keeps this component
+  // instance when only the param moves, so a rename left open over one request would still be
+  // standing over the next — naming a document that belongs to a different request, and
+  // writing to it. Closing them loses the press, which is the right way to lose it.
+  useEffect(() => {
+    setRenameDoc(null)
+    setVerRenameMode(null)
+    setRenameVer(null)
+  }, [r?.id])
 
 
   const runCheck = () => checkGate.run(runCheckOnce)
@@ -658,8 +674,23 @@ export default function RequestPage() {
     }
   }
 
-  /** Rename a document's title. The version-name rename the automation also offers is not
-   *  wired: nothing on this tab shows a version's name as its own field yet. */
+  /** Rename ONE version's name — `version` is 1-based and sending it at all is what switches
+   *  the automation from renaming the document's title to renaming that version (LB-130).
+   *  Worth having because version names are machine-written: "Our revision",
+   *  "<Counterparty>'s markup". The automation composes them, so relabelling is the only way
+   *  to say what a version actually is. */
+  const doRenameVersion = (d: IntakeDocument, n: number, name: string) =>
+    docGate.run(async () => {
+      try {
+        await changeDocument({ documentId: d.id, op: 'rename', version: n, name })
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`v${n} is now “${name}”`)
+      } catch (failure) {
+        toast.error(failureMessage(failure, `v${n} could not be renamed.`))
+      }
+    })
+
+  /** Rename a document's TITLE. */
   const doRename = (d: IntakeDocument, title: string) =>
     docGate.run(async () => {
       try {
@@ -1929,6 +1960,41 @@ export default function RequestPage() {
           }))}
         />
       )}
+      {verRenameMode && (
+        <ListFrom
+          anchor={verRenameMode.anchor}
+          label="Which version"
+          onClose={() => setVerRenameMode(null)}
+          rows={verRenameMode.d.versions
+            .map((v, i) => ({
+              key: String(i),
+              // nothing is selected here: this list chooses what to rename, not what to view
+              on: false,
+              lead: <span className="rqp-ver-v">v{i + 1}</span>,
+              name: v.name,
+              sub: `${pbWhen(v.when)} · ${v.by}`,
+              run: () => {
+                // hand the anchor on: this menu unmounts the moment a row is chosen
+                setRenameVer({ d: verRenameMode.d, n: i + 1, name: v.name, anchor: verRenameMode.anchor })
+                setVerRenameMode(null)
+              },
+            }))
+            .reverse()}
+        />
+      )}
+
+      {renameVer && (
+        <TextMenu
+          anchor={renameVer.anchor}
+          value={renameVer.name}
+          label={`Name for v${renameVer.n}`}
+          placeholder="What this version is"
+          busy={changingDoc || docGate.busy}
+          onClose={() => setRenameVer(null)}
+          onSave={(name) => void doRenameVersion(renameVer.d, renameVer.n, name)}
+        />
+      )}
+
       {menu?.kind === 'ver' && doc && (
         <ListFrom
           anchor={menu.anchor}
@@ -1976,6 +2042,16 @@ export default function RequestPage() {
                 icon: 'rename' as const,
                 run: () => setRenameDoc({ d, anchor: menu.anchor }),
               },
+              // Only offered when there is more than one version: with a single version its
+              // name and the document's title say the same thing, and two controls for that
+              // would be a choice without a difference.
+              ...(d.versions.length > 1
+                ? ([{
+                    label: 'Rename a Version',
+                    icon: 'rename' as const,
+                    run: () => setVerRenameMode({ d, anchor: menu.anchor }),
+                  }] as MenuEntry[])
+                : []),
               // TWO ITEMS, not one. `whose` decides the version's name on the automation side,
               // so "upload a new version" alone would have to guess whose paper it is.
               {
