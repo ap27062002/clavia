@@ -76,7 +76,7 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:31 "{ to: '/request
 | id | screen | where | source |
 |---|---|---|---|
 | screen.intake-list | Intake list | the Intake item in the nav rail, route /intake | fe:App.tsx:88 "element={<IntakeListScreen />}" |
-| screen.request-form | New request form | a dialog over the Intake list, from Fill in a form | fe:clavia/intake/RequestForm.tsx:109 "export default function RequestForm(" |
+| screen.request-form | New request form | a dialog over the Intake list, from Fill in a form | fe:clavia/intake/RequestForm.tsx:111 "export default function RequestForm(" |
 | screen.request-page | Request page | one request, route /intake/:requestId | fe:App.tsx:89 "element={<RequestPage />}" |
 | screen.requester-portal | Requester view | route /intake/:requestId/requester, outside the shell, so no nav rail | fe:App.tsx:62 "element={<RequesterPortal />}" |
 | screen.request-artifact | Request preview in chat | the panel beside a chat thread, while the conversation fills a draft | fe:clavia/intake/RequestArtifact.tsx:42 "export default function RequestArtifact(" |
@@ -195,18 +195,18 @@ is a start with no control, so this index holds no row for it; the action page c
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.request-form.close | Close (aria-label) | top right of the dialog | no action: closes the dialog | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:211 "Close" |
-| screen.request-form.title | Request Title | first field of the dialog | no action: a text field, held in the draft until Submit | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:217 "Request Title" |
-| screen.request-form.pick-templates | Our templates, or Add a template once one is picked | the Documents row of the dialog | no action: opens the template picker | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:245 "{tpls.length ? 'Add a template' : 'Our templates'}" |
-| screen.request-form.upload-their-paper | Their paper | the Documents row of the dialog | no action: opens the browser's own file chooser | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:253 "<b>Their paper</b>" |
-| screen.request-form.template-search | Find a template… (the placeholder and the aria-label) | top of the template picker | no action: filters the template list in the browser | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:78 "Find a template…" |
-| screen.request-form.template-row | the template's name | each row of the template picker | no action: ticks or unticks that template | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:88 "{t.name}</span>" |
-| screen.request-form.template-done | Done | bottom of the template picker | no action: closes the template picker | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:101 "Done" |
-| screen.request-form.remove-item | Remove <name> (aria-label) | the X on each chosen template or file | no action: drops that template or file from the draft, not from any stored request | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:232 "onClick={it.x}" |
-| screen.request-form.counterparty | Counterparty Name | below the Documents row | no action: a text field, held in the draft until Submit | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:285 "Counterparty Name" |
-| screen.request-form.address | Counterparty Address, marked Optional | below Counterparty Name | no action: a text field, held in the draft until Submit | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:290 "Counterparty Address" |
-| screen.request-form.cancel | Cancel | bottom of the dialog | no action: closes the dialog | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:297 "Cancel" |
-| screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | bottom right of the dialog. The control is still here, but what it reaches changed: it now calls the agent team's `Legal Intake \| Create Request`, not the retired `intake.create_request` the named action page describes | legal-intake-settings.legal-intake-create-request | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:300 "{isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}" |
+| screen.request-form.close | Close (aria-label) | top right of the dialog | no action: closes the dialog | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:218 "Close" |
+| screen.request-form.title | Request Title | first field of the dialog | no action: a text field, held in the draft until Submit | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:229 "Request Title" |
+| screen.request-form.pick-templates | Our templates, or Add a template once one is picked | the Documents row of the dialog | no action: opens the template picker | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:259 "{tpls.length ? 'Add a template' : 'Our templates'}" |
+| screen.request-form.upload-their-paper | Their paper | the Documents row of the dialog | no action: opens the browser's own file chooser | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:267 "<b>Their paper</b>" |
+| screen.request-form.template-search | Find a template… (the placeholder and the aria-label) | top of the template picker | no action: filters the template list in the browser | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:80 "Find a template…" |
+| screen.request-form.template-row | the template's name | each row of the template picker | no action: ticks or unticks that template | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:90 "{t.name}</span>" |
+| screen.request-form.template-done | Done | bottom of the template picker | no action: closes the template picker | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:103 "Done" |
+| screen.request-form.remove-item | Remove <name> (aria-label) | the X on each chosen template or file | no action: drops that template or file from the draft, not from any stored request | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:246 "onClick={it.x}" |
+| screen.request-form.counterparty | Counterparty Name | below the Documents row | no action: a text field, held in the draft until Submit | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:299 "Counterparty Name" |
+| screen.request-form.address | Counterparty Address, marked Optional | below Counterparty Name | no action: a text field, held in the draft until Submit | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:304 "Counterparty Address" |
+| screen.request-form.cancel | Cancel | bottom of the dialog | no action: closes the dialog | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:311 "Cancel" |
+| screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | bottom right of the dialog. The control is still here, but what it reaches changed: it now calls the agent team's `Legal Intake \| Create Request`, not the retired `intake.create_request` the named action page describes | legal-intake-settings.legal-intake-create-request | actor.requester, actor.lawyer | fe:clavia/intake/RequestForm.tsx:314 "{isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}" |
 
 ### Request page
 
