@@ -4907,6 +4907,10 @@ body[data-bare] .br-pane { display: none; }
 .mx-due-b:hover:enabled, .mx-due-b:focus-visible { background: var(--tint); outline: 0; }
 .mx-due-b:disabled { cursor: default; }
 
+/* The version popover when there is nothing in it yet. Quiet, and sized so the popover does
+   not collapse to a sliver. */
+.ver-none { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--text-faint); max-width: 240px; }
+
 .cv-txm {
   position: fixed; z-index: 420;
   width: 288px; padding: 10px;

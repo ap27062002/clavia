@@ -469,11 +469,10 @@ export default function PlaybookView({
           return (
             <div key={g.name} className="pbv-idx-group" data-group={g.name}>
               <div className={`pbv-idx-sec${renamingSec === g.name ? ' is-renaming' : ''}`} data-sec={g.name} data-open={String(open)} aria-current={cur.sec === g.name}>
-                {editable && (
-                  <span className="pbv-idx-grip" aria-hidden="true">
-                    {G.grip}
-                  </span>
-                )}
+                {/* NO GRIP HERE. One was drawn, with `cursor: grab`, and nothing listened —
+                    only `.pbv-idx-it` is wired for dragging, never `.pbv-idx-sec`. A handle
+                    that invites a pull and does nothing is worse than no handle, so it is
+                    gone until section reordering is actually built (LB-171). */}
                 <span className="pbv-idx-no pbv-idx-sec-no">{si + 1}.</span>
                 {renamingSec === g.name ? (
                   <input
@@ -583,11 +582,8 @@ export default function PlaybookView({
     return (
       <section key={c.id} className={cls} data-id={c.id}>
         <div className="pbv-cl-head">
-          {editable && (
-            <span className="pbv-grip" aria-hidden="true">
-              {G.grip}
-            </span>
-          )}
+          {/* Dragging on the SHEET was never wired — the only pointer handler on this screen
+              is the index's. The grip that used to be here promised otherwise (LB-171). */}
           <span className="pbv-cl-n">{n}</span>
           {editable ? (
             <Field tag="input" className="pbv-cl-t" value={c.topic} onChange={(v) => onClause(c.id, (x) => void (x.topic = v))} placeholder="Untitled clause" focusOnMount={focusId === c.id} />
@@ -767,11 +763,7 @@ export default function PlaybookView({
             return (
               <section key={g.name} className={`pbv-sec${folded ? ' is-folded' : ''}`} data-sec={g.name}>
                 <header className="pbv-sec-head">
-                  {editable && (
-                    <span className="pbv-grip" aria-hidden="true">
-                      {G.grip}
-                    </span>
-                  )}
+                  {/* Same: no sheet drag, so no handle (LB-171). */}
                   <span className="pbv-sec-n">{si + 1}.</span>
                   {editable ? (
                     <input
