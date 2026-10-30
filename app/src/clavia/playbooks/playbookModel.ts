@@ -305,3 +305,16 @@ export function hasUnpublishedChanges(pb: Playbook): boolean {
   if (!newest || !pb.updatedAt) return false
   return pb.updatedAt > newest
 }
+
+/**
+ * The fields of a clause row edited since the last save: what `want` says that `was` did
+ * not. Only these are written, on top of the stored row, so a change made elsewhere to the
+ * other fields (Clavia's agent, from the chat) is kept. With no `was`, the clause is new
+ * here and every field counts.
+ */
+export function editedSince<T extends object>(want: T, was: T | undefined): Partial<T> {
+  if (!was) return want
+  return Object.fromEntries(
+    Object.entries(want).filter(([k, v]) => v !== (was as Record<string, unknown>)[k]),
+  ) as Partial<T>
+}

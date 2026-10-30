@@ -41,7 +41,7 @@ import {
 } from '@/data'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { registerPlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
-import { blankClause, desiredClauseRows, toPlaybook } from '@/clavia/playbooks/playbookModel'
+import { blankClause, desiredClauseRows, editedSince, toPlaybook } from '@/clavia/playbooks/playbookModel'
 
 /** How long after the last keystroke the records are brought level. */
 const SAVE_AFTER_MS = 700
@@ -135,6 +135,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const keyRef = useRef<string | undefined>(undefined)
   const seededRef = useRef('')
+  const movedRef = useRef(false)
   // the same sentence as `saveError`, readable the instant `flush` resolves: a
   // caller that awaits a save (the chat turn) has to know whether to claim it
   const saveErrorRef = useRef<string | null>(null)
@@ -164,7 +165,11 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
       keyRef.current = playbookKey
       dirtyRef.current = false
       rowsRef.current = new Map(clauseRows.map((c) => [c.clause_key, c]))
-    } else if (dirtyRef.current || inflightRef.current > 0 || stamp === seededRef.current) {
+    } else if (stamp === seededRef.current) {
+      return
+    } else if (dirtyRef.current || inflightRef.current > 0) {
+      // the records moved while something here is unsaved: re-read once it is written
+      movedRef.current = true
       return
     }
     seededRef.current = stamp
@@ -187,7 +192,12 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     // reflects the whole edit.
     let touched = next.name !== base.name || next.description !== base.description
 
+    // Only what was edited HERE since the last save is written, field by field, on top of
+    // the stored row. The rows can move under the draft while it is dirty (Clavia's agent
+    // writes the same clauses from the chat), and writing the whole draft back would put
+    // the older text over what the agent wrote.
     const desired = desiredClauseRows(key, next.clauses)
+    const before = new Map(desiredClauseRows(key, base.clauses).map((r) => [r.clause_key, r]))
     for (const want of desired) {
       const have = rowsRef.current.get(want.clause_key)
       if (!have) {
@@ -196,9 +206,13 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
         touched = true
         continue
       }
-      if (clauseChanged(have, want)) {
-        const saved = await updateClause(have.id, want)
-        rowsRef.current.set(want.clause_key, saved ?? { ...have, ...want })
+      const was = before.get(want.clause_key)
+      const edited = editedSince(want, was)
+      if (!Object.keys(edited).length) continue
+      const row = { ...toPayload(have), ...edited } as typeof want
+      if (clauseChanged(have, row)) {
+        const saved = await updateClause(have.id, row)
+        rowsRef.current.set(want.clause_key, saved ?? { ...have, ...row })
         touched = true
       }
     }
@@ -224,8 +238,9 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     if (touched) {
       await updatePlaybook(current.id, {
         ...toPayload(current),
-        name: next.name,
-        description: next.description,
+        // the stored name unless it was edited here, so a rename by the agent stands
+        name: next.name !== base.name ? next.name : current.name,
+        description: next.description !== base.description ? next.description : current.description,
         updated_at: Date.now(),
       })
     }
@@ -254,6 +269,12 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
         await persistOnce()
       } while (againRef.current)
       noteSaveError(null)
+      // what moved under the draft while it was dirty now shows, merged with what was saved
+      if (movedRef.current && !dirtyRef.current) {
+        movedRef.current = false
+        seededRef.current = ''
+        refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+      }
     } catch (failure) {
       // the draft stays dirty, so the next edit tries again
       dirtyRef.current = true
@@ -263,7 +284,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
       inflightRef.current -= 1
       setSaving(false)
     }
-  }, [persistOnce, noteSaveError])
+  }, [persistOnce, noteSaveError, refresh])
 
   const flushRef = useRef(flush)
   flushRef.current = flush
