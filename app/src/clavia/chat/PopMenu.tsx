@@ -1,7 +1,7 @@
 // A small popover menu, anchored to whatever opened it (the reference's
 // app.js menu()): it flips up when there is no room below, keeps inside the
 // window, and closes on an outside click or Escape.
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /** Line glyphs on a 24 grid, from the reference's GLYPHS. */
@@ -19,7 +19,12 @@ export const GLYPHS = {
   lock: '<path d="M16 10V7a4 4 0 0 0-8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.4"/>',
   open: '<path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 17.5v-10A1.5 1.5 0 0 1 6.5 6H10"/>',
   share: '<circle cx="9" cy="7.8" r="3.3"/><path d="M3 19.4a6 6 0 0 1 12 0"/><path d="M16 5.2a3.3 3.3 0 0 1 0 5.2"/><path d="M17.4 13.8a6 6 0 0 1 3.6 5.1"/>',
+  /* the row menus' Follow and Mark as Completed (modules.js mxGlyphs) */
+  look: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  use: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+  /* a playbook's Rename: a T, for its title (playbooks.js pbMenu) */
+  retitle: '<path d="M5.5 7V5.5h13V7"/><path d="M12 5.5v13"/><path d="M9.5 18.5h5"/>',
 } as const
 export type GlyphKey = keyof typeof GLYPHS
 
@@ -52,11 +57,29 @@ export type MenuEntry =
       /** Shown but not pickable; `why` says what stops it, as the item's tooltip. */
       disabled?: boolean
       why?: string
+      /**
+       * A cascade off this row (the reference's titleMenu `sub`): it opens beside the row
+       * under the pointer, or on a click, and the row itself runs nothing.
+       */
+      sub?: (close: () => void) => ReactNode
       run: () => void
     }
 
 export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElement; items: MenuEntry[]; onClose: () => void }) {
   const el = useRef<HTMLDivElement>(null)
+  const subEl = useRef<HTMLDivElement>(null)
+  const [sub, setSub] = useState<{ label: string; row: DOMRect } | null>(null)
+  const subItem = sub ? items.find((it): it is Extract<MenuEntry, { label: string }> => 'label' in it && it.label === sub.label) : undefined
+
+  // beside its row, flipped to the left when it would leave the window (artifacts.js versionsSub)
+  useLayoutEffect(() => {
+    const m = subEl.current
+    if (!m || !sub) return
+    const w = m.offsetWidth
+    const h = m.offsetHeight
+    m.style.left = `${sub.row.right + 4 + w > innerWidth - 12 ? sub.row.left - w - 4 : sub.row.right + 4}px`
+    m.style.top = `${Math.max(12, Math.min(sub.row.top - 5, innerHeight - h - 12))}px`
+  }, [sub])
 
   useLayoutEffect(() => {
     const m = el.current
@@ -81,7 +104,10 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
     }
   }, [onClose])
 
+  // The cascade is the menu's sibling, not its child: the menu animates in with a
+  // transform, and a fixed box inside a transformed one is placed against it, not the window.
   return createPortal(
+    <>
     <div className="cv-app menu" role="menu" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
       {items.map((it, i) =>
         'rule' in it ? (
@@ -94,8 +120,10 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
             role="menuitem"
             aria-disabled={it.disabled || undefined}
             title={it.why}
-            onClick={() => {
+            onMouseEnter={(e) => setSub(it.sub ? { label: it.label, row: e.currentTarget.getBoundingClientRect() } : null)}
+            onClick={(e) => {
               if (it.disabled) return
+              if (it.sub) return setSub({ label: it.label, row: e.currentTarget.getBoundingClientRect() })
               onClose()
               it.run()
             }}
@@ -112,11 +140,17 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
                 </svg>
               </span>
             )}
-            {it.more && <span className="menu-more" aria-hidden="true" />}
+            {(it.more || it.sub) && <span className="menu-more" aria-hidden="true" />}
           </button>
         ),
       )}
-    </div>,
+    </div>
+    {subItem?.sub && (
+      <div className="cv-app menu menu-sub" role="menu" ref={subEl} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
+        {subItem.sub(onClose)}
+      </div>
+    )}
+    </>,
     document.body,
   )
 }

@@ -5033,3 +5033,6 @@ body[data-bare] .br-pane { display: none; }
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */
 .lb-ask-chat [class*="max-w-[var(--copilot-chat-message-max-width)]"]:has(.MuiAvatar-root) { padding-inline-start: 32px; }
+
+/* a cascade off a menu row (styles.css .menu-sub) */
+.menu-sub { position: fixed; z-index: 430; min-width: 232px; animation: menuIn .14s var(--ease) backwards; }
