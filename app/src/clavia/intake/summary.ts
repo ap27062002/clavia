@@ -28,16 +28,28 @@ export interface Summary {
   points: SummaryPoint[]
 }
 
-/** What each type of request is actually asking for, in the requester's words rather than ours. */
+/**
+ * What each type of request is actually asking for, in the requester's words rather than ours.
+ *
+ * KEYED ON THE CODE, NOT THE LABEL. `RequestRow.type` is this app's code (`nda`), mapped from
+ * the legal object's label by `fromLegalType` — see the note on the field. The first version
+ * of this file keyed on the labels the prototype uses, where `r.type` IS the label, so on
+ * every real request `WANTS[r.type]` was undefined and the intro read "needs help" rather
+ * than "needs an NDA". The tests missed it because the fixture passed a label too, which made
+ * them agree with the bug instead of catching it.
+ */
 const WANTS: Record<string, string> = {
-  NDA: 'an NDA',
-  'Contract review': 'a contract reviewed',
-  Drafting: 'an agreement drafted',
-  Advice: 'an answer to a question',
-  Termination: 'an agreement ended',
-  Privacy: 'privacy terms agreed',
-  Signature: 'an agreement signed',
+  nda: 'an NDA',
+  contract_review: 'a contract reviewed',
+  drafting: 'an agreement drafted',
+  advice: 'an answer to a question',
+  termination: 'an agreement ended',
+  privacy: 'privacy terms agreed',
+  signature: 'an agreement signed',
 }
+
+/** The one type whose question matters more than its documents — again, the CODE. */
+const ADVICE = 'advice'
 
 /** Whole days from today to `due`, both taken at local midnight so a time of day cannot
  *  make "today" read as yesterday. */
@@ -71,11 +83,10 @@ const deExt = (title: string) => title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 /**
  * A document, as the summary needs it. ALREADY ORDERED NEWEST FIRST by the caller.
  *
- * It does not sort. The Documents tab orders by the newest version's `when`, which is a
- * DISPLAY string ("Today, 14:04") compared lexicographically — questionable, but it is the
- * order the rest of the screen shows. A second ordering here would mean the summary could
- * call one document the latest while the list above it showed another, and two answers on
- * one screen is worse than one debatable answer in two places.
+ * It does not sort. The Documents tab orders on the newest version's `when`, which is a real
+ * ISO timestamp, so that order is correct and this follows it. A second ordering here would
+ * let the summary call one document the latest while the list below it named another, and two
+ * answers on one screen is worse than one in two places.
  */
 export interface SummaryDoc {
   title: string
@@ -83,6 +94,8 @@ export interface SummaryDoc {
   /** the newest version's name, which says whose paper it is */
   latestName?: string
   latestBy?: string
+  /** when the newest version arrived, already said the way the app says times elsewhere */
+  when?: string
 }
 
 /**
@@ -96,6 +109,12 @@ export function requestSummary(
   activity: RequestActivityRow[],
   index: { name: (ref?: string) => string | null },
   now: Date,
+  /**
+   * How many documents the request has IN ALL. Passed separately because the caller hands in
+   * the three the Overview lists, not every one — counting `docs` said "3 documents in all"
+   * on a request with five.
+   */
+  total = docs.length,
 ): Summary {
   const who = r.submitter_name ?? 'Someone'
   const wants = WANTS[r.type ?? ''] ?? 'help'
@@ -112,7 +131,7 @@ export function requestSummary(
 
   // An Advice request IS its question, so it leads. Every other type is about a document.
   const ask = (r.detail ?? '').trim()
-  if (r.type === 'Advice' && ask) points.push({ lead: 'Question', text: clip(ask, 160) })
+  if (r.type === ADVICE && ask) points.push({ lead: 'Question', text: clip(ask, 160) })
 
   points.push({ lead: 'Timing', text: `${dueShort(days, done)}. ${hasIt}.` })
 
@@ -123,20 +142,24 @@ export function requestSummary(
       : latest.latestBy
         ? `from ${latest.latestBy}`
         : 'added'
+    // WHEN it arrived, which this dropped. "v3, from Gulf Systems LLC" reads as though it
+    // landed just now; the whole point of the line is that it is eight days old.
+    const when = latest.when ? ` ${latest.when}` : ''
     points.push({
       lead: 'Latest',
-      text: `${deExt(latest.title)} v${latest.versions}, ${from}.${docs.length > 1 ? ` ${docs.length} documents in all.` : ''}`,
+      text: `${deExt(latest.title)} v${latest.versions}, ${from}${when}.${total > 1 ? ` ${total} documents in all.` : ''}`,
     })
-  } else if (r.type !== 'Advice') {
+  } else if (r.type !== ADVICE) {
     // Advice rarely has one, so its absence is not worth a line there.
     points.push({ lead: 'Latest', text: 'No document has come in yet.' })
   }
 
   if (r.missing_details?.length) {
-    points.push({
-      lead: 'Needed',
-      text: `From ${who.split(' ')[0]}: ${r.missing_details.join(' and ').toLowerCase()}.`,
-    })
+    // NOT lowercased. `missing_details` carries the Settings labels verbatim, and the field's
+    // own note says to render them as given and never re-case them — the prototype lowercases
+    // because its labels are its own, where these are the workspace's. "What it's for" must
+    // not become "what it's for".
+    points.push({ lead: 'Needed', text: `From ${who.split(' ')[0]}: ${r.missing_details.join(' and ')}.` })
   }
 
   // where the conversation stands — the last thing a PERSON said, not a field change

@@ -12,8 +12,11 @@ const NOW = new Date(2026, 9, 30, 14, 30) // 30 Oct 2026, mid-afternoon
 const day = (d: number, h = 9) => new Date(2026, 9, d, h).getTime()
 const index = { name: (ref?: string) => (ref === 'elena' ? 'Elena Petrova' : null) }
 
+// `type` is this app's CODE, not the legal object's label — `adaptRequest` maps it through
+// `fromLegalType`. The first version of this fixture passed 'NDA', which is what the row does
+// NOT carry, so the tests agreed with the bug instead of catching it.
 const req = (over: Partial<RequestRow> = {}) =>
-  ({ submitter_name: 'Priya Shah', team: 'Partnerships', type: 'NDA', status: 'new', ...over }) as RequestRow
+  ({ submitter_name: 'Priya Shah', team: 'Partnerships', type: 'nda', status: 'new', ...over }) as RequestRow
 
 describe('daysTo', () => {
   it('counts whole days from midnight, so a time of day cannot shift the answer', () => {
@@ -93,32 +96,48 @@ describe('requestSummary', () => {
     expect(t?.text).toContain('Elena Petrova has it')
   })
 
-  it('takes the caller\'s first document as the latest, and drops the file extension', () => {
+  it('takes the caller\'s first document as the latest, with when it arrived', () => {
     // the caller hands them newest-first, in the same order the Documents tab shows
     const docs: SummaryDoc[] = [
-      { title: 'New.docx', versions: 3, latestBy: 'Vinay' },
+      { title: 'New.docx', versions: 3, latestBy: 'Vinay', when: '17 Oct' },
       { title: 'Old.docx', versions: 1 },
     ]
     const l = requestSummary(req(), docs, [], index, NOW).points.find((p) => p.lead === 'Latest')
-    expect(l?.text).toContain('New v3')
-    expect(l?.text).toContain('2 documents in all')
+    expect(l?.text).toBe('New v3, from Vinay 17 Oct. 2 documents in all.')
     expect(l?.text).not.toContain('.docx')
+  })
+
+  it('counts EVERY document, not only the ones it was handed', () => {
+    // the Overview passes the three it lists; saying "3 documents in all" on a request with
+    // five is the bug this argument exists to stop
+    const docs: SummaryDoc[] = [{ title: 'A', versions: 1 }, { title: 'B', versions: 1 }, { title: 'C', versions: 1 }]
+    const l = requestSummary(req(), docs, [], index, NOW, 5).points.find((p) => p.lead === 'Latest')
+    expect(l?.text).toContain('5 documents in all')
+  })
+
+  it('names what is wanted from the TYPE CODE the row carries', () => {
+    // the row holds `nda`, never `NDA` — keying on the label made every intro say "needs help"
+    expect(requestSummary(req({ type: 'nda' }), [], [], index, NOW).intro).toContain('needs an NDA')
+    expect(requestSummary(req({ type: 'contract_review' }), [], [], index, NOW).intro).toContain('needs a contract reviewed')
+    expect(requestSummary(req({ type: 'NDA' as never }), [], [], index, NOW).intro).toContain('needs help')
   })
 
   it('says no document has come in, except on Advice where that is normal', () => {
     expect(requestSummary(req(), [], [], index, NOW).points.some((p) => p.lead === 'Latest')).toBe(true)
-    expect(requestSummary(req({ type: 'Advice' }), [], [], index, NOW).points.some((p) => p.lead === 'Latest')).toBe(false)
+    expect(requestSummary(req({ type: 'advice' }), [], [], index, NOW).points.some((p) => p.lead === 'Latest')).toBe(false)
   })
 
   it('leads an Advice request with its question', () => {
-    const s = requestSummary(req({ type: 'Advice', detail: 'Can we share usage data with a reseller?' }), [], [], index, NOW)
+    const s = requestSummary(req({ type: 'advice', detail: 'Can we share usage data with a reseller?' }), [], [], index, NOW)
     expect(s.points[0].lead).toBe('Question')
   })
 
-  it('lists what is still needed from the requester', () => {
-    const n = requestSummary(req({ missing_details: ['The counterparty', 'A due date'] }), [], [], index, NOW)
+  it('lists what is still needed, in the settings\' own words', () => {
+    // these are the workspace's labels, and the field says to render them as given
+    const n = requestSummary(req({ missing_details: ["What it's for", 'Mutual or one-way'] }), [], [], index, NOW)
       .points.find((p) => p.lead === 'Needed')
-    expect(n?.text).toBe('From Priya: the counterparty and a due date.')
+    expect(n?.text).toBe("From Priya: What it's for and Mutual or one-way.")
+    expect(n?.text).not.toContain("what it's for")
   })
 
   it('quotes the last thing a PERSON said, not a field change', () => {

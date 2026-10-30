@@ -1381,10 +1381,15 @@ export default function RequestPage() {
               versions: d.versions.length,
               latestName: d.versions[d.versions.length - 1]?.name,
               latestBy: d.versions[d.versions.length - 1]?.by,
+              // `pbWhen` is how the rest of the app says a time, so the summary says it the
+              // same way: "Today, 14:04", "Yesterday, 09:12", "17 Oct".
+              when: d.versions[d.versions.length - 1]?.when ? pbWhen(d.versions[d.versions.length - 1]!.when) : undefined,
             })),
             activityRows ?? [],
             { name: (ref?: string) => memberName(index, ref) },
             new Date(),
+            // every document, not the three the Overview lists
+            docs.length,
           )
 
   const eventCtx = {
