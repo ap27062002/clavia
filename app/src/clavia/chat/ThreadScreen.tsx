@@ -18,7 +18,7 @@ import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
-const ClaviaCopilot = lazy(() => import('@/clavia/assistant/ClaviaCopilot'))
+const PlaybookAgentThread = lazy(() => import('@/clavia/playbooks/PlaybookAgentThread'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 function CostRing({ total }: { total: number }) {
@@ -71,26 +71,53 @@ function inline(text: string, cites: Cite[] | undefined, onCite: (c: Cite) => vo
   return out
 }
 
-/* blank lines make paragraphs, leading dashes make a list */
+const BULLET = /^\s*[-*•]\s+/
+const NUMBERED = /^\s*\d+[.)]\s+/
+const HEADING = /^\s*#{1,6}\s+/
+
+/**
+ * Blank lines make paragraphs; lines led by a dash make a list, as do the agent's
+ * markdown lists (`*`, `1.`), even straight after a line of text in the same paragraph.
+ * A markdown heading reads as a bold line.
+ */
 function Prose({ text, cites, onCite }: { text: string; cites?: Cite[]; onCite: (c: Cite) => void }) {
-  return (
-    <div className="prose">
-      {text.split(/\n{2,}/).map((b, i) => {
-        const lines = b.split('\n')
-        return lines.every((l) => l.trim().startsWith('-')) ? (
-          <ul key={i} className="prose-ul">
-            {lines.map((l, j) => (
-              <li key={j}>{inline(l.replace(/^\s*-\s*/, ''), cites, onCite)}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={i} className="prose-p">
-            {inline(b.replace(/\n/g, ' '), cites, onCite)}
-          </p>
+  const out: ReactNode[] = []
+  text.split(/\n{2,}/).forEach((b, i) => {
+    let para: string[] = []
+    let list: { ordered: boolean; items: string[] } | null = null
+    const flush = (k: string) => {
+      if (para.length) out.push(<p key={`${i}p${k}`} className="prose-p">{inline(para.join(' '), cites, onCite)}</p>)
+      if (list) {
+        const items = list.items.map((l, j) => <li key={j}>{inline(l, cites, onCite)}</li>)
+        out.push(
+          list.ordered ? (
+            <ol key={`${i}l${k}`} className="prose-ol">{items}</ol>
+          ) : (
+            <ul key={`${i}l${k}`} className="prose-ul">{items}</ul>
+          ),
         )
-      })}
-    </div>
-  )
+      }
+      para = []
+      list = null
+    }
+    b.split('\n').forEach((l, j) => {
+      const ordered = NUMBERED.test(l)
+      if (ordered || BULLET.test(l)) {
+        if (para.length || (list && list.ordered !== ordered)) flush(String(j))
+        list ??= { ordered, items: [] }
+        list.items.push(l.replace(ordered ? NUMBERED : BULLET, ''))
+      } else if (HEADING.test(l)) {
+        flush(String(j))
+        para = [`**${l.replace(HEADING, '').trim()}**`]
+        flush(`h${j}`)
+      } else if (l.trim()) {
+        if (list) flush(String(j))
+        para.push(l.trim())
+      }
+    })
+    flush('end')
+  })
+  return <div className="prose">{out}</div>
 }
 
 /* a playbook opens beside the conversation; anything else goes to its page */
@@ -309,12 +336,6 @@ function Title({ thread, openMenu }: { thread: Thread; openMenu: (a: HTMLElement
 
 export default function ThreadScreen() {
   const { threadId } = useParams()
-  const thread = useChatStore((s) => s.threads.find((t) => t.id === threadId))
-  const ask = useChatStore((s) => s.ask)
-  const scroller = useRef<HTMLDivElement>(null)
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
-  const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
-  const navigate = useNavigate()
   const { pathname } = useLocation()
   const openRequest = useArtifactStore((s) => s.openRequest)
   const openPlaybook = useArtifactStore((s) => s.openPlaybook)
@@ -323,39 +344,33 @@ export default function ThreadScreen() {
     const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null
     if (draft) openRequest(draft, pathname)
   }, [threadId, pathname, openRequest])
-  // So does the playbook a conversation is about, and here it is not decoration:
-  // the turn changes the playbook through the open editor, so returning to this
-  // thread from History with the panel shut would leave it nothing to write to.
+  // So does the playbook a conversation is about: what the agent writes lands in the
+  // editor docked beside it.
+  const pbId = threadId ? pbIdOfThread(threadId) : null
   useEffect(() => {
-    const pb = threadId ? pbIdOfThread(threadId) : null
-    if (pb) openPlaybook(pb, { route: pathname })
-  }, [threadId, pathname, openPlaybook])
+    if (pbId) openPlaybook(pbId, { route: pathname })
+  }, [pbId, pathname, openPlaybook])
+
+  // A playbook's chat is the Clavia agent, drawn in this same thread.
+  if (pbId)
+    return (
+      <Suspense fallback={<div className="h-full" />}>
+        <PlaybookAgentThread key={pbId} playbookKey={pbId} />
+      </Suspense>
+    )
+  return <StoreThread key={threadId} threadId={threadId} />
+}
+
+/** A conversation the app answers itself, from the chat store. */
+function StoreThread({ threadId }: { threadId: string | undefined }) {
+  const thread = useChatStore((s) => s.threads.find((t) => t.id === threadId))
+  const ask = useChatStore((s) => s.ask)
+  const navigate = useNavigate()
   const onAsk = (t: string) => {
     const open = /^open (rq-\d+)$/i.exec(t.trim())
     if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)
     if (thread) ask(thread.id, t)
   }
-  const closeMenu = useCallback(() => setMenu(null), [])
-
-  // follow the conversation as it grows
-  const size = thread ? JSON.stringify(thread.messages.map((m) => (m.role === 'bot' ? [m.steps.length, m.text.length] : m.text.length))) : ''
-  useEffect(() => {
-    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
-  }, [size])
-
-  // A playbook's chat: the agent, told which playbook is docked beside it.
-  const pbId = threadId ? pbIdOfThread(threadId) : null
-  if (pbId)
-    return (
-      <Suspense fallback={<div className="h-full" />}>
-        <ClaviaCopilot
-          key={pbId}
-          placeholder="Tell me what to change in this playbook…"
-          runtimeContext={{ playbookId: pbId, playbookName: thread?.title }}
-          chatSource={`playbook:${pbId}`}
-        />
-      </Suspense>
-    )
 
   if (!thread)
     return (
@@ -364,8 +379,39 @@ export default function ThreadScreen() {
       </div>
     )
 
-  const total = threadCost(thread)
   const busy = thread.messages.some((m) => m.role === 'bot' && m.thinking)
+  return <ThreadView thread={thread} busy={busy} onAsk={onAsk} onSend={(t) => ask(thread.id, t)} />
+}
+
+/**
+ * A conversation on screen: the title with its menu, what it has cost, Share, the turns,
+ * and the composer docked under them. Whoever answers hands it the thread.
+ */
+export function ThreadView({
+  thread,
+  busy,
+  onAsk,
+  onSend,
+}: {
+  thread: Thread
+  /** a turn is still running, so the composer holds the next message */
+  busy: boolean
+  /** a suggestion, or a card's follow-up, was picked */
+  onAsk: (t: string) => void
+  onSend: (t: string) => void
+}) {
+  const scroller = useRef<HTMLDivElement>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
+  const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  const closeMenu = useCallback(() => setMenu(null), [])
+
+  // follow the conversation as it grows
+  const size = JSON.stringify(thread.messages.map((m) => (m.role === 'bot' ? [m.steps.length, m.text.length] : m.text.length)))
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
+  }, [size])
+
+  const total = threadCost(thread)
   const lastArtifact = [...thread.messages].reverse().find((m): m is BotMessage => m.role === 'bot' && !!m.artifact)?.artifact
 
   return (
@@ -444,7 +490,7 @@ export default function ThreadScreen() {
                 toast('Clavia is still answering — send that once it lands.')
                 return false
               }
-              ask(thread.id, t)
+              onSend(t)
             }}
           />
         </div>

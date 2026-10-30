@@ -66,18 +66,19 @@
 // fires, and `./callable`'s `unwrap` would have nothing to test. It either hands back a
 // case id or it does not, so a missing id IS the failure and is thrown as one.
 
-import { useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import {
   CopilotAction,
   CopilotConfigType,
   useCopilotConfig,
+  type CopilotMessage,
 } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import type { CreateCopilotCaseInput } from './automationTypes'
 
 /** The callables app's non-streaming resource — see the header for why not `_streaming`. */
-const CALLABLES_CONTEXT = {
+export const CALLABLES_CONTEXT = {
   appName: 'callables',
   resourceName: 'callables_call_automation',
 } as const
@@ -220,4 +221,60 @@ export function useStartRequestChat() {
     error: error ?? configError,
     reset,
   }
+}
+
+/** One raw message, shaped as `useCopilotChat` shapes its own (the SDK's `Z`). */
+function normalizeMessage(raw: CopilotMessage): CopilotMessage {
+  const internalType = raw.internalType ?? raw.additional?.internalMessageType
+  const isThought = internalType === 'THOUGHT'
+  const blocks = Array.isArray(raw.message) ? (raw.message as { blockType?: string; data?: { text?: unknown } }[]) : []
+  const text = blocks.map((b) => (b?.blockType === 'Typography' && typeof b.data?.text === 'string' ? b.data.text : '')).join('')
+  const streaming = raw.additional?.streamingInProgress
+  return {
+    ...raw,
+    internalType,
+    isThought,
+    ...(typeof streaming === 'boolean' ? { isStreaming: streaming } : {}),
+    text: raw.text ?? (isThought ? '' : text),
+    ...(isThought ? { label: text } : {}),
+  }
+}
+
+/**
+ * A conversation's history, read by us.
+ *
+ * WHY NOT `useCopilotChat`'s OWN READ. The hook's history read (`FetchConversation`) looks
+ * for `messages` on the envelope's top level, and the platform puts them under `response` —
+ * the hook's own chat-list read checks both, this one does not. Live turns still arrive on
+ * the stream, so the bug only shows when a conversation is reopened: it comes back empty.
+ * So the page is read here, from every place it may sit, and merged with the hook's
+ * live messages by the caller.
+ */
+export function useConversationHistory(caseId: string | undefined) {
+  const { config } = useCopilotConfig(CopilotConfigType.AIAgent)
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  const [messages, setMessages] = useState<CopilotMessage[]>([])
+
+  const load = useCallback(async () => {
+    const automationId = config?.[CopilotAction.FetchConversation]
+    if (!caseId || !automationId) return
+    const envelope = (await mutateAsync({
+      data: {
+        context: CALLABLES_CONTEXT,
+        inputs: {
+          automationId,
+          synchronous: true,
+          parameters: { copilotType: config.type, caseId, limit: 50, until: Date.now(), aiAgentId: CLAVIA_AGENT_ID },
+        },
+      },
+    })) as { messages?: CopilotMessage[]; response?: { messages?: CopilotMessage[]; result?: { messages?: CopilotMessage[] } } } | undefined
+    const page = envelope?.messages ?? envelope?.response?.messages ?? envelope?.response?.result?.messages ?? []
+    setMessages(page.map(normalizeMessage))
+  }, [caseId, config, mutateAsync])
+
+  useEffect(() => {
+    void load().catch(() => {})
+  }, [load])
+
+  return { messages, reload: load }
 }
