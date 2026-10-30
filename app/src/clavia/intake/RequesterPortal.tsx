@@ -4,10 +4,18 @@
 // for, the documents shared with them, and the messages between them. No
 // internal notes, no playbook. Address: /intake/<id>/requester
 //
-// What the requester may see is NOT decided here: every legal activity row the automations
-// write says whether it is `internal`, and this screen shows only the rows marked
-// `internal: false` (the adapter's `portal`). Documents likewise: only the ones legal
-// marked `shared` with the requester.
+// TWO QUESTIONS THIS SCREEN NOW ANSWERS, where it used to answer neither (LB-85).
+//
+//   * WHO IS ASKING. The address used to be the only key, so anyone holding the link could
+//     read the request — `actor.link-guesser` is in the book as an actor for that reason.
+//     Legal may always look; otherwise the submitter and the request's own deal team get in,
+//     and nobody else. A refusal reads identically to a request that is not there, so the
+//     two cannot be told apart by someone guessing addresses. See `maySeeRequesterView`.
+//   * WHAT REACHES THE BROWSER. Every activity row the automations write says whether it is
+//     `internal`, and every document says whether it is `shared`. Those are still the facts
+//     that decide, but they are now applied in the READ: an internal note is not fetched and
+//     hidden, it is never sent. The client-side filters below are kept as a second line of
+//     defence, not as the boundary.
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -19,17 +27,20 @@ import {
   failureMessage,
   labelOf,
   memberName,
+  maySeeRequesterView,
   samePerson,
   useAddRequestNote,
   useRefresh,
   useRequest,
   useRequestActivity,
   useRequestDocuments,
+  useSignedInUser,
   useDocumentVersions,
   useMemberIndex,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import { Tile } from '@/clavia/shared/cells'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
 const day = (epoch?: number) =>
   typeof epoch === 'number' && Number.isFinite(epoch)
@@ -47,15 +58,47 @@ export default function RequesterPortal() {
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
-  const { data: activityRows } = useRequestActivity(r?.id)
-  const { data: allDocRows } = useRequestDocuments(r?.id)
-  // only what legal shared with the requester
+  // BOTH READS ARE NARROWED AT THE SERVER (LB-85). The `true` arguments are the point of
+  // this screen's half of that ticket: an internal note and an unshared document are no
+  // longer fetched at all, rather than fetched and hidden.
+  const { data: activityRows } = useRequestActivity(r?.id, 1, true)
+  const { data: allDocRows } = useRequestDocuments(r?.id, true)
+  // Kept as a SECOND line of defence, not as the boundary. The server clause above is what
+  // enforces this now; this filter is what keeps a regression in that clause from becoming
+  // an exposure rather than a glitch. Same below for `said` and `a.portal === true`.
   const docRows = useMemo(() => (allDocRows ?? []).filter((d) => d.shared === true), [allDocRows])
+  const me = useSignedInUser()
   const { data: versionRows } = useDocumentVersions(docRows)
-  const { addNote, isPending } = useAddRequestNote()
+  const { addNote, isPending: posting } = useAddRequestNote()
+  // one answer per press (dec.2026-10-29.one-call-at-a-time-per-control): the box goes dead
+  // with the button, and the gate drops a second press inside one frame
+  const gate = useOneAtATime()
+  const isPending = posting || gate.busy
   const [answer, setAnswer] = useState('')
 
-  if (loading) {
+  // ONE FRAME FOR EVERY REFUSAL, so the words cannot be used to learn anything — see
+  // `legal` below.
+  const refused = (
+    <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+      <main className="rqo-page">
+        <p className="rqo-none">
+          This request is not yours to view. If you think it should be, ask the person in
+          legal who is handling it to share it with you.
+        </p>
+      </main>
+    </div>
+  )
+
+  // Legal may see any request, so telling THEM a number does not exist gives away nothing
+  // they could not already look up. Telling anyone else would: "no such request" and "not
+  // yours" are different answers, and that difference is exactly how somebody working
+  // through guessed addresses learns which requests are real.
+  const legal = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+
+  // The identity reads are waited on HERE rather than lower down, because the answer below
+  // depends on who is asking — and refusing before they land would show a stranger's
+  // message to the actual requester for a moment.
+  if (loading || me.loading || index.loading) {
     return (
       <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
         <main className="rqo-page">
@@ -64,18 +107,40 @@ export default function RequesterPortal() {
       </div>
     )
   }
-  if (error || !r) {
+  if (error) {
     return (
       <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
         <main className="rqo-page">
-          <p className="rqo-none">
-            {error
-              ? 'This request could not be loaded. Try the link again in a moment.'
-              : `There is no request called “${requestId}”.`}
-          </p>
+          {/* A load failure asserts nothing either way about whether the request exists, so
+              this one stays honest for everybody. */}
+          <p className="rqo-none">This request could not be loaded. Try the link again in a moment.</p>
         </main>
       </div>
     )
+  }
+  if (!r) {
+    return legal ? (
+      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
+        <main className="rqo-page">
+          <p className="rqo-none">There is no request called “{requestId}”.</p>
+        </main>
+      </div>
+    ) : (
+      refused
+    )
+  }
+
+  // WHO IS ASKING (LB-85). Until now this screen asked nobody: the address was the only key,
+  // which is why `actor.link-guesser` exists in the book as an actor in its own right.
+  //
+  // Legal may always look — "Open requester view" on the request page is a lawyer checking
+  // what the requester is being shown. Otherwise the submitter and the deal team get in.
+  //
+  // This returns the SAME frame as the not-found branch above, deliberately: a refusal and a
+  // request that is not there must read identically to anyone who may not see it, or the
+  // pair of messages becomes a way to find out which requests are real.
+  if (!maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)) {
+    return refused
   }
 
   const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
@@ -91,9 +156,11 @@ export default function RequesterPortal() {
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
   const via = r.source ? `${labelOf(SOURCE_LABEL, r.source).toLowerCase()} it came in on` : 'email'
 
-  const send = async () => {
+  const send = () => gate.run(sendOnce)
+
+  const sendOnce = async () => {
     const body = answer.trim()
-    if (!body || isPending) return
+    if (!body || posting) return
     try {
       await addNote({ id: r.id, kind: 'reply', text: body })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
@@ -156,7 +223,7 @@ export default function RequesterPortal() {
                 <p>{lastFromLegal.message_body || lastFromLegal.what}</p>
               </div>
             )}
-            <textarea className="mx-rqf-in mx-rqf-ta rqo-box" rows={3} placeholder="Your answer" aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)} />
+            <textarea className="mx-rqf-in mx-rqf-ta rqo-box" rows={3} placeholder="Your answer" aria-label="Your answer" value={answer} readOnly={isPending} onChange={(e) => setAnswer(e.target.value)} />
             <div className="rqo-ask-foot">
               <span className="rqo-or">Or reply to the {via}; it lands here too.</span>
               <button className="pb-btn pb-btn--primary" type="button" disabled={!answer.trim() || isPending} onClick={() => void send()}>

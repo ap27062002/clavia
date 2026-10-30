@@ -283,8 +283,8 @@ def main():
             bad.append(f"{name}: C6 did not fire\n{out}")
 
         # 4. every planted fault is caught
-        for name, (fname, old_t, new_t, cid) in FAULTS.items():
-            d = os.path.join(tmp, "slice-" + cid + "-" + str(abs(hash(name)) % 1000))
+        for n, (name, (fname, old_t, new_t, cid)) in enumerate(FAULTS.items()):
+            d = os.path.join(tmp, "slice-" + cid + "-" + str(n))  # a counter, never a hash: two names may hash alike
             shutil.copytree(os.path.join(FIX, "slice"), d)
             sub(os.path.join(d, fname), old_t, new_t)
             code, fired, out = run_check(d)

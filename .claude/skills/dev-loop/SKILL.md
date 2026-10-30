@@ -1,6 +1,6 @@
 ---
 name: dev-loop
-description: Use when a developer picks up one Atlas ticket in Dev Todo and must take it to Dev Review — a frontend PR in the frontend folder, a backend change through Nebula, or both. Backend changes are tested by test rows a script runs (run_tests.py), UI changes in a real browser; the loop ends when the PR is open, and In QA tickets are picked up later in bulk (qa). Subcommands pick, build, test, review, qa, book-error, one per stage. A ticket that is 1-3 gaps, severity normal, no open PM question and no stored-data or part-way change takes the short path (pick -> build -> review -> test -> write-back, with one proof line instead of the full S2-S5 council); anything bigger or riskier runs the full line (check-today through plan-tasks) before build starts.
+description: Use when a developer picks up one Atlas ticket in Dev Todo and must take it to Dev Review — a frontend PR in the frontend folder, a backend change through UnifyApps Headless, or both. Backend changes are tested by test rows a script runs (run_tests.py), UI changes in a real browser; the loop ends when the PR is open, and In QA tickets are picked up later in bulk (qa). Subcommands pick, build, test, review, qa, book-error, one per stage. A ticket that is 1-3 gaps, severity normal, no open PM question and no stored-data or part-way change takes the short path (pick -> build -> review -> test -> write-back, with one proof line instead of the full S2-S5 council); anything bigger or riskier runs the full line (check-today through plan-tasks) before build starts.
 ---
 
 # dev-loop
@@ -75,8 +75,8 @@ python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode deployed --automati
 python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --ticket TB-12       # only one ticket's rows
 ```
 
-- `draft` runs through Nebula's own script tool (`tool-calls.mjs`, from `<backend>/`, after
-  `/nebula:privacy-check`); `deployed` through the app's endpoint with `<frontend>/.env.local`'s test
+- `draft` runs through UnifyApps Headless's own script tool (`tool-calls.mjs`, from `<backend>/`, after
+  `/ua:privacy-check`); `deployed` through the app's endpoint with `<frontend>/.env.local`'s test
   sign-in. Both refuse anything that is not a test tenant.
 - The agent reads the one-line-per-row table; every call and answer goes to
   `<work>/test-runs/latest/results.json` (not committed), read only to explain a failure.
@@ -147,7 +147,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      not 0, or the slice's rules are not `decided` or `today` (an `unknown` rule with no answer
      blocks). CLAUDE.md "Nothing is built until the book is ready."
   3. Check the test app setup for the ticket's side (frontend: `<frontend>/.env` has `APP_AUTH_TOKEN`,
-     not committed; backend: the Nebula solution folder for this repo is bound — see Part 2 below).
+     not committed; backend: the UnifyApps Headless solution folder for this repo is bound — see Part 2 below).
   4. Save the tickets' Atlas rows to a JSON file and run `<plugin>/skills/dev-loop/scripts/pick.py --tickets <file> --out
      batch.json --in-dev <file>`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
      `batch_plan.py` (Batch mode, step 1) splits the tickets into batches, run `pick.py` again on
@@ -157,9 +157,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      action value, call shape or test rows by hand. A ticket in `ungrouped` leaves the batch whole,
      with its reason, and stays in Dev Todo. `--in-dev` is a file of the Atlas rows of every ticket In Dev
      with another person: a ticket whose automation one of them builds is held back, naming that ticket. Each group's `work` says who builds it:
-     - `automation`: a Nebula automation builder changes that automation;
-     - `object`: a Nebula object builder (`nebula:fde-agent`) changes that object;
-     - `new backend item`: the automation or object does not exist yet; a Nebula builder makes it;
+     - `automation`: a UnifyApps Headless automation builder changes that automation;
+     - `object`: a UnifyApps Headless object builder (`ua:fde-agent`) changes that object;
+     - `new backend item`: the automation or object does not exist yet; a UnifyApps Headless builder makes it;
      - `ui`: a frontend change in `<frontend>/`.
      A group may also hold a row with a frontend source (`is_ui`, `ui_tickets`): the same build
      stage makes that frontend change too, so no row is left without an owner.
@@ -195,18 +195,18 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     Before you write a new helper, function, hook or component, search for one that already does the job
     (`grep -rn <pattern> <frontend>/src <backend>/`). Write the line `searched: <pattern> in <folders>`,
     and what it found, in the PR notes. A task in `tasks.md` that makes one already names its search (plan-tasks P18).
-  - **Backend task:** hand to the Nebula builder agent (`nebula:automation-agent`,
-    `nebula:fde-agent` or `nebula:app-agent`, by what the task touches), briefed from
+  - **Backend task:** hand to the UnifyApps Headless builder agent (`ua:automation-agent`,
+    `ua:fde-agent` or `ua:app-agent`, by what the task touches), briefed from
     `nebula-brief.md` (full line) or directly from `today.md`'s claims and the proof line (short
-    path). **Run every Nebula command and builder agent with `<backend>/` as the working folder,
-    never the repo root** — `<backend>/` is this repo's Nebula solution root (it has `<backend>/.nebula`
+    path). **Run every UnifyApps Headless command and builder agent with `<backend>/` as the working folder,
+    never the repo root** — `<backend>/` is this repo's UnifyApps Headless solution root (it has `<backend>/.nebula`
     and its own guide in `<backend>/CLAUDE.md`); a worktree's own `<backend>/` copy is not
-    automatically bound to a Nebula session (its `.nebula/` cache is copied, but the CLI's session
+    automatically bound to a UnifyApps Headless session (its `.nebula/` cache is copied, but the CLI's session
     registry is keyed by exact folder path) — bind it once with
     `node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant> --id <solutionId>` run
     from inside `<backend>/`, confirmed by `solution context` before any builder agent runs.
-    A "Nebula tools not available" error usually comes from running at the repo
-    root, or from an unbound worktree `<backend>/`, not from Nebula being unset up.
+    A "UnifyApps Headless tools not available" error usually comes from running at the repo
+    root, or from an unbound worktree `<backend>/`, not from UnifyApps Headless being unset up.
   - Short path: a builder agent edits the live automation/object/page directly, test-runs it
     against the bound tenant with a planted scenario matching the proof line, and reports the
     before/after diff and the test-run result — no deploy beyond what a normal save needs.
@@ -214,13 +214,13 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   - Push the branch; open a **draft PR** with `.github/pull_request_template.md` filled: Book ids
     (the slice id and every rule id touched), "Found by the book, or missed?" (found — name the
     gap row), proofs linked (the proof line, or `proofs.md`'s locked rows).
-  - **Deploys follow Nebula's own rules.** An automation change only reaches callers after a deploy. When to
-    deploy and publish is decided by `nebula-change` § Releases, run from `<backend>/` (see `<backend>/CLAUDE.md`).
-    If a Nebula builder agent refuses to deploy, stop and report; never deploy past its refusal from another agent.
+  - **Deploys follow UnifyApps Headless's own rules.** An automation change only reaches callers after a deploy. When to
+    deploy and publish is decided by `ua-change` § Releases, run from `<backend>/` (see `<backend>/CLAUDE.md`).
+    If a UnifyApps Headless builder agent refuses to deploy, stop and report; never deploy past its refusal from another agent.
   - **Sync only the batch's items.** Before the briefs, and after each save, run
     `python3 <plugin>/skills/dev-loop/scripts/sync_items.py --only automation:<id>,object:<name>,...` with
     the automations and objects of the groups in `batch.json`. It runs the two steps below itself.
-  - **One file per backend item.** After any Nebula sync or export, run
+  - **One file per backend item.** After any UnifyApps Headless sync or export, run
     `python3 <plugin>/skills/dev-loop/scripts/one_version.py --fix --no-repoint` from the repo root. A sync writes the new
     version beside the old one (`<id>_7.json` next to `<id>_8.json`); `--fix` deletes every older
     file and keeps the highest version. Then commit only the files of this ticket's items; leave
@@ -268,7 +268,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     says so, and the builder reads that automation with `open_workflow` itself. The main thread
     never reads an automation. A gap row whose own `work` is `ui` inside a backend group was seen in
     `<frontend>/` code, but its fix may need the backend too (a save the server must refuse). It goes to
-    BOTH: the Nebula builder (backend part) and a frontend agent (the `<frontend>/` part), each told the
+    BOTH: the UnifyApps Headless builder (backend part) and a frontend agent (the `<frontend>/` part), each told the
     other has it.
   - **Every build brief carries the edge-case checklist** (a fresh review once found 5
     blocking faults the builders' own runs passed). The builder answers each line in its report:
@@ -291,7 +291,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     Project CRUD from different versions both saved; the later one silently dropped the other's
     deployed fix. Inside a batch, `pick.py` makes one group per automation,
     and one group gets one builder. Across people, `pick.py --in-dev` holds back a ticket whose
-    automation is In Dev with someone else. The real fix is Nebula issue #389 (refuse a save made
+    automation is In Dev with someone else. The real fix is UnifyApps Headless issue #389 (refuse a save made
     from an old version). Every build
     brief says: just before `compile_and_save_workflow`, run
     `open_workflow` again; if the saved version is newer than the one you started from, stop and
@@ -302,8 +302,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   - **Builders test only on records they create.** A build agent's own test run writes only to
     records it made in this task, named "QA ...", and removes them. Once 3 builders
     acted on existing records (a delete tried on a built-in template, a snippet unapproved, a
-    template moved). Say it in every build brief. Nebula has the same rule.
-  - **The build agent cannot run `run_tests.py`** (Nebula's guard blocks a builder from scripts
+    template moved). Say it in every build brief. UnifyApps Headless has the same rule.
+  - **The build agent cannot run `run_tests.py`** (UnifyApps Headless's guard blocks a builder from scripts
     that call the tenant). The main session runs it after each build reports.
   - **Review the draft, then deploy.** The fresh review (`review`)
     runs on the saved draft, before any deploy. Only when the rows pass AND the review has no
@@ -321,7 +321,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   intent and does not regress an unrelated case (see the short-path example above).
 - **Must ask:** any one-way door found mid-build goes to `book-error`, never decided here.
 - **Stops on:** a build brief whose task names no proof; release aimed at a live/shared tenant
-  (hard refusal, `nebula-safety`'s production-tenant check); a Nebula tool refusing (privacy
+  (hard refusal, `ua-safety`'s production-tenant check); a UnifyApps Headless tool refusing (privacy
   check, folder not bound, no tenant) — stage stops, ticket -> Dev Blocked, never worked around.
 
 ### `test <ticket>` — Atlas status Dev Testing
@@ -446,10 +446,10 @@ Both files are gitignored. A worktree reads them from the main checkout. Before 
 or expired cookie: a person copies a fresh `_at` cookie from a signed-in test-tenant session into
 `.env.local` once. Every later ticket reuses it until it expires.
 
-**Backend (Nebula).** This repo's Nebula solution root is `<backend>/` (`<backend>/.nebula`,
-`<backend>/CLAUDE.md`). Every Nebula command and builder agent runs with `<backend>/` as the working
+**Backend (UnifyApps Headless).** This repo's UnifyApps Headless solution root is `<backend>/` (`<backend>/.nebula`,
+`<backend>/CLAUDE.md`). Every UnifyApps Headless command and builder agent runs with `<backend>/` as the working
 folder. A fresh worktree's copy of `<backend>/` carries the `.nebula/` cache (committed) but is
-**not** automatically a bound CLI session — the Nebula session registry
+**not** automatically a bound CLI session — the UnifyApps Headless session registry
 keys on the exact folder path, so a different worktree path needs its own bind. Check with
 `solution context --json` run from inside `<backend>/`; `{"error":{"code":"NOT_STARTED",...}}` means
 bind it once:
@@ -462,8 +462,8 @@ node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant from <backend>/
 (`<backend>/.nebula/sync.json` has `tenant` and `solutionId` already, from the last `solution-refresh`.)
 This does not re-sync or re-create anything; it only registers this folder's path against the same
 solution. The main checkout can have a bound session while a fresh worktree has none; `solution open`
-with the existing tenant and id binds it in under a second with no new sign-in. If `solution open` itself fails (no credential, tenant unreachable), *that* is "Nebula not
-set up" — stop and tell the owner to run `/nebula:setup`.
+with the existing tenant and id binds it in under a second with no new sign-in. If `solution open` itself fails (no credential, tenant unreachable), *that* is "UnifyApps Headless not
+set up" — stop and tell the owner to run `/ua:setup`.
 
 ## Writes (short path, when no full-line proofs.md exists)
 
@@ -498,7 +498,7 @@ on the deployed version, or when its UI-only PR merged. A fresh agent re-checks 
 ## Decides alone / must ask, for the skill as a whole
 
 - **Decides alone:** short vs. full line (scripted); wording of a two-way-door text fix; which
-  Nebula builder agent owns a backend task; style-only review findings.
+  UnifyApps Headless builder agent owns a backend task; style-only review findings.
 - **Must ask:** any one-way door (stored data shape, a send to real people, a change for someone
   already enrolled, permissions, lost history) — `book-error`, never decided in `build`; a
   disagreement between the book and the code found mid-build (same); a sign-in gap this skill
@@ -583,7 +583,7 @@ For a batch of more than one ticket: one branch (`dev-loop-batch-<first ticket>`
 The PR template (`.github/pull_request_template.md`) is filled once for the whole batch: its
 "Book ids" section lists every ticket's slice id and every rule id touched, one line per ticket,
 so a reviewer can still tell which lines serve which ticket. Backend tasks of the batch go to the
-Nebula builder agent **together** — one briefing covering every ticket's backend change, since
+UnifyApps Headless builder agent **together** — one briefing covering every ticket's backend change, since
 they are already known to share a file or a module — then `one_version.py --fix --no-repoint` once,
 after all of the batch's backend work is done, not once per ticket (a mid-batch `--fix` could delete a
 version another ticket in the same batch still needs to diff against).

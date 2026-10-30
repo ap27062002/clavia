@@ -35,8 +35,8 @@ So `status: removed` here means **no screen starts this run now** — it does no
 was deleted. Anybody who opens the workflow folder will find it, and that is the expected state
 rather than a stale book. The submit path Intake uses now is
 `legal-intake-settings.legal-intake-create-request`, under
-chg.2026-10-29.intake-moves-to-legal-objects. Rules below that still read `decided` are targets a
-person settled; they survive the move and are owed new ids under that action.
+chg.2026-10-29.intake-moves-to-legal-objects, and the two rules below that a person settled are
+carried onto that page under new ids, so nothing here is the only copy of a decision.
 
 The automation behind it is `LB | intake.create_request`, at saved version 3
 (`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:6`), which is the version the platform
@@ -205,7 +205,7 @@ ears: ubiquitous
 uses: [obj-lb-request.f.request-key]
 cases: [part-done]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-request-create-undo-is-achievable]
 examples: [obj-lb-request.lb-intake-create-request.x.a-failed-run-is-undone]
@@ -224,18 +224,18 @@ ears: event
 uses: [obj-lb-request.f.due, obj-lb-request.f.due-source]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.a-date-asked-for-is-kept]
 proofs: []
 sources:
   - pm:answers.md:11 "a phrase like next week is resolved to a definite working day when the request is submitted"
-  - fe:clavia/intake/RequestForm.tsx:134 "Create Request decides the number and the due date"
+  - fe:clavia/intake/RequestForm.tsx:136 "Create Request decides the number"
 ```
 
 #### obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real · Submitting from the conversation calls this automation
-**When** somebody submits from the conversation beside the request preview, **the system shall** call this automation as the form does, and **shall** show them the request number it stored rather than one made up in the browser.
+**When** somebody submits from the conversation beside the request preview, **the system shall** call this automation as the form does, and **shall** show them the request number it stored rather than one made up in the browser. **This is met.** LB-99 made Submit with AI open the Clavia Intake agent, whose submit tool calls Create Request, so the number a person is shown is the stored one (dec.2026-10-29.submit-with-ai-opens-the-agent).
 
 ```rule
 id: obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real
@@ -252,8 +252,8 @@ sources:
   - pm:answers.md:43 "the conversation calls the create automation when the person submits, and the number it shows them is the stored one"
 ```
 
-#### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · Today the conversation does not reach this automation
-**If** an ask is submitted from the conversation beside the request preview, **then the system shall** store no request: the conversation fills a draft and adds a row to a store in the browser only, so the number it shows is not a stored number and the ask is gone on reload; obj-lb-request.lb-intake-create-request.r.the-conversation-submits-for-real is what must replace this.
+#### obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing · The conversation does not reach this automation
+**If** an ask is submitted from the conversation beside the request preview, **then the system shall** store no request: the conversation fills a draft and adds a row to a store in the browser only, so the number it shows is not a stored number and the ask is gone on reload. Since LB-99 this conversation is no longer reached from Intake: Submit with AI opens the Clavia Intake agent, whose submit tool calls this automation, so the number it gives is the stored one (dec.2026-10-29.submit-with-ai-opens-the-agent).
 
 ```rule
 id: obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing
@@ -261,8 +261,8 @@ ears: unwanted
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-10-29.submit-with-ai-opens-the-agent
 questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it]
 proofs: []
@@ -474,7 +474,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written, and no key to it is stored either: the form sends the counterparty as the name the person typed, and the request it writes keeps that name as text rather than as a lookup | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx:136 "the legal request keeps it as text, not as a lookup" |
+| obj-lb-request.lb-intake-create-request~obj-lb-request.l.counterparty | obj-lb-request.l.counterparty | keep | the counterparty row is read and never written, and no key to it is stored either: the form sends the counterparty as the name the person typed, and the request it writes keeps that name as text rather than as a lookup | n/a: the counterparty row itself is not touched | today | fe:clavia/intake/RequestForm.tsx:138 "the legal request keeps it as text, not as a lookup" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal row is not written; the request stores its key when the caller gives one | n/a: the deal row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "deal_key" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.submitter | obj-lb-request.l.submitter | keep | the member row is read to work out who is filing, and is never written | n/a: the member row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:409 "objects[0].properties.member_key" |
 | obj-lb-request.lb-intake-create-request~obj-lb-request.l.thread | obj-lb-request.l.thread | keep | nothing of this app is written: the thread handle is stored on the request as it was given | n/a: the thread lives in the channel, not in this app | today | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:900 "thread_id" |
@@ -492,13 +492,14 @@ None: a request is made here, so nobody is yet part way through it. The two wait
 | obj-lb-request.lb-intake-create-request.k.who-may | who-may | obj-lb-request.r.who-may |
 | obj-lb-request.lb-intake-create-request.k.time | time | obj-lb-request.lb-intake-create-request.x.provisional-due-date |
 | obj-lb-request.lb-intake-create-request.k.part-done | part-done | obj-lb-request.lb-intake-create-request.r.a-failed-run-leaves-nothing-behind |
+| obj-lb-request.lb-intake-create-request.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-request.lb-intake-create-request.t.submit | screen.request-form.submit | Submit Request, then Submitting… while it runs | the run also stores every attachment, writes the thread's first entry, checks the details and runs the routing rules, and the button says none of it | obj-lb-request.lb-intake-create-request.r.ends-by-checking-and-routing | no |
-| obj-lb-request.lb-intake-create-request.t.ai-submit | screen.request-artifact.submit | Submit Request, and then a number to open | nothing is stored: the button only sends the words into the thread, and the number comes from a store in the browser | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | no |
-| obj-lb-request.lb-intake-create-request.t.new-with-ai | screen.intake-list.new-with-ai | Submit with AI, Say what you need | it opens a conversation that never reaches this automation | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | no |
+| obj-lb-request.lb-intake-create-request.t.ai-submit | screen.request-artifact.submit | Submit Request, and then a number to open | nothing is stored: the button only sends the words into the thread, and the number comes from a store in the browser. Since LB-99 Intake no longer opens this preview, so nobody reaches the button from there | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | no |
+| obj-lb-request.lb-intake-create-request.t.new-with-ai | screen.intake-list.new-with-ai | Submit with AI, Say what you need | since LB-99 it opens the Clavia Intake agent, which stores a draft request as it learns and submits it through this automation, so the request is real and its number is the stored one | obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing | yes |
 
 ## 8. Open questions
 
@@ -551,5 +552,5 @@ default_if_no_answer: the conversation calls the create automation when the pers
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the conversation calls the create automation when the person submits, and the number it shows them is the stored one (pm:answers.md:43 "the number it shows them is the stored one")
+answer: the conversation calls the create automation when the person submits, and the number it shows them is the stored one (pm:answers.md:43 "the number it shows them is the stored one"). Carried into dec.2026-10-29.submit-with-ai-opens-the-agent as a two-way door, and shipped under LB-99: Submit with AI opens the Clavia Intake agent, whose submit tool calls Create Request.
 ```

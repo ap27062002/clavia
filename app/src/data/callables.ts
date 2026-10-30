@@ -439,3 +439,139 @@ export const LEGAL_DOCUMENT_ADD = {
   overridable: ["requestId", "documentId", "file", "whose", "name", "templateKey"],
 } as const
 // <<< callable 6add049cf14ba609d4f92000
+
+// >>> callable 6add009bf14ba609d4f885d9
+export const LEGAL_CHANGE_DEAL_TEAM = {
+  id: "e_6ae3084629ad2148064798b0",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6add009bf14ba609d4f885d9",
+  storedInputs: {
+  "automationId": "6add009bf14ba609d4f885d9",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "userId": "{{userId}}",
+    "op": "{{op}}",
+    "side": "{{side}}",
+    "title": "{{title}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "userId", "op", "side", "title"],
+} as const
+// <<< callable 6add009bf14ba609d4f885d9
+// >>> callable 6ae307518ca2527ac1dab5bb
+export const LEGAL_CREATE_REQUEST_GATED = {
+  id: "e_6ae3096c95bd7673ce7d68a2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6ae307518ca2527ac1dab5bb",
+  storedInputs: {
+  "automationId": "6ae307518ca2527ac1dab5bb",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "title": "{{title}}",
+    "type": "{{type}}",
+    "detail": "{{detail}}",
+    "submitterName": "{{submitterName}}",
+    "submitterEmail": "{{submitterEmail}}",
+    "team": "{{team}}",
+    "source": "{{source}}",
+    "where": "{{where}}",
+    "paper": "{{paper}}",
+    "counterparty": "{{counterparty}}",
+    "counterpartyName": "{{counterpartyName}}",
+    "address": "{{address}}",
+    "deal": "{{deal}}",
+    "dealName": "{{dealName}}",
+    "files": "{{files}}",
+    "templateIds": "{{templateIds}}",
+    "thread": "{{thread}}",
+    "urgent": "{{urgent}}",
+    "received": "{{received}}",
+    "route": "{{route}}",
+    "requestId": "{{requestId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["title", "type", "detail", "submitterName", "submitterEmail", "team", "source", "where", "paper", "counterparty", "counterpartyName", "address", "deal", "dealName", "files", "templateIds", "thread", "urgent", "received", "route", "requestId"],
+} as const
+// <<< callable 6ae307518ca2527ac1dab5bb
+
+// >>> callable 6ae30f909f98372f255c3544
+export const LEGAL_CHECK_DETAILS = {
+  id: "e_6ae3114995bd7673ce7f5a32",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6ae30f909f98372f255c3544",
+  storedInputs: {
+  "automationId": "6ae30f909f98372f255c3544",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6ae30f909f98372f255c3544
+
+// >>> callable 6ae3110f56c6807dc1e6dbdf
+export const LEGAL_ROUTE_REQUEST = {
+  id: "e_6ae3129629ad2148064bf692",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3191},
+  automationId: "6ae3110f56c6807dc1e6dbdf",
+  storedInputs: {
+  "automationId": "6ae3110f56c6807dc1e6dbdf",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}",
+    "again": "{{again}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id", "again"],
+} as const
+// <<< callable 6ae3110f56c6807dc1e6dbdf
+
+// >>> callable 6ae43df83687116aedfd403d
+export const LEGAL_DELETE_REQUEST = {
+  id: "e_6ae43f1db4f0d14b27288951",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3193},
+  automationId: "6ae43df83687116aedfd403d",
+  storedInputs: {
+  "automationId": "6ae43df83687116aedfd403d",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6ae43df83687116aedfd403d
+
+// >>> callable 6add049ef14ba609d4f9200e
+export const LEGAL_DOCUMENT_CHANGE = {
+  id: "e_6ae449f17a5baa53a93129b2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3193},
+  automationId: "6add049ef14ba609d4f9200e",
+  storedInputs: {
+  "automationId": "6add049ef14ba609d4f9200e",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "title": "{{title}}",
+    "name": "{{name}}",
+    "version": "{{version}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "title", "name", "version"],
+} as const
+// <<< callable 6add049ef14ba609d4f9200e

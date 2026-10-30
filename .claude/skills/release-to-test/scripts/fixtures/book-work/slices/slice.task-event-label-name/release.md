@@ -16,7 +16,7 @@ written_by: release-writer-1
 ## 1. What was released
 | id | what | kind | tasks | before | after | yes | build report | release report |
 |---|---|---|---|---|---|---|---|---|
-| rel.1 | Remove label | automation | task:remove-writes-label-name | version 7 deployed | version 10 deployed (the code of version 8) | person: Mia, 2026-01-20, Nebula release dialog | build/brief.1.json | release/rb.7.json |
+| rel.1 | Remove label | automation | task:remove-writes-label-name | version 7 deployed | version 10 deployed (the code of version 8) | person: Mia, 2026-01-20, UnifyApps Headless release dialog | build/brief.1.json | release/rb.7.json |
 
 ## 2. Old data moved
 | id | what | object | rows | tasks | book | yes | before | dry run | moved | left | gone | after | checked by |

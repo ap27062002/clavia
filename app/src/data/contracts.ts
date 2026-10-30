@@ -1,6 +1,7 @@
 // OBJ_lb_contract and OBJ_lb_contract_review_clause — the reads behind Contracts, the
-// contract page and Review (LB-40). Every write goes through the review and contract
-// automations in ./reviewActions; nothing here writes a row.
+// contract page and Review (LB-40). Almost every write goes through the review and contract
+// automations in ./reviewActions; the one exception is `useCreateContract` at the foot of
+// this file, which exists because no automation creates a bare contract.
 //
 // THE HANDLE FOR A CONTRACT IS ITS `contract_key` (`REQ-149`). The seed kept each row's
 // source key as its record id, and the automations address the row by that key
@@ -28,7 +29,7 @@
 
 import { useMemo } from 'react'
 
-import { useData } from '@/lib/data'
+import { useCreateRecord, useData } from '@/lib/data'
 import type { UseDataResult } from '@/lib/data'
 
 import { ENTITY, type LeafFilter } from './bindings'
@@ -496,3 +497,32 @@ export function mergeActivity(...lists: RequestActivityRow[][]): RequestActivity
   for (const list of lists) for (const row of list) if (!byId.has(row.id)) byId.set(row.id, row)
   return [...byId.values()].sort((a, b) => (a.at ?? 0) - (b.at ?? 0))
 }
+
+
+// ─── Making one ──────────────────────────────────────────────────────────────
+
+/**
+ * Create a contract row.
+ *
+ * DIRECT, NOT THROUGH AN AUTOMATION, and that is a gap rather than a preference: no
+ * automation on this tenant creates a bare contract. `LB | contract.open_from_request` makes
+ * one FROM a request, and the review automations write to one that already exists — but
+ * "someone starts a contract from scratch" has no server-side path. This mirrors
+ * `useCreatePlaybook`, which creates its row the same way for the same reason.
+ *
+ * The screen that calls it used to write to a local store instead, so a contract you made
+ * never appeared in the list that reads this object.
+ */
+export const useCreateContract = () => useCreateRecord<ContractRow>(ENTITY.contract)
+
+const token = () => Math.random().toString(36).slice(2, 8)
+
+/**
+ * A new contract's key.
+ *
+ * `contract_key` is the object's PRIMARY KEY and its only unique key, so a collision is
+ * refused by the platform rather than silently merging two contracts — which is why a random
+ * token is safe here where a counter would need a read first. The `REQ-` prefix matches the
+ * rows already stored.
+ */
+export const newContractKey = () => `REQ-${token()}`

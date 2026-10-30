@@ -137,7 +137,7 @@ FAULTS = [
     ("one build report of two is not saved (one code app built in 2 briefs)", "L04",
      lambda r: edit(r, REL, "| build/brief.1.json |", "| build/brief.1.json, build/brief.9.json |"), "brief.9.json"),
     ("'person: not asked yet' counted as the person's yes", "L04",
-     lambda r: edit(r, REL, "person: Mia, 2026-01-20, Nebula release dialog", "person: not asked yet"),
+     lambda r: edit(r, REL, "person: Mia, 2026-01-20, UnifyApps Headless release dialog", "person: not asked yet"),
      "not a person's"),
     ("the re-release after the undo test failed", "L10",
      lambda r: [edit(r, REL, "| r12 | rel.1 | release | 2026-01-20 11:10 | test tenant | n/a | ok |",

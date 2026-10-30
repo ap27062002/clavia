@@ -32,6 +32,7 @@ import { useMemo } from 'react'
 import type { MemberRow } from './members'
 import { ENTITY } from './bindings'
 import type { LeafFilter } from './bindings'
+import { resolveSignedInMember, useSignedInUser } from './signedInUser'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { UseDataResult } from '@/lib/data'
 
@@ -96,13 +97,28 @@ export interface LegalRequestRow {
   counterpartyName?: string
   governingLaw?: string
   proposedIn?: string
-  deal?: { name?: string; value?: number; currency?: string; stage?: string }
+  deal?: {
+    name?: string
+    value?: number
+    currency?: string
+    stage?: string
+    /** epoch ms */
+    expectedClose?: number
+    /** a platform USER id */
+    ownerUserId?: string
+    crmId?: string
+  }
+  /** the counterparty's own person — `contact` on the object, singular */
+  contact?: { name?: string; role?: string; email?: string; crmId?: string }
+  playbookId?: string
   dealName?: string
   paper?: string
   templateIds?: string[]
   summary?: Record<string, unknown>
   purpose?: string
   missing?: string[]
+  /** the agent's own verdict on the draft: nothing left that blocks a submit */
+  ready?: boolean
   submittedAt?: number
   lastActivityAt?: number
   removed?: boolean
@@ -134,6 +150,8 @@ export interface LegalDocumentVersion {
   by?: LegalPerson
   file?: LegalFileRef
   note?: string
+  /** the file's text, kept only when no editable doc could be made for it */
+  text?: string
   redline?: unknown[]
   at?: number
 }
@@ -224,6 +242,13 @@ export interface RequestRow {
   triaged?: boolean
   /** settings LABELS, verbatim — render as given, never re-case or map them */
   missing_details?: string[]
+  /**
+   * `legal_request.ready` as stored — the agent's flag that a DRAFT can be submitted.
+   * ABSENT is not false: every request made before the agent wrote drafts carries none.
+   * It is the agent's own verdict and is NOT derived from `missing_details`; the two can
+   * disagree on a real row, and both are shown as stored rather than reconciled here.
+   */
+  ready?: boolean
   counterparty_info?: {
     name?: string
     legal_name?: string
@@ -232,10 +257,43 @@ export interface RequestRow {
     registration_no?: string
     registered_office?: string
   }
-  deal_info?: { name?: string; value_text?: string }
+  /**
+   * The deal, as the store holds it. `stage`, `expected_close` and `owner` come straight off
+   * `legal_request.deal` and were never adapted through before — the Details tab showed a
+   * name and a value while the row carried five facts.
+   */
+  deal_info?: {
+    name?: string
+    value_text?: string
+    stage?: string
+    /** epoch ms */
+    expected_close?: number
+    /** a platform USER id — `deal.ownerUserId` */
+    owner_user_id?: string
+  }
+  /** `proposedIn`: our_template | our_draft | their_paper | their_redline */
+  proposed_in?: string
+  /** `contact` — the counterparty's person, not ours */
+  contact?: { name?: string; role?: string; email?: string }
+  /** the templates the request started from */
+  template_ids?: string[]
+  /** the playbook a review of this request runs against */
+  playbook_id?: string
   /** platform USER ids */
   followers?: string[]
-  deal_team?: { name: string; role?: string }[]
+  /**
+   * The stakeholders on this request, as `legal_request.dealTeam` stores them.
+   *
+   * `title` and `side` are kept APART (LB-92). They were collapsed into one `role` field,
+   * which lost the distinction the store draws and the automation writes: `title` is what a
+   * person does on this deal ("Account Executive"), `side` is which side they are on
+   * (`business` | `legal`). One field could hold either, so a screen could not tell which it
+   * had, and `Legal Intake | Change Deal Team` takes them as two separate parameters.
+   *
+   * `user_id` is kept because it is the HANDLE: `Change Deal Team` identifies a person by
+   * platform user id, so dropping it meant a stakeholder could be listed and never removed.
+   */
+  deal_team?: { user_id?: string; email?: string; name: string; title?: string; side?: string }[]
   removed?: boolean
   ai_summary_intro?: string
   ai_summary_points?: { lead?: string; text?: string }[]
@@ -307,7 +365,7 @@ export interface DocumentVersionRow {
   note?: string
   file_name?: string
   file_url?: string
-  /** the legal object keeps no text on the version; the text lives in its doc */
+  /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
 }
@@ -461,6 +519,15 @@ export const PAPER_LABEL = {
   theirs: 'Their paper',
 } as const satisfies Record<string, string>
 
+/** `legal_request.proposedIn` — whose paper the request starts from, in more detail than
+ *  `paper` says. The object declares exactly these four. */
+export const PROPOSED_IN_LABEL = {
+  our_template: 'Our template',
+  our_draft: 'Our draft',
+  their_paper: 'Their paper',
+  their_redline: 'Their redline',
+} as const satisfies Record<string, string>
+
 export const WAITING_ON_LABEL = {
   requester: 'the requester',
   counterparty: 'the counterparty',
@@ -553,7 +620,15 @@ export type IntakeMember = MemberRow & { platform_user_id?: string }
 export interface MemberIndex {
   byId: Map<string, IntakeMember>
   byKey: Map<string, IntakeMember>
-  /** the signed-in person's member row, when the workspace marks one */
+  /**
+   * The signed-in person's member row, resolved from the PLATFORM SESSION — not from the
+   * stored `is_current_user` flag, which answered a per-viewer question with a per-row fact
+   * and made every user of the app whichever member carried it (LB-106).
+   *
+   * ABSENT IS A REAL ANSWER. Only 4 of 24 member rows carry a `platform_user_id`, so most
+   * sessions resolve to nobody. A consumer must narrow to nothing rather than widen to
+   * everyone — see `requestWhere`'s `mine` and `following` branches.
+   */
   current?: IntakeMember
   members: IntakeMember[]
   loading: boolean
@@ -567,17 +642,64 @@ export interface MemberIndex {
  */
 export function useMemberIndex(): MemberIndex {
   const { data, loading, error } = useMemberRows()
+  const me = useSignedInUser()
   return useMemo(() => {
     const members = data ?? []
     return {
       byId: new Map(members.map((m) => [m.id, m])),
       byKey: new Map(members.map((m) => [m.member_key, m])),
-      current: members.find((m) => m.is_current_user === true),
+      // The platform session decides this, matched exactly as LB-84's authority gate
+      // matches it. `is_current_user` is NOT consulted — see the field's note on
+      // `MemberIndex.current`.
+      current: resolveSignedInMember(members, me.userId, me.email),
       members,
-      loading,
-      error,
+      // The member rows and the session are two reads and the caller cares about both:
+      // reporting ready while the session is still in flight would show an empty "mine"
+      // for a moment and read as "nothing is assigned to you".
+      loading: loading || me.loading,
+      error: error ?? me.error,
     }
-  }, [data, loading, error])
+  }, [data, loading, error, me])
+}
+
+/**
+ * The value that identifies the signed-in person IN `legal_request.followers`.
+ *
+ * ONE accessor, used by both the Following view's filter and the Follow control, because
+ * the two must not drift: if a follow were written under a different value from the one the
+ * view filters on, the button would report "Following" and the view would stay empty, and
+ * nothing would look broken.
+ *
+ * `followers` holds **platform user ids**, and the value taken is the one on the MEMBER ROW,
+ * not the one on the session. Those differ: `resolveSignedInMember` matches on
+ * `platform_user_id` first but falls back to the email, so a session can resolve to a member
+ * row whose stored id is not the id that session carries (an automation-editor run resolves
+ * `vinay-khatri` by email while carrying `87133`, where the row stores `106758`). The row's
+ * value is the one the filter compares, so the row's value is what gets written.
+ *
+ * `undefined` when the person resolves to no member row, or to one with no platform user id
+ * — they cannot follow anything, and cannot be shown as following anything either.
+ */
+export function followerId(index: MemberIndex): string | undefined {
+  return index.current?.platform_user_id?.trim() || undefined
+}
+
+/**
+ * `followers` with one id added or taken away. Pure, and the whole of the follow decision.
+ *
+ * A READ-MODIFY-WRITE, because `Legal Intake | Update Field` takes `followers` as the WHOLE
+ * list and replaces it (`{ field: 'followers'; value: string[] }`). So the caller must send
+ * the list it wants to end up with, and a caller that sent only its own id would silently
+ * unfollow everybody else.
+ *
+ * Duplicates are dropped rather than preserved: the list is a set in meaning, the filter is
+ * an `IN`, and a row that accumulated the same id twice would be a quiet mess to unpick.
+ */
+export function toggleFollower(followers: readonly string[] | undefined, id: string): string[] {
+  const kept = (followers ?? []).map((f) => f?.trim()).filter((f): f is string => !!f)
+  const without = kept.filter((f) => f !== id)
+  // already there -> this is an unfollow; dedupe on the way out either way
+  return without.length < kept.length ? [...new Set(without)] : [...new Set([...kept, id])]
 }
 
 /** A member's name from a row id or a member key, falling back to the raw value. */
@@ -617,6 +739,27 @@ const UI_TO_LEGAL_STATUS: Record<string, string> = {
 export const fromLegalStatus = (status: string | undefined) =>
   status ? (LEGAL_TO_UI_STATUS[status] ?? status) : undefined
 export const toLegalStatus = (status: string) => UI_TO_LEGAL_STATUS[status] ?? status
+
+/**
+ * Would moving `r` to the UI status `to` send it BACK (LB-88,
+ * legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first)? The screen warns first;
+ * the automation still allows the move.
+ *
+ * Back means an earlier status or an earlier stage. New is the earliest status, so any move to New
+ * from another status is back. Otherwise the stage decides, because the stage follows the status
+ * where the path has that step (r.status-and-stage-keep-in-step): In progress is sent as drafting,
+ * rung 1, so from Negotiation or Signing it moves the stage back. Waiting and Cancelled have no rung
+ * and move no stage, and Done is the last rung, so neither is ever back.
+ */
+export function movesBack(
+  r: { legal_status?: string; stage_index?: number },
+  to: string,
+): boolean {
+  const from = r.legal_status ?? ''
+  if (to === 'new') return from !== '' && from !== 'new'
+  const rung = to === 'progress' ? 1 : null
+  return rung !== null && rung < (r.stage_index ?? 0)
+}
 
 /** The legal statuses a request is still live in — what "Open" means on the list. */
 export const LEGAL_OPEN_STATUSES = ['new', 'drafting', 'negotiation', 'waiting', 'signature']
@@ -719,6 +862,138 @@ export function samePerson(
   return false
 }
 
+/** What `maySeeRequesterView` needs to know about the person asking. */
+export interface Asker {
+  userId?: string
+  email?: string
+  /** their OBJ_lb_member role, when a row is theirs */
+  role?: string
+}
+
+/**
+ * Whether this person may see a request's REQUESTER VIEW (LB-85).
+ *
+ * The view shows one request's replies and shared documents at `/intake/<RQ-…>/requester`,
+ * outside the app shell. Until now it had no authority check at all — `actor.link-guesser`
+ * exists in the book precisely because anyone holding the address could read it.
+ *
+ * Two ways in, and only two:
+ *
+ *   * a LAWYER or ADMIN, because legal needs to check what the requester is being shown —
+ *     "Open requester view" on the request page is exactly that; and
+ *   * the SUBMITTER themselves.
+ *
+ * Anyone else, and anyone the app cannot identify at all, is refused.
+ *
+ * WHY THIS DOES NOT USE `samePerson`, which sits just above and compares the same shape.
+ * `samePerson` is id-exclusive: when both sides carry a `userId` it compares those and never
+ * looks at the email. That is right where it is used — deciding whether a thread entry was
+ * written by the requester — because two different ids there mean two different actors.
+ *
+ * It is wrong for an authority grant on this tenant, where one human legitimately has two
+ * ids: a session can carry `87133` while the request stores `submitter.userId: 106758` for
+ * the same person, because the second belongs to a different app. Id-exclusive matching
+ * would refuse the actual requester their own request.
+ *
+ * So this matches on id OR email. That is a WIDENING, and it is safe because an email
+ * identifies one human: it is `uniqueKey` on `OBJ_lb_member` and unique among platform
+ * users. It cannot let a stranger in — only the same person arriving under their other id.
+ */
+export function maySeeRequesterView(
+  asker: Asker,
+  request: {
+    submitter_user_id?: string
+    submitter_email?: string
+    deal_team?: { user_id?: string; email?: string }[]
+  },
+): boolean {
+  const role = lc(asker.role ?? '')
+  if (role === 'admin' || role === 'lawyer') return true
+
+  const is = (userId?: string, email?: string) =>
+    (!!asker.userId && !!userId && asker.userId === userId) ||
+    (!!asker.email && !!email && lc(asker.email) === lc(email))
+
+  if (is(request.submitter_user_id, request.submitter_email)) return true
+  // A STAKEHOLDER IS NOT A STRANGER. The decided rule
+  // `obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own`, on a PM
+  // answer, says someone on the deal team may "read and post on the rows marked for the
+  // requester's side as freely as the person who asked". Letting only the submitter in
+  // refused people the product says may look — which is what the first version of this
+  // function did.
+  //
+  // It grants no more than that: this gate guards ONE screen, and that screen already shows
+  // only `internal: false` rows and `shared` documents. So a stakeholder sees the
+  // requester's side and nothing else, which is exactly what the rule asks for — it does not
+  // make them an owner and does not widen what leaves legal.
+  return (request.deal_team ?? []).some((p) => is(p?.user_id, p?.email))
+}
+
+/**
+ * What one Details edit sends, and what the screen says when it lands (LB-125).
+ *
+ * PURE AND SEPARATE FROM THE CONTROL, because this is where an edit goes wrong and none of
+ * the ways are visible on screen:
+ *
+ *   * the WRONG TYPE. `urgent` is a boolean and `due` an integer. `String(true)` typechecks,
+ *     reaches the field as text, and fails inside the run — a 500 that builds green.
+ *   * a LABEL WHERE A CODE BELONGS. The screen says `nda`; the object stores `NDA`.
+ *   * the WRONG FIELD NAME. `waitingOn`, not the `waiting_on` the row reads back through the
+ *     adapter.
+ *
+ * Returning the sentence beside the value keeps the two from drifting: a control cannot
+ * report "Marked urgent" while sending something else.
+ *
+ * The field name is spelt out rather than imported as `LegalField` — that type lives in
+ * ./intakeActions, which imports FROM this file, so reaching back for it would close a cycle.
+ */
+export type DetailEdit = {
+  field: 'type' | 'urgent' | 'waitingOn' | 'due' | 'paper'
+  value: unknown
+  said: string
+}
+
+export function typeEdit(code: string): DetailEdit {
+  // the LABEL the legal object stores, not our code
+  return {
+    field: 'type',
+    value: toLegalType(code) ?? code,
+    said: `Type is ${labelOf(REQUEST_TYPE_LABEL, code) || code}`,
+  }
+}
+
+export function urgentEdit(urgent: boolean): DetailEdit {
+  // a BOOLEAN, never String(b)
+  return {
+    field: 'urgent',
+    value: urgent,
+    said: urgent ? 'Marked urgent' : 'Back to normal priority',
+  }
+}
+
+export function waitingOnEdit(code: string): DetailEdit {
+  return {
+    field: 'waitingOn',
+    value: code,
+    said: code
+      ? `Waiting on ${labelOf(WAITING_ON_LABEL, code) || code}`
+      : 'No longer waiting on anyone',
+  }
+}
+
+export function paperEdit(code: string): DetailEdit {
+  return {
+    field: 'paper',
+    value: code,
+    said: `Starts from ${(labelOf(PAPER_LABEL, code) || code).toLowerCase()}`,
+  }
+}
+
+export function dueEdit(epochMs: number): DetailEdit {
+  // an INTEGER on the automation side
+  return { field: 'due', value: epochMs, said: 'Due date set' }
+}
+
 // ─── The adapter ─────────────────────────────────────────────────────────────
 
 const valueText = (deal: LegalRequestRow['deal']) => {
@@ -796,6 +1071,7 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
     rule_name: row.ruleName,
     triaged: row.triaged,
     missing_details: row.missing,
+    ready: row.ready,
     counterparty_info:
       cpName || cp
         ? {
@@ -807,10 +1083,28 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
             registered_office: cp?.address,
           }
         : undefined,
-    deal_info: dealName || row.deal ? { name: dealName, value_text: valueText(row.deal) } : undefined,
+    deal_info:
+      dealName || row.deal
+        ? {
+            name: dealName,
+            value_text: valueText(row.deal),
+            stage: row.deal?.stage,
+            expected_close: row.deal?.expectedClose,
+            owner_user_id: row.deal?.ownerUserId,
+          }
+        : undefined,
+    proposed_in: row.proposedIn,
+    contact: row.contact,
+    template_ids: row.templateIds,
+    playbook_id: row.playbookId,
     followers: row.followers,
+    // Every field the store holds, kept as the store holds it — see `deal_team`'s note.
+    // A row with neither a name nor a user id is nothing a screen can draw or act on, so it
+    // is dropped; a row with only a user id is kept, since it can still be removed.
     deal_team: (row.dealTeam ?? []).flatMap((p) =>
-      p?.name ? [{ name: p.name, role: p.title ?? p.side }] : [],
+      p?.name || p?.userId
+        ? [{ user_id: p.userId, email: p.email, name: p.name ?? p.userId ?? '', title: p.title, side: p.side }]
+        : [],
     ),
     removed: row.removed,
     thread_ref: row.thread,
@@ -864,6 +1158,21 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
   }
 }
 
+// The automation keeps a version's text as the markdown its file was read into; the pane
+// draws plain paragraphs, so the heading, emphasis and list marks are taken off here.
+export function markdownAsPlainText(md: string): string {
+  return md
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^\s{0,3}#{1,6}\s+/, '')
+        .replace(/^\s*[-*+]\s+/, '• ')
+        .replace(/(\*\*|__)(.+?)\1/g, '$2')
+        .replace(/(^|[^\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)/g, '$1$2'),
+    )
+    .join('\n')
+}
+
 /** Every version of the given documents, from each document's own `versions` list. */
 export function documentVersionsOf(
   docs: RequestDocumentRow[],
@@ -887,6 +1196,7 @@ export function documentVersionsOf(
           note: v.note,
           file_name: v.file?.name,
           file_url: v.file?.url,
+          content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
         } satisfies DocumentVersionRow
       })
@@ -960,10 +1270,11 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
     })
   }
   if (filters.view === 'following') {
-    // followers holds platform USER ids; a member with none follows nothing
+    // The SAME accessor the Follow control writes with — see `followerId`. A member with no
+    // platform user id follows nothing, and `''` matches no row rather than every row.
     where.push({
       property: 'properties.followers',
-      filter: { operator: 'IN', value: [me?.platform_user_id ?? ''] },
+      filter: { operator: 'IN', value: [me?.platform_user_id?.trim() || ''] },
     })
   }
   if (filters.types?.length) {
@@ -1033,34 +1344,114 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
   return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
 }
 
-const ACTIVITY_LIMIT = 200
+/**
+ * One request by its platform ROW id — the handle a DRAFT has, and the only one.
+ *
+ * `useRequest` above cannot answer this. It filters on `properties.number`, and a draft
+ * carries no number until `Legal Intake | Create Request` allocates one, so a draft is
+ * invisible to it. The row id is what the Intake agent pushes to its canvas
+ * (`/assistant/draft/<id>`), so this read filters on the RECORD id — spelt `id`, never
+ * `properties.id`: the filter contract reserves that path for the row, and a schema field
+ * of the same name does not shadow it (see `andFilter` in ./bindings).
+ *
+ * Everything else is `useRequest`'s: `adaptRequest` through `useMemberIndex`, so a caller
+ * gets the same `RequestRow` every other intake screen reads.
+ */
+export function useLegalRequestById(id: string | undefined): UseDataResult<RequestRow[]> {
+  const index = useMemberIndex()
+  const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
+    object: id ? ENTITY.legalRequest : '',
+    where: [{ property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } }],
+    limit: 1,
+  })
+  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
+}
 
-/** A request's activity, oldest first, by `at` (the `request_at` index), `id` the tiebreak. */
-export function useRequestActivity(requestRowId: string | undefined): UseDataResult<RequestActivityRow[]> {
+/** How many more thread entries each "Show earlier" press asks the server for. */
+export const ACTIVITY_PAGE_SIZE = 50
+
+/**
+ * A request's activity, oldest first on screen, `at` ordering with `id` as the tiebreak.
+ *
+ * READ NEWEST-FIRST, SHOWN OLDEST-FIRST, and the two are not in tension — that pairing is
+ * the whole point of this hook.
+ *
+ * The read before this one took the first 200 rows ASCENDING. On a long request that is the
+ * wrong 200: the thread grows at the newest end, so the rows that fall off a 200-row cap are
+ * the most recent ones — including a reply the requester is waiting on. The cap was silent
+ * too, so a truncated thread looked exactly like a complete one.
+ *
+ * So the server is asked for the most recent `ACTIVITY_PAGE_SIZE * pages` rows (DESC), and
+ * the adapted array is then reversed for display. The newest entry is therefore always
+ * present at page 1, and `pages` grows backwards into the history.
+ *
+ * Growing one read's `limit` rather than accumulating pages in component state is deliberate:
+ * an entry posted between two presses cannot be skipped or shown twice, which a
+ * `limit`+`offset` pager over a list that is being appended to cannot promise.
+ *
+ * `hasMore` on the result says whether anything older exists, so a caller can offer the
+ * control — and, just as importantly, can stay silent when nothing is being hidden.
+ */
+export function useRequestActivity(
+  requestRowId: string | undefined,
+  pages = 1,
+  /**
+   * ASK THE SERVER FOR ONLY WHAT THE REQUESTER MAY SEE (LB-85).
+   *
+   * The requester view used to read every entry and hide the internal ones in the browser,
+   * so an internal note was fetched into the requester's machine and merely not drawn. It was
+   * in the page's memory, in the network tab, and one devtools glance from being read. The
+   * duty `duty.intake-note-never-reaches-requester` is about reaching them, not about being
+   * rendered.
+   *
+   * `internal EQUAL false` matches the adapter's own reading exactly — `portal` is
+   * `row.internal === false`, so a row whose `internal` is ABSENT is not shown either. Using
+   * `NOT_EQUAL true` here would widen it and start sending rows the screen then hides, which
+   * is the bug this closes.
+   */
+  portalOnly = false,
+): UseDataResult<RequestActivityRow[]> {
   const index = useMemberIndex()
   const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
     object: requestRowId ? ENTITY.legalActivity : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
+      ...(portalOnly
+        ? [{ property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false } }]
+        : []),
     ],
     sort: [
-      { field: 'properties.at', order: 'ASC' },
-      { field: 'id', order: 'ASC' },
+      { field: 'properties.at', order: 'DESC' },
+      { field: 'id', order: 'DESC' },
     ],
-    limit: ACTIVITY_LIMIT,
+    limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages),
   })
-  return useMapped(result, (rows) => rows.map((r) => adaptActivity(r, index)), [index])
+  // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
+  // read holds are never mutated.
+  return useMapped(result, (rows) => rows.map((r) => adaptActivity(r, index)).reverse(), [index])
 }
 
 const DOCUMENT_LIMIT = 50
 
 /** A request's documents (not deleted ones), oldest first. Their versions ride along. */
-export function useRequestDocuments(requestRowId: string | undefined): UseDataResult<RequestDocumentRow[]> {
+export function useRequestDocuments(
+  requestRowId: string | undefined,
+  /**
+   * Only the documents legal marked as shared with the requester (LB-85). Same reasoning as
+   * `useRequestActivity`'s `portalOnly`: the requester view filtered `shared === true` in the
+   * browser, so an unshared document was fetched and then hidden. `EQUAL true` matches that
+   * reading — an absent `shared` is not shared.
+   */
+  sharedOnly = false,
+): UseDataResult<RequestDocumentRow[]> {
   const result = useData<LegalDocumentRow[]>('intake-request-documents', 'storage', {
     object: requestRowId ? ENTITY.legalDocument : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
       { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      ...(sharedOnly
+        ? [{ property: 'properties.shared', filter: { operator: 'EQUAL' as const, value: true } }]
+        : []),
     ],
     sort: [{ field: 'id', order: 'ASC' }],
     limit: DOCUMENT_LIMIT,
@@ -1076,101 +1467,6 @@ export function useDocumentVersions(docs: RequestDocumentRow[] | undefined) {
   const index = useMemberIndex()
   const data = useMemo(() => documentVersionsOf(docs ?? [], index), [docs, index])
   return { data }
-}
-
-// ─── Routing — Settings › Routing rules, evaluated by the screen ─────────────
-
-/** What a rule's conditions read about a new request. Codes, as the rules store them. */
-export interface RouteFacts {
-  type?: string
-  team?: string
-  paper?: string
-  source?: string
-  where?: string
-  title?: string
-  detail?: string
-  dealValue?: number
-}
-
-/**
- * The first rule that is on and whose every condition fits decides who has the request,
- * how it is handled and in how many working days it is due — the same reading as our
- * `intake.route_request`, plus the `on` switch Settings shows. Nothing fits: nobody has
- * it, a lawyer handles it, and the settings' default due days apply.
- *
- * The answer goes to Legal Intake | Create Request as its `route`, in the legal words.
- */
-export function routeByRules(
-  rules: RoutingRuleRow[],
-  index: MemberIndex,
-  facts: RouteFacts,
-): {
-  rule: string
-  assigneeName?: string
-  handling: 'ai' | 'ai_then_lawyer' | 'lawyer'
-  dueIn?: number
-  say: string
-  fell: boolean
-} {
-  const has = (v: string | undefined, vals: string[]) => !!v && vals.some((x) => lc(x) === lc(v))
-  const words = lc(`${facts.title ?? ''} ${facts.detail ?? ''}`)
-  const holds = (c: RoutingRuleCondition) => {
-    const vals = (c.values ?? []).map((v) => String(v).trim()).filter(Boolean)
-    switch (lc(c.field)) {
-      case 'type':
-        return has(facts.type, vals)
-      case 'team':
-        return has(facts.team, vals)
-      case 'paper':
-        return has(facts.paper, vals)
-      case 'source':
-        return has(facts.source, vals)
-      case 'where':
-        return has(facts.where, vals)
-      case 'mentions':
-        return words !== '' && vals.some((v) => words.includes(lc(v)))
-      case 'value': {
-        const threshold = Number(vals[0])
-        return typeof facts.dealValue === 'number' && Number.isFinite(threshold) && facts.dealValue >= threshold
-      }
-      default:
-        return false
-    }
-  }
-  const hit = [...rules]
-    .filter((r) => r.on !== false)
-    .sort((a, b) => (a.rule_order ?? 0) - (b.rule_order ?? 0))
-    .find((r) => (r.conditions ?? []).every(holds))
-  if (!hit) {
-    return {
-      rule: 'No routing rule fits',
-      handling: 'lawyer',
-      say: 'No routing rule fits this request, so it waits unassigned for a lawyer to pick it up.',
-      fell: true,
-    }
-  }
-  const assignee = hit.assign_to
-    ? (index.byId.get(hit.assign_to) ?? index.byKey.get(hit.assign_to))
-    : undefined
-  const assigneeName = assignee?.full_name ?? undefined
-  const dueIn = typeof hit.due_days === 'number' && hit.due_days > 0 ? hit.due_days : undefined
-  const name = hit.name ?? hit.rule_key
-  const said = [
-    `Routed by the “${name}” rule`,
-    assigneeName ? `assigned to ${assigneeName}` : 'left unassigned',
-    HANDLING_LABEL[hit.handling as keyof typeof HANDLING_LABEL]?.toLowerCase(),
-    dueIn ? `due in ${dueIn} working day${dueIn === 1 ? '' : 's'}` : undefined,
-  ]
-    .filter(Boolean)
-    .join(', ')
-  return {
-    rule: name,
-    assigneeName,
-    handling: toLegalHandling(hit.handling),
-    dueIn,
-    say: said,
-    fell: false,
-  }
 }
 
 /** The parties, for a request's Counterparty block and the list's search. */
@@ -1219,6 +1515,23 @@ export function useWorkspace() {
 }
 
 /** The routing rules, in the order they are tried. */
+/**
+ * How many routing rules one read takes.
+ *
+ * TWO HUNDRED, because that is the number the decided rule
+ * `obj-lb-request.…r.reads-at-most-two-hundred-rules` states. The cap moved into the browser
+ * during LB-72 and HALVED on the way, to 100, which is the regression this restores.
+ *
+ * Why a cap and not a pager: the rules are tried in `rule_order` and the first fit wins, so
+ * reading the first N in order is the correct answer whenever any of them fits — an unread
+ * rule sorts after one that already won and could not have changed the outcome. A pager
+ * would add pages to a screen that has 8 rows and would not make routing more correct.
+ * Routing itself is the server's since LB-113 (`Legal Intake | Route Request`, run by
+ * `Legal Intake | Create Request (gated)` on every submission); these rows are what the
+ * Settings and Channels screens show.
+ */
+export const ROUTING_RULE_LIMIT = 200
+
 export function useRoutingRules() {
   return useData<RoutingRuleRow[]>('routing-rules', 'storage', {
     object: ENTITY.routingRule,
@@ -1226,7 +1539,7 @@ export function useRoutingRules() {
       { field: 'properties.rule_order', order: 'ASC' },
       { field: 'id', order: 'ASC' },
     ],
-    limit: 100,
+    limit: ROUTING_RULE_LIMIT,
   })
 }
 

@@ -74,7 +74,7 @@ proofs: []
 sources:
   - fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thread.id, draft.trim())"
   - fe:clavia/chat/chatStore.ts:281 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
-  - fe:clavia/Shell.tsx:114 "{t.title}</span>"
+  - fe:clavia/Shell.tsx:121 "{t.title}</span>"
 ```
 
 #### chat-thread.rename.r.a-blank-name-is-not-saved · An empty box leaves the name alone
@@ -268,6 +268,7 @@ never rewritten.
 | chat-thread.rename.k.outside | outside | n/a: nothing leaves the browser, and nothing outside the page is told the name changed |
 | chat-thread.rename.k.who-may | who-may | chat-thread.r.who-may |
 | chat-thread.rename.k.time | time | n/a: the name changes at once, in the header and in the rail together |
+| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:281 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the box was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

@@ -248,6 +248,35 @@ export type LegalUpdateFieldInput = UpdateFieldBase &
     | { field: 'removed'; value: boolean }
   )
 
+/* ──────────────────── Legal Intake | Delete Request ────────────────────
+ * 6ae43df83687116aedfd403d · requires `id`
+ *
+ * THE HARD DELETE (legal-request.delete). Not the `removed` flag above — that one hides a
+ * request and keeps it, and `q.obj-lb-request-delete-code-soft-deletes` answered that the
+ * flag "is not what Delete means". This takes the request, its thread, its documents with
+ * their versions, and its comments away for good, and refuses while a contract opened from
+ * the request exists. Decided in dec.2026-10-28.delete-is-a-hard-delete, door one-way.
+ *
+ * NOT TRANSACTIONAL, and the platform offers nothing that would make it so. The automation
+ * runs its guards first and writes nothing if either refuses, deletes children before the
+ * parent, and establishes what happened by RE-COUNTING rather than by trusting each delete's
+ * own answer. If anything is left it keeps the request row — so no row is ever orphaned —
+ * and answers `ok: false` naming what has already gone. A caller must therefore read
+ * `errors` on a false even though rows may already be irrecoverable; "it failed" does not
+ * mean "nothing happened".
+ */
+
+export type LegalDeleteRequestResult = {
+  ok: boolean
+  errors?: string[]
+  /** What was actually removed, measured before-minus-after rather than reported by the
+   *  delete calls, whose shape the catalogue and the runtime disagree about. */
+  deleted?: { activities?: number; documents?: number; versions?: number; comments?: number }
+  requestId?: string
+  /** the request key, e.g. `RQ-1138`, so a caller can name what went */
+  number?: string
+}
+
 /* ─────────────────────── Legal Intake | Add Note ───────────────────────
  * 6add009a4c0e205463f23018 · requires `id` */
 
@@ -302,6 +331,40 @@ export type LegalDocumentAddInput = {
   name?: string
   /** DO NOT SEND from the app. */
   caseId?: never
+}
+
+/* ──────────────────── Legal Document | Change ────────────────────
+ * 6add049ef14ba609d4f9200e · requires `documentId`
+ *
+ * Rename, delete and restore one document. THE DELETE IS SOFT AND REVERSIBLE — it sets
+ * `removed` on the document row, `op: 'restore'` puts it back, and `useRequestDocuments`
+ * already filters removed rows out of the read, so the tab stops showing it at once.
+ *
+ * That is the opposite of `legal-request.delete`, where the book is explicit that a `removed`
+ * flag "is not what Delete means". The difference is deliberate, not an inconsistency: a
+ * request delete was DECIDED to be permanent, and this automation was built with a `restore`
+ * op, so a document delete is an undo away. The screens should not look alike — a permanent
+ * delete warrants a dialog, this one warrants an Undo.
+ *
+ * REFUSES WITH A SINGULAR `error`, not an `errors` list — the shape `Add Note` and
+ * `Document Add` use, not the shape `Update Field` uses.
+ */
+
+export type LegalDocumentChangeInput = {
+  documentId: string
+  op: 'rename' | 'delete' | 'restore'
+  /** `op: 'rename'` with no `version`: the document's new title. */
+  title?: string
+  /** `op: 'rename'` WITH `version`: that version's new name. Sending `version` switches the
+   *  rename from the document's title to one version's name. */
+  name?: string
+  /** 1-based, and checked against the stored list — `'no version <n>'` when out of range. */
+  version?: number
+}
+
+export type LegalDocumentChangeResult = {
+  ok?: boolean
+  error?: string
 }
 
 /* ═══════════════════════════ our own automations ═══════════════════════════
@@ -405,4 +468,67 @@ export type DecideClauseInput = {
 export type CompleteReviewInput = {
   contract_key: string
   by_member_key?: string
+}
+
+/* ── the copilot's own chat ── */
+
+/**
+ * `create_case_automation` — the PLATFORM automation that opens a copilot conversation
+ * and posts its first message. Not one of ours, and the odd one out in this file.
+ *
+ * It is here because `./copilotCase.ts` calls it the same way every wrapper above calls a
+ * Legal automation, and the same reason applies: a value in the wrong type is a 500 that
+ * typechecks and builds green.
+ *
+ * TWO NEW PROVENANCE TAGS, because none of the four in this file's header fits a platform
+ * automation whose Groovy we do not read:
+ *
+ *   [contract]  declared in the automation's own input schema, read back with
+ *               `describe_callable_workflow` on 67bdf597ba32d908560a680f. Stronger than
+ *               `[described]` (it is the schema, not prose) but weaker than
+ *               `[contract enum]` (the schema declares the TYPE, not a closed set).
+ *   [sdk]       the closed set is declared by @unifyapps/app-builder-sdk, which is the
+ *               client the platform ships for this automation. Enforcement is the
+ *               automation's, unverified — treat as advisory.
+ *
+ * WHAT THE SCHEMA SAYS AND THE WIRE DOES NOT. `formData` and `messageContentType` are both
+ * `required: true` in the contract. The SDK's own copilot sends `messageContentType` and
+ * NEVER sends `formData` — verified against the working `/assistant`, which creates cases
+ * fine without it. So `formData` is deliberately absent below: typing it would invite
+ * someone to start sending it.
+ */
+export type CreateCopilotCaseInput = {
+  /** [sdk] Echoed back to the automation from the copilot config's own `type`; the
+   *  automations BRANCH on it, so a call without it is answered for the wrong kind of
+   *  copilot. `CopilotConfigType` in the SDK names the set; the contract declares only
+   *  `string`, so this stays a string — it is read off the tenant's config record, never
+   *  written by us. */
+  copilotType?: string
+  /** [contract] Which agent answers. `legal_intake_agent`, unprefixed — see the note on
+   *  `AGENT_ID` in clavia/assistant/AssistantScreen.tsx. */
+  aiAgentId?: string
+  /** [contract] Omit to CREATE a case. Passing one posts into that existing conversation
+   *  instead, which is what the copilot's composer does for every message after the
+   *  first. */
+  caseId?: string
+  /** [contract] The first message, as the person typed it. */
+  message?: string
+  /** [contract] `required: true` in the schema. `'MARKDOWN'` for an AI agent — what the
+   *  SDK sends, and what makes the reply render as markdown rather than raw text. */
+  messageContentType?: string
+  /** [contract] An IANA zone name (`Asia/Calcutta`), not an offset. */
+  timezoneId?: string
+  /**
+   * [contract] type `object`, with NO declared properties — the schema says nothing about
+   * what goes in it.
+   *
+   * [agent] `legalRequestId` is the one key that matters here, and its provenance is
+   * neither schema nor Groovy: `Legal Intake | Before Turn`, a step on the Clavia Intake
+   * agent, reads it off the case's `additional.runtimeContext` to learn WHICH request is
+   * being asked about. So an unknown key is not rejected — it is stored on the case and
+   * ignored, which is a silent miss rather than an error.
+   *
+   * It is the legal_request ROW id (`e_…`), never the `RQ-` number.
+   */
+  runtimeContext?: { legalRequestId?: string }
 }

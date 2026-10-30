@@ -2,17 +2,17 @@
 id: legal-intake-settings.legal-intake-create-request
 kind: action
 thing: legal-intake-settings
-verb: create
+verb: domain
 title: Submit a request
 who_may: [actor.requester, actor.lawyer, actor.legal-admin, actor.channel, actor.clavia]
 started_from: [screen.request-form.submit]
 started_by: []
 touches: [legal-request.l.submitter, legal-request.l.templates, legal-activity.l.request, legal-activity.l.who]
-writes_fields: [legal-intake-settings.f.next-number, legal-request.f.number, legal-request.f.title, legal-request.f.type, legal-request.f.pipe, legal-request.f.stage, legal-request.f.status, legal-request.f.urgent, legal-request.f.due, legal-request.f.received, legal-request.f.source, legal-request.f.where, legal-request.f.submitter, legal-request.f.handling, legal-request.f.delegated-to, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.paper, legal-request.f.template-ids, legal-request.f.document-count, legal-request.f.last-activity-at, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.thread, legal-request.f.assignee-name, legal-request.f.rule-name, legal-request.f.submitted-at, legal-request.f.missing, legal-request.f.ready, legal-activity.f.request, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-activity.f.rule]
+writes_fields: [legal-intake-settings.f.next-number, legal-request.f.number, legal-request.f.title, legal-request.f.type, legal-request.f.pipe, legal-request.f.stage, legal-request.f.status, legal-request.f.urgent, legal-request.f.due, legal-request.f.received, legal-request.f.source, legal-request.f.where, legal-request.f.submitter, legal-request.f.handling, legal-request.f.delegated-to, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.paper, legal-request.f.template-ids, legal-request.f.document-count, legal-request.f.last-activity-at, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.thread, legal-request.f.assignee-name, legal-request.f.rule-name, legal-request.f.submitted-at, legal-request.f.missing, legal-request.f.ready, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-activity.f.rule]
 writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia]
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [legal-intake-settings.legal-intake-create-request.r.claims-the-next-number, legal-intake-settings.legal-intake-create-request.r.reads-the-ask-and-picks-the-ladder, legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits, legal-intake-settings.legal-intake-create-request.r.a-draft-that-is-not-ready-is-refused, legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines, legal-intake-settings.legal-intake-create-request.r.a-submission-that-stops-part-way-is-undone, legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice, legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-named, legal-intake-settings.legal-intake-create-request.r.a-check-that-could-check-nothing-leaves-the-list-alone, legal-intake-settings.legal-intake-create-request.r.the-caller-is-the-person-who-asked, legal-intake-settings.legal-intake-create-request.r.a-date-the-person-asked-for-must-be-captured, legal-intake-settings.legal-intake-create-request.r.the-rules-days-are-a-floor, legal-intake-settings.legal-intake-create-request.x.a-failed-submission-leaves-nothing, legal-intake-settings.legal-intake-create-request.x.a-draft-with-no-file, legal-intake-settings.legal-intake-create-request.x.a-date-asked-for-is-floored, legal-intake-settings.legal-intake-create-request.x.a-threshold-that-is-not-a-number, legal-intake-settings.legal-intake-create-request.x.the-rules-cannot-run-again, legal-intake-settings.legal-intake-create-request.x.nothing-could-be-checked]
 ---
 
 # Submit a request
@@ -44,6 +44,17 @@ quote below comes from the definition in use. It replaced `LB | intake.create_re
 [obj-lb-request/lb-intake-create-request.md](../../part-4-requests/obj-lb-request/lb-intake-create-request.md)
 and is kept as the historical record under chg.2026-10-29.intake-moves-to-legal-objects.
 
+**The app no longer calls this automation directly, and three rules below turn on that.** Since LB-113
+and LB-93 (chg.2026-10-29.create-routes-on-the-server) the screens call
+`Legal Intake | Create Request (gated)`, which puts three things round this run: an authority gate in
+front of it (legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger),
+routing on the server afterwards through `Legal Intake | Route Request`
+(legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits), and an undo
+for a run that breaks part way
+(legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind). The
+assistant's own submit tool still calls this automation directly, so a chat draft submitted there
+goes through none of the three; each rule says so where it matters.
+
 ## 2. Rules
 
 #### legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter · The number is claimed from a stored counter, never worked out from the requests that exist
@@ -74,14 +85,24 @@ again"` was answered against the retired allocator, which read the highest numbe
 added one — a mechanism under which deleting the highest-numbered request really would hand its
 number out a second time, which is the tension
 [dec.2026-10-28.delete-is-a-hard-delete](../../decisions/dec.2026-10-28.delete-is-a-hard-delete.md)
-wrote into its own reason. A counter that only ever goes up cannot do that: a number leaves the pool
-when it is claimed and nothing puts it back, whether the request it was claimed for is written,
-refused or later removed. So the reservation is satisfied, and it is satisfied by the mechanism. The
-decided rule that asks for it keeps its own id on the delete page, where the control that would free
-a number lives.
+wrote into its own reason. A counter cannot do that: a number leaves the pool when it is claimed, and
+deleting or refusing the request it was claimed for never brings it back. So the reservation is
+satisfied, and it is satisfied by the mechanism. The decided rule that asks for it keeps its own id
+on the delete page, where the control that would free a number lives.
 
-One consequence a reader should expect: numbers have gaps. A run that claims a number and then fails
-before writing the request has spent that number for good.
+**One number does go back, and it is the only one that can.** A submission that breaks part way is
+taken back by the gated wrapper, and the last thing that undo does is lower the counter by one —
+under a filter matching the value it had just read, so it lowers it only when no later submission has
+already taken the next number
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3545 "DECREMENT"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3558 "Give the number back, only if no later request has taken the next one"`).
+That cannot hand a number out twice: the number being given back was never on a request anybody saw,
+because the request it was claimed for has been deleted in the same undo. Which is why this is
+consistent with the reservation rather than an exception to it.
+
+One consequence a reader should expect all the same: numbers have gaps. A run that claims a number
+and stops before its row is stored is not given back by the undo either — the undo only gives back a
+number whose request it could find and destroy — so that number is spent for good.
 
 #### legal-intake-settings.legal-intake-create-request.r.three-lost-claims-end-the-run · Three lost claims end the run and nothing is written
 **If** another run raises the counter between this run reading the value and claiming it, **then the system shall** read the counter again and claim again, up to three times in all, and **if** the third claim is lost too, **then it shall** stop, answer with the single word busy and a line saying other requests took the next three numbers first, and write no request, no activity line and no document.
@@ -102,20 +123,20 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1378 "properties_nextNumber"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1450 "busy"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1454 "busy: other requests took the next three numbers first; submit again"
-  - fe:data/intakeActions.ts:195 "result.error === 'busy'"
+  - fe:data/intakeActions.ts:228 "result.error === 'busy'"
 ```
 
 **The run says it failed by filling in an answer, not by failing.** Every way out of this automation
 is a successful return; what tells the caller it did not work is a non-empty `error`, and the form is
-written to read that rather than a flag (`fe:data/intakeActions.ts:193 "if (result.error) {"`). That
+written to read that rather than a flag (`fe:data/intakeActions.ts:226 "if (result.error) {"`). That
 is the shape `q.obj-lb-request-create-half-done` was answered against on the retired automation,
 where the same news came back as `success: false`.
 
-#### legal-intake-settings.legal-intake-create-request.r.reads-the-ask-and-picks-the-ladder · What kind of work it is, whose paper it starts from and which ladder it walks are all read off the ask
+#### legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path · What kind of work it is, whose paper it starts from and which ladder it walks are all read off the ask
 **When** the ask names no kind of work, **the system shall** read one off the words of the title, the ask and the file names, falling back to advice when nothing matches; **shall** take the paper as theirs when a file came in and as ours when a template was ticked; and **shall** pick the ladder from the two together, then store the request at the first rung with the opening status and nobody holding it.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.reads-the-ask-and-picks-the-ladder
+id: legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path
 ears: event
 uses: [legal-request.f.type, legal-request.f.paper, legal-request.f.pipe, legal-request.f.stage, legal-request.f.status]
 cases: []
@@ -136,11 +157,11 @@ The ladders themselves are on [kinds-legal-request-pipe.md](../../part-4-request
 and what each rung is named is the change-one-field run's business: see
 legal-activity.legal-intake-update-field.r.the-stage-and-the-status-keep-each-other-in-step.
 
-#### legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits · The first routing rule that is on and fits decides who holds it and how far Clavia goes
+#### legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits · The first routing rule that is on and fits decides who holds it and how far Clavia goes
 **When** the ask has been read, **the system shall** take the routing rules in the order the settings window keeps them, **shall** use the first one that is switched on and every one of whose conditions fits, **shall** fall back on the Everything else rule when none fits, **shall** pick the member with the fewest open requests when the chosen rule says to take turns, and **shall** store the owner's name, the handling, the rule's own name and, where Clavia has the work, how far it goes.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits
+id: legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits
 ears: event
 uses: [legal-request.f.assignee-name, legal-request.f.handling, legal-request.f.rule-name, legal-request.f.delegated-to]
 cases: []
@@ -159,12 +180,16 @@ sources:
 **Two things on this rule a reader should not have to find out the hard way.** The rules it obeys are
 the ones kept inside the settings window's own column and not the routing-rule record the Routing
 rules screen reads, which is
-[legal-intake-settings.conflict.routing-rules-live-in-two-places](00-about.md#13-conflicts). And a
-caller may route the request itself: the form works the rules out in the browser and sends its answer
-in, and that answer stands over anything this run would have decided
-(`fe:clavia/intake/RequestForm.tsx:158 "created = await createRequest({"`). So on the one path a
-person can reach today, the rules that decide who holds a request are read in the browser, from the
-other store.
+[legal-intake-settings.conflict.routing-rules-live-in-two-places](00-about.md#13-conflicts). And the
+routing that counts is no longer this run's. Since LB-113
+(chg.2026-10-29.create-routes-on-the-server) the app calls this automation through
+`Legal Intake | Create Request (gated)`, which calls it without a route, deletes the provisional
+routing line it wrote, and then runs `Legal Intake | Route Request` on the stored row
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1966 "6ae3110f56c6807dc1e6dbdf"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:2494 "Delete the provisional routing line"`).
+A route the form worked out in the browser and sent in is therefore ignored. What this rule describes
+is still what this automation does when called directly — which the agent's own submit tool does, so
+a chat draft submitted that way is routed by this run and not on the server.
 
 #### legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days · The due date is counted in working days from when the ask arrived
 **When** a request is stored, **the system shall** count the matched rule's number of working days forward from the moment the ask arrived, skipping days the workspace does not work and dates on its holiday list, starting from the next working day when the ask came in after the cutoff or on a day off, and **shall** set the date at five in the afternoon of the workspace's own timezone.
@@ -193,11 +218,11 @@ empty on every request this automation makes.
 is where that sits on the record; what it costs is in
 legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored.
 
-#### legal-intake-settings.legal-intake-create-request.r.a-draft-that-is-not-ready-is-refused · A draft is refused while anything blocking is still missing from it
+#### legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready · A draft is refused while anything blocking is still missing from it
 **If** the run is submitting a draft, **then the system shall** work out what that type of request must carry from the workspace's own list for the type, **shall** stop and name what blocks it when the other side's document, the final document or their privacy questions are wanted and not there, or when the paper is theirs and no file came in, and **shall** refuse a draft that has already been submitted by naming the number it got.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.a-draft-that-is-not-ready-is-refused
+id: legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready
 ears: unwanted
 uses: [legal-request.f.missing, legal-request.f.ready, legal-intake-settings.f.details-by-type]
 cases: []
@@ -205,7 +230,7 @@ states: [legal-request.s.draft]
 status: today
 decision: none
 questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.a-draft-with-no-file]
+examples: [legal-intake-settings.legal-intake-create-request.x.a-review-with-no-document]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:963 "def BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']"
@@ -219,9 +244,12 @@ channel is never measured against the workspace's list for its type, and the two
 writes — what is still missing, and whether it is ready — are written only where a draft becomes a
 request (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1704 "set.ready = true"`).
 So a form submission that is short of four of its type's details is stored with neither column set,
-and nothing anywhere says it was not checked. That is the gap
-legal-intake-settings.legal-intake-create-request.r.a-check-that-could-check-nothing-leaves-the-list-alone
-asks to be closed.
+and nothing anywhere says it was not checked. What must happen instead is
+legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list, which is where
+the PM's answer about an unchecked list lives, on the run that does the measuring;
+`f.a-request-is-only-measured-when-it-was-a-draft` in `prd-work/findings.md` is this half of it, and
+`f.create-marks-every-draft-ready` is the other — the submission empties the stored list and marks
+the request ready whatever it checked.
 
 #### legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents · The request is written first, then its thread, then its documents
 **When** the run has claimed its number and built the row, **the system shall** write the request, then write its first activity lines, then make its documents one at a time, so a run that stops after the first of those three leaves a request a person can find with no thread under it and no documents on it.
@@ -229,7 +257,7 @@ asks to be closed.
 ```rule
 id: legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents
 ears: event
-uses: [legal-request.f.number, legal-activity.f.request]
+uses: [legal-request.f.number, legal-activity.f.request-id]
 cases: [part-done]
 states: []
 status: today
@@ -267,17 +295,17 @@ sources:
 **On the one path a person can reach, this loop never runs at all.** The form sends neither the
 templates it ticked nor the files it uploaded to this automation; it submits the request and then
 calls the document automation itself, once per template and once per file
-(`fe:clavia/intake/RequestForm.tsx:173 "Each document is its own call, so one that fails is named with its reason and the"`).
+(`fe:clavia/intake/RequestForm.tsx:169 "Each document is its own call, so one that fails is named with its reason and the"`).
 So a form submission stores a document count of nought and then has documents, and the count is wrong
 from the moment the first one lands. The agent's draft path does send both, and there the loop runs
 and the count is right. q.legal-intake-settings-create-document-count-is-a-promise asks which of the
 two ways is the one to keep.
 
-#### legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines · Every new request opens its thread with two lines, one from the submitter and one from Clavia
+#### legal-intake-settings.legal-intake-create-request.r.writes-two-lines · Every new request opens its thread with two lines, one from the submitter and one from Clavia
 **When** a request is stored, **the system shall** write two lines on its activity thread: a submitted line recorded as the submitter, naming the files that came with it, and, a second later, a line recorded as Clavia carrying the routing sentence and saying who the request went to or that it went to nobody.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines
+id: legal-intake-settings.legal-intake-create-request.r.writes-two-lines
 ears: event
 uses: [legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-activity.f.rule, legal-activity.f.who]
 cases: []
@@ -297,11 +325,11 @@ Both lines leave the line between what legal says to itself and what the person 
 unset, so neither reaches the requester's own view of their request: see
 legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not.
 
-#### legal-intake-settings.legal-intake-create-request.r.a-submission-that-stops-part-way-is-undone · A submission that cannot finish is undone and the person is told it failed
+#### legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind · A submission that cannot finish is undone and the person is told it failed
 **The system shall** leave nothing behind when a submission cannot finish: it shall undo everything it has written and tell the person the submission failed, and the way it is built to make that achievable is that the request is written last, after the documents and the thread entry, so a failure before that point leaves no request for anybody to find and nothing half-made to undo.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.a-submission-that-stops-part-way-is-undone
+id: legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind
 ears: ubiquitous
 uses: [legal-request.f.number]
 cases: [part-done]
@@ -309,22 +337,35 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.a-failed-submission-leaves-nothing]
+examples: [legal-intake-settings.legal-intake-create-request.x.a-failed-run]
 proofs: []
 sources:
   - pm:answers.md:18 "undo everything and tell the person the submission failed"
   - pm:answers.md:44 "the request is written last, after the documents and the thread entry"
+  - pm:ruling-2026-10-30-abhishek.md:99 "His call on 12 is a code change, not a book row"
 ```
 
-**This is the one carried-over ruling the new run contradicts outright, and it contradicts the
-mechanism the PM chose rather than the outcome they asked for.** The answer of 2026-10-29 was that no
-rollback need be built because the order of writes would make a half-finished run invisible. This run
-writes in the opposite order — the request, then the thread, then the documents
-(legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents)
-— so a failure after the create leaves exactly the thing that answer was chosen to prevent: a request
-on the Intake list with no thread, and a document count that promises documents nobody made. Nothing
-on disk undoes a write either. That is a gap for the developers against this rule, recorded as
-`f.create-writes-the-request-first` in `prd-work/findings.md`, and not a reason to reword it.
+**The outcome the PM asked for is now built, and the mechanism they chose is still not.** Two answers
+stand behind this rule. The first, of 2026-10-28, asked for the outcome: undo everything and tell the
+person it failed. That is built. Since LB-93 the app calls this automation through
+`Legal Intake | Create Request (gated)`, which keeps a copy of any draft it is submitting and the ids
+of every row that existed before the run, and on a broken run deletes the documents and the thread
+lines that run wrote, deletes the request it made, writes a submitted draft's properties back as they
+were, gives the number back where it safely can, and tells the person nothing was kept
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3798 "The submission failed, so nothing was kept"`).
+
+**The second answer, of 2026-10-29, asked for a shape, and the code still has the opposite shape.**
+It said no rollback need be built at all, because the request would be written *last* — after the
+documents and the thread entry — so a failure before that point would leave nothing anybody could
+find. The senior lead upheld it on 2026-10-30 and recorded it as a code change
+(`pm:ruling-2026-10-30-abhishek.md:99 "His call on 12 is a code change, not a book row"`).
+This run writes in the opposite order: the request, then the
+thread, then the documents
+(legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents).
+So the wrapper's undo is a mitigation of the write order and not the thing that was asked for: **the
+undo is not atomic**, the platform offers no transaction across objects, and a failure inside the
+undo itself leaves rows already destroyed. That gap stands, as
+`f.create-writes-the-request-first` in `prd-work/findings.md`, and so does this rule's wording.
 
 #### legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored · A date the person asked for is resolved, kept in its own column, and floored by the rule's days
 **When** a date is named in the ask itself, **the system shall** settle a phrase such as next week into one definite working day there and then, **shall** write that settled date into a column kept for it alone so both what was wanted and what was promised can be read off the row, **shall** promise whichever of the two dates is the later, making the matched rule's count of working days a floor nobody may be given less than and anybody may be given more than, and **shall** put the person who asked down as where the date came from even where the floor beat the sooner date they wanted, so that nothing goes on asking them for a date they gave.
@@ -338,7 +379,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.a-date-asked-for-is-floored]
+examples: [legal-intake-settings.legal-intake-create-request.x.next-week]
 proofs: []
 sources:
   - pm:answers.md:11 "a phrase like next week is resolved to a definite working day when the request is submitted"
@@ -377,17 +418,16 @@ sources:
   - pm:answers.md:43 "the conversation calls the create automation when the person submits, and the number it shows them is the stored one"
 ```
 
-**Half of this is built, and the half that is missing is the way in.** The automation takes a chat
-handle and submits the draft built in that chat, the draft itself is a stored request the assistant
-keeps up to date, and a screen exists that mounts the real Intake agent
-(`fe:clavia/assistant/AssistantScreen.tsx:48 "const AGENT_ID = 'legal_intake_agent'"`). But nothing in
-the app navigates to that screen — the route is reachable only by typing its address
-(`fe:App.tsx:65 "/assistant"`) — and Submit with AI on the Intake list still opens the
-simulated conversation instead
-(`fe:clavia/intake/IntakeListScreen.tsx:219 "n: 'Submit with AI'"`). So the path a person clicks still
-stores nothing, which is what
-obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records, and this rule is what
-must replace it.
+**This is built, and the way in was the last piece of it.** The automation takes a chat handle and
+submits the draft built in that chat, the draft itself is a stored request the assistant keeps up to
+date, and a screen mounts the real Intake agent
+(`fe:clavia/assistant/AssistantScreen.tsx:48 "const AGENT_ID = 'legal_intake_agent'"`). LB-99 pointed
+Submit with AI on the Intake list at that screen
+(`fe:clavia/intake/IntakeListScreen.tsx:251 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
+under dec.2026-10-29.submit-with-ai-opens-the-agent. It used to open a simulated conversation that
+filled a draft in the browser and showed a number that was gone on reload — which is what
+obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records on the retired page.
+The number a person is now shown is the one this run claimed off the counter.
 
 #### legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send · On a self-serve NDA the run goes as far as the finished draft and stops there
 **When** an ask meets every self-serve test — a mutual NDA on our own paper, the other side already on the register, no file of theirs, and a matched rule that lets Clavia finish alone — **the system shall** carry out every step up to the send, filling the template in, putting the draft on the request, recording how far Clavia took it and leaving the request open with the draft ready, and **shall not** put that draft out for signature, which waits on a person pressing Send, so that no contract leaves the company without somebody having looked at it.
@@ -440,16 +480,16 @@ and it is the one defect on this page that gets no better whichever way the ques
 **Why this rule lives on the create action and not in Chat.** What the ruling settles is where a
 run stops — the last step the submitting automation performs on a self-serve ask — and that is a fact
 about this automation, which is also the one that reads the matched rule's permission to let Clavia
-finish (legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits).
+finish (legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits).
 Chat's part in it is only the words a conversation says about what happened, and those are already
 held as screen text on chat-thread.ask; `part-1-chat` is not reopened here, and a rule about the last
 step of the create run is not a change to anything that part decides.
 
-#### legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice · The rules are run once, in the submitting run, and cannot be run over a request again
+#### legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request · The rules are run once, in the submitting run, and cannot be run over a request again
 **If** the routing rules have already been run over a request, **then the system shall** not run them again, so no second run can give one request two owners or two routing lines on its thread.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice
+id: legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request
 ears: unwanted
 uses: [legal-request.f.triaged, legal-request.f.rule-name]
 cases: [same-time]
@@ -457,24 +497,33 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.the-rules-cannot-run-again]
+examples: [legal-intake-settings.legal-intake-create-request.x.two-at-once]
 proofs: []
 sources:
   - pm:answers.md:17 "a second run on a request that is already triaged refuses unless somebody asks for it again on purpose"
 ```
 
-**Satisfied, and satisfied by there being nothing to refuse.** Routing used to be an automation of its
-own that any caller could run again; it is now a few lines inside the submitting run, with no way in
-of its own and nothing in the frontend that reaches it. So a second run cannot arise, and the refusal
-the PM asked for has nothing to refuse. What did not survive is the mark: the run writes no triaged
-column at all, so no request this automation makes records that its rules were ever run, and a
-later re-routing feature would have nothing to test.
+**Satisfied, and the mark that was missing has come back.** When this page was first written, routing
+was a few lines inside the submitting run with no way in of its own, and the triaged column was
+written by nothing — so there was nothing to refuse and nothing to test. LB-113 made routing an
+automation again: `Legal Intake | Route Request` sets the triaged mark and refuses a second run on an
+already-triaged request unless the caller asks for it again on purpose
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:28 "triaged is refused unless the caller asks for it again on purpose"`),
+which is the refusal the PM asked for, word for word. The gated wrapper runs it exactly once per
+submission and never passes the ask-again flag
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1971 "again"`).
 
-#### legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-named · A rule whose threshold cannot be read is named rather than passed over
+**One seam is left and it is harmless today.** `Legal Intake | Create Request` itself never sets the
+mark, so a request submitted by the agent's own tool — which calls this automation directly rather
+than through the wrapper — is routed by this run and left un-triaged. A later re-routing feature
+would find such a request looking un-routed. Nothing reads the mark for any other purpose, so no
+rule here depends on it.
+
+#### legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported · A rule whose threshold cannot be read is named rather than passed over
 **When** the run meets a routing rule whose deal-value threshold is not a number, **the system shall** name that rule and its unreadable value in the answer it gives back, rather than treating the condition as one that did not fit and routing the request by a later rule or by the fallback with nobody told.
 
 ```rule
-id: legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-named
+id: legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported
 ears: event
 uses: [legal-request.f.rule-name]
 cases: []
@@ -482,7 +531,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.a-threshold-that-is-not-a-number]
+examples: [legal-intake-settings.legal-intake-create-request.x.fifty-thousand-in-words]
 proofs: []
 sources:
   - pm:answers.md:23 "at both, because a rule saved before the builder was tightened would still run"
@@ -546,36 +595,10 @@ sources:
 ```
 
 Satisfied for the same reason as
-legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice: the rules
+legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request: the rules
 only ever run at the moment a request is made, when no person has picked anybody, and there is no way
 to run them again. A caller that has already routed the request itself is honoured rather than
 overruled, which is the same ruling read from the other end.
-
-#### legal-intake-settings.legal-intake-create-request.r.a-check-that-could-check-nothing-leaves-the-list-alone · A run that could check nothing leaves the stored list alone and says nothing was checked
-**If** there is nothing to measure a request against — no list of details kept for its kind of work, or no readable settings row to find one in — **then the system shall** put the stored list of what is wanting back exactly as it was and tell the person on the screen that no check happened, so that an unchecked request is never mistaken for a request with everything in.
-
-```rule
-id: legal-intake-settings.legal-intake-create-request.r.a-check-that-could-check-nothing-leaves-the-list-alone
-ears: unwanted
-uses: [legal-request.f.missing, legal-request.f.ready]
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.nothing-could-be-checked]
-proofs: []
-sources:
-  - pm:answers.md:19 "leave the stored list alone when nothing could be checked, and say on screen that nothing was checked"
-```
-
-**The run does the opposite of the second half and cannot do the first.** Where a draft is submitted it
-empties the stored list and marks the request ready whatever it checked, so a draft whose type the
-workspace has written no list for comes out of the submission reading as a request with nothing
-outstanding. Where a request is made from the form or a channel the check does not happen at all and
-neither column is ever written. Either way nothing anywhere says a request was not checked. Both are
-developer gaps against this rule, recorded as `f.create-marks-every-draft-ready` in
-`prd-work/findings.md`.
 
 #### legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger · The run works out who is calling it and refuses a caller who may not act
 **If** a caller who may not file a request calls this run, **then the system shall** refuse and write nothing, resolving who is calling first, and **shall** refuse a caller that files for somebody who is not themselves unless that caller is allowed to file for others.
@@ -595,14 +618,26 @@ sources:
   - pm:answers.md:38 "gate it like the others, and refuse a caller who may not touch the request"
 ```
 
-**Nothing of this exists, and the run has no notion of a role at all.** It takes the signed-in person's
-id, name and email from the platform and writes them as the submitter, and where the payload names a
-submitter by name or email it writes that instead with the signed-in person's id still attached
+**This is built, and it is built one layer out.** `Legal Intake | Create Request` itself still has no
+notion of a role: it takes the signed-in person's handle, name and email from the platform and writes
+them as the submitter, and where the payload names a submitter by name or email it writes that
+instead with the signed-in person's handle still attached
 (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName"`).
-No node reads a member row, no node asks what the caller may do, and no branch refuses anybody. So any
-caller who can reach the automation can file a request under anybody's name, and the retired
-automation's rule that a requester may only file for themselves has nothing standing in its place.
-`f.create-is-not-gated` in `prd-work/findings.md` is the developer gap.
+The gate is on the wrapper the app calls: it reads the team, resolves the acting member, decides
+whether they may create a request, and refuses without creating anything when they may not
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:942 "Resolve the acting member and decide whether they may create a request"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1003 "Refuse without creating anything"`).
+That is the same gate, built the same way, as the ones on
+legal-activity.legal-intake-update-field.r.only-a-member-may-change and
+legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked, which is what the answer asked
+for: gate it like the others. `f.create-is-not-gated` is closed.
+
+**Two halves of this rule are not met by that, and the page says which.** The gate is on the wrapper
+and not on the automation, so the agent's own submit tool — which calls the automation directly —
+goes through no gate at all. And nothing anywhere tests the second half of this rule: a caller may
+still name somebody else as the submitter, and no check asks whether they are allowed to file for
+others. `f.the-agent-path-to-create-goes-through-no-gate` and
+`f.create-accepts-a-submitter-who-is-not-the-caller` in `prd-work/findings.md` are the two rows left.
 
 #### legal-intake-settings.legal-intake-create-request.r.one-message-is-one-request · One message is one request, however many things it asks for
 **The system shall** turn each arriving message into a single request, however many separate things the person wrote into it, and **shall** at no point break one message up into two or more requests.
@@ -628,6 +663,31 @@ several asks, and the column declared for other requests one is tied to is writt
 (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "linkedTo: []"`). The switch the
 settings row still declares for splitting is
 [legal-intake-settings.conflict.the-split-switch-was-decided-away](00-about.md#13-conflicts).
+
+#### legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status · Routing gives a request an owner and a handling and leaves its status alone
+**When** a rule gives a request an owner and a handling, **the system shall** leave its status at the opening one, and whoever has the work **shall** move it on from there.
+
+```rule
+id: legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status
+ears: event
+uses: [legal-request.f.status, legal-request.f.handling, legal-request.f.assignee-name]
+cases: []
+states: [legal-request.s.new]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-intake-settings.legal-intake-create-request.x.no-rule-fits]
+proofs: []
+sources:
+  - pm:answers.md:13 "routing leaves the status alone"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:23 "Status and stage are never written"
+```
+
+Honoured at this end, and the two halves of what happens next are on the change-one-field run:
+legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work where the rules handed
+the work to Clavia, and legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand where
+they handed it to a lawyer. Neither is a thing this run does; the only reason the first half is named
+here is that the owner and the handling this run stores are what decide which of the two applies.
 
 ## 3. Examples
 
@@ -664,7 +724,7 @@ proof: none
 
 ```example
 id: legal-intake-settings.legal-intake-create-request.x.an-nda-on-our-paper
-rules: [legal-intake-settings.legal-intake-create-request.r.reads-the-ask-and-picks-the-ladder]
+rules: [legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path]
 case: outside
 states: [legal-request.s.new]
 given:
@@ -679,7 +739,7 @@ proof: none
 
 ```example
 id: legal-intake-settings.legal-intake-create-request.x.no-rule-fits
-rules: [legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits]
+rules: [legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits, legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status]
 case: outside
 states: []
 given:
@@ -690,6 +750,7 @@ then:
   - every rule that is on is tried in order and none of them fits
   - the Everything else rule decides: nobody holds it, a lawyer handles it, and it is due in its number of working days
   - the rule's own name is stored on the request, and the thread's second line says no routing rule fits it
+  - the status is left at the opening one, as it would be had a rule named an owner: routing never moves it
 proof: none
 ```
 
@@ -710,8 +771,8 @@ proof: none
 ```
 
 ```example
-id: legal-intake-settings.legal-intake-create-request.x.a-draft-with-no-file
-rules: [legal-intake-settings.legal-intake-create-request.r.a-draft-that-is-not-ready-is-refused]
+id: legal-intake-settings.legal-intake-create-request.x.a-review-with-no-document
+rules: [legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready]
 case: outside
 states: [legal-request.s.draft]
 given:
@@ -757,7 +818,7 @@ proof: none
 
 ```example
 id: legal-intake-settings.legal-intake-create-request.x.the-thread-opens-with-two-lines
-rules: [legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines]
+rules: [legal-intake-settings.legal-intake-create-request.r.writes-two-lines]
 case: outside
 states: []
 given:
@@ -771,8 +832,8 @@ proof: none
 ```
 
 ```example
-id: legal-intake-settings.legal-intake-create-request.x.a-failed-submission-leaves-nothing
-rules: [legal-intake-settings.legal-intake-create-request.r.a-submission-that-stops-part-way-is-undone]
+id: legal-intake-settings.legal-intake-create-request.x.a-failed-run
+rules: [legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind]
 case: part-done
 states: []
 given:
@@ -786,7 +847,7 @@ proof: none
 ```
 
 ```example
-id: legal-intake-settings.legal-intake-create-request.x.a-date-asked-for-is-floored
+id: legal-intake-settings.legal-intake-create-request.x.next-week
 rules: [legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored]
 case: time
 states: []
@@ -836,8 +897,8 @@ proof: none
 ```
 
 ```example
-id: legal-intake-settings.legal-intake-create-request.x.the-rules-cannot-run-again
-rules: [legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice]
+id: legal-intake-settings.legal-intake-create-request.x.two-at-once
+rules: [legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request]
 case: same-time
 states: []
 given:
@@ -851,8 +912,8 @@ proof: none
 ```
 
 ```example
-id: legal-intake-settings.legal-intake-create-request.x.a-threshold-that-is-not-a-number
-rules: [legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-named]
+id: legal-intake-settings.legal-intake-create-request.x.fifty-thousand-in-words
+rules: [legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported]
 case: outside
 states: []
 given:
@@ -896,22 +957,6 @@ proof: none
 ```
 
 ```example
-id: legal-intake-settings.legal-intake-create-request.x.nothing-could-be-checked
-rules: [legal-intake-settings.legal-intake-create-request.r.a-check-that-could-check-nothing-leaves-the-list-alone]
-case: outside
-states: []
-given:
-  - the workspace has written no list of details for the Signature type, and the run falls back on the list written into it
-  - a second workspace has no settings row at all
-when: a Signature draft is submitted in each
-then:
-  - the stored list of what is missing is left as it was found, and the answer says nothing was checked
-  - today both come out marked ready with an empty list, so a request nobody could check reads as a request with nothing outstanding
-  - a request made from the form in either workspace is not checked at all, and neither column is ever written on it
-proof: none
-```
-
-```example
 id: legal-intake-settings.legal-intake-create-request.x.a-stranger-files-for-somebody-else
 rules: [legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger]
 case: who-may
@@ -946,7 +991,7 @@ proof: none
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName" |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:884 "legal_template" |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.request | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1897 "asMap(a) + [requestId: requestId]" |
-| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "acts << [who: submitter, ev: 'submit'" |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "acts << [who: submitter, ev: 'submit'" |
 
 ## 5. People part way through
 None: a request is made here, so nobody is yet part way through it. The three waits the request
@@ -962,12 +1007,13 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.k.who-may | who-may | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger |
 | legal-intake-settings.legal-intake-create-request.k.time | time | legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days |
 | legal-intake-settings.legal-intake-create-request.k.part-done | part-done | legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents |
+| legal-intake-settings.legal-intake-create-request.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-intake-settings.legal-intake-create-request.t.submit | screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | the run also spends a number from the workspace's counter whether or not it finishes, routes the request by the rules kept in the settings window, counts a due date in working days and opens the thread with two lines; the button says none of it, and the busy answer it may get back reads to the person as a plain ask to submit again | legal-intake-settings.legal-intake-create-request.r.three-lost-claims-end-the-run | no |
-| legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits | yes |
+| legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | yes |
 
 ## 8. Open questions
 

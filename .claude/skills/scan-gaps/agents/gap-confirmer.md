@@ -30,6 +30,7 @@ Take the rows in your list in order. For each one:
 
 Two cases agents judged differently, so say them here:
 - **The only code for a row is an automation that calls another automation with no saved file.** Confirm it: `kind: missing-automation-file`, `source` is the calling quote (the node in the saved automation that calls the missing one), `code_does` names which automation calls it.
+- **A `reader-misses-shape` row.** Open the reader at its quote and the writer `code_does` names. Confirm it when a value the writer makes reaches this reader and the reader shows it as empty or fails. Drop it when one fill step makes the value whole before any reader runs, and quote that step in `reason`. Also read every other reader of the same stored value (search its stored key), and add a row for each one that misses a shape.
 - **A control the target marks `ours: no-code-yet` whose rule is `decided`.** The book says the reference has this feature and ours does not yet; once the rule is `decided` (not just a plan), the missing code is a confirmed code gap, not book work to skip. Confirm it like any other `missing-action` or `rule-differs` row.
 
 ## 4. Thinking examples

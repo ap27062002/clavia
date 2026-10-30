@@ -1,17 +1,17 @@
 ---
 name: plan-tasks
-description: Use when one slice of an app with a product book has its cases.md, decisions and proofs.md ready, and you need the task list for the Nebula builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, Nebula agent, scale needs and order.
+description: Use when one slice of an app with a product book has its cases.md, decisions and proofs.md ready, and you need the task list for the UnifyApps Headless builders (line step S5). Writes tasks.md in the slice folder, sized against the feature's depth, where every row and proof has a task and every task names its rows, proofs, side, entity, UnifyApps Headless agent, scale needs and order.
 ---
 
 # plan-tasks
 
-This skill turns one slice's rows and proofs into a task list that Nebula's builder agents can run.
+This skill turns one slice's rows and proofs into a task list that UnifyApps Headless's builder agents can run.
 It is step S5 of the line (`<plugin>/skills/LINE.md`). It reads what S1 to S4 wrote. S6 (`hand-to-nebula`) reads what it writes.
 
 In three sentences:
 1. Before any task is listed, a script counts the rows and proofs, and the planner weighs the job: the feature's depth, which rows need no build, and which objects, automations, pages and data moves the rest reach; `weigh.py` turns that into a range of tasks and saves it.
-2. The planner then cuts tasks so every row and proof has one, each with a side, an entity, a layer, a Nebula agent, its scale need and its order.
-3. `check.py` fails on any row with no task, any task with no row, any task with no Nebula agent, or a count outside the range; then a fresh size checker opens a sample and passes the plan or sends it back.
+2. The planner then cuts tasks so every row and proof has one, each with a side, an entity, a layer, a UnifyApps Headless agent, its scale need and its order.
+3. `check.py` fails on any row with no task, any task with no row, any task with no UnifyApps Headless agent, or a count outside the range; then a fresh size checker opens a sample and passes the plan or sends it back.
 
 `<plugin>` is the folder of the product-book plugin. The folders `<book>/`, `<work>/`, `<as-built>/`, `<backend>/`, `<frontend>/` and `<reference-docs>/` come from `product-book.json` in the app repo (`folders.*`, see `SETTINGS.md`). Paths in the table under "What is in this folder" are relative to this skill's folder.
 
@@ -46,8 +46,8 @@ range         the sum of the three lows  to  the sum of the three highs
 
 Split the proof's `oracle` cell on commas. write-proofs often joins parts, as in `api, stored, screen`. Then:
 
-1. Only a `screen` part, and a setup a person can make on the screen: `nebula:test-author-agent`.
-2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `nebula:automation-agent`, as a test run.
+1. Only a `screen` part, and a setup a person can make on the screen: `ua:test-author-agent`.
+2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `ua:automation-agent`, as a test run.
 3. Both: two test tasks, one per agent, each naming the proof. Or one automation-agent task, when the screen part only reads a value the API also returns.
 
 The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-nebula imports it. P04 checks it from the proofs.md cells, without calling it (`<plugin>/skills/LINE.md`, lessons 3 and 9).
@@ -59,11 +59,11 @@ The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-ne
 - **write-prd's book reader** (`parse.py`, `ids.py`, `md.py`) for the book. plan-tasks never reads a book page itself.
 - **decide-cases' reader** (`read_cases`, `read_change`) for `cases.md` and `chg.md`, and its `find_limits.py` output `limits.md`. If decide-cases changes its shapes, plan-tasks follows.
 - **scan-gaps' source reader** (`aliases`, `quote_found`) to find each code alias and look for each quote in its file.
-- **Nebula's builder agents and kinds** (`nebula-change/references/task-kinds.md`), in the same kind-to-agent pairs as hand-to-nebula: `object` and `record` to `fde-agent`, `automation` to `automation-agent`, `code-app` to `code-app-agent`, `app` and `page` to `app-agent`. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
+- **UnifyApps Headless's builder agents and kinds** (`ua-change/references/task-kinds.md`), in the same kind-to-agent pairs as hand-to-nebula: `object` and `record` to `fde-agent`, `automation` to `automation-agent`, `code-app` to `code-app-agent`, `app` and `page` to `app-agent`. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
 - **The line's task shape** (`<plugin>/skills/LINE.md`, S5): the first 7 columns of the task table are `id | task | side | entity | rows | proofs | needs`. hand-to-nebula reads them.
 - **write-prd's way of working:** 8-part agent cards, scripts count, a fresh checker that wrote nothing.
 
-One new thing: the **task row**. Nebula's own task graph (`t1`, `t2` in a plan) is made per Nebula session from a spec. A task row here is made per slice from book rows, and must name the rows it serves, so `check.py` can prove coverage. `hand-to-nebula` turns task rows into Nebula briefs.
+One new thing: the **task row**. UnifyApps Headless's own task graph (`t1`, `t2` in a plan) is made per UnifyApps Headless session from a spec. A task row here is made per slice from book rows, and must name the rows it serves, so `check.py` can prove coverage. `hand-to-nebula` turns task rows into UnifyApps Headless briefs.
 
 ## What is in this folder
 
@@ -109,7 +109,7 @@ All in `<work>/slices/<slice-id>/` unless said.
 
 ```
 | id | task | side | entity | rows | proofs | needs | layer | agent | scale | waits on |
-| task:project-delete-count-every-task | the delete counts every task row of the project, with one count query ... | backend | automation: Taskboard \| Project delete | project.delete.r.task-count-limit | proof.project-delete-counts-every-task | none | automation | nebula:automation-agent | count query on task by project_id replaces the read of 500 rows | none |
+| task:project-delete-count-every-task | the delete counts every task row of the project, with one count query ... | backend | automation: Taskboard \| Project delete | project.delete.r.task-count-limit | proof.project-delete-counts-every-task | none | automation | ua:automation-agent | count query on task by project_id replaces the read of 500 rows | none |
 ```
 
 The first 7 columns are the line's shape (`<plugin>/skills/LINE.md`, S5). The last 4 are plan-tasks' own; hand-to-nebula ignores them.
@@ -120,7 +120,7 @@ The first 7 columns are the line's shape (`<plugin>/skills/LINE.md`, S5). The la
 - `entity`: `<kind>: <name>`. Kinds: `object`, `record`, `automation`, `code-app`, `app`, `page`, `test`. A build or data move task uses an entity from section 2, word for word. Several tasks on one code app all use the same entity (`code-app: Taskboard app`); name each task's file in its `task` cell ("in `<frontend>/src/pages/Projects.tsx`, ..."), never in the entity. hand-to-nebula puts the tasks of one code app in one brief by this entity.
 - `rows`, `proofs`, `needs`: ids split by `, `, or `none`. **Every task names at least one proof**, and that proof locks one of the task's rows. `needs` holds task ids only.
 - `layer`: object, automation, page, data move, test. A task that moves or fixes old rows is layer `data move`, even when its entity is an automation (section 2 names it as `data move`, and P06 holds the task to it).
-- `agent`, by entity kind: `object` and `record` `nebula:fde-agent`; `automation` `nebula:automation-agent`; `code-app` `nebula:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `nebula:app-agent`; `test` by "Which agent runs a test": `nebula:test-author-agent` for the screen, `nebula:automation-agent` for a test run on the test tenant. hand-to-nebula sends each test task to the agent this cell names.
+- `agent`, by entity kind: `object` and `record` `ua:fde-agent`; `automation` `ua:automation-agent`; `code-app` `ua:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `ua:app-agent`; `test` by "Which agent runs a test": `ua:test-author-agent` for the screen, `ua:automation-agent` for a test run on the test tenant. hand-to-nebula sends each test task to the agent this cell names.
 - `scale`: paging, a tree read, a limit number and what replaces it, or `none: <reason>`.
 - `waits on`: `q.` ids of a person's answer the task waits for, or `none`. They stay out of `needs`, so hand-to-nebula's order sees task ids only.
 
@@ -159,7 +159,7 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P17 | yes | every task id is `task:<plain-words>` and used once |
 | P02 | yes | every row to cover has a task: a build or data move task names it, or section 4 names it with a test task that names it too |
 | P03 | yes | every task names at least one row or proof, and only rows and proofs of this slice. A `ripple` proof locks an old rule that is not a row to cover; a task that names the proof may also name that rule |
-| P04 | yes | every task has a layer, the side of that layer, an entity kind that layer may use, and the Nebula agent of that kind; each proof's test tasks go to the agents "Which agent runs a test" needs, read from the oracle parts, setup and action |
+| P04 | yes | every task has a layer, the side of that layer, an entity kind that layer may use, and the UnifyApps Headless agent of that kind; each proof's test tasks go to the agents "Which agent runs a test" needs, read from the oracle parts, setup and action |
 | P05 | yes | every task names a proof that locks one of its rows; every proof has one test task, or two when it needs both test agents; a test task proves one proof |
 | P06 | yes | every entity is `<kind>: <name>`; a build or data move task's entity is in section 2; every section 2 entity has a task. Each section 2 `inventory id` is an id of that kind in `<work>/inventory.json` (or `new`), and each source quote is found in its file. A name typed from memory fails here, not at build time |
 | P07 | yes | the task count is inside the range; the size table matches what the script counts |
@@ -195,7 +195,7 @@ Report each line as a number.
 | `check.py --final` exit code | 0 |
 | rows to cover with no task | 0 |
 | tasks with no row and no proof | 0 |
-| tasks with no Nebula agent for their layer | 0 |
+| tasks with no UnifyApps Headless agent for their layer | 0 |
 | task count | inside the range |
 | read limits with `todo` | 0 |
 | rows the size checker opened | at least 1 in 5 rows to cover, and at least 5 |

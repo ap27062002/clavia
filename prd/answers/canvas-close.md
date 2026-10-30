@@ -83,7 +83,9 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
+- **changed-while-open**: n/a, the close reads nothing of the frame before it clears it, so it does the same thing whatever another writer did to the frame first. The frame does have a second writer while it is open — a turn in the conversation beside it puts the version back to the latest, which is canvas.set-version.r.the-chat-puts-it-back-to-the-latest — and a close after that closes the same canvas. Unsaved edits are not the exception they look like: the playbook editor behind the panel does write real records, and its unmount effect flushes a pending save when the close takes the panel away, so the last keystrokes are written rather than dropped (`fe:clavia/playbooks/usePlaybookEditor.ts:304 "if (dirtyRef.current) void flushRef.current()"`).
 - **copy**: n/a, a canvas is never copied, so no copy of one can be closed.
+- **input-while-busy**: n/a, the close writes one browser store and calls nothing, so it has no call of its own to be busy during. The call that can be in flight is the playbook editor's, in the panel being closed: nothing blocks the close while one runs and nothing needs to, for the reason in the row above.
 - **outside**: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list](../part-1-chat/canvas/close.md). Given Priya opened playbook PB-1 from the Playbooks list, so it is full screen at `/playbooks/PB-1`. When Priya presses the back arrow in the header. Then the canvas closes; the app goes to the Playbooks list, not to whatever page Priya was on before the list.
 - **same-time**: n/a, two closes in a row make no difference. The first clears what is open, and a close with nothing open writes the same two empty values again; the auto one tests what is open before it runs at all.
 - **time**: n/a, the canvas closes at once, and nothing about it is timed.
@@ -97,11 +99,13 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 9. Rules on other pages that decide part of this
 
+- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
 
 ## 10. Open questions on the way
 
 - [q.chat-is-not-stored](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The master chat keeps nothing: reload the page and every conversation held in it is gone, and the five written seeds are back. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second. If no answer: wait.
 - [q.canvas-escape-is-playbook-only](../part-1-chat/canvas/00-about.md) (two-way door, answered): Escape leaves full screen and then closes the canvas, but only while a playbook is open: the handler sits inside the playbook half of the panel, so a request canvas does not answer the key at all. Should Escape be a property of the canvas, whatever is in it? If no answer: Escape is the canvas's, so it leaves full screen and then closes whichever kind is open, and the handler moves to the frame.
+- [q.canvas-playbook-panel-and-the-chat-read-two-stores](../part-1-chat/canvas/00-about.md) (two-way door, answered): On a playbook conversation the canvas is wired to the real records — every clause edit is saved to the stored clause table, and publish, archive and restore call real runs — while the turn in the conversation beside it changes the prototype's seeded playbook store and then puts the canvas back to the latest version. The two halves of one screen read two different databases, and the half that says it made a version is the half that cannot have. This is filed for the developers; what the book needs is which side the product is. Which store is the playbook conversation meant to change? If no answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show.
 
 See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -11,14 +11,70 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 ## Counts
 
-- Open questions: 28
-- One-way doors (cannot be undone): 0
-- Two-way doors (can change later): 28
+- Open questions: 36
+- One-way doors (cannot be undone): 4
+- Two-way doors (can change later): 32
 - Answered, not yet carried into the book: 0
 
 ## Choices that cannot be undone (one-way doors)
 
-None.
+### Part 4: requests
+
+#### legal-activity
+
+1. `Legal Intake | Change Deal Team` checks nothing about who is calling: unlike Update Field and Add Note, it has no member or role test, so anybody who can call it can add or remove anybody on any request. Who may change a request's deal team? (q.legal-activity-change-deal-team-who-may)
+
+   Options:
+   - legal, and the person the request is assigned to, and nobody else (recommended)
+   - legal and the person who asked
+   - anybody who may post on the request
+
+   If you say nothing: we wait for your answer
+   This decides: legal-activity.legal-intake-change-deal-team.k.who-may
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-activity-change-deal-team-who-may | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+#### legal-request
+
+2. `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, both resolve the acting member and refuse a stranger; this one does not, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request? (q.legal-request-update-draft-who-may)
+
+   Options:
+   - only the person who started the chat, through the assistant (recommended)
+   - anybody in legal as well
+   - anybody signed in, as today
+
+   If you say nothing: we wait for your answer
+   This decides: legal-request.legal-intake-update-draft.k.who-may
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-request-update-draft-who-may | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+3. Whatever the answer on who may read, the app cannot enforce it today. Every screen reads through one data source that takes the object's name and the whole filter from the browser, so any signed-in person can send it by hand and read any object, and the same is true of the general create, update and delete data sources. Moving the screens onto reads that go through a gated automation does not close this by itself, because the general data source would still answer. Closing it needs the platform to refuse a direct read of `legal_request`, `legal_activity` and `legal_document` to people outside legal, which is a change to the tenant's roles (object permissions), and then the screens read through gated automations that run on legal's behalf. Which should it be? (q.legal-request-where-the-read-boundary-sits)
+
+   Options:
+   - take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply the answer to q.legal-request-who-may-read (recommended)
+   - keep the general data source open and move the screens onto gated automations only, accepting that a hand-made call still reads everything
+   - keep things as they are and treat the browser's filters as enough
+
+   If you say nothing: we wait for your answer
+   This decides: Reading a request, its thread or its documents asks who is reading, at the server (legal-request.r.a-read-asks-who-is-reading)
+   Who should answer: the PM, Apoorva Ankit, with whoever owns the tenant's roles
+   Answer line: `| q.legal-request-where-the-read-boundary-sits | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+4. Nobody has decided who may read a request. The PM has said who may post on one (pm:answers.md:30, the person who asked, the person it is assigned to, the deal team and legal) and that a stakeholder reads only the rows marked for the requester's side (pm:answers.md:21), and dec.2026-10-29.only-people-on-the-request-may-post says in so many words that who may read is not settled there. Today anybody signed in can read every request, every internal note and every document. Who may read a request, its thread and its documents? (q.legal-request-who-may-read)
+
+   Options:
+   - legal (a lawyer or a legal admin on the member list) reads every request with its whole thread and every document
+   - the person who asked and the deal team read only their own requests, and only the rows and documents marked for the requester's side
+   - anybody else, and anybody with no member row, reads nothing and is not told whether the request exists (recommended)
+   - the same, and the person it is assigned to reads the whole of that one request even when they are not legal
+   - anybody signed in reads everything, which is what the code does today
+   - legal only, and the requester view is closed to everybody else
+   - legal (a lawyer or a legal admin on the member list) reads every request with its whole thread and every document; the person who asked and the deal team read only their own requests, and only the rows and documents marked for the requester's side; anybody else, and anybody with no member row, reads nothing and is not told whether the request exists (recommended)
+
+   If you say nothing: we wait for your answer
+   This decides: Reading a request, its thread or its documents asks who is reading, at the server (legal-request.r.a-read-asks-who-is-reading)
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-request-who-may-read | <your name> | <yyyy-mm-dd> | <your answer> |`
 
 ## Choices we can change later (two-way doors)
 
@@ -26,7 +82,7 @@ None.
 
 #### feat
 
-1. How deep should Intake settings be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). What is worth knowing before answering: the settings row is read live by the Channels, Request details and Routing rules screens, and Channels and Request details each say in their own code that they offer no Save, because the one save that exists writes a column Intake never reads. So a feature written at any depth is mostly a record of settings a legal admin can see and cannot change. The two things that do write — the request-number counter the create run raises, and the one routing-rule toggle — belong to two different objects, only one of which is this part's. (q.settings-depth)
+5. How deep should Intake settings be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). What is worth knowing before answering: the settings row is read live by the Channels, Request details and Routing rules screens, and Channels and Request details each say in their own code that they offer no Save, because the one save that exists writes a column Intake never reads. So a feature written at any depth is mostly a record of settings a legal admin can see and cannot change. The two things that do write — the request-number counter the create run raises, and the one routing-rule toggle — belong to two different objects, only one of which is this part's. (q.settings-depth)
 
    Options:
    - small, covering what the settings row holds and the one save that exists
@@ -39,7 +95,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.settings-depth | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-2. How deep should the template library be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). One fact decides most of the answer: nothing anywhere in this app writes a template. The stored object has nine columns and three readers, and the Templates screens a person actually uses keep their own list inside the browser and never touch it, so there is no write to describe and no refusal to describe either. Who owns the library is a separate and prior matter, q.legal-template-who-writes-one on the Template page, which the PM deferred on 2026-10-30 to the Templates chapter itself; whatever that chapter settles will change what this part has to cover. This question is only how much to write in the meantime. (q.templates-depth)
+6. How deep should the template library be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). One fact decides most of the answer: nothing anywhere in this app writes a template. The stored object has nine columns and three readers, and the Templates screens a person actually uses keep their own list inside the browser and never touch it, so there is no write to describe and no refusal to describe either. Who owns the library is a separate and prior matter, q.legal-template-who-writes-one on the Template page, which the PM deferred on 2026-10-30 to the Templates chapter itself; whatever that chapter settles will change what this part has to cover. This question is only how much to write in the meantime. (q.templates-depth)
 
    Options:
    - small, covering the stored template and the three automations that read it, and come back once the Templates chapter has settled who owns the library (recommended)
@@ -56,7 +112,7 @@ None.
 
 #### canvas
 
-3. A playbook opened from the Playbooks address or from a project page opens full screen and can never be put beside anything: no full-screen control is drawn on it, and the branch of the code that would have offered the conversation from that control cannot be reached, because nothing ever puts such a canvas out of full screen. Should a playbook that took the window over be able to sit beside something, and if so beside what? (q.canvas-a-list-canvas-can-never-leave-full-screen)
+7. A playbook opened from the Playbooks address or from a project page opens full screen and can never be put beside anything: no full-screen control is drawn on it, and the branch of the code that would have offered the conversation from that control cannot be reached, because nothing ever puts such a canvas out of full screen. Should a playbook that took the window over be able to sit beside something, and if so beside what? (q.canvas-a-list-canvas-can-never-leave-full-screen)
 
    Options:
    - it stays full screen and the only way to a conversation is Edit with Chat, which is already on the header, and the unreachable branch is deleted (recommended)
@@ -68,7 +124,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.canvas-a-list-canvas-can-never-leave-full-screen | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-4. A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas? (q.chat-three-card-kinds-leave-the-chat)
+8. A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas? (q.chat-three-card-kinds-leave-the-chat)
 
    Options:
    - all five open in the canvas, so the canvas always follows the flow and nothing the chat points at is reached by leaving the conversation (recommended)
@@ -85,7 +141,7 @@ None.
 
 #### legal-template
 
-5. A template says which request type it is for, and the code that picks a standard template for a request type ignores it and uses a map of types to template keys written into the automation. Which should decide? (q.legal-template-request-type-picks-nothing)
+9. A template says which request type it is for, and the code that picks a standard template for a request type ignores it and uses a map of types to template keys written into the automation. Which should decide? (q.legal-template-request-type-picks-nothing)
 
    Options:
    - the column decides: the pick reads the live templates for the request's type and the map in the automation goes, so adding a template is enough to have it offered (recommended)
@@ -101,7 +157,31 @@ None.
 
 #### legal-activity
 
-6. `msg.subject` and `msg.body` are declared on the object and read by the screen, and no saved automation writes either. The words of a reply or a note go into `what` instead. Should the field be filled or dropped? (q.legal-activity-msg-writer)
+10. The run reads the deal team, adds or takes off one entry, and writes the whole list back. Two people changing one deal team at the same moment can each write a list that leaves out the other's change. What should happen? (q.legal-activity-change-deal-team-same-time)
+
+   Options:
+   - the second run reads the list again just before it writes and adds or removes its one entry there (recommended)
+   - the second run is refused and told the deal team changed
+   - nothing: the last write wins
+
+   If you say nothing: the second run reads the list again just before it writes and adds or removes its one entry there
+   This decides: legal-activity.legal-intake-change-deal-team.k.same-time
+   Who should answer: the agent team that owns the Legal Intake automations (LB-68)
+   Answer line: `| q.legal-activity-change-deal-team-same-time | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+11. The PM chose that a deal-team entry carries the part the person plays (pm:answers.md:9 "carrying the part they play"). Since PR (q.legal-activity-change-deal-team-title-from-the-member-row)
+
+   Options:
+   - copy the member's title and side, and let the adder change them on the row afterwards (recommended)
+   - the member's title is enough, as the screen does today
+   - ask for the part on this deal before adding, as the screen did before
+
+   If you say nothing: copy the member's title and side, and let the adder change them on the row afterwards
+   This decides: A deal-team member is an entry on the request with the part they play (legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side)
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-activity-change-deal-team-title-from-the-member-row | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+12. `msg.subject` and `msg.body` are declared on the object and read by the screen, and no saved automation writes either. The words of a reply or a note go into `what` instead. Should the field be filled or dropped? (q.legal-activity-msg-writer)
 
    Options:
    - drop it: the words live in `what` and one home for the message is enough (recommended)
@@ -113,7 +193,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-activity-msg-writer | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-7. A line may carry `ref.docId` with a version number beside it. The object declares no foreign key on it and the reader could not resolve it. `Legal Intake | Change Comment` fills it from the `legal_document` row it has just read, which is evidence but not a promise; `Legal Intake | Add Note` fills it from whatever the caller passes, unchecked. What does it name? (q.legal-activity-ref-docid-target)
+13. A line may carry `ref.docId` with a version number beside it. The object declares no foreign key on it and the reader could not resolve it. `Legal Intake | Change Comment` fills it from the `legal_document` row it has just read, which is evidence but not a promise; `Legal Intake | Add Note` fills it from whatever the caller passes, unchecked. What does it name? (q.legal-activity-ref-docid-target)
 
    Options:
    - a `legal_document` row, which is what Change Comment puts there (recommended)
@@ -125,19 +205,19 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-activity-ref-docid-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-8. Moving a request into Waiting sets the side waited on to the requester, whatever side was named before, and moving it out of Waiting clears the side only where the side was the requester. So a request parked on the counterparty loses that fact when it is paused, and a request parked on legal keeps it after it has been un-paused. What should a status move do to the side? (q.legal-activity-update-field-a-stale-waiting-side)
+14. `Legal Intake | Update Field` writes the request's columns and then the thread lines, as two writes. If the lines fail after the columns are written, the change stands with nothing on the thread saying who made it or when, and a thread line is written once so it cannot be put right afterwards. What should happen? (q.legal-activity-update-field-half-done)
 
    Options:
-   - a move into Waiting leaves whatever side is named and only sets the requester when no side is named, and a move out of Waiting clears whichever side is named (recommended)
-   - a move into Waiting always sets the requester as it does today and a move out always clears, whichever side was named, so the side never outlives the status
-   - the side is left entirely alone by a status move and is only ever set or cleared by naming it, so the two are independent and a screen is what keeps them in step
+   - the field change stands and the line is written again until it lands, so the thread catches up (recommended)
+   - the field change is undone and the person is told the change failed
+   - nothing: a change with no line is accepted
 
-   If you say nothing: a move into Waiting leaves whatever side is named and only sets the requester when no side is named, and a move out of Waiting clears whichever side is named
-   This decides: Moving into Waiting parks it on the requester, and leaving it only clears that one side; legal-request.f.waiting-on; legal-request.s.waiting-for-counterparty; legal-request.s.waiting-for-legal (legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared, legal-request.f.waiting-on, legal-request.s.waiting-for-counterparty, legal-request.s.waiting-for-legal)
-   Who should answer: the PM, Apoorva Ankit
-   Answer line: `| q.legal-activity-update-field-a-stale-waiting-side | <your name> | <yyyy-mm-dd> | <your answer> |`
+   If you say nothing: the field change stands and the line is written again until it lands, so the thread catches up
+   This decides: The change and its line are two separate writes, in that order (legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps)
+   Who should answer: the agent team that owns the Legal Intake automations (LB-68), with the PM, Apoorva Ankit
+   Answer line: `| q.legal-activity-update-field-half-done | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-9. Eighteen of the twenty fields this run accepts write a line on the request's thread; the main document and the obligations write none, so both can be changed with nothing anywhere recording that they were. The thread is the whole of a request's history. Should those two write a line as well? (q.legal-activity-update-field-silent-changes)
+15. Eighteen of the twenty fields this run accepts write a line on the request's thread; the main document and the obligations write none, so both can be changed with nothing anywhere recording that they were. The thread is the whole of a request's history. Should those two write a line as well? (q.legal-activity-update-field-silent-changes)
 
    Options:
    - both write a line, so every change a request undergoes is on its thread and the history has no holes in it (recommended)
@@ -149,7 +229,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-activity-update-field-silent-changes | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-10. The ladder a request walks is worked out from the kind of work and the paper when the request is made, and then stored. This run can change both of those and cannot change the ladder, so a question that turns out to be a contract review keeps the three rungs of a question for the rest of its life. What should happen to the ladder when the kind of work or the paper changes? (q.legal-activity-update-field-type-change-and-the-ladder)
+16. The ladder a request walks is worked out from the kind of work and the paper when the request is made, and then stored. This run can change both of those and cannot change the ladder, so a question that turns out to be a contract review keeps the three rungs of a question for the rest of its life. What should happen to the ladder when the kind of work or the paper changes? (q.legal-activity-update-field-type-change-and-the-ladder)
 
    Options:
    - the ladder is worked out again from the new pair and the rung is moved to the nearest one it has, so the request's path always matches what it actually is
@@ -161,7 +241,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-activity-update-field-type-change-and-the-ladder | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-11. Every activity line carries `who.userId`, and nothing on the record says which table that id belongs to. The object declares no foreign key on it, the reader could not resolve it, and the automations take it straight from the platform's signed-in user. What does it name, and must a stored one resolve? (q.legal-activity-who-userid-target)
+17. Every activity line carries `who.userId`, and nothing on the record says which table that id belongs to. The object declares no foreign key on it, the reader could not resolve it, and the automations take it straight from the platform's signed-in user. What does it name, and must a stored one resolve? (q.legal-activity-who-userid-target)
 
    Options:
    - the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it (recommended)
@@ -175,7 +255,7 @@ None.
 
 #### legal-comment
 
-12. The stored name `assignee` holds a platform user id on `legal_comment`, a platform user id on `legal_request` that the book marks personal and leaves a question against, and a member row of `OBJ_lb_member` on the superseded `OBJ_lb_request`. Which record stands behind it, and is a user id a personal value? (q.legal-comment-assignee-target)
+18. The stored name `assignee` holds a platform user id on `legal_comment`, a platform user id on `legal_request` that the book marks personal and leaves a question against, and a member row of `OBJ_lb_member` on the superseded `OBJ_lb_request`. Which record stands behind it, and is a user id a personal value? (q.legal-comment-assignee-target)
 
    Options:
    - the platform's own user, on every object that uses the name, and a bare user id is not a personal value on its own (recommended)
@@ -187,7 +267,7 @@ None.
    Who should answer: the PM, Apoorva Ankit, with whoever owns the stored objects
    Answer line: `| q.legal-comment-assignee-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-13. Every comment carries `author.userId`, and nothing on the record says which table that id belongs to. The object declares no foreign key on it and the automation takes it straight from the platform's signed-in user. What does it name, and must a stored one resolve? (q.legal-comment-author-userid-target)
+19. Every comment carries `author.userId`, and nothing on the record says which table that id belongs to. The object declares no foreign key on it and the automation takes it straight from the platform's signed-in user. What does it name, and must a stored one resolve? (q.legal-comment-author-userid-target)
 
    Options:
    - the platform's own user id, as the signed-in session gives it, with nothing in this app enforcing it (recommended)
@@ -199,7 +279,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-comment-author-userid-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-14. The backend has a full comment store and one automation with eight operations on it, and nothing in the app calls or reads any of it. Comments ride on documents, which came back into scope on 2026-10-30 under dec.2026-10-30.intake-documents-back-in without anything being said about comments. Is a comment in or out, now that the store and the operations exist and a mention is meant to let a requester read one? (q.legal-comment-has-no-caller)
+20. The backend has a full comment store and one automation with eight operations on it, and nothing in the app calls or reads any of it. Comments ride on documents, which came back into scope on 2026-10-30 under dec.2026-10-30.intake-documents-back-in without anything being said about comments. Is a comment in or out, now that the store and the operations exist and a mention is meant to let a requester read one? (q.legal-comment-has-no-caller)
 
    Options:
    - out, and the book records the store as built and unreached, so nobody takes its existence for a feature (recommended)
@@ -211,7 +291,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-comment-has-no-caller | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-15. A comment's `mentions` hold a `userId` beside a name, and nothing says which table the id belongs to. The object declares no foreign key on it, an entry is kept when either half is filled, and the first entry becomes the thread's assignee — which is stored against the platform's own `USER` table. So one field feeds another whose target is declared, while declaring none itself. What does a mention's id name? (q.legal-comment-mentions-userid-target)
+21. A comment's `mentions` hold a `userId` beside a name, and nothing says which table the id belongs to. The object declares no foreign key on it, an entry is kept when either half is filled, and the first entry becomes the thread's assignee — which is stored against the platform's own `USER` table. So one field feeds another whose target is declared, while declaring none itself. What does a mention's id name? (q.legal-comment-mentions-userid-target)
 
    Options:
    - the platform's own user id, the same table the assignee is declared against, which is what feeding the assignee from it implies (recommended)
@@ -223,7 +303,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-comment-mentions-userid-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-16. Every reply inside a comment thread carries its own `author.userId`, in the same four-key person shape as the thread's author, and the object declares no foreign key on it. The authority test for editing a reply compares it with the signed-in user's id. What does it name? (q.legal-comment-reply-author-userid-target)
+22. Every reply inside a comment thread carries its own `author.userId`, in the same four-key person shape as the thread's author, and the object declares no foreign key on it. The authority test for editing a reply compares it with the signed-in user's id. What does it name? (q.legal-comment-reply-author-userid-target)
 
    Options:
    - the platform's own user id, which is what the authority test compares it with (recommended)
@@ -237,7 +317,7 @@ None.
 
 #### legal-document
 
-17. The Last edited map on a document holds a platform user id and a name. Nothing writes it and nothing reads it, so the code does not show what record the id points at. What should it point at, and should it be written at all? (q.legal-document-last-edited-by)
+23. The Last edited map on a document holds a platform user id and a name. Nothing writes it and nothing reads it, so the code does not show what record the id points at. What should it point at, and should it be written at all? (q.legal-document-last-edited-by)
 
    Options:
    - the platform user, as the id already suggests, written by the save-version automation whenever a person saves one
@@ -249,7 +329,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-document-last-edited-by | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-18. A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at? (q.legal-document-signing-envelope)
+24. A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at? (q.legal-document-signing-envelope)
 
    Options:
    - an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
@@ -261,7 +341,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-document-signing-envelope | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-19. A document's `source` column holds whose paper it is, as one of ours, theirs or clavia, and it is free text. A request's `source` column holds which channel the ask arrived on, and it is a pick list. One stored name, two unrelated meanings, on two records a reader reads side by side. Should the document's column be renamed, and should it become a closed list? (q.legal-document-source-means-two-things)
+25. A document's `source` column holds whose paper it is, as one of ours, theirs or clavia, and it is free text. A request's `source` column holds which channel the ask arrived on, and it is a pick list. One stored name, two unrelated meanings, on two records a reader reads side by side. Should the document's column be renamed, and should it become a closed list? (q.legal-document-source-means-two-things)
 
    Options:
    - rename it to whose and declare the three values as a closed list, so the name says what it holds and a fourth word cannot be stored (recommended)
@@ -275,7 +355,7 @@ None.
 
 #### legal-request
 
-20. The deal facts and the other side's contact each carry a CRM key. Does this app keep a record either of them could point at, or are they outside handles kept so a reader can open the row in the CRM? (q.legal-request-crm-id-target)
+26. The deal facts and the other side's contact each carry a CRM key. Does this app keep a record either of them could point at, or are they outside handles kept so a reader can open the row in the CRM? (q.legal-request-crm-id-target)
 
    Options:
    - outside handles only, so each is data and not a link into this app (recommended)
@@ -287,7 +367,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-crm-id-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-21. The deal facts embedded on a request carry an owner's user key beside the deal's CRM key. Whose system is that owner key from — the platform's users, like the three keys on the request itself, or the CRM the deal came from, like the key next to it? (q.legal-request-deal-owner-target)
+27. The deal facts embedded on a request carry an owner's user key beside the deal's CRM key. Whose system is that owner key from — the platform's users, like the three keys on the request itself, or the CRM the deal came from, like the key next to it? (q.legal-request-deal-owner-target)
 
    Options:
    - the CRM's own user, so the pair of keys belongs together and neither is a link into this app (recommended)
@@ -299,7 +379,19 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-deal-owner-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-22. The due source column describes four values in its own description — a rule, a type's default, a person by hand, and the agent — and declares no list, so nothing checks what is written. The answered intent is that the source records the requester whenever they asked for a date, even when the matched rule's floor overrode it, and there is no requester among the four. Nothing writes the column today. Which values does it hold, and are they a declared list? (q.legal-request-due-source-values)
+28. A request's thread, its documents and its comments live in different objects, and the platform has no transaction across them. So a delete that fails part way cannot be rolled back: some rows are gone for good and the rest are not. The code answers this as safely as it can — guards before any write, children before the parent, the truth taken by re-counting, the request row kept if anything remains so nothing is orphaned, and a refusal naming what has already been destroyed. But the half-deleted state is real and a person can be left holding it. Is that acceptable for an action this page calls permanent? (q.legal-request-delete-is-not-atomic)
+
+   Options:
+   - accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job (recommended)
+   - make the delete reversible for a short window by writing the rows aside before removing them, so a part-way failure can be undone, which reopens dec.2026-10-28.delete-is-a-hard-delete
+   - refuse the delete up front when a request has more rows than one run can take, so the failure cannot arise, at the cost of some requests never being deletable from the app
+
+   If you say nothing: accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job
+   This decides: Deleting a request takes its whole thread; A deleted request's documents and comments go with it, and a contract opened from it blocks the delete (legal-request.delete.r.takes-the-thread, legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract)
+   Who should answer: the PM, Apoorva Ankit, with whoever owns records in legal
+   Answer line: `| q.legal-request-delete-is-not-atomic | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+29. The due source column describes four values in its own description — a rule, a type's default, a person by hand, and the agent — and declares no list, so nothing checks what is written. The answered intent is that the source records the requester whenever they asked for a date, even when the matched rule's floor overrode it, and there is no requester among the four. Nothing writes the column today. Which values does it hold, and are they a declared list? (q.legal-request-due-source-values)
 
    Options:
    - the four in the description plus a requester, declared as a pick list so nothing else can be written (recommended)
@@ -311,7 +403,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-due-source-values | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-23. Three keys on a request name a person by their platform user id: the submitter inside the submitter map, each deal-team entry, and the owner. The owner's column declares a foreign key to the platform's own USER reference and declares it unenforced; the other two declare nothing at all. What is on the other end of these keys, as far as this book is concerned? (q.legal-request-platform-user-target)
+30. Three keys on a request name a person by their platform user id: the submitter inside the submitter map, each deal-team entry, and the owner. The owner's column declares a foreign key to the platform's own USER reference and declares it unenforced; the other two declare nothing at all. What is on the other end of these keys, as far as this book is concerned? (q.legal-request-platform-user-target)
 
    Options:
    - the platform's own user record, which this app does not store and this book does not page, so each row is data with an outside handle and not a link into this app (recommended)
@@ -319,11 +411,11 @@ None.
    - both, with the platform key kept beside a member row the adapter matches it to
 
    If you say nothing: the platform's own user record, which this app does not store and this book does not page, so each row is data with an outside handle and not a link into this app
-   This decides: legal-request.l.submitter, legal-request.l.deal-team-member, legal-request.l.assignee
+   This decides: legal-request.l.submitter, legal-request.l.deal-team-member, legal-request.l.assignee, legal-request.l.followers
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-platform-user-target | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-24. A request has a Resolved by column. It is declared with a title and nothing else, no automation writes or reads it, and the frontend does not carry it, so what it is for could not be read off any file. What does it hold? (q.legal-request-resolved-by-meaning)
+31. A request has a Resolved by column. It is declared with a title and nothing else, no automation writes or reads it, and the frontend does not carry it, so what it is for could not be read off any file. What does it hold? (q.legal-request-resolved-by-meaning)
 
    Options:
    - who finished the ask, as a person, which makes it personal and a second copy of a name on the row
@@ -335,7 +427,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-request-resolved-by-meaning | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-25. Seven stored names on a request are also stored names on another page of this book, with a different shape on each: the counterparty, the deal and the submitter are embedded objects here and were keys on the retired record; the stage is a position counted from zero here and was a named rung there; the source is a closed list here and plain words on a document; the owner is marked personal here and not on a comment; and the contract key is described three different ways on three live pages. What does the book do with them? (q.legal-request-same-names-different-shapes)
+32. Seven stored names on a request are also stored names on another page of this book, with a different shape on each: the counterparty, the deal and the submitter are embedded objects here and were keys on the retired record; the stage is a position counted from zero here and was a named rung there; the source is a closed list here and plain words on a document; the owner is marked personal here and not on a comment; and the contract key is described three different ways on three live pages. What does the book do with them? (q.legal-request-same-names-different-shapes)
 
    Options:
    - treat each one as two different columns that happen to share a word, because the retired record and this one are two stores and the sibling pages describe their own columns, and bring only the three live legal pages into line with each other (recommended)
@@ -347,7 +439,7 @@ None.
    Who should answer: the PM, Apoorva Ankit, with the developers who own the objects
    Answer line: `| q.legal-request-same-names-different-shapes | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-26. Three columns on a request hold free JSON with no keys declared and nothing in the code that reads an entry: the thread the ask arrived in, which the create run copies through whole; the first pass, which nothing writes at all; and the obligations, which the change-one-field run stores whole without looking inside. Because the shapes are unreadable, each is marked personal on the cautious side and none of them can be said to hold an id or not. What is each one's shape? (q.legal-request-undeclared-json-shapes)
+33. Three columns on a request hold free JSON with no keys declared and nothing in the code that reads an entry: the thread the ask arrived in, which the create run copies through whole; the first pass, which nothing writes at all; and the obligations, which the change-one-field run stores whole without looking inside. Because the shapes are unreadable, each is marked personal on the cautious side and none of them can be said to hold an id or not. What is each one's shape? (q.legal-request-undeclared-json-shapes)
 
    Options:
    - declare each shape on the object, so a reader and a check can both see what is in it and whether a key points at a record (recommended)
@@ -359,11 +451,23 @@ None.
    Who should answer: the PM, Apoorva Ankit, with the developers who own the object
    Answer line: `| q.legal-request-undeclared-json-shapes | <your name> | <yyyy-mm-dd> | <your answer> |`
 
+34. `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen? (q.legal-request-update-draft-same-time)
+
+   Options:
+   - one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix (recommended)
+   - the second call is refused while the first runs
+   - nothing: two drafts in one chat are accepted
+
+   If you say nothing: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix
+   This decides: legal-request.legal-intake-update-draft.k.same-time
+   Who should answer: the agent team that owns the Legal Intake automations (LB-68)
+   Answer line: `| q.legal-request-update-draft-same-time | <your name> | <yyyy-mm-dd> | <your answer> |`
+
 ### Part 9: settings
 
 #### legal-intake-settings
 
-27. Documents are made two different ways. The agent's draft path sends its templates and files to this automation, which makes a document for each and stores a count that matches. The form sends neither: it submits the request, which stores a count of nought, and then calls the document automation itself once per template and once per file. So a request made from the form says it has no documents while having several. Which way is the one to keep, and what is the count for? (q.legal-intake-settings-create-document-count-is-a-promise)
+35. Documents are made two different ways. The agent's draft path sends its templates and files to this automation, which makes a document for each and stores a count that matches. The form sends neither: it submits the request, which stores a count of nought, and then calls the document automation itself once per template and once per file. So a request made from the form says it has no documents while having several. Which way is the one to keep, and what is the count for? (q.legal-intake-settings-create-document-count-is-a-promise)
 
    Options:
    - the form sends its templates and files to this automation like the agent does, so one run owns both the documents and the count (recommended)
@@ -375,7 +479,7 @@ None.
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-intake-settings-create-document-count-is-a-promise | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-28. The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column. (q.legal-intake-settings-split-switch)
+36. The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column. (q.legal-intake-settings-split-switch)
 
    Options:
    - the column comes off the row, so nothing in the store suggests splitting is a thing a workspace can ask for (recommended)

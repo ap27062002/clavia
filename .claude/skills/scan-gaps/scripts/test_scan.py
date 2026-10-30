@@ -306,6 +306,7 @@ def main():
     test_show_code()
     test_screen_texts_built()
     test_merge_keeps_worse_severity()
+    test_stored_shapes()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -1039,6 +1040,71 @@ def test_merge_keeps_worse_severity():
     g.add(row_("rule-differs", "thing.r.y", "part-1", "t2", "c2", severity="normal"))
     got = g.rows["rule-differs:thing.r.y"]["severity"]
     expect(got == "money", f"todo.20: the same, in the other order, money then normal (got {got!r})")
+
+
+NOTE_FIELDS = (
+    '| invoice.f.note-mode | note mode | `note_mode` | choice | yes | no | n/a: not an id | short or long: which field holds the note | app:server/notes.py:3 "note_mode" |\n'
+    '| invoice.f.note | note | `note` | text | when invoice.f.note-mode = short | no | n/a: not an id | the note, when it is short | app:server/notes.py:5 "note" |\n'
+    '| invoice.f.long-note | long note | `long_note` | text | when invoice.f.note-mode = long | no | n/a: not an id | the note, when it is long | app:server/notes.py:4 "long_note" |\n'
+)
+NOTE_WRITER = """def save_note(invoice, text):
+    if len(text) > 200:
+        return db.update(INVOICES, invoice, {"note_mode": "long", "long_note": text})
+    return db.update(INVOICES, invoice, {"note_mode": "short", "note": text})
+"""
+NOTE_READER_ONE = """export function InvoiceNote({ invoice }) {
+  return <p>{invoice.note}</p>
+}
+"""
+NOTE_READER_BOTH = """export function InvoiceNoteFull({ invoice }) {
+  const text = invoice.note_mode === 'long' ? invoice.long_note : invoice.note
+  return <p>{text}</p>
+}
+"""
+
+
+def test_stored_shapes():
+    """Issue #32: a stored value with two shapes. A mode field picks which field holds the
+    note: `note` when short, `long_note` when long. One writer fills `long_note` for a long
+    note. A reader that reads only `note` shows an empty note, with no error anywhere. The
+    pass must flag that reader, and must not flag a reader that handles both modes."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        about = os.path.join(book, "part-1-billing", "invoice", "00-about.md")
+        marker = "| invoice.f.status |"
+        edit(about, marker, NOTE_FIELDS + marker)
+        src = os.path.join(tmp, "sample-src")
+        for rel, text in (("server/notes.py", NOTE_WRITER), ("web/InvoiceNote.tsx", NOTE_READER_ONE),
+                          ("web/InvoiceNoteFull.tsx", NOTE_READER_BOTH)):
+            with open(os.path.join(src, rel), "w") as fh:
+                fh.write(text)
+        code, out = run(*find)
+        rows = {i: r for i, r in cand(gaps).items() if i.startswith("reader-misses-shape:")}
+        want = "reader-misses-shape:invoice.f.long-note@app:web/InvoiceNote.tsx"
+        expect(want in rows, f"#32: a reader of only one shape is flagged (got {sorted(rows)})", out)
+        expect(not any("InvoiceNoteFull" in i for i in rows),
+               f"#32: a reader that handles both modes is not flagged (got {sorted(rows)})", out)
+        expect(not any("notes.py" in i for i in rows),
+               f"#32: the writer itself is not flagged (got {sorted(rows)})", out)
+        if want in rows:
+            r = rows[want]
+            expect(r["kind"] == "reader-misses-shape" and r["book_id"] == "invoice.f.long-note"
+                   and "server/notes.py" in r["code_does"] and r["source"].startswith("app:web/InvoiceNote.tsx:2 "),
+                   f"#32: the row names the reader, the writer and the missed shape (got {r})")
+        sys.path.insert(0, HERE)
+        from common import KINDS
+        expect("reader-misses-shape" in KINDS, "#32: check.py (G3) knows the new kind")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # no mode field in the book: the pass reads no code and adds nothing (the clean run)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        code, out = run(*find)
+        got = [i for i in cand(gaps) if i.startswith("reader-misses-shape:")]
+        expect(got == [], f"#32: a book with no mode field gives no rows (got {got})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

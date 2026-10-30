@@ -3,7 +3,7 @@
 <!-- TEMPLATE for <work>/slices/<slice-id>/evidence/r<round>-<proof slug>.md. The prover writes it.
      One ```evidence block per thing read back on the test tenant, in this round.
      id: ev.<proof slug>.<n>. proof: the proof id of the result row that points here.
-     kind: stored, screen, api or run. tool: the exact Nebula tool name that made the read.
+     kind: stored, screen, api or run. tool: the exact UnifyApps Headless tool name that made the read.
        stored: get_records, get_objects, search. run: trigger_workflow_run, inspect_workflow_run,
        list_workflow_runs. screen: the Test Studio reads (get_test_suite_execution,
        fetch_test_case_last_execution, fetch_execution_failure_reasons, get_artifact_content, ...) or the

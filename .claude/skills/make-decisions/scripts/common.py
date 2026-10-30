@@ -564,6 +564,18 @@ def _set_key(block_text, key, value):
     return block_text.rstrip("\n") + f"\n{key}: {value}\n"
 
 
+def set_question(text, qid, status, answer):
+    """The text with the status: and answer: of question block qid set. Unchanged when no block has that id.
+    name_decisions.py uses it on cases.md; pm-loop's answer session uses it on questions.md, where the
+    person's answer goes (status: answered, answer: <words> (person: <name>, <date>))."""
+    m = re.search(rf"```question\n((?:(?!```)[\s\S])*?^id: {re.escape(qid)}\s*$(?:(?!```)[\s\S])*?)```", text, re.M)
+    if not m:
+        return text
+    body = m.group(1)
+    nb = _set_key(_set_key(body, "status", status), "answer", answer)
+    return text[:m.start(1)] + nb + text[m.end(1):]
+
+
 def write_answers(slice_dir, decs, book_defs=None):
     """Writes each decision of the slice back into cases.md and chg.md. Returns a list of what it changed.
     - cases.md: each row the decision names (cases:) gets the decision id in its reason, and the decision's
@@ -601,13 +613,9 @@ def write_answers(slice_dir, decs, book_defs=None):
         ct = _tables_edit(ct, ["id", "answer", "reason", "question", "door"], fix_case)
 
         for q in md.as_list(b.get("answers")):
-            m = re.search(rf"```question\n((?:(?!```)[\s\S])*?^id: {re.escape(q)}\s*$(?:(?!```)[\s\S])*?)```", ct, re.M)
-            if not m:
-                continue
-            body = m.group(1)
-            nb = _set_key(_set_key(body, "status", "answered"), "answer", f"{chosen} ({did})")
-            if nb != body:
-                ct = ct[:m.start(1)] + nb + ct[m.end(1):]
+            nt = set_question(ct, q, "answered", f"{chosen} ({did})")
+            if nt != ct:
+                ct = nt
                 done.append(f"cases.md {q}: answered")
 
         changes = md.as_list(b.get("changes"))

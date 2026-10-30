@@ -1,11 +1,11 @@
 ---
 id: book.answer-legal-request-legal-intake-update-draft
 kind: generated
-title: What happens when someone does this: Build the draft request behind a Submit with AI chat, a turn at a time
+title: What happens when someone does this: Make and fill the assistant's draft request in a chat
 status: generated
 ---
 
-# What happens when: Build the draft request behind a Submit with AI chat, a turn at a time
+# What happens when: Make and fill the assistant's draft request in a chat
 
 Action `legal-request.legal-intake-update-draft`. Made by `build.py` from the one home of each fact. Do not edit by hand.
 Each line names where its words come from. The action's own page is [part-4-requests/legal-request/legal-intake-update-draft.md](../part-4-requests/legal-request/legal-intake-update-draft.md).
@@ -14,7 +14,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Clavia (`actor.clavia`).
 - **Started from:** Clavia (agent).
-- **Its own rules:** 11 (1 decided, 10 today).
+- **Where the code starts it:** `actor.clavia`.
+- **Its own rules:** 12 (2 decided, 10 today).
 - **Linked things it reaches:** 5 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-request.l.contact-crm → keep; legal-request.l.deal-crm → keep; legal-request.l.draft-case → keep; legal-request.l.submitter → copy; legal-request.l.templates → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -30,10 +31,10 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 
 ## 2. Rules it follows
 
-#### legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft · The first call of a chat makes the draft, and a call that names no chat and no draft is refused
+#### legal-request.legal-intake-update-draft.r.one-draft-per-chat · The first call of a chat makes the draft, and a call that names no chat and no draft is refused
 **When** this action is called, **the system shall** look for a request already tied to the calling chat and work on that one; **when** there is none, **the system shall** create one itself, as a draft with no number, marked as having come from a chat and tied to that chat; and **when** the call names neither a draft nor a chat, **the system shall** refuse and say which of the two it wanted.
 - Status: today.
-- Example legal-request.legal-intake-update-draft.x.the-first-call-makes-the-draft: Given Priya opens Submit with AI and says she needs an NDA with Northwind before Friday; no request is tied to that chat yet. When Clavia makes its first call of the conversation. Then a request row is created, in Draft, marked as having come from a chat, and tied to that chat; it has no number: nothing has been claimed from the settings counter; Priya is stored as its submitter, by key, name and email address; Clavia's next call finds the same row again by the chat, and creates nothing further; a call that names neither a draft nor a chat is refused with the words "which draft?".
+- Example legal-request.legal-intake-update-draft.x.ana-starts-a-chat: Given Priya opens Submit with AI and says she needs an NDA with Northwind before Friday; no request is tied to that chat yet. When Clavia makes its first call of the conversation. Then a request row is created, in Draft, marked as having come from a chat, and tied to that chat; it has no number: nothing has been claimed from the settings counter; Priya is stored as its submitter, by key, name and email address; Clavia's next call finds the same row again by the chat, and creates nothing further; a call that names neither a draft nor a chat is refused with the words "which draft?".
 
 #### legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported · Only the fields of this turn are written, and a value it cannot read is handed back rather than stored
 **When** a turn hands over fields, **the system shall** write only those fields, **shall** leave every other field of the draft exactly as it stands, and **shall** accept a value only when it can read it: a request type must be one of the seven, a mutual-or-one-way answer and a whose-paper answer must be one of the words it knows, and a needed-by date must parse; anything else, and any field name it does not know, **shall** be named in a rejected list handed back to the caller and **shall not** be stored.
@@ -65,6 +66,11 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 - Status: today.
 - Example legal-request.legal-intake-update-draft.x.the-checklist-is-measured-on-every-accepted-call: Given the workspace has named no details for Contract review, so the list written into the run is used; Priya's draft is a Contract review of Northwind's paper, with no file noted and no deal value. When the turn is accepted. Then the draft is recorded as still lacking their document and the deal value; it is not marked ready, because their document is one of the three that block a submission; had the paper been ours rather than theirs, and the document the only thing lacking, it would have been marked ready while still short of it; before any type was given, the one thing recorded as missing was the type itself.
 
+#### legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list · A check that could check nothing leaves the stored list alone
+**If** the request's type has no list of details, or the settings cannot be read, **then the system shall** leave the stored missing list as it found it and say that nothing was checked. Today a type with no list stores an empty missing list, which reads as nothing outstanding.
+- Status: decided.
+- Example legal-request.legal-intake-update-draft.x.nothing-could-be-checked: Given Priya's draft has two details stored as still missing, and its type has no list of details in the settings row. When the next turn stores another fact. Then what must happen is that the two details stay stored as missing and the assistant is told nothing was checked; what happens is that the missing list is written empty, which reads exactly like a draft with nothing outstanding; the same thing happens when the settings row cannot be read at all, and nothing tells the difference between the two.
+
 #### legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft · The chat is renamed after the draft on every accepted call
 **When** a call is accepted, **the system shall** write the draft's title onto the chat the draft was built in, as that chat's subject, so a person looking at their list of conversations sees what each one was about rather than its opening words.
 - Status: today.
@@ -80,10 +86,10 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 - Status: today.
 - Example legal-request.legal-intake-update-draft.x.nobody-is-asked-who-is-calling: Given Priya's draft is tied to her own chat and names her as its submitter; Roger is in sales and has nothing to do with it. When a call reaches this action carrying Roger's identity and Priya's draft. Then Roger's detail is written onto Priya's draft, and the origin stored beside it says the person; nothing compares Roger with Priya, with the submitter, or with any role; the only thing that could stop it is whatever the store enforces on the row itself, which this run leaves switched on for the save and does not set at all for the create.
 
-#### legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows · The run pushes the draft to the chat as a canvas of a kind the chat cannot draw
-**When** a call is accepted from the agent rather than the form, and the turn learned something, and the chat has an agent answering in it, **the system shall** push the draft to that chat as a canvas, carrying the draft's key, its title, its state, what changed this turn and what it still lacks; and the chat **shall** draw nothing, because the kind of canvas pushed is not one it can draw — so the form beside the thread that this was built for never appears.
+#### legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat · The run pushes the draft to the chat as a canvas the chat can draw
+**When** a call is accepted from the agent rather than the form, and the turn learned something, and the chat has an agent answering in it, **the system shall** push the draft to that chat as a canvas the chat can draw — a frame holding the app's own draft page for that row — carrying the draft's key, its title, its state, what changed this turn and what it still lacks, so the person sees the draft taking shape beside the thread.
 - Status: today.
-- Example legal-request.legal-intake-update-draft.x.the-draft-beside-the-chat-is-pushed-and-nothing-shows: Given Priya is in a Submit with AI chat and an agent is answering in it; this turn learned the counterparty and the needed-by date. When the call is accepted. Then a canvas is built carrying the draft's key, its title, its state, the two fields that changed and what it still lacks, and handed to the platform to post into the chat; nothing appears beside the thread: the kind of canvas named is not one the chat can draw; neither Priya nor the run is told, because the child call is set to carry on when it fails; a turn that learned nothing would not have pushed at all, and nor would the same call made by the form.
+- Example legal-request.legal-intake-update-draft.x.the-draft-is-pushed-beside-the-chat: Given Priya is in a Submit with AI chat and an agent is answering in it; this turn learned the counterparty and the needed-by date. When the call is accepted. Then a canvas is built carrying the draft's key, its title, its state, the two fields that changed and what it still lacks, and handed to the platform to post into the chat; the draft appears beside the thread, drawn by the app's own draft page inside a frame the chat sizes; had the push failed, neither Priya nor the run would have been told, because the child call is set to carry on when it fails; a turn that learned nothing would not have pushed at all, and nor would the same call made by the form.
 
 ## 3. What happens to linked things
 
@@ -93,7 +99,7 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
   - Rule [legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported](../part-4-requests/legal-request/legal-intake-update-draft.md) · Only the fields of this turn are written, and a value it cannot read is handed back rather than stored (its words are above).
 - **legal-request.l.deal-crm** (legal-request → unknown): **keep**. Nothing in this app holds the deal the key names, so there is nothing to touch; the key is kept inside the deal object as the turn gave it, unchecked.
   - Rule [legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported](../part-4-requests/legal-request/legal-intake-update-draft.md) · Only the fields of this turn are written, and a value it cannot read is handed back rather than stored (its words are above).
-- **legal-request.l.draft-case** (legal-request → n/a: the chat the draft was built in, stored in `service_hub_case`, a platform record with no ENTITY_TYPE file in this repo and no thing page in this book): **keep**. The chat stays where it is and keeps its own key, which is what the draft stores; one field of it is written, its subject, and nothing else about it is read or changed.
+- **legal-request.l.draft-case** (legal-request → n/a: a chat case, stored in `service_hub_case`, which this app does not define; see the Not written table on part-0-front/features.md): **keep**. The chat stays where it is and keeps its own key, which is what the draft stores; one field of it is written, its subject, and nothing else about it is read or changed.
   - Rule [legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft](../part-4-requests/legal-request/legal-intake-update-draft.md) · The chat is renamed after the draft on every accepted call (its words are above).
 - **legal-request.l.submitter** (legal-request → unknown): **copy**. Whatever the platform holds for the signed-in person is not touched; the draft takes its own copy of their key, their name and their email address when it is created, and never reads them again.
   - Rule [legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling](../part-4-requests/legal-request/legal-intake-update-draft.md) · Nothing here asks who is calling, and the one check in the run is the platform's own (its words are above).
@@ -117,11 +123,11 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, a draft is never copied. The one thing this run creates is a new row built from fresh values, and a second conversation makes a second draft of its own.
-- **outside**: [legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows](../part-4-requests/legal-request/legal-intake-update-draft.md) · The run pushes the draft to the chat as a canvas of a kind the chat cannot draw (today).
+- **outside**: [legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat](../part-4-requests/legal-request/legal-intake-update-draft.md) · The run pushes the draft to the chat as a canvas the chat can draw (today).
 - **part-done**: [legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft](../part-4-requests/legal-request/legal-intake-update-draft.md) · The chat is renamed after the draft on every accepted call (today).
-- **same-time**: n/a, two calls cannot be in flight for one draft on the agent's side, because a turn is finished before the next begins, and the one field that two callers could fight over is the title, which the run only writes while nobody has titled it. Each call reads the row, merges its own fields and writes them, so a second writer would overwrite the first's fields rather than lose them.
+- **same-time**: [q.legal-request-update-draft-same-time](../part-4-requests/legal-request/legal-intake-update-draft.md). Open question: `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen?
 - **time**: [legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail](../part-4-requests/legal-request/legal-intake-update-draft.md). Given Priya's conversation ran to nine turns and changed the counterparty twice and the needed-by date once. When the draft is sent to legal and a lawyer opens its thread. Then the thread holds one line, written by the run that sent it, and nothing from the nine turns; the two changes of counterparty and the change of date are nowhere in the record; the draft's last-active moment moved nine times all the same, so the row looked busy while its thread was empty.
-- **who-may**: [legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling](../part-4-requests/legal-request/legal-intake-update-draft.md) · Nothing here asks who is calling, and the one check in the run is the platform's own (today).
+- **who-may**: [q.legal-request-update-draft-who-may](../part-4-requests/legal-request/legal-intake-update-draft.md). Open question: `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, both resolve the acting member and refuse a stranger; this one does not, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request?
 
 ## 8. Where the screen says something else
 
@@ -134,7 +140,7 @@ None.
 
 ## 10. Open questions on the way
 
-None.
-
+- [q.legal-request-update-draft-who-may](../part-4-requests/legal-request/legal-intake-update-draft.md) (one-way door, open): `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, both resolve the acting member and refuse a stranger; this one does not, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request? If no answer: wait.
+- [q.legal-request-update-draft-same-time](../part-4-requests/legal-request/legal-intake-update-draft.md) (two-way door, open): `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen? If no answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

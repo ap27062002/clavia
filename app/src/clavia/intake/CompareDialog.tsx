@@ -1,6 +1,21 @@
 // Compare (the reference's compareDialog): pick the original and the revised
 // — any document, any version — and keep the redline as a new document beside
 // the others, or, when both sides are the same document, as its next version.
+//
+// NOTHING IMPORTS THIS YET, AND THAT IS NOT AN OVERSIGHT. It was reported as a gap — the
+// component exists and no document menu offers Compare — so here is why it is still on the
+// shelf rather than wired up:
+//
+//   1. There is no compare binding or wrapper in the data layer. `onRun` has to reach
+//      `Legal Document | Compare` (`6add049d4c0e205463f2d4de`), which needs a datasource
+//      created and a wrapper written; neither exists.
+//   2. That automation's text mode is blocked by LB-76 — `/api/doc` answers 404 for every
+//      verb on this tenant, so a compare cannot complete even once it is wired.
+//   3. `legal_document` holds zero rows tenant-wide, so there is no second version of
+//      anything to compare against.
+//
+// Wiring it today would add a menu item that always fails. When LB-76 is served and
+// documents exist, this component is ready and the work is the binding plus `onRun`.
 import { useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'

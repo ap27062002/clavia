@@ -10,6 +10,8 @@ status: removed
 # Request activity kinds
 
 ## 1. What the list is
+**Superseded: not what Intake does now.** The thread the app reads and writes is `legal_activity`, whose eleven line kinds are kind.legal-activity-ev. The retired thread object and its nine kinds remain in the repo for anyone searching it, unused by the app, and each row below is marked removed rather than deleted, under chg.2026-10-29.intake-moves-to-legal-objects.
+
 The closed list of nine values the `kind` field of an activity row may hold. It says what one
 entry in a request's timeline is, and the request page reads it to decide how to draw the
 entry. The list is declared on the stored object and nothing widens it
@@ -21,9 +23,9 @@ refused — see obj-lb-request-activity.c.postable-kind.
 
 **Two of those three are what a person posts today, and the refusal is gone.** The composer that
 reads this list is no longer the one the app runs: `Legal Intake | Add Note` writes `legal_activity`
-and knows a reply and a note only (`fe:data/intakeActions.ts:339 "Those are the only two kinds the automation knows"`),
+and knows a reply and a note only (`fe:data/intakeActions.ts:382 "Those are the only two kinds the automation knows"`),
 so **Comment cannot be posted at all**, and a kind outside the two is not refused but written as a
-note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"`).
+note (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"`).
 The whole of this list is therefore the record of a superseded layer, kept here under
 chg.2026-10-29.intake-moves-to-legal-objects. It is still declared on the stored object, the object
 still exists, and nothing the app calls reads either of them.
@@ -83,8 +85,8 @@ them, and which the Contracts and Intake action pages carry in full:
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
 | kind.obj-lb-request-activity-kind.event | `event` | Event | removed | obj-lb-request.lb-intake-create-request | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:94 "event" · be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1848 "submitted this request" |
-| kind.obj-lb-request-activity-kind.comment | `comment` | Comment | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:98 "comment" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" · fe:data/intakeActions.ts:348 "kind: 'reply' \| 'note'" |
-| kind.obj-lb-request-activity-kind.note | `note` | Internal note | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:102 "note" · fe:clavia/intake/RequestPage.tsx:92 "The requester is never shown a note" |
+| kind.obj-lb-request-activity-kind.comment | `comment` | Comment | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:98 "comment" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" · fe:data/intakeActions.ts:391 "kind: 'reply' \| 'note'" |
+| kind.obj-lb-request-activity-kind.note | `note` | Internal note | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:102 "note" · fe:clavia/intake/RequestPage.tsx:857 "'Posted. This stays inside legal.'" |
 | kind.obj-lb-request-activity-kind.reply | `reply` | Reply | removed | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:106 "reply" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" |
 | kind.obj-lb-request-activity-kind.version | `version` | Version | removed | n/a: nothing saved writes one yet; it stays in the list and the documents part owes it (pm:answers.md:56 "all three stay, and each is written when the part that owns it is written") | n/a: it would name a document version, through obj-lb-request-activity.l.version-ref, which nothing fills | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:110 "version" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:171 "ENTITY_ID:OBJ_lb_document_version" |
 | kind.obj-lb-request-activity-kind.status | `status` | Status | removed | obj-lb-request.lb-intake-change-status | obj-lb-request-activity.l.request, obj-lb-request-activity.l.who | no | n/a: a timeline row is not a trigger; nothing listens to one | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:114 "status" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1452 "status" · pm:answers.md:24 "say both, as two entries" |

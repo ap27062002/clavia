@@ -57,18 +57,19 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 3 | 0 | 0 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 6 | 0 | 0 |
-| [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | draft | 2 | 0 | 0 |
+| [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 0 | 0 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 5 | 0 | 0 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 2 |
+| [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
 
 ## part-3-templates
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [The template library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 0 |
-| [Kinds of template](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | draft | 0 | 0 | 0 |
-| [Template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 2 |
+| [Legal template kinds](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | draft | 0 | 0 | 0 |
+| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 2 |
 
 ## part-4-requests
 
@@ -80,36 +81,38 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
-| [What one line of a request's story is](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
-| [Kinds of document on a request](part-4-requests/kinds-legal-document-kind.md) | kind.legal-document-kind | kinds | draft | 0 | 0 | 0 |
-| [Who handles a request](part-4-requests/kinds-legal-request-handling.md) | kind.legal-request-handling | kinds | draft | 0 | 0 | 0 |
-| [Whose paper the work starts on](part-4-requests/kinds-legal-request-paper.md) | kind.legal-request-paper | kinds | draft | 0 | 0 | 0 |
-| [The five paths a request can be on](part-4-requests/kinds-legal-request-pipe.md) | kind.legal-request-pipe | kinds | draft | 0 | 0 | 0 |
-| [Where an ask reached legal from](part-4-requests/kinds-legal-request-source.md) | kind.legal-request-source | kinds | draft | 0 | 0 | 0 |
-| [Kinds of work legal is asked for](part-4-requests/kinds-legal-request-type.md) | kind.legal-request-type | kinds | draft | 0 | 0 | 0 |
-| [Which side a request is waiting on](part-4-requests/kinds-legal-request-waiting-on.md) | kind.legal-request-waiting-on | kinds | draft | 0 | 0 | 0 |
+| [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
+| [Legal document kinds](part-4-requests/kinds-legal-document-kind.md) | kind.legal-document-kind | kinds | draft | 0 | 0 | 0 |
+| [Who handles a legal request](part-4-requests/kinds-legal-request-handling.md) | kind.legal-request-handling | kinds | draft | 0 | 0 | 0 |
+| [Whose paper a legal request is on](part-4-requests/kinds-legal-request-paper.md) | kind.legal-request-paper | kinds | draft | 0 | 0 | 0 |
+| [Legal request paths](part-4-requests/kinds-legal-request-pipe.md) | kind.legal-request-pipe | kinds | draft | 0 | 0 | 0 |
+| [Where a legal request arrived from](part-4-requests/kinds-legal-request-source.md) | kind.legal-request-source | kinds | draft | 0 | 0 | 0 |
+| [Legal request types](part-4-requests/kinds-legal-request-type.md) | kind.legal-request-type | kinds | draft | 0 | 0 | 0 |
+| [Who a legal request waits on](part-4-requests/kinds-legal-request-waiting-on.md) | kind.legal-request-waiting-on | kinds | draft | 0 | 0 | 0 |
 | [Request activity kinds](part-4-requests/kinds-request-activity-kind.md) | kind.obj-lb-request-activity-kind | kinds | removed | 0 | 0 | 2 |
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
-| [Activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 8 | 0 | 5 |
+| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 8 | 0 | 5 |
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
-| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 22 | 0 | 4 |
-| [Comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 7 |
-| [Document on a request](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 4 | 0 | 8 |
-| [Request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 5 | 0 | 9 |
-| [Build the draft request behind a Submit with AI chat, a turn at a time](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 11 | 0 | 0 |
-| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 9 |
-| [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
-| [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | draft | 3 | 0 | 2 |
-| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | draft | 4 | 0 | 3 |
-| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | draft | 3 | 0 | 3 |
+| [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
+| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 7 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 4 | 0 | 8 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 6 | 1 | 11 |
+| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
+| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 12 | 0 | 2 |
+| [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
+| [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
+| [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
+| [Delete a request](part-4-requests/obj-lb-request/delete.md) | obj-lb-request.delete | action | removed | 4 | 0 | 3 |
+| [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | removed | 3 | 0 | 3 |
 | [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | removed | 18 | 0 | 4 |
 | [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | removed | 7 | 0 | 2 |
 | [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | removed | 11 | 0 | 4 |
 | [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | removed | 11 | 0 | 6 |
-| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 5 |
-| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 20 | 0 | 6 |
+| [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 6 |
+| [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 21 | 0 | 6 |
 
 ## part-9-settings
 
@@ -138,10 +141,16 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A request's documents stay out until file storage lands](decisions/dec.2026-10-28.intake-documents-out.md) | dec.2026-10-28.intake-documents-out | decision | agreed | 0 | 0 | 0 |
 | [Where the prototype is ahead of the app, the prototype is the target](decisions/dec.2026-10-28.prototype-is-the-target.md) | dec.2026-10-28.prototype-is-the-target | decision | agreed | 0 | 0 | 0 |
 | [A stakeholder is a row of its own, one per person per request, in the record that also holds a follower](decisions/dec.2026-10-28.stakeholder-is-a-person-row.md) | dec.2026-10-28.stakeholder-is-a-person-row | decision | agreed | 0 | 0 | 0 |
+| [A change made from a stale copy of a request is refused by the server, and the screen then reads it again](decisions/dec.2026-10-29.a-stale-write-is-refused.md) | dec.2026-10-29.a-stale-write-is-refused | decision | agreed | 0 | 0 | 0 |
 | [A thing with no stored table gets a folder, and its id comes from the shape the code declares](decisions/dec.2026-10-29.a-thing-with-no-table.md) | dec.2026-10-29.a-thing-with-no-table | decision | agreed | 0 | 0 | 0 |
 | [A request and its thread are kept for ever, only free text is masked, and a member's name stays](decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md) | dec.2026-10-29.kept-for-ever-and-only-free-text-masked | decision | agreed | 0 | 0 | 0 |
+| [Leaving Waiting clears whichever side was waited on, and the second line names it](decisions/dec.2026-10-29.leaving-waiting-clears-any-side.md) | dec.2026-10-29.leaving-waiting-clears-any-side | decision | agreed | 0 | 0 | 0 |
+| [Masked free text is replaced, whole, by one fixed sentence](decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md) | dec.2026-10-29.masked-text-reads-masked-once-done | decision | agreed | 0 | 0 | 0 |
 | [Nothing is masked; who may reach a request is the whole of the protection](decisions/dec.2026-10-29.nothing-is-masked-access-is-the-protection.md) | dec.2026-10-29.nothing-is-masked-access-is-the-protection | decision | agreed | 0 | 0 | 0 |
-| [Only the people on a request may post to its thread, and no code tests it](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
+| [Each Intake control runs one call at a time, and a second press while it runs is dropped](decisions/dec.2026-10-29.one-call-at-a-time-per-control.md) | dec.2026-10-29.one-call-at-a-time-per-control | decision | agreed | 0 | 0 | 0 |
+| [Only the people on a request may post to its thread, and the code reaches all but the deal team](decisions/dec.2026-10-29.only-people-on-the-request-may-post.md) | dec.2026-10-29.only-people-on-the-request-may-post | decision | agreed | 0 | 0 | 0 |
+| [A follower and a deal-team member are entries in lists on the request itself](decisions/dec.2026-10-29.people-are-lists-on-the-request.md) | dec.2026-10-29.people-are-lists-on-the-request | decision | agreed | 0 | 0 | 0 |
+| [Submit with AI opens the Clavia Intake agent, which submits through Create Request and shows the stored number](decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md) | dec.2026-10-29.submit-with-ai-opens-the-agent | decision | agreed | 0 | 0 | 0 |
 | [A thread is ordered by time then by row id, and two entries in one millisecond may read in the wrong order](decisions/dec.2026-10-29.thread-order-is-time-then-row-id.md) | dec.2026-10-29.thread-order-is-time-then-row-id | decision | agreed | 0 | 0 | 0 |
 | [DocuSign is the default signing service, and nothing can be sent until it is connected](decisions/dec.2026-10-30.docusign-is-the-default-signing-service.md) | dec.2026-10-30.docusign-is-the-default-signing-service | decision | agreed | 0 | 0 | 0 |
 | [A request's documents come back into scope, and the decision that put them out is replaced](decisions/dec.2026-10-30.intake-documents-back-in.md) | dec.2026-10-30.intake-documents-back-in | decision | agreed | 0 | 0 | 0 |

@@ -2,17 +2,17 @@
 id: legal-activity.legal-intake-add-note
 kind: action
 thing: legal-activity
-verb: create
+verb: domain
 title: Say something on a request: a reply the person who asked will read, or a note that stays inside legal
 who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.clavia]
 started_from: [screen.request-page.say-box, screen.request-page.say-send, screen.requester-portal.send-answer]
 started_by: []
 touches: [legal-activity.l.request, legal-activity.l.who, legal-activity.l.document]
-writes_fields: [legal-activity.f.request, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.internal, legal-activity.f.via, legal-activity.f.to, legal-activity.f.ref, legal-activity.f.mentions, legal-activity.f.attachments, legal-activity.f.at, legal-request.f.last-activity-at]
+writes_fields: [legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.internal, legal-activity.f.via, legal-activity.f.to, legal-activity.f.ref, legal-activity.f.mentions, legal-activity.f.attachments, legal-activity.f.at, legal-request.f.last-activity-at]
 writes_history: [kind.legal-activity-ev.reply, kind.legal-activity-ev.note]
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting, legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request, legal-activity.legal-intake-add-note.r.a-note-or-a-reply, legal-activity.legal-intake-add-note.x.a-reply-to-roger, legal-activity.legal-intake-add-note.x.only-people-on-the-request]
 ---
 
 # Say something on a request: a reply the person who asked will read, or a note that stays inside legal
@@ -28,12 +28,14 @@ One line is added to the request's story and the request's own last-active momen
 same instant. Nothing goes anywhere outside the app.
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:85 "Legal Intake | Add Note"`), at
-saved version 0, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:24 "workflowVersion"`). Its graph
-is short: build the line in code, ask whether anything came in to post, create the line, write the
-one field on the request, answer the caller. A single run therefore reaches two stored records, and
-that is why the `part-done` case below has a rule rather than a reason.
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 "Legal Intake | Add Note"`), at
+saved version 1, which is the version the platform is running
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:25 "workflowVersion"`). Its graph:
+read the request being acted on, read the team, work out who is calling and whether they may act on
+that request, refuse them without writing if not, build the line in code, ask whether anything came
+in to post, create the line, write the one field on the request, answer the caller. A single run
+therefore reaches two stored records, and that is why the `part-done` case below has a rule rather
+than a reason.
 
 **This is the one automation of the Legal Intake set that replaced a composer a person could already
 use.** What it replaced is
@@ -45,18 +47,21 @@ obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button
 obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row. They are not
 repeated here.
 
-**Two things the replacement lost, and they are the shape of this page.** The run knows two kinds of
-line where the old one knew three, and it asks nobody who they are. The old run resolved the acting
-member and refused somebody who may not act on the request; this one never loads the request it is
-posting on, so it has nothing to measure a caller against. That is a regression, not a decision, and
-it is `f.add-note-is-not-gated` in `prd-work/findings.md`. What should happen instead was settled by
-a person and is legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request
-below, which nothing in the code does.
+**One thing the replacement lost and one it has since got back.** The run knows two kinds of line
+where the old one knew three, and that is still true. The gate is not: the re-point shipped without
+one, which this page recorded as a regression, and it has since been built — the run now reads the
+request, reads the team, resolves the acting member and refuses a caller who may not act on that
+request before it writes anything
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:456 "Refuse without writing anything"`).
+So `f.add-note-is-not-gated` is closed and the sentence that said nothing in the code does this is
+gone. What the gate tests and what the PM asked for are not the same thing yet, and the two rules
+that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
+legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
 **The app reaches five of the automation's eight inputs.** The callable declares all eight
 (`fe:data/callables.ts:416 "overridable"`), and the wrapper the two screens call declares the
 request, the kind, the words, who a reply is to and the channel it goes out on
-(`fe:data/intakeActions.ts:355 "const params: LegalAddNoteInput = {"`). A mention, a document
+(`fe:data/intakeActions.ts:398 "const params: LegalAddNoteInput = {"`). A mention, a document
 reference and a file are therefore stored by nothing a person can press, which
 legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
 
@@ -68,7 +73,7 @@ legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-
 ```rule
 id: legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active
 ears: event
-uses: [legal-activity.f.request, legal-activity.f.what, legal-activity.f.at, legal-request.f.last-activity-at]
+uses: [legal-activity.f.request-id, legal-activity.f.what, legal-activity.f.at, legal-request.f.last-activity-at]
 cases: [time]
 states: []
 status: today
@@ -77,9 +82,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "Map a = [requestId: str(p.id)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:307 "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:339 "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "Map a = [requestId: str(p.id)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:627 "properties.lastActivityAt"
 ```
 
 The moment is read once, at the top of the run (`:243 "def nowMs = { System.currentTimeMillis() }"`),
@@ -102,14 +107,14 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-kind-and-who-may-read-it-come-from-one-test]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "internal: !reply"
-  - fe:data/intakeActions.ts:348 "kind: 'reply' | 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "internal: !reply"
+  - fe:data/intakeActions.ts:391 "kind: 'reply' | 'note'"
 ```
 
 Those are the only two of the eleven values of kind.legal-activity-ev that a person can put on a
 request. The composer offers exactly the same two
-(`fe:clavia/intake/RequestPage.tsx:144 "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
+(`fe:clavia/intake/RequestPage.tsx:178 "const SAID_KINDS = ['reply', 'note']"`), and the kind picker
 beside the box is what chooses between them.
 
 #### legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note · A kind the run does not know is stored as a note and is not refused
@@ -127,9 +132,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.anything-that-is-not-a-reply-lands-as-a-note]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "boolean reply = str(p.kind) == 'reply'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "ev: reply ? 'reply' : 'note'"
-  - fe:data/automationTypes.ts:260 "no error is"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "boolean reply = str(p.kind) == 'reply'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "ev: reply ? 'reply' : 'note'"
+  - fe:data/automationTypes.ts:289 "no error is"
 ```
 
 **Which way this fails is worth knowing, because it is the safe way.** Since the kind and the
@@ -153,9 +158,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:286 "Anything to post?"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:391 "n_plan.outputs.result.error"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "an empty note"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:553 "{{ n_plan.outputs.result.ok }}"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:689 "n_plan.outputs.result.error"
 ```
 
 This is the whole of what the run asks before it writes. A post carrying a named file and no words
@@ -163,13 +168,13 @@ at all is accepted, and the line it writes holds the file's name with nothing in
 no screen can reach today, for the reason in
 legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen.
 
-#### legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting · The run never reads the request, so it cannot ask who is posting on it
-**While** the run holds no copy of the request it is writing on, **the system shall** accept a post from anybody the platform says is signed in, whatever their part in that request and whether they have any part in it at all, because there is nothing loaded for a caller to be measured against.
+#### legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Legal may post on any request, and a requester only on their own
+**If** whoever posts has no member row in the workspace, or is a requester on a request somebody else submitted, or holds a role other than admin, lawyer or requester, **then the system shall** turn the post away and store no line; **otherwise** it **shall** go on and record the line as them.
 
 ```rule
-id: legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting
-ears: state
-uses: [legal-activity.f.request, legal-activity.f.who]
+id: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked
+ears: unwanted
+uses: [legal-activity.f.request-id, legal-activity.f.who, legal-request.f.submitter]
 cases: [who-may]
 states: []
 status: today
@@ -178,23 +183,33 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "an empty note"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:331 "n_start.outputs.id"
-  - fe:data/intakeActions.ts:35 "Nothing here passes an actor."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "role == 'admin' || role == 'lawyer'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "is a requester and did not submit this request, so they may not act on it. Nothing was recorded."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "You have no member record in this workspace"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:456 "Refuse without writing anything"
 ```
 
-The run takes the request's id and writes a field of it without ever fetching the row
-(`:331` above is the only place the id is used, as the record to stamp), so no test of the kind the
-superseded automation made is even possible in it. This is the record of what runs. What must happen
-instead is the rule below, and the gap between them is `f.add-note-is-not-gated`.
+**How the caller is matched to a member, and what happens when nothing matches.** The run reads the
+team and looks for a member row whose platform user id is the signed-in one, falling back to a match
+on email address when no id matches
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "resolvedBy = 'email'"`). A
+caller it cannot place is refused with words meant for a person to read, naming what it looked for
+and telling them an administrator must add them to the team. The refusal happens before the line is
+built, so nothing is written and the request's last-active moment does not move.
 
-#### legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request · Only the people on a request may put a line on it
-**If** the person signed in has no part in the request — not the one who asked for it, not the one it is assigned to, not on its deal team, and not in legal — **then the system shall** refuse the post and write nothing. **No code tests this**, so this rule says what the app owes and not what it does.
+**A requester is matched to the request by the submitter it stores.** The run compares the caller
+against the submitter's user id, and against the submitter's email address when the stored submitter
+has no id (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:365 "ownerEmail != '' && ownerEmail == email"`),
+so a requester may post on their own request and on nobody else's. That is the half of the PM's
+answer this gate meets; the half it does not is the rule below.
+
+#### legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post · Only the people on a request may put a line on it
+**If** the person signed in has no part in the request — not the one who asked for it, not the one it is assigned to, not on its deal team, and not in legal — **then the system shall** refuse the post and write nothing.
 
 ```rule
-id: legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request
+id: legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post
 ears: unwanted
-uses: [legal-activity.f.who, legal-activity.l.request]
+uses: [legal-activity.f.who, legal-activity.l.request, legal-request.f.assignee, legal-request.f.deal-team]
 cases: [who-may]
 states: []
 status: decided
@@ -205,7 +220,6 @@ proofs: []
 sources:
   - pm:answers.md:30 "only the people on a request may post to it"
   - pm:answers.md:30 "the person who asked, the person it is assigned to, the deal team, and legal"
-  - pm:answers.md:30 "the missing test is a gap for the developers"
 ```
 
 **This rule is a successor and not a copy.** The same answer was written against the superseded
@@ -213,6 +227,17 @@ composer as obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the
 which stays on that page and keeps the ruling's history; a decided rule may not be moved to another
 action's page with its id, so the answer is written again here under the action that now does the
 writing. Nothing of what the person decided is changed by the move.
+
+**The gate that shipped meets three of the four lists and not the fourth.** The PM named four kinds
+of person who may post: the one who asked, the one it is assigned to, the deal team, and legal.
+`pm:answers.md:30 "No code tests this today, so the rule is what the app must do and the missing test is a gap for the developers"`
+was true when the answer was given and is now only partly true. Legal is covered, because an admin
+and a lawyer may post on any request; the person who asked is covered by the submitter match in
+legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked; the assignee is covered in
+practice, since an assignee is a lawyer or an admin. **The deal team is not covered.** Somebody whose
+member row says requester and who is on a request's deal team without having submitted it is refused
+today, which is the opposite of what was decided. `f.the-deal-team-cannot-post-on-a-request-it-is-on`
+in `prd-work/findings.md` is what remains of the gap this rule used to name whole.
 
 **Since masking was dropped this is one of two protections and the only one on the write side.** The
 PM took masking out altogether and made reach the whole of the protection instead
@@ -238,8 +263,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-author-is-the-signed-in-person-or-clavia-on-their-behalf]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "Map me = [userId: meId, name: meName, email: meEmail]"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "[name: 'Clavia', agent: true, onBehalfOf: me]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "Map me = [userId: meId, name: meName, email: meEmail]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "[name: 'Clavia', agent: true, onBehalfOf: me]"
   - fe:data/intakeActions.ts:34 "WHO ACTS is the signed-in user"
 ```
 
@@ -264,9 +289,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "if (reply && str(p.to)) a.to = str(p.to)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "if (reply && str(p.via)) a.via = str(p.via)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:167 "reply: the channel it goes out on (outlook, teams, slack, ...)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "if (reply && str(p.to)) a.to = str(p.to)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "if (reply && str(p.via)) a.via = str(p.via)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:206 "reply: the channel it goes out on (outlook, teams, slack, ...)"
 ```
 
 Neither value is checked against anything. The channel the superseded composer held to a list of
@@ -290,8 +315,8 @@ examples: [legal-activity.legal-intake-add-note.x.a-mention-a-document-and-a-fil
 proofs: []
 sources:
   - fe:data/callables.ts:416 "overridable"
-  - fe:data/intakeActions.ts:355 "const params: LegalAddNoteInput = {"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:243 "mentions: asList(p.mentions).collect { asMap(it) }"
+  - fe:data/intakeActions.ts:398 "const params: LegalAddNoteInput = {"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "mentions: asList(p.mentions).collect { asMap(it) }"
 ```
 
 The run keeps a mention only when it carries an id or a name, keeps a document reference only when a
@@ -316,9 +341,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-leaves-the-app]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:26 "posts an internal note with mentions, or a reply to the person who asked"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:307 "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:339 "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:27 "posts an internal note with mentions, or a reply to the person who asked"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:627 "properties.lastActivityAt"
 ```
 
 The run's whole effect is the two writes named in those last two quotes. There is no connector node
@@ -403,7 +428,7 @@ A successor to obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-
 and the order of the two writes is the same on this layer as on the old one: the line is created
 first (`:307` above) and the request is stamped second (`:339`). No node retries, and every node of
 the run stops on failure
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:326 "fallbackMode"`), so what the
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:440 "fallbackMode"`), so what the
 run leaves behind is the line with a request whose last-active moment is behind it. Keeping the line
 is what runs; trying the stamp again is what the PM asked for and nothing does.
 
@@ -473,34 +498,36 @@ proof: none
 
 ```example
 id: legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting
-rules: [legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting]
+rules: [legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked]
 case: who-may
 states: []
 given:
-  - RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team
-  - Mia is in sales, is on none of those lists, and is signed in to the workspace
-  - Mia has RQ-1052's id, which she read in a message somebody forwarded her
-when: Mia posts an internal note on RQ-1052
+  - RQ-1052 was asked for by Roger, is assigned to Ana the lawyer, and has Dev on its deal team
+  - Mia is in sales, her member row says requester, and she holds RQ-1052's id from a forwarded message
+  - Ben is signed in and has no member row in the workspace at all
+when: Mia, and then Ben, post an internal note on RQ-1052
 then:
-  - the line is written and recorded as Mia
-  - nothing in the run ever fetched RQ-1052, so nobody was compared with anybody
-  - the one thing that is right is the author: the line says Mia, which is who posted it
+  - Mia is refused, because she is a requester who did not submit RQ-1052, and no line is written
+  - Ben is refused too, and told an administrator must add him to the team and set his platform user id
+  - Roger is accepted, because the request stores him as its submitter, and Ana because she is a lawyer
+  - neither refusal moves RQ-1052's last-active moment, because both happen before the line is built
 proof: none
 ```
 
 ```example
 id: legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request
-rules: [legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request]
+rules: [legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post]
 case: who-may
 states: []
 given:
   - RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team
+  - Dev's member row says requester, and he did not submit RQ-1052
   - Mia is in sales, is on none of those lists, and holds RQ-1052's id
-when: Mia posts an internal note on RQ-1052
+when: Dev, and then Mia, post an internal note on RQ-1052
 then:
-  - the post is refused and no line is written
-  - Roger, Ana and Dev could each have posted, and so could anybody in legal
-  - today the opposite happens, as legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting shows
+  - Mia is refused and no line is written, which is what happens today as well
+  - Dev should be accepted, because he is on the deal team
+  - today Dev is refused with the same words as Mia, because the gate tests the submitter and the role and never the deal team
 proof: none
 ```
 
@@ -628,19 +655,21 @@ and is answered on the request's own pages.
 | legal-activity.legal-intake-add-note.k.same-time | same-time | legal-activity.r.ordered-by-time-then-row-id |
 | legal-activity.legal-intake-add-note.k.copy | copy | n/a: a line is never copied, and neither is the request it sits on; every write to this store builds a fresh line from fresh values |
 | legal-activity.legal-intake-add-note.k.outside | outside | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app |
-| legal-activity.legal-intake-add-note.k.who-may | who-may | legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request |
+| legal-activity.legal-intake-add-note.k.who-may | who-may | legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post |
 | legal-activity.legal-intake-add-note.k.time | time | legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active |
 | legal-activity.legal-intake-add-note.k.part-done | part-done | legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back |
+| legal-activity.legal-intake-add-note.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open; a post adds a line of its own and overwrites nothing another writer could have changed |
+| legal-activity.legal-intake-add-note.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:377 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:855 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | The requester sees this in their own view of the request. | true of a reply, which is the one kind marked for the requester | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | no |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:101 "toast.success(`Sent to ") | the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
+| legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:168 "toast.success(`Sent to ") | the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | Or reply to the <channel>; it lands here too. | nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 
 ## 8. Open questions
@@ -650,4 +679,6 @@ q.legal-activity-msg-writer. Who may post was answered on 2026-10-29
 (dec.2026-10-29.only-people-on-the-request-may-post), whether a reply is delivered was answered the
 same day (`pm:answers.md:67`), and so were what a mention does (`pm:answers.md:69`) and what a
 half-finished run leaves (`pm:answers.md:45`). What is left is not a question for anybody: it is
-`f.add-note-is-not-gated`, which is work for the developers.
+`f.the-deal-team-cannot-post-on-a-request-it-is-on`, which is work for the developers. The gate that
+`f.add-note-is-not-gated` asked for has been built, so that finding is closed and this page no longer
+names it.

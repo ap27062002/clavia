@@ -65,7 +65,7 @@ examples: [canvas.open-playbook.x.always-starts-at-the-latest-version]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts:46 "kind: 'playbook', id, vi: null, route"
-  - fe:clavia/artifact/ArtifactPanel.tsx:345 "const current = open.vi ?? versions.length - 1"
+  - fe:clavia/artifact/ArtifactPanel.tsx:365 "const current = open.vi ?? versions.length - 1"
 ```
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
@@ -85,10 +85,10 @@ proofs: []
 sources:
   - fe:clavia/screens/PlaybooksScreen.tsx:13 "openPlaybook(playbookId, { route: pathname, full: true, fromList: true })"
   - fe:clavia/projects/ProjectPage.tsx:94 "openPlaybook(it.ref, { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:347 "const full = open.fromList && expanded"
-  - fe:clavia/artifact/ArtifactPanel.tsx:353 "if (open.fromList) navigate('/playbooks')"
-  - fe:clavia/artifact/ArtifactPanel.tsx:539 "{!full && ("
-  - fe:clavia/artifact/ArtifactPanel.tsx:486 "{full && ("
+  - fe:clavia/artifact/ArtifactPanel.tsx:367 "const full = open.fromList && expanded"
+  - fe:clavia/artifact/ArtifactPanel.tsx:373 "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/ArtifactPanel.tsx:570 "{!full && ("
+  - fe:clavia/artifact/ArtifactPanel.tsx:517 "{full && ("
 ```
 
 **The two controls swap, they do not change jobs.** The full-screen control is drawn only while the
@@ -118,9 +118,9 @@ questions: []
 examples: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:357 "const id = playbookThread(pb.id)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:358 "if (!id) return"
-  - fe:clavia/artifact/ArtifactPanel.tsx:361 "openPlaybook(pb.id, { route })"
+  - fe:clavia/artifact/ArtifactPanel.tsx:377 "const id = playbookThread(pb.id)"
+  - fe:clavia/artifact/ArtifactPanel.tsx:378 "if (!id) return"
+  - fe:clavia/artifact/ArtifactPanel.tsx:381 "openPlaybook(pb.id, { route })"
 ```
 
 **This is the one way in that is two actions and not one.** The control makes or finds the
@@ -213,6 +213,8 @@ versions and reviews put people part way through is part-2-playbooks', which is 
 | canvas.open-playbook.k.outside | outside | canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation |
 | canvas.open-playbook.k.who-may | who-may | canvas.r.who-may |
 | canvas.open-playbook.k.time | time | n/a: the canvas opens at once and nothing about it is timed; the display pace the chat's turns play out at is a chat rule and reaches no canvas field |
+| canvas.open-playbook.k.changed-while-open | changed-while-open | n/a: the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so nothing another writer does to the playbook reaches the five values this action writes. **The playbook behind the panel is a different matter, and this is the one canvas page where another writer is real:** the panel hands the record to the live playbook editor, which writes every clause edit to the stored clause table. That editor is built for exactly this case — the draft is re-seeded from the records only while nothing is dirty and no write is in flight (`fe:clavia/playbooks/usePlaybookEditor.ts:16 "A refetch must never clobber what someone is typing"`), so another writer's change appears when the person has no unsaved edits and is held off while they have. Opening a second thing starts its editor fresh rather than carrying the first one's draft across, which is canvas.r.one-at-a-time |
+| canvas.open-playbook.k.input-while-busy | input-while-busy | n/a: the open writes one browser store and calls nothing, so there is no call of its own to be busy during. Pressing a second card while the panel's own read or save is in flight replaces the frame at once and is not refused: the panel is keyed on what is open (`fe:clavia/artifact/ArtifactPanel.tsx:686 "key={open.id} playbookKey={open.id}"`), so it starts again on the new handle, the old editor's pending save is flushed as it unmounts, and no answer meant for the old handle lands in the new panel |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

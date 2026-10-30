@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "Enter, without Shift" on The ask box (the box); "Send (the aria-label), and it is off until there is something to send" on The ask box (bottom right of the box); "no words of its own: this is what the ask box's send does on the greeting" on New Chat (screen.home-screen); "Ask about <request key> (the placeholder)" on Request page (the chat box at the bottom of the page. Enter is what starts the conversation, and the request's key and title are put in front of what was typed (chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it). The action belongs to part-1-chat); "Ask Clavia" on screen.vault-file.ask-clavia (other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx:64 "Ask Clavia"); "Ask Clavia" on screen.vault-page.ask-clavia (other part: part-6-vault. The header of one vault's page).
-- **Where the code starts it:** `screen.home-screen.send`, `screen.composer.send`, `screen.request-page.ask-clavia`, `screen.vault-page.ask-clavia`, `screen.vault-file.ask-clavia`.
+- **Started from:** "Enter, without Shift" on The ask box (the box); "Send (the aria-label), and it is off until there is something to send" on The ask box (bottom right of the box); "no words of its own: this is what the ask box's send does on the greeting" on New Chat (screen.home-screen); "Ask Clavia" on screen.vault-file.ask-clavia (other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx:64 "Ask Clavia"); "Ask Clavia" on screen.vault-page.ask-clavia (other part: part-6-vault. The header of one vault's page).
+- **Where the code starts it:** `screen.home-screen.send`, `screen.composer.send`, `screen.vault-page.ask-clavia`, `screen.vault-file.ask-clavia`.
 - **Its own rules:** 5 (5 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -23,9 +23,11 @@ Each line names where its words come from. The action's own page is [part-1-chat
 
 Somebody sends a first message and a conversation comes into being around it: the message becomes
 its first turn, the conversation goes to the top of History, the browser moves to it, and the
-assistant's turn begins. Five controls do this, on three screens — the home screen's box, a request
-page's own ask box, and Ask Clavia on a vault or on one file in it — and the last three compose the
-message themselves rather than taking what somebody typed. The handle this action hands out carries
+assistant's turn begins. Four controls do this, on two screens — the home screen's box, the composer
+inside a conversation, and Ask Clavia on a vault or on one file in it — and the last two compose the
+message themselves rather than taking what somebody typed. A fifth did until LB-81: a request page's
+own ask box, which now leaves this surface altogether
+(chat-thread.start.r.a-request-page-ask-leaves-this-surface). The handle this action hands out carries
 no flow prefix, so every conversation it makes is answered by the written planner
 (chat-thread.ask.r.dispatch-is-by-prefix).
 
@@ -48,10 +50,10 @@ no flow prefix, so every conversation it makes is answered by the written planne
 - Status: today.
 - Example chat-thread.start.x.title-is-cut-at-38: Given Ana is on the home screen. When Ana sends "what do we give away on termination for convenience in the Acme MSA?". Then the conversation is named "What do we give away on termination…"; the part-word that the cut landed in the middle of is not shown, because there was a space to cut back to; the same message sent as "what do we give" with four spaces between the words is named "What do we give", with single spaces and a capital W even though it was never cut; a single 50-character word with no space in it is named by its first 38 characters and an ellipsis, part-word and all.
 
-#### chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it · An ask from a request page sends the request's handle and title first
-**When** somebody asks a question in a request page's own box, **the system shall** send the request's handle and its title in front of what they typed, so the conversation that opens is named after the request and the planner sees the request's words as well as theirs.
+#### chat-thread.start.r.a-request-page-ask-leaves-this-surface · An ask from a request page starts nothing here: it leaves for the agent's own screen
+**When** somebody types a question in a request page's own box and presses Enter, **the system shall** start no conversation on this surface and **shall** move the browser to the request's own ask screen, putting the request's handle in the address and the words they typed in the address as well, so nothing of the question reaches this part — and **shall not** send the request's title anywhere, because the title is in no part of what it hands on.
 - Status: today.
-- Example chat-thread.start.x.a-request-page-ask-carries-the-request-in-front-of-it: Given Roger is reading request REQ-149, titled Review Acme's redline of our MSA. When Roger types "what is still open?" in the page's ask box and presses Enter. Then the conversation's first turn begins with REQ-149 and the request's title, and ends with Roger's own words; the conversation is named after the request rather than after his question; nothing is written on REQ-149, and its timeline does not record that he asked.
+- Example chat-thread.start.x.a-request-page-ask-leaves-this-surface: Given Roger is reading request REQ-149, titled Review Acme's redline of our MSA; Roger has two conversations in History from earlier in the visit. When Roger types "what is still open?" in the page's ask box and presses Enter. Then no conversation is made: History still holds the same two rows, and nothing on this surface has his question; the browser is on REQ-149's own ask screen, whose address holds REQ-149 and the words he typed; the request's title is in none of it, so the one thing the page knew that the address cannot carry is dropped; nothing is written on REQ-149, and its timeline does not record that he asked.
 
 #### chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed · Ask Clavia on a vault sends a question the app wrote
 **When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** send a question composed from that vault's or that file's name, which is the whole of the first turn, because neither control gives anybody anywhere to type.
@@ -78,6 +80,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, a conversation is never copied, so there is nothing to carry over.
+- **input-while-busy**: n/a, the start writes the new conversation into the browser store and navigates in the same tick, so it has no call of its own to be busy during. The reply that then runs inside the new conversation is chat-thread.ask's, and what a second message meets while it runs is that action's input-while-busy row.
 - **outside**: [chat-thread.start.x.puts-the-message-first-and-then-runs](../part-1-chat/chat-thread/start.md). Given Ana is on the home screen with the five seeds in History. When Ana types "Where does Acme's cap land?" and presses send. Then a new conversation is the first row of History; its only turn is Ana's own message, with the words she typed; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed.
 - **same-time**: [chat-thread.start.r.the-handle-counts-up-and-starts-again](../part-1-chat/chat-thread/start.md) · The handle is a number that starts again every time the app loads (today; open: q.chat-is-not-stored).
 - **time**: n/a, the conversation exists the moment the message is sent; what takes time afterwards is the reply, which is chat-thread.ask.r.the-pace-is-a-display-decision.

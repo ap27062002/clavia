@@ -18,29 +18,50 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useChatStore } from '@/clavia/chat/chatStore'
-import PopMenu from '@/clavia/chat/PopMenu'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
-import { Tile } from '@/clavia/shared/cells'
+import { Tile, extOf } from '@/clavia/shared/cells'
+import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   AssigneeButton,
   Due,
+  FieldPicker,
+  STATUS_STYLE,
+  channelByKey,
+  useAssign,
+  FollowButton,
   StatusButton,
   daysUntil,
+  DUE_SOURCE_KNOWN,
   dueSourceSaid,
   isOpen,
   statusOf,
+  useDatePicker,
+  useEditField,
 } from '@/clavia/intake/common'
 import {
   ENTITY,
   HANDLING_LABEL,
   PAPER_LABEL,
+  PROPOSED_IN_LABEL,
   REQUEST_STAGE_LABEL,
   REQUEST_STATUS_LABEL,
   REQUEST_TYPE_LABEL,
@@ -52,8 +73,15 @@ import {
   memberName,
   toIso,
   toLegalFile,
+  typeEdit,
+  urgentEdit,
+  waitingOnEdit,
+  paperEdit,
+  dueEdit,
   useAddLegalDocument,
   useAddRequestNote,
+  useChangeDealTeam,
+  useCheckDetails,
   useDocumentVersions,
   useIntakeUpload,
   useMemberIndex,
@@ -61,6 +89,10 @@ import {
   useRequest,
   useRequestActivity,
   useRequestDocuments,
+  useRouteRequest,
+  useDeleteRequest,
+  useChangeDocument,
+  type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
   type RequestActivityRow,
@@ -70,6 +102,9 @@ import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 
 type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
+
+/** A Deal Team row, and what its ⋯ Remove does: a deal-team remove, an unassign, or nothing. */
+type TeamRow = { name: string; role: string; remove: { userId: string } | 'assignee' | null }
 const TABS: [Tab, string][] = [
   ['summary', 'Overview'],
   ['docs', 'Documents'],
@@ -78,32 +113,26 @@ const TABS: [Tab, string][] = [
   ['activity', 'Activity'],
 ]
 
-/** What the composer is about to post, and who will be able to see it. */
-const SAY_KINDS = [
-  {
-    k: 'reply' as const,
-    label: 'Reply to the requester',
-    who: 'The requester sees this in their own view of the request.',
-    placeholder: 'Write a reply the requester will see…',
-  },
-  {
-    k: 'note' as const,
-    label: 'Internal note',
-    who: 'Only people in legal see this. The requester is never shown a note.',
-    placeholder: 'Note for legal only…',
-  },
-]
-
 const S = ({ d, vb = '0 0 16 16', w = 1.4, size = 12 }: { d: string; vb?: string; w?: number; size?: number }) => (
   <svg width={size} height={size} viewBox={vb} fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
 )
+/** A line icon on the reference's 24 grid, as its ICON() draws one. */
+const I = ({ d, size = 16 }: { d: string; size?: number }) => <S d={d} vb="0 0 24 24" w={1.7} size={size} />
+const SPARK_ONE = (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.6l1.9 6 6 1.9-6 1.9-1.9 6-1.9-6-6-1.9 6-1.9z" />
+  </svg>
+)
+const DOWN = '<path d="m7 10 5 5 5-5"/>'
+const RIGHT = '<path d="M9 6l6 6-6 6"/>'
+const BACK = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+const PLUS = '<path d="M12 6v12M6 12h12"/>'
+const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
+const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>'
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const CHEV_R = '<path d="M6 3.5 10.5 8 6 12.5"/>'
-const BACK_D = '<path d="M10 3.5 5.5 8l4.5 4.5"/>'
 const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" /></svg>
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
-const FOLD_D = '<rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M9.8 2.5v11"/>'
-const PLUS_D = '<path d="M8 3.5v9M3.5 8h9"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
@@ -121,7 +150,7 @@ const dayLabel = (epoch: number) => {
     ? 'Today'
     : diff === -1
       ? 'Yesterday'
-      : new Date(epoch).toLocaleDateString('en-GB', { weekday: diff > -7 ? 'long' : undefined, day: 'numeric', month: 'long' })
+      : new Date(epoch).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 /** An activity row, with every id already resolved to something a person can read. */
@@ -139,6 +168,11 @@ interface Said {
   toName?: string
   via?: string
   portal?: boolean
+  subject?: string
+  rule?: string
+  links?: string[]
+  /** several people added to (or taken off) the deal team in one go, read as one line */
+  team?: { verb: string; names: string[] }
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -162,6 +196,9 @@ function readActivity(rows: RequestActivityRow[], index: MemberIndex): Said[] {
       toName: row.to_name ?? undefined,
       via: row.via ?? undefined,
       portal: row.portal,
+      subject: row.message_subject ?? undefined,
+      rule: row.rule_text ?? undefined,
+      links: row.links?.length ? row.links : undefined,
     }
   })
 }
@@ -200,59 +237,136 @@ function readDocuments(
   })
 }
 
-/* ── an event on Activity ── */
-function Event({ e, last }: { e: Said; last: boolean }) {
+/* ── an event on Activity: a face, who and what, when; what someone said underneath ── */
+const quiet = (e: Said) => !SAID_KINDS.includes(e.kind) && !e.isClavia
+
+/** Several people added (or taken off) by one person on one day read as one line. */
+function gather(list: Said[]): Said[] {
+  const out: Said[] = []
+  for (const e of list) {
+    const m = /^(added|removed) (.+?) (?:to|from) the deal team$/.exec(e.what)
+    const p = out[out.length - 1]
+    if (m && p?.team && p.who === e.who && p.team.verb === m[1] && dayLabel(p.at) === dayLabel(e.at)) {
+      p.team = { ...p.team, names: [...p.team.names, m[2]!] }
+      continue
+    }
+    out.push(m ? { ...e, team: { verb: m[1]!, names: [m[2]!] } } : e)
+  }
+  return out
+}
+
+function Event({
+  e,
+  cont,
+  last,
+  time,
+  ctx,
+}: {
+  e: Said
+  cont: boolean
+  last: boolean
+  time: string
+  ctx: { me?: string; first: string; here: string; go: (key: string) => void }
+}) {
   const said = SAID_KINDS.includes(e.kind)
-  const cls = said ? `is-said is-${e.kind}` : `is-${e.kind}`
-  const body = said ? e.body || e.what : e.body
-  const didWhat = said
+  const mine = !!ctx.me && e.who === ctx.me
+  const name = e.isClavia ? 'Clavia' : mine ? 'You' : e.who
+  const fromThem = said && !mine && !e.isLegal
+  const mv = !said && /^moved this to (.+)$/.exec(e.what)
+  const what = said
     ? e.kind === 'reply'
-      ? e.toName
-        ? `replied to ${e.toName}`
-        : 'replied to the requester'
-      : e.kind === 'note'
-        ? 'added an internal note'
-        : 'commented'
-    : e.what
+      ? fromThem
+        ? 'replied'
+        : `wrote to ${e.toName ?? ctx.first}`
+      : 'commented'
+    : e.team
+      ? `${e.team.verb} ${e.team.names.length === 1 ? e.team.names[0] : `${e.team.names.length} people`} ${e.team.verb === 'added' ? 'to' : 'from'} the deal team`
+      : mv
+        ? 'moved this to'
+        : e.what
+  const ch = channelByKey(e.via)
+  const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
-    <div className={`rqx${last ? ' is-last' : ''} ${cls}`}>
+    // `data-anchor` is the row id "Show earlier activity" keeps the reader on (scrollAnchor.ts)
+    <div className={`rqx${cont ? ' is-cont' : ''}${last ? ' is-last' : ''}${said ? ' is-said' : ''} is-${kind}`} data-anchor={e.id}>
       <span className="rqx-face">
-        {e.isClavia ? (
-          <span className="peer-av rqx-av rqx-av--clavia">
-            <ClaviaQuill tone="paper" />
+        {cont ? (
+          <span className="rqx-pip" />
+        ) : e.isClavia ? (
+          <span className="rqx-av rqx-av--clavia">
+            <ClaviaQuill tone="paper" className="rqx-q" />
           </span>
         ) : (
-          <Face name={e.who} className="mx-ini rqx-av" />
+          <Face name={e.who} className="rqx-av" />
         )}
       </span>
       <div className="rqx-b">
         <div className="rqx-h">
-          <span className="rqx-who">{e.who}</span> <span className="rqx-what">{didWhat}</span>
-          {e.via && <span className="rqx-what"> via {e.via}</span>}
-          <span className="rqx-time">{e.at ? hm(e.at) : ''}</span>
+          <span className="rqx-who">{name}</span> <span className="rqx-what">{what}</span>
+          {ch ? <img className="rqx-via" src={ch.logo} alt="" /> : e.via ? <span className="rqx-what"> via {e.via}</span> : null}
+          {mv && <span className="rqx-stage">{mv[1]}</span>}
+          {e.team && e.team.names.length > 1 && (
+            <span className="rqx-faces" title={e.team.names.join(', ')}>
+              {e.team.names.slice(0, 5).map((n) => (
+                <Face key={n} name={n} className="rqx-fc" />
+              ))}
+            </span>
+          )}
+          {e.links && (
+            <span className="rqx-links">
+              {e.links.map((id, i) => (
+                <Fragment key={id}>
+                  {i > 0 && <span className="rqx-links-sep">·</span>}
+                  {id === ctx.here ? (
+                    <span className="rqx-link is-here">{id} (this one)</span>
+                  ) : (
+                    <button className="rqx-link" type="button" onClick={() => ctx.go(id)}>
+                      {id}
+                    </button>
+                  )}
+                </Fragment>
+              ))}
+            </span>
+          )}
+          <span className="rqx-time">{time}</span>
         </div>
-        {body && (
-          <div className={`rqx-t${e.kind === 'note' ? ' is-note' : !e.isLegal ? ' is-them' : ''}`}>{body}</div>
-        )}
+        {said ? (
+          <div className={`rqx-t${e.kind === 'note' ? ' is-note' : fromThem ? ' is-them' : ''}`}>{e.body || e.what}</div>
+        ) : e.subject || e.body ? (
+          <div className="rqx-t is-them rqx-msg">
+            {e.subject && <div className="rqx-msg-s">{e.subject}</div>}
+            {e.body}
+          </div>
+        ) : null}
+        {e.rule && <span className="rqx-rule">{e.rule}</span>}
       </div>
     </div>
   )
 }
 
-function ActivityList({ events }: { events: Said[] }) {
+/**
+ * The thread, newest first. In full (Activity) it is said day by day, the line broken only
+ * between days; `recent` (Overview) is the newest five with no day headings and each time
+ * said in full.
+ */
+function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters<typeof Event>[0]['ctx']; recent?: boolean }) {
   // newest first for reading, from a list the SERVER ordered by (seq, at)
-  const list = [...events].reverse()
+  const all = gather([...events].reverse())
+  const list = recent ? all.slice(0, 5) : all
   return (
-    <div className="rqa">
+    <div className={`rqa${recent ? ' rqv-acts' : ''}`}>
       {list.map((e, i) => {
         const day = dayLabel(e.at)
-        const prevDay = i ? dayLabel(list[i - 1]!.at) : null
+        const prev = list[i - 1]
         const next = list[i + 1]
-        const last = !next || dayLabel(next.at) !== day || next.who !== e.who
+        const newDay = !recent && (!prev || dayLabel(prev.at) !== day)
+        const cont = !!prev && !newDay && prev.who === e.who && quiet(prev) && quiet(e)
+        const last = recent ? !next : !next || dayLabel(next.at) !== day
+        const time = !e.at ? '' : recent ? pbWhen(new Date(e.at).toISOString()) : hm(e.at)
         return (
           <Fragment key={e.id}>
-            {day !== prevDay && <div className="rqa-day">{day}</div>}
-            <Event e={e} last={last} />
+            {newDay && <div className="rqa-day">{day}</div>}
+            <Event e={e} cont={cont} last={last} time={time} ctx={ctx} />
           </Fragment>
         )
       })}
@@ -260,17 +374,71 @@ function ActivityList({ events }: { events: Said[] }) {
   )
 }
 
-/* ── a document row ── */
-function DocRow({ d, cpName, on, onOpen }: { d: IntakeDocument; cpName: string | null; on: boolean; onOpen: () => void }) {
+/* ── a document row: its tile, name and when, the version (a click lists the others), ⋯ ── */
+function DocRow({
+  d,
+  cpName,
+  on,
+  onOpen,
+  onVersions,
+  onMore,
+}: {
+  d: IntakeDocument
+  cpName: string | null
+  on: boolean
+  onOpen: () => void
+  onVersions: (anchor: HTMLElement) => void
+  onMore: (anchor: HTMLElement) => void
+}) {
   const v = d.versions[d.versions.length - 1]
+  const when = v ? pbWhen(v.when) : null
   return (
-    <div className={`rqp-dc${on ? ' is-on' : ''}`} data-doc={d.id} onClick={onOpen}>
-      <Tile kind="file" ext={/\.pdf$/i.test(d.title) ? 'pdf' : 'doc'} />
-      <span className="rqp-person-t">
+    <div
+      className={`rqp-dc${on ? ' is-on' : ''}`}
+      role="button"
+      tabIndex={0}
+      data-doc={d.id}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen()
+        }
+      }}
+    >
+      <Tile kind="file" ext={extOf(v?.file || d.title)} />
+      <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
-        <span className="rqp-pc-r">{v ? pbWhen(v.when) : 'No version yet'}</span>
+        <span className="rqp-pc-r">{when ? (/,/.test(when) ? when : `${when}, ${hm(new Date(v!.when).getTime())}`) : 'No version yet'}</span>
       </span>
-      {d.versions.length > 0 && <button className="rqp-dc-ver" type="button">v{d.versions.length}</button>}
+      {d.versions.length > 0 && (
+        <button
+          className="rqp-dc-ver"
+          type="button"
+          aria-haspopup="menu"
+          aria-label={`Versions of ${d.title}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onVersions(e.currentTarget)
+          }}
+        >
+          v{d.versions.length}
+          <span className="rqp-dc-chev">
+            <I d={DOWN} size={12} />
+          </span>
+        </button>
+      )}
+      <button
+        className="br-dots rqp-dc-dots"
+        type="button"
+        aria-label={`More for ${d.title}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onMore(e.currentTarget)
+        }}
+      >
+        {DOTS}
+      </button>
     </div>
   )
 }
@@ -278,7 +446,6 @@ function DocRow({ d, cpName, on, onOpen }: { d: IntakeDocument; cpName: string |
 export default function RequestPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
-  const start = useChatStore((s) => s.start)
   const index = useMemberIndex()
   const refresh = useRefresh()
 
@@ -287,30 +454,338 @@ export default function RequestPage() {
 
   const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)
   const { data: versionRows } = useDocumentVersions(docRows)
+  // How far back the thread has been asked for. 1 is the most recent page; each press of
+  // "Show earlier" asks the server for one more page of history. See `useRequestActivity` —
+  // it reads newest-first and reverses, so growing this reaches BACKWARDS in time and the
+  // newest entry is always on screen.
+  const [activityPages, setActivityPages] = useState(1)
   const {
     data: activityRows,
     loading: activityLoading,
     error: activityError,
-  } = useRequestActivity(r?.id)
+    hasMore: moreActivity,
+  } = useRequestActivity(r?.id, activityPages)
   const { addNote, isPending: posting } = useAddRequestNote()
   const { addDocument, isPending: addingDoc } = useAddLegalDocument()
   const upload = useIntakeUpload('intake-request-page-documents')
+
+  // Add-a-stakeholder (LB-92). `Legal Intake | Change Deal Team` identifies a person by
+  // PLATFORM user id, so only a member row carrying one can be offered — see `teamCandidates`.
+  // Picked from the same mx-ap popover Clavia's prototype opens off its own "Add a
+  // stakeholder" pill (proto:src/modules-work.js:2349-2358) — `title`/`side` ride along
+  // from the member's own row, exactly as the prototype's pool carries them, rather than
+  // asking for them again on this screen.
+  const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
+  const addTeam = useMenuAnchor()
+  const { assign, isPending: assigning } = useAssign()
+
+  // One call at a time per control (LB-127, dec.2026-10-29.one-call-at-a-time-per-control, and
+  // for the composer dec.2026-10-29.one-send-is-one-row): each control keeps its own busy state,
+  // and its handler goes through a gate set before the call starts, so a second press while the
+  // first call runs is dropped rather than sent. Declared here, above the early returns.
+  const teamGate = useOneAtATime()
+  const checkGate = useOneAtATime()
+  const routeGate = useOneAtATime()
+  const sayGate = useOneAtATime()
+  const deleteGate = useOneAtATime()
+
+  // DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete). The dialog's open
+  // state lives HERE, not in the menu's item array: `PopMenu` unmounts on select, so a dialog
+  // owned by the item would be torn down in the same tick it was asked for.
+  const { deleteRequest, isPending: deleting } = useDeleteRequest()
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
+  const { changeDocument, isPending: changingDoc } = useChangeDocument()
+  const docGate = useOneAtATime()
+  // The document being renamed, with the anchor the popover hangs off. Held together because
+  // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
+  // the row nor the element it was pressed from can be read back off the menu.
+  const [renameDoc, setRenameDoc] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  // Which document a picked file becomes the next version OF. One hidden input is shared by
+  // every row rather than one per row, so the count does not grow with the document list.
+  // The document AND whose paper the file is. `whose` cannot be guessed: the automation names
+  // the version from it — "<Counterparty>'s markup" against `theirs`, "Our revision" against
+  // `ours` — so those two are the real cases and the menu offers both rather than picking one.
+  const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | null>(null)
+  const newVersionInput = useRef<HTMLInputElement>(null)
+  // WHO SEES DELETE. Vinay chose lawyer-or-admin on 2026-10-30, which is the screens table's
+  // reading (prd/screens/part-4-requests.md:118) and WIDER than
+  // `q.obj-lb-request-delete-who-may`, still open and recommending a legal admin only. The
+  // question is the PM's to settle (dec.2026-10-27.pm-is-the-reference), so this may narrow.
+  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+
+  // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
+  // could not test can be shown — the stored row does not keep them.
+  const { checkDetails, isPending: checking } = useCheckDetails()
+  const [checked, setChecked] = useState<CheckDetailsResult | null>(null)
+
+  // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
+  // instance when only the param moves, so without this a check run on one request leaves
+  // its `notChecked` labels on screen for the next one — labels belonging to a different
+  // request, under its heading, reading as its own. The row's own fields re-read and are
+  // fine; this is the one piece of per-request state the row does not carry.
+  useEffect(() => setChecked(null), [r?.id])
+
+  // AND THE DELETE DIALOG, for a worse reason than stale labels. `/intake/:requestId` keeps
+  // this component instance when only the param moves, so a dialog opened for one request
+  // would still be standing over the next one — reading its key, and deleting it. Closing it
+  // means a navigation under an open dialog loses the press, which is the right way to lose.
+  useEffect(() => setConfirmDelete(false), [r?.id])
+
+  const runCheck = () => checkGate.run(runCheckOnce)
+
+  const runCheckOnce = async () => {
+    if (!r) return
+    try {
+      const result = await checkDetails({ id: r.id })
+      setChecked(result)
+      // Only refresh when the run actually wrote. On the `checkedNothing` path it wrote
+      // nothing, so there is nothing to re-read.
+      if (result.stored) refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      // THE TWO OUTCOMES MUST NOT READ ALIKE. `checkedNothing` means the run could test
+      // nothing and LEFT THE STORED LIST ALONE — so its `missing` is what was already
+      // there, and an empty one means "we could not look", not "nothing is missing".
+      // Saying "nothing is missing" there is the exact misreading the decided rule
+      // `…r.a-check-that-checked-nothing-leaves-the-list` was written to prevent.
+      toast.success(
+        result.checkedNothing
+          ? result.message || 'Nothing could be checked, so what was recorded is unchanged.'
+          : result.message ||
+              ((result.missing?.length ?? 0) === 0
+                ? 'Nothing is missing.'
+                : `${result.missing!.length} still missing.`),
+      )
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'The details could not be checked.'))
+    }
+  }
+
+  /**
+   * Who can be offered as a stakeholder.
+   *
+   * ONLY members carrying a `platform_user_id`, because that id is what `Change Deal Team`
+   * takes — a member row without one cannot be added at all, so offering it would be
+   * offering a choice that always fails. On this tenant that leaves 4 of 24 rows, which is
+   * why the empty case says what is missing rather than just showing nothing.
+   *
+   * Anyone already on the deal team is dropped: an `add` on someone already there is not
+   * something this screen should be asking for.
+   *
+   * DECLARED HERE, above the loading and not-found returns, because it is a hook and the
+   * order hooks run in cannot depend on a branch. `r` is read with `?.` for the same reason.
+   */
+  const teamCandidates = useMemo(() => {
+    const already = new Set((r?.deal_team ?? []).flatMap((p) => (p.user_id ? [p.user_id] : [])))
+    return index.members.filter(
+      (m) => !!m.platform_user_id?.trim() && !already.has(m.platform_user_id.trim()),
+    )
+  }, [index.members, r?.deal_team])
+
+  // Re-route (LB-87). Nothing re-routed a request before this: LB-72 retired
+  // `route_request` and the request's own menu offered nothing in its place.
+  const { routeRequest, isPending: routing } = useRouteRequest()
+
+  // The menu closes on select, so nothing on screen is disabled while this runs — the
+  // guard has to live here. Re-opening the menu and clicking again mid-run would
+  // otherwise start a second route of the same request.
+  // DELETE, the hard one. There is no undo, so the dialog below is the only thing between a
+  // press and permanent loss — `deleteOnce` is never called straight from the menu item.
+  // THE ID AND KEY ARE PINNED BY THE CALLER, not read inside. `runDelete` takes what the
+  // dialog was showing when it was answered, so even if `r` moved between the press and the
+  // call there is no way to delete a request other than the one named on screen. The effect
+  // above closes the dialog on such a move, so this is the second of two guards, not the only
+  // one — but a permanent delete is worth both.
+  const runDelete = (target: { id: string; key: string }) =>
+    deleteGate.run(() => deleteOnce(target))
+
+  const deleteOnce = async (target: { id: string; key: string }) => {
+    if (deleting) return
+    const key = target.key
+    try {
+      await deleteRequest({ id: target.id })
+      // The request is GONE, so there is nothing on this screen left to show. Navigate before
+      // refreshing: `useRequest` does not filter deleted rows (it keys on the number alone),
+      // so staying would re-render a request that no longer exists until the refetch failed.
+      navigate('/intake')
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+      toast.success(`${key} is deleted.`)
+    } catch (failure) {
+      // The automation's own words, deliberately. A refusal names the contract that blocks it
+      // or says the caller may not delete; a part-way failure says what has already gone for
+      // good. A generic message would hide both.
+      toast.error(failureMessage(failure, `${key} could not be deleted.`))
+    }
+  }
+
+  /** Rename a document's title. The version-name rename the automation also offers is not
+   *  wired: nothing on this tab shows a version's name as its own field yet. */
+  const doRename = (d: IntakeDocument, title: string) =>
+    docGate.run(async () => {
+      try {
+        await changeDocument({ documentId: d.id, op: 'rename', title })
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`Renamed to ${title}`)
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This document could not be renamed.'))
+      }
+    })
+
+  /**
+   * Delete a document — REVERSIBLE, so an Undo rather than a confirmation.
+   *
+   * `Legal Document | Change` sets `removed` and offers `op: 'restore'`, and the documents
+   * read filters removed rows, so the row leaves the tab at once and comes back whole. That
+   * is why this does not use the request delete's dialog: a permanent delete has to be
+   * confirmed, an undoable one only has to be announced.
+   */
+  const doDeleteDoc = (d: IntakeDocument) =>
+    docGate.run(async () => {
+      const title = d.title ?? 'This document'
+      try {
+        await changeDocument({ documentId: d.id, op: 'delete' })
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`${title} deleted`, {
+          duration: 10000,
+          action: {
+            label: 'Undo',
+            // Not gated: the gate is held by the delete that produced this toast, and an
+            // Undo that refused because its own delete was still "in flight" would be the
+            // one press a person is most likely to make quickly.
+            onClick: () => {
+              void (async () => {
+                try {
+                  await changeDocument({ documentId: d.id, op: 'restore' })
+                  refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+                  toast.success(`${title} is back`)
+                } catch (failure) {
+                  toast.error(failureMessage(failure, `${title} could not be restored.`))
+                }
+              })()
+            },
+          },
+        })
+      } catch (failure) {
+        toast.error(failureMessage(failure, `${title} could not be deleted.`))
+      }
+    })
+
+  /** A picked file becomes the NEXT VERSION of `newVersionFor`, not a new document — that is
+   *  the whole difference between this and the tab's "Upload a document", and it is the
+   *  `documentId` on the call that decides it. */
+  const addNewVersion = async (picked: File[]) => {
+    const target = newVersionFor.current
+    newVersionFor.current = null
+    if (!r || !target || !picked.length) return
+    const { d, whose } = target
+    let results
+    try {
+      results = await upload.addFiles(picked)
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'That file could not be uploaded.'))
+      return
+    }
+    for (const f of results) {
+      if (f.status !== 'success' || !f.url) {
+        toast.error(`${f.name} could not be uploaded`, { description: f.error })
+        continue
+      }
+      try {
+        await addDocument({ documentId: d.id, file: toLegalFile(f), whose })
+        toast.success(`${f.name} is now the latest version of ${d.title ?? 'this document'}`)
+      } catch (failure) {
+        toast.error(`${f.name} could not be added`, {
+          description: failureMessage(failure, 'Legal Document | Add did not finish.'),
+          duration: 12000,
+        })
+      }
+      upload.removeFile(f.id)
+    }
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
+  }
+
+  const reroute = () => routeGate.run(rerouteOnce)
+
+  const rerouteOnce = async () => {
+    if (!r || routing) return
+    try {
+      // `again: true` is REQUIRED, not optional politeness. The decided rule
+      // `…r.refuses-a-second-run-on-a-triaged-request` refuses a triaged request and writes
+      // nothing unless the caller asks on purpose — and every request that has ever been
+      // routed is triaged, so without this the control would refuse almost every time.
+      const result = await routeRequest({ id: r.id, again: true })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      // `fell` is a real OUTCOME, not a failure: no rule fitting leaves the request for a
+      // lawyer and the answer still carries a rule name, which
+      // `feat.intake-triage.scope.no-rule-fits` requires the screen to be able to say. So it
+      // reports as a success, in the automation's own sentence, never as an error.
+      toast.success(result.say || (result.fell ? 'No routing rule fits.' : 'Routed.'))
+      // What the run could NOT read is its own message. It does not make the answer wrong —
+      // it makes it worth less, and dropping it would present a partial reading of the rules
+      // as a complete one.
+      if (result.warnings?.length) toast.warning(result.warnings.filter(Boolean).join(' · '))
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'This request could not be routed.'))
+    }
+  }
+
+  // Editing the Details fields (LB-125). One hook for every field, so each change writes its
+  // Activity line the same way and a failure reads the automation's own words.
+  const { set: setField, isPending: editing } = useEditField()
+  // the hidden date input the Due row's value opens
+  const duePicker = useDatePicker(r?.due, (ms) => void setField(r!, dueEdit(ms)))
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
   const [vi, setVi] = useState<number | null>(null)
   const [docHidden, setDocHidden] = useState(false)
-  const [aiOpen, setAiOpen] = useState(true)
+  const [aiFold, setAiFold] = useState(false)
   const [note, setNote] = useState('')
+  // reply and internal note are kept apart on purpose (feat.intake-work.scope.say)
   const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
   const [ask, setAsk] = useState('')
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; kind: 'doc' | 'ver' | 'dots' } | null>(null)
+  const [menu, setMenu] = useState<{
+    anchor: HTMLElement
+    kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
+    row?: TeamRow
+    d?: IntakeDocument
+  } | null>(null)
+  // the rule under the tab you are on, and the soft edge once the tabs hold at the top
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLTextAreaElement>(null)
+  const inkRef = useRef<HTMLSpanElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useLayoutEffect(() => {
+    const on = tabsRef.current?.querySelector<HTMLElement>(`[data-k="${tab}"]`)
+    if (!on?.offsetWidth || !inkRef.current) return
+    inkRef.current.style.setProperty('--w', `${on.offsetWidth}px`)
+    inkRef.current.style.setProperty('--x', `${on.offsetLeft}px`)
+  })
 
   const docs = useMemo(
     () => readDocuments(docRows ?? [], versionRows ?? [], index),
     [docRows, versionRows, index],
   )
   const events = useMemo(() => readActivity(activityRows ?? [], index), [activityRows, index])
+
+  // "Show earlier activity" keeps the reader on the row they were reading (LB-107).
+  //
+  // Two things moved them before. A bigger page is a new read, so while it ran `activityRows`
+  // was empty and the whole thread was swapped for "Loading the activity…": the scroll box
+  // collapsed and the place was lost. And rows can land on either side of the reader's row.
+  // So the thread last drawn for THIS request stays on screen while the bigger page loads,
+  // and once it lands the scroll box is moved by however far the reader's row moved.
+  const leftRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<ScrollAnchor | null>(null)
+  const [kept, setKept] = useState<{ id: string | undefined; events: Said[] }>({ id: undefined, events: [] })
+  if (activityRows && (kept.events !== events || kept.id !== r?.id)) setKept({ id: r?.id, events })
+  const morePending = activityLoading && activityPages > 1 && kept.id === r?.id && kept.events.length > 0
+  const shownEvents = morePending ? kept.events : events
+  useLayoutEffect(() => {
+    if (!anchorRef.current || activityLoading) return
+    restoreAnchor(leftRef.current, anchorRef.current)
+    anchorRef.current = null
+  }, [activityRows, activityLoading])
 
   if (loading) {
     return (
@@ -349,6 +824,7 @@ export default function RequestPage() {
   const status = statusOf(r)
   const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
   const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
+  const channel = channelByKey(r.source)
   // counterparty and deal are kept ON the legal request, not looked up
   const cp = r.counterparty_info
   const deal = r.deal_info
@@ -366,11 +842,13 @@ export default function RequestPage() {
     setDocHidden(false)
   }
 
-  const say = async () => {
+  const say = () => sayGate.run(sayOnce)
+
+  const sayOnce = async () => {
     const body = note.trim()
     if (!body) return
     try {
-      const result = await addNote({ id: r.id, kind: sayKind, text: body })
+      const result = await addNote({ id: r.id, kind: sayKind, text: body[0]!.toUpperCase() + body.slice(1) })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
       toast.success(
@@ -415,10 +893,23 @@ export default function RequestPage() {
     refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
   }
 
+  /**
+   * The dock's ask bar, now wired to the REAL Clavia Intake agent (LB-81).
+   *
+   * It used to call `start(…)` and route to `/chat`, the prototype's simulated assistant —
+   * which answered from a local script and could not see this request at all. The bar is
+   * the right place for this (it reads "Ask about RQ-…" and is where a person looks), so
+   * LB-81 repointed it rather than adding a second control to the header.
+   *
+   * The question rides along as `?q=`, because it is the one thing the real path needs and
+   * cannot invent: a copilot case is created BY sending its first message, so the chat
+   * cannot exist until something has been asked. Collecting it here means the person asks
+   * once and lands on the answer, rather than being asked again on the next screen.
+   */
   const askClavia = () => {
     const t = ask.trim()
     if (!t) return
-    navigate(`/chat/${start(`${r.request_key} (${r.title ?? 'request'}): ${t}`)}`)
+    navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`)
   }
 
   const download = (d: IntakeDocument, v: LiveVersion) => {
@@ -439,16 +930,35 @@ export default function RequestPage() {
   }
 
   /* ── Details: every field, in groups ── */
-  const cell = (label: string, value: ReactNode | null) => (
-    <div className="rqd-c" key={label}>
-      <span className="rqd-l">{label}</span>
-      <span className="rqd-v">{value ?? <span className="rqv-none">—</span>}</span>
-    </div>
-  )
+  // a fact we do not have is left out, not dashed (the reference's cell)
+  const cell = (label: string, value: ReactNode | null, run?: (e: React.SyntheticEvent<HTMLElement>) => void) =>
+    value == null || value === '' ? null : (
+      <div className="rqd-c" key={label}>
+        <span className="rqd-l">{label}</span>
+        {run ? (
+          <span
+            className="rqd-v is-act"
+            role="button"
+            tabIndex={0}
+            onClick={run}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                run(e)
+              }
+            }}
+          >
+            {value}
+          </span>
+        ) : (
+          <span className="rqd-v">{value}</span>
+        )}
+      </div>
+    )
   const who = (name: string | null, sub?: string) =>
     name ? (
       <span className="rqv-who">
-        <Face name={name} className="mx-ini pb-av rqv-av" />
+        <Face name={name} className="pb-av rqv-av" />
         <span>{name}</span>
         {sub && <span className="rqv-faint">{sub}</span>}
       </span>
@@ -461,36 +971,124 @@ export default function RequestPage() {
       <section className="rqv">
         <h3 className="rqv-h">Request</h3>
         <div className="rqv-rows">
-          {cell('Type', labelOf(REQUEST_TYPE_LABEL, r.type) || null)}
-          {cell('Status', labelOf(REQUEST_STATUS_LABEL, status))}
+          {/* EDITABLE (LB-125). Each control writes through Legal Intake | Update Field, so
+              every change also lands in Activity naming who made it. Only the fields that
+              automation accepts are editable; the rest are read-only and say why. */}
+          {cell(
+            'Type',
+            <FieldPicker
+              value={r.type}
+              options={Object.entries(REQUEST_TYPE_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Set a type"
+              onPick={(code) => void setField(r, typeEdit(code))}
+            />,
+          )}
+          {/* EDITABLE. `StatusButton` is the control the list rows and the page header
+              already use, so a status moves the same way wherever it is moved from — and it
+              carries the guards that come with it (Done is the end, a backwards move asks
+              first). A second status control of this tab's own would be a second set of
+              rules to keep in step. */}
+          {cell('Status', <StatusButton r={r} index={index} chev />)}
+          {/* NOT editable, deliberately. `legal_request.stage` is an INTEGER index into the
+              request's `pipe`, while this screen and the book speak in named rungs and the
+              ladders do not line up — the book models 9 names plus a separate index, and the
+              status alphabet is 4 in the book against 8 in the store. A picker would mean
+              guessing which rung an index is, and a wrong guess writes a real request into
+              the wrong stage. LB-88 settles the model first. */}
           {cell('Stage', labelOf(REQUEST_STAGE_LABEL, r.stage) || null)}
-          {cell('Priority', r.urgent ? 'Urgent' : 'Normal')}
+          {cell(
+            'Priority',
+            <FieldPicker
+              value={r.urgent ? 'urgent' : 'normal'}
+              options={[
+                { code: 'normal', label: 'Normal' },
+                { code: 'urgent', label: 'Urgent' },
+              ]}
+              disabled={editing}
+              onPick={(code) => void setField(r, urgentEdit(code === 'urgent'))}
+            />,
+          )}
           {cell(
             'Due',
             longDate(r.due) ? (
               <span className="rqv-who">
                 {longDate(r.due)}
-                <span className="rqv-faint">
-                  {dueDays === null
-                    ? ''
-                    : dueDays === 0
+                {dueDays !== null && isOpen(r) && (
+                  <span className={`rqv-faint${dueDays < 0 ? ' is-late' : ''}`}>
+                    {dueDays === 0
                       ? 'today'
                       : dueDays === 1
                         ? 'tomorrow'
                         : dueDays > 1
                           ? `in ${dueDays} days`
                           : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
-                </span>
+                  </span>
+                )}
+                {/* our own calendar, anchored to this value — see `useDatePicker` */}
+                {duePicker.picker}
               </span>
             ) : null,
+            // Clicking the DATE picks a new one, as the prototype does. There is no second
+            // "change it" row: one fact, one row, and the row is the control.
+            editing ? undefined : duePicker.open,
           )}
-          {cell('Where the date came from', dueSourceSaid(r.due_source))}
-          {cell('Assignee', who(assignee))}
+          {/* ONLY WHEN IT IS ACTUALLY RECORDED. `dueSourceSaid` answers "where this date
+              came from is not recorded" for an absent value, and on this tenant that is 13
+              requests out of 15 — every one of which carries a `ruleName` and a `due`, so a
+              rule plainly set the date and simply did not write the field. A row that says
+              "not recorded" on nearly every request is noise, and `cell()` drops a null, so
+              it is only built when there is a real value.
+
+              It is also kept out of the header for the same reason: it used to render as a
+              visible line beside "Due Tomorrow", which is where most people met it.
+
+              WORTH KNOWING: `dueSource` is NOT on Update Field's contract, so setting the
+              date by hand on this tab cannot record `manual`. A hand-edited date therefore
+              keeps whatever source it had — which is why showing a stale "set by a routing
+              rule" beside a date a person just changed would be worse than showing nothing.
+              Writing it on a hand edit is a backend change. */}
+          {cell(
+            'Where the date came from',
+            r.due_source && DUE_SOURCE_KNOWN.has(r.due_source) ? dueSourceSaid(r.due_source) : null,
+          )}
+          {/* EDITABLE, same reasoning: `AssigneeButton` is the control the list and the
+              header use, and it already knows that a member with no platform user id is
+              assigned by name. */}
+          {cell('Assignee', <AssigneeButton r={r} index={index} />)}
           {cell('Handled by', labelOf(HANDLING_LABEL, r.handling) || null)}
-          {cell('Waiting on', r.waiting_on ? labelOf(WAITING_ON_LABEL, r.waiting_on) : null)}
+          {cell(
+            'Waiting on',
+            <FieldPicker
+              value={r.waiting_on}
+              options={Object.entries(WAITING_ON_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Nobody"
+              // Clearing is a real state here — a request stops waiting on anyone — which is
+              // why this picker offers it and the others do not.
+              onClear={() => void setField(r, waitingOnEdit(''))}
+              onPick={(code) => void setField(r, waitingOnEdit(code))}
+            />,
+          )}
           {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined))}
           {cell('Submitted on', longDate(r.created_at))}
           {cell('Came in on', r.source_where ? `${labelOf(SOURCE_LABEL, r.source)} · ${r.source_where}` : labelOf(SOURCE_LABEL, r.source) || null)}
+          {/* SEVEN FIELDS THE STORE ALREADY HELD AND NOTHING READ (LB-125). Each is on
+              `legal_request` and was simply never adapted through, so the tab showed less
+              than the request knew about itself.
+
+              All read-only, and not by choice: none of them is on `Legal Intake | Update
+              Field`'s contract, so there is no way to write them from here at all. Four come
+              off the CRM deal and would be changed there; `proposedIn` is set at intake. */}
+          {cell('Proposed in', labelOf(PROPOSED_IN_LABEL, r.proposed_in) || null)}
+          {cell(
+            'Their contact',
+            r.contact?.name
+              ? `${r.contact.name}${r.contact.role ? ` · ${r.contact.role}` : ''}${r.contact.email ? ` · ${r.contact.email}` : ''}`
+              : null,
+          )}
+          {cell('Template', r.template_ids?.length ? plural(r.template_ids.length, 'template') : null)}
+          {cell('Playbook review', r.playbook_id ?? null)}
         </div>
       </section>
       {cp && (
@@ -500,7 +1098,7 @@ export default function RequestPage() {
             {cell('Name', cp.legal_name || cp.name || null)}
             {cell('Company type', cp.company_type ?? null)}
             {cell('Registered in', cp.registered_in ?? null)}
-            {cell('Company no.', cp.registration_no ?? null)}
+            {cell('Company no.', cp.registration_no?.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '') ?? null)}
             {cell('Registered office', r.address ?? cp.registered_office ?? null)}
             {cell('Governing law', r.governing_law ?? null)}
           </div>
@@ -512,31 +1110,60 @@ export default function RequestPage() {
           <div className="rqv-rows">
             {cell('Name', deal.name ?? null)}
             {cell('Value', deal.value_text ?? null)}
+            {cell('Deal stage', deal.stage ?? null)}
+            {cell('Expected close', longDate(deal.expected_close))}
+            {/* the deal's owner is a platform USER id; `memberName` resolves it when a member
+                row carries that id, and hands the raw value back when none does */}
+            {cell('Owner', deal.owner_user_id ? (memberName(index, deal.owner_user_id) ?? deal.owner_user_id) : null)}
           </div>
         </section>
       )}
       <section className="rqv">
         <h3 className="rqv-h">Paper</h3>
         <div className="rqv-rows">
-          {cell('Whose paper', labelOf(PAPER_LABEL, r.paper) || null)}
-          {cell('Routed by', r.rule_name ?? null)}
+          {/* EDITABLE: `paper` is on Update Field's contract, so unlike the rest of this
+              card it can be written from here. The prototype edits it too. */}
           {cell(
-            'Documents',
-            docs.length ? (
-              <button className="mx-link" type="button" onClick={() => setTab('docs')}>
-                {plural(docs.length, 'document')}
-              </button>
-            ) : null,
+            'Starts from',
+            <FieldPicker
+              value={r.paper}
+              options={Object.entries(PAPER_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Set whose paper"
+              onPick={(code) => void setField(r, paperEdit(code))}
+            />,
           )}
+          {cell('Routed by', r.rule_name ?? null)}
+          {cell('Documents', docs.length ? plural(docs.length, 'document') : null, () => setTab('docs'))}
         </div>
       </section>
     </>
   )
 
+  // the documents most recently worked on, newest version first
+  const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
+  const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
+  const eventCtx = {
+    me: index.current?.full_name,
+    first: (submitter ?? 'the requester').split(/\s+/)[0]!,
+    here: r.request_key,
+    go: (key: string) => navigate(`/intake/${key}`),
+  }
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
       {list.map((d) => (
-        <DocRow key={d.id} d={d} cpName={cpName} on={doc?.id === d.id && !docHidden} onOpen={() => openDoc(d.id)} />
+        <DocRow
+          key={d.id}
+          d={d}
+          cpName={cpName}
+          on={doc?.id === d.id && !docHidden}
+          onOpen={() => openDoc(d.id)}
+          onVersions={(anchor) => {
+            openDoc(d.id)
+            setMenu({ anchor, kind: 'ver' })
+          }}
+          onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
+        />
       ))}
     </div>
   )
@@ -545,6 +1172,17 @@ export default function RequestPage() {
     <section className="rqv">
       <div className="rqv-hrow">
         <h3 className="rqv-h">What legal still needs</h3>
+        {/* Check again (LB-86). The list is written by `Legal Intake | Check Details`
+            against the workspace's checklist for this request's type; before this there
+            was no way to ask for it at all. */}
+        <button
+          className="rqv-all"
+          type="button"
+          disabled={checking || checkGate.busy}
+          onClick={() => void runCheck()}
+        >
+          {checking ? 'Checking…' : 'Check again'}
+        </button>
       </div>
       {missing.length > 0 ? (
         <ul className="rqp-ai-pts">
@@ -554,47 +1192,137 @@ export default function RequestPage() {
           ))}
         </ul>
       ) : (
-        <p className="pb-empty mx-alt">
-          Nothing recorded as missing.
+        <p className="rqp-empty">Nothing recorded as missing.</p>
+      )}
+      {/* WHAT THE LAST CHECK COULD NOT TEST. Not missing and not satisfied — a person has
+          to look. Flattening these into the list above would report a guess as a fact, and
+          dropping them would be the silence the decided rule exists to prevent. Shown only
+          after a check, because the stored row does not keep them. */}
+      {checked?.notChecked && checked.notChecked.length > 0 && (
+        <p className="rqcv-note">
+          Not checked automatically — someone needs to look: {checked.notChecked.join(', ')}
         </p>
       )}
     </section>
   )
 
-  const teamNames = [
-    ...(assignee ? [{ name: assignee, role: 'Has this request' }] : []),
-    ...(submitter ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}` }] : []),
-    // the deal team the legal request keeps, beside who has it and who asked
+  // Every row reads as Clavia's teamOf() does — name, then title — and every row has a ⋯.
+  // What its Remove can do differs, because the store keeps the three kinds apart:
+  //   * a deal-team row with a `user_id` → `Change Deal Team` remove
+  //   * the assignee → unassign, as Clavia's Remove does for the attorney
+  //     (proto:src/modules-work.js:2369 "removed … as assignee")
+  //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
+  //     Remove is shown but not pickable, with the reason as its tooltip
+  const memberTitle = (ref?: string | null) => (ref ? (index.byId.get(ref) ?? index.byKey.get(ref))?.title : undefined)
+  const teamNames: TeamRow[] = [
+    ...(assignee ? [{ name: assignee, role: memberTitle(r.assignee) || 'Has this request', remove: 'assignee' as const }] : []),
+    ...(submitter
+      ? [{ name: submitter, role: memberTitle(r.submitter) || `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}`, remove: null }]
+      : []),
     ...(r.deal_team ?? [])
       .filter((p) => p.name !== assignee && p.name !== submitter)
-      .map((p) => ({ name: p.name, role: p.role ?? 'Deal team' })),
+      .map((p) => ({
+        name: p.name,
+        role: p.title || (p.side === 'legal' ? 'Legal' : p.side === 'business' ? 'Business' : 'Deal team'),
+        remove: p.user_id ? { userId: p.user_id } : null,
+      })),
   ]
+
+  const changeTeam = async (
+    op: 'add' | 'remove',
+    userId: string,
+    added?: { title?: string; side?: 'business' | 'legal' },
+  ) => teamGate.run(() => changeTeamOnce(op, userId, added))
+
+  const changeTeamOnce = async (
+    op: 'add' | 'remove',
+    userId: string,
+    added?: { title?: string; side?: 'business' | 'legal' },
+  ) => {
+    if (!r || !userId) return
+    try {
+      await changeDealTeam({
+        id: r.id,
+        userId,
+        op,
+        // `title` and `side` belong to an add; sending them on a remove would be noise the
+        // automation has no use for.
+        ...(op === 'add' ? added : {}),
+      })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      toast.success(op === 'add' ? 'Added to the deal team.' : 'Removed from the deal team.')
+    } catch (failure) {
+      toast.error(
+        failureMessage(
+          failure,
+          op === 'add'
+            ? 'They could not be added to the deal team.'
+            : 'They could not be removed from the deal team.',
+        ),
+      )
+    }
+  }
+
+  const teamRemove = (row: TeamRow): MenuEntry => {
+    const base = { label: 'Remove', icon: 'trash' as const, danger: true }
+    if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }
+    if (row.remove) {
+      const { userId } = row.remove
+      return { ...base, run: () => void changeTeam('remove', userId) }
+    }
+    return {
+      ...base,
+      disabled: true,
+      why:
+        row.name === submitter
+          ? 'They asked for this request, so they stay on it.'
+          : 'This person was saved without a user id, so they cannot be removed here.',
+      run: () => {},
+    }
+  }
 
   const activityBody = (
     <>
-      <div className="mx-rq-composer rqx-compose rqx-compose--rich">
-        <div className="rqx-c-row flex-wrap gap-2">
-          {SAY_KINDS.map((k) => (
+      {/* Who sees it is chosen before the text (feat.intake-work.step.pick-reply), on the
+          reference's own switch (mx-seg); then its one line: write, send. No @: naming a
+          colleague waits on q.obj-lb-request-activity-mentions. */}
+      <div className="rqx-say">
+        <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
+          <span className="mx-seg-thumb" aria-hidden="true" />
+          {(
+            [
+              ['reply', `Reply to ${eventCtx.first}`],
+              ['note', 'Internal note'],
+            ] as const
+          ).map(([k, label]) => (
             <button
-              key={k.k}
+              key={k}
+              className="mx-seg-b"
               type="button"
-              className={`pb-btn${sayKind === k.k ? ' pb-btn--primary' : ''}`}
-              aria-pressed={sayKind === k.k}
-              onClick={() => setSayKind(k.k)}
+              role="radio"
+              aria-checked={sayKind === k}
+              disabled={posting || sayGate.busy}
+              onClick={() => {
+                setSayKind(k)
+                boxRef.current?.focus()
+              }}
             >
-              {k.label}
+              {label}
             </button>
           ))}
         </div>
-        <p className={`rqx-t my-1.5 ${sayKind === 'reply' ? 'is-them' : 'is-note'}`}>
-          {SAY_KINDS.find((k) => k.k === sayKind)!.who}
-        </p>
+      </div>
+      <div className="mx-rq-composer rqx-compose rqx-compose--rich">
         <div className="rqx-c-row">
           <textarea
+            ref={boxRef}
             className="mx-reply-in"
             rows={1}
-            placeholder={SAY_KINDS.find((k) => k.k === sayKind)!.placeholder}
+            placeholder={sayKind === 'reply' ? `Write to ${eventCtx.first}` : 'Add a comment'}
+            aria-label={sayKind === 'reply' ? `Reply to ${eventCtx.first}` : 'Add an internal note'}
             value={note}
+            readOnly={posting || sayGate.busy}
+            aria-busy={posting || sayGate.busy}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
@@ -603,25 +1331,42 @@ export default function RequestPage() {
               }
             }}
           />
-          <button
-            className="mx-rq-send"
-            type="button"
-            disabled={!note.trim() || posting}
-            aria-label={sayKind === 'reply' ? 'Send the reply' : 'Post it'}
-            onClick={() => void say()}
-          >
-            <S d='<path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7"/>' w={1.6} />
+          <button className="mx-rq-send" type="button" disabled={!note.trim() || posting || sayGate.busy} aria-label="Send" onClick={() => void say()}>
+            <I d={SEND} size={13} />
           </button>
         </div>
       </div>
       {activityError ? (
-        <p className="pb-empty mx-alt">The activity on this request could not be loaded.</p>
-      ) : activityLoading ? (
-        <p className="pb-empty mx-alt">Loading the activity…</p>
-      ) : events.length === 0 ? (
-        <p className="pb-empty mx-alt">Nothing has happened on this request yet.</p>
+        <p className="rqp-empty">The activity on this request could not be loaded.</p>
+      ) : activityLoading && !morePending ? (
+        <p className="rqp-empty">Loading the activity…</p>
+      ) : shownEvents.length === 0 ? (
+        <p className="rqp-empty">Nothing has happened on this request yet.</p>
       ) : (
-        <ActivityList events={events} />
+        <>
+          {/* Only shown when something IS older — the point of the control is that a
+              shortened thread stops looking like a complete one, so offering it when
+              there is nothing more to fetch would put the doubt back.
+
+              The press notes the row the reader is on before asking for more, and the
+              layout effect beside `kept` puts that row back where it was once the bigger
+              page is drawn (LB-107). The thread stays on screen meanwhile, so this button
+              is what says it is loading. */}
+          {(moreActivity || morePending) && (
+            <button
+              className="pb-btn"
+              type="button"
+              disabled={activityLoading}
+              onClick={() => {
+                anchorRef.current = captureAnchor(leftRef.current)
+                setActivityPages((p) => p + 1)
+              }}
+            >
+              {activityLoading ? 'Loading earlier activity…' : 'Show earlier activity'}
+            </button>
+          )}
+          <ActivityList events={shownEvents} ctx={eventCtx} />
+        </>
       )}
     </>
   )
@@ -630,14 +1375,15 @@ export default function RequestPage() {
     summary: (
       <>
         {r.ai_summary_intro && (
-          <section className="rqp-ai">
-            <button className="rqp-ai-h" type="button" aria-expanded={aiOpen} onClick={() => setAiOpen((o) => !o)}>
+          <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
+            <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
+              <span className="rqp-ai-star">{SPARK_ONE}</span>
               <span>AI Summary</span>
               <span className="rqp-ai-chev">
-                <S d={CHEV_D} />
+                <I d={DOWN} size={14} />
               </span>
             </button>
-            <div className="rqp-ai-body" hidden={!aiOpen}>
+            <div className="rqp-ai-body">
               <div className="rqp-ai-t">
                 <p className="rqp-ai-intro">{r.ai_summary_intro}</p>
                 <ul className="rqp-ai-pts">
@@ -652,58 +1398,52 @@ export default function RequestPage() {
           </section>
         )}
         {missingBlock}
-        {docsLoading ? (
-          <p className="pb-empty mx-alt">Loading the documents…</p>
-        ) : docs.length > 0 ? (
+        {recentDocs.length > 0 && (
           <section className="rqv rqv-recent">
             <div className="rqv-hrow">
               <h3 className="rqv-h">Recent Documents</h3>
               <button className="rqv-all" type="button" onClick={() => setTab('docs')}>
                 View all
                 <span>
-                  <S d={CHEV_R} />
+                  <I d={RIGHT} size={12} />
                 </span>
               </button>
             </div>
-            {docList(docs.slice(0, 3))}
+            {docList(recentDocs)}
+          </section>
+        )}
+        {activityError ? (
+          <p className="rqp-empty">The activity on this request could not be loaded.</p>
+        ) : events.length > 0 ? (
+          <section className="rqv rqv-recent">
+            <div className="rqv-hrow">
+              <h3 className="rqv-h">Recent Activity</h3>
+              <button className="rqv-all" type="button" onClick={() => setTab('activity')}>
+                View all
+                <span>
+                  <I d={RIGHT} size={12} />
+                </span>
+              </button>
+            </div>
+            <ActivityList events={events} ctx={eventCtx} recent />
           </section>
         ) : null}
-        <section className="rqv rqv-recent">
-          <div className="rqv-hrow">
-            <h3 className="rqv-h">Recent Activity</h3>
-            <button className="rqv-all" type="button" onClick={() => setTab('activity')}>
-              View all
-              <span>
-                <S d={CHEV_R} />
-              </span>
-            </button>
-          </div>
-          {activityError ? (
-            <p className="pb-empty mx-alt">The activity on this request could not be loaded.</p>
-          ) : activityLoading ? (
-            <p className="pb-empty mx-alt">Loading the activity…</p>
-          ) : events.length === 0 ? (
-            <p className="pb-empty mx-alt">Nothing has happened on this request yet.</p>
-          ) : (
-            <ActivityList events={events.slice(-4)} />
-          )}
-        </section>
       </>
     ),
     docs: (
       <>
         {docsLoading ? (
-          <p className="pb-empty mx-alt">Loading the documents…</p>
+          <p className="rqp-empty">Loading the documents…</p>
         ) : docs.length === 0 ? (
-          <p className="pb-empty mx-alt">No document has come in on this request yet.</p>
+          <p className="rqp-empty">No documents yet.</p>
         ) : (
           docList(docs)
         )}
-        <label className="rqp-addsh" aria-disabled={upload.isUploading || addingDoc}>
+        <label className="rqp-addsh rqp-addsh--drop" aria-disabled={upload.isUploading || addingDoc}>
           <span className="rqp-addsh-ic">
-            <S d={PLUS_D} />
+            <I d={PLUS} size={14} />
           </span>
-          {upload.isUploading ? 'Uploading…' : addingDoc ? 'Adding…' : 'Upload a document'}
+          <span>{upload.isUploading ? 'Uploading…' : addingDoc ? 'Adding…' : 'Upload a document'}</span>
           <input
             type="file"
             hidden
@@ -721,18 +1461,60 @@ export default function RequestPage() {
     ),
     details,
     team: (
-      <div className="rqp-people rqp-people--flat">
-        {teamNames.map((p) => (
-          <div key={p.name} className="rqp-pc">
-            <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
-            <span className="rqp-person-t">
-              <span className="rqp-pc-n">{p.name}</span>
-              <span className="rqp-pc-r">{p.role}</span>
-            </span>
-          </div>
-        ))}
-        {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
-      </div>
+      <>
+        <div className="rqp-people rqp-people--flat">
+          {teamNames.map((p) => (
+            <div key={p.name} className="rqp-pc">
+              <Face name={p.name} className="mx-ini pb-av rqp-pc-av" />
+              <span className="rqp-person-t">
+                <span className="rqp-pc-n">{p.name}</span>
+                <span className="rqp-pc-r">{p.role}</span>
+              </span>
+              <button
+                className="br-dots rqp-pc-dots"
+                type="button"
+                aria-label={`More for ${p.name}`}
+                disabled={teamPending || assigning || teamGate.busy}
+                onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'team', row: p })}
+              >
+                {DOTS}
+              </button>
+            </div>
+          ))}
+          {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
+        </div>
+        {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
+            that opens the mx-ap people card, one click to add. Not a failure when nobody
+            qualifies — most member rows carry no platform user id, the id the automation
+            takes — so the pill still opens and says that instead of listing nobody. */}
+        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending || teamGate.busy} onClick={addTeam.toggle}>
+          <span className="rqp-addsh-ic">
+            <I d={PLUS} size={14} />
+          </span>
+          <span>Add a stakeholder</span>
+        </button>
+        {addTeam.anchor && (
+          <PeopleMenu
+            anchor={addTeam.anchor}
+            onClose={addTeam.close}
+            label="Add a stakeholder"
+            search="Find someone…"
+            empty={
+              index.loading
+                ? 'Loading the team…'
+                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'
+            }
+            rows={teamCandidates.map((m) => {
+              const n = m.full_name || m.email || m.member_key
+              return { key: m.platform_user_id!, name: n, sub: m.title, face: <Face name={n} className="pb-av mx-ap-av" /> }
+            })}
+            onPick={(id) => {
+              const m = teamCandidates.find((c) => c.platform_user_id === id)
+              void changeTeam('add', id, { title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business' })
+            }}
+          />
+        )}
+      </>
     ),
     activity: activityBody,
   }
@@ -742,23 +1524,37 @@ export default function RequestPage() {
       <div className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}`}>
         <div className="rqp-left">
           <div className="br-panes rqp-panes">
-            <button className="br-pane rqp-doc-open" type="button" aria-label="Show the document" title="Show Document" onClick={() => setDocHidden(false)}>
+            <button className="br-pane rqp-doc-open" type="button" aria-label="Show document" title="Show document" onClick={() => setDocHidden(false)}>
               <span className="br-pane-ic">
-                <S d={FOLD_D} w={1.3} size={15} />
+                <I d={PAGE} size={16} />
               </span>
             </button>
           </div>
-          <div className="rqp-left-in">
+          <div
+            className="rqp-left-in"
+            ref={leftRef}
+            onScroll={(e) => {
+              const box = e.currentTarget
+              const t = tabsRef.current
+              if (!t) return
+              setStuck(t.getBoundingClientRect().top - box.getBoundingClientRect().top <= 0.5 && box.scrollTop > 0)
+            }}
+          >
             <div className="br-top">
               <button className="br-back" type="button" onClick={() => navigate('/intake')}>
                 <span className="br-back-a">
-                  <S d={BACK_D} w={1.6} size={15} />
+                  <I d={BACK} size={15} />
                 </span>
                 Intake
               </button>
               <div className="br-top-r">
                 <StatusButton r={r} index={index} className="rqp-stage" chev />
-                <button className="br-dots" type="button" aria-label="More" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'dots' })}>
+                {/* No "Ask Clavia" button here on purpose. The dock's ask bar below already
+                    reads "Ask about RQ-…", already collects the question, and is where a
+                    person looks for it — so LB-81 repointed THAT at the real agent instead
+                    of adding a second control beside this one. Two ask affordances a lawyer
+                    could not tell apart, one real and one simulated, is worse than either. */}
+                <button className="br-dots" type="button" aria-label="More actions" title="More Actions" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'dots' })}>
                   {DOTS}
                 </button>
               </div>
@@ -767,37 +1563,58 @@ export default function RequestPage() {
             <div className="br-meta rqp-meta">
               <span className="rqp-id">{r.request_key}</span>
               <span className="mt-sep">·</span>
-              <span className="rqp-from">From {submitter ?? 'someone in the business'}</span>
+              <span className="rqp-from">
+                From {submitter ?? 'someone in the business'}
+                {channel && (
+                  <>
+                    {' via '}
+                    <img className="rqp-via" src={channel.logo} alt="" />
+                    {channel.name}
+                  </>
+                )}
+              </span>
               <span className="mt-sep">·</span>
               <span className="rqp-due" title={dueSourceSaid(r.due_source)}>
                 Due <Due due={r.due} done={!isOpen(r)} />
               </span>
-              <span className="mt-sep">·</span>
-              <span className="rqp-from">{dueSourceSaid(r.due_source)}</span>
+              {r.waiting_on === 'requester' && isOpen(r) && (
+                <span className="rqp-wait-w">
+                  <span className="mt-sep">·</span>
+                  <span className="rqp-wait">Waiting on {eventCtx.first}</span>
+                </span>
+              )}
             </div>
             <div className="rqp-ctl">
               <AssigneeButton r={r} index={index} />
+              {/* Follow (LB-90). Beside the assignee because the two answer neighbouring
+                  questions — who owns this, and who is watching it. Renders nothing at all
+                  for a person with no platform user id to record, rather than a button that
+                  could only ever refuse. */}
+              <FollowButton r={r} index={index} />
             </div>
-            <div className="br-tabs" role="tablist">
+            <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
               {TABS.map(([k, label]) => (
                 <button key={k} className="br-tab" type="button" role="tab" data-k={k} aria-selected={tab === k} onClick={() => setTab(k)}>
                   {label}
                 </button>
               ))}
+              <span ref={inkRef} className="br-ink" aria-hidden="true" />
             </div>
             <div className="rqp-body" data-tab={tab}>
               {body[tab]}
             </div>
           </div>
-          <div className="rqp-dock">
+          <div className="rqp-dock" hidden={tab === 'activity'}>
             <div className="mt-ask rqp-ask-bar">
-              <span className="rqp-ask-ic">
-                <S d={PLUS_D} />
-              </span>
+              <span className="rqp-ask-ic">{SPARK_ONE}</span>
               <input
                 className="mt-ask-in"
+                type="text"
+                aria-label={`Ask about ${r.request_key}`}
                 placeholder={`Ask about ${r.request_key}`}
                 value={ask}
+                // fetch the chat screen's code while they type, so Enter opens it at once
+                onFocus={() => void import('@/clavia/assistant/AskAboutRequest')}
                 onChange={(e) => setAsk(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && askClavia()}
               />
@@ -877,15 +1694,92 @@ export default function RequestPage() {
       </div>
 
       {menu?.kind === 'doc' && (
-        <PopMenu anchor={menu.anchor} onClose={() => setMenu(null)} items={docs.map((d) => ({ label: `${shortTitle(d, cpName)} · v${d.versions.length}`, run: () => openDoc(d.id) }))} />
+        <ListFrom
+          anchor={menu.anchor}
+          label="Documents"
+          onClose={() => setMenu(null)}
+          rows={docs.map((d) => ({
+            key: d.id,
+            on: d.id === doc?.id,
+            lead: <Tile kind="file" ext={extOf(d.title)} />,
+            name: shortTitle(d, cpName),
+            sub: d.versions.length ? `v${d.versions.length} · ${pbWhen(d.versions[d.versions.length - 1]!.when)}` : undefined,
+            run: () => openDoc(d.id),
+          }))}
+        />
       )}
       {menu?.kind === 'ver' && doc && (
+        <ListFrom
+          anchor={menu.anchor}
+          label="Versions"
+          onClose={() => setMenu(null)}
+          rows={doc.versions
+            .map((v, i) => ({
+              key: String(i),
+              on: i === at,
+              lead: <span className="rqp-ver-v">v{i + 1}</span>,
+              name: `${v.name}${i === latestI ? ' · Latest' : ''}`,
+              sub: `${pbWhen(v.when)} · ${v.by}`,
+              run: () => setVi(i === latestI ? null : i),
+            }))
+            .reverse()}
+        />
+      )}
+      {menu?.kind === 'team' && menu.row && (
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
-          items={doc.versions
-            .map((v, i) => ({ label: `v${i + 1} · ${v.name} · ${v.by}, ${pbWhen(v.when)}`, run: () => setVi(i === latestI ? null : i) }))
-            .reverse()}
+          items={[teamRemove(menu.row)]}
+        />
+      )}
+      {menu?.kind === 'docdots' && menu.d && (
+        <PopMenu
+          anchor={menu.anchor}
+          onClose={() => setMenu(null)}
+          items={(() => {
+            const d = menu.d
+            const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
+            return [
+              { label: 'Open in Word', img: word, disabled: !v, run: () => v && download(d, v) },
+              {
+                label: 'Download',
+                icon: 'download' as const,
+                disabled: !v,
+                run: () => v && download(d, v),
+              },
+              { rule: true },
+              // RENAME takes the anchor the menu was pressed from, because the menu itself is
+              // gone by the time the popover opens and `menu.anchor` would be a detached node.
+              {
+                label: 'Rename',
+                icon: 'rename' as const,
+                run: () => setRenameDoc({ d, anchor: menu.anchor }),
+              },
+              // TWO ITEMS, not one. `whose` decides the version's name on the automation side,
+              // so "upload a new version" alone would have to guess whose paper it is.
+              {
+                label: 'Upload Their Markup',
+                icon: 'files' as const,
+                run: () => {
+                  newVersionFor.current = { d, whose: 'theirs' }
+                  newVersionInput.current?.click()
+                },
+              },
+              {
+                label: 'Upload Our Revision',
+                icon: 'files' as const,
+                run: () => {
+                  newVersionFor.current = { d, whose: 'ours' }
+                  newVersionInput.current?.click()
+                },
+              },
+              { rule: true },
+              // NO CONFIRMATION, deliberately: the delete is reversible and the toast carries
+              // the Undo. A dialog here would make an undoable act look like the request
+              // delete, which is permanent.
+              { label: 'Delete', icon: 'trash' as const, danger: true, run: () => void doDeleteDoc(d) },
+            ]
+          })()}
         />
       )}
       {menu?.kind === 'dots' && (
@@ -893,11 +1787,99 @@ export default function RequestPage() {
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
           items={[
-            { label: 'Open requester view', run: () => navigate(`/intake/${r.request_key}/requester`) },
-            { label: 'Copy link', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied.')) },
+            { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`) },
+            // Re-route (LB-87). Nothing could re-route a request before this. The label
+            // says "again" because the automation refuses a triaged request unless the
+            // caller asks on purpose, and this control is that asking.
+            //
+            // NO PENDING LABEL HERE, deliberately: the menu closes on select, so a
+            // "Running…" label would never be on screen to read. The toast is the
+            // feedback, and `reroute` guards on `routing` so a second click cannot start a
+            // second run.
+            { label: 'Run the Routing Rules Again', icon: 'retry', run: () => void reroute() },
+            { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },
+            // DELETE (legal-request.delete.t.menu-item). Offered only to a lawyer or a legal
+            // admin — `q.obj-lb-request-delete-who-may` is still open and recommends admins
+            // only, so this is the WIDER of the two readings and may have to narrow; the
+            // automation refuses independently, so the gate here is about not showing a
+            // control that would only refuse, never the boundary itself.
+            //
+            // Below a rule and marked `danger`, so it does not sit flush against Copy Link.
+            // It opens the dialog; it never deletes. `t.no-warning` requires the warning to
+            // name the thread and the requester's replies, which a bare "Delete Request"
+            // does not — that text is in the dialog, not here.
+            ...(mayDelete
+              ? ([{ rule: true }, { label: 'Delete Request', icon: 'trash', danger: true, run: () => setConfirmDelete(true) }] as MenuEntry[])
+              : []),
           ]}
         />
       )}
+
+      {/* THE ONLY THING BETWEEN A PRESS AND PERMANENT LOSS. There is no undo: the delete takes
+          the request, every line of its thread, every document with all its versions and every
+          comment, and `dec.2026-10-28.delete-is-a-hard-delete` is a one-way door.
+
+          `legal-request.delete.t.no-warning` is explicit that a bare "Delete Request" is not
+          enough — the words must say that the thread AND the replies the person who asked can
+          read go with it. That is why the requester is named here rather than described: the
+          person pressing this is deleting someone else's correspondence, and the sentence is
+          only true to them if it says whose.
+
+          The buttons are verb phrases, as the house pattern has them (StatusButton's
+          backwards-move dialog), so neither reads as the safe default by position alone. */}
+      {/* ONE file input for every document row, clicked through a ref. One per row would grow
+          with the list and they would all be identical; the row is carried in
+          `newVersionFor` instead, set by the menu item just before the click. */}
+      <input
+        ref={newVersionInput}
+        type="file"
+        hidden
+        accept=".docx,.doc,.pdf,.rtf,.txt,.odt"
+        onChange={(e) => {
+          const picked = [...(e.target.files ?? [])]
+          e.target.value = ''
+          void addNewVersion(picked)
+        }}
+      />
+
+      {renameDoc && (
+        <TextMenu
+          anchor={renameDoc.anchor}
+          value={renameDoc.d.title ?? ''}
+          label="Document name"
+          placeholder="What this document is called"
+          busy={changingDoc || docGate.busy}
+          onClose={() => setRenameDoc(null)}
+          onSave={(title) => void doRename(renameDoc.d, title)}
+        />
+      )}
+
+      <AlertDialog open={confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(false)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {r.request_key} for good?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This takes the request away permanently, with its whole thread — including the
+              messages and replies {submitter ?? 'the person who asked'} can read — and every
+              document on it with all its versions. It cannot be undone.
+              {docs.length > 0 && ` ${plural(docs.length, 'document')} will go.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep this request</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting || deleteGate.busy}
+              onClick={() => {
+                const target = { id: r.id, key: r.request_key }
+                setConfirmDelete(false)
+                void runDelete(target)
+              }}
+            >
+              Delete it for good
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

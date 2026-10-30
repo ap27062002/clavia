@@ -72,7 +72,9 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 7. Other cases
 
+- **changed-while-open**: n/a, the width belongs to the frame, not to the record in it. The frame's second writer — a turn in the conversation putting the version back to the latest, canvas.set-version.r.the-chat-puts-it-back-to-the-latest — redraws the content at the same width, and nothing that changes the playbook or the draft under the open frame touches the width at all.
 - **copy**: n/a, a canvas is never copied. The width is carried to the next canvas anyway, which is canvas.r.the-width-and-the-hidden-clause-list-outlive-it and is not a copy of anything.
+- **input-while-busy**: n/a, the drag writes one browser store and calls nothing, so it has no call of its own to be busy during. A playbook-editor save in flight in the panel neither blocks the drag nor is touched by it, because the width lives outside the record being saved.
 - **outside**: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends](../part-1-chat/canvas/set-width.md). Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; a canvas she opens in another conversation afterwards opens at that same width.
 - **same-time**: n/a, one pointer, one browser, one value. Nothing else writes the width, and nothing outside this browser can see it.
 - **time**: n/a, the width is kept the moment the drag ends, and nothing about it is timed.
@@ -84,10 +86,12 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 9. Rules on other pages that decide part of this
 
+- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - [canvas.r.the-width-and-the-hidden-clause-list-outlive-it](../part-1-chat/canvas/00-about.md) · Closing a canvas puts back what is open and nothing else (today).
 
 ## 10. Open questions on the way
 
+- [q.canvas-playbook-panel-and-the-chat-read-two-stores](../part-1-chat/canvas/00-about.md) (two-way door, answered): On a playbook conversation the canvas is wired to the real records — every clause edit is saved to the stored clause table, and publish, archive and restore call real runs — while the turn in the conversation beside it changes the prototype's seeded playbook store and then puts the canvas back to the latest version. The two halves of one screen read two different databases, and the half that says it made a version is the half that cannot have. This is filed for the developers; what the book needs is which side the product is. Which store is the playbook conversation meant to change? If no answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show.
 - [q.canvas-the-resize-line-answers-no-key](../part-1-chat/canvas/set-width.md) (two-way door, answered): The line between the conversation and the canvas is given a focus stop and is announced as a separator for resizing the canvas, and the only handler on it answers a pointer going down. So a person working without a pointer is told the canvas can be resized and has no way to resize it. What should the keyboard do with it? If no answer: the arrow keys move the line by a step and Home and End take it to each limit, which is what the separator role it already claims promises.
 
 See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

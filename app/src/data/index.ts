@@ -50,6 +50,7 @@ export * from './bindings'
 export type {
   ArchivePlaybookInput,
   CompleteReviewInput,
+  CreateCopilotCaseInput,
   DecideClauseInput,
   DuplicatePlaybookInput,
   ImportPlaybooksFromEbInput,
@@ -79,6 +80,11 @@ export type {
 // line after a component's `await` can be trusted — a refused publish or a downgraded
 // delete comes back as a 200 otherwise. `failureMessage` / `failureResult` read a throw.
 export * from './callable'
+// Opening a copilot conversation ourselves (LB-81), so the Clavia Intake agent can be
+// asked about ONE existing request. The odd wrapper out: it calls a PLATFORM automation
+// (`create_case_automation`) with no dataSource behind it, because that is how the
+// platform's own copilot calls it — see the file header for why `./callable` does not fit.
+export * from './copilotCase'
 // The playbook automations, one wrapper each.
 export * from './playbookActions'
 // The stored records, one wrapper per object.
@@ -96,6 +102,7 @@ export * from './intakeActions'
 // through an adapter into the screens' row shapes), the intake settings, routing rules and
 // connectors — one named read per wrapper, plus the code→label maps the screens show.
 export * from './intakeRecords'
+export * from './signedInUser'
 // Contracts and their review clauses (LB-40) — the contract, its documents, text and own
 // activity, and the review clauses by (contract, n). Reads only; writes go through
 // ./reviewActions.

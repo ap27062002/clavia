@@ -35,9 +35,10 @@ Read `status: removed` on this page as **this is not how Intake moves a status n
 record of the run that used to, kept because nine of the rules below carry PM rulings the move did
 not unmake. A reader who finds the automation in the repo has found what this page describes. What
 moves a status now is `legal-activity.legal-intake-update-field`, under
-chg.2026-10-29.intake-moves-to-legal-objects.
+chg.2026-10-29.intake-moves-to-legal-objects, and all nine of those PM rulings are carried onto that
+page under new ids, so nothing below is the only copy of a decision.
 
-Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed or Reopen on a list row. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
+Somebody in legal picks a status from the menu on a request, or chooses Mark as Completed on a list row. Reopen was a fifth start when this page was written; LB-100 took it off the row menu, which is what q.obj-lb-request-reopen-a-done-request asked for. Two of the five controls that start it are targets with no code yet: Mark as Completed on the request menu, which is a shortcut to a move the app already makes, and Cancelled on the status menu, which needs a stored value the record does not have. One automation checks the move against the allowed moves and against the request's own stage ladder, writes the status, the stage and the stage index, sets or clears which side the work is waiting on, stamps or clears the completion time, and puts one entry on the activity thread.
 
 ## 2. Rules
 
@@ -108,7 +109,7 @@ ears: event
 uses: [obj-lb-request.f.status, obj-lb-request.f.handling]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.clavia-moves-it-to-in-progress]
@@ -126,7 +127,7 @@ ears: state
 uses: [obj-lb-request.f.status, obj-lb-request.f.handling, obj-lb-request.f.assignee]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.the-assignee-moves-it-herself]
@@ -144,7 +145,7 @@ ears: complex
 uses: [obj-lb-request.f.status, obj-lb-request.c.status-move-allowed]
 cases: [same-time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.second-mover-is-refused]
@@ -162,7 +163,7 @@ ears: event
 uses: [obj-lb-request.f.stage, obj-lb-request.f.stage-index, obj-lb-request.c.stage-in-ladder]
 cases: []
 states: [obj-lb-request.s.stage-signed]
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-is-final-once-guarded]
@@ -180,7 +181,7 @@ ears: event
 uses: [obj-lb-request.f.stage, obj-lb-request.f.status]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.a-step-back-is-warned]
@@ -206,7 +207,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "newIndex = (ladder.indexOf(wantStage)) as Long"
-  - fe:clavia/intake/common.tsx:161 "const move = async (r: RequestRow, status: RequestStatus)"
+  - fe:clavia/intake/common.tsx:193 "const move = async (r: RequestRow, status: RequestStatus)"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.needs-something-to-change · A call that would change nothing writes nothing
@@ -257,7 +258,7 @@ ears: unwanted
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.a-side-on-a-new-request-is-refused]
@@ -282,7 +283,7 @@ examples: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-reques
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantWaiting.isEmpty()) {"
-  - fe:clavia/intake/RequesterPortal.tsx:91 "waiting_on === 'requester'"
+  - fe:clavia/intake/RequesterPortal.tsx:156 "waiting_on === 'requester'"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two entries, the move and the side let go
@@ -294,7 +295,7 @@ ears: event
 uses: [obj-lb-request.f.waiting-on, obj-lb-request.f.status]
 cases: []
 states: [obj-lb-request.s.waiting-for-legal]
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.two-entries-on-leaving-waiting]
@@ -352,7 +353,7 @@ ears: unwanted
 uses: [obj-lb-request.f.completed-at, obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-never-cleared]
@@ -372,7 +373,7 @@ ears: complex
 uses: [obj-lb-request.f.status, obj-lb-request.c.status-move-allowed]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.cancel-today-is-refused]
@@ -684,14 +685,16 @@ None: this action writes fields of the request itself and an entry on its activi
 | obj-lb-request.lb-intake-change-status.k.outside | outside | obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request |
 | obj-lb-request.lb-intake-change-status.k.who-may | who-may | obj-lb-request.r.who-may |
 | obj-lb-request.lb-intake-change-status.k.time | time | obj-lb-request.lb-intake-change-status.x.finish-time-stamped |
+| obj-lb-request.lb-intake-change-status.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.lb-intake-change-status.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.lb-intake-change-status.t.reopen | screen.intake-list.row-reopen | Reopen | the item is offered on every request that is not open, and Done is the end of the allowed moves, so pressing it on a Done request can only ever end in a refusal; q.obj-lb-request-reopen-a-done-request settled that the item comes off the row menu rather than the move being opened up | obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed | no |
+| obj-lb-request.lb-intake-change-status.t.reopen | screen.intake-list.row-reopen | Reopen | the finding this row carried was that the item was offered on every request that is not open, including a cancelled one, while Done is the end of the allowed moves, so pressing it could only ever end in a refusal. It has been acted on: q.obj-lb-request-reopen-a-done-request settled that the item comes off the row menu rather than the move being opened up, and LB-100 took it off, so a closed row's menu now offers only Open. There is no such control left to match | obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed | no |
 | obj-lb-request.lb-intake-change-status.t.status-menu | screen.intake-list.status-option | New, In progress, Waiting, Done | the menu offers all four whatever the request stands at, and three of the four are refused from Done, so the menu offers moves that cannot be made | obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed | no |
 | obj-lb-request.lb-intake-change-status.t.waiting-side | screen.intake-list.status-option | Waiting | the menu never asks which side the work is waiting on, so a move to Waiting from a screen leaves the stored side as it was | obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side | no |
-| obj-lb-request.lb-intake-change-status.t.cancelled | screen.request-page.status-option-cancelled | Cancelled | a target: no such item exists on the menu today, and the stored statuses hold no cancelled value for it to write, which q.obj-lb-request-cancelled-stored settled is to be added | obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target | no |
+| obj-lb-request.lb-intake-change-status.t.cancelled | screen.request-page.status-option-cancelled | Cancelled | was a target: this record's stored statuses hold no cancelled value, which q.obj-lb-request-cancelled-stored settled is to be added, and nothing added it here. The item itself is no longer missing — the status menu now offers Cancelled against the live record, so what it writes and what refuses it are settled on legal-activity.legal-intake-update-field | obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target | no |
 
 ## 8. Open questions
 

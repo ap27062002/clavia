@@ -37,6 +37,9 @@ in particular: this run never resolved who was calling it, which was an open hol
 it was stranded, because the control that reached it is no longer on any screen. Which is a different
 claim from "fixed", and the difference is why this page is kept.
 
+What works out what a request still lacks now is legal-request.legal-intake-update-draft, as the
+assistant fills a draft, and no button checks again.
+
 Each request type has its own checklist of details legal must have before the work starts, kept in the workspace's settings. This run reads that checklist, tests the request against the ones it knows how to test, and stores the labels it still does not have. The create automation calls it once; a lawyer calls it again from the request menu or from Check again beside "What legal still needs".
 
 ## 2. Rules
@@ -59,7 +62,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
-  - fe:clavia/intake/RequestPage.tsx:553 "<li key={label}>{label}</li>"
+  - fe:clavia/intake/RequestPage.tsx:1191 "<li key={label}>{label}</li>"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:774 "Store the missing details on the request"
 ```
 
@@ -129,7 +132,7 @@ ears: unwanted
 uses: [obj-lb-request.f.missing-details]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.a-check-that-checked-nothing]
@@ -301,6 +304,8 @@ None: this run records what legal is waiting for in words, and never writes whic
 | obj-lb-request.lb-intake-check-details.k.outside | outside | obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose |
 | obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others |
 | obj-lb-request.lb-intake-check-details.k.time | time | obj-lb-request.lb-intake-check-details.x.when-it-is-needed |
+| obj-lb-request.lb-intake-check-details.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.lb-intake-check-details.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

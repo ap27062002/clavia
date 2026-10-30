@@ -113,6 +113,8 @@ proof: none
 | project.archive.k.outside | outside | project.archive.x.reminder-cancelled |
 | project.archive.k.who-may | who-may | project.r.who-may |
 | project.archive.k.time | time | n/a: the archive takes effect at once |
+| project.archive.k.changed-while-open | changed-while-open | n/a: the project list reloads the row after any write, and the row has no edits to lose |
+| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

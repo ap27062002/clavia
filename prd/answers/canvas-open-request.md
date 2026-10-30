@@ -26,6 +26,11 @@ together. Nobody clicks it the first time: a conversation whose id begins with `
 own draft as the page draws, so the request is beside the chat from before the first turn. What the
 panel then draws — the request's name, its fields as they fill in, and Submit — is part-4-requests'.
 
+**Nothing can reach this today.** The only maker of an `rq-ses-` handle lost its caller in LB-99, so
+the rules below describe a panel that is built, dispatched to and unreachable
+(feat.chat-flows.scope.the-intake-flow-has-no-door). The page stays, because the code and the
+dispatch are untouched and a caller is expected back; what is gone is the door in front of it.
+
 (from [part-1-chat/canvas/open-request.md](../part-1-chat/canvas/open-request.md))
 
 ## 2. Rules it follows
@@ -33,7 +38,7 @@ panel then draws — the request's name, its fields as they fill in, and Submit 
 #### canvas.open-request.r.a-request-conversation-opens-its-own-draft · A request's conversation puts the request beside itself, with nobody clicking anything
 **When** a conversation whose id begins with `rq-ses-` is drawn, **the system shall** open the draft named by the rest of that id in the canvas for the conversation's own address, so the request is beside the conversation from before the first turn and the person sees what is being filled in as they talk.
 - Status: today.
-- Example canvas.open-request.x.a-request-conversation-opens-its-own-draft: Given Ana chooses Submit with AI on the Intake list, which makes draft D1 and a conversation `rq-ses-D1`. When the conversation opens. Then D1 is in the canvas beside the conversation before Ana has typed anything; nothing Ana clicked opened it: the conversation's own id is what chose the draft.
+- Example canvas.open-request.x.a-request-conversation-opens-its-own-draft: Given draft D1 exists with a conversation `rq-ses-D1` against it, which only the maker LB-99 left with no caller can produce (feat.chat-flows.scope.the-intake-flow-has-no-door). When the conversation opens. Then D1 is in the canvas beside the conversation before Ana has typed anything; nothing Ana clicked opened it: the conversation's own id is what chose the draft.
 
 #### canvas.open-request.r.never-full-screen-and-never-from-a-list · A request canvas always opens beside the conversation, never over it
 **When** a request draft is opened in the canvas, **the system shall** put it beside the conversation and never over it, and **shall** mark it as not having come from a list — so a canvas that was full screen before is beside the conversation afterwards, and Close goes nowhere but away.
@@ -74,8 +79,10 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
+- **changed-while-open**: n/a, a request draft lives in a browser store with no persist and one writer per visit, the intake flow in the conversation beside it, and the frame keeps only the handle (canvas.r.the-frame-never-checks-what-it-points-at) — so there is no second writer anywhere outside this page that could change the draft under an open canvas, and no stored row for one to change. This is where the request canvas parts company with the playbook canvas beside it, whose panel hands a real record to a real editor (canvas.open-playbook.k.changed-while-open). Nothing can start this action at all since LB-99, which is feat.chat-flows.scope.the-intake-flow-has-no-door.
 - **copy**: n/a, a canvas is never copied, and a draft is never copied either; nothing writes a second draft from an existing one.
-- **outside**: [canvas.open-request.x.a-request-conversation-opens-its-own-draft](../part-1-chat/canvas/open-request.md). Given Ana chooses Submit with AI on the Intake list, which makes draft D1 and a conversation `rq-ses-D1`. When the conversation opens. Then D1 is in the canvas beside the conversation before Ana has typed anything; nothing Ana clicked opened it: the conversation's own id is what chose the draft.
+- **input-while-busy**: n/a, nothing leaves the browser on either side of this one. The request panel imports two zustand stores and no data hook (`fe:clavia/intake/RequestArtifact.tsx:21 "const st = useDraftStore((s) => s.drafts[draftId])"`), the open itself is one write of the frame, and the conversation it sits beside calls no model (`fe:clavia/chat/chatStore.ts:18 "There is no model behind this"`) — so there is no call to be busy during. What a person does while a turn is playing out on its display timer is the conversation's, under chat-thread.ask.r.one-typed-message-at-a-time.
+- **outside**: [canvas.open-request.x.a-request-conversation-opens-its-own-draft](../part-1-chat/canvas/open-request.md). Given draft D1 exists with a conversation `rq-ses-D1` against it, which only the maker LB-99 left with no caller can produce (feat.chat-flows.scope.the-intake-flow-has-no-door). When the conversation opens. Then D1 is in the canvas beside the conversation before Ana has typed anything; nothing Ana clicked opened it: the conversation's own id is what chose the draft.
 - **same-time**: [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
 - **time**: n/a, the canvas opens as the page draws and nothing about it is timed.
 - **who-may**: [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
@@ -87,6 +94,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 ## 9. Rules on other pages that decide part of this
 
 - [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) · The frame keeps a handle, not a record (today).
+- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (today).
 - [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
 - [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · Nothing checks who may open a canvas (today).
 

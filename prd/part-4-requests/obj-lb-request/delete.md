@@ -12,7 +12,7 @@ touches: [obj-lb-request-activity.l.request]
 writes_fields: []
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -23,7 +23,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A target. The walkthrough offered Delete on a list row and Delete Request on the request menu. Nothing in the live app deletes, archives or cancels a request: the row menu holds Open and one status item, the request menu holds four items and none of them is a delete, and no automation removes a request row.
+**Superseded: not what Intake does now.** Read that as a statement about who calls what, not about what is on disk: grep for `OBJ_lb_request` and you will find it, at the version every row here quotes. The delete target has moved to legal-request.delete. This copy, written against `OBJ_lb_request`, is kept and marked removed; its three decided rules are carried there with new ids, and that page, not this one, is where the delete is described as it now works.
+
+When this page was written there was no delete anywhere in the app: the walkthrough offered Delete on a list row and Delete Request on the request menu, but the row menu held Open and one status item, the request menu held four items and none of them was a delete, and no automation removed a request row. That is no longer the state of the app — a hard delete now ships against the live record.
 
 dec.2026-10-28.delete-is-a-hard-delete settles what Delete does: everything under the request goes for good
 in the same run, a contract opened from it blocks the delete instead of being cascaded into, and the number
@@ -52,7 +54,7 @@ ears: event
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.delete-is-a-hard-delete
 questions: []
 examples: [obj-lb-request.delete.x.thread-goes-too]
@@ -71,7 +73,7 @@ ears: event
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.delete-is-a-hard-delete
 questions: []
 examples: [obj-lb-request.delete.x.documents-go-too]
@@ -85,7 +87,7 @@ sources:
 ```
 
 #### obj-lb-request.delete.r.only-an-admin-deletes · Only a legal admin may delete a request
-**If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, and **shall** show the Delete control to nobody but a legal admin, so no other hand can reach it: a delete is permanent, nothing it takes is recoverable, and this is the only hand in the product that can destroy a record. No code settles it today, and the actor resolver this would have to extend reports a role without ever treating an admin differently from a lawyer.
+**If** the caller is not a legal admin, **then the system shall** refuse the delete and write nothing, and **shall** show the Delete control to nobody but a legal admin, so no other hand can reach it: a delete is permanent, nothing it takes is recoverable, and this is the only hand in the product that can destroy a record. The shipped delete lets a lawyer through as well as an admin, so it does not yet meet this rule, and the actor resolver it would have to extend reports a role without ever treating an admin differently from a lawyer. The rule as the PM settled it is carried to legal-request.delete, which is where that narrowing has to land.
 
 ```rule
 id: obj-lb-request.delete.r.only-an-admin-deletes
@@ -112,7 +114,7 @@ ears: event
 uses: [obj-lb-request.f.request-key]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.delete-is-a-hard-delete
 questions: []
 examples: [obj-lb-request.delete.x.number-not-handed-out-again]
@@ -189,7 +191,7 @@ proof: none
 ```
 
 ## 4. Ripple
-One row, for the one link into a request whose holder has a thing page in this book. The documents, their versions and a contract opened from the request are answered by obj-lb-request.delete.r.takes-the-documents-and-the-contract instead, because their holders have no link row here for a ripple row to name. The documents, their versions and a contract opened from the request are answered by obj-lb-request.delete.r.takes-the-documents-and-the-contract instead, because their holders have no link row here for a ripple row to name.
+One row, for the one link into a request whose holder has a thing page in this book. The documents, their versions and a contract opened from the request are answered by obj-lb-request.delete.r.takes-the-documents-and-the-contract instead, because their holders have no link row here for a ripple row to name.
 
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -206,13 +208,14 @@ None: a delete takes the request away, so nobody is left part way through it. Th
 | obj-lb-request.delete.k.outside | outside | obj-lb-request.delete.x.thread-goes-too |
 | obj-lb-request.delete.k.who-may | who-may | obj-lb-request.delete.r.only-an-admin-deletes |
 | obj-lb-request.delete.k.time | time | obj-lb-request.delete.r.takes-the-thread |
+| obj-lb-request.delete.k.input-while-busy | input-while-busy | n/a: nothing ever called a delete against this record, so there was never anything to press while a call runs; this page is ours: no-code-yet. The shipped Delete and what it does while it runs belong to legal-request.delete |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.delete.t.row-item | screen.intake-list.row-delete | Delete | a target: the row menu holds Open and one status item today, and no delete; dec.2026-10-28.delete-is-a-hard-delete is what the item would have to do, and the PM confirmed on 2026-10-29 that it stands | obj-lb-request.delete.r.takes-the-thread | no |
-| obj-lb-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | a target: the request menu holds two items today — open the requester's view of it, and copy a link to it — and no delete; dec.2026-10-28.delete-is-a-hard-delete is what the item would have to do, and the PM confirmed on 2026-10-29 that it stands | obj-lb-request.delete.r.takes-the-thread | no |
-| obj-lb-request.delete.t.no-warning | screen.request-page.more-delete | Delete Request | a target: no such item exists on the screen, so no wording is settled, and whatever is written must say that the thread and the replies the person who asked can read go with it, which a bare Delete Request does not. The only delete in the code is a flag the list stops showing, which the same run can turn back off, so it warrants no warning and is not the permanent removal dec.2026-10-28.delete-is-a-hard-delete settles; the PM confirmed on 2026-10-29 that the decision stands and the code is the gap, which obj-lb-request.delete.r.takes-the-thread carries | obj-lb-request.delete.r.takes-the-thread | no |
+| obj-lb-request.delete.t.row-item | screen.intake-list.row-delete | Delete | was a target when this page was written, and is a target no longer: both delete controls now ship and both run the hard delete against the live record, so what they say is settled on legal-request.delete and not here | obj-lb-request.delete.r.takes-the-thread | no |
+| obj-lb-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | same: the item exists now, and the record it deletes is not this one | obj-lb-request.delete.r.takes-the-thread | no |
+| obj-lb-request.delete.t.no-warning | screen.request-page.more-delete | Delete Request | the finding this row carried was that nothing warned anybody, because the only delete in the code was a flag the list stopped showing and the same run could turn it back off. Both halves have since gone: the flag is no longer what Delete does, and the shipped control asks first. Whether the words it asks with name the thread and the requester's replies is settled on legal-request.delete | obj-lb-request.delete.r.takes-the-thread | no |
 
 ## 8. Open questions
 

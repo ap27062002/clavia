@@ -731,7 +731,7 @@ rules: [chat-thread.ask.r.the-intake-flow-renames-the-conversation]
 case: part-done
 states: []
 given:
-  - Roger started Submit with AI, so the conversation is called New request
+  - Roger is in a request conversation, so it is called New request; no control opens one today (feat.chat-flows.scope.the-intake-flow-has-no-door)
 when: Roger describes an NDA with Northwind and the turn works out a title for the draft
 then:
   - the conversation is called by the draft's title in the header and in the rail
@@ -761,6 +761,8 @@ chat-thread.l.draft, is written when the conversation is made and never again, s
 | chat-thread.ask.k.who-may | who-may | chat-thread.r.who-may |
 | chat-thread.ask.k.time | time | chat-thread.ask.r.the-pace-is-a-display-decision |
 | chat-thread.ask.k.part-done | part-done | chat-thread.ask.r.the-intake-flow-renames-the-conversation |
+| chat-thread.ask.k.changed-while-open | changed-while-open | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs |
+| chat-thread.ask.k.input-while-busy | input-while-busy | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs |
 
 A half-finished turn is worth naming even though every field this action writes is the
 conversation's own. The two flows reach further than that: a run of the intake flow renames the

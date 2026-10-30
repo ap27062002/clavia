@@ -1,7 +1,7 @@
 ---
 id: legal-template
 kind: thing
-title: Template
+title: Legal template
 part: part-3-templates
 features: [feat.templates-library]
 stored_as: legal_template
@@ -12,16 +12,18 @@ status: draft
 old_ids: []
 ---
 
-# Template
+# Legal template
 
 ## 1. What it is
-One approved piece of our own paper, kept as a body of paragraphs with named blanks in it. A blank is written `{{key}}` in a paragraph, and the template's own field list says what each blank is called and which fact about the request fills it.
+One approved piece of our own paper, kept as a body of paragraphs with named blanks in it. A blank is written `{{key}}` in a paragraph, and the template's own field list says what each blank is called and which fact about the request fills it. A request names the templates picked for it through `templateIds`, which is why this page exists in a book that does not yet write the Templates part.
 
 It is read in three places and written in none. `Legal Intake | Create Request` reads the live templates to find the standard one for a request's type, `Legal Document | Add` reads one by its key and turns it into a request's first draft, and `Legal Intake | List Templates` hands the live ones to a caller. No automation and no screen writes a template, and the Templates screens work on a list built into the browser instead of on this object; legal-template.conflict.screens-read-another-store is that split.
 
 This page opens `part-3-templates`, and with [feature-templates-library.md](../feature-templates-library.md) and [kinds-legal-template-kind.md](../kinds-legal-template-kind.md) it is the whole of the part. The part has no screens page and this thing has no action, so the feature beside it carries a boundary rather than a journey: its depth is open under q.templates-depth on [features.md](../../part-0-front/features.md).
 
 ## 2. Fields
+The store declares 9 fields, every one of them optional.
+
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | legal-template.f.key | key | `key` | text | no | no | n/a: it is this record's own key, not a pointer | the handle a request and an automation name a template by, like `mutual-nda`. It is the object's one unique key, and it is what `Legal Document \| Add` matches on when it is asked for a template's first draft | be:entities/ENTITY_TYPE/legal_template_0.json:39 "key" · be:entities/ENTITY_TYPE/legal_template_0.json:45 "uniqueKey" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_0.json:631 "properties_key" |
@@ -59,17 +61,17 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
-| legal-request.l.templates | [legal-request](../../part-4-requests/legal-request/00-about.md) | id only | n/a: nothing in Intake deletes a template, and a template goes out of use by its live flag rather than by being removed | n/a: templates have no archive; the live flag is what takes one out of use | n/a: templates are never merged |
+| legal-request.l.templates | [legal-request](../../part-4-requests/legal-request/00-about.md) | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-request). The answer and its rule live on the page in the last column.
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| legal-request.legal-intake-update-draft (Build the draft request behind a Submit with AI chat, a turn at a time) | legal-request.l.templates | keep | no template row is touched, read or checked; the keys the turn sends are stored as they come, and a key that names no template is stored just the same | legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported | [open](../../answers/legal-request-legal-intake-update-draft.md) |
-| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-for-counterparty | keep | the other side stays named as the one waited on after the status has left Waiting, so the requester's own view goes on telling them the other side owes the next move | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared | [open](../../answers/legal-activity-legal-intake-update-field.md) |
-| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-for-legal | keep | legal stays named as the side waited on after the status has left Waiting, for the same reason, and a later move into Waiting replaces it with the requester without saying so | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared | [open](../../answers/legal-activity-legal-intake-update-field.md) |
-| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-for-requester | clear | the person who asked stops being the one waited on the moment the status leaves Waiting, and is also made the one waited on whenever the status enters Waiting, whichever side was named before | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-request.legal-intake-update-draft (Make and fill the assistant's draft request in a chat) | legal-request.l.templates | keep | no template row is touched, read or checked; the keys the turn sends are stored as they come, and a key that names no template is stored just the same | legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported | [open](../../answers/legal-request-legal-intake-update-draft.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-legal | clear | a wait on legal is cleared when the status leaves Waiting, and a second line says legal is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting from another status, and taken out of it when the status leaves Waiting, with a second line saying so | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 
 <!-- made by build.py: end -->
 
@@ -77,7 +79,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 None: a condition is a test several rules share, and this page holds no rule, because no action in the inventory writes a template.
 
 ## 9. Always-true rules
-None: nothing in this app creates, changes or deletes a template, so there is no behaviour of this thing to write down. What the three readers do with a template belongs to their own actions: making a first draft from one is `Legal Document | Add`, which is a not-written row on [features.md](../../part-0-front/features.md) under [dec.2026-10-28.intake-documents-out](../../decisions/dec.2026-10-28.intake-documents-out.md), and picking a type's standard template is part of `Legal Intake | Create Request`, whose page is in part-9-settings.
+None: nothing in this app creates, changes or deletes a template, so there is no behaviour of this thing to write down. What the three readers do with a template belongs to their own actions: making a first draft from one is `Legal Document | Add`, which is a not-written row on [features.md](../../part-0-front/features.md) whose page is owed under [dec.2026-10-30.intake-documents-back-in](../../decisions/dec.2026-10-30.intake-documents-back-in.md), and picking a type's standard template is part of `Legal Intake | Create Request`, whose page is in part-9-settings.
 
 ## 10. Actions
 No action in the inventory writes this object, so every verb is `n/a`. The three automations that read a template are named where they matter above; a reader is not an action on the thing it reads.
@@ -97,7 +99,7 @@ No action in the inventory writes this object, so every verb is `n/a`. The three
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-template.history.platform-audit-only | n/a: no action in this book writes a template, so no action of this app's writes a history row about one | n/a: the object is marked auditable, so the platform keeps its own trail of writes to it, and this book defines no record of its own for a template's history. Nothing in the app writes a template, so that trail has nothing in it from this app | n/a: nothing in this app writes a template, so no field of one is copied anywhere | n/a: a template names no person and no other record, so no name on it could become unreadable | n/a: whatever the platform keeps is kept on the platform's own terms, which this book does not set | be:entities/ENTITY_TYPE/legal_template_0.json:186 "auditable" |
+| legal-template.history.none | n/a: no action in this book writes a template, so no action of this app's writes a history row about one | n/a: the object is marked auditable, so the platform keeps its own trail of writes to it, and this book defines no record of its own for a template's history. Nothing in the app writes a template, so that trail has nothing in it from this app | n/a: nothing in this app writes a template, so no field of one is copied anywhere | n/a: a template names no person and no other record, so no name on it could become unreadable | n/a: whatever the platform keeps is kept on the platform's own terms, which this book does not set | be:entities/ENTITY_TYPE/legal_template_0.json:186 "auditable" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |

@@ -44,13 +44,21 @@ import type {
   LegalAddNoteInput,
   LegalCreateRequestInput,
   LegalDocumentAddInput,
+  LegalDeleteRequestResult,
+  LegalDocumentChangeInput,
+  LegalDocumentChangeResult,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
   IMPORT_PLAYBOOKS_FROM_EB,
   LEGAL_ADD_NOTE,
-  LEGAL_CREATE_REQUEST,
+  LEGAL_CHANGE_DEAL_TEAM,
+  LEGAL_CHECK_DETAILS,
+  LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
+  LEGAL_DELETE_REQUEST,
+  LEGAL_DOCUMENT_CHANGE,
+  LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
@@ -65,24 +73,6 @@ function only(values: Record<string, unknown>) {
 }
 
 // ─── Legal Intake | Create Request ───────────────────────────────────────────
-
-/**
- * What the screen decided by Settings › Routing rules (OBJ_lb_routing_rule) and hands to
- * Create Request. With `rule` set, the automation takes this as given and does not route
- * the request by its own rules — so a "nothing fits" answer still carries a rule name.
- */
-export interface LegalRoute {
-  rule: string
-  /** the person who has it, by NAME — the automation stores `assigneeName` */
-  assigneeName?: string
-  handling: 'ai' | 'ai_then_lawyer' | 'lawyer'
-  /** working days; absent means the settings' `defaultDueIn` */
-  dueIn?: number
-  /** the activity line that explains the routing */
-  say?: string
-  /** true when no rule fitted */
-  fell?: boolean
-}
 
 /** A file as Legal automations take it: the platform file descriptor of an upload. */
 export interface LegalFile {
@@ -106,6 +96,26 @@ export interface CreateRequestResult {
   warnings?: string[]
   error?: string
   request?: Record<string, unknown>
+  /**
+   * How the server routed it (LB-113): `Legal Intake | Route Request`'s own answer. The
+   * gated wrapper runs it on every submission, after the row exists, so the screen no longer
+   * decides or sends a route. `fell: true` with `ruleName` "No routing rule fits" is a real
+   * outcome, not a failure.
+   */
+  route?: RouteRequestResult
+  /**
+   * Present only on a submission that broke part way (LB-93): what the run took back — the
+   * request it made (or the draft it put back), its thread lines, its documents, and
+   * whether its number was given back. `error` then says the submission failed.
+   */
+  undo?: {
+    requestId?: string
+    number?: string
+    request?: 'deleted' | 'restored' | 'not found'
+    activities?: number
+    documents?: number
+    numberReleased?: boolean
+  }
 }
 
 /**
@@ -125,7 +135,33 @@ type CreateRequestParams = Omit<LegalCreateRequestInput, 'type' | 'source'> & {
 }
 
 /**
- * Submit a new request through Legal Intake | Create Request.
+ * Submit a new request.
+ *
+ * THIS CALLS THE GATED WRAPPER, NOT `Legal Intake | Create Request` (LB-108).
+ * `Legal Intake | Create Request (gated)` (`6ae307518ca2527ac1dab5bb`) resolves the signed-in
+ * member, refuses a caller with no member row, and only then calls the real Create Request
+ * with every parameter forwarded untouched.
+ *
+ * Why a wrapper and not a gate inside the automation: `Legal Intake | Create Request` is
+ * `not-round-trippable` — `open_workflow` refuses it over
+ * `variable_by_unifyapps_create_variables`, so its 35 nodes cannot be read as code, and
+ * saving any reconstruction would destroy the parts that cannot be read. The wrapper was the
+ * only way to gate it without editing it. LB-108 tracks getting the gate inside, which is
+ * the real fix.
+ *
+ * The wrapper passes `id`, `number`, `documentCount`, `warnings`, `error` and `request`
+ * back, and refuses the same way Create Request does — with a non-empty `error` and no `ok`
+ * key — so the `if (result.error)` below reads both the wrapper's refusal and the inner
+ * automation's own.
+ *
+ * ROUTING IS THE SERVER'S (LB-113). No `route` is sent: the wrapper runs
+ * `Legal Intake | Route Request` on the new row and answers its result as `route`, so the
+ * form and every other caller get the same routing by Settings › Routing rules.
+ *
+ * A BROKEN RUN LEAVES NOTHING (LB-93). When a step fails after something is stored, the
+ * wrapper takes back what that run wrote and answers `error` ("The submission failed, so
+ * nothing was kept: …") with `undo` saying what it removed; that `error` throws below like
+ * any other refusal, so the screen tells the person it failed.
  *
  * `type` is the LABEL the legal object stores (`NDA`, `Contract review`); convert a code
  * with `requestTypeLabel` first. The submitter is the signed-in user. Files and templates
@@ -150,7 +186,6 @@ export function useCreateRequest() {
       address?: string
       dealName?: string
       urgent?: boolean
-      route?: LegalRoute
       /** submit this draft instead of making a new request */
       requestId?: string
     }) => {
@@ -169,16 +204,14 @@ export function useCreateRequest() {
         dealName: input.dealName,
         // boolean on the automation side — never String(b)
         urgent: input.urgent,
-        // an object on the automation side — never JSON.stringify'd
-        route: input.route,
         requestId: input.requestId,
       }
       const envelope = await mutateAsync({
         data: {
-          context: LEGAL_CREATE_REQUEST.context,
-          id: LEGAL_CREATE_REQUEST.id,
+          context: LEGAL_CREATE_REQUEST_GATED.context,
+          id: LEGAL_CREATE_REQUEST_GATED.id,
           inputs: {
-            ...LEGAL_CREATE_REQUEST.storedInputs,
+            ...LEGAL_CREATE_REQUEST_GATED.storedInputs,
             parameters: {
               __internals__: internals(),
               // `only` still drops the keys left undefined, so a stored `{{ }}` template
@@ -226,6 +259,11 @@ export interface UpdateFieldResult {
   ok?: boolean
   errors?: string[]
   request?: Record<string, unknown>
+  /** LB-95: what a move into Done masked (legal-request.r.names-stay-and-free-text-is-masked). */
+  masked?: { request?: number; lines?: number }
+  /** LB-95: set when the move into Done was written but the masking failed. `ok` stays true:
+   *  the move is kept and the masking can be run again (q.legal-request-mask-fails-half-way). */
+  maskError?: string
 }
 
 /**
@@ -268,6 +306,10 @@ export function useUpdateRequestField() {
       value: unknown
       name?: string
       force?: boolean
+      /** What the screen saw before this change (the stored status key, stage index or follower
+       *  list). Sent, the automation refuses when the stored value moved meanwhile, instead of
+       *  writing over it (LB-88 r.refuses-when-the-status-moved-under-it, LB-127). */
+      expected?: unknown
     }) => {
       const envelope = await mutateAsync({
         data: {
@@ -283,6 +325,7 @@ export function useUpdateRequestField() {
                 value: input.value,
                 name: input.name,
                 force: input.force,
+                expected: input.expected,
               }),
             },
           },
@@ -563,4 +606,359 @@ export function useImportPlaybooksFromEb() {
   )
 
   return { importFromEb, isPending, error, reset }
+}
+
+// ─── Legal Intake | Change Deal Team ─────────────────────────────────────────
+
+export interface ChangeDealTeamResult {
+  ok?: boolean
+  errors?: string[]
+  error?: string
+  request?: Record<string, unknown>
+}
+
+/**
+ * Add or remove a stakeholder on a request (LB-92).
+ *
+ * INCREMENTAL, unlike `followers`. This automation takes one person and an `op`, so there is
+ * no read-modify-write and no way for a caller to wipe the rest of the team — the opposite
+ * of `Update Field`'s whole-list `followers`. `dealTeam` is not in `LegalUpdateFieldName` at
+ * all; this is its only write path.
+ *
+ * `userId` is a PLATFORM user id, as the contract says ("The UnifyApps user to add or
+ * remove") — never an `OBJ_lb_member` row id or a member key. That is the whole constraint on
+ * the picker: a member row with no `platform_user_id` cannot be added, and 20 of the 24 rows
+ * on this tenant have none.
+ *
+ * `side` is left out on an add unless given: the automation's own default is `business`,
+ * which is right for a stakeholder named on a request.
+ */
+export function useChangeDealTeam() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const changeDealTeam = useCallback(
+    async (input: {
+      /** the legal_request row id */
+      id: string
+      /** the PLATFORM user id, never a member key */
+      userId: string
+      op: 'add' | 'remove'
+      /** what they do on this deal, e.g. Account Executive — `add` only */
+      title?: string
+      /** `add` only; the automation defaults to `business` */
+      side?: 'business' | 'legal'
+    }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_CHANGE_DEAL_TEAM.context,
+          id: LEGAL_CHANGE_DEAL_TEAM.id,
+          inputs: {
+            ...LEGAL_CHANGE_DEAL_TEAM.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({
+                id: input.id,
+                userId: input.userId,
+                op: input.op,
+                title: input.title,
+                side: input.side,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      // The same refusal shape as its siblings: `ok: false` on an HTTP 200. `errors` is
+      // read first and `error` kept as a fallback, since the contract was not read back
+      // for this one and the other Legal automations use both spellings.
+      const result = responseOf<ChangeDealTeamResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') ||
+            result.error ||
+            'The deal team could not be changed.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { changeDealTeam, isPending, error, reset }
+}
+
+// ─── Legal Intake | Check Details ────────────────────────────────────────────
+
+export interface CheckDetailsResult {
+  ok?: boolean
+  errors?: string[]
+  requestId?: string
+  type?: string
+  message?: string
+  /** the workspace's own labels for what is still missing, word for word */
+  missing?: string[]
+  checked?: string[]
+  /** labels this run has no test for — a lawyer must look at these */
+  notChecked?: string[]
+  ready?: boolean
+  /** true when the run could test nothing, so the stored list was LEFT ALONE */
+  checkedNothing?: boolean
+  /** true when this run wrote its result onto the request */
+  stored?: boolean
+  }
+
+/**
+ * Check which required details are still missing (LB-86).
+ *
+ * `checkedNothing` IS THE FIELD THAT MATTERS, and a caller that ignores it reports the
+ * opposite of the truth. When the run could test nothing — no type on the request, no
+ * checklist for its type, settings unreadable — it writes NOTHING, leaves the stored list
+ * exactly as it was, and echoes that stored list back in `missing`. So `missing` on a
+ * `checkedNothing` reply is *what was already there*, not a fresh answer, and an empty
+ * `missing` beside `checkedNothing: true` means "we could not look", never "nothing is
+ * missing".
+ *
+ * That distinction is the decided rule `…r.a-check-that-checked-nothing-leaves-the-list`:
+ * the PM chose preserving the list over clearing it, explicitly so nobody reads silence as
+ * an answer. The automation's own first version returned `missing: []` on this path and was
+ * rewritten for exactly this reason.
+ *
+ * `notChecked` is the other half: labels the run has no test for. They are NOT missing and
+ * NOT satisfied — a person has to look. Reporting them as either would be a guess.
+ *
+ * `stored` says whether the request was written, which is what decides whether a caller
+ * needs to refresh.
+ */
+export function useCheckDetails() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const checkDetails = useCallback(
+    async (input: { id: string }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_CHECK_DETAILS.context,
+          id: LEGAL_CHECK_DETAILS.id,
+          inputs: {
+            ...LEGAL_CHECK_DETAILS.storedInputs,
+            parameters: { __internals__: internals(), ...only({ id: input.id }) },
+          },
+          options: {},
+        },
+      })
+      // `ok: false` on an HTTP 200, as the rest of the legal family refuses. Both the
+      // authority gate's refusal and the blank-id guard arrive this way.
+      const result = responseOf<CheckDetailsResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') || 'The details could not be checked.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { checkDetails, isPending, error, reset }
+}
+
+// ─── Legal Intake | Route Request ────────────────────────────────────────────
+
+export interface RouteRequestResult {
+  ok?: boolean
+  errors?: string[]
+  /** a rule the run could not read, or a rule set it could not read whole */
+  warnings?: string[]
+  matched?: boolean
+  /** true when no rule fitted — a real outcome, NOT a failure */
+  fell?: boolean
+  /** true when more rules exist than one read takes */
+  truncated?: boolean
+  requestId?: string
+  number?: string
+  ruleKey?: string
+  ruleName?: string
+  assignee?: string
+  assigneeName?: string
+  handling?: string
+  due?: number
+  dueIn?: number
+  dueSource?: string
+  triaged?: boolean
+  /** the sentence the activity thread records, in the automation's own words */
+  say?: string
+  activity?: Record<string, unknown>
+}
+
+/**
+ * Run the routing rules over a request (LB-87).
+ *
+ * THE ROUTING DECISION IS THE SERVER'S. Since LB-113 the gated Create Request wrapper runs
+ * this automation on every submission, so the form no longer evaluates `OBJ_lb_routing_rule`
+ * in the browser. This hook is for a lawyer's deliberate re-route (`again: true`).
+ *
+ * `again` IS LOAD-BEARING. The decided rule `…r.refuses-a-second-run-on-a-triaged-request`
+ * means a request already `triaged` is refused and NOTHING is written unless the caller asks
+ * on purpose. So a re-route control must send `again: true` — without it every re-route of a
+ * triaged request refuses, which is every request that has ever been routed.
+ *
+ * `fell: true` is NOT an error. No rule fitting is a real outcome: the request is left
+ * unassigned for a lawyer, and the answer still carries a rule name
+ * (`"No routing rule fits"`), which `feat.intake-triage.scope.no-rule-fits` requires so the
+ * screen can say so.
+ *
+ * `warnings` carries what the run could not read — a rule whose threshold is not a number, a
+ * condition on a field it does not understand, or a rule set longer than one read. None of
+ * those is a failure, and all of them change how much the answer is worth. A caller that
+ * drops them reports a partial reading of the rules as a complete one.
+ */
+export function useRouteRequest() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const routeRequest = useCallback(
+    async (input: { id: string; again?: boolean }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_ROUTE_REQUEST.context,
+          id: LEGAL_ROUTE_REQUEST.id,
+          inputs: {
+            ...LEGAL_ROUTE_REQUEST.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `again` is a BOOLEAN on the automation side — never String(b). The stored
+              // template is a string, but that is the template, not the field's type.
+              ...only({ id: input.id, again: input.again }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<RouteRequestResult>(envelope)
+      if (result.ok === false) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') || 'This request could not be routed.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { routeRequest, isPending, error, reset }
+}
+
+// ─── Legal Intake | Delete Request ───────────────────────────────────────────
+
+/**
+ * THE HARD DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete).
+ *
+ * Deliberately NOT `updateField({ field: 'removed' })`. That flag hides a request and keeps
+ * it; `q.obj-lb-request-delete-code-soft-deletes` answered that it "is not what Delete
+ * means" and that the code was the gap. This closes it. Nothing in the app sets `removed`.
+ *
+ * THERE IS NO UNDO, so every caller must confirm first. The automation also refuses to
+ * anyone who is not a lawyer or a legal admin, and refuses while a contract opened from the
+ * request exists, naming that contract — so a refusal is normal traffic and its `errors`
+ * are written to be read by a person, not logged.
+ *
+ * `ok: false` DOES NOT MEAN NOTHING HAPPENED. The delete is not transactional (the platform
+ * offers no transaction), so a failure part way leaves rows already gone for good. The
+ * automation keeps the request row in that case, so nothing is orphaned, and says in
+ * `errors` what went. That is why the thrown message below is the automation's own text
+ * rather than a generic one: it is the only place the half-done state is described.
+ */
+export function useDeleteRequest() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const deleteRequest = useCallback(
+    async (input: { id: string }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DELETE_REQUEST.context,
+          id: LEGAL_DELETE_REQUEST.id,
+          inputs: {
+            ...LEGAL_DELETE_REQUEST.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({ id: input.id }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDeleteRequestResult>(envelope)
+      // `!result.ok`, NOT `result.ok === false`, and only on this call. `responseOf` answers
+      // `{}` for an envelope with no `response` key, so `=== false` would read a reply it
+      // could not parse at all as a SUCCESS — and this screen's success is a toast saying the
+      // request is gone and a navigation away from it. An unreadable answer to a delete has
+      // to fail. The other callables here keep `=== false` on purpose: Create Request refuses
+      // with a non-empty `error` and does not always set `ok`, so `!result.ok` would turn its
+      // successes into errors. The shapes differ, so the test differs.
+      if (!result.ok) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') || 'This request could not be deleted.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { deleteRequest, isPending, error, reset }
+}
+
+// ─── Legal Document | Change ─────────────────────────────────────────────────
+
+/**
+ * Rename, delete or restore one document (LB-134).
+ *
+ * THE DELETE IS REVERSIBLE, so callers should offer an Undo rather than a confirmation. It
+ * sets `removed` on the document row and `op: 'restore'` clears it; `useRequestDocuments`
+ * filters removed rows, so the tab stops showing it without a reload.
+ *
+ * Deliberately unlike `useDeleteRequest`, which is permanent and must confirm first. The two
+ * deletes are different kinds of act and the screens say so.
+ *
+ * Refuses with a SINGULAR `error` — `Update Field`'s `errors` list is a different shape, and
+ * reading the wrong one here would print `undefined` as the reason.
+ */
+export function useChangeDocument() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const changeDocument = useCallback(
+    async (input: LegalDocumentChangeInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_CHANGE.context,
+          id: LEGAL_DOCUMENT_CHANGE.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_CHANGE.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `version` is an INTEGER on the automation side — never String(n). Sending it
+              // at all switches a rename from the document's title to one version's name, so
+              // `only` dropping an undefined is what keeps a title rename a title rename.
+              ...only({
+                documentId: input.documentId,
+                op: input.op,
+                title: input.title,
+                name: input.name,
+                version: input.version,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentChangeResult>(envelope)
+      // `!result.ok`, not `result.ok === false`: `responseOf` answers `{}` for an envelope it
+      // cannot read, and treating that as a success would report a delete that never happened.
+      if (!result.ok) {
+        throw new Error(result.error || 'This document could not be changed.')
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { changeDocument, isPending, error, reset }
 }

@@ -986,6 +986,8 @@
 .menu-label { flex: 1; min-width: 0; }
 .menu-item.danger, .menu-item.danger .ic { color: #B4483C; }
 .menu-item.danger:hover { background: rgba(180, 72, 60, .08); }
+.menu-item[aria-disabled="true"] { opacity: .45; cursor: default; }
+.menu-item[aria-disabled="true"]:hover { background: none; }
 .menu-rule { border-top: 1px solid var(--line-soft); margin: 5px 9px; }
 .menu-key {
   flex: none;
@@ -2578,7 +2580,10 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
   height: 1px; background: var(--line);
 }
 .br-top-r { display: flex; align-items: center; gap: 6px; }
-.br-share, .br-dots {
+/* `.br-ask` is the request page's "Ask Clavia" control (LB-81). It joins this selector
+   rather than taking a block of its own: it sits in `.br-top-r` beside `.br-dots` and has
+   to be the same 30px pill, and a second definition of the same pill would drift. */
+.br-share, .br-ask, .br-dots {
   flex: none; appearance: none; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 30px; padding: 0 12px; border-radius: 10px;
@@ -2750,6 +2755,26 @@ body[data-bare] .br-pane { display: none; }
   .mx-intake.has-due :is(.pb-th, .pb-td):nth-child(3) { display: none; }
   .mx-intake.has-due .pb-tr { grid-template-columns: 76px minmax(140px, 3fr) minmax(120px, 1.3fr) 72px minmax(100px, 1fr) 72px 28px; }
 }
+/* ---- Intake list at narrower widths ----
+   The list has nine columns. At a ~1100px window they cannot all fit beside a readable
+   title, and the fit pass then pinned the title at its floor and let "Request" sit on
+   "Type". The prototype's answer (modules.css, .mx-intake) is that the descriptive columns
+   step out as the list narrows, and the title, status, owner and due date stay. These are
+   our columns, in IntakeListScreen's order: 1 Request #, 2 Request, 3 Type, 4 Status,
+   5 Assigned to, 6 Submitted by, 7 Created on, 8 Due date, 9 Source, 10 the row menu.
+   The fit pass (ListPage, useFitColumns) measures only the cells still drawn. Each step is
+   where the columns still drawn, at the fit pass's 24px floor between them, would leave the
+   title under ~200px (measured on sample rows: 86 / 100 / 97 / 106 / 112 / 91 / 79 / 72 / 28).
+   On the card, not the page: a query container is a containing block, and the page holds
+   the filter popovers. */
+.lb-intake .pb-card { container-type: inline-size; }
+.lb-intake .pb-td { min-width: 0; }
+.lb-intake .pb-td > .pb-row-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 1180px) { .lb-intake :is(.pb-th, .pb-td):nth-child(7) { display: none; } }
+@container (max-width: 1070px) { .lb-intake :is(.pb-th, .pb-td):nth-child(9) { display: none; } }
+@container (max-width: 970px) { .lb-intake :is(.pb-th, .pb-td):nth-child(6) { display: none; } }
+@container (max-width: 840px) { .lb-intake :is(.pb-th, .pb-td):nth-child(3) { display: none; } }
+@container (max-width: 710px) { .lb-intake :is(.pb-th, .pb-td):nth-child(8) { display: none; } }
 .has-filters .pb-bar-list .pb-list-find { margin-left: 0; }
 .mx-fwrap { margin: 0 -8px 7px auto; display: flex; }
 .mx-fbtn { position: relative; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
@@ -4703,3 +4728,256 @@ body[data-bare] .br-pane { display: none; }
 .mx-rqf textarea.mx-rqf-in, textarea.mx-rqf-in.mx-rqf-ta { padding: 12px 16px; line-height: 1.5; resize: none; }
 @keyframes rqb-new { 0%, 30% { background: #FBF3DF; } 100% { background: transparent; } }
 @keyframes rqb-dot { 0%, 80%, 100% { opacity: .35; transform: none; } 40% { opacity: 1; transform: translateY(-2px); } }
+
+/* ---- the agent's draft canvas (DraftCanvas, /assistant/draft/:requestId) ---- */
+/* The request panel in a 400–600px iframe: the desktop padding of .rqart + .rqb-page eats
+   96px of a 400px frame, and the details grid's 130px label column leaves the value
+   nothing. The media query reads the IFRAME's width, which is the width that matters. */
+.rqcv { padding: 18px 16px 28px; }
+.rqcv .rqb-page { padding: 20px 20px 26px; border-radius: 12px; }
+.rqcv .rqb-title { font-size: 21px; }
+.rqcv .rqv + .rqv { margin-top: 20px; }
+/* A quiet aside under a section. NOT .rqv-faint: that carries a '·' separator meant for a
+   run of facts on one line, and on its own paragraph it reads as a stray bullet. */
+.rqcv-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-faint); }
+@media (max-width: 560px) {
+  .rqcv .rqv .rqd-c { grid-template-columns: 1fr; align-items: start; gap: 1px; padding: 6px 0; }
+}
+
+/* ---- the picker shells (shared/Menus.tsx): pbWaysMenu and the mx-ap people card,
+   from playbooks.css and modules.css ---- */
+.pb-ways { width: 340px; padding: 6px; }
+.pb-way { appearance: none; border: 0; background: none; cursor: pointer; text-align: left; width: 100%; display: flex; align-items: flex-start; gap: 12px; font: inherit; color: var(--text); padding: 10px 10px 11px; border-radius: 9px; outline: 0; transition: background var(--fast) var(--ease); }
+.pb-way:hover, .pb-way:focus-visible { background: var(--tint); }
+.pb-way-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--bg-sunk); color: var(--text-soft); transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--base) var(--ease-out); }
+.pb-way-ic svg { width: 17px; height: 17px; display: block; }
+.pb-way-ic .ico { width: 17px; height: 17px; }
+.pb-way[data-way="ai"] .pb-way-ic { background: #E6EFE9; }
+.pb-way-quill { width: 24px; height: 24px; }
+.pb-way-quill svg { width: 24px; height: 24px; }
+.pb-way:hover .pb-way-ic, .pb-way:focus-visible .pb-way-ic { background: #EAE6DF; color: var(--text); }
+.pb-way[data-way="ai"]:hover .pb-way-ic, .pb-way[data-way="ai"]:focus-visible .pb-way-ic { background: #DAE8DF; }
+.pb-way-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
+.pb-way-n { font-size: 13.5px; font-weight: 550; }
+.pb-way-d { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+.pb-ways--sm { width: auto; min-width: 176px; padding: 5px; }
+.pb-ways--sm .pb-way { align-items: center; gap: 9px; padding: 7px 12px 7px 9px; border-radius: 7px; }
+.pb-ways--sm .pb-way-ic, .pb-ways--sm .pb-way:hover .pb-way-ic, .pb-ways--sm .pb-way:focus-visible .pb-way-ic { width: 16px; height: 16px; border-radius: 0; background: none; }
+.pb-ways--sm .pb-way-ic svg { width: 15px; height: 15px; }
+.pb-ways--sm .pb-way-t { gap: 0; padding-top: 0; }
+.pb-ways--sm .pb-way-n { font-size: 13px; font-weight: 400; white-space: nowrap; }
+.pb-way-sec { padding: 9px 10px 4px; font-size: 11.5px; color: var(--text-faint); }
+.pb-way-tick { margin-left: auto; padding-left: 14px; width: 13px; height: 13px; color: var(--text-soft); box-sizing: content-box; }
+.pb-way-tick svg { width: 13px; height: 13px; display: block; }
+.pb-ways--sm .pb-way-ic .ic, .pb-ways--sm .pb-way-ic .ic-brand { width: 15px; height: 15px; }
+.mx-ap { position: fixed; z-index: 170; width: 300px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 18px 44px -16px rgba(20,20,19,.3); overflow: hidden; animation: pbDlgIn 180ms var(--pb-open) backwards; }
+.mx-ap-head { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.mx-ap-glass { display: grid; flex: none; width: 15px; height: 15px; color: var(--text-faint); }
+.mx-ap-glass svg { width: 15px; height: 15px; }
+.mx-ap-q { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); padding: 0; }
+.mx-ap-q::placeholder { color: var(--text-faint); }
+.mx-ap-list { max-height: 312px; overflow-y: auto; padding: 4px; }
+.mx-ap-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.mx-ap-row.is-at { background: var(--tint); }
+.mx-ap-av { width: 28px !important; height: 28px !important; flex: none; }
+.mx-ap-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.mx-ap-n { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-ap-you { flex: none; font-size: 10.5px; padding: 1px 5px; border-radius: 4px; background: #EEECE7; color: var(--text-soft); }
+.mx-ap-r { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-ap-load { flex: none; font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mx-ap-tick { flex: none; display: grid; width: 14px; height: 14px; color: var(--rail-bg); }
+.mx-ap-tick svg { width: 14px; height: 14px; }
+.mx-ap-none { padding: 18px 12px; font-size: 13px; color: var(--text-faint); text-align: center; }
+.mx-ap-foot { padding: 4px; border-top: 1px solid var(--line); }
+.mx-ap-foot[hidden] { display: none; }
+.mx-ap-remove { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.mx-ap-remove:hover { background: var(--tint); color: #B4483C; }
+.mx-ap-remove span { display: grid; width: 14px; height: 14px; }
+.mx-ap-remove svg { width: 14px; height: 14px; }
+.mx-ap-row { min-height: 38px; }
+.mx-ap-av { width: 24px !important; height: 24px !important; }
+.mx-ap-why { font-size: 12px; color: var(--text-faint); }
+.mx-ap-row.mx-ap-after { position: relative; margin-top: 9px; }
+.mx-ap-row.mx-ap-after::before { content: ''; position: absolute; left: 8px; right: 8px; top: -5px; height: 1px; background: #F0EDE8; }
+/* port: rows light on hover and focus (the prototype tracks the pointer in script), the
+   one who has it is greyed and not offered again, and a bare trigger keeps its own box */
+.mx-ap-row:not(:disabled):hover, .mx-ap-row:focus-visible { background: var(--tint); outline: 0; }
+.mx-ap-row:disabled { cursor: default; }
+.mx-ap-row:disabled .mx-ap-n { color: var(--text-faint); }
+.cv-bare { appearance: none; border: 0; padding: 0; margin: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+
+/* ---- the filter panel (shared/Menus.tsx FilterPop): mxFilterPop / mxViewPop, from modules.css ---- */
+.mx-fpop { position: fixed; z-index: 160; width: 280px; max-height: min(480px, 72vh); display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 16px 40px -14px rgba(20,20,19,.28); animation: pbDlgIn 200ms var(--pb-open) backwards; }
+.mx-fpop-sec + .mx-fpop-sec { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.mx-fpop-h { padding: 8px 10px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.mx-fpop-opt { display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; color: var(--text); text-align: left; cursor: pointer; }
+.mx-fpop-opt:hover { background: var(--tint); }
+.mx-fpop-box { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1.25px var(--line-strong); color: transparent; transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease), color var(--fast) var(--ease); }
+.mx-fpop-box svg { width: 11px; height: 11px; }
+.mx-fpop-opt.is-on .mx-fpop-box { background: var(--rail-bg); box-shadow: none; color: #fff; }
+.mx-fpop-av { width: 18px !important; height: 18px !important; flex: none; }
+.mx-fpop-st { display: grid; flex: none; }
+.mx-fpop-st svg { width: 14px; height: 14px; }
+.mx-fpop-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-fpop-n { flex: none; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mx-fpop-none { border-radius: 50%; box-shadow: inset 0 0 0 1.25px #CFCAC2; }
+.mx-fpop-head { flex: none; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.mx-fpop-q { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); padding: 0; }
+.mx-fpop-q::placeholder { color: var(--text-faint); }
+.mx-fpop-secs { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; }
+.mx-fpop-secs:not(:has(.mx-fpop-sec))::after { content: 'Nothing matches'; display: block; padding: 16px 10px; font-size: 13px; color: var(--text-faint); text-align: center; }
+.mx-fpop-foot { flex: none; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 14px; border-top: 1px solid var(--line); }
+.mx-fpop-foot[hidden] { display: none; }
+.mx-fpop-on { font-size: 12.5px; color: var(--text-soft); }
+.mx-fpop-foot .mx-fclear { margin: 0; }
+.mx-fpop.is-one { width: 232px; }
+.mx-fpop-logo { object-fit: contain; display: block; }
+.mx-fpop-opt.is-zero .mx-fpop-t, .mx-fpop-opt.is-zero .mx-fpop-n { color: var(--text-faint); }
+.mx-fpop.is-one .mx-fpop-secs { padding-top: 6px; }
+.mx-fpop [hidden] { display: none !important; }
+
+/* ---- the role button and card (settings/MembersPage RoleButton): stRolePop, from settings.css ---- */
+.sx-role { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.sx-role:hover { background: var(--bg-sunk); color: var(--text); }
+.sx-role .mx-rule-pick-c { width: 12px; height: 12px; }
+.sx-rolepop { width: 320px; padding: 6px; }
+.sx-rolepop-o { display: grid; gap: 3px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.sx-rolepop-o:hover { background: var(--bg-sunk); }
+.sx-rolepop-o.is-on:hover { background: none; cursor: default; }
+.sx-rolepop-t { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.sx-rolepop-tick { display: grid; width: 15px; height: 15px; color: var(--text); }
+.sx-rolepop-tick svg { width: 15px; height: 15px; }
+.sx-rolepop-s { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+.sx-rolepop-l { display: grid; gap: 2px; }
+.sx-rolepop-a { display: grid; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.sx-rolepop-x { height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; color: var(--text); text-align: left; cursor: pointer; }
+.sx-rolepop-x:hover { background: var(--bg-sunk); }
+.sx-rolepop-x.is-danger { color: #B42318; }
+.sx-rolepop { width: 300px; }
+.sx-rolepop-o { display: flex; align-items: center; gap: 12px; padding: 9px 10px; }
+.sx-rolepop-g { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1px solid #E6E2DB; border-radius: 8px; color: var(--text); }
+.sx-rolepop-g .ico, .sx-rolepop-g svg { width: 16px; height: 16px; }
+.sx-rolepop-m { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.sx-rolepop-o .sx-rolepop-tick { flex: none; }
+.sx-rolepop-x { padding: 0 10px; }
+.sx-rolepop { width: 330px; }
+.sx-rolepop-o { align-items: flex-start; gap: 12px; padding: 10px 12px; }
+.sx-rolepop-g { width: 18px; height: 20px; border: 0; border-radius: 0; place-items: center; color: var(--text); }
+.sx-rolepop-g svg { width: 17px; height: 17px; }
+.sx-rolepop-o .sx-rolepop-tick { margin-top: 2px; }
+.sx-rolepop-x { padding: 0 12px; }
+.sx-rolepop-tick.is-off { visibility: hidden; }
+.sx-rolepop-g { width: 18px; height: 20px; }
+.sx-rolepop-g svg { width: 18px; height: 18px; }
+.sx-rolepop { width: 344px; }
+
+/* the reply / internal-note switch (modules.css mx-seg) */
+.mx-seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: #F1EFEB; font-weight: 400; }
+.mx-seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: var(--surface); box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 0 0 .5px rgba(20,20,19,.06); transition: transform 240ms var(--pb-open); }
+.mx-seg[data-on="upload"] .mx-seg-thumb { transform: translateX(100%); }
+.mx-seg-b { position: relative; z-index: 1; height: 26px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer; white-space: nowrap; transition: color var(--fast) var(--ease); }
+.mx-seg-b[aria-checked="true"] { color: var(--text); font-weight: 500; }
+.mx-seg--sm .mx-seg-b { height: 24px; padding: 0 10px; font-size: 12px; }
+.mx-seg[data-on="note"] .mx-seg-thumb { transform: translateX(100%); }
+.rqx-say { margin-bottom: 8px; }
+
+/* ── The date picker (custom, replacing the browser's own) ──────────────────
+   Built on the same anchored surface the menus use, so it inherits `.menu`'s
+   position, shadow and open animation and only adds what a calendar needs.
+   Every colour is a token: the grid must read as part of Clavia rather than as
+   the platform's own calendar, which is the whole reason it exists. */
+/* The one-line text editor popover (TextMenu). Sized to the pickers beside it rather than to
+   its content, so opening Type and opening Counterparty name do not produce two different
+   shapes in the same column. */
+.cv-txm {
+  position: fixed; z-index: 420;
+  width: 288px; padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(20, 20, 19, .12), 0 2px 6px rgba(20, 20, 19, .06);
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.cv-txm.opening { opacity: 1; transform: none; }
+.cv-txm-l { display: block; font-size: 11px; letter-spacing: .04em; color: var(--text-faint); padding-bottom: 5px; }
+.cv-txm-in { width: 100%; }
+.cv-txm-f { display: flex; align-items: center; justify-content: space-between; padding-top: 9px; }
+/* smaller than a dialog's primary — this is a field save, not a decision */
+.cv-txm-ok { padding: 4px 12px; font-size: 12.5px; }
+
+.cv-cal {
+  position: fixed; z-index: 420;
+  width: 268px; padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(20, 20, 19, .12), 0 2px 6px rgba(20, 20, 19, .06);
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.cv-cal.opening { opacity: 1; transform: none; }
+
+.cv-cal-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px; }
+.cv-cal-m { flex: 1; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.cv-cal-nav {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  color: var(--text-soft); transition: background var(--fast) var(--ease);
+}
+.cv-cal-nav:hover, .cv-cal-nav:focus-visible { background: var(--tint); outline: 0; }
+
+/* seven even columns, shared by the weekday strip and the grid so they line up */
+.cv-cal-wk, .cv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cv-cal-wk { padding-bottom: 4px; }
+.cv-cal-wk span { text-align: center; font-size: 11px; letter-spacing: .04em; color: var(--text-faint); }
+
+.cv-cal-grid { gap: 1px; }
+.cv-cal-d {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  height: 32px; border-radius: 8px; font-size: 13px; color: var(--text);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.cv-cal-d:hover, .cv-cal-d:focus-visible { background: var(--tint); outline: 0; }
+/* the neighbouring months' days are still pickable, just quieter */
+.cv-cal-d.is-out { color: var(--text-faint); }
+/* today is a ring, the same mark the rest of the app uses for "now" */
+.cv-cal-d.is-today { box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* the chosen day is filled, and must stay filled on hover */
+.cv-cal-d.is-on, .cv-cal-d.is-on:hover, .cv-cal-d.is-on:focus-visible {
+  background: var(--text); color: var(--surface); font-weight: 600;
+}
+
+/* The month and year views. 3 wide, not 7, so twelve cells fill four rows — and the cell
+   height is raised so that four rows come out close to the day grid's six, which keeps the
+   popover from resizing as you move between views. */
+.cv-cal-mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; }
+.cv-cal-c { height: 44px; }
+
+/* The heading is a button now (the way up out of the day view), so it has to stop looking
+   like one at rest and still answer hover and focus. At the top view there is nowhere to go
+   and it is disabled, which must read as plain text rather than as something broken. */
+.cv-cal-m {
+  appearance: none; border: 0; background: none; font: inherit; cursor: pointer;
+  padding: 3px 8px; border-radius: 8px;
+  transition: background var(--fast) var(--ease);
+}
+.cv-cal-m:hover:enabled, .cv-cal-m:focus-visible { background: var(--tint); outline: 0; }
+.cv-cal-m:disabled { cursor: default; }
+
+.cv-cal-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
+
+/* Ask about a request: the copilot pads its composer 16px a side but its message rows
+   40px / 28px (+ a 15px scrollbar gutter), so in a narrow window the two columns sit at
+   different insets. Give the composer the message rows' insets. Scoped to that screen. */
+.lb-ask-chat .ps-xl.pe-xl.pb-xl:has(.ProseMirror) { padding-inline-start: 40px; padding-inline-end: 43px; }
+/* The agent has no picture on the tenant, so the copilot falls back to its initial, a bare
+   "C". AskAboutRequest adds a slot of its own to each avatar and draws Clavia's quill there,
+   as the activity timeline does (.rqx-av--clavia); the letter is hidden. */
+.lb-ask-chat .MuiAvatar-root { position: relative; color: transparent; background: #EEF3EC !important; }
+.lb-quill-slot { position: absolute; inset: 0; display: grid; place-items: center; }
+.lb-quill-slot .cq, .lb-quill-slot .cq svg { width: 12px; height: 12px; display: block; }
+/* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
+   message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
+   before that text, at the column's own start — in line with the header and composer. */
+.lb-ask-chat [class*="max-w-[var(--copilot-chat-message-max-width)]"]:has(.MuiAvatar-root) { padding-inline-start: 32px; }

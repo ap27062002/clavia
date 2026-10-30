@@ -11,11 +11,23 @@ touches: [chat-thread.l.draft]
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
 # Start Submit with AI
+
+**This is not what Submit with AI does now.** Since LB-99, the Submit with AI control opens the
+real Clavia Intake agent at `/assistant`
+(`fe:clavia/intake/IntakeListScreen.tsx:251 "k === 'ai' ? navigate('/assistant')"`), under
+[dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
+The maker this page describes is still in the code, whole and uncalled
+(`fe:clavia/chat/chatStore.ts:235 "requestThread: () => {"`) — no screen, hook or store reaches it
+anywhere in the frontend source, and the comment above the old control says why it was left
+(`fe:clavia/intake/IntakeListScreen.tsx:246 "It used to open a /chat thread whose request turn was a simulation"`).
+This page is kept at `status: removed` as the record of what the simulated flow did, because a page
+that leaves the book outright marks its change note half-applied for ever; the fuller working notes
+are in `prd-work/notes/unreached-submit-with-ai-thread.md`, to be picked up the day a caller lands.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/chat-thread-request-thread.md](../../answers/chat-thread-request-thread.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -54,7 +66,6 @@ sources:
   - fe:clavia/chat/chatStore.ts:236 "const draftId = useDraftStore.getState().create()"
   - fe:clavia/chat/chatStore.ts:237 "const id = `rq-ses-${draftId}`"
   - fe:clavia/intake/draftStore.ts:27 "const id = `request-draft-${Date.now().toString(36)}${++n}`"
-  - fe:clavia/intake/IntakeListScreen.tsx:219 "run: () => navigate(`/chat/${requestThread()}`)"
 ```
 
 The draft's id is the clock in base thirty-six and a counter, so two drafts made in the same

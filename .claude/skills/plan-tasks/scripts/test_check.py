@@ -71,17 +71,17 @@ FAULTS = [
     ("a task names no row and no proof", "P03",
      lambda b, s: edit(os.path.join(s, T), "| project.archive~task.l.project | proof.archive-keeps-project |",
                        "| none | none |")),
-    ("a task has no Nebula agent", "P04",
-     lambda b, s: edit(os.path.join(s, T), "| automation | nebula:automation-agent |", "| automation | someone |")),
+    ("a task has no UnifyApps Headless agent", "P04",
+     lambda b, s: edit(os.path.join(s, T), "| automation | ua:automation-agent |", "| automation | someone |")),
     ("an automation task is given a page agent", "P04",
-     lambda b, s: edit(os.path.join(s, T), "| automation | nebula:automation-agent |",
-                       "| automation | nebula:code-app-agent |")),
+     lambda b, s: edit(os.path.join(s, T), "| automation | ua:automation-agent |",
+                       "| automation | ua:code-app-agent |")),
     ("a backend task says it is frontend", "P04",
      lambda b, s: edit(os.path.join(s, T), BUILD, "| frontend | automation: Project CRUD |")),
     ("too many tasks: count above the range", "P07",
      lambda b, s: edit(os.path.join(s, T), "\n\n## 4. Rows that need no build", "\n" + "\n".join(
          f"| task:recheck-extra-{i} | re-check again | test | test: again {i} | project.archive~task.l.project | "
-         f"proof.archive-keeps-project | task:archive-cancels-every-reminder | test | nebula:test-author-agent | "
+         f"proof.archive-keeps-project | task:archive-cancels-every-reminder | test | ua:test-author-agent | "
          f"none: small | none |" for i in range(3)) + "\n\n## 4. Rows that need no build")),
     ("the stated range is widened by hand", "P07",
      lambda b, s: edit(os.path.join(s, T), "| range | 3 to 4 |", "| range | 1 to 40 |")),
@@ -112,11 +112,11 @@ FAULTS = [
      lambda b, s: edit(os.path.join(s, T), "| project.archive~task.l.project | proof.archive-keeps-project |",
                        "| project.archive~task.l.project, project.archive.r.no-such-row | proof.archive-keeps-project |")),
     ("a stored proof is sent to the UI test author, who cannot make its setup", "P04",
-     lambda b, s: edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | nebula:automation-agent |",
-                       "| task:archive-cancels-every-reminder | test | nebula:test-author-agent |")),
+     lambda b, s: edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | ua:automation-agent |",
+                       "| task:archive-cancels-every-reminder | test | ua:test-author-agent |")),
     ("a screen proof is sent to the automation agent", "P04",
-     lambda b, s: edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | nebula:test-author-agent |",
-                       "| task:archive-cancels-every-reminder | test | nebula:automation-agent |")),
+     lambda b, s: edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | ua:test-author-agent |",
+                       "| task:archive-cancels-every-reminder | test | ua:automation-agent |")),
     # write-proofs joins oracle parts, and the joined cell was read as one unknown word
     ("a joined oracle 'stored, screen' with a stored setup goes only to the UI test author", "P04",
      lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen | project P1 has 3 open tasks |",
@@ -128,7 +128,7 @@ FAULTS = [
      lambda b, s: edit(os.path.join(s, T), "\n\n## 4. Rows that need no build",
                        "\n| task:recheck-archive-keeps-project-again | again | test | test: again | "
                        "project.archive~task.l.project | proof.archive-keeps-project | "
-                       "task:archive-cancels-every-reminder | test | nebula:test-author-agent | none: small | none |"
+                       "task:archive-cancels-every-reminder | test | ua:test-author-agent | none: small | none |"
                        "\n\n## 4. Rows that need no build")),
     ("an oracle part that is not screen, stored, api or run", "P04",
      lambda b, s: edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, eyes |")),
@@ -169,7 +169,7 @@ FAULTS = [
 ]
 
 
-MOVE_FROM = "| automation | nebula:automation-agent | paging"
+MOVE_FROM = "| automation | ua:automation-agent | paging"
 
 
 def as_move(s, side="move", waits="none"):
@@ -178,7 +178,7 @@ def as_move(s, side="move", waits="none"):
     lines = open(path).read().splitlines(keepends=True)
     for i, ln in enumerate(lines):
         if ln.startswith("| task:archive-cancels-every-reminder |"):
-            ln = ln.replace(MOVE_FROM, "| data move | nebula:automation-agent | paging").replace("| backend |", f"| {side} |")
+            ln = ln.replace(MOVE_FROM, "| data move | ua:automation-agent | paging").replace("| backend |", f"| {side} |")
             lines[i] = ln.rstrip("\n").rsplit("|", 2)[0] + f"| {waits} |\n"
     open(path, "w").write("".join(lines))
 
@@ -261,13 +261,13 @@ def main():
     # 8. the one rule that picks a test agent splits a joined oracle cell
     sys.path.append(HERE)
     from common import test_agents
-    cases = [(("screen", "", ""), ["nebula:test-author-agent"]),
-             (("api, stored, screen", "", ""), ["nebula:automation-agent", "nebula:test-author-agent"]),
-             (("screen, api", "", ""), ["nebula:automation-agent", "nebula:test-author-agent"]),
-             (("stored", "", ""), ["nebula:automation-agent"]),
+    cases = [(("screen", "", ""), ["ua:test-author-agent"]),
+             (("api, stored, screen", "", ""), ["ua:automation-agent", "ua:test-author-agent"]),
+             (("screen, api", "", ""), ["ua:automation-agent", "ua:test-author-agent"]),
+             (("stored", "", ""), ["ua:automation-agent"]),
              (("screen", "Dev's run waits at step 1", "the walk worker runs"),
-              ["nebula:automation-agent", "nebula:test-author-agent"]),
-             (("", "", ""), ["nebula:test-author-agent"])]
+              ["ua:automation-agent", "ua:test-author-agent"]),
+             (("", "", ""), ["ua:test-author-agent"])]
     for args, want in cases:
         if test_agents(*args) != want:
             fails.append(f"test_agents{args} gave {test_agents(*args)}, not {want}")
@@ -279,7 +279,7 @@ def main():
          "\n| task:recheck-archive-keeps-project-api | a test run reads the archived project's tasks back from the "
          "api and sees each still names it | test | test: archived project keeps its tasks, api read-back | "
          "project.archive~task.l.project | proof.archive-keeps-project | task:archive-cancels-every-reminder | "
-         "test | nebula:automation-agent | none: one project, three tasks | none |\n\n## 4. Rows that need no build")
+         "test | ua:automation-agent | none: one project, three tasks | none |\n\n## 4. Rows that need no build")
     os.remove(os.path.join(s, "size-first.json"))
     code, out = run("weigh.py", b, s)
     code2, out2 = run("check.py", b, s)
@@ -290,8 +290,8 @@ def main():
     # 10. must pass: the same proof with one automation agent task (the screen part only reads what the api returns)
     b, s = copy()
     edit(os.path.join(s, "proofs.md"), "| ripple | screen |", "| ripple | screen, api |")
-    edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | nebula:test-author-agent |",
-         "| task:archive-cancels-every-reminder | test | nebula:automation-agent |")
+    edit(os.path.join(s, T), "| task:archive-cancels-every-reminder | test | ua:test-author-agent |",
+         "| task:archive-cancels-every-reminder | test | ua:automation-agent |")
     os.remove(os.path.join(s, "size-first.json"))
     run("weigh.py", b, s)
     code, out = run("check.py", b, s)

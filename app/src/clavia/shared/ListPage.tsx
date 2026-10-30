@@ -5,13 +5,7 @@
 // one so clavia.css lays it out identically.
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
 export interface ListColumn<T> {
@@ -104,7 +98,7 @@ export interface ListTableProps<T> {
 interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
   title: string
   newLabel: string
-  onNew?: () => void
+  onNew?: (e: React.MouseEvent<HTMLButtonElement>) => void
   /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
   module?: boolean
   children?: ReactNode
@@ -121,14 +115,19 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       const head = table.querySelector<HTMLElement>('.pb-thead')
       if (!head || !head.offsetWidth) return
       const lines = [head, ...table.querySelectorAll<HTMLElement>('.pb-row')]
-      const n = head.children.length
+      // Only the cells a line DRAWS take a grid track. A page may hide a column at a narrow
+      // width (Intake does, with container queries), and a hidden cell counted here would
+      // give the grid one track per hidden column too many, sliding every heading after it
+      // out from over its cells.
+      const drawn = (line: HTMLElement) => Array.from(line.children).filter((c) => getComputedStyle(c).display !== 'none')
+      const n = drawn(head).length
       if (n < 2) return
       table.style.setProperty('--pb-fit', `repeat(${n}, max-content)`)
       table.classList.add('is-measuring')
       table.classList.remove('is-fit')
       const w = new Array<number>(n).fill(0)
       for (const line of lines) {
-        Array.from(line.children).forEach((c, i) => {
+        drawn(line).forEach((c, i) => {
           if (i < n) w[i] = Math.max(w[i]!, Math.ceil(c.getBoundingClientRect().width))
         })
       }
@@ -142,11 +141,16 @@ function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: u
       const MIN = 24
       const sum = w.reduce((a, b) => a + b, 0)
       let gap = (avail - sum) / (n - 1)
-      if (gap < MIN) {
+      const tight = gap < MIN
+      if (tight) {
         gap = MIN
         w[lead] = Math.max(160, w[lead]! - (sum + MIN * (n - 1) - avail))
       }
-      table.style.setProperty('--pb-fit', w.map((x, i) => (i === lead ? `minmax(0, ${x}px)` : `${x}px`)).join(' '))
+      // port: when the columns do not fit even with the lead cut to its floor, a
+      // minmax(0, …) lead resolves to 0 and its heading sits on the next one (Intake's
+      // Request over Type at ~1100px). Hold the floor and let the table scroll instead.
+      const leadTrack = (x: number) => (tight ? `${x}px` : `minmax(0, ${x}px)`)
+      table.style.setProperty('--pb-fit', w.map((x, i) => (i === lead ? leadTrack(x) : `${x}px`)).join(' '))
       table.style.setProperty('--pb-gap', `${gap.toFixed(1)}px`)
       table.classList.add('is-fit')
 
@@ -373,28 +377,7 @@ export function ListTable<T>({
                     </span>
                   ))}
                   <span className="pb-td pb-td-act" role="cell" onClick={(e) => e.stopPropagation()}>
-                    {menu && menu.length > 0 && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button className="pb-row-more" type="button" aria-label="More Actions">
-                            <MoreDots />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {menu.map((m) => (
-                            <span key={m.label}>
-                              {m.separator && <DropdownMenuSeparator />}
-                              <DropdownMenuItem
-                                variant={m.danger ? 'destructive' : 'default'}
-                                onSelect={() => m.onSelect(r)}
-                              >
-                                {m.label}
-                              </DropdownMenuItem>
-                            </span>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+                    {menu && menu.length > 0 && <RowMenu row={r} items={menu} />}
                   </span>
                 </div>
               )
@@ -417,5 +400,32 @@ export function ListTable<T>({
         )}
         {footer}
       </div>
+  )
+}
+
+/* A row's ⋯: the prototype's menu() under the dots, its items as the list gave them. */
+function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const entries: MenuEntry[] = items.flatMap((m): MenuEntry[] => [
+    ...(m.separator ? [{ rule: true as const }] : []),
+    { label: m.label, danger: m.danger, run: () => m.onSelect(row) },
+  ])
+  return (
+    <>
+      <button
+        className="pb-row-more"
+        type="button"
+        aria-label="More Actions"
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        onClick={(e) => {
+          const el = e.currentTarget
+          setAnchor((a) => (a ? null : el))
+        }}
+      >
+        <MoreDots />
+      </button>
+      {anchor && <PopMenu anchor={anchor} items={entries} onClose={() => setAnchor(null)} />}
+    </>
   )
 }

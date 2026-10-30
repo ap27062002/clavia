@@ -39,13 +39,15 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/legal-activity/00-about.md)
 
 - [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](legal-activity-legal-intake-add-note.md) (`legal-activity.legal-intake-add-note`)
+- [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
 
 ## legal-request
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
-- [Build the draft request behind a Submit with AI chat, a turn at a time](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
+- [Delete a request for good](legal-request-delete.md) (`legal-request.delete`)
+- [Make and fill the assistant's draft request in a chat](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
 
 ## obj-lb-request-activity
 

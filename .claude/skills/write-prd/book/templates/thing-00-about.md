@@ -29,7 +29,9 @@ old_ids: []
 
 ## 2. Fields
 <!-- EXAMPLE ROWS below. type: text, number, bool, date, choice, id, json, list. personal: yes or no.
-     An id or json field names its link rows in "holds ids of"; any other type says "n/a: <reason>". -->
+     An id or json field names its link rows in "holds ids of"; any other type says "n/a: <reason>".
+     required: yes, no, or `when <mode field id> = <value>` when a mode field picks this field to hold the content.
+     A nested part the store may leave out is `no`. scan-gaps checks every reader handles every shape. -->
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | task.f.assignee-email | assignee email | `assignee_email` | text | yes | yes | n/a: not an id | where the reminder goes | app:server/tasks.py:12 "assignee_email" |

@@ -6,12 +6,12 @@ rule it checks, the calls to make, and what each answer must hold. The file only
 for one ticket stays, so every later change to that automation runs it again.
 
 Two ways to run:
-- draft:    the latest SAVED version, through Nebula's own script tool (`tool-calls.mjs`, run from
+- draft:    the latest SAVED version, through UnifyApps Headless's own script tool (`tool-calls.mjs`, run from
             `<backend>/`). Use it in Dev Testing, before anything is deployed.
 - deployed: the DEPLOYED version, through the same endpoint the app calls, signed in with
             `<frontend>/.env.local`'s TEST_SESSION_COOKIE, with each automation's own app data source
             (read from `<frontend>/src/data/`). A setup automation the app never calls runs deployed
-            through Nebula instead.
+            through UnifyApps Headless instead.
 
     python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --automation 6abd3f3718428644f7fef5d3
     python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --rule form.create.r.starter-document
@@ -40,7 +40,7 @@ no automation returns: {"read": {"object": "tb_email_template", "id": "${tid}"},
 No automation hands back that row's own id: {"read": {"object": "...", "filters": [{"field": "...",
 "op": "EQUAL", "values": ["${x}"]}]}, "expect": {...}} (the object tool's own filter list; the first
 matching row). The answer is that row's fields plus "id" (or {"missing": true}). It reads through
-Nebula in both modes.
+UnifyApps Headless in both modes.
 {"wait": <seconds>, "why": "..."} pauses the row, for a store whose search lags its writes.
 {"setup": "<name>", "with": {...}} runs a shared setup from `tests/automations/_setups.json`
 (for example "approved-email-template"): its steps run in place, their saved values join the
@@ -145,10 +145,10 @@ def check(answer, expect):
 # ---------------------------------------------------------------- the two ways to call
 
 def nebula_scripts():
-    """The folder with Nebula's `tool-calls.mjs`: $NEBULA_SCRIPTS, else the `nebula.scripts` setting."""
+    """The folder with UnifyApps Headless's `tool-calls.mjs`: $NEBULA_SCRIPTS, else the `nebula.scripts` setting."""
     found = os.environ.get("NEBULA_SCRIPTS") or _S.get("nebula.scripts")
     if not found:
-        raise SystemExit("run_tests: Nebula's tool-calls.mjs not found; set NEBULA_SCRIPTS "
+        raise SystemExit("run_tests: UnifyApps Headless's tool-calls.mjs not found; set NEBULA_SCRIPTS "
                          "or `nebula.scripts` in product-book.json to the folder that holds it")
     return os.path.expanduser(found)
 
@@ -174,7 +174,7 @@ def nebula_call_once(tool, args, backend):
 
 
 def call_nebula(automation, inputs, run_type):
-    """Run an automation through Nebula and return what its finishing step answered.
+    """Run an automation through UnifyApps Headless and return what its finishing step answered.
     run_type `workflow_test` is the latest saved draft; `workflow` the deployed version. A
     deployed API callable answers in `response`; any other run needs its finishing step read back."""
     run = nebula_call("trigger_workflow_run", {"runType": run_type, "workflowId": automation, "triggerInput": inputs,
@@ -190,7 +190,7 @@ def call_nebula(automation, inputs, run_type):
             break
         time.sleep(2)
         try:
-            # Nebula cuts a list past 10 items unless asked: a run with 11+ steps loses its finishing step.
+            # UnifyApps Headless cuts a list past 10 items unless asked: a run with 11+ steps loses its finishing step.
             run = {**run, **nebula_call("inspect_workflow_run", {"runType": run_type, "workflowId": automation,
                                                                  "runId": run["runId"], "fullValues": ["nodeExecutions"]})}
             steps = run.get("nodeExecutions") or []
@@ -227,7 +227,7 @@ def draft_is_deployed(automation):
 
 
 def call_setup_deployed(automation, inputs):
-    """A setup automation the app never calls, in deployed mode. A deployed Nebula run is started,
+    """A setup automation the app never calls, in deployed mode. A deployed UnifyApps Headless run is started,
     not awaited, and can sit queued for over a minute ; a draft run answers in
     seconds. When the saved version is the deployed one the code is the same, so run the draft."""
     return call_nebula(automation, inputs, "workflow_test" if draft_is_deployed(automation) else "workflow")
@@ -240,7 +240,7 @@ def call_draft(automation, inputs):
 
 def read_record(spec, backend=BACKEND):
     """One stored row, by object and id (or, with no id to call for, by `filters`, the object
-    tool's own filter list), through Nebula's object tool. For checks on stored state."""
+    tool's own filter list), through UnifyApps Headless's object tool. For checks on stored state."""
     sync = os.path.join(backend, ".nebula", "sync.json")
     tenant = json.load(open(sync, encoding="utf-8"))["tenant"] if os.path.exists(sync) else ""
     if not tenant:

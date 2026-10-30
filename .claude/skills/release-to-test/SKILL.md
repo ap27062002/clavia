@@ -1,6 +1,6 @@
 ---
 name: release-to-test
-description: Use when Nebula has built a slice of the line (every task in build/ is ok) and the build must go onto the test tenant before its proofs run. Step S7 of the line. Releases the build, moves old rows to the new shape with counts, tests the undo, and writes release.md.
+description: Use when UnifyApps Headless has built a slice of the line (every task in build/ is ok) and the build must go onto the test tenant before its proofs run. Step S7 of the line. Releases the build, moves old rows to the new shape with counts, tests the undo, and writes release.md.
 ---
 
 # release-to-test (line step S7)
@@ -9,8 +9,8 @@ This skill puts one built slice onto the test tenant, safely.
 It writes `release.md`: what was released, which old rows moved and how they were counted, how to undo every part, and what to watch.
 
 In three sentences:
-1. `draft.py` lists what to release and move from `tasks.md` and the build reports; one writer agent plans the moves, writes the undo before anything runs, and writes one Nebula brief per call.
-2. Nebula does every write (counts, dry runs, deploys, moves, the undo test), and the writer copies each count from Nebula's read-back into a run log; the person says yes before a real move on a shared tenant.
+1. `draft.py` lists what to release and move from `tasks.md` and the build reports; one writer agent plans the moves, writes the undo before anything runs, and writes one UnifyApps Headless brief per call.
+2. UnifyApps Headless does every write (counts, dry runs, deploys, moves, the undo test), and the writer copies each count from UnifyApps Headless's read-back into a run log; the person says yes before a real move on a shared tenant.
 3. `check.py` blocks until the counts add up, every move had a dry run first, every item and the data written while live have an undo step, the undo ran ok, and the build is back on the tenant.
 
 `<plugin>` is the folder of the product-book plugin. The folders `<book>/`, `<work>/`, `<as-built>/`, `<backend>/`, `<frontend>/` and `<reference-docs>/` come from `product-book.json` in the app repo (`folders.*`, see `SETTINGS.md`). Paths in the table under "What is in this folder" are relative to this skill's folder.
@@ -21,13 +21,13 @@ In three sentences:
 - **The line's `release.md` shape (`<plugin>/skills/LINE.md`)**: front matter `released_to`, `released_at`, `undo_tested`, and sections 1 to 4. review-pack reads them (its check P12) and prove reads `released_to`.
 - **hand-to-nebula's build reports** in `build/<brief id>.json`, and its rule that releases and old-data fixes wait for this step.
 - **plan-tasks' `layer` column**: a task with layer `data move` is a move here.
-- **Nebula's own report** `{"tasks":[{"id","status","readBack",...}]}`. Release reports are saved as `release/<rb id>.json`, each entry's `id` set to the run id. No second report shape.
+- **UnifyApps Headless's own report** `{"tasks":[{"id","status","readBack",...}]}`. Release reports are saved as `release/<rb id>.json`, each entry's `id` set to the run id. No second report shape.
 - **The book's `question` block** for the person's yes, in the slice's `questions.md`.
 - **The check output shape** of the other line skills: `<CHECK-ID> <block|report> <count> <first 5 failing items>`.
 
 New things, and why:
-- **`release-brief.md`**: one brief per Nebula call. hand-to-nebula's briefs say "do not deploy, do not move data", so the release calls need briefs of their own. One brief is one Nebula call, and one call may hold many runs. Join runs into one brief unless the person's yes, or a run of another agent, must come between them. A usual slice needs about 6 to 10 briefs: the counts and dry runs; the releases; each real move (after its yes) with its count after; the live write and the undo steps of one agent; the release and move again. A slice with 23 briefs of the same shape is too many to read and check.
-- **Section 5 of `release.md`, the run log**: one row per Nebula run, in time order, with its count and report. Without it a script cannot tell that the dry run came before the move, or that the undo really ran.
+- **`release-brief.md`**: one brief per UnifyApps Headless call. hand-to-nebula's briefs say "do not deploy, do not move data", so the release calls need briefs of their own. One brief is one UnifyApps Headless call, and one call may hold many runs. Join runs into one brief unless the person's yes, or a run of another agent, must come between them. A usual slice needs about 6 to 10 briefs: the counts and dry runs; the releases; each real move (after its yes) with its count after; the live write and the undo steps of one agent; the release and move again. A slice with 23 briefs of the same shape is too many to read and check.
+- **Section 5 of `release.md`, the run log**: one row per UnifyApps Headless run, in time order, with its count and report. Without it a script cannot tell that the dry run came before the move, or that the undo really ran.
 - **Front matter `status` and `shared_tenant`**: `status: ready` is what the next step waits for; `shared_tenant` decides whether the person's yes is needed for a move.
 - **Front matter `backend_refreshed`**: write-back (S9) must quote the newest code of each changed automation. Nothing else in the line pulls the released versions from the tenant into `<backend>/`, so this step does it and records when.
 
@@ -54,13 +54,13 @@ New things, and why:
 | `proofs.md` | write-proofs (S4) | proof ids, for the `[proof]` undo step |
 | `chg.md`, `questions.md` | check-today (S1), make-decisions (S3) | rule ids the change adds; the decisions on stored shape |
 | the book | write-prd | every id a move or a watch row names |
-| `.nebula/solution-chart.md` of the Nebula solution folder | Nebula | the tenant host |
+| `.nebula/solution-chart.md` of the UnifyApps Headless solution folder | UnifyApps Headless | the tenant host |
 
 ## Outputs
 
 - `release.md`: front matter `slice`, `released_to`, `shared_tenant`, `released_at`, `undo_tested`, `status`, `backend_refreshed` (and `made_up: yes` only for a test run with no real build); sections `## 1. What was released`, `## 2. Old data moved`, `## 3. How to undo`, `## 4. Watch after release`, `## 5. Run log`. The column lists are in `templates/release.md`.
-- `release-brief.md`: one `## rb.<n> · <title>` per Nebula call, each with a ```` ```release-brief ```` block (`id`, `agent`, `tenant`, `runs`, `writes`).
-- `release/<rb id>.json`: each Nebula report as it came back.
+- `release-brief.md`: one `## rb.<n> · <title>` per UnifyApps Headless call, each with a ```` ```release-brief ```` block (`id`, `agent`, `tenant`, `runs`, `writes`).
+- `release/<rb id>.json`: each UnifyApps Headless report as it came back.
 - `release-review.md`: the reviewer's findings.
 - `questions.md`: one more question block per move on a shared tenant (`asked_by: release-to-test`).
 - `bugs.md`: one row per fault a read-back shows.
@@ -117,10 +117,10 @@ Start one reviewer with `agents/release-reviewer.md`. It must not be the writer 
 
 This skill never calls the tenant itself. The main session sends each brief, in run order:
 
-1. Open the Nebula solution folder `<backend>/`. Load `nebula:nebula-change`.
+1. Open the UnifyApps Headless solution folder `<backend>/`. Load `ua:ua-change`.
 2. Give it this text:
    ```
-   Run brief <rb id> of <slice-dir>/release-brief.md with <agent>, one Nebula task per run it lists.
+   Run brief <rb id> of <slice-dir>/release-brief.md with <agent>, one UnifyApps Headless task per run it lists.
    Copy into each task, word for word: its "What to do" line, "What to take care of", "What not to touch", and its read-back row.
    Return the builder report as JSON, each entry's id set to the run id.
    ```
@@ -129,8 +129,8 @@ This skill never calls the tenant itself. The main session sends each brief, in 
 ## Step 6. Ask the person
 
 - **A move on a shared tenant.** The writer appends a question from `templates/move-question.md`, with the dry run count. The main session asks it with AskUserQuestion, and writes the person's words, name and date into `answer:`. A "no" stops the move: send the slice back to make-decisions (S3).
-- **A deploy or publish on a shared tenant.** Nebula asks in its own release dialog (`plan confirm`). The writer writes who said yes in section 1.
-- **A delete.** Nebula answers `CONFIRM_REQUIRED (d_...)`. Ask with AskUserQuestion, with that id in the question. A yes typed in chat does not unlock it.
+- **A deploy or publish on a shared tenant.** UnifyApps Headless asks in its own release dialog (`plan confirm`). The writer writes who said yes in section 1.
+- **A delete.** UnifyApps Headless answers `CONFIRM_REQUIRED (d_...)`. Ask with AskUserQuestion, with that id in the question. A yes typed in chat does not unlock it.
 
 ## Step 7. Release and move
 
@@ -152,7 +152,7 @@ Then set `undo_tested: yes`.
 The automations are now deployed on the test tenant, but `<backend>/` still holds the old versions.
 write-back (S9) quotes code from `<backend>/`, so refresh it now:
 
-1. In the Nebula solution folder `<backend>/`, run
+1. In the UnifyApps Headless solution folder `<backend>/`, run
    `node "<nebula plugin>/scripts/nebula.mjs" solution refresh` (the path is in that folder's `CLAUDE.md`).
 2. Read `<backend>/.nebula/sync.json`: `status` must be `ok`, and `endedAt` after the last release run.
 3. Each released automation now has `<backend>/entities/WORKFLOW_DEFINITION/<id>_<version>.json` for its new version.
@@ -165,7 +165,7 @@ A test run with no real build sets `made_up: yes`. L14 then does not block, and 
 ## Step 10. Check, fresh review, ready
 
 ```
-python3 <plugin>/skills/release-to-test/scripts/check.py <slice-dir> [--book <book>] [--test-tenant <host>] [--backend <nebula folder>]
+python3 <plugin>/skills/release-to-test/scripts/check.py <slice-dir> [--book <book>] [--test-tenant <host>] [--backend <solution folder>]
 ```
 
 | Check | Blocks | What it asks |
@@ -182,7 +182,7 @@ python3 <plugin>/skills/release-to-test/scripts/check.py <slice-dir> [--book <bo
 | L10 | yes | `status: ready`: after the undo test, each item was released and each move run again, and that last run is ok |
 | L11 | yes | every move and every read limit of the briefs has a watch row with a source |
 | L12 | yes | every book id, task and brief named exists |
-| L13 | yes | release briefs: one per call, a Nebula builder agent, `writes` right, a dry run never in the same call as its move |
+| L13 | yes | release briefs: one per call, a UnifyApps Headless builder agent, `writes` right, a dry run never in the same call as its move |
 | L14 | yes | `status: ready` with an automation released: `backend_refreshed: yes <time>`, not before the last release run; with `--backend`, its `sync.json` is ok on or after that day. Off when `made_up: yes` |
 | L15 | yes | `released_at` (where the `[live]` window starts) is after the undo test and not after any item went live again |
 | L16 | yes | every ok release run's read-back names a version the build report tested: the re-released code is the tested build |
@@ -201,7 +201,7 @@ When check exits 0 and no blocking finding is open, the writer sets `status: rea
 
 ## Time
 
-`draft.py` and `check.py` take under a minute. Each Nebula call: up to 10 minutes. The reviewer: about 20 minutes per round; it writes `release-review.md` first with only its front matter and `status: started`.
+`draft.py` and `check.py` take under a minute. Each UnifyApps Headless call: up to 10 minutes. The reviewer: about 20 minutes per round; it writes `release-review.md` first with only its front matter and `status: started`.
 If a script may hang: `perl -e 'alarm shift; exec @ARGV' 300 python3 <plugin>/skills/release-to-test/scripts/<script>.py ...` (macOS has no `timeout`).
 
 ## Stamp the skill version
@@ -236,7 +236,7 @@ Also give the person: the rows left (R01) and why, every undo step that deletes 
 - **Scripts decide:** what to release and move (from `tasks.md`), whether the counts add up, whether the order is right, and "ready".
 - **Agents decide alone:** the filter of each move, the agent that runs it, the order of release and move, the words of the undo, the watch numbers.
 - **The person decides:** every real move of stored rows on a shared tenant; every deploy or publish on a shared tenant; every delete; any live write that could send to a real person; going on with rows the book says must change but that could not be moved.
-- **Nobody here touches production.** Nebula refuses it, and `check.py` blocks a production host.
+- **Nobody here touches production.** UnifyApps Headless refuses it, and `check.py` blocks a production host.
 
 ## Rules for every agent
 

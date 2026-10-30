@@ -16,18 +16,28 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  documentVersionsOf,
   fromLegalStatus,
   legalStatusesFor,
   parseJsonColumn,
   readChannels,
   readRequestDetailOptions,
   readRequestDetails,
+  dueEdit,
+  followerId,
+  maySeeRequesterView,
   requestTypeCode,
   requestTypeLabel,
+  movesBack,
+  toggleFollower,
+  typeEdit,
+  urgentEdit,
+  waitingOnEdit,
   toLegalStatus,
   writeChannels,
   writeRequestDetails,
   LEGAL_OPEN_STATUSES,
+  type MemberIndex,
 } from '@/data/intakeRecords'
 
 describe('parseJsonColumn', () => {
@@ -258,5 +268,241 @@ describe('the request type bridge', () => {
 
   it('hands back an unknown value rather than losing it', () => {
     expect(requestTypeCode('Something new')).toBe('Something new')
+  })
+})
+
+describe('toggleFollower', () => {
+  // `Legal Intake | Update Field` takes `followers` as the WHOLE list and replaces it, so
+  // this function's output IS what gets stored. Everything below is about not destroying
+  // other people's follows on the way.
+  it('adds an id that is not there', () => {
+    expect(toggleFollower(['106758'], '109625')).toEqual(['106758', '109625'])
+  })
+
+  it('removes an id that is there', () => {
+    expect(toggleFollower(['106758', '109625'], '106758')).toEqual(['109625'])
+  })
+
+  it('adds to an absent or empty list', () => {
+    expect(toggleFollower(undefined, '106758')).toEqual(['106758'])
+    expect(toggleFollower([], '106758')).toEqual(['106758'])
+  })
+
+  // THE ONE THAT MATTERS. A caller that sent only its own id would unfollow everybody else,
+  // silently, on a successful write.
+  it('keeps every other follower on both an add and a remove', () => {
+    const others = ['111', '222', '333']
+    expect(toggleFollower(others, '444')).toEqual(['111', '222', '333', '444'])
+    expect(toggleFollower([...others, '444'], '444')).toEqual(others)
+  })
+
+  it('unfollowing the only follower leaves an empty list, not undefined', () => {
+    expect(toggleFollower(['106758'], '106758')).toEqual([])
+  })
+
+  // A row that accumulated the same id twice would be a quiet mess: the view's filter is an
+  // `IN`, so it would still match, and the duplicate would only show up as an unfollow that
+  // appears not to work.
+  it('drops duplicates rather than carrying them', () => {
+    expect(toggleFollower(['106758', '106758'], '109625')).toEqual(['106758', '109625'])
+    expect(toggleFollower(['106758', '106758'], '106758')).toEqual([])
+  })
+
+  it('drops blank and whitespace entries the row may already carry', () => {
+    expect(toggleFollower(['', '  ', '106758'], '109625')).toEqual(['106758', '109625'])
+  })
+})
+
+describe('followerId', () => {
+  const index = (current?: { platform_user_id?: string }) =>
+    ({ byId: new Map(), byKey: new Map(), members: [], loading: false, error: undefined, current }) as unknown as MemberIndex
+
+  it('is the member row’s platform user id', () => {
+    expect(followerId(index({ platform_user_id: '106758' }))).toBe('106758')
+  })
+
+  // Absent is the common case — 20 of 24 member rows have no platform user id — and it must
+  // not become `''`, which an `IN` filter would compare against every row.
+  it('is undefined with no member row, no id, or a blank id', () => {
+    expect(followerId(index(undefined))).toBeUndefined()
+    expect(followerId(index({}))).toBeUndefined()
+    expect(followerId(index({ platform_user_id: '' }))).toBeUndefined()
+    expect(followerId(index({ platform_user_id: '   ' }))).toBeUndefined()
+  })
+})
+
+describe('maySeeRequesterView', () => {
+  // The requester view used to have no authority check at all — the address was the only
+  // key, which is what `actor.link-guesser` names in the book. Everything here is about who
+  // gets in, so a false pass is an exposure and worth guarding tightly.
+  const req = { submitter_user_id: '116065', submitter_email: 'clavia.requester@lumen.io' }
+
+  it('lets a lawyer or an admin see any request', () => {
+    expect(maySeeRequesterView({ userId: '999', role: 'lawyer' }, req)).toBe(true)
+    expect(maySeeRequesterView({ userId: '999', role: 'admin' }, req)).toBe(true)
+    // case is not the caller's problem
+    expect(maySeeRequesterView({ userId: '999', role: 'Admin' }, req)).toBe(true)
+  })
+
+  it('lets the submitter see their own request, by id', () => {
+    expect(maySeeRequesterView({ userId: '116065', role: 'requester' }, req)).toBe(true)
+  })
+
+  // The reason this does not reuse `samePerson`: one human legitimately has two ids on this
+  // tenant, and id-exclusive matching would refuse the actual requester their own request.
+  it('lets the submitter in by email when their id is a different one', () => {
+    expect(
+      maySeeRequesterView(
+        { userId: '87133', email: 'Clavia.Requester@LUMEN.io', role: 'requester' },
+        req,
+      ),
+    ).toBe(true)
+  })
+
+  // THE HEADLINE. A stranger with the link is exactly what this guard exists to stop.
+  it('refuses a requester who did not submit it', () => {
+    expect(
+      maySeeRequesterView({ userId: '116052', email: 'clavia.uitest@lumen.io', role: 'requester' }, req),
+    ).toBe(false)
+  })
+
+  // The decided rule `…r.a-stakeholder-takes-part-and-does-not-own`, on a PM answer, says a
+  // stakeholder reads the requester's side "as freely as the person who asked". The first
+  // version of this guard admitted only the submitter and refused them.
+  it('lets a stakeholder on the deal team see it, by id or by email', () => {
+    const withTeam = {
+      ...req,
+      deal_team: [{ user_id: '116052', email: 'clavia.uitest@lumen.io' }],
+    }
+    expect(maySeeRequesterView({ userId: '116052', role: 'requester' }, withTeam)).toBe(true)
+    expect(
+      maySeeRequesterView({ userId: '87133', email: 'Clavia.UITest@LUMEN.io', role: 'requester' }, withTeam),
+    ).toBe(true)
+    // and the same person is still refused when they are NOT on the team
+    expect(maySeeRequesterView({ userId: '116052', role: 'requester' }, req)).toBe(false)
+  })
+
+  it('does not let an empty or unidentifiable deal-team row admit anybody', () => {
+    expect(maySeeRequesterView({ userId: '116052' }, { ...req, deal_team: [] })).toBe(false)
+    expect(maySeeRequesterView({ userId: '116052' }, { ...req, deal_team: [{}] })).toBe(false)
+    expect(maySeeRequesterView({}, { ...req, deal_team: [{}] })).toBe(false)
+  })
+
+  it('refuses a session it cannot identify at all', () => {
+    expect(maySeeRequesterView({}, req)).toBe(false)
+    expect(maySeeRequesterView({ userId: undefined, email: undefined, role: undefined }, req)).toBe(false)
+  })
+
+  it('refuses an unknown or blank role that matches nothing else', () => {
+    expect(maySeeRequesterView({ userId: '999', role: 'auditor' }, req)).toBe(false)
+    expect(maySeeRequesterView({ userId: '999', role: '' }, req)).toBe(false)
+  })
+
+  // A request with no submitter recorded must not become readable by anyone who also has
+  // nothing recorded — two absent values are not a match.
+  it('does not match absence against absence', () => {
+    expect(maySeeRequesterView({ userId: '', email: '' }, { })).toBe(false)
+    expect(maySeeRequesterView({ userId: '116065' }, {})).toBe(false)
+    expect(maySeeRequesterView({}, req)).toBe(false)
+  })
+})
+
+describe('movesBack (legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first)', () => {
+  it('any move to New from another status is back', () => {
+    expect(movesBack({ legal_status: 'drafting', stage_index: 1 }, 'new')).toBe(true)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 0 }, 'new')).toBe(true)
+    expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'new')).toBe(false)
+  })
+  it('In progress is back only from a later rung than Drafting', () => {
+    expect(movesBack({ legal_status: 'negotiation', stage_index: 2 }, 'progress')).toBe(true)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 3 }, 'progress')).toBe(true)
+    expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'progress')).toBe(false)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 1 }, 'progress')).toBe(false)
+  })
+  it('Waiting, Done and Cancelled are never back', () => {
+    for (const to of ['waiting', 'done', 'cancelled']) {
+      expect(movesBack({ legal_status: 'signature', stage_index: 3 }, to)).toBe(false)
+    }
+  })
+})
+
+describe('the Details edits', () => {
+  // Three ways a Details edit goes wrong, none of them visible on screen: the wrong TYPE (a
+  // boolean sent as a string reaches the field as text and fails inside the run — a 500 that
+  // builds green), a LABEL where a CODE belongs, and the wrong FIELD NAME (the row reads back
+  // snake_case through the adapter, which is not the shape the automation takes).
+  it('sends the type as the LABEL the legal object stores, not our code', () => {
+    expect(typeEdit('contract_review')).toEqual({
+      field: 'type',
+      value: 'Contract review',
+      said: 'Type is Contract review',
+    })
+    expect(typeEdit('nda').value).toBe('NDA')
+  })
+
+  it('hands an unknown type straight through rather than losing it', () => {
+    expect(typeEdit('something_new').value).toBe('something_new')
+  })
+
+  it('sends urgent as a BOOLEAN, never a string', () => {
+    expect(urgentEdit(true)).toEqual({ field: 'urgent', value: true, said: 'Marked urgent' })
+    expect(typeof urgentEdit(true).value).toBe('boolean')
+    expect(typeof urgentEdit(false).value).toBe('boolean')
+  })
+
+  it('sends the due date as a NUMBER, not an ISO string', () => {
+    const ms = new Date(2026, 10, 2, 17, 0, 0, 0).getTime()
+    expect(dueEdit(ms).value).toBe(ms)
+    expect(typeof dueEdit(ms).value).toBe('number')
+  })
+
+  // `waitingOn`, not `waiting_on`. Copying the field name off the row would send a name the
+  // automation does not have.
+  it('uses the automation’s field name, not the adapter’s', () => {
+    expect(waitingOnEdit('requester').field).toBe('waitingOn')
+    expect(typeEdit('nda').field).toBe('type')
+    expect(urgentEdit(true).field).toBe('urgent')
+    expect(dueEdit(1).field).toBe('due')
+  })
+
+  it('says who is being waited on, and says the opposite when cleared', () => {
+    expect(waitingOnEdit('requester').said).toBe('Waiting on the requester')
+    // clearing is a real state, and must not read as "Waiting on "
+    expect(waitingOnEdit('')).toEqual({
+      field: 'waitingOn',
+      value: '',
+      said: 'No longer waiting on anyone',
+    })
+  })
+})
+
+describe('documentVersionsOf', () => {
+  const index = { members: [] } as unknown as Pick<MemberIndex, 'members'>
+
+  it('carries the text a version keeps when no editable doc holds it', () => {
+    const [v] = documentVersionsOf(
+      [{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1', text: 'Mutual NDA\n\n1.1 Terms' }] }],
+      index,
+    )
+    expect(v.content).toBe('Mutual NDA\n\n1.1 Terms')
+  })
+
+  it('takes the markdown marks off the stored text', () => {
+    const [v] = documentVersionsOf(
+      [
+        {
+          id: 'doc-1',
+          document_key: 'doc-1',
+          versions: [{ n: 1, text: '# Mutual NDA\n\n## Purpose\n\n**Lumen Inc.** and *Acme*\n\n- public\n- known' }],
+        },
+      ],
+      index,
+    )
+    expect(v.content).toBe('Mutual NDA\n\nPurpose\n\nLumen Inc. and Acme\n\n• public\n• known')
+  })
+
+  it('leaves the text empty for a version whose text lives in its doc', () => {
+    const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }], index)
+    expect(v.content).toBeUndefined()
   })
 })

@@ -1,7 +1,7 @@
 """Reads one slice folder for release-to-test (line step S7).
 
 It reads tasks.md, nebula-brief.md, proofs.md, questions.md, chg.md, release.md, release-brief.md
-and the saved Nebula reports in build/ and release/.
+and the saved UnifyApps Headless reports in build/ and release/.
 It uses write-prd's markdown reader and book parser, so ids mean the same thing everywhere.
 """
 import glob
@@ -40,9 +40,9 @@ COUNTED_KINDS = ["count", "dry-run", "move"]       # their count must be seen in
 WRITE_KINDS = ["release", "move", "live-write", "undo"]
 UNDO_TAGS = ["rel", "move", "live", "proof"]
 
-# Nebula agents and the kinds each releases (Nebula 3.57.0, skills/nebula-change/references/task-kinds.md)
-AGENTS = {"nebula:fde-agent", "nebula:automation-agent", "nebula:code-app-agent", "nebula:app-agent",
-          "nebula:agent-builder"}
+# UnifyApps Headless agents and the kinds each releases (UnifyApps Headless 3.57.0, skills/ua-change/references/task-kinds.md)
+AGENTS = {"ua:fde-agent", "ua:automation-agent", "ua:code-app-agent", "ua:app-agent",
+          "ua:agent-builder"}
 # entity kinds that need a release call after the build (deploy or publish); others are live when built
 NEEDS_RELEASE = {"automation", "code-app", "app", "page", "ai-agent"}
 ENTITY_KINDS = NEEDS_RELEASE | {"object", "record", "env-variable", "api", "connector", "governance",
@@ -134,8 +134,8 @@ class Book:
 
 # ---------------------------------------------------------------- reports
 def load_reports(folder):
-    """{report path relative to the slice: {entry id: entry}} for every Nebula report JSON in folder.
-    A Nebula report is {"tasks":[{"id","status","readBack":[...],...}]} (fde-agent, automation-agent)."""
+    """{report path relative to the slice: {entry id: entry}} for every UnifyApps Headless report JSON in folder.
+    A UnifyApps Headless report is {"tasks":[{"id","status","readBack":[...],...}]} (fde-agent, automation-agent)."""
     out = {}
     base = os.path.dirname(folder)
     for p in sorted(glob.glob(os.path.join(folder, "*.json"))):
@@ -197,7 +197,7 @@ def load_slice(slice_dir, book_dir=None):
                     if r.get("care") == "read-limit" and not r.get("for this build", "").startswith("n/a"):
                         S["read_limits"][m.group(1)] = r.get("for this build", "")
 
-    # saved Nebula reports
+    # saved UnifyApps Headless reports
     S["build_reports"] = load_reports(os.path.join(slice_dir, "build"))
     S["release_reports"] = load_reports(os.path.join(slice_dir, "release"))
 
@@ -215,7 +215,7 @@ def load_slice(slice_dir, book_dir=None):
     S["watch_none"] = none_line(sec.get(SECTIONS[3]))
     S["runs"] = first_table(sec.get(SECTIONS[4]), ["run", "item"])
 
-    # release-brief.md: one "## rb.<n> · <title>" per Nebula agent call, each with a release-brief block
+    # release-brief.md: one "## rb.<n> · <title>" per UnifyApps Headless agent call, each with a release-brief block
     S["briefs"] = {}
     for head, body in sections(S["release-brief.md"]):
         m = re.match(r"^(rb\.\d+) · ", head)

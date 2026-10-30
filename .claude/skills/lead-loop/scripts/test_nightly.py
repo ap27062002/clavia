@@ -396,6 +396,80 @@ def test_new_candidates():
     check("planted: a missing scratch folder is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
 
 
+
+def test_new_candidates_confirm():
+    nc = load("new_candidates")
+    script = os.path.join(HERE, "new_candidates.py")
+    td = tempfile.mkdtemp(prefix="nightly-confirm-")
+    work = os.path.join(td, "prd-work")
+    os.makedirs(os.path.join(work, "gaps", "done"))
+    scratch = os.path.join(work, "nightly", "2026-10-27", "gaps")
+    os.makedirs(os.path.join(scratch, "todo"))
+    gaps = os.path.join(work, "gaps", "gaps.json")
+    json.dump({"rows": [{"id": "rule-differs:task.delete.r.a", "part": "part-2-tasks", "status": "confirmed"}]}, open(gaps, "w"))
+    cands = [{"id": "rule-differs:task.delete.r.a", "part": "part-2-tasks", "status": "candidate"},
+             {"id": "rule-differs:task.edit.r.b", "part": "part-2-tasks", "status": "candidate"},
+             {"id": "sibling-differs:task.edit~task.create.rollback", "part": "part-2-tasks", "status": "candidate"},
+             {"id": "missing-action:task.archive", "part": "part-2-tasks", "status": "candidate"},
+             {"id": "seed:for-the-owner.md:4", "part": "unplaced", "status": "candidate"},
+             {"id": "rule-differs:person.x.r.c", "part": "part-3-people", "status": "candidate"}]
+    json.dump({"rows": cands}, open(os.path.join(scratch, "candidates.json"), "w"))
+    json.dump([cands[0]], open(os.path.join(scratch, "todo", "part-2-tasks.json"), "w"))
+    json.dump([cands[5]], open(os.path.join(scratch, "todo", "part-3-people.json"), "w"))
+    r = subprocess.run([sys.executable, script, "todo", "--scratch", scratch, "--gaps", gaps, "--part", "part-2-tasks"],
+                       capture_output=True, text=True)
+    todo_ids = {f: [x["id"] for x in json.load(open(os.path.join(scratch, "todo", f)))] for f in os.listdir(os.path.join(scratch, "todo"))}
+    check("todo holds only the new candidates of the part, and the unplaced ones", r.returncode == 0 and sorted(todo_ids) == ["part-2-tasks.json", "unplaced.json"]
+          and len(todo_ids["part-2-tasks.json"]) == 3)
+    check("planted: a candidate gaps.json already has is not sent to a confirm agent", "rule-differs:task.delete.r.a" not in str(todo_ids))
+    check("planted: another part's todo file left by find.py is removed", "part-3-people.json" not in todo_ids)
+    # what the confirm agents and scan-gaps' join.py leave in the scratch folder
+    joined = [dict(cands[0], status="confirmed"),
+              dict(cands[1], status="confirmed", code_does="x", source='fe:a.tsx:1 "y"', slice="slice.task-edit"),
+              dict(cands[2], status="dropped", reason="same rule on both"),
+              cands[3], dict(cands[4], status="confirmed", part="part-4-labels"), dict(cands[5], status="confirmed"),
+              {"id": "access:task.edit", "part": "part-2-tasks", "status": "confirmed"}]
+    json.dump({"rows": joined}, open(os.path.join(scratch, "gaps.json"), "w"))
+    rep = os.path.join(work, "nightly", "2026-10-27", "report.json")
+    json.dump({"date": "2026-10-27", "part": "part-2-tasks", "counts": {"new_candidates": 4}}, open(rep, "w"))
+    args = [sys.executable, script, "keep", "--scratch", scratch, "--gaps", gaps, "--part", "part-2-tasks",
+            "--work", work, "--date", "2026-10-27", "--report", rep]
+    r = subprocess.run(args, capture_output=True, text=True)
+    out = os.path.join(work, "gaps", "done", "part-2-tasks-nightly-2026-10-27-confirmed.json")
+    kept = {x["id"]: x for x in json.load(open(out))["rows"]}
+    counts = json.load(open(rep))["counts"]
+    check("keep copies the checked new rows, whole", r.returncode == 0 and sorted(kept) == sorted([cands[1]["id"], cands[2]["id"], cands[4]["id"], "access:task.edit"])
+          and kept[cands[1]["id"]]["source"] == 'fe:a.tsx:1 "y"')
+    check("planted: a row still `candidate` is never copied", cands[3]["id"] not in kept)
+    check("planted: a seeded row the agent placed in another part is still copied", cands[4]["id"] in kept)
+    check("planted: a row an agent added is copied", "access:task.edit" in kept)
+    check("planted: a row gaps.json already has is not copied again", cands[0]["id"] not in kept)
+    check("planted: another part's row is not copied", cands[5]["id"] not in kept)
+    check("keep sets the counts", counts == {"new_candidates": 4, "confirmed_gaps": 3, "dropped_candidates": 1, "candidates_left": 1})
+    # join.py ran: gaps.json now holds the kept rows; a re-run must write the same file
+    json.dump({"rows": [dict(cands[0], status="confirmed")] + list(kept.values())}, open(gaps, "w"))
+    before = open(out).read()
+    r = subprocess.run(args, capture_output=True, text=True)
+    check("planted: a re-run after join.py keeps the same rows, not an empty file", r.returncode == 0 and open(out).read() == before
+          and json.load(open(rep))["counts"]["confirmed_gaps"] == 3)
+    os.remove(os.path.join(scratch, "gaps.json"))
+    r = subprocess.run(args, capture_output=True, text=True)
+    check("planted: no scratch gaps.json (join.py not run) is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "join.py" in r.stdout)
+    r = subprocess.run(args[:-4] + ["--date", "27-10-2026", "--report", rep], capture_output=True, text=True)
+    check("planted: a bad date is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr)
+
+
+def test_pr_body_confirmed():
+    pb = load("pr_body")
+    _t, b, _d = pb.body({"date": "2026-10-27", "part": "part-2-tasks", "counts": {
+        "gap_rows": 3, "new_candidates": 10, "confirmed_gaps": 6, "dropped_candidates": 3, "candidates_left": 1}})
+    check("confirmed candidates count as new gap rows", "**9** new gap rows" in b)
+    check("the PR says where the gap rows came from", "**3** from the code review, **6** of **10** new candidates confirmed, **3** dropped" in b)
+    check("candidates left unchecked are named", "**1** new gap candidates left unchecked" in b)
+    _t, b2, _d = pb.body({"date": "2026-10-27", "part": "part-2-tasks", "counts": {
+        "new_candidates": 4, "confirmed_gaps": 2, "dropped_candidates": 2, "candidates_left": 0}})
+    check("planted: nothing left, no 'run scan-gaps' line", "run scan-gaps" not in b2)
+
 def test_code_findings_no_id():
     cf = load("code_findings")
     with open(os.path.join(FIX, "judged.json")) as fh:
@@ -489,11 +563,191 @@ def test_skill_md_names_every_nightly_script():
     check(f"the N steps have no gap ({steps})", steps == [f"N{i}" for i in range(len(steps))])
     check("N1 writes to a scratch folder with --as-built", "--out <work>/nightly/<date>/gaps" in text and "--as-built" in text)
     check("N0 creates the report", "--report <work>/nightly/<date>/report.json" in text)
+    check("N1 confirms its new candidates with scan-gaps' own confirm card", "gap-confirmer.md" in text and "new_candidates.py keep" in text
+          and "gap-reviewer.md" in text)
+    check("N1 no longer leaves every candidate to a person", "a person confirms new candidates" not in text)
     settings_text = open(os.path.join(PLUGIN, "SETTINGS.md")).read()
     check("SETTINGS.md uses N-names, not step numbers", "step 6" not in settings_text.lower())
     settings = open(os.path.join(PLUGIN, "SETTINGS.md")).read()
     for k in ("nightly.parts", "nightly.mirror_pairs", "nightly.root_files_allowed"):
         check(f"SETTINGS.md has {k}", k in settings)
+
+
+def test_kept_is_not_a_failure():
+    """Planted: a root note pointed at only from a do-not-edit file, and a slice file another file cites.
+    Both are kept, counted, listed under kept, and neither is a failure or makes a draft."""
+    repo = git_repo({"OLD_PLAN.md": "plan", "notes/README.md": "| `OLD_PLAN.md` | a plan |\n",
+                     "backend/export_7.json": '{"note": "see OLD_PLAN.md"}\n',
+                     "prd-work/slices/slice.a/evidence.md": "e", "prd-work/slices/slice.a/today.md": "t",
+                     "prd-work/slices/slice.a/cases.md": "see slices/slice.a/plan.md",
+                     "prd-work/slices/slice.a/plan.md": "p",
+                     "prd/part-1/x/y.md": "quote from prd-work/slices/slice.a/today.md:3\n"})
+    rep = os.path.join(repo, "prd-work", "nightly", "2026-10-28", "report.json")
+    os.makedirs(os.path.dirname(rep))
+    with open(rep, "w") as fh:
+        json.dump({"date": "2026-10-28", "part": "part-1-projects", "counts": {}, "failures": [], "not_written": []}, fh)
+    r52 = run_cli(repo, os.path.join(HERE, "root_notes.py"), "move", "OLD_PLAN.md", "--to", "notes", "--report", rep)
+    check(f"planted: a note cited only from a do-not-edit file is kept, exit 0 ({r52.stdout.strip()})",
+          r52.returncode == 0 and r52.stdout.startswith("kept OLD_PLAN.md") and os.path.exists(os.path.join(repo, "OLD_PLAN.md")))
+    check("planted: the do-not-edit file is never rewritten",
+          open(os.path.join(repo, "backend/export_7.json")).read() == '{"note": "see OLD_PLAN.md"}\n')
+    r53 = run_cli(repo, os.path.join(HERE, "slice_scratch.py"), "--work", os.path.join(repo, "prd-work"), "--remove", "--report", rep)
+    sl = os.path.join(repo, "prd-work", "slices", "slice.a")
+    check("planted: a cited slice file is kept, the rest removed",
+          r53.returncode == 0 and os.path.exists(os.path.join(sl, "today.md")) and not os.path.exists(os.path.join(sl, "cases.md"))
+          and not os.path.exists(os.path.join(sl, "plan.md")))
+    got = json.load(open(rep))
+    check(f"planted: kept items are not failures ({got.get('failures')})", got.get("failures") == [])
+    check(f"planted: kept items are counted ({got['counts']})",
+          got["counts"].get("notes_kept") == 1 and got["counts"].get("slice_files_kept") == 1)
+    kept = {k["file"]: k for k in got.get("kept", [])}
+    check("planted: each kept item names the file that cites it",
+          kept.get("OLD_PLAN.md", {}).get("cited_by") == ["backend/export_7.json"]
+          and kept.get("prd-work/slices/slice.a/today.md", {}).get("cited_by") == ["prd/part-1/x/y.md"])
+    pb = load("pr_body")
+    _t, body, draft = pb.body(got)
+    check("planted: kept items do not make the PR a draft", draft is False and "Failed steps" not in body)
+    check("the PR lists kept items as kept lines", "**Kept, as expected**: 1 root notes, 1 slice files" in body
+          and "kept `OLD_PLAN.md`" in body and "backend/export_7.json" in body)
+    repo2 = git_repo({"OLD_PLAN.md": "plan", "notes/README.md": "", "backend/x.json": "OLD_PLAN.md",
+                      "app/r.ts": "// ./OLD_PLAN.md\n"})
+    rn = load("root_notes")
+    got2 = rn.move(repo2, "OLD_PLAN.md", "notes")
+    check("planted: a pointer outside do-not-edit that cannot be rewritten is still a failure, not kept",
+          got2["moved"] is False and not got2.get("kept"))
+    s = load("slice_scratch")
+    repo3 = git_repo({"prd-work/slices/s/a.md": "see slices/s/b.md", "prd-work/slices/s/b.md": "b",
+                      "notes/n.md": "slices/s/a.md"})
+    rm, kp = s.split(os.path.join(repo3, "prd-work"), repo3)
+    check(f"a file cited by a kept file is kept too ({rm}, {kp})", rm == [] and sorted(kp) == ["prd-work/slices/s/a.md", "prd-work/slices/s/b.md"])
+
+
+def _merge_repos(main_files, branch_files):
+    """An origin repo with a start commit, a clone on branch nightly, then main and the branch each change files."""
+    base = git_repo({"prd/00-contents.md": "c0\n", "prd/generated/grid.md": "g0\n", "prd/part-1/a.md": "a0\n", "notes/n.md": "n0\n"})
+    g = lambda cwd, *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, capture_output=True, text=True)
+    g(base, "branch", "-M", "main")
+    clone = tempfile.mkdtemp(prefix="nightly-clone-")
+    subprocess.run(["git", "clone", "-q", base, clone], check=True, capture_output=True)
+    g(clone, "config", "user.name", "t"); g(clone, "config", "user.email", "t@t")
+    g(clone, "checkout", "-q", "-b", "nightly")
+    for cwd, files in ((base, main_files), (clone, branch_files)):
+        for rel, text in files.items():
+            with open(os.path.join(cwd, rel), "w") as fh:
+                fh.write(text)
+        g(cwd, "add", "-A"); g(cwd, "commit", "-qm", "change")
+    return clone
+
+
+def test_merge_main():
+    mm = load("merge_main")
+    calls = []
+
+    def fake_build(repo, book):
+        calls.append(book)
+        with open(os.path.join(repo, book, "00-contents.md"), "w") as fh:
+            fh.write("rebuilt\n")
+        return True, "built"
+
+    clone = _merge_repos({"prd/00-contents.md": "c-main\n", "prd/generated/grid.md": "g-main\n", "prd/part-1/b.md": "b\n"},
+                         {"prd/00-contents.md": "c-night\n", "prd/generated/grid.md": "g-night\n", "prd/part-1/a.md": "a-night\n"})
+    got = mm.merge(clone, "prd", "main", build=fake_build)
+    st = subprocess.run(["git", "status", "--porcelain"], cwd=clone, capture_output=True, text=True).stdout
+    log = subprocess.run(["git", "log", "--format=%P", "-1"], cwd=clone, capture_output=True, text=True).stdout.split()
+    check(f"planted: a built-file conflict is resolved and committed ({got})",
+          got["merged"] and sorted(got["conflicts"]) == ["prd/00-contents.md", "prd/generated/grid.md"] and st == "" and len(log) == 2)
+    check("planted: main's built file is taken, then the book is rebuilt",
+          calls == ["prd"] and open(os.path.join(clone, "prd/generated/grid.md")).read() == "g-main\n"
+          and open(os.path.join(clone, "prd/00-contents.md")).read() == "rebuilt\n"
+          and open(os.path.join(clone, "prd/part-1/a.md")).read() == "a-night\n" and os.path.exists(os.path.join(clone, "prd/part-1/b.md")))
+    clone2 = _merge_repos({"notes/n.md": "n-main\n", "prd/generated/grid.md": "g-main\n"},
+                          {"notes/n.md": "n-night\n", "prd/generated/grid.md": "g-night\n"})
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=clone2, capture_output=True, text=True).stdout
+    got2 = mm.merge(clone2, "prd", "main", build=fake_build)
+    st2 = subprocess.run(["git", "status", "--porcelain"], cwd=clone2, capture_output=True, text=True).stdout
+    check(f"planted: a hand-file conflict aborts the merge and names the file ({got2})",
+          got2["merged"] is False and got2["conflicts"] == ["notes/n.md"] and st2 == ""
+          and subprocess.run(["git", "rev-parse", "HEAD"], cwd=clone2, capture_output=True, text=True).stdout == head
+          and open(os.path.join(clone2, "notes/n.md")).read() == "n-night\n")
+    clone3 = _merge_repos({"notes/n.md": "n-main\n", "prd/generated/grid.md": "g-main\n"},
+                          {"notes/n.md": "n-night\n", "prd/generated/grid.md": "g-night\n"})
+    rep = os.path.join(tempfile.mkdtemp(), "report.json")
+    with open(rep, "w") as fh:
+        json.dump({"date": "2026-10-28", "part": "part-1-projects", "counts": {}, "failures": []}, fh)
+    r = run_cli(clone3, os.path.join(HERE, "merge_main.py"), "--book", "prd", "--branch", "main", "--report", rep)
+    fails = json.load(open(rep))["failures"]
+    check(f"planted: the CLI adds a failure that names the conflicting file ({fails})",
+          r.returncode == 1 and len(fails) == 1 and fails[0]["step"] == "N7" and "notes/n.md" in fails[0]["what"])
+    check("planted: that failure makes the PR a draft", load("pr_body").body(json.load(open(rep)))[2] is True)
+    clone4 = _merge_repos({"prd/part-1/b.md": "b\n"}, {"prd/part-1/a.md": "a-night\n"})
+    calls.clear()
+    got4 = mm.merge(clone4, "prd", "main", build=fake_build)
+    check(f"a clean merge rebuilds the book and commits what changed ({got4})",
+          got4["merged"] and calls == ["prd"] and open(os.path.join(clone4, "prd/00-contents.md")).read() == "rebuilt\n"
+          and subprocess.run(["git", "status", "--porcelain"], cwd=clone4, capture_output=True, text=True).stdout == "")
+
+
+def test_after_merge():
+    pb = load("pr_body")
+    rep = {"date": "2026-10-28", "part": "part-1-projects", "counts": {}}
+    _t, body, draft = pb.body(rep, ["node tools/sync.mjs --push", "make deploy"])
+    check("the PR lists the after-merge commands", "**After merge, run**" in body
+          and "- `node tools/sync.mjs --push`" in body and "- `make deploy`" in body)
+    check("after-merge commands do not make a draft", draft is False)
+    check("no after-merge commands, no section", "After merge, run" not in pb.body(rep)[1])
+    td = tempfile.mkdtemp(prefix="nightly-after-")
+    with open(os.path.join(td, "product-book.json"), "w") as fh:
+        json.dump({"nightly": {"after_merge": ["echo hello-from-root > made.txt", "exit 3"]}}, fh)
+    before = os.environ["PRODUCT_BOOK_SETTINGS"]
+    os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(td, "product-book.json")
+    try:
+        check("planted: the settings key nightly.after_merge is read", pb.after_merge_commands() == ["echo hello-from-root > made.txt", "exit 3"])
+        r = run_cli(tempfile.gettempdir(), os.path.join(HERE, "after_merge.py"))
+        check("planted: each command runs from the repo root", os.path.exists(os.path.join(td, "made.txt")))
+        check("planted: a non-zero exit is a failure line and exit 1",
+              r.returncode == 1 and "failure: after merge, `exit 3` exited 3" in r.stdout and "1 failed" in r.stdout)
+        r7 = run_cli(td, os.path.join(HERE, "pr_body.py"), "--report", _write_report(td, rep))
+        check("the pr_body CLI reads the commands from settings", "- `exit 3`" in r7.stdout)
+    finally:
+        os.environ["PRODUCT_BOOK_SETTINGS"] = before
+    r0 = run_cli(tempfile.gettempdir(), os.path.join(HERE, "after_merge.py"))
+    check("no after-merge commands: says so, exit 0", r0.returncode == 0 and "not set" in r0.stdout)
+    settings_text = open(os.path.join(PLUGIN, "SETTINGS.md")).read()
+    check("SETTINGS.md has nightly.after_merge and nightly.do_not_edit",
+          "`nightly.after_merge`" in settings_text and "`nightly.do_not_edit`" in settings_text)
+    text = open(os.path.join(SKILL, "SKILL.md")).read()
+    check("SKILL.md runs after_merge.py first in the morning and merge_main.py in N7",
+          "after_merge.py" in text and "merge_main.py" in text and "Stage 0" in text)
+
+
+def _write_report(folder, rep):
+    path = os.path.join(folder, "report.json")
+    with open(path, "w") as fh:
+        json.dump(rep, fh)
+    return path
+
+
+def test_pr_body_says_found():
+    """Planted: the app's "found or missed" PR check must pass on every nightly PR body.
+    Calls improve-loop's own pr_answer.read_answer, so its rule is not copied here."""
+    spec = importlib.util.spec_from_file_location("pr_answer", os.path.join(SKILLS, "improve-loop", "scripts", "pr_answer.py"))
+    pa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pa)
+    pb = load("pr_body")
+    reports = [
+        {"date": "2026-10-28", "part": "part-1-projects", "counts": {"gap_rows": 2}},
+        {"date": "2026-11-01", "part": "cleanup-only", "counts": {}},
+        {"date": "2026-10-28", "part": "part-2-tasks", "counts": {"notes_kept": 1},
+         "failures": [{"step": "N7", "what": "main was not merged: notes/n.md"}],
+         "kept": [{"step": "N5.2", "file": "OLD.md", "why": "pointed at from files the night may not edit", "cited_by": ["backend/x.json"]}],
+         "not_written": [{"id": "n1", "why": "over the cap"}]},
+        {},
+    ]
+    for rep in reports:
+        _t, body, _d = pb.body(rep, ["make sync"])
+        got = pa.read_answer(body)
+        check(f"planted: pr_answer reads the nightly body as found ({rep.get('part')}: {got['answer']})", got["answer"] == "found")
+        check("the found line is the last line", body.splitlines()[-1].startswith("**Found or missed:** found."))
 
 
 if __name__ == "__main__":

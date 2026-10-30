@@ -42,6 +42,8 @@ KINDS = {
                                 "inside another page's table cell does not count (#833)",
     "sibling-differs": "two actions of the same verb on sibling things answer a cross-cutting "
                         "concern differently: one page settles it and the other never mentions it",
+    "reader-misses-shape": "a stored value has more than one shape (a mode field picks which field "
+                           "holds the content), a writer makes one shape, and a reader handles only another",
 }
 # worst first; gaps.md lists rows in this order
 SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]

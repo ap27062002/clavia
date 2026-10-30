@@ -75,6 +75,8 @@ None: marking a task done changes no link.
 | task.complete.k.outside | outside | task.complete.x.reminder-cancelled |
 | task.complete.k.who-may | who-may | project.r.who-may |
 | task.complete.k.time | time | n/a: the change takes effect at once |
+| task.complete.k.changed-while-open | changed-while-open | n/a: the card shows only the done flag, and the board reloads every card after any write |
+| task.complete.k.input-while-busy | input-while-busy | n/a: Mark done turns off until the call ends |
 
 ## 7. Screen text that must match
 None: the screen says Mark done and promises nothing more.

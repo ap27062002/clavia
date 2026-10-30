@@ -94,7 +94,7 @@ It writes `write-back.md` with `todo` in every cell an agent must fill, and `wri
 - **A made-up run** (`release.md` `made_up: yes`): no rule moves to `today` and no gap closes. Section 1 says `not moved: made up run`. WB01 blocks if a rule was moved anyway. The change note gets no "now runs in code" rows.
 It stops with a problem line if `proof-results.md` names a proof that neither the slice's `proofs.md` nor the book has. Send that back to write-proofs.
 
-**Where the new code is.** release-to-test (S7, its Step 9) exports every released automation into the Nebula folder:
+**Where the new code is.** release-to-test (S7, its Step 9) exports every released automation into the UnifyApps Headless folder:
 `<backend>/entities/WORKFLOW_DEFINITION/<id>_<version>.json`, the highest version being the released one.
 Its `release.md` says when, in `backend_refreshed: yes <time>`. Quote that file. If `backend_refreshed` is `no`, WB02 blocks: send the slice back to S7 Step 9.
 If `release.md` says `made_up: yes` (a test run with no real build), WB02 only reports: the code on disk did not change, so a rule may have no new quote.

@@ -19,6 +19,7 @@ import VaultPage from '@/clavia/vault/VaultPage'
 import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
 import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
+import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import '@/clavia/theme.css'
 import '@/clavia/clavia.css'
@@ -35,6 +36,11 @@ import '@/clavia/clavia.css'
 // directly (gzip 385 kB → 1,643 kB). Behind `lazy`, that weight loads only for someone who
 // opens the assistant, and every other screen is unchanged.
 const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
+// Lazy for exactly the same reason, and it has to be: it mounts the same `<Copilot>`, so an
+// eager import here would pull that whole block runtime back into the main chunk and undo
+// the saving above for every screen. Behind `lazy` the two share one extra chunk, loaded
+// only by whoever opens a chat.
+const AskAboutRequest = lazy(() => import('@/clavia/assistant/AskAboutRequest'))
 
 const APP_BASE = import.meta.env.BASE_URL
 const basename = (APP_BASE.startsWith('/') ? APP_BASE.replace(/\/+$/, '') : '') || undefined
@@ -54,13 +60,21 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           {/* the requester's own view of a request: no rail, nothing internal */}
           <Route path="/intake/:requestId/requester" element={<RequesterPortal />} />
+          {/* The Clavia Intake agent's CANVAS TARGET: `Legal Intake | Update Draft` pushes
+              `{ type: 'iframe', src: '/assistant/draft/<legal_request row id>' }`, so this
+              renders inside the copilot's canvas, beside the thread. Outside <Shell> for
+              the same reason the requester portal is — the rail would be a second app
+              shell inside a 400–600px panel, and its links lead out of the iframe. Not
+              lazy: the screen is one component and a read, and the `/assistant` route
+              above states what makes lazy worth it there. */}
+          <Route path="/assistant/draft/:requestId" element={<DraftCanvas />} />
           <Route element={<Shell />}>
             <Route index element={<HomeScreen />} />
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
             {/* Submit with AI: the real Clavia Intake agent, through the platform's own
-                copilot block. Mounted alongside /chat rather than replacing it — /chat is
-                the prototype's simulated assistant, and which one survives is a product
-                call, not a side effect of this route. */}
+                copilot block. Intake's "Submit with AI" opens this route since LB-99
+                (dec.2026-10-29.submit-with-ai-opens-the-agent); /chat stays for the other
+                chats, and its simulated request turn is no longer reached from Intake. */}
             <Route
               path="/assistant"
               element={
@@ -73,6 +87,21 @@ export default function App() {
             <Route path="/templates/*" element={<TemplatesScreen />} />
             <Route path="/intake" element={<IntakeListScreen />} />
             <Route path="/intake/:requestId" element={<RequestPage />} />
+            {/* Ask Clavia about an existing request (LB-81). INSIDE <Shell>, unlike the
+                draft canvas: that one renders in the agent's own 400–600px iframe, where a
+                rail would be a second app shell with links leading out of the frame. This
+                is a screen a lawyer navigates to from the request page and back again, so
+                it keeps the nav. `:requestId` is the `RQ-` number, as on the route above. */}
+            <Route
+              path="/intake/:requestId/ask"
+              element={
+                // No words while the chat's code loads: the page must not flash a screen
+                // that is not the chat. The request page prefetches this on ask-bar focus.
+                <Suspense fallback={<div className="h-full" />}>
+                  <AskAboutRequest />
+                </Suspense>
+              }
+            />
             <Route
               path="/agents/*"
               element={<PlannedPage title="Agents" phase={5} what="Agents that review, redline and research on legal's behalf." />}

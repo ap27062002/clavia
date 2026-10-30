@@ -24,14 +24,14 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `LB \| intake.create_request` | 6ae1a4eee88be842a1321ac6 | 3 | no |
 | automation | `LB \| intake.resolve_actor` | 6ae1ad46c683b83e43c3378f | 0 | no |
 | automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 0 | no |
-| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 1 | no |
+| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 2 | no |
 | automation | `Legal Intake \| List Requests` | 6adca4087922217b4163b707 | 0 | no |
-| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 0 | no |
-| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 0 | no |
+| automation |  | 6adca4097922217b4163b717 |  | yes |
+| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 1 | no |
 | automation | `Legal Intake \| Change Deal Team` | 6add009bf14ba609d4f885d9 | 0 | no |
-| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 0 | no |
+| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 1 | no |
 | automation | `Legal Intake \| Change Comment` | 6add009cf14ba609d4f88640 | 0 | no |
-| automation | `Legal Intake \| Signing` | 6addd56ffabd1f57db884308 | 0 | no |
+| automation |  | 6addd56ffabd1f57db884308 |  | yes |
 | automation | `Legal Intake \| Settings` | 6adde3a9fabd1f57db8a6177 | 0 | no |
 | automation | `Legal Intake \| List Templates` | 6add09274c0e205463f33859 | 0 | no |
 | automation | `Legal Intake \| Before Turn` | 6adcef0b3eb44e40e00be9a4 | 0 | no |
@@ -43,6 +43,11 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `Legal Document \| Compare` | 6add049d4c0e205463f2d4de | 0 | no |
 | automation | `Legal Document \| Export` | 6add049f4c0e205463f2d4f5 | 0 | no |
 | automation | `Legal Document \| Approval` | 6addd575fabd1f57db8843f2 | 0 | no |
+| automation | `Legal Intake \| Create Request (gated)` | 6ae307518ca2527ac1dab5bb | 6 | no |
+| automation | `Legal Intake \| Check Details` | 6ae30f909f98372f255c3544 | 1 | no |
+| automation | `Legal Intake \| Route Request` | 6ae3110f56c6807dc1e6dbdf | 0 | no |
+| automation |  | 6ae34f098ca2527ac107ac01 |  | yes |
+| automation |  | 6ae378a375c9f421854882ed |  | yes |
 | object | `LB Member` | OBJ_lb_member | 2 | no |
 | object | `LB Counterparty` | OBJ_lb_counterparty | 1 | no |
 | object | `LB Workspace` | OBJ_lb_workspace | 1 | no |
@@ -225,6 +230,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Create Request` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}` | call node |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Document` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Activity` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Comment` | storage read |  |
@@ -235,10 +241,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage write |  |
-| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Activity` | storage write |  |
-| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
@@ -250,6 +252,8 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Add Note` | `node Read the request being acted on` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Add Note` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Document` | storage read |  |
@@ -258,18 +262,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage read |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage write |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Activity` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
-| automation `Legal Intake \| Signing` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Settings` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| Settings` | `node Storage` | object `Legal \| Intake settings` | storage write |  |
 | automation `Legal Intake \| List Templates` | `node Storage` | object `Legal \| Template` | storage read |  |
@@ -330,7 +322,47 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Document` | storage write |  |
 | automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the draft as it is before the submission` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the chat's draft as it is before the submission` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the draft's activity lines before the submission` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the draft's documents before the submission` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Create the request through Legal Intake \| Create Request; routing is left to Route Request` | automation `Legal Intake \| Create Request` | call node | `documentCount`, `error`, `id`, `number`, `request`, `warnings` |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the documents now on the request` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Route the request on the server with Legal Intake \| Route Request` | automation `Legal Intake \| Route Request` | call node | `activity`, `assignee`, `assigneeName`, `due`, `dueIn`, `dueSource`, `errors`, `fell`, `handling`, `matched`, `number`, `ok`, `requestId`, `ruleKey`, `ruleName`, `say`, `triaged`, `truncated`, `warnings` |
+| automation `Legal Intake \| Create Request (gated)` | `node Find the request this run stored, by its received time` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read Create Request's provisional routing lines` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Delete the provisional routing line` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Mark who the request is delegated to` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the provisional routing lines after the clean-up` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the routed request to check delegatedTo` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the request as the broken run left it` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the request's activity lines` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the request's documents` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Delete the document` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Delete the activity line` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Write the draft's properties back as they were` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Remove the properties the run added` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Delete the request` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Give the number back, only if no later request has taken the next one` | object `Legal \| Intake settings` | storage write |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the activity lines after the undo` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the documents after the undo` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Create Request (gated)` | `node Read the request after the undo` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Check Details` | `node Read the request being acted on` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Check Details` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Check Details` | `node Read the workspace request detail settings` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Check Details` | `node Read the documents already on the request` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Check Details` | `node Store what is still missing on the request` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Route Request` | `node Read the request being routed` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Route Request` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Route Request` | `node Read the intake settings, for the working-day arithmetic` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Route Request` | `node Read the rules that are switched on, in rule order, at most two hundred of them` | object `LB Routing Rule` | storage read |  |
+| automation `Legal Intake \| Route Request` | `node Write the owner, handling, rule and due date, and mark it triaged` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Route Request` | `node Add the assign entry to the activity thread` | object `Legal \| Activity` | storage write |  |
 
 ## Not checked
 
-- none
+- automation `6adca4097922217b4163b717` (6adca4097922217b4163b717): entity-write
+- automation `6addd56ffabd1f57db884308` (6addd56ffabd1f57db884308): entity-write
+- automation `6ae34f098ca2527ac107ac01` (6ae34f098ca2527ac107ac01): entity-write
+- automation `6ae378a375c9f421854882ed` (6ae378a375c9f421854882ed): entity-not-cached

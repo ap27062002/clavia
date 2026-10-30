@@ -1,6 +1,6 @@
 ---
 name: pm-loop
-description: "Use when the PM needs to work the app's book-gap tickets without opening the repo -- listing what is waiting on them in Atlas, answering a ticket's one-way-door question, checking a ticket is ready for a dev or designer to start, adding a new feature book-first, or accepting work that reached Done. It is the PM's own loop: the PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
+description: "Use when the PM needs to work the app's book-gap tickets without opening the repo -- listing what is waiting on them in Atlas, answering many book questions in one session without waiting, answering a ticket's one-way-door question, checking a ticket is ready for a dev or designer to start, adding a new feature book-first, or accepting work that reached Done. It is the PM's own loop: the PM decides one-way doors and accepts finished work; every write it makes goes to Atlas and the book, never anywhere else."
 ---
 
 # pm-loop
@@ -55,9 +55,14 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
 1. `fetch_issues` on the project, `statusKey IN [awaiting_customer]`, sorted oldest first.
 2. `fetch_issue_details` on each row (a `fetch_issues` row carries no description), then Stage 0
    (`read_ticket.py`) for each one.
-3. `python3 <plugin>/skills/pm-loop/scripts/intake.py --issues issues.json --details ticket1.json ticket2.json ...`
+3. `python3 <plugin>/skills/pm-loop/scripts/intake.py --issues issues.json --details ticket1.json ticket2.json ... --book <book>`
    groups every ticket into `has_question` (its own text already carries a "PM question"
    section with lettered options) or `no_question` (it does not).
+   With `--book`, intake also reads the status of each book question the ticket names (through
+   its rule ids). A rule keeps its question link after the question is answered, so the link
+   alone never means the ticket waits. A ticket whose questions are all answered goes to
+   `nothing_owed`: carry the answer in, do not ask the PM again. Every open question that no
+   ticket carries is listed in `open_not_on_ticket`: put it on a ticket, or ask it.
 4. A ticket with no Book id field at all is reported in `no_book_id`, never silently dropped.
 
 ### `answer <TICKET>`
@@ -109,6 +114,52 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
    ticket's version, so a status move made afterwards with the version `fetch_issue_details`
    read fails with a version conflict every time -- nothing follows the comment that
    needs that version, so posting it last is always safe.
+
+### `session` (answer many questions, never wait)
+The PM answers one card at a time. A script saves each answer in about a second. A background
+run carries saved answers into the book while the PM keeps going. In three sentences:
+1. `next_questions.py` picks the next question from the book's open questions and the open one-way
+   doors in each `<work>/slices/<slice-id>/questions.md` (make-decisions), and `question_card.py`
+   shows it as a card with lettered options.
+2. `save_answer.py` saves the answer and prints the next card: a book answer as a row in
+   `<work>/pm/answers.md` (write-prd Way 2 step 4's own file), a slice answer in its block in
+   `questions.md` (`status: answered`, `answer: <words> (person: <name>, <date>)`). No agent runs
+   between two questions.
+3. `carry_in.py` hands each batch of saved answers to one background run, then checks the run
+   carried each one in; an answer it could not carry in comes back to the PM with the reason.
+
+For slice answers the background run does make-decisions' "run step 2 for that question only" once
+per slice in the batch: one decision maker for the slice's questions, then `check.py`, then
+`name_decisions.py`. `carry_in.py check` runs make-decisions' `check.py` once per slice too. A slice
+answer it sends back is set to `status: open` again in `questions.md`. `<work>` is the folder that
+holds `pm/`; slice questions are read with make-decisions' own `read_questions`.
+
+1. **Start.** Ask the PM once: carry in `as I go` (every 5 answers) or `after the session`
+   (once, when they say done). Then
+   `python3 <plugin>/skills/pm-loop/scripts/next_questions.py --book <book> --pm <work>/pm --limit 1` and
+   `python3 <plugin>/skills/pm-loop/scripts/question_card.py --book <book> --pm <work>/pm --id <first id>`.
+   Show the card as it is. You may rewrite only the `Question` line in plainer words; never the
+   options, the default or what it decides. Questions that come `returned` are asked first, with
+   their reason.
+2. **Each answer.** The PM replies with a letter, their own words, or "not now". Keep a list of the
+   "not now" ids for this session. Run
+   `python3 <plugin>/skills/pm-loop/scripts/save_answer.py --book <book> --pm <work>/pm --id <q id> (--pick <letter> | --own-words "<their words>") --who "<pm name>" --date <today> --skip <not-now ids> --show-next`
+   and show the next card it prints. That is one tool call per answer.
+3. **Background run.** In `as I go` mode, after each save run
+   `python3 <plugin>/skills/pm-loop/scripts/carry_in.py start --book <book> --pm <work>/pm`. When it prints a
+   brief (it waits for 5 saved answers and runs one batch at a time), start one background agent
+   with that brief (`agents/carry-in.md`). Do not wait for it. Keep showing cards.
+4. **When the run ends**, its last step is `carry_in.py check`. Tell the PM in one line: how many
+   were carried in, how many came back, and how many new questions it found. New and returned
+   questions appear in `next_questions.py` by themselves.
+5. **Nothing ready.** `next_questions.py` lists `held` questions: they block a row a saved answer
+   also blocks, so they wait for that answer to be carried in. If a run is going, say so and wait,
+   or let the PM leave. If no run is going and answers are waiting, run `carry_in.py start --all`.
+6. **Done.** When the PM says done: `carry_in.py start --all`, one last background run, then a
+   short report: answers carried in, answers that came back, questions still open.
+
+Never let an agent answer for the PM. `save_answer.py` refuses `--who agent`, and `carry_in.py check`
+sends back a one-way door whose decision page is not decided by a person.
 
 ### `is-ready <TICKET>`
 1. `fetch_issue_details <TICKET>` for its Book id (a `slice.<id>`).
@@ -183,7 +234,13 @@ subcommand's refusal path (a ticket naming no question, a decision by `agent`, a
 no evidence, a change note still `unknown`), plus round-trip tests that what `sync_atlas.py
 plan` now writes, `pm_question.py` can read straight back, and that what `read_ticket.py`
 writes from a rich-text Atlas result, the question reader can read back unchanged.
-`fix-group`'s own `scripts/test_fix_group.py` still passes unchanged after this skill's edits,
+`<plugin>/skills/pm-loop/scripts/test_answer_session.py` runs a book of 40 questions through the old flow (5
+at a time, wait, 5 more) and through `session`. Both must end with the same book: the same
+questions answered, the same new questions found, the same rules decided, the same decision
+pages. It plants a forgotten answer, a one-way door decided by `agent`, a rule left unknown, and
+every refusal. On make-decisions' fixture book and 2 copies of its slice, it mixes 2 slice questions
+with 3 book questions in one batch, sends back a slice one-way door decided by `agent`, and checks
+that answering the 5 one at a time ends with the same files as one batch. `fix-group`'s own `scripts/test_fix_group.py` still passes unchanged after this skill's edits,
 and adds its own planted fault for a decision page missing a required key.
 
 ## Decides alone
@@ -224,9 +281,15 @@ real ticket is fixed by hand).
 | `scripts/common.py` | shared constants and readers; loads `fix-group`'s own `common.py` under a distinct module name so neither skill's plain `import common` ever resolves to the other's file |
 | `scripts/read_ticket.py` | Stage 0 -- turns a `fetch_issue_details` result into the ticket file every step below reads |
 | `scripts/pm_question.py` | reads every PM question a ticket's text carries, each with the book id it is about, or returns `[]` |
-| `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id |
+| `scripts/intake.py` | `/pm-loop` -- groups tickets into has/no question, flags a missing Book id; with `--book`, lists tickets owed nothing and open questions on no ticket |
 | `scripts/ask.py` | `ask` -- drafts lettered options onto a hand-filed ticket that states its question only as prose |
 | `scripts/answer.py` | `answer show` / `answer record` -- Stage 1 |
+| `scripts/next_questions.py` | `session` -- the questions the PM can answer now (book and slice `questions.md`): returned, ready, held, waiting |
+| `scripts/question_card.py` | `session` -- one question as a card with lettered options |
+| `scripts/save_answer.py` | `session` -- saves one answer as an `answers.md` row and prints the next card |
+| `scripts/carry_in.py` | `session` -- starts one background batch, then checks each answer in it was carried in |
+| `agents/carry-in.md` | card for the background run that carries a batch of answers into the book |
+| `scripts/test_answer_session.py` | 40 questions, old flow against the new one, with planted faults |
 | `scripts/is_ready.py` | `is-ready` -- the 9 ready points, by script where one exists |
 | `scripts/add_feature.py` | `add-feature` -- the book-first gate before a ticket is filed |
 | `scripts/review_done.py` | `review-done` -- reads `proof-results.md`'s own column |

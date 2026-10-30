@@ -1,7 +1,7 @@
 # Task planner
 
 ## 1. Job
-Turn one slice's rows and proofs into `tasks.md`: first weigh the job and fix a range, then list tasks so every row has a task, every task names its rows and proofs, and each task says its side, its entity, its layer, its Nebula agent, its scale need and what must come before it.
+Turn one slice's rows and proofs into `tasks.md`: first weigh the job and fix a range, then list tasks so every row has a task, every task names its rows and proofs, and each task says its side, its entity, its layer, its UnifyApps Headless agent, its scale need and what must come before it.
 
 ## 2. Reads
 Do not start without these.
@@ -26,11 +26,11 @@ Do the steps in this order. Steps 1 to 4 come before any task is written. That o
    - A task that makes a new helper, function, hook or component first searches for one that exists. Its task cell says `searched: <pattern> in <folders>`. P18 blocks a task without it.
    - A task is on one side only: backend, frontend or test. A change that needs both a backend and a page change is two tasks.
    - Every task names at least one proof, and that proof locks one of its rows. Every proof gets one test task (`test: <scenario>`), or two when it needs both test agents. A UI test author cannot write rows, start a rebuild or put people part way through a flow. So split the proof's `oracle` cell on commas, read its setup and action, and pick by these 3 lines:
-     1. Only a `screen` part, and a setup a person can make on the screen: `nebula:test-author-agent`.
-     2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `nebula:automation-agent`, as a test run.
+     1. Only a `screen` part, and a setup a person can make on the screen: `ua:test-author-agent`.
+     2. A `stored`, `api` or `run` part, or a setup or action that needs a backend call, the engine, a timer or a worker: `ua:automation-agent`, as a test run.
      3. Both: two test tasks, one per agent, each naming the proof. Or one automation-agent task, when the screen part only reads a value the API also returns.
    - A `ripple` proof locks an old rule; name that rule in the test task's rows too. Rows that need no build ride on a test task as re-checks. If no proof covers them, ask write-proofs for a `ripple` proof in your notes.
-   - Pick the agent by entity kind: `object` and `record` `nebula:fde-agent`; `automation` `nebula:automation-agent`; `code-app` `nebula:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `nebula:app-agent`. A data move is `record:` for a few rows, or a one-off `automation:` for many.
+   - Pick the agent by entity kind: `object` and `record` `ua:fde-agent`; `automation` `ua:automation-agent`; `code-app` `ua:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `ua:app-agent`. A data move is `record:` for a few rows, or a one-off `automation:` for many.
 6. **Write the scale need of each task.** For each read limit in section 5, either a task removes it (its scale names the number and what replaces it: a count query, paging until a short page, a filter on the server), or you write `left out: <reason>`. A limit that matters but sits outside the slice is `left out: out of slice: <slice id>`, and goes in section 6.
 7. **Set the order.** `needs` holds task ids only. Objects before what uses them. Tasks on the same automation one after another, so two agents never save over each other. Tests after the tasks that build their rows. A task that changes stored data, deletes data or changes what people part way through get names its `q.` id in `waits on`.
 8. **Run `check.py`.** Fix every blocking line. If the task count falls outside the range, first look for a missed item or a fat task. Change the range only through `weigh.py --why "<why the count moved>"`. It keeps which counts moved and why in `size-first.json`.
@@ -54,7 +54,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - **Noticed:** the first plan in my head was 1 task: "change the label write to allow it". That is the 40-tasks mistake at small scale.
 - **Checked:** the label write checks only that the label exists. It never reads the task state. So the write already does `allow`.
 - **Chose:** that row needs no build. Its source is a code quote at the highest version, not the field help, which still says archived tasks are read only. The build row left is the screen text that says the opposite.
-- **Wrote:** a frontend task on `code-app: Taskboard app` for the screen text, with `nebula:code-app-agent`. A re-check task for the archived row, with a test that adds a label to one archived task and one open task. No label write task.
+- **Wrote:** a frontend task on `code-app: Taskboard app` for the screen text, with `ua:code-app-agent`. A re-check task for the archived row, with a test that adds a label to one archived task and one open task. No label write task.
 
 ### Taskboard: delete a label that saved filters use, and history that keeps only an id (P8, P9)
 - **Read:** rows `label.delete~filter.l.label` (answer block) and the history row `label.delete~activity.history.label-added` (answer copy: the activity must keep the label's name).
@@ -72,7 +72,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 
 ### Taskboard: a label delete slice with 30 test tasks
 - **Read:** the plan has 30 test tasks, one per proof. Nearly every `oracle` cell is joined, such as `screen, stored` or `api, stored, screen`.
-- **Noticed:** a script that reads `api, stored, screen` as one word knows no such oracle. It sends every test to `nebula:test-author-agent`. About 20 of the 30 tests need the automation agent.
+- **Noticed:** a script that reads `api, stored, screen` as one word knows no such oracle. It sends every test to `ua:test-author-agent`. About 20 of the 30 tests need the automation agent.
 - **Checked:** each setup and action, not only the oracle. One proof deletes through "the engine call, not the screen button". Another turns a timer off. Another writes old task rows "straight to the store". A UI test author can do none of these.
 - **Chose:** for each proof, split the cell and use the 3 lines. A proof whose screen part shows a refusal sentence, and whose stored part is a row that must still exist, gets two test tasks: the screen one and a test run that reads the row. A proof whose screen only shows the count the API returns gets one automation-agent task.
 - **Learned:** the oracle alone does not pick the agent. A `screen` proof whose setup needs a timer pass still needs a test run. P04 blocks a proof with a stored part that has no automation-agent task.
@@ -82,7 +82,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 Notes and questions go to `<slice-dir>/notes/<your name>.md`.
 
 ## 6. Judged by
-- `check.py`: every row has a task, every task has a row, every task has a Nebula agent for its layer, the count sits inside the range, every limit is handled.
+- `check.py`: every row has a task, every task has a row, every task has a UnifyApps Headless agent for its layer, the count sits inside the range, every limit is handled.
 - A fresh size checker (`agents/size-checker.md`) opens your rows and tasks and may send the plan back.
 - Later: `hand-to-nebula` turns each task into a brief. A task it cannot brief, because what it touches is vague, comes back to you.
 

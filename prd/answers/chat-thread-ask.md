@@ -128,7 +128,7 @@ section 4 has no rows.
 #### chat-thread.ask.r.the-intake-flow-renames-the-conversation · The intake flow writes the draft's own title over the conversation's name
 **When** a turn in a request conversation works out a title for the draft, **the system shall** write that title over the conversation's name, so the name in the header and in the rail changes part way through the conversation without anybody renaming it.
 - Status: today.
-- Example chat-thread.ask.x.the-intake-flow-renames-the-conversation: Given Roger started Submit with AI, so the conversation is called New request. When Roger describes an NDA with Northwind and the turn works out a title for the draft. Then the conversation is called by the draft's title in the header and in the rail; Roger did not rename it and was not told it had been renamed; a name he had typed himself earlier would have been written over in the same way.
+- Example chat-thread.ask.x.the-intake-flow-renames-the-conversation: Given Roger is in a request conversation, so it is called New request; no control opens one today (feat.chat-flows.scope.the-intake-flow-has-no-door). When Roger describes an NDA with Northwind and the turn works out a title for the draft. Then the conversation is called by the draft's title in the header and in the rail; Roger did not rename it and was not told it had been renamed; a name he had typed himself earlier would have been written over in the same way.
 
 ## 3. What happens to linked things
 
@@ -150,7 +150,9 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
+- **changed-while-open**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).
 - **copy**: n/a, nothing copies a turn or a conversation, so there is nothing for a copy to carry.
+- **input-while-busy**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).
 - **outside**: [chat-thread.ask.x.the-trace-is-written-into-the-code](../part-1-chat/chat-thread/ask.md). Given the company has no connector to iManage set up anywhere, and the browser is offline. When Ana asks about Brightline's renewal. Then the trace shows a step that searched iManage, with its logo, and lists three documents and their dates; the reply names a notice deadline of 16 October 2026; no request left the browser, so none of it came from iManage, and being offline changed nothing.
 - **part-done**: [chat-thread.ask.r.the-intake-flow-renames-the-conversation](../part-1-chat/chat-thread/ask.md) · The intake flow writes the draft's own title over the conversation's name (today).
 - **same-time**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).

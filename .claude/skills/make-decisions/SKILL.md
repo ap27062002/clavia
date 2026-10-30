@@ -101,6 +101,7 @@ Decision pages may name the slice id, `hp.` ids and the `q.` ids of `cases.md`; 
 **Time.** A decision maker: about 10 minutes per open question. A reviewer: about 20 minutes per round; it writes `decisions-review.md` first, with only its front matter and `status: started`. If a script may hang: `perl -e 'alarm shift; exec @ARGV' 300 python3 <plugin>/skills/make-decisions/scripts/<script>.py ...` (macOS has no `timeout`).
 
 Keep `questions.md` for the person. When they answer, set the block's `status: answered` and `answer:`. Then run step 2 for that question only: the maker writes the decision page with `decided_by: person: <name>, <date>`.
+pm-loop's `session` does this for many answers at once: it saves each answer in the block, then one background run does step 2, step 3 and step 4 once per slice for the whole batch.
 
 ## Done
 

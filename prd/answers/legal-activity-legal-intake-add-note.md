@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
-- **Started from:** "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab. The kind picked beside it is what `Legal Intake | Add Note` is sent as `kind`, and it writes a `legal_activity` line, never a field of the request); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button. Enter without Shift in screen.request-page.say-box does the same (fe:clavia/intake/RequestPage.tsx:600 "if (e.key === 'Enter' && !e.shiftKey) {")); "Send Answer, and Sending… while it runs" on Requester view (under the answer box. It always sends `kind: 'reply'`, the requester's only kind (fe:clavia/intake/RequesterPortal.tsx:98 "await addNote({ id: r.id, kind: 'reply', text: body })")).
+- **Started from:** "the chosen kind's placeholder, for example Write a reply the requester will see…" on Request page (the composer, under the Activity tab); "Send the reply, or Post it (aria-label)" on Request page (the composer's send button); "Send Answer, and Sending… while it runs" on Requester view (under the answer box).
 - **Where the code starts it:** `screen.request-page.say-box`, `screen.request-page.say-send`, `screen.requester-portal.send-answer`.
 - **Its own rules:** 13 (4 decided, 9 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
@@ -27,12 +27,14 @@ One line is added to the request's story and the request's own last-active momen
 same instant. Nothing goes anywhere outside the app.
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:85 "Legal Intake | Add Note"`), at
-saved version 0, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:24 "workflowVersion"`). Its graph
-is short: build the line in code, ask whether anything came in to post, create the line, write the
-one field on the request, answer the caller. A single run therefore reaches two stored records, and
-that is why the `part-done` case below has a rule rather than a reason.
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:124 "Legal Intake | Add Note"`), at
+saved version 1, which is the version the platform is running
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:25 "workflowVersion"`). Its graph:
+read the request being acted on, read the team, work out who is calling and whether they may act on
+that request, refuse them without writing if not, build the line in code, ask whether anything came
+in to post, create the line, write the one field on the request, answer the caller. A single run
+therefore reaches two stored records, and that is why the `part-done` case below has a rule rather
+than a reason.
 
 **This is the one automation of the Legal Intake set that replaced a composer a person could already
 use.** What it replaced is
@@ -44,18 +46,21 @@ obj-lb-request-activity.lb-intake-post-activity.r.requester-box-needs-the-button
 obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row. They are not
 repeated here.
 
-**Two things the replacement lost, and they are the shape of this page.** The run knows two kinds of
-line where the old one knew three, and it asks nobody who they are. The old run resolved the acting
-member and refused somebody who may not act on the request; this one never loads the request it is
-posting on, so it has nothing to measure a caller against. That is a regression, not a decision, and
-it is `f.add-note-is-not-gated` in `prd-work/findings.md`. What should happen instead was settled by
-a person and is legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request
-below, which nothing in the code does.
+**One thing the replacement lost and one it has since got back.** The run knows two kinds of line
+where the old one knew three, and that is still true. The gate is not: the re-point shipped without
+one, which this page recorded as a regression, and it has since been built — the run now reads the
+request, reads the team, resolves the acting member and refuses a caller who may not act on that
+request before it writes anything
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:456 "Refuse without writing anything"`).
+So `f.add-note-is-not-gated` is closed and the sentence that said nothing in the code does this is
+gone. What the gate tests and what the PM asked for are not the same thing yet, and the two rules
+that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
+legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
 **The app reaches five of the automation's eight inputs.** The callable declares all eight
 (`fe:data/callables.ts:416 "overridable"`), and the wrapper the two screens call declares the
 request, the kind, the words, who a reply is to and the channel it goes out on
-(`fe:data/intakeActions.ts:355 "const params: LegalAddNoteInput = {"`). A mention, a document
+(`fe:data/intakeActions.ts:398 "const params: LegalAddNoteInput = {"`). A mention, a document
 reference and a file are therefore stored by nothing a person can press, which
 legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
 
@@ -84,15 +89,15 @@ legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-
 - Status: today.
 - Example legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file: Given Ana has RQ-1052 open with Internal note picked and only spaces in the box. When a caller sends the post with no words and no file. Then no line is written and RQ-1052's last-active moment does not move; the answer says only that the note was empty; the same call carrying a named file and no words at all would have been written.
 
-#### legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting · The run never reads the request, so it cannot ask who is posting on it
-**While** the run holds no copy of the request it is writing on, **the system shall** accept a post from anybody the platform says is signed in, whatever their part in that request and whether they have any part in it at all, because there is nothing loaded for a caller to be measured against.
+#### legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Legal may post on any request, and a requester only on their own
+**If** whoever posts has no member row in the workspace, or is a requester on a request somebody else submitted, or holds a role other than admin, lawyer or requester, **then the system shall** turn the post away and store no line; **otherwise** it **shall** go on and record the line as them.
 - Status: today.
-- Example legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting: Given RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team; Mia is in sales, is on none of those lists, and is signed in to the workspace; Mia has RQ-1052's id, which she read in a message somebody forwarded her. When Mia posts an internal note on RQ-1052. Then the line is written and recorded as Mia; nothing in the run ever fetched RQ-1052, so nobody was compared with anybody; the one thing that is right is the author: the line says Mia, which is who posted it.
+- Example legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting: Given RQ-1052 was asked for by Roger, is assigned to Ana the lawyer, and has Dev on its deal team; Mia is in sales, her member row says requester, and she holds RQ-1052's id from a forwarded message; Ben is signed in and has no member row in the workspace at all. When Mia, and then Ben, post an internal note on RQ-1052. Then Mia is refused, because she is a requester who did not submit RQ-1052, and no line is written; Ben is refused too, and told an administrator must add him to the team and set his platform user id; Roger is accepted, because the request stores him as its submitter, and Ana because she is a lawyer; neither refusal moves RQ-1052's last-active moment, because both happen before the line is built.
 
-#### legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request · Only the people on a request may put a line on it
-**If** the person signed in has no part in the request — not the one who asked for it, not the one it is assigned to, not on its deal team, and not in legal — **then the system shall** refuse the post and write nothing. **No code tests this**, so this rule says what the app owes and not what it does.
+#### legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post · Only the people on a request may put a line on it
+**If** the person signed in has no part in the request — not the one who asked for it, not the one it is assigned to, not on its deal team, and not in legal — **then the system shall** refuse the post and write nothing.
 - Status: decided.
-- Example legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request: Given RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team; Mia is in sales, is on none of those lists, and holds RQ-1052's id. When Mia posts an internal note on RQ-1052. Then the post is refused and no line is written; Roger, Ana and Dev could each have posted, and so could anybody in legal; today the opposite happens, as legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting shows.
+- Example legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request: Given RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team; Dev's member row says requester, and he did not submit RQ-1052; Mia is in sales, is on none of those lists, and holds RQ-1052's id. When Dev, and then Mia, post an internal note on RQ-1052. Then Mia is refused and no line is written, which is what happens today as well; Dev should be accepted, because he is on the deal team; today Dev is refused with the same words as Mia, because the gate tests the submitter and the role and never the deal team.
 
 #### legal-activity.legal-intake-add-note.r.the-author-is-the-signed-in-person-or-clavia-on-their-behalf · The line is recorded as whoever is signed in, and the agent signs its own name over theirs
 **The system shall** record a line as the person the platform says is signed in, copying that person's name and email address onto it, and **shall**, when the call arrives from a chat, record the line as Clavia and keep the signed-in person underneath it — so a post can never be pinned on somebody who did not make it.
@@ -161,19 +166,21 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
+- **changed-while-open**: n/a, settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open; a post adds a line of its own and overwrites nothing another writer could have changed.
 - **copy**: n/a, a line is never copied, and neither is the request it sits on; every write to this store builds a fresh line from fresh values.
+- **input-while-busy**: n/a, settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs.
 - **outside**: [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md) · A reply is written down, not delivered (today).
 - **part-done**: [legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back](../part-4-requests/legal-activity/legal-intake-add-note.md) · A line somebody wrote is never undone by a failed stamp (decided).
 - **same-time**: [legal-activity.r.ordered-by-time-then-row-id](../part-4-requests/legal-activity/00-about.md) · The order is the clock, then the row id, and one millisecond may read the wrong way round (decided).
 - **time**: [legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active](../part-4-requests/legal-activity/legal-intake-add-note.md). Given request RQ-1052 has three lines on its story and was last active yesterday; Ana is a lawyer, signed in, and has RQ-1052 open on its Activity tab. When Ana picks Internal note, types "chasing Northwind for the signatory" and presses the send button. Then one new line sits on RQ-1052 holding exactly those words; the moment on the line is the server's clock and not the browser's; RQ-1052's last-active moment is the same number as the moment on the line, to the millisecond; the three lines that were there are untouched.
-- **who-may**: [legal-activity.legal-intake-add-note.r.a-post-is-refused-from-anybody-not-on-the-request](../part-4-requests/legal-activity/legal-intake-add-note.md) · Only the people on a request may put a line on it (decided).
+- **who-may**: [legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post](../part-4-requests/legal-activity/legal-intake-add-note.md) · Only the people on a request may put a line on it (decided).
 
 ## 8. Where the screen says something else
 
 - screen.request-page.say-send shows: Send the reply, or Post it. What really happens: nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 - screen.request-page.say-note shows: Only people in legal see this. The requester is never shown a note.. What really happens: true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point (rule [legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 - screen.requester-portal.send-answer shows: Send Answer, and Sending… while it runs. What really happens: it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
-- screen.requester-portal.send-answer shows: Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:101 "toast.success(`Sent to "). What really happens: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
+- screen.requester-portal.send-answer shows: Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:168 "toast.success(`Sent to "). What really happens: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 - screen.requester-portal.answer-box shows: Or reply to the <channel>; it lands here too.. What really happens: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 
 ## 9. Rules on other pages that decide part of this
@@ -183,7 +190,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-None.
-
+- [q.obj-lb-request-another-writer-changes-it-while-open](../part-4-requests/obj-lb-request/00-about.md) (two-way door, answered): A request page or a list row stays open while somebody else changes the same request, and nothing tells it. The one thing that re-reads request data is a successful write from that same tab, which re-reads every list and detail of the objects it names (`fe:lib/data.ts:202 "Re-read every list and detail of the named objects"`). There is no polling, no subscription and no refetch-on-focus set anywhere in this app, so a screen left open shows what it first read until its own person writes, navigates or reloads. Two of the writes then read from that stale copy and lose the other person's change. Following replaces the whole follower list rather than adding to it (`fe:clavia/intake/common.tsx:263 "value: toggleFollower(r.followers, me)"`), so one person's follow silently unfollows everybody who started following since the page loaded. And the status move's own no-op test reads the stale status (before LB-127 the hook read `if (statusOf(r) === status) return false`), so it cannot tell that the status has already been moved and writes the move again. Typed text is safe either way: unsaved edits live in the screen's own state, which a re-read does not touch. What should an open screen do when another person changes the record on it? If no answer: the screen re-reads the record when it comes back into view and when what it holds is more than a few seconds old, and a write that replaces a whole list reads that list fresh immediately before it writes.
+- [q.obj-lb-request-input-while-a-call-runs](../part-4-requests/obj-lb-request/00-about.md) (two-way door, answered): Every write from an Intake screen is a call that leaves the browser and takes time, and what the screen does with a second press meanwhile is not one answer but five. Nothing is ever locked record-wide or page-wide: each control holds its own busy flag, so a running follow leaves the status control, the assignee picker and the composer on the same request all live. Adding a stakeholder is the only place where a whole sub-form goes dead, text boxes included (`fe:clavia/intake/RequestPage.tsx:1477 "disabled={teamPending || assigning"`). The submit form disables its button and tests the flag again in the handler before it calls (before LB-127 the handler read `if (!can || isPending) return`), while its own fields stay typeable and Cancel stays live. Follow, the assignee picker, the status control and Check again disable their own button only and test nothing in the handler, so a second route in through a dropdown's items is unguarded (`fe:clavia/intake/common.tsx:295 "disabled={isPending}"`). Re-routing disables nothing at all and guards in the handler alone, deliberately, because the menu closes on select and a label nobody can see is no label (`fe:clavia/intake/RequestPage.tsx:710 "if (!r || routing) return"`). And Mark as Completed on a list row throws its busy flag away altogether, so nothing on screen changes and a second press starts a second move (`fe:clavia/intake/IntakeListScreen.tsx:128 "const { move } = useStatusMove(index)"`). What should a screen do with new input while its own call is still running? If no answer: each control keeps its own busy state, as today, and every handler tests that flag again before it calls, so a press that slips past a missing disabled state is dropped instead of sent twice.
 
 See also: [the legal-activity page](../part-4-requests/legal-activity/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

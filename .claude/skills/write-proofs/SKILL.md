@@ -183,7 +183,7 @@ Also give the person: the waiting proofs and the question each waits on, first.
 
 ## Rules
 
-- The proof writer never reads the build plan, the brief to Nebula, or the code diff.
+- The proof writer never reads the build plan, the brief to UnifyApps Headless, or the code diff.
 - An expected result comes from the book and the decisions, never from what today's code does.
 - Make links in a setup the way a user makes them. Write rows straight to the store only for old data, and say so.
 - Plain English. Short sentences. Exact names, numbers and words. No `|` inside a cell.

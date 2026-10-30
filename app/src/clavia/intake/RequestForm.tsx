@@ -2,10 +2,11 @@
 // before anything else — a title, the paper it starts from (our templates,
 // their documents, or both), and who it is with.
 //
-// LB-72: Submit routes the request by Settings › Routing rules HERE (OBJ_lb_routing_rule,
-// `routeByRules`), sends it to Legal Intake | Create Request with that `route`, then adds
-// each template and each uploaded file through Legal Document | Add — one call each, so a
-// document that fails is reported by name with the automation's own reason.
+// Submit sends the request to Legal Intake | Create Request (gated), which routes it on the
+// server by Settings › Routing rules (Legal Intake | Route Request, LB-113) — the screen no
+// longer routes anything — then adds each template and each uploaded file through Legal
+// Document | Add, one call each, so a document that fails is reported by name with the
+// automation's own reason.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -15,7 +16,6 @@ import {
   TEAM_LABEL,
   failureMessage,
   labelOf,
-  routeByRules,
   toLegalFile,
   toLegalType,
   useAddLegalDocument,
@@ -23,12 +23,12 @@ import {
   useIntakeUpload,
   useMemberIndex,
   useRefresh,
-  useRoutingRules,
   type UploadedFile,
 } from '@/data'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
 const PLUS = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -111,7 +111,6 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
   const { createRequest, isPending: creating } = useCreateRequest()
   const { addDocument, isPending: adding } = useAddLegalDocument()
-  const { data: rules, loading: rulesLoading } = useRoutingRules()
   const index = useMemberIndex()
   const upload = useIntakeUpload('intake-request-form-their-paper')
   const refresh = useRefresh()
@@ -120,25 +119,30 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const [tpls, setTpls] = useState<string[]>([])
   // their paper, as finished uploads — an upload that failed is never listed here
   const [files, setFiles] = useState<UploadedFile[]>([])
-  const isPending = creating || adding
+  // one submission at a time (dec.2026-10-29.one-call-at-a-time-per-control): the gate is set
+  // before the call, so a double click inside one frame cannot submit twice
+  const gate = useOneAtATime()
+  const isPending = creating || adding || gate.busy
   const [cp, setCp] = useState('')
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
   const fileIn = useRef<HTMLInputElement>(null)
   const can =
-    !!title.trim() && (tpls.length > 0 || files.length > 0) && !upload.isUploading && !rulesLoading
+    !!title.trim() && (tpls.length > 0 || files.length > 0) && !upload.isUploading
 
   /**
-   * Submit the request: route it by the rules, create it, then add its documents.
+   * Submit the request: create it (the server numbers and routes it), then add its documents.
    *
-   * Create Request decides the number and the due date; the route (who has it, how it is
-   * handled, in how many working days) is what the rules here decided. The counterparty
-   * goes by the name typed — the legal request keeps it as text, not as a lookup.
+   * Create Request decides the number; Route Request, run by the gated wrapper, decides who
+   * has it, how it is handled and the due date, by Settings › Routing rules. The
+   * counterparty goes by the name typed — the legal request keeps it as text, not as a lookup.
    */
-  const submit = async (close: () => void) => {
-    if (!can || isPending) return
+  const submit = (close: () => void) => gate.run(() => submitOnce(close))
+
+  const submitOnce = async (close: () => void) => {
+    if (!can || creating || adding) return
     const chosen = tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean)
-    // our type CODE, for the rules; the legal object gets its label
+    // our type CODE; the legal object gets its label
     const type = !chosen.length
       ? 'contract_review'
       : chosen.every((t) => /nda|non-?disclosure/i.test(`${t.id} ${t.name}`)) && !files.length
@@ -146,13 +150,6 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
         : 'drafting'
     const paper = files.length ? 'theirs' : 'ours'
     const me = index.current
-    const route = routeByRules(rules ?? [], index, {
-      type,
-      team: me?.team,
-      paper,
-      source: 'form',
-      title: title.trim(),
-    })
     let created
     try {
       created = await createRequest({
@@ -163,7 +160,6 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
         team: me?.team ? labelOf(TEAM_LABEL, me.team) : undefined,
         counterpartyName: cp.trim() || undefined,
         address: address.trim() || undefined,
-        route,
       })
     } catch (failure) {
       toast.error(failureMessage(failure, 'This request could not be submitted.'))
@@ -191,7 +187,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     close()
     navigate(`/intake/${number}`)
     toast.success(`${number} is submitted`, {
-      description: route.assigneeName ? `${route.assigneeName} has it.` : 'It waits in Unassigned.',
+      description: created.route?.assigneeName ? `${created.route.assigneeName} has it.` : 'It waits in Unassigned.',
     })
     if (failed.length) {
       toast.error(

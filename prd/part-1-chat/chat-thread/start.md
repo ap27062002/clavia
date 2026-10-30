@@ -5,14 +5,16 @@ thing: chat-thread
 verb: create
 title: Start a conversation from a message
 who_may: [actor.lawyer, actor.requester]
-started_from: [screen.home-screen.send, screen.composer.send, screen.request-page.ask-clavia, screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
+started_from: [screen.home-screen.send, screen.composer.send, screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
+not_started_from:
+  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:912 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
 writes_history: []
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it]
 ---
 
 # Start a conversation from a message
@@ -24,9 +26,11 @@ old_ids: []
 ## 1. What it does
 Somebody sends a first message and a conversation comes into being around it: the message becomes
 its first turn, the conversation goes to the top of History, the browser moves to it, and the
-assistant's turn begins. Five controls do this, on three screens — the home screen's box, a request
-page's own ask box, and Ask Clavia on a vault or on one file in it — and the last three compose the
-message themselves rather than taking what somebody typed. The handle this action hands out carries
+assistant's turn begins. Four controls do this, on two screens — the home screen's box, the composer
+inside a conversation, and Ask Clavia on a vault or on one file in it — and the last two compose the
+message themselves rather than taking what somebody typed. A fifth did until LB-81: a request page's
+own ask box, which now leaves this surface altogether
+(chat-thread.start.r.a-request-page-ask-leaves-this-surface). The handle this action hands out carries
 no flow prefix, so every conversation it makes is answered by the written planner
 (chat-thread.ask.r.dispatch-is-by-prefix).
 
@@ -109,11 +113,11 @@ The cut belongs to this action alone. A name typed by a person is not shortened
 (chat-thread.rename.r.a-typed-name-is-not-cut), and a conversation made by another screen arrives
 with a name that screen wrote.
 
-#### chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it · An ask from a request page sends the request's handle and title first
-**When** somebody asks a question in a request page's own box, **the system shall** send the request's handle and its title in front of what they typed, so the conversation that opens is named after the request and the planner sees the request's words as well as theirs.
+#### chat-thread.start.r.a-request-page-ask-leaves-this-surface · An ask from a request page starts nothing here: it leaves for the agent's own screen
+**When** somebody types a question in a request page's own box and presses Enter, **the system shall** start no conversation on this surface and **shall** move the browser to the request's own ask screen, putting the request's handle in the address and the words they typed in the address as well, so nothing of the question reaches this part — and **shall not** send the request's title anywhere, because the title is in no part of what it hands on.
 
 ```rule
-id: chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it
+id: chat-thread.start.r.a-request-page-ask-leaves-this-surface
 ears: event
 uses: [chat-thread.f.title, chat-thread.f.messages]
 cases: []
@@ -121,16 +125,31 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [chat-thread.start.x.a-request-page-ask-carries-the-request-in-front-of-it]
+examples: [chat-thread.start.x.a-request-page-ask-leaves-this-surface]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:421 "navigate(`/chat/${start(`${r.request_key} (${r.title ?? 'request'}): ${t}`)}`)"
-  - fe:clavia/intake/RequestPage.tsx:802 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
+  - fe:clavia/intake/RequestPage.tsx:912 "/ask?q=${encodeURIComponent(t)}"
+  - fe:clavia/intake/RequestPage.tsx:899 "It used to call `start(…)` and route to `/chat`"
+  - fe:clavia/intake/RequestPage.tsx:1619 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
 ```
 
-What it does not do is join the conversation to the request. Nothing is written on the request, the
-conversation holds no pointer to it, and the request's own timeline never learns that anybody asked
-— the handle and the title are in the first turn as words and nowhere else.
+**This rule used to say the opposite, and the behaviour moved rather than the line.** Until LB-81 the
+box called `start(…)` with the request's handle and title in front of the typed words and opened
+`/chat`, which is what the rule said and what its old id,
+`chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it`, named. The code now says
+in its own words why that went: `fe:clavia/intake/RequestPage.tsx:900 "could not see this request at all"`.
+The Enter key in the third source is the one half that did not move: the same keypress still sends
+the box, it simply sends it somewhere else. That is what makes this a behaviour change and not a
+line that slid down the file, and it is why the citation was not re-pointed at a lookalike call.
+
+**Nothing of the request rides in front of the question any more.** The handle is a segment of the
+address and the title is nowhere at all, so the two values the old rule carried into the first turn
+have become one value in a URL path and one value dropped. What stayed true is that nothing is
+written on the request: the request's own timeline still never learns that anybody asked, and that is
+now because the question leaves this part entirely rather than because it became words in a turn.
+
+Where it goes is part-4-requests': the screen behind `/intake/<request key>/ask` is the real Clavia
+agent's, under dec.2026-10-29.submit-with-ai-opens-the-agent, and this part defines no control on it.
 
 #### chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed · Ask Clavia on a vault sends a question the app wrote
 **When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** send a question composed from that vault's or that file's name, which is the whole of the first turn, because neither control gives anybody anywhere to type.
@@ -207,16 +226,18 @@ proof: none
 ```
 
 ```example
-id: chat-thread.start.x.a-request-page-ask-carries-the-request-in-front-of-it
-rules: [chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it]
+id: chat-thread.start.x.a-request-page-ask-leaves-this-surface
+rules: [chat-thread.start.r.a-request-page-ask-leaves-this-surface]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Roger is reading request REQ-149, titled Review Acme's redline of our MSA
+  - Roger has two conversations in History from earlier in the visit
 when: Roger types "what is still open?" in the page's ask box and presses Enter
 then:
-  - the conversation's first turn begins with REQ-149 and the request's title, and ends with Roger's own words
-  - the conversation is named after the request rather than after his question
+  - no conversation is made: History still holds the same two rows, and nothing on this surface has his question
+  - the browser is on REQ-149's own ask screen, whose address holds REQ-149 and the words he typed
+  - the request's title is in none of it, so the one thing the page knew that the address cannot carry is dropped
   - nothing is written on REQ-149, and its timeline does not record that he asked
 proof: none
 ```
@@ -253,6 +274,7 @@ nothing else points at it until a reply in it produces a card.
 | chat-thread.start.k.outside | outside | chat-thread.start.x.puts-the-message-first-and-then-runs |
 | chat-thread.start.k.who-may | who-may | chat-thread.r.who-may |
 | chat-thread.start.k.time | time | n/a: the conversation exists the moment the message is sent; what takes time afterwards is the reply, which is chat-thread.ask.r.the-pace-is-a-display-decision |
+| chat-thread.start.k.input-while-busy | input-while-busy | n/a: the start writes the new conversation into the browser store and navigates in the same tick, so it has no call of its own to be busy during. The reply that then runs inside the new conversation is chat-thread.ask's, and what a second message meets while it runs is that action's input-while-busy row |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

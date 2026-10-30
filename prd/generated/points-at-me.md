@@ -48,16 +48,29 @@ Actions of other things that change links this thing holds:
 | ripple row | answer | rule |
 |---|---|---|
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.request | keep | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields |
-| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | copy | legal-intake-settings.legal-intake-create-request.r.writes-two-activity-lines |
+| legal-intake-settings.legal-intake-create-request~legal-activity.l.who | copy | legal-intake-settings.legal-intake-create-request.r.writes-two-lines |
+| legal-request.delete~legal-activity.l.request | cascade | legal-request.delete.r.takes-the-thread |
 
 ## legal-comment
 None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-request.delete~legal-comment.l.request | cascade | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
 
 ## legal-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | legal-comment.l.document | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a document has no archive and no archived state; it has a removed flag of its own instead | n/a: documents are never merged; no automation on disk merges one |
-| legal-request.l.main-document | legal-request | id only | n/a: this book has no delete action for a document — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in — so no delete of one is written yet | n/a: documents have no archive | n/a: documents are never merged |
+| legal-request.l.main-document | legal-request | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-request.delete~legal-document.l.request | cascade | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
 
 ## legal-intake-settings
 None.
@@ -73,7 +86,10 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
+| legal-activity.legal-intake-change-deal-team~legal-request.l.assignee | clear | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns |
+| legal-activity.legal-intake-change-deal-team~legal-request.l.deal-team-member | keep | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once |
 | legal-activity.legal-intake-update-field~legal-request.l.assignee | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
+| legal-activity.legal-intake-update-field~legal-request.l.followers | keep | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list |
 | legal-activity.legal-intake-update-field~legal-request.l.main-document | keep | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
@@ -82,14 +98,14 @@ Actions that reach people in this thing's part-way states:
 
 | part-way row | answer | rule |
 |---|---|---|
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-for-counterparty | keep | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-for-legal | keep | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
-| legal-activity.legal-intake-update-field~legal-request.s.waiting-for-requester | clear | legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty | clear | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal | clear | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
+| legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester | clear | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 
 ## legal-template
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-request.l.templates | legal-request | id only | n/a: nothing in Intake deletes a template, and a template goes out of use by its live flag rather than by being removed | n/a: templates have no archive; the live flag is what takes one out of use | n/a: templates are never merged |
+| legal-request.l.templates | legal-request | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged |
 
 ## obj-lb-request
 | link | held by | depends on | if deleted | if archived | if merged |
@@ -111,3 +127,6 @@ Actions of other things that change links this thing holds:
 | ripple row | answer | rule |
 |---|---|---|
 | obj-lb-request.delete~obj-lb-request-activity.l.request | cascade | obj-lb-request.delete.r.takes-the-thread |
+
+## service-hub-message
+None.

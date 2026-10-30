@@ -28,12 +28,12 @@ written_by: <agent name>
      and not a data move). kind: the entity kind of the task. before / after: the version or state live
      before and after (automation: the deployed definitionVersion; code app: the published commit).
      yes: "person: <name>, <date>, <where>" on a shared tenant, else "not shared: <reason>".
-     build report: the saved Nebula report of the build (build/<brief id>.json).
+     build report: the saved UnifyApps Headless report of the build (build/<brief id>.json).
      release report: release/<rb id>.json of the deploy or publish, or "n/a: <reason>" for a kind that is
      live when built (object, record, env-variable ...). EXAMPLE row below. -->
 | id | what | kind | tasks | before | after | yes | build report | release report |
 |---|---|---|---|---|---|---|---|---|
-| rel.1 | Remove label | automation | task:remove-writes-label-name | version 7 deployed | version 10 deployed (the code of version 8) | person: Mia, 2026-01-20, Nebula release dialog | build/brief.1.json | release/rb.7.json |
+| rel.1 | Remove label | automation | task:remove-writes-label-name | version 7 deployed | version 10 deployed (the code of version 8) | person: Mia, 2026-01-20, UnifyApps Headless release dialog | build/brief.1.json | release/rb.7.json |
 
 ## 2. Old data moved
 <!-- One row per data move task, or one line "None: <reason>".
@@ -76,7 +76,7 @@ written_by: <agent name>
 | removals refused as too_many, per day | more than 5 | the on-call engineer | brief.1 read-limit, label.remove-from-task.r.at-most-100 |
 
 ## 5. Run log
-<!-- Every Nebula call this skill made, one row per run, oldest first.
+<!-- Every UnifyApps Headless call this skill made, one row per run, oldest first.
      item: rel.<n>, move.<n>, live, or "step <n>" for an undo step. kind: count, dry-run, release, move,
      live-write, undo. count: the number the run read or changed ("n/a" for a release); for count, dry-run
      and move it must be written in the report's read-back. report: release/<rb id>.json, whose entry id

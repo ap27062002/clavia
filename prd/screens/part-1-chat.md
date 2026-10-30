@@ -11,8 +11,8 @@ Every control of the master chat surface, with the one action it calls. Find the
 app, then follow the action id. A control that calls nothing says why. Behaviour is never written
 here; it is on the action page.
 
-The surface is four files and one panel: the greeting at `/` (fe:App.tsx:58 "element={<HomeScreen />}"),
-one conversation at `/chat/:threadId` (fe:App.tsx:59 "element={<ThreadScreen />}"), the ask box both
+The surface is four files and one panel: the greeting at `/` (fe:App.tsx:72 "element={<HomeScreen />}"),
+one conversation at `/chat/:threadId` (fe:App.tsx:73 "element={<ThreadScreen />}"), the ask box both
 of them render, the nav rail that wraps every screen, and the canvas beside the conversation.
 
 **How a control is named here.** Two conventions, and a reader should know which is in force on each
@@ -33,9 +33,13 @@ in the where cell. They are here rather than nowhere because an action's `starte
 control that exists, and a part with no screens page can define none. The id does not migrate when
 that part is written: re-owning one needs an `old_ids:` rename.
 
-Three controls that start an action of this part are **already defined on
-[part-4-requests.md](part-4-requests.md)** and are deliberately not repeated here:
-screen.intake-list.new-with-ai, screen.request-page.ask-clavia and screen.request-artifact.submit.
+One control that starts an action of this part is **already defined on
+[part-4-requests.md](part-4-requests.md)** and is deliberately not repeated here:
+screen.request-artifact.submit. Two more were, until the frontend changes of 2026-10-29 pointed both
+away from this surface: screen.intake-list.new-with-ai opens the agent at `/assistant` and starts
+nothing here (feat.chat-flows.scope.the-intake-flow-has-no-door), and screen.request-page.ask-clavia
+goes to its request's own ask screen (chat-thread.start.r.a-request-page-ask-leaves-this-surface).
+Both rows stay on part-4-requests.md, which is the part that owns what they do now.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 **What happens when you press it.** Each control's action has one answer page.
@@ -56,28 +60,28 @@ screen.intake-list.new-with-ai, screen.request-page.ask-clavia and screen.reques
 | screen.composer.enter | Enter, without Shift | [answers/chat-thread-start.md](../answers/chat-thread-start.md) or [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-start.md](../answers/chat-thread-start.md) or [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.home-screen.send | no words of its own: this is what the ask box's send does on the greeting | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
-| screen.intake-list.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/obj-lb-request-assign.md](../answers/obj-lb-request-assign.md) |
+| screen.intake-list.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
-| screen.intake-list.new-with-ai | Submit with AI | [answers/chat-thread-request-thread.md](../answers/chat-thread-request-thread.md) |
-| screen.intake-list.row-delete | Delete | [answers/obj-lb-request-delete.md](../answers/obj-lb-request-delete.md) |
-| screen.intake-list.row-follow | Follow | [answers/obj-lb-request-follow.md](../answers/obj-lb-request-follow.md) |
+| screen.intake-list.row-delete | Delete Request | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
+| screen.intake-list.row-follow | Follow | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.row-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.row-reopen | Reopen | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
-| screen.intake-list.status-option | New, In progress, Waiting or Done | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.status-option | New, In progress, Waiting, Done or Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/legal-intake-settings-legal-intake-create-request.md](../answers/legal-intake-settings-legal-intake-create-request.md) |
-| screen.request-page.add-stakeholder | Add a stakeholder | [answers/obj-lb-request-add-stakeholder.md](../answers/obj-lb-request-add-stakeholder.md) |
-| screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
-| screen.request-page.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/obj-lb-request-assign.md](../answers/obj-lb-request-assign.md) |
+| screen.request-page.add-stakeholder | Add a stakeholder, over a picker, a box asking what they do on this deal (its hint names an Account Executive), a Business-or-Legal choice, and Add | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
+| screen.request-page.assignee-option | one legal member's full name, or their member key when the row carries no name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
+| screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
-| screen.request-page.more-delete | Delete Request | [answers/obj-lb-request-delete.md](../answers/obj-lb-request-delete.md) |
+| screen.request-page.more-delete | Delete Request | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
 | screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.request-page.remove-stakeholder | Remove, inside a ⋯ menu (More for <name>) | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.request-page.status-option-cancelled | Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
@@ -96,16 +100,16 @@ screen.intake-list.new-with-ai, screen.request-page.ask-clavia and screen.reques
 
 | id | screen | where | source |
 |---|---|---|---|
-| screen.home-screen | New Chat | the greeting and the ask box, route / | fe:App.tsx:58 "element={<HomeScreen />}" |
-| screen.thread-screen | One conversation | route /chat/:threadId | fe:App.tsx:59 "element={<ThreadScreen />}" |
-| screen.rail | The nav rail | down the left of every screen inside the shell | fe:clavia/Shell.tsx:48 "aria-label=" |
+| screen.home-screen | New Chat | the greeting and the ask box, route / | fe:App.tsx:72 "element={<HomeScreen />}" |
+| screen.thread-screen | One conversation | route /chat/:threadId | fe:App.tsx:73 "element={<ThreadScreen />}" |
+| screen.rail | The nav rail | down the left of every screen inside the shell | fe:clavia/Shell.tsx:55 "aria-label=" |
 | screen.composer | The ask box | one component in two shapes: two rows on screen.home-screen, one row docked at the foot of screen.thread-screen | fe:clavia/chat/Composer.tsx:119 "export default function Composer(" |
 | screen.title | The conversation's name and its menu | top left of the thread header | fe:clavia/chat/ThreadScreen.tsx:235 "function Title({ thread, openMenu }" |
 | screen.thread-rename | The name box | replaces screen.title while the name is being typed | fe:clavia/chat/ThreadScreen.tsx:242 "if (editing) {" |
 | screen.user-turn | One message you sent | the conversation, right-hand bubbles | fe:clavia/chat/ThreadScreen.tsx:217 "function UserTurn({ text }" |
 | screen.bot-turn | One reply | the conversation, left-hand replies | fe:clavia/chat/ThreadScreen.tsx:231 "function Turn({ m, onAsk, openMenu }" |
 | screen.trace | How it got there | folded into the top of every reply | fe:clavia/chat/Trace.tsx:89 "<div className=" |
-| screen.canvas | The canvas | the panel beside the conversation, and the split line before it | fe:clavia/artifact/ArtifactPanel.tsx:616 "export default function ArtifactPanel()" |
+| screen.canvas | The canvas | the panel beside the conversation, and the split line before it | fe:clavia/artifact/ArtifactPanel.tsx:647 "export default function ArtifactPanel()" |
 
 ## Controls
 
@@ -140,12 +144,12 @@ part has claimed it yet.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.rail.new-chat | New Chat | first entry of the rail, drawn primary | no action: navigates to /, opening screen.home-screen. It starts no conversation — the greeting's ask box does that | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:24 "{ to: '/', label: 'New Chat', icon: 'plus', primary: true }" |
-| screen.rail.collapse | Collapse sidebar, or Expand sidebar once it is narrow (the aria-label) | top right of the rail | no action: narrows the rail to its icons. Rail chrome, not this part's, and claimed here only because no other part has | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:62 "aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}" |
-| screen.rail.history | History | the heading of the rail's conversation list | no action: folds the conversation list open or shut | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:88 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}" |
-| screen.rail.history-chevron | Collapse history, or Expand history (the aria-label) | beside History, and it shows no words of its own | no action: the same fold as screen.rail.history, from a second control | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:99 "aria-label={historyOpen ? 'Collapse history' : 'Expand history'}" |
-| screen.rail.history-see-all | See All | beside History | no action: **nothing at all is bound to it**, so pressing it does not even show a message — the one control in this part with no handler of any kind, which is conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three. **It is no longer an undecided control but an owed screen**: the PM settled on 2026-10-29 that a History screen is built, and left its design to the developers (pm:answers.md:63 "a History screen is built, and its design is the developers' call"), so what this row waits for is a screen to navigate to and not a product answer. The screen itself is nobody's page in this book yet | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:93 "See All" |
-| screen.rail.history-item | the conversation's name, with how long ago beside it | one per conversation in the fold, newest first | no action: navigates to /chat/:threadId, opening screen.thread-screen. The time beside it is the word now on every conversation this app makes (chat-thread.r.meta-is-the-word-now-for-ever) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:112 "onClick={() => navigate(`/chat/${t.id}`)}" |
+| screen.rail.new-chat | New Chat | first entry of the rail, drawn primary | no action: navigates to /, opening screen.home-screen. It starts no conversation — the greeting's ask box does that | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:25 "{ to: '/', label: 'New Chat', icon: 'plus', primary: true }" |
+| screen.rail.collapse | Collapse sidebar, or Expand sidebar once it is narrow (the aria-label) | top right of the rail | no action: narrows the rail to its icons. Rail chrome, not this part's, and claimed here only because no other part has | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:69 "aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}" |
+| screen.rail.history | History | the heading of the rail's conversation list | no action: folds the conversation list open or shut | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:95 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}" |
+| screen.rail.history-chevron | Collapse history, or Expand history (the aria-label) | beside History, and it shows no words of its own | no action: the same fold as screen.rail.history, from a second control | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:106 "aria-label={historyOpen ? 'Collapse history' : 'Expand history'}" |
+| screen.rail.history-see-all | See All | beside History | no action: **nothing at all is bound to it**, so pressing it does not even show a message — the one control in this part with no handler of any kind, which is conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three. **It is no longer an undecided control but an owed screen**: the PM settled on 2026-10-29 that a History screen is built, and left its design to the developers (pm:answers.md:63 "a History screen is built, and its design is the developers' call"), so what this row waits for is a screen to navigate to and not a product answer. The screen itself is nobody's page in this book yet | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:100 "See All" |
+| screen.rail.history-item | the conversation's name, with how long ago beside it | one per conversation in the fold, newest first | no action: navigates to /chat/:threadId, opening screen.thread-screen. The time beside it is the word now on every conversation this app makes (chat-thread.r.meta-is-the-word-now-for-ever) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:119 "onClick={() => navigate(`/chat/${t.id}`)}" |
 
 ### The greeting
 
@@ -281,22 +285,22 @@ part-2-playbooks' and have no row here. A control earns a row on this page when 
 field of the canvas itself.
 
 Two of the ten are drawn from two places each and are one control, not two: Close is the request
-panel's at `:680` and the playbook header's at fe:clavia/artifact/ArtifactPanel.tsx:544 "onClick={doClose}>",
-and full screen is the request panel's at `:677` and the playbook header's at
-fe:clavia/artifact/ArtifactPanel.tsx:540 "onClick={toggleFull}>".
+panel's at `:711` and the playbook header's at fe:clavia/artifact/ArtifactPanel.tsx:575 "onClick={doClose}>",
+and full screen is the request panel's at `:708` and the playbook header's at
+fe:clavia/artifact/ArtifactPanel.tsx:571 "onClick={toggleFull}>".
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.canvas.close | Close (the aria-label and the title) | the canvas header, on both kinds | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:680 "onClick={close}>" |
-| screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | the canvas header, on both kinds, and not drawn at all on a playbook opened from a list | canvas.set-expanded | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:677 "onClick={() => setExpanded(!expanded)}" |
-| screen.canvas.back | Back to Playbooks (the aria-label and the title) | top left of a playbook canvas, and only one opened from a list | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:456 "onClick={doClose}>" |
-| screen.canvas.edit-with-chat | Edit with Chat | a playbook canvas's header, and only while it is full screen from a list | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:487 "onClick={editWithChat}>" |
-| screen.canvas.version-history | Version history (the aria-label), with v<n> on its face | a playbook canvas's header | no action: opens the version menu, whose items are screen.canvas.version-pick | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:513 "setPop({ kind: 'ver', anchor: e.currentTarget })" |
-| screen.canvas.version-pick | one version, by its number | the version menu | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:585 "onPick={(i) => setVersion(i" |
-| screen.canvas.back-to-latest | Back to latest | the banner across a playbook canvas while an older version is shown | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:566 "Back to latest" |
-| screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | the split line between the conversation and the canvas | canvas.set-width | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag} />" |
-| screen.canvas.escape | Escape | `event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything | canvas.close or canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:374 "if (expanded && !open.fromList) setExpanded(false)" |
-| screen.canvas.route-change | no words: nobody presses it | `event: auto`. It runs when the page the canvas was opened for is left | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:626 "if (o && pathname !== o.route) close()" |
+| screen.canvas.close | Close (the aria-label and the title) | the canvas header, on both kinds | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:711 "onClick={close}>" |
+| screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | the canvas header, on both kinds, and not drawn at all on a playbook opened from a list | canvas.set-expanded | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:708 "onClick={() => setExpanded(!expanded)}" |
+| screen.canvas.back | Back to Playbooks (the aria-label and the title) | top left of a playbook canvas, and only one opened from a list | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:487 "onClick={doClose}>" |
+| screen.canvas.edit-with-chat | Edit with Chat | a playbook canvas's header, and only while it is full screen from a list | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:518 "onClick={editWithChat}>" |
+| screen.canvas.version-history | Version history (the aria-label), with v<n> on its face | a playbook canvas's header | no action: opens the version menu, whose items are screen.canvas.version-pick | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:544 "setPop({ kind: 'ver', anchor: e.currentTarget })" |
+| screen.canvas.version-pick | one version, by its number | the version menu | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:616 "onPick={(i) => setVersion(i" |
+| screen.canvas.back-to-latest | Back to latest | the banner across a playbook canvas while an older version is shown | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:597 "Back to latest" |
+| screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | the split line between the conversation and the canvas | canvas.set-width | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:682 "tabIndex={0} onPointerDown={drag} />" |
+| screen.canvas.escape | Escape | `event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything | canvas.close or canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:394 "if (expanded && !open.fromList) setExpanded(false)" |
+| screen.canvas.route-change | no words: nobody presses it | `event: auto`. It runs when the page the canvas was opened for is left | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:657 "if (o && pathname !== o.route) close()" |
 
 screen.canvas.escape carries an `or` and not a `,`, and the difference is worth one sentence
 because two other documents have it the other way. The plan of 2026-10-29 and
@@ -314,7 +318,7 @@ is written.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | other part: part-2-playbooks. The banner across a playbook canvas while an older version is shown, beside screen.canvas.back-to-latest. **The inventory's own id**, kept letter for letter. It does two things, and only one of them is this part's: it puts the older version back through the playbook automation the inventory names, which is part-2 and not written, and it clears the canvas's version so the panel reads the latest again. Only the second half is named in the action cell | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:568 "disabled={working} onClick={() => void onRestore()}>" |
+| screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | other part: part-2-playbooks. The banner across a playbook canvas while an older version is shown, beside screen.canvas.back-to-latest. **The inventory's own id**, kept letter for letter. It does two things, and only one of them is this part's: it puts the older version back through the playbook automation the inventory names, which is part-2 and not written, and it clears the canvas's version so the panel reads the latest again. Only the second half is named in the action cell | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/ArtifactPanel.tsx:599 "disabled={working} onClick={() => void onRestore()}>" |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | other part: part-2-playbooks. `event: auto`. Opening /playbooks/:id — by a link, a reload or the list — puts that playbook in the canvas, full screen and marked as from a list | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.link-guesser | fe:clavia/screens/PlaybooksScreen.tsx:13 "if (playbookId) openPlaybook(playbookId" |
 | screen.project-page.open-playbook | the item's own name | other part: part-8-projects. One item of a project's list, when that item is a playbook | canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx:94 "openPlaybook(it.ref, { route:" |
 | screen.project-page.chat | the chat's own title | other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions | chat-thread.seed | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx:90 "if (it.type === 'chat') return openChat(" |

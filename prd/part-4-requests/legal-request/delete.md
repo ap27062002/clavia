@@ -1,0 +1,166 @@
+---
+id: legal-request.delete
+kind: action
+thing: legal-request
+verb: delete
+title: Delete a request for good
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
+started_by: []
+touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request]
+writes_fields: []
+writes_history: []
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Delete a request for good
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-request-delete.md](../../answers/legal-request-delete.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap.
+
+**That gap is now closed.** `Legal Intake | Delete Request` (`6ae43df83687116aedfd403d`) is the hard delete, and it is reached from the request menu and from a list row. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
+
+Two things about the code a reader of this page needs, because neither is a rule and both change what to expect:
+
+**The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. q.legal-request-delete-is-not-atomic asks whether that is acceptable.
+
+**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admits a lawyer as well (`fe:clavia/intake/RequestPage.tsx:516 "index.current?.role === 'admin' || index.current?.role === 'lawyer'"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:139`), so a lawyer can destroy a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it. The `who_may` line of this page and the who-may column of the screens page both say what ships today, so a reader meets the wider gate where it is real.
+
+It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
+
+## 2. Rules
+
+#### legal-request.delete.r.takes-the-thread · Deleting a request takes its whole thread
+**When** a request is deleted, **the system shall** delete every line of its thread in the same run, so no line is left pointing at a request that has gone.
+
+```rule
+id: legal-request.delete.r.takes-the-thread
+ears: event
+uses: [legal-activity.f.request-id]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-request.delete.x.everything-goes]
+proofs: []
+sources:
+  - pm:answers.md:8 "its thread, its documents and their versions away for good at once"
+  - pm:answers.md:27 "the decision stands and the code is wrong"
+```
+
+#### legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract · A deleted request's documents and comments go with it, and a contract opened from it blocks the delete
+**When** a request is deleted, **the system shall** delete every document on it with all its versions and every comment on those documents, and **if** a contract has been opened from the request, **then it shall** refuse the delete and name that contract.
+
+```rule
+id: legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract
+ears: complex
+uses: [legal-document.f.request-id, legal-comment.f.request-id, legal-request.f.contract-id]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-request.delete.x.everything-goes]
+proofs: []
+sources:
+  - pm:answers.md:8 "refuse the delete while a contract opened from it exists"
+```
+
+#### legal-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again
+**When** a request has been deleted, **the system shall** never give its number to another request. Numbers now come from a counter on the settings row that only moves on, so the code already holds to this.
+
+```rule
+id: legal-request.delete.r.a-number-is-never-used-again
+ears: event
+uses: [legal-request.f.number, legal-intake-settings.f.next-number]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-10-28.delete-is-a-hard-delete
+questions: []
+examples: [legal-request.delete.x.the-number-stays-used]
+proofs: []
+sources:
+  - pm:answers.md:8 "keep the number reserved so it is never handed out again"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1129 "INCREMENT"
+```
+
+## 3. Examples
+
+```example
+id: legal-request.delete.x.everything-goes
+rules: [legal-request.delete.r.takes-the-thread, legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract]
+case: outside
+states: []
+given:
+  - RQ-1060 has nine thread lines, two documents with three versions, and one comment thread
+  - no contract has been opened from RQ-1060, and RQ-1052 has one
+when: a legal admin deletes RQ-1060 and then RQ-1052
+then:
+  - RQ-1060, its lines, its documents, their versions and the comment thread are gone for good, with its followers and its deal team
+  - the delete of RQ-1052 is refused, naming its contract
+proof: none
+```
+
+```example
+id: legal-request.delete.x.the-number-stays-used
+rules: [legal-request.delete.r.a-number-is-never-used-again]
+case: same-time
+states: []
+given:
+  - RQ-1060 is the highest number handed out, and it has been deleted
+when: a new ask is submitted
+then:
+  - the new request is RQ-1061, because the counter never counts back
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-request.delete~legal-activity.l.request | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md:8 "its thread, its documents and their versions away for good at once" |
+
+## 5. People part way through
+None: a delete takes the request away, so nobody is left waiting on it.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-request.delete.k.same-time | same-time | legal-request.delete.x.the-number-stays-used |
+| legal-request.delete.k.copy | copy | n/a: no automation copies a request, so there is no copy to delete beside it |
+| legal-request.delete.k.outside | outside | legal-request.delete.x.everything-goes |
+| legal-request.delete.k.who-may | who-may | q.obj-lb-request-delete-who-may |
+| legal-request.delete.k.time | time | legal-request.delete.r.takes-the-thread |
+| legal-request.delete.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| legal-request.delete.k.part-done | part-done | q.legal-request-delete-is-not-atomic |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The warning this rule asks for is in that dialog: "This takes the request away permanently, with its whole thread — including the messages and replies <the requester> can read — and every document on it with all its versions. It cannot be undone." The requester is named rather than described, because the person deleting is destroying someone else's correspondence | legal-request.delete.r.takes-the-thread | yes |
+| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page | legal-request.delete.r.takes-the-thread | yes |
+
+## 8. Open questions
+Who may delete is answered; §1 says what the answer was and where the code departs from it. One question is left, and it is this page's own.
+
+```question
+id: q.legal-request-delete-is-not-atomic
+blocks: [legal-request.delete.r.takes-the-thread, legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract]
+ask: A request's thread, its documents and its comments live in different objects, and the platform has no transaction across them. So a delete that fails part way cannot be rolled back: some rows are gone for good and the rest are not. The code answers this as safely as it can — guards before any write, children before the parent, the truth taken by re-counting, the request row kept if anything remains so nothing is orphaned, and a refusal naming what has already been destroyed. But the half-deleted state is real and a person can be left holding it. Is that acceptable for an action this page calls permanent?
+options: [accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job; make the delete reversible for a short window by writing the rows aside before removing them, so a part-way failure can be undone, which reopens dec.2026-10-28.delete-is-a-hard-delete; refuse the delete up front when a request has more rows than one run can take, so the failure cannot arise, at the cost of some requests never being deletable from the app]
+recommended: accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job
+default_if_no_answer: accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns records in legal
+status: open
+answer: none
+```

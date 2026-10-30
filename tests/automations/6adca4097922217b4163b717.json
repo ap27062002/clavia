@@ -1,0 +1,2452 @@
+{
+  "automation": "6adca4097922217b4163b717",
+  "name": "Legal Intake | Update Field",
+  "note": "Inputs copy the app's own call (app/src/data/intakeActions.ts useUpdateRequestField, app/src/clavia/intake/common.tsx). Each row makes its own request through Legal Intake | Create Request (gated), titled 'QA ${run} <row> ...', and removes it with Legal Intake | QA test records (test only), 6ae34f098ca2527ac107ac01. Proved by code read, not by a row: two moves landing at once (the re-read just before the write; rows run their steps one after another), and the screen-side rules (the back-move warning, one call per press). LB-95 rows u20-u25: masking at Done. Proved by code read, not by a row: the move into Done made by Legal Intake | Signing (all signers signed; no QA path reaches it without real envelopes), and a mask that fails half way (the Done move stays and the answer names what was not masked).",
+  "rows": [
+    {
+      "id": "u1-stage-two-rungs-refused",
+      "rule": "legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time",
+      "ticket": "LB-88",
+      "why": "a stage two rungs forward from Intake is refused; one rung forward is accepted and moves the status with it",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u1 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 2
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "one rung"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "stage": 0,
+            "status": "new"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 1
+          },
+          "expect": {
+            "ok": true,
+            "request.stage": 1,
+            "request.status": "drafting"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u1 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u2-stage-two-rungs-back-refused",
+      "rule": "legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time",
+      "ticket": "LB-88",
+      "why": "from Negotiation (2), Intake (0) is two rungs back and refused; Drafting (1) is one back and accepted",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u2 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 1
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 2
+          },
+          "expect": {
+            "ok": true,
+            "request.stage": 2,
+            "request.status": "negotiation"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 0
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "one rung"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "stage": 2
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 1
+          },
+          "expect": {
+            "ok": true,
+            "request.stage": 1,
+            "request.status": "drafting"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u2 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u3-last-rung-is-final",
+      "rule": "legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time",
+      "ticket": "LB-88",
+      "why": "a request marked done sits on the last rung (Signed, 4); a stage move one rung back is refused",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u3 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "done",
+            "request.stage": 4
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 3
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "final"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "stage": 4,
+            "status": "done"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u3 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u4-done-is-the-end",
+      "rule": "legal-activity.legal-intake-update-field.r.done-is-the-end",
+      "ticket": "LB-88",
+      "why": "a done request is refused any other status, and stays done",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u4 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "drafting"
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "is the end"
+            }
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "new"
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "is the end"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "done",
+            "stage": 4
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u4 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u5-no-cancel-from-done",
+      "rule": "legal-activity.legal-intake-update-field.r.cancelled-from-open-only",
+      "ticket": "LB-88",
+      "why": "a done request cannot be cancelled",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u5 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "cancelled"
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "is the end"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "done"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u5 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u6-cancel-an-open-request",
+      "rule": "legal-activity.legal-intake-update-field.r.cancelled-from-open-only",
+      "ticket": "LB-88",
+      "why": "still works: a New request can be cancelled, Cancelled is stored, and its line is written",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u6 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "cancelled"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "cancelled"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "moved this to Cancelled"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "moved this to Cancelled"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u6 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u7-side-needs-waiting",
+      "rule": "legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status",
+      "ticket": "LB-88",
+      "why": "a side to wait on is refused on a New request and nothing is stored",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u7 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "waitingOn",
+            "value": "legal"
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "Waiting"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "new",
+            "waitingOn": {
+              "exists": false
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u7 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u8-side-while-waiting",
+      "rule": "legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status",
+      "ticket": "LB-88",
+      "why": "still works: while Waiting a side may be named, and it is stored",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u8 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "waiting",
+            "request.waitingOn": "requester"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "waitingOn",
+            "value": "counterparty"
+          },
+          "expect": {
+            "ok": true,
+            "request.waitingOn": "counterparty"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u8 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u9-leaving-waiting-two-lines",
+      "rule": "legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries",
+      "ticket": "LB-88",
+      "why": "leaving Waiting on the requester writes the move and a second line saying the requester is no longer waited on",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u9 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "drafting"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "drafting",
+            "request.waitingOn": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "moved this to Drafting"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "moved this to Drafting"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "is no longer waiting on the requester"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "is no longer waiting on the requester"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u9 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u10-leaving-waiting-clears-any-side",
+      "rule": "legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries",
+      "ticket": "LB-88",
+      "why": "a wait on legal is cleared too when the status leaves Waiting (dec.2026-10-29.leaving-waiting-clears-any-side), with its own line",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u10 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "waitingOn",
+            "value": "legal"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "negotiation"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "negotiation",
+            "request.waitingOn": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "is no longer waiting on legal"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "is no longer waiting on legal"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u10 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u11-status-moved-under-you",
+      "rule": "legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it",
+      "ticket": "LB-88",
+      "why": "a move that says it started from New, on a request that is now Waiting, is refused and stores nothing",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u11 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done",
+            "expected": "new"
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "moved under"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "waiting"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u11 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u12-status-from-what-you-saw",
+      "rule": "legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it",
+      "ticket": "LB-88",
+      "why": "still works: a move whose starting status matches the stored one is written",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u12 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "drafting",
+            "expected": "new"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "drafting"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u12 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u13-followers-changed-under-you",
+      "rule": "legal-activity.legal-intake-update-field.r.followers-is-the-whole-list",
+      "ticket": "LB-127",
+      "why": "a follower list sent from a stale copy (the screen saw none, the store has one) is refused, so nobody is silently unfollowed",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u13 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "followers",
+            "value": [
+              "qa-user-a"
+            ],
+            "expected": []
+          },
+          "expect": {
+            "ok": true,
+            "request.followers": [
+              "qa-user-a"
+            ]
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "followers",
+            "value": [
+              "qa-user-b"
+            ],
+            "expected": []
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "changed under"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "followers": [
+              "qa-user-a"
+            ]
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "followers",
+            "value": [
+              "qa-user-a",
+              "qa-user-b"
+            ],
+            "expected": [
+              "qa-user-a"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "request.followers": [
+              "qa-user-a",
+              "qa-user-b"
+            ]
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u13 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u14-assignee-moves-it-by-hand",
+      "rule": "legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand",
+      "ticket": "LB-88",
+      "why": "giving a request to a lawyer by name leaves it New; the status moves only when the status menu's move is sent",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u14 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "assignee",
+            "value": "",
+            "name": "QA Lawyer"
+          },
+          "expect": {
+            "ok": true,
+            "request.assigneeName": "QA Lawyer",
+            "request.status": "new"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "drafting"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "drafting",
+            "request.stage": 1
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u14 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u15-a-move-back-is-allowed",
+      "rule": "legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first",
+      "ticket": "LB-88",
+      "why": "the warning is the screen's; the server still lets a request go back from In progress to New",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u15 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "drafting"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "new"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "new",
+            "request.stage": 0
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u15 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u16-still-works-urgent",
+      "rule": "legal-activity.legal-intake-update-field.r.one-named-field-and-a-line",
+      "ticket": "LB-88",
+      "why": "still works: marking urgent stores it and writes its line",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u16 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "urgent",
+            "value": true
+          },
+          "expect": {
+            "ok": true,
+            "request.urgent": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "marked this urgent"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "marked this urgent"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u16 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u17-stage-moved-under-you",
+      "rule": "legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it",
+      "ticket": "LB-88",
+      "why": "a stage move that says it started from Drafting (1), on a request still at Intake (0), is refused and stores nothing",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u17 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 1,
+            "expected": 1
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "moved under"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "stage": 0,
+            "status": "new"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u17 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u18-stage-move-out-of-waiting",
+      "rule": "legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries",
+      "ticket": "LB-88",
+      "why": "a stage move that takes a request out of Waiting clears the side and writes both lines",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u18 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "waiting",
+            "request.stage": 0
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "stage",
+            "value": 1
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "drafting",
+            "request.waitingOn": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "moved this to Drafting"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "moved this to Drafting"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "what",
+                "op": "EQUAL",
+                "values": [
+                  "is no longer waiting on the requester"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "is no longer waiting on the requester"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u18 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u19-same-status-refused",
+      "rule": "legal-activity.legal-intake-update-field.r.one-named-field-and-a-line",
+      "ticket": "LB-88",
+      "why": "a move to the status the request already has stores nothing and writes no line",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u19 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new",
+            "request.stage": 0,
+            "request.pipe": "draft"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "waiting"
+          },
+          "expect": {
+            "ok": false,
+            "errors": {
+              "contains": "already"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "waiting",
+            "waitingOn": "requester"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u19 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u20-done-masks-the-ask",
+      "rule": "legal-request.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "moving a request to Done masks the words the person who asked typed in detail; the title and the person copied onto the request stay",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u20 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "detail": "QA u20: Ana needs this because of her private dispute with Northwind"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "detail": {
+              "contains": "private dispute"
+            }
+          },
+          "save": {
+            "submitterName": "submitter.name",
+            "submitterEmail": "submitter.email"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "done"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "status": "done",
+            "detail": "Masked once the request was done.",
+            "title": "QA ${run} u20 mutual NDA",
+            "submitter.name": "${submitterName}",
+            "submitter.email": "${submitterEmail}"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u20 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u21-done-masks-notes-and-replies",
+      "rule": "legal-activity.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "moving a request to Done masks the words of a note and of a reply; who wrote each line, and who a reply went to, stay",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u21 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "detail": "QA u21: Ana needs this because of her private dispute with Northwind"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA u21 note: chasing Northwind for Ana's signatory"
+          },
+          "expect": {
+            "ok": true,
+            "activity.ev": "note"
+          },
+          "save": {
+            "noteWho": "activity.who.name"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "reply",
+            "text": "QA u21 reply: Ana, please send the signed copy",
+            "to": "QA Requester"
+          },
+          "expect": {
+            "ok": true,
+            "activity.ev": "reply"
+          },
+          "save": {
+            "replyWho": "activity.who.name"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "done"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "Masked once the request was done.",
+            "who.name": "${noteWho}",
+            "internal": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "reply"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "Masked once the request was done.",
+            "who.name": "${replyWho}",
+            "to": "QA Requester"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u21 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u22-done-keeps-names-and-change-lines",
+      "rule": "legal-activity.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "masking reaches only free text: the routing line (its sentence and who it names), the submit line and the status line read back exactly as before Done. Routing runs on the server against the tenant's own rules, so the row compares each line with itself before Done rather than with a fixed name",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u22 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "detail": "QA u22: Ana needs this because of her private dispute with Northwind"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA u22 note: private words"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "assign"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "rule": {
+              "exists": true
+            }
+          },
+          "save": {
+            "routeRule": "rule",
+            "routeWhat": "what",
+            "routeWho": "who.name"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "submit"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": {
+              "exists": true
+            }
+          },
+          "save": {
+            "submitWhat": "what",
+            "submitWho": "who.name"
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "done"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "assign"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "rule": "${routeRule}",
+            "what": "${routeWhat}",
+            "who.name": "${routeWho}"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "submit"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "${submitWhat}",
+            "who.name": "${submitWho}"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "status"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": {
+              "contains": "moved this to"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "Masked once the request was done."
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u22 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u23-still-works-not-done-masks-nothing",
+      "rule": "legal-request.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "a move that is not to Done (here to Drafting) masks nothing: the ask and the note keep their words",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u23 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "detail": "QA u23: Ana needs this because of her private dispute with Northwind"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA u23 note: keep these words"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "drafting"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "detail": {
+              "contains": "private dispute"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "QA u23 note: keep these words"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u23 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u24-still-works-cancelled-masks-nothing",
+      "rule": "legal-request.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "Cancelled is not Done: cancelling a request masks nothing",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u24 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "detail": "QA u24: Ana needs this because of her private dispute with Northwind"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6add009a4c0e205463f23018",
+          "input": {
+            "id": "${id}",
+            "kind": "note",
+            "text": "QA u24 note: keep these words"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "cancelled"
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "detail": {
+              "contains": "private dispute"
+            }
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "note"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "what": "QA u24 note: keep these words"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u24 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "u25-done-masks-a-message-body",
+      "rule": "legal-activity.r.names-stay-and-free-text-is-masked",
+      "ticket": "LB-95",
+      "why": "the body of a message on a thread line is masked at Done; its subject and the line's own words stay. No automation writes msg today, so the line is planted by the test-only helper on a QA request",
+      "steps": [
+        {
+          "call": "6ae307518ca2527ac1dab5bb",
+          "input": {
+            "title": "QA ${run} u25 mutual NDA",
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "route": {
+              "rule": "QA screen rule",
+              "assigneeName": "QA Screen Person",
+              "handling": "lawyer",
+              "dueIn": 9,
+              "say": "QA screen say",
+              "fell": false
+            },
+            "detail": "QA u25: Ana needs this because of her private dispute with Northwind"
+          },
+          "expect": {
+            "error": "",
+            "request.status": "new"
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "activity",
+            "requestId": "${id}",
+            "activity": {
+              "ev": "email",
+              "what": "emailed the counterparty",
+              "msg": {
+                "subject": "QA u25 subject",
+                "body": "QA u25 body: Ana's home address is 1 Private Lane"
+              }
+            }
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "input": {
+            "id": "${id}",
+            "field": "status",
+            "value": "done"
+          },
+          "expect": {
+            "ok": true,
+            "request.status": "done"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_activity",
+            "filters": [
+              {
+                "field": "requestId",
+                "op": "EQUAL",
+                "values": [
+                  "${id}"
+                ]
+              },
+              {
+                "field": "ev",
+                "op": "EQUAL",
+                "values": [
+                  "email"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "msg.body": "Masked once the request was done.",
+            "msg.subject": "QA u25 subject",
+            "what": "emailed the counterparty"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} u25 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    }
+  ]
+}

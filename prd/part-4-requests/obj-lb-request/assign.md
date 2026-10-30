@@ -7,12 +7,11 @@ title: Give a request to a lawyer
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.intake-list.assignee-option, screen.request-page.assignee-option]
 started_by: []
-ours: no-code-yet
 touches: [obj-lb-request.l.assignee]
 writes_fields: [obj-lb-request.f.assignee, obj-lb-request.f.updated-at]
 writes_history: [kind.obj-lb-request-activity-kind.assign]
 edits_kinds: []
-status: draft
+status: removed
 old_ids: []
 ---
 
@@ -23,7 +22,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A target. The walkthrough showed a picker that searches the legal team and marks the signed-in person as You. The live app has no such picker: the assignee is shown and not picked, and the only item in the menu runs the routing rules again, which is the one way a request changes hands today. This page says what picking a person must do, and keeps it apart from obj-lb-request.lb-intake-route-request, which is how the rules decide an owner.
+**Superseded: not what Intake does now.** The record this page is written against has not gone anywhere; it is simply no longer the one the assignee menus write. They give a request to a person through legal-activity.legal-intake-update-field, so this page has code at last, but on the new record. It is kept as removed history of the target it described.
+
+This page was written as a target, because the walkthrough showed a picker that searches the legal team and the app then had none — the assignee was shown and not picked, and running the routing rules again was the one way a request changed hands. That is no longer true: a picker ships, and it offers only members on the legal side, which is what the PM settled. What it still does not do is mark a request as hand-assigned, so nothing yet stops a later routing run from taking it back; that half of the decision is carried to the live record. The page stays apart from obj-lb-request.lb-intake-route-request, which is how the rules decide an owner.
 
 ## 2. Rules
 
@@ -81,7 +82,7 @@ questions: []
 examples: [obj-lb-request.assign.x.put-back-to-nobody]
 proofs: []
 sources:
-  - fe:clavia/intake/common.tsx:279 "Unassigned"
+  - fe:clavia/intake/common.tsx:593 "Unassigned"
   - pm:request-2026-10-28.md:153 "a person, or leave it in Unassigned"
 ```
 
@@ -149,13 +150,15 @@ None: picking an owner does not touch the status, so nobody's wait starts or end
 | obj-lb-request.assign.k.outside | outside | obj-lb-request.assign.x.picked-from-the-menu |
 | obj-lb-request.assign.k.who-may | who-may | obj-lb-request.assign.r.only-the-legal-side-may-be-picked |
 | obj-lb-request.assign.k.time | time | n/a: picking an owner takes effect at once and moves no date |
+| obj-lb-request.assign.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.assign.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.assign.t.picker | screen.request-page.assignee-option | the member's name, with You beside the signed-in person | a target: the menu holds no person list and no search today | obj-lb-request.assign.r.points-it-at-the-person-picked | no |
-| obj-lb-request.assign.t.list-picker | screen.intake-list.assignee-option | the member's name | a target: on the list the same menu holds one item, which runs the routing rules again | obj-lb-request.assign.r.points-it-at-the-person-picked | no |
-| obj-lb-request.assign.t.menu-label | screen.request-page.assignee-button | Priya has it, or Nobody has it yet | true today, and the menu under it offers no way to change who has it, so the label reads like a picker that is not there | obj-lb-request.assign.r.points-it-at-the-person-picked | no |
+| obj-lb-request.assign.t.picker | screen.request-page.assignee-option | the member's name, with You beside the signed-in person | the person list this row called a target now ships, on the same control on the request page and on the list; what it says is settled against the live record, not this one, and the You mark is the part still missing | obj-lb-request.assign.r.points-it-at-the-person-picked | no |
+| obj-lb-request.assign.t.list-picker | screen.intake-list.assignee-option | the member's name | same control, same list of people: the finding that the list offered only a re-run of the routing rules no longer holds | obj-lb-request.assign.r.points-it-at-the-person-picked | no |
+| obj-lb-request.assign.t.menu-label | screen.request-page.assignee-button | Priya has it, or Nobody has it yet | the label was accurate and the finding beside it was that no picker sat under it; one does now, with Unassign on it, so the label no longer promises something absent | obj-lb-request.assign.r.points-it-at-the-person-picked | no |
 
 ## 8. Open questions
 

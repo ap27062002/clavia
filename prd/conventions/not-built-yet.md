@@ -158,8 +158,8 @@ questions: [q.chat-see-all-has-no-screen]
 examples: [conv.not-built-yet.x.a-control-with-no-handler-is-the-worst-of-the-three]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:92 "<button className="
-  - fe:clavia/Shell.tsx:93 "See All"
+  - fe:clavia/Shell.tsx:99 "<button className="
+  - fe:clavia/Shell.tsx:100 "See All"
 ```
 
 One control in the master chat is this shape: screen.rail.history-see-all. Its two lines carry a

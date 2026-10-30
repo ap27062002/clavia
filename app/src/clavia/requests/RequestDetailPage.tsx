@@ -37,17 +37,11 @@ import {
   type ReviewCounts,
 } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
+import { WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { NavIcon } from '@/clavia/icons'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { ArrowLeft, ChevronDown, FileText } from 'lucide-react'
 
 const FLAG_STYLE: Record<string, string> = {
@@ -338,6 +332,7 @@ function PlaybookPicker({ contract }: { contract: ContractRow }) {
   const { matchContract, isPending } = useMatchContract()
   const refresh = useRefresh()
   const [candidates, setCandidates] = useState<PlaybookCandidate[] | null>(null)
+  const { anchor, toggle, close } = useMenuAnchor()
 
   const run = async (playbookKey?: string) => {
     try {
@@ -367,28 +362,34 @@ function PlaybookPicker({ contract }: { contract: ContractRow }) {
       {contract.review_playbook_version && (
         <span className="text-xs text-[var(--cv-text-soft)]">Reviewed against v{contract.review_playbook_version}</span>
       )}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="outline" className="mt-1 self-start" disabled={isPending}>
-            {isPending ? 'Matching…' : key ? 'Change' : 'Choose'} <ChevronDown size={12} />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          <DropdownMenuItem onSelect={() => void run()}>Find a playbook for me</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-xs">{candidates ? 'These apply' : 'Live playbooks'}</DropdownMenuLabel>
-          {choices.length === 0 ? (
-            <DropdownMenuItem disabled>No live playbooks</DropdownMenuItem>
-          ) : (
-            choices.map((c) => (
-              <DropdownMenuItem key={c.playbook_key} onSelect={() => void run(c.playbook_key)}>
-                {c.name || c.playbook_key}
-                {c.playbook_key === key && ' ✓'}
-              </DropdownMenuItem>
-            ))
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <button
+        className="pb-btn mt-1 self-start"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        disabled={isPending}
+        onClick={toggle}
+      >
+        {isPending ? 'Matching…' : key ? 'Change' : 'Choose'} <ChevronDown size={12} />
+      </button>
+      {anchor && (
+        <WaysMenu
+          small
+          anchor={anchor}
+          onClose={close}
+          ways={[
+            { key: '', name: 'Find a playbook for me', icon: <ClaviaQuill tone="paper" size={15} /> },
+            { sec: choices.length === 0 ? 'No live playbooks' : candidates ? 'These apply' : 'Live playbooks' },
+            ...choices.map((c) => ({
+              key: c.playbook_key,
+              name: c.name || c.playbook_key,
+              on: c.playbook_key === key,
+              icon: <NavIcon name="playbooks" className="ico" />,
+            })),
+          ]}
+          onPick={(k) => void run(k || undefined)}
+        />
+      )}
     </div>
   )
 }

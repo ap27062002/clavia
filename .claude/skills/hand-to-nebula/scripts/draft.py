@@ -3,7 +3,7 @@
 Run:  python3 draft.py <slice-dir> --book <book-dir> [--force]
 
 It reads <slice-dir>/tasks.md, proofs.md and chg.md (if there), and the book.
-It picks the Nebula agent of each task from its entity, groups the tasks into one
+It picks the UnifyApps Headless agent of each task from its entity, groups the tasks into one
 brief per agent call, puts the briefs in build order, and copies in every book row
 and proof each brief must quote, word for word.
 It leaves "<fill: ...>" marks where an agent must think: how to read each row for
@@ -19,8 +19,8 @@ from common import (AGENT_FOR_ENTITY, CARES, CARE_WORDS, KEEP_AS_IS, READS_OF_AG
                     TEST_KIND_OF_AGENT, BookText, cell, entity_kind, read_proof_tests, read_proofs,
                     read_tasks, test_agents)
 
-AGENT_ORDER = ["nebula:fde-agent", "nebula:automation-agent", "nebula:agent-builder", "nebula:app-agent",
-               "nebula:code-app-agent", "nebula:page-reviewer", "nebula:test-author-agent"]
+AGENT_ORDER = ["ua:fde-agent", "ua:automation-agent", "ua:agent-builder", "ua:app-agent",
+               "ua:code-app-agent", "ua:page-reviewer", "ua:test-author-agent"]
 
 
 def pick_test_agent(t, proof_tests):
@@ -47,7 +47,7 @@ def plan(tasks, proof_tests=None):
     for t in tasks:
         kind = entity_kind(t["entity"])
         if kind not in AGENT_FOR_ENTITY:
-            errors.append(f"{t['id']}: entity '{t['entity']}' has no kind Nebula builds ({', '.join(AGENT_FOR_ENTITY)})")
+            errors.append(f"{t['id']}: entity '{t['entity']}' has no kind UnifyApps Headless builds ({', '.join(AGENT_FOR_ENTITY)})")
             continue
         if kind == "test":
             agent, err = pick_test_agent(t, proof_tests)
@@ -84,7 +84,7 @@ def plan(tasks, proof_tests=None):
     for t in tasks:
         # test briefs come after build briefs; one test brief holds one test task
         key = (wave[t["id"]], t["side"] == "test", AGENT_ORDER.index(t["agent"]), t["agent"],
-               t["entity"] if t["agent"] == "nebula:code-app-agent" else "",
+               t["entity"] if t["agent"] == "ua:code-app-agent" else "",
                t["id"] if t["side"] == "test" else "")
         groups.setdefault(key, []).append(t)
     briefs = []
@@ -122,9 +122,9 @@ def write(slice_dir, book_dir, briefs, tasks, proofs, book):
     sid = os.path.basename(os.path.abspath(slice_dir).rstrip(os.sep))
     out = ["---", f"id: nebula-brief.{sid.removeprefix('slice.')}", "kind: nebula-brief", f"slice: {sid}",
            f"book: {book_dir}", "status: draft", "---", "",
-           f"# Nebula briefs: {sid}", "",
-           "One ## heading per Nebula agent call. Send them wave by wave. A brief waits for every brief it names.",
-           "Build briefs (side backend or frontend) go to Nebula now, before release-to-test (S7). "
+           f"# UnifyApps Headless briefs: {sid}", "",
+           "One ## heading per UnifyApps Headless agent call. Send them wave by wave. A brief waits for every brief it names.",
+           "Build briefs (side backend or frontend) go to UnifyApps Headless now, before release-to-test (S7). "
            "Test briefs (side test) go after S7 has put the build on the test tenant.", "",
            "**Build order**", "", "| wave | brief | agent | side | tasks | waits on |", "|---|---|---|---|---|---|"]
     for b in briefs:
@@ -167,7 +167,7 @@ def write(slice_dir, book_dir, briefs, tasks, proofs, book):
                        "the saved one-off, never rows moved.")
         out += [
                 "- <fill: the entities next to this build that it must leave as they are>"]
-        if b["agent"] == "nebula:automation-agent" and b["side"] == "backend":
+        if b["agent"] == "ua:automation-agent" and b["side"] == "backend":
             out.append("- Calls across automations: test-run each changed automation on its own. A callable runs its "
                        "deployed version, so a read-back that goes through a call waits for release-to-test (S7).")
         out += ["",

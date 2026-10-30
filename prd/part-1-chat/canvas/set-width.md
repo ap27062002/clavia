@@ -43,8 +43,8 @@ questions: []
 examples: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:637 "main.style.setProperty('--artifact-w'"
-  - fe:clavia/artifact/ArtifactPanel.tsx:641 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx:668 "main.style.setProperty('--artifact-w'"
+  - fe:clavia/artifact/ArtifactPanel.tsx:672 "setWidth(Math.max(380, Math.min(right - ev.clientX"
   - fe:clavia/artifact/artifactStore.ts:51 "setWidth: (w) => set({ width: w })"
 ```
 
@@ -68,8 +68,8 @@ questions: []
 examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:636 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
-  - fe:clavia/artifact/ArtifactPanel.tsx:641 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx:667 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
+  - fe:clavia/artifact/ArtifactPanel.tsx:672 "setWidth(Math.max(380, Math.min(right - ev.clientX"
 ```
 
 The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
@@ -93,9 +93,9 @@ questions: []
 examples: [canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:132 "data-artifact={artifact ? 'open' : 'closed'}"
-  - fe:clavia/clavia.css:1443 ".split { pointer-events: none; }"
-  - fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag} />"
+  - fe:clavia/Shell.tsx:151 "data-artifact={artifact ? 'open' : 'closed'}"
+  - fe:clavia/clavia.css:1445 ".split { pointer-events: none; }"
+  - fe:clavia/artifact/ArtifactPanel.tsx:682 "tabIndex={0} onPointerDown={drag} />"
 ```
 
 **Two states and no more.** The second source is a substring of a rule written across two lines, one
@@ -119,8 +119,8 @@ questions: [q.canvas-the-resize-line-answers-no-key]
 examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:651 "tabIndex={0} onPointerDown={drag}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:629 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
+  - fe:clavia/artifact/ArtifactPanel.tsx:682 "tabIndex={0} onPointerDown={drag}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:660 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
   - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
 ```
 
@@ -253,6 +253,8 @@ wait.
 | canvas.set-width.k.outside | outside | canvas.set-width.x.the-width-is-kept-when-the-drag-ends |
 | canvas.set-width.k.who-may | who-may | canvas.set-width.r.the-keyboard-moves-the-line |
 | canvas.set-width.k.time | time | n/a: the width is kept the moment the drag ends, and nothing about it is timed |
+| canvas.set-width.k.changed-while-open | changed-while-open | n/a: the width belongs to the frame, not to the record in it. The frame's second writer — a turn in the conversation putting the version back to the latest, canvas.set-version.r.the-chat-puts-it-back-to-the-latest — redraws the content at the same width, and nothing that changes the playbook or the draft under the open frame touches the width at all |
+| canvas.set-width.k.input-while-busy | input-while-busy | n/a: the drag writes one browser store and calls nothing, so it has no call of its own to be busy during. A playbook-editor save in flight in the panel neither blocks the drag nor is touched by it, because the width lives outside the record being saved |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

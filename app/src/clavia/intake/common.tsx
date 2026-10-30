@@ -11,29 +11,40 @@
 //     with `failureMessage`.
 //   * The UI keeps its four statuses (plus Cancelled). The legal object has more — the
 //     mapping both ways is `fromLegalStatus` / `toLegalStatus` in the data layer.
+import { useRef } from 'react'
 import { toast } from 'sonner'
 import {
   ENTITY,
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
   failureMessage,
+  followerId,
   labelOf,
   memberName,
+  movesBack,
   toLegalStatus,
+  toggleFollower,
   useRefresh,
   useUpdateRequestField,
+  type DetailEdit,
   type MemberIndex,
   type RequestRow,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
+import { PeopleMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { DatePicker } from '@/clavia/shared/DatePicker'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { useState } from 'react'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import teams from '@/clavia/icons/brand/teams.svg'
 import slack from '@/clavia/icons/brand/slack.svg'
@@ -45,7 +56,7 @@ export type RequestStatus = 'new' | 'progress' | 'waiting' | 'done' | 'cancelled
 export const REQUEST_STATUSES: RequestStatus[] = ['new', 'progress', 'waiting', 'done', 'cancelled']
 
 /** The ring each status is drawn with (the reference's status glyphs). */
-const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
+export const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
   new: {
     color: '#9A968E',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
@@ -117,6 +128,13 @@ const DUE_SOURCE_SAID: Record<string, string> = {
   manual: 'set by hand',
   agent: 'set by Clavia',
 }
+/**
+ * The sources `dueSource` is actually declared to hold. A value outside this set — including
+ * the empty string one routing run has already written — is not a source, and a screen
+ * should say nothing rather than guess at it.
+ */
+export const DUE_SOURCE_KNOWN = new Set(Object.keys(DUE_SOURCE_SAID))
+
 export const dueSourceSaid = (source: string | undefined) =>
   source ? (DUE_SOURCE_SAID[source] ?? `set by ${source}`) : 'where this date came from is not recorded'
 
@@ -127,7 +145,9 @@ const CHANNEL: Record<string, { name: string; logo: string }> = {
   salesforce: { name: 'Salesforce', logo: salesforce },
   gmail: { name: 'Gmail', logo: gmail },
 }
-const channelOf = (r: RequestRow) => (r.source && CHANNEL[r.source]) || null
+/** A channel's name and logo by its key (`outlook`, `slack`…), or null for one with no logo. */
+export const channelByKey = (key?: string | null) => (key && CHANNEL[key.toLowerCase()]) || null
+export const channelOf = (r: RequestRow) => channelByKey(r.source)
 export const sourceName = (r: RequestRow) => labelOf(SOURCE_LABEL, r.source) || 'Manual'
 
 export function Source({ r }: { r: RequestRow }) {
@@ -152,26 +172,277 @@ const StatusIc = ({ k }: { k: RequestStatus }) => (
 
 /**
  * The one place a status move is made, so every screen says the same thing about it. The
- * UI status goes to Update Field as the LEGAL status (`progress` starts as `drafting`).
+ * UI status goes to Update Field as the LEGAL status (`progress` starts as `drafting`), as the
+ * book says (legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
+ *
+ * LB-127: the move carries `expected`, the stored status this screen last read. When somebody
+ * moved it meanwhile, Update Field refuses and stores nothing
+ * (legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it), and the
+ * screen re-reads so the person sees where it really stands. The screen no longer decides alone
+ * that a move is needed: a pick of the status it already shows sends nothing, but re-reads, so a
+ * stale screen catches up instead of quietly skipping the move.
+ *
+ * One move at a time (dec.2026-10-29.one-call-at-a-time-per-control): a second pick while the
+ * first runs is dropped, from the status menu and from a list row's Mark as Completed alike.
  */
 export function useStatusMove(_index?: MemberIndex) {
-  const { updateField, isPending } = useUpdateRequestField()
+  const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
+  const { run, busy } = useOneAtATime()
 
-  const move = async (r: RequestRow, status: RequestStatus) => {
-    if (statusOf(r) === status) return false
+  const move = async (r: RequestRow, status: RequestStatus) =>
+    (await run(async () => {
+      if (statusOf(r) === status) {
+        refresh(ENTITY.legalRequest)
+        return false
+      }
+      try {
+        const result = await updateField({
+          id: r.id,
+          field: 'status',
+          value: toLegalStatus(status),
+          expected: r.legal_status,
+        })
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+        toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
+        // LB-95: the move into Done is kept even when masking its free text failed; say so
+        if (result.maskError) toast.warning(result.maskError)
+        return true
+      } catch (failure) {
+        // a refusal may mean the screen is stale; read it again either way
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+        toast.error(failureMessage(failure, `${r.request_key} could not be moved.`))
+        return false
+      }
+    })) ?? false
+
+  return { move, isPending: busy }
+}
+
+/**
+ * Follow and unfollow a request (LB-90). `legal_request.followers` was read and used as the
+ * Following view's server-side filter, and nothing wrote it — there was no control anywhere.
+ *
+ * A READ-MODIFY-WRITE, and it has to be: `Legal Intake | Update Field` takes `followers` as
+ * the WHOLE list and replaces it, so sending just your own id would unfollow everyone else.
+ * `toggleFollower` does that arithmetic and is unit-tested; this hook is the plumbing.
+ *
+ * The id written is `followerId(index)` — the same accessor the Following view filters on, so
+ * the button and the view cannot disagree. See its note for why it is the MEMBER ROW's
+ * platform user id and not the session's.
+ */
+export function useFollow(index: MemberIndex) {
+  const { updateField } = useUpdateRequestField()
+  const refresh = useRefresh()
+  const { run, busy } = useOneAtATime()
+  const me = followerId(index)
+
+  const following = (r: RequestRow) => (me ? (r.followers ?? []).includes(me) : false)
+
+  const toggle = async (r: RequestRow) => (await run(() => toggleOnce(r))) ?? false
+
+  const toggleOnce = async (r: RequestRow) => {
+    // Without an id there is nothing to write and nothing the view could match, so say that
+    // rather than writing a list with an empty string in it.
+    if (!me) {
+      toast.error(
+        index.loading
+          ? 'Still working out who you are. Try again in a moment.'
+          : 'You have no member record with a platform user id, so following cannot be recorded for you. An administrator must add you to the team.',
+      )
+      return false
+    }
+    const was = following(r)
     try {
-      await updateField({ id: r.id, field: 'status', value: toLegalStatus(status) })
+      // LB-127: `expected` is the list this screen built from. If anybody followed or unfollowed
+      // since it was read, Update Field refuses rather than writing a list that drops them
+      // (dec.2026-10-29.a-stale-write-is-refused); the re-read below then shows the real list.
+      await updateField({
+        id: r.id,
+        field: 'followers',
+        value: toggleFollower(r.followers, me),
+        expected: r.followers ?? [],
+      })
       refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      toast.success(`${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}`)
+      toast.success(was ? `No longer following ${r.request_key}` : `Following ${r.request_key}`)
       return true
     } catch (failure) {
-      toast.error(failureMessage(failure, `${r.request_key} could not be moved.`))
+      refresh(ENTITY.legalRequest)
+      toast.error(
+        failureMessage(
+          failure,
+          was ? `${r.request_key} could not be unfollowed.` : `${r.request_key} could not be followed.`,
+        ),
+      )
       return false
     }
   }
 
-  return { move, isPending }
+  return { toggle, following, isPending: busy, canFollow: !!me }
+}
+
+/** Follow / Following, as a button. Absent entirely when the person cannot follow. */
+export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }) {
+  const { toggle, following, isPending, canFollow } = useFollow(index)
+  // Nothing is offered to someone who has no id to record — a button that always refuses is
+  // worse than no button. The Following view says the same thing in words.
+  if (!canFollow) return null
+  const on = following(r)
+  return (
+    <button
+      className="rqp-sg-ok"
+      type="button"
+      disabled={isPending}
+      aria-pressed={on}
+      // WHAT IT WILL DO, NOT WHAT IS TRUE. "Following" was a state label on a control whose
+      // only purpose is to be pressed, so the one thing it did not say was that pressing it
+      // stops. The state is not lost: a button reading "Unfollow" can only mean you are
+      // following, and `aria-pressed` carries it for a screen reader either way.
+      title={
+        on
+          ? 'You are following this request: it appears in your Following view on Intake. Press to stop.'
+          : 'Keep this request in your Following view on Intake. It does not send you anything.'
+      }
+      onClick={() => void toggle(r)}
+    >
+      {on ? 'Unfollow' : 'Follow'}
+    </button>
+  )
+}
+
+/**
+ * Change one field on a request and say so (LB-125).
+ *
+ * Every write goes through `Legal Intake | Update Field`, which writes the change AND its
+ * Activity line — so this is never a bare field write, and the thread always records who
+ * changed what. Its refusals arrive as a successful HTTP call, so the wrapper throws and the
+ * automation's own words are what the person reads.
+ *
+ * It takes a `DetailEdit` rather than loose arguments so the value and the sentence cannot
+ * drift apart — the builders in the data layer are where the type and code mistakes live.
+ */
+export function useEditField() {
+  const { updateField, isPending } = useUpdateRequestField()
+  const refresh = useRefresh()
+
+  const set = async (r: RequestRow, edit: DetailEdit) => {
+    try {
+      await updateField({ id: r.id, field: edit.field, value: edit.value })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      toast.success(edit.said)
+      return true
+    } catch (failure) {
+      toast.error(failureMessage(failure, `${r.request_key} could not be changed.`))
+      return false
+    }
+  }
+
+  return { set, isPending }
+}
+
+/** A tick for the choice in force, matching the status menu's own marker. */
+const PICKED = (
+  <span className="mx-st-mi">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.5 8.5l3 3 6-6.5" />
+    </svg>
+  </span>
+)
+
+/**
+ * A value you can change, drawn exactly as the status and assignee controls are: the same
+ * `mx-st-btn` pill, the same `WaysMenu` beneath it, the same `useMenuAnchor`.
+ *
+ * Deliberately NOT a new menu component. The app carried two menu systems for a while and
+ * LB-116 spent a PR removing the generic one; adding a third here, however small, undoes it.
+ *
+ * A field with nothing in it shows `placeholder` rather than a dash, because a dash reads as
+ * "there is nothing here" while this control means "nothing here YET, and you can set it".
+ */
+export function FieldPicker({
+  value,
+  options,
+  onPick,
+  onClear,
+  placeholder = 'Set',
+  disabled,
+}: {
+  value?: string
+  options: { code: string; label: string }[]
+  onPick: (code: string) => void
+  onClear?: () => void
+  placeholder?: string
+  disabled?: boolean
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  const current = options.find((o) => o.code === value)
+  // A null byte cannot occur in a stored code, so this can never collide with a real one.
+  const CLEAR = '\u0000clear'
+  return (
+    <>
+      <button className="pb-st mx-st mx-st-btn" type="button" aria-haspopup="menu" disabled={disabled} onClick={toggle}>
+        {current ? current.label : <span className="rqv-none">{placeholder}</span>}
+        <span className="rqp-stage-chev">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 6.5 8 10l3.5-3.5" />
+          </svg>
+        </span>
+      </button>
+      {anchor && (
+        <WaysMenu
+          small
+          anchor={anchor}
+          onClose={close}
+          ways={[
+            ...options.map((o) => ({
+              key: o.code,
+              name: o.label,
+              on: o.code === value,
+              icon: o.code === value ? PICKED : <span className="mx-st-mi" />,
+            })),
+            ...(onClear && current ? [{ key: CLEAR, name: 'Clear', icon: <span className="mx-st-mi" /> }] : []),
+          ]}
+          onPick={(k) => (k === CLEAR ? onClear?.() : onPick(k))}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * A date you can change: the value is the control, and clicking it opens OUR calendar.
+ *
+ * THE NATIVE PICKER IS GONE. This used to be a hidden `<input type="date">` opened with
+ * `showPicker()`. That took the browser's calendar, which wears none of Clavia's type or
+ * colour, cannot mark today the way the rest of the app does, looks different on every
+ * platform, and is click-gated in some browsers — so pressing Enter on the value could open
+ * nothing at all. `DatePicker` in `@/clavia/shared/DatePicker` replaces it.
+ *
+ * The value keeps the prototype's affordance: `.rqd-v.is-act` with a chevron that fades in
+ * on hover, which `cell()` applies when it is given a `run`.
+ *
+ * 17:00 LOCAL is set HERE rather than in the calendar, because it is a fact about a due
+ * date, not about choosing a square on a grid. The routing automation lands its dates on the
+ * workspace cutoff, which `legal_intake_settings` puts at 17:00 `Asia/Kolkata` while the
+ * written rule says 17:00 London (LB-112, open), so a hand-set date may sit a few hours from
+ * an automation-set one.
+ */
+export function useDatePicker(value: number | undefined, onPick: (ms: number) => void) {
+  const { anchor, toggle, close } = useMenuAnchor()
+
+  const chosen =
+    typeof value === 'number' && Number.isFinite(value) ? new Date(value) : undefined
+
+  const picker = anchor ? (
+    <DatePicker
+      anchor={anchor}
+      value={chosen}
+      onClose={close}
+      onPick={(day) => onPick(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 17, 0, 0, 0).getTime())}
+    />
+  ) : null
+
+  return { open: toggle, picker }
 }
 
 /** Where it stands, as a button that moves it and says so in Activity. */
@@ -187,41 +458,78 @@ export function StatusButton({
   chev?: boolean
 }) {
   const { move, isPending } = useStatusMove(index)
+  const { anchor, toggle, close } = useMenuAnchor()
   const st = statusOf(r)
+  // Done is the end (legal-activity.legal-intake-update-field.r.done-is-the-end): the status
+  // still shows, but there is nothing to pick, so the menu does not open.
+  const done = st === 'done'
+  // A move back warns first and stores nothing until the person goes on
+  // (legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first).
+  const [back, setBack] = useState<RequestStatus | null>(null)
+  const pick = (k: RequestStatus) => {
+    if (movesBack(r, k)) setBack(k)
+    else void move(r, k)
+  }
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
-          type="button"
-          disabled={isPending}
-          style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <StatusIc k={st} />
-          {labelOf(REQUEST_STATUS_LABEL, st)}
-          {chev && (
-            <span className="rqp-stage-chev">
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4.5 6.5 8 10l3.5-3.5" />
-              </svg>
-            </span>
-          )}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-        {REQUEST_STATUSES.map((k) => (
-          <DropdownMenuItem key={k} onSelect={() => void move(r, k)}>
-            <span
-              style={{ color: STATUS_STYLE[k].color, display: 'grid' }}
-              className="size-3.5"
-              dangerouslySetInnerHTML={{ __html: STATUS_STYLE[k].svg }}
-            />
-            {labelOf(REQUEST_STATUS_LABEL, k)}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <button
+        className={`pb-st mx-st mx-st-btn${className ? ` ${className}` : ''}`}
+        type="button"
+        aria-haspopup="menu"
+        title={done ? 'Done is the end: this request cannot be moved' : 'Change Status'}
+        disabled={isPending || done}
+        style={{ '--st': STATUS_STYLE[st].color } as React.CSSProperties}
+        onClick={toggle}
+      >
+        <StatusIc k={st} />
+        {labelOf(REQUEST_STATUS_LABEL, st)}
+        {chev && (
+          <span className="rqp-stage-chev">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m7 10 5 5 5-5" />
+            </svg>
+          </span>
+        )}
+      </button>
+      {anchor && (
+        <WaysMenu
+          small
+          anchor={anchor}
+          onClose={close}
+          ways={REQUEST_STATUSES.map((k) => ({
+            key: k,
+            name: labelOf(REQUEST_STATUS_LABEL, k),
+            on: k === st,
+            icon: <span className="mx-st-mi" style={{ color: STATUS_STYLE[k].color }} dangerouslySetInnerHTML={{ __html: STATUS_STYLE[k].svg }} />,
+          }))}
+          onPick={(k) => pick(k as RequestStatus)}
+        />
+      )}
+      <AlertDialog open={!!back} onOpenChange={(o) => !o && setBack(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Move {r.request_key} back to {back ? labelOf(REQUEST_STATUS_LABEL, back) : ''}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              It is {labelOf(REQUEST_STATUS_LABEL, st)}{r.stage ? `, at ${r.stage}` : ''}. This moves it back
+              {back === 'new' ? ' to the start' : ' to an earlier stage'}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it where it is</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (back) void move(r, back)
+                setBack(null)
+              }}
+            >
+              Move it back
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }
 
@@ -231,10 +539,15 @@ export function StatusButton({
  * by name only, which Update Field supports and stores as `assigneeName`.
  */
 export function useAssign() {
-  const { updateField, isPending } = useUpdateRequestField()
+  const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
+  const { run, busy } = useOneAtATime()
 
-  const assign = async (r: RequestRow, member: MemberIndex['members'][number] | null) => {
+  // one assignment at a time (dec.2026-10-29.one-call-at-a-time-per-control)
+  const assign = (r: RequestRow, member: MemberIndex['members'][number] | null) =>
+    run(() => assignOnce(r, member))
+
+  const assignOnce = async (r: RequestRow, member: MemberIndex['members'][number] | null) => {
     try {
       await updateField({
         id: r.id,
@@ -253,7 +566,7 @@ export function useAssign() {
     }
   }
 
-  return { assign, isPending }
+  return { assign, isPending: busy }
 }
 
 /**
@@ -265,47 +578,42 @@ export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex
   const name = memberName(index, r.assignee) ?? r.assignee_name ?? null
   const member = r.assignee ? index.byId.get(r.assignee) : undefined
   const legal = index.members.filter((m) => m.side === 'legal')
+  const { anchor, toggle, close } = useMenuAnchor()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          className="mx-atty"
-          type="button"
-          aria-haspopup="menu"
-          disabled={isPending}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {name ? <Face name={name} className="pb-av" /> : null}
-          <span className="pb-owner-n">{name ?? 'Unassigned'}</span>
-          <span className="mx-atty-chev">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4.5 6.5 8 10l3.5-3.5" />
-            </svg>
-          </span>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-        <DropdownMenuLabel>{name ? `${name} has it` : 'Nobody has it yet'}</DropdownMenuLabel>
-        {member?.title && <DropdownMenuLabel className="opacity-60">{member.title}</DropdownMenuLabel>}
-        <DropdownMenuSeparator />
-        {legal.length === 0 && (
-          <DropdownMenuLabel className="opacity-60">
-            {index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
-          </DropdownMenuLabel>
-        )}
-        {legal.map((m) => (
-          <DropdownMenuItem key={m.id} disabled={m.id === r.assignee} onSelect={() => void assign(r, m)}>
-            {m.full_name ?? m.member_key}
-          </DropdownMenuItem>
-        ))}
-        {name && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => void assign(r, null)}>Unassign</DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <button
+        className={`mx-atty${name ? '' : ' is-none'}`}
+        type="button"
+        aria-haspopup="listbox"
+        aria-label={name ? `Assigned to ${name}. Change` : 'Assign an attorney'}
+        disabled={isPending}
+        onClick={toggle}
+      >
+        {name ? <Face name={name} className="pb-av" /> : null}
+        {name ? <span className="pb-owner-n">{name}</span> : <span className="mx-atty-t">Unassigned</span>}
+        <span className="mx-atty-chev">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 6.5 8 10l3.5-3.5" />
+          </svg>
+        </span>
+      </button>
+      {anchor && (
+        <PeopleMenu
+          anchor={anchor}
+          onClose={close}
+          label="Assign an attorney"
+          head={name ? `${name} has it` : 'Nobody has it yet'}
+          sub={member?.title ?? undefined}
+          empty={index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
+          rows={legal.map((m) => {
+            const n = m.full_name ?? m.member_key
+            return { key: m.id, name: n, on: m.id === r.assignee, face: <Face name={n} className="pb-av mx-ap-av" /> }
+          })}
+          onPick={(id) => void assign(r, legal.find((m) => m.id === id) ?? null)}
+          remove={name ? { label: 'Unassign', run: () => void assign(r, null) } : undefined}
+        />
+      )}
+    </>
   )
 }
 

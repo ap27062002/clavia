@@ -28,18 +28,25 @@ reader who finds `OBJ_lb_request_activity_1.json` in the repo has found exactly 
 describes, and should not read that as the book lagging the code. The thread Intake keeps now is
 `legal-activity`, under chg.2026-10-29.intake-moves-to-legal-objects.
 
-Two kinds of row below are deliberately not `removed`. A rule still marked `today` is one whose
-sentence survived the move and is true of the code that runs — the 200-row cap is the clearest of
-them, because the new read stops at the same number. A rule marked `decided` is a target a person
-settled; it outlives the store it was written against and is owed a new id under the `legal_*` thing
-that now holds its subject.
+Only rule blocks, kind rows and ripple or part-way rows can carry a status at all here; a field,
+state, link, condition, history, keep, conflict, example, case or screen-text row has no status
+column, so for most of this page it is the front matter and this section that do the retiring.
+
+Where a rule is deliberately not `removed`, it is one whose sentence survived the move and is still
+true of the code that runs — the composer's Enter key, what a requester may post. The 200-row read
+cap used to be the clearest of those and is not one any more: LB-97 replaced it with a read that
+takes the newest 50 and a control that asks for the ones before them, which is what
+q.obj-lb-request-activity-read-cap settled, so obj-lb-request-activity.r.read-caps-at-200 keeps its
+id and says the new thing. A rule marked `decided` is a target a person settled; it outlives the
+store it was written against and is owed a new id under the `legal_*` thing that now holds its
+subject.
 
 One entry in the timeline of one request: what was asked, what Clavia did, a reply to or from
 the person who asked, a comment or an internal note between lawyers, a status move, an
 assignment, or a document version. A request's whole history is these rows, and nothing else
 keeps it. Each row is written once and never changed, so the timeline only grows: the thing
-carries no state of its own. What a screen shows is not the whole of it, though — a read is
-capped at the 200 oldest rows, and nothing on screen says so; see
+carries no state of its own. What a screen shows is not the whole of it at once, though — a read
+takes the newest page of 50 and offers a control for the ones before it; see
 obj-lb-request-activity.r.read-caps-at-200.
 
 The same table also holds the timeline of a contract, through its `contract` field. The Intake
@@ -66,7 +73,7 @@ does not write.
 | obj-lb-request-activity.f.links | linked requests | `links` | json | no | no | obj-lb-request-activity.l.links | other requests this row names, kept as a list of strings and never joined into one. Which handle those strings carry is the developers' call: nothing reads or writes the field today and the product asks nothing of it yet (`pm:answers.md:55 "nothing reads or writes the field today"`) | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:200 "links" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:202 "Linked requests" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "if (!s.isEmpty()) links << s.toString()" |
 | obj-lb-request-activity.f.portal | requester link sent | `portal` | bool | no | no | n/a: not an id | true when the requester view shows the row, and the whole of the line between what legal says to itself and what the requester reads. The composer sets it from the kind; the status-move automation does not read a kind at all and writes it true on every row it logs, so a status move crosses to the requester too — and under the PM's answer a move that stops a request waiting logs **two** such rows, not one, so the requester sees both — see q.obj-lb-request-activity-status-rows-reach-the-requester | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:207 "portal" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1458 "portal" · pm:answers.md:24 "say both, as two entries" |
 | obj-lb-request-activity.f.first-pass | first pass ready | `first_pass` | bool | no | no | n/a: not an id | true on the row that records a contract review's first pass; only the Contracts part wrote it. **Nothing writes it any more.** `LB \| review.complete` still logs a first-pass row, but it logs it to `legal_activity` and dropped this marker when it moved, so the field is declared on the stored object and written by nothing saved | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:211 "first_pass" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:28 "logs a first-pass activity row" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:23 "first_pass marker dropped" |
-| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row — which is still true after the re-point, where the row the screens are handed ends at the requester flag | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:270 "portal?: boolean" |
+| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row — which is still true after the re-point, where the row the screens are handed ends at the requester flag | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:328 "portal?: boolean" |
 
 ## 3. States
 None: an activity row has no state. Every automation that touches the table creates a row or
@@ -120,7 +127,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | id | name | test, in plain words | source |
 |---|---|---|---|
 | obj-lb-request-activity.c.postable-kind | may be posted from a composer | the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" |
-| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true. There is no second test anywhere: the requester view keeps every other row off the page by this one value | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)" |
+| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:data/intakeRecords.ts:1143 "portal: row.internal === false" · fe:data/intakeRecords.ts:1420 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }" |
 
 ## 9. Always-true rules
 
@@ -161,7 +168,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record"
   - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled"
-  - fe:data/intakeRecords.ts:1041 "intake-request-activity"
+  - fe:data/intakeRecords.ts:1415 "intake-request-activity"
 ```
 
 #### obj-lb-request-activity.r.ordered-by-seq · The order was `seq`, then `at`, then the row id — superseded
@@ -187,9 +194,14 @@ sources:
 **The ordering fact itself moved, and it lost a rung.** The timeline is now read from
 `legal_activity`, which has no `seq` field, so the first of the three keys is simply not there to sort
 on. What is left is two: the clock, then the row's own id
-(`fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"` and
-`fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"`), which the reader names in its own
-words as `fe:data/intakeRecords.ts:1038 "A request's activity, oldest first"`.
+(`fe:data/intakeRecords.ts:1424 "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts:1425 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
+words as `fe:data/intakeRecords.ts:1374 "A request's activity, oldest first on screen"`. Both keys
+read **descending** and the adapted list is then turned round
+(`fe:data/intakeRecords.ts:1431 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
+two in the same order and the thread still reaches the screen oldest-first; the descent is how the
+newest page is taken, not a change of ordering. LB-97 made it so, for the reason the cap rule below
+carries.
 
 **What that costs is the promise this rule was written to make.** Under the old read, two rows written
 in the same millisecond were separated by their order numbers; now the clock is the first key, so two
@@ -200,10 +212,10 @@ writing** for two rows inside one millisecond. Nothing on the new layer records 
 because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
 timeline has not caught up with this: its own header comment still says the server ordered the list by
-`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:243 "ordered by (seq, at)"`), which is a stale comment
+`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:353 "ordered by (seq, at)"`), which is a stale comment
 over a read that no longer sorts on `seq` — a defect for the developers, raised as
-`f.stale-seq-comment-over-the-thread-read`. What replaces this rule is the next one, which the PM
-settled on 2026-10-29.
+`f.stale-seq-comment-over-the-thread-read`, and LB-97 left it untouched. What replaces this rule is
+the next one, which the PM settled on 2026-10-29.
 
 #### obj-lb-request-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round
 **When** a request's timeline is read, **the system shall** order it by the moment each entry was written and then by the row's own id, and **shall** keep no field recording the order in which entries were written — so the thread reads the same way on every read, and two entries written in the same millisecond may read in the wrong order.
@@ -214,7 +226,7 @@ ears: event
 uses: [obj-lb-request-activity.f.at]
 cases: [same-time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-29.thread-order-is-time-then-row-id
 questions: []
 examples: [obj-lb-request-activity.x.ordered-by-time-then-row-id]
@@ -222,8 +234,10 @@ proofs: []
 sources:
   - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
   - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
-  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
-  - fe:data/intakeRecords.ts:1048 "{ field: 'id', order: 'ASC' }"
+  - fe:data/intakeRecords.ts:1424 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1425 "{ field: 'id', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1431 "adaptActivity(r, index)).reverse()"
+  - fe:data/intakeRecords.ts:1374 "A request's activity, oldest first on screen"
 ```
 
 **The second half of that sentence is part of the decision, not a caveat on it.** The PM chose this
@@ -239,6 +253,13 @@ The door is one-way. Rows are being written now with no order field, so if a seq
 later, the order of writing for everything already in a thread could not be recovered — the clock is
 all that was kept, and inside a millisecond it does not separate two entries.
 
+**The code that shows this inverted when the paging landed, and the rule did not.** The read asks the
+store for the newest entries first, on `at` descending with the row id descending behind it, and the
+adapted list is reversed before anything draws it. So the two keys and their order are the ones the
+PM chose and the thread reads oldest-first on screen as before; what descending buys is which end of
+a long thread the page is taken from, which is obj-lb-request-activity.r.read-caps-at-200's subject
+and not this rule's.
+
 #### obj-lb-request-activity.r.a-thread-row-is-kept-whole-and-for-ever · A thread row is kept whole and for ever: nothing is masked, swept or erased
 **The system shall** keep every activity row, and every word in it, for as long as its request, which is for ever: no row is swept away at any date, nothing in one is masked at any point, and no name is ever taken out — so every message, every subject, every addressed first name, every member's full name and every routing sentence reads back exactly as it was written.
 
@@ -249,7 +270,7 @@ uses: [obj-lb-request-activity.f.who-label, obj-lb-request-activity.f.rule-text,
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-10-29.nothing-is-masked-access-is-the-protection
 questions: []
 examples: [obj-lb-request-activity.x.a-thread-row-is-kept-whole-and-for-ever]
 proofs: []
@@ -266,8 +287,9 @@ altogether (`pm:answers.md:36 "nothing is masked at all: masking is the wrong to
 tool and that who may reach a request is the right one
 (`pm:answers.md:36 "Who may reach a request is the protection"`). A member's name was already outside any
 masking and is now expressly never taken out at all, with no erasure path and none to be built
-(`pm:answers.md:34 "nothing takes a name out: it stays"`). request-writer is writing the decision page that
-supersedes the masking half; this rule does not name it, because I do not have its id.
+(`pm:answers.md:34 "nothing takes a name out: it stays"`). The decision page that supersedes the
+masking half is dec.2026-10-29.nothing-is-masked-access-is-the-protection, and this rule names it;
+its `changes` names this rule back.
 
 This rule has had three names in a day, and each rename was the rule being made to say what the
 answer said rather than what the book hoped. The front matter's `old_ids` carries all four ids, two
@@ -357,7 +379,7 @@ with no clock, which two runs at once compute the same — is still unsafe and s
 creation and routing runs. But nothing calls either of them, so the collision can no longer be
 reached from the product. **It was not fixed; it was stranded.** And the new layer does not inherit it:
 there is no composed key to collide, because the store gives each row its own id and the adapter uses
-that (`fe:data/intakeRecords.ts:830 "activity_key: row.id"`). So
+that (`fe:data/intakeRecords.ts:1124 "activity_key: row.id"`). So
 q.obj-lb-request-activity-key-shape has lost its subject along with
 q.obj-lb-request-activity-seq-collides and q.obj-lb-request-route-same-time — the three that had to be
 answered together are now all three about code the app does not run. None of them should be answered
@@ -365,33 +387,58 @@ against the new layer; what shape a `legal_activity` key has is legal-activity's
 
 **The shape of the key is the developers' call, and this rule is the record of today.** The PM ruled that the product needs only that two runs can never lose one another's row, and that how a key delivers it is for the developers to choose (`pm:answers.md:46 "the shape of the key is the developers' call"`). What the product did keep is the **order number**, which is a different thing: it is what lets a legal thread prove what was said in what order, and the PM settled it in obj-lb-request-activity.lb-intake-post-activity.r.the-store-issues-the-order-number. So the three constructions below stay written as what the code does now, not as something to be chosen between.
 
-**The routing collision is prevented upstream, and the key is unchanged.** The PM settled that a second routing run on a request that is already triaged refuses unless somebody asks for it again on purpose, so two routing runs no longer race (`pm:answers.md:17 "so the second entry never arises"`). That closes the one case this book had an example for; it does **not** put a clock in the routing key. The PM was shown that option and chose the refusal instead. So two of the three constructions still cannot tell two writes apart, nothing prevents two Contracts review runs on one contract, and the shape itself is still undecided — q.obj-lb-request-activity-key-shape is where it gets decided, and this answer did not answer it.
+**The routing collision is prevented upstream, and the key is unchanged.** The refusal that stops two routing runs racing is stated once, on legal-intake-settings.legal-intake-create-request, which is the run that enforces it; it is not restated here. What matters on this page is what it did **not** do: it put no clock in the routing key (`pm:answers.md:17 "so the second entry never arises"`). The PM was shown that option and chose the refusal instead. So two of the three constructions still cannot tell two writes apart, nothing prevents two Contracts review runs on one contract, and the shape itself is still undecided — q.obj-lb-request-activity-key-shape is where it gets decided, and this answer did not answer it.
 
-#### obj-lb-request-activity.r.read-caps-at-200 · A timeline read stops at the 200 oldest rows
-**When** a request's timeline is read, **the system shall** return at most 200 rows, counted from the oldest, so on a request with more than 200 entries the newest ones reach no screen and nothing tells the reader they are missing.
+#### obj-lb-request-activity.r.read-caps-at-200 · A timeline read takes the newest 50, and a control asks for the ones before them
+**When** a request's timeline is read, **the system shall** take the newest 50 entries, show them oldest-first, and offer the reader a control that asks for 50 more each time it is pressed, shown only while older entries exist — so the newest entry is always on screen and the reader is never left with part of a thread and nothing saying so.
 
 ```rule
 id: obj-lb-request-activity.r.read-caps-at-200
 ears: event
-uses: [obj-lb-request-activity.f.seq]
+uses: [obj-lb-request-activity.f.at]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.obj-lb-request-activity-read-cap]
 examples: [obj-lb-request-activity.x.read-caps-at-200]
 proofs: []
 sources:
-  - fe:data/intakeRecords.ts:1036 "const ACTIVITY_LIMIT = 200"
-  - fe:data/intakeRecords.ts:1050 "limit: ACTIVITY_LIMIT"
-  - fe:data/intakeRecords.ts:1047 "field: 'properties.at', order: 'ASC'"
+  - fe:data/intakeRecords.ts:1371 "export const ACTIVITY_PAGE_SIZE = 50"
+  - fe:data/intakeRecords.ts:1427 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
+  - fe:data/intakeRecords.ts:1424 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:clavia/intake/RequestPage.tsx:1355 "{(moreActivity || morePending) && ("
+  - fe:clavia/intake/RequestPage.tsx:1361 "anchorRef.current = captureAnchor(leftRef.current)"
+  - fe:clavia/intake/RequestPage.tsx:1365 "Show earlier activity"
 ```
 
-**The cap came through the re-point unchanged, and so did the silence about it.** The read is now of
-`legal_activity`, but the number is the same 200 and the sort is still ascending, so it is still the
-**oldest** 200 rows that come back and still the newest entries that reach no screen. Only the field
-the cap counts along changed: it was the order number, and it is now the clock
-(the third source above). Nothing on either screen says rows are missing.
+**The heading and the id name the thing this rule used to say, and the behaviour behind it has been
+replaced.** The read that came through the re-point took the **first** 200 rows ascending, which on a
+long request is the wrong 200: a thread grows at the newest end, so the entries a cap of that shape
+drops are the most recent ones — including a reply the person who asked is waiting on — and nothing
+on screen said any were missing. LB-97 turned the read round. Both sort keys now read descending so
+the page comes off the newest end, the adapted list is reversed for display, and the page is 50
+rather than 200. The id is kept because
+chg.2026-10-29.intake-moves-to-legal-objects names this row, and the two numbers in it are the old
+cap and the new page size.
+
+**What the control promises, and what it does not.** `hasMore` on the read says whether anything
+older exists, and the Show earlier activity button is drawn only when it does, so silence now means
+there is nothing being hidden. Each press grows the one read's limit rather than keeping pages in the
+screen's own state, which is deliberate: an entry posted between two presses cannot be skipped or
+shown twice, as it could with a limit and an offset over a list that is being appended to. Nothing
+pages forward: there is no way to ask for less than the newest 50 again once more has been asked for,
+short of leaving the page.
+Since LB-107 a press keeps the reader on the row they were reading: the thread already drawn stays on
+screen while the bigger page loads, and once it lands the scroll moves by however far that row moved,
+whichever side of it the new entries arrived on.
+
+**q.obj-lb-request-activity-read-cap has since been answered, and the code already meets it.** The
+PM settled on 2026-10-29 that the whole timeline is to be paged through, newest page first, so
+nothing is ever out of reach (`pm:answers.md:41 "page through the whole timeline, newest page first"`),
+and that the 200-oldest cap goes. LB-97 had already built exactly that, so the answer and the code
+agree and nothing is owed here. The live statement of it is on the thread Intake keeps now; this
+copy is retired with the rest of the page.
 
 ```example
 id: obj-lb-request-activity.x.one-owner
@@ -478,10 +525,11 @@ case: n/a: an always-true rule, not a case
 states: []
 given:
   - RQ-1052 has 201 activity rows, the newest being a reply the person who asked is waiting on
-when: a lawyer opens the Activity tab, and the person who asked opens their own view
+when: a lawyer opens the Activity tab and then presses Show earlier activity three times
 then:
-  - both pages show rows 1 to 200 and neither shows row 201
-  - neither page says anything is missing, so the newest reply looks like it was never posted
+  - the tab opens on rows 152 to 201, oldest-first, so the reply the person who asked is waiting on is on screen at once
+  - Show earlier activity is offered, because older entries exist, and each press brings 50 more of them back
+  - after the third press all 201 rows are shown and the control is no longer offered, which is how the reader knows there is nothing older
 proof: none
 ```
 
@@ -540,11 +588,24 @@ proof: none
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| obj-lb-request-activity.conflict.history-personal | the code keeps every personal value a thread row holds, in full and for ever: the message, its subject, the first name a reply is addressed to, the full name of whoever acted and the owner's own full name inside the routing sentence. Nothing masks any of it, nothing erases any of it, and — the part that matters now — nothing asks who is reading or writing it: the requester view resolves nobody and the posting automation never loads the request it writes on | the PM settled that keeping all of it is right, and that the protection is who may reach a request, one done properly rather than two done partly, with dec.2026-10-29.only-people-on-the-request-may-post choosing that only the people on a request may post to it. So the decision names a boundary the code does not have on either side. That is the whole of what is left of this row: not whether the data may be kept, which is settled, but that the one thing meant to guard it is unbuilt | q.obj-lb-request-activity-who-may-post | pm:answers.md:36 "Who may reach a request is the protection" · fe:data/intakeRecords.ts:1044 "property: 'properties.requestId'" · fe:clavia/intake/RequesterPortal.tsx:84 "filter((a) => a.portal === true)" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_0.json:307 "legal_activity" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
+| obj-lb-request-activity.conflict.history-personal | the code keeps every personal value a thread row holds, in full and for ever: the message, its subject, the first name a reply is addressed to, the full name of whoever acted and the owner's own full name inside the routing sentence. Nothing masks any of it, nothing erases any of it, and — the part that matters now — nothing asks who is reading or writing it: the requester view resolves nobody and the posting automation never loads the request it writes on | the PM settled that keeping all of it is right, and that the protection is who may reach a request, one done properly rather than two done partly, with dec.2026-10-29.only-people-on-the-request-may-post choosing that only the people on a request may post to it. So the decision names a boundary the code does not have on either side. That is the whole of what is left of this row: not whether the data may be kept, which is settled, but that the one thing meant to guard it is unbuilt | q.obj-lb-request-activity-who-may-post | pm:answers.md:36 "Who may reach a request is the protection" · fe:data/intakeRecords.ts:1418 "property: 'properties.requestId'" · fe:clavia/intake/RequesterPortal.tsx:149 "filter((a) => a.portal === true)" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
 | obj-lb-request-activity.conflict.what-names-people | in every saved automation the description line is picked from a fixed set of sentences, so obj-lb-request-activity.f.what carries no personal value and is marked not personal | the walkthrough's thread has Clavia entries that name a person, such as writing to Tom, which would put a person's name in that same field. The PM ruled this the developers' call and put one thing on the record with it: because nothing is masked and nothing is erased, a name written into the description line sits in free text that no operation can find, while obj-lb-request-activity.f.to-name and obj-lb-request-activity.f.who-label are at least marked personal and locatable. So the choice is not neutral — it decides whether a name is findable at all | q.obj-lb-request-activity-what-names-people | pm:answers.md:68 "sits in free text that no operation can find" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · pm:request-2026-10-28.md:97 "wrote to Tom," |
 | obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs used the contract key with `-act-` instead, so three of the seven writers built a key the declared shape does not describe. Those three have since moved to `legal_activity` and compose no key, which leaves two of the four remaining writers still undescribed by the declared shape — and neither of the four is called any more, so the disagreement stands in the code and is unreachable from the product | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
 
 ## 14. Open questions
+
+```question
+id: q.obj-lb-request-activity-input-while-a-call-runs
+blocks: [obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy]
+ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1334 "disabled={!note.trim() || posting"`, `fe:clavia/intake/RequestPage.tsx:1328 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (before LB-127 the handler read `if (!body || isPending) return`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+options: [the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended); the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable; the second send is held and posted when the first finishes, so nothing typed is lost; nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread]
+recommended: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
+default_if_no_answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns the Intake screens
+status: answered
+answer: "the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed. Decided as a two-way door in dec.2026-10-29.one-call-at-a-time-per-control"
+```
 
 ```question
 id: q.obj-lb-request-activity-write-order

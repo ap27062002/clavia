@@ -9,7 +9,7 @@ Do not start without these.
 - `<slice-dir>/proofs.md`: each listed proof, word for word.
 - `<slice-dir>/proof-results.md` and the evidence files its rows name.
 - The book rule each listed row names, and the rule the proof itself names if they differ.
-- The same Nebula read tools as the prover: `get_records`, `inspect_workflow_run`, and the Test Studio reads. You never run `trigger_workflow_run`, and you never write test data. You only read.
+- The same UnifyApps Headless read tools as the prover: `get_records`, `inspect_workflow_run`, and the Test Studio reads. You never run `trigger_workflow_run`, and you never write test data. You only read.
 
 You must not be the prover, and you must not have built anything in this slice.
 

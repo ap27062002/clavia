@@ -8,8 +8,8 @@ import { pbUid } from '@/clavia/data/playbookStore'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { ModuleStatus, NameCell, OwnerCell, fmtDay } from '@/clavia/shared/cells'
 import { CURRENT_USER } from '@/clavia/shared/Face'
-import type { StatusMark } from '@/clavia/icons'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { StatusGlyph, type StatusMark } from '@/clavia/icons'
+import { WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 
 export const PROJECT_STATUS: Record<ProjectStatus, { label: string; color: string; mark: StatusMark }> = {
   active: { label: 'Active', color: '#3A8457', mark: 'half' },
@@ -20,21 +20,31 @@ export const PROJECT_STATUS: Record<ProjectStatus, { label: string; color: strin
 /** The status, as a button that changes it (the reference's mxStatusBtn). */
 export function StatusMenu({ p }: { p: Project }) {
   const update = useProjectStore((s) => s.update)
+  const { anchor, toggle, close } = useMenuAnchor()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button" className="contents" aria-label="Change Status" onClick={(e) => e.stopPropagation()}>
-          <ModuleStatus {...PROJECT_STATUS[p.status]} />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
-        {(Object.keys(PROJECT_STATUS) as ProjectStatus[]).map((k) => (
-          <DropdownMenuItem key={k} onSelect={() => update(p.id, (x) => void (x.status = k))}>
-            {PROJECT_STATUS[k].label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <button type="button" className="cv-bare" aria-label="Change Status" aria-haspopup="menu" onClick={toggle}>
+        <ModuleStatus {...PROJECT_STATUS[p.status]} />
+      </button>
+      {anchor && (
+        <WaysMenu
+          small
+          anchor={anchor}
+          onClose={close}
+          ways={(Object.keys(PROJECT_STATUS) as ProjectStatus[]).map((k) => ({
+            key: k,
+            name: PROJECT_STATUS[k].label,
+            on: k === p.status,
+            icon: (
+              <span className="mx-st-mi" style={{ color: PROJECT_STATUS[k].color }}>
+                <StatusGlyph mark={PROJECT_STATUS[k].mark} />
+              </span>
+            ),
+          }))}
+          onPick={(k) => update(p.id, (x) => void (x.status = k as ProjectStatus))}
+        />
+      )}
+    </>
   )
 }
 

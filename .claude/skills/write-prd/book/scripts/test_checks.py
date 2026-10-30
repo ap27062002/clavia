@@ -253,6 +253,10 @@ DEC_BY_AGENT = DEC_ALLOWS_PERSONAL + [
     ("decisions/dec.2026-01-15.reminder-once.md", "decided_by: product owner", "decided_by: agent"),
 ]
 
+CW_TASK = "| task.complete.k.changed-while-open | changed-while-open | n/a: the card shows only the done flag, and the board reloads every card after any write |\n"
+IB_TASK = "| task.complete.k.input-while-busy | input-while-busy | n/a: Mark done turns off until the call ends |\n"
+IB_ARCHIVE = "| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |\n"
+
 EXTRA_FAULTS = [
     ("F2", "a history row copies a personal field and the decision allowing it was an agent's own choice",
      DEC_BY_AGENT),
@@ -270,6 +274,9 @@ EXTRA_FAULTS = [
      [(P + "archive.md", ARCHIVE_TOUCHES, "touches: [task.l.project, label.l.scope-project, hp.ghost-part]")]),
     ("K42", "a decision page copies a sentence from an action page (only decision to decision is allowed)",
      [(DEC, "## 3. Why\n", "## 3. Why\nWhen a project is archived, the system shall cancel the reminder of every task in it that still waits for one, so no reminder email goes out.\n")]),
+    ("K05", "a thing's fields table has a column in place of 'personal'; the check reports the header and never crashes",
+     [("part-2-labels/label/00-about.md", "| id | name | stored as | type | required | personal | holds ids of |",
+       "| id | name | stored as | type | required | unique | holds ids of |")]),
     ("K05", "the proofs page says 'proves (row ids)'; the column is 'proves' everywhere",
      [("proofs.md", "| id | proves | setup |", "| id | proves (row ids) | setup |")]),
     ("K03", "a proof on the proofs page proves a rule no page defines",
@@ -372,6 +379,14 @@ EXTRA_FAULTS = [
        "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, task.f.reminder-state]",
        "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, "
        "task.f.reminder-state, project.f.status]")]),
+    # #33: task.complete starts from a screen, writes task fields that task.remind and
+    # task.create also write (a second writer), and calls outside the app (its outside case
+    # names an example). A page like that which answers neither open-screen case is reported.
+    ("K26", "a screen action whose record has another writer, and that calls outside, answers "
+            "neither changed-while-open nor input-while-busy",
+     [(T + "complete.md", CW_TASK, ""), (T + "complete.md", IB_TASK, "")]),
+    ("K26", "a screen action that calls outside the app answers changed-while-open but not input-while-busy",
+     [(P + "archive.md", IB_ARCHIVE, "")]),
 ]
 
 # report checks that must list a planted case: (check id, what is planted, faults). The clean book lists none.
@@ -427,6 +442,9 @@ REPORT_FAULTS = [
 
 # changes the checks must accept: (what changes, faults, report checks that must also stay 0)
 PASSES = [
+    ("#33: a screen action whose outside case is n/a is not asked input-while-busy",
+     [(T + "complete.md", "| task.complete.k.outside | outside | task.complete.x.reminder-cancelled |",
+       "| task.complete.k.outside | outside | n/a: nothing leaves the app |"), (T + "complete.md", IB_TASK, "")], []),
     ("a history row copies a personal field because a person decided it must (F2's third road; R31 lists it)",
      DEC_ALLOWS_PERSONAL, []),
     ("the inventory gives an action only a false start; the page drops it with a reason (not_started_from)",
@@ -765,6 +783,66 @@ def test_narrow_code_change():
         shutil.rmtree(tmp)
 
 
+def test_known_faults():
+    """An old fault listed in known-faults.json reports and does not block. A new fault still blocks,
+    also a new fault of a listed check. A later --write-known drops fixed items and refuses new ones."""
+    tmp, book, inv = copy_book()
+    errs = []
+    try:
+        def edit(rel, old, new):
+            path = os.path.join(book, rel)
+            with open(path) as f:
+                text = f.read()
+            if old not in text:
+                errs.append(f"known-faults test: {rel} no longer holds {old!r}")
+            with open(path, "w") as f:
+                f.write(text.replace(old, new, 1))
+
+        def cli(*args):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), book, *args],
+                               capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+
+        (where, old, new), = FAULTS["K22"]
+        edit(where, old, new)
+        if cli()[0] != 1:
+            errs.append("the planted K22 fault did not block before it was listed")
+        if cli("--write-known", "K22")[0] != 0:
+            errs.append("--write-known K22 did not write the list and pass")
+        code, out = cli()
+        if code != 0 or "K22 known " not in out:
+            errs.append("PLANTED FAULT: a fault listed in known-faults.json still blocked, or was not reported")
+
+        (where2, old2, new2), = FAULTS["K05"]
+        edit(where2, old2, new2)
+        if cli()[0] != 1:
+            errs.append("PLANTED FAULT: a new fault of an unlisted check passed")
+        edit(where2, new2, old2)
+
+        second = (T + "complete.md", "rules: [task.complete.r.cancel-reminder]", "rules: []")
+        edit(*second)
+        if not check.run(book, inv)["K22"]["items"]:
+            errs.append("known-faults test: the second planted change no longer makes a K22 fault")
+        if cli()[0] != 1:
+            errs.append("PLANTED FAULT: a new fault of a listed check passed")
+        if cli("--write-known", "K22")[0] != 1:
+            errs.append("PLANTED FAULT: --write-known added a new fault to an existing list")
+        edit(second[0], second[2], second[1])
+
+        edit(where, new, old)
+        code, out = cli()
+        if code != 0 or "listed are fixed now" not in out:
+            errs.append("a fixed item on the list was not reported as fixed")
+        if cli("--write-known", "K22")[0] != 0 or check.read_known(book).get("K22"):
+            errs.append("--write-known did not drop a fixed item")
+        if cli("--changed", where, "--write-known", "K22")[0] != 2:
+            errs.append("--write-known ran on a narrow run")
+        print(f"known  {'ok' if not errs else 'FAILED'}   known-faults.json stops old faults, never new ones")
+        return errs
+    finally:
+        shutil.rmtree(tmp)
+
+
 def test_only():
     """--only runs the check asked for, plus (DEPENDS) the check that fills the shared list it reads,
     so the result is the same as a full run, not an empty "no fault" because its other half never ran."""
@@ -843,6 +921,7 @@ def test_ids_in_cache_safe():
 def main():
     errs = test_self_tests()
     errs += test_templates()
+    errs += test_known_faults()
     clean_errs, clean = test_clean()
     errs += clean_errs
     blocking = [k for k, r in clean.items() if r["blocking"]]

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Requester (`actor.requester`), Lawyer (`actor.lawyer`).
-- **Started from:** "Submit with AI" on Intake list (first item of the New Request menu. The conversation it opens fills a draft and writes nothing stored, which is the scope row feat.intake-submit.scope.ai-path-writes-nothing-real. The action it starts belongs to part-1-chat, and until that part was written this row said `no action:`).
+- **Started from:** nothing names it.
 - **Where the code starts it:** `screen.intake-list.new-with-ai`.
 - **Its own rules:** 2 (2 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 1 rows.

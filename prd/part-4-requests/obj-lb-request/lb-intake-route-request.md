@@ -36,6 +36,10 @@ page says they are. Because no screen can start it, this page is also where INV1
 honestly: there is no control left in the code to name as its start, which is recorded as a known
 blocking count in chg.2026-10-29.intake-moves-to-legal-objects §3.3.
 
+Routing itself still happens: it runs inside
+legal-intake-settings.legal-intake-create-request on submit, and the four rules the PM decided here
+are carried onto that page under new ids.
+
 Every rule that is switched on is read in its own order, and the first whose conditions all fit takes the request. That one rule settles the owner, the amount Clavia may do unwatched and the number of working days allowed. The run stores those on the request, marks it triaged, and adds one entry to the activity thread naming the rule. The create automation calls it once; a lawyer calls it again from the assignee menu or the request menu.
 
 ## 2. Rules
@@ -89,7 +93,7 @@ ears: unwanted
 uses: [obj-lb-request.f.triaged]
 cases: [same-time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.a-second-run-is-refused]
@@ -107,7 +111,7 @@ ears: complex
 uses: [obj-lb-request.f.rule]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.an-unreadable-threshold-is-named]
@@ -181,7 +185,7 @@ ears: complex
 uses: [obj-lb-request.f.due, obj-lb-request.f.due-source, obj-lb-request.f.due-asked-for]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.requester-date-kept, obj-lb-request.lb-intake-route-request.x.rule-with-no-due-days, obj-lb-request.lb-intake-route-request.x.a-date-sooner-than-the-floor]
@@ -246,7 +250,7 @@ ears: event
 uses: [obj-lb-request.f.status, obj-lb-request.f.stage]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.status-contradicts-the-thread]
@@ -494,6 +498,8 @@ None: routing writes who owns a request and when it is due, and never writes whi
 | obj-lb-request.lb-intake-route-request.k.outside | outside | obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper |
 | obj-lb-request.lb-intake-route-request.k.who-may | who-may | obj-lb-request.r.who-may |
 | obj-lb-request.lb-intake-route-request.k.time | time | obj-lb-request.lb-intake-route-request.x.requester-date-kept |
+| obj-lb-request.lb-intake-route-request.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
+| obj-lb-request.lb-intake-route-request.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

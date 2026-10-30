@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep one export file per backend item.
 
-Nebula exports each object or automation as `<backend>/entities/<KIND>/<id>_<version>.json`.
+UnifyApps Headless exports each object or automation as `<backend>/entities/<KIND>/<id>_<version>.json`.
 A sync or export writes the new version beside the old one instead of replacing it, so an item
 can end up with two files (`6abd3f3718428644f7fef5d3_7.json` next to `_8.json`). The
 book reads "only the highest saved version counts", and a reader that picks the wrong file reads

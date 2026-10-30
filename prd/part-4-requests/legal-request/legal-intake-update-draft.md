@@ -3,19 +3,19 @@ id: legal-request.legal-intake-update-draft
 kind: action
 thing: legal-request
 verb: domain
-title: Build the draft request behind a Submit with AI chat, a turn at a time
+title: Make and fill the assistant's draft request in a chat
 who_may: [actor.clavia]
-started_from: []
+started_from: [actor.clavia]
 started_by: []
 touches: [legal-request.l.submitter, legal-request.l.draft-case, legal-request.l.templates, legal-request.l.deal-crm, legal-request.l.contact-crm]
 writes_fields: [legal-request.f.title, legal-request.f.type, legal-request.f.status, legal-request.f.stage, legal-request.f.source, legal-request.f.received, legal-request.f.submitter, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.purpose, legal-request.f.nda-kind, legal-request.f.paper, legal-request.f.urgent, legal-request.f.needed-by, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.contact, legal-request.f.template-ids, legal-request.f.sources, legal-request.f.missing, legal-request.f.ready, legal-request.f.last-activity-at, legal-request.f.draft-case-id, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token]
 writes_history: []
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft, legal-request.legal-intake-update-draft.r.stores-the-facts-and-what-is-missing, legal-request.legal-intake-update-draft.x.the-first-call-makes-the-draft, legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows, legal-request.legal-intake-update-draft.x.the-draft-beside-the-chat-is-pushed-and-nothing-shows]
 ---
 
-# Build the draft request behind a Submit with AI chat, a turn at a time
+# Make and fill the assistant's draft request in a chat
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-request-legal-intake-update-draft.md](../../answers/legal-request-legal-intake-update-draft.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -30,11 +30,11 @@ its only starter, which is why it is listed on actor.clavia and nowhere else.
 
 ## 2. Rules
 
-#### legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft · The first call of a chat makes the draft, and a call that names no chat and no draft is refused
+#### legal-request.legal-intake-update-draft.r.one-draft-per-chat · The first call of a chat makes the draft, and a call that names no chat and no draft is refused
 **When** this action is called, **the system shall** look for a request already tied to the calling chat and work on that one; **when** there is none, **the system shall** create one itself, as a draft with no number, marked as having come from a chat and tied to that chat; and **when** the call names neither a draft nor a chat, **the system shall** refuse and say which of the two it wanted.
 
 ```rule
-id: legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft
+id: legal-request.legal-intake-update-draft.r.one-draft-per-chat
 ears: event
 uses: [legal-request.f.status, legal-request.f.source, legal-request.f.draft-case-id, legal-request.f.number]
 cases: []
@@ -42,19 +42,19 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [legal-request.legal-intake-update-draft.x.the-first-call-makes-the-draft]
+examples: [legal-request.legal-intake-update-draft.x.ana-starts-a-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:404 "properties_draftCaseId"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:619 "storage_by_unifyapps_create_record"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:570 "status: 'draft'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:570 "which draft? give requestId, or call from the chat the draft is built in"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:396 "properties_draftCaseId"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:637 "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "which draft? give requestId, or call from the chat the draft is built in"
 ```
 
 **So this is the one action of this book that makes a request and does not give it a number.** The
 create run in part-9-settings claims the next number off the settings counter before it writes
 anything; this one writes a row with no number at all and says so in its own words
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:570 "it gets its RQ number when it is submitted"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "it gets its RQ number when it is submitted"`).
 A draft is therefore a request in every other respect — it has a row, a submitter, a portal token
 and a state of its own, legal-request.s.draft — and has nothing a person could quote at legal until
 it is sent. Which run sends it, and where the number comes from, is
@@ -80,25 +80,25 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:309 "Only what you learned this turn"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "default: bad << ('unknown field ' + k)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:294 "Only what you learned this turn"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "default: bad << ('unknown field ' + k)"
 ```
 
 **Two of the fields grow rather than replace, and one replaces outright.** The counterparty and the
 deal are merged onto what the draft already holds, key by key, so a turn that learns only the
 counterparty's registered number keeps the name learned three turns ago. An attached file is added
 to the files already noted and the list is made unique by where the file came from
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "set.draftFiles = (asList(r.draftFiles) + fl).unique"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "set.draftFiles = (asList(r.draftFiles) + fl).unique"`).
 The template list is not merged: whatever the turn sends replaces it whole.
 
 **Two columns it writes are not declared on the record.** `noDeal`, the mark that says there is no
 deal behind the ask
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "case 'noDeal': set.noDeal ="`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "case 'noDeal': set.noDeal ="`),
 and `draftFiles`, the files noted during the chat, are both written to `legal_request` and neither is
 a declared property of it, which is why neither has a field row on
 [00-about.md](00-about.md) — the field rows are one per declared property. The write gets through
 because the save turns the store's own shape check off
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:999 "skipSchemaValidation"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1063 "skipSchemaValidation"`).
 Nothing in the app reads either column. `f.a-draft-writes-two-columns-the-record-does-not-declare`
 in `prd-work/findings.md` is the row for the developers.
 
@@ -130,7 +130,7 @@ this is where the answer now belongs — under a new id, because the old one nam
 
 **And here the code does the opposite of the ruling.** The reader this run uses for a date returns
 any number straight back as it stands
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
 so a numeric zero is not a value it fails to read: it reads perfectly and stores the epoch as the
 date the person asked for. The rule above is therefore what must happen and not what
 runs. It does not overlap
@@ -156,8 +156,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.where-each-fact-came-from-is-stored-beside-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:320 "Where each field came from"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:305 "Where each field came from"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
 ```
 
 **Two of the fields it writes get no such note, on purpose.** The counterparty's short name and the
@@ -181,8 +181,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-title-is-written-when-nobody-gave-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "src.title = 'auto'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:570 "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "src.title = 'auto'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "status: 'draft'"
 ```
 
 **The mark is what makes this safe to run again.** Because the origin says the title was made up, the
@@ -207,8 +207,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-request-that-has-gone-to-legal-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "already submitted as "
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "already submitted as "
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "error: 'no such draft'"
 ```
 
 **This is the one boundary the action does enforce, and it is a boundary about state and not about
@@ -231,18 +231,54 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-checklist-is-measured-on-every-accepted-call]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "set.missing = n.missing"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "set.ready = n.blocking.isEmpty()"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "set.missing = n.missing"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "set.ready = n.blocking.isEmpty()"
 ```
 
-**A draft is the only kind of request this measuring ever reaches.** The same checklist is read by
-the create run, and there too it is read on the draft branch only, so a request that arrives from the
-form, from a channel or by hand is never measured against its type at all — the correction under the
+**This run's measuring reaches a draft and nothing else.** The same checklist is read by the create
+run, and there too only on the draft branch, so a request that arrives from the form, from a channel
+or by hand is never measured against its type by either of them. `Legal Intake | Check Details` can
+measure any request and is called from the request page rather than from a submission, so it is a
+check a person asks for and not one that happens on the way in — the correction under the
 Fields table on
 [../../part-9-settings/legal-intake-settings/00-about.md](../../part-9-settings/legal-intake-settings/00-about.md)
 sets that out, and `f.a-request-is-only-measured-when-it-was-a-draft` is the finding. One more thing
 turns the mark: a draft on the other side's paper with no file noted is held back whether or not its
 type's checklist asked for a document.
+
+#### legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list · A check that could check nothing leaves the stored list alone
+**If** the request's type has no list of details, or the settings cannot be read, **then the system shall** leave the stored missing list as it found it and say that nothing was checked. Today a type with no list stores an empty missing list, which reads as nothing outstanding.
+
+```rule
+id: legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list
+ears: unwanted
+uses: [legal-request.f.missing, legal-intake-settings.f.details-by-type]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.legal-intake-update-draft.x.nothing-could-be-checked]
+proofs: []
+sources:
+  - pm:answers.md:19 "leave the stored list alone when nothing could be checked, and say on screen that nothing was checked"
+```
+
+**A third run now does exactly this, and these two still do not.** `Legal Intake | Check Details`
+(LB-86) is a gated detail check of its own, and it keeps both halves of the answer: it leaves the
+stored list alone when it could test nothing, and hands back a sentence saying why nothing was checked
+— a request with no type, a workspace with no settings row, settings it could not read, a type the
+settings list no details for, or a list of labels none of which it knows how to test
+(`be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_1.json:771 "a run that tested nothing leaves the stored list alone"`,
+`be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_1.json:927 "Return what is missing, or say nothing was checked"`).
+This run does not: a type with no list and an unreadable settings row both end as an empty missing
+list, which a reader cannot tell from a draft with nothing outstanding, and nothing says that nothing
+was checked. The create run overwrites the measurement the same way.
+
+So the rule lives here, on the run that measures a draft, and the gap is the two runs that write the
+list without the guard rather than the absence of the behaviour anywhere:
+`f.a-check-that-checked-nothing-reads-as-nothing-missing` in `prd-work/findings.md` is the row for the
+developers, and `Legal Intake | Check Details` is the implementation to copy rather than to design.
 
 #### legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft · The chat is renamed after the draft on every accepted call
 **When** a call is accepted, **the system shall** write the draft's title onto the chat the draft was built in, as that chat's subject, so a person looking at their list of conversations sees what each one was about rather than its opening words.
@@ -259,9 +295,9 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-chat-is-renamed-after-the-draft]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1052 "Title the chat after the request"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1034 "service_hub_case"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1039 "properties.subject"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1127 "Title the chat after the request"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1103 "service_hub_case"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1108 "properties.subject"
 ```
 
 **It is the only write this action makes outside this book's own records.** The chat is a platform
@@ -285,8 +321,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:26 "The agent's update_draft tool, and the form beside the chat"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:619 "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:28 "The agent's update_draft tool, and the form beside the chat"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:637 "storage_by_unifyapps_create_record"
 ```
 
 **The evidence is an absence, and it was looked for rather than assumed.** Of the three writes this
@@ -312,8 +348,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.nobody-is-asked-who-is-calling]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:997 "skipPermissionCheck"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:880 "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1053 "skipPermissionCheck"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "error: 'no such draft'"
 ```
 
 **One thing does stand between a caller and a draft, and it is not this run's.** The save leaves the
@@ -322,18 +358,22 @@ store's own record-level permission check switched on, so whatever the platform 
 the chat rename. Identity is read three times in the run and used only to write it down or to decide
 whether a canvas can be pushed; it is never used to decide whether the call is allowed.
 
-**This is the same gap in the same place as the rest of the layer, not a new one.** The PM settled on
-2026-10-29 that who may reach a request is the whole of the protection, under
-dec.2026-10-29.nothing-is-masked-access-is-the-protection, and nothing of that kind has been built on
-any of these automations; `f.add-note-is-not-gated` and `f.requester-view-leaks-every-request` in
-`prd-work/findings.md` are the two already open, and this action belongs with them rather than
-raising a question of its own, because what must happen is already decided.
+**This run is now the odd one out, which it was not when this page was first written.** The PM
+settled on 2026-10-29 that who may reach a request is the whole of the protection, under
+dec.2026-10-29.nothing-is-masked-access-is-the-protection, and two of the three runs beside this one
+have since had that built: `Legal Intake | Update Field` and `Legal Intake | Add Note` both resolve
+the acting member and refuse a stranger before they write anything
+(legal-activity.legal-intake-update-field.r.only-a-member-may-change,
+legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked). This one has not, and what
+should replace it is not settled either, which is why it is q.legal-request-update-draft-who-may
+below and not a finding. `f.requester-view-leaks-every-request` in `prd-work/findings.md` is the read
+half of the same hole and is still open.
 
-#### legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows · The run pushes the draft to the chat as a canvas of a kind the chat cannot draw
-**When** a call is accepted from the agent rather than the form, and the turn learned something, and the chat has an agent answering in it, **the system shall** push the draft to that chat as a canvas, carrying the draft's key, its title, its state, what changed this turn and what it still lacks; and the chat **shall** draw nothing, because the kind of canvas pushed is not one it can draw — so the form beside the thread that this was built for never appears.
+#### legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat · The run pushes the draft to the chat as a canvas the chat can draw
+**When** a call is accepted from the agent rather than the form, and the turn learned something, and the chat has an agent answering in it, **the system shall** push the draft to that chat as a canvas the chat can draw — a frame holding the app's own draft page for that row — carrying the draft's key, its title, its state, what changed this turn and what it still lacks, so the person sees the draft taking shape beside the thread.
 
 ```rule
-id: legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows
+id: legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat
 ears: event
 uses: [legal-request.f.missing, legal-request.f.ready, legal-request.f.title, legal-request.f.status]
 cases: [outside]
@@ -341,34 +381,37 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [legal-request.legal-intake-update-draft.x.the-draft-beside-the-chat-is-pushed-and-nothing-shows]
+examples: [legal-request.legal-intake-update-draft.x.the-draft-is-pushed-beside-the-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1159 "canvasType: 'legal_request_draft'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1220 "689aed17aebbc06353598193"
-  - fe:clavia/assistant/AssistantScreen.tsx:61 "fires and pushes a canvas with"
-  - fe:clavia/assistant/AssistantScreen.tsx:62 "and the SDK DISCARDS it"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1238 "previewDetails: [canvas: [type: 'iframe', props: [src: '/assistant/draft/' + rid,"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1312 "689aed17aebbc06353598193"
+  - fe:App.tsx:70 "element={<DraftCanvas />} />"
+  - fe:clavia/assistant/DraftCanvas.tsx:2 "Address: /assistant/draft/<row id>"
 ```
 
-**The two halves of this rule were checked in two different places, and the page says which is
-which.** The pushing half is read straight off the run: the canvas is built with the draft's key and
-its missing list in it, handed to a platform automation that posts it into the chat, and pushed only
-under a guard — not from the form, a draft to point at, a chat to post into, an agent already
-answering there, and something actually changed this turn
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_0.json:1159 "push: !byForm && rid && c && agent && !changed.isEmpty()"`).
-So the push is narrower than it reads: a turn that learns nothing pushes nothing, and neither does the
-form. The drawing half is not in this repository at all. The chat's own code records it as a closed
-list of canvas kinds with everything else logged and dropped, and marks the finding as watched
-happening (`fe:clavia/assistant/AssistantScreen.tsx:66 "Verified in a browser"`). That list lives in
-the platform's chat library, which is not in the tree, so this book has the app's own statement about
-it and no second source.
+**The push is narrower than it reads.** The canvas is built with the draft's key and its missing
+list in it, handed to a platform automation that posts it into the chat, and pushed only under a
+guard — not from the form, a draft to point at, a chat to post into, an agent already answering
+there, and something actually changed this turn
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1238 "push: !byForm && rid && c && agent && !changed.isEmpty()"`).
+So a turn that learns nothing pushes nothing, and neither does the form.
 
-**It is written as a dead end and not as a thing to put right here.** The run's end is behaving
-exactly as designed; the mismatch is between the kind of canvas it names and the kinds the chat
-draws, and the fix is a change to this automation rather than to any screen. The screen's comment
-says as much. `f.the-draft-canvas-is-pushed-into-nothing` in `prd-work/findings.md` carries it, with
-the one further detail that the child call is set to carry on if it fails, so neither the run nor
-the person is ever told.
+**This rule used to say the opposite, and the code is what changed.** The run's earlier saved version
+named the canvas `legal_request_draft`, a kind the platform's chat library does not draw, so the
+payload arrived complete and was thrown away and nothing appeared beside the thread. Saved version 1
+switched it to a frame pointing at the app's own route
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:22 "Switches the draft canvas from the unsupported type"`),
+and the app now has that route and the screen behind it. The old kind survives only as one key
+inside the inputs the frame is given, where nothing resolves a canvas from it. One loose end is left:
+the comment on the assistant screen still describes the discarded payload
+(`fe:clavia/assistant/AssistantScreen.tsx:61 "fires and pushes a canvas with"`), which is now stale
+documentation rather than behaviour, and `f.the-assistant-screen-comment-describes-the-old-canvas` in
+`prd-work/findings.md` is the row to correct it.
+
+**What is still true is how a failed push is reported, which is not at all.** The child call is set
+to carry on when it fails, so neither the run nor the person is told that the draft did not reach the
+chat.
 
 ## 3. Examples
 
@@ -388,8 +431,8 @@ proof: none
 ```
 
 ```example
-id: legal-request.legal-intake-update-draft.x.the-first-call-makes-the-draft
-rules: [legal-request.legal-intake-update-draft.r.the-first-call-makes-the-draft]
+id: legal-request.legal-intake-update-draft.x.ana-starts-a-chat
+rules: [legal-request.legal-intake-update-draft.r.one-draft-per-chat]
 case: n/a: an always-true rule, not a case
 states: []
 given:
@@ -535,8 +578,8 @@ proof: none
 ```
 
 ```example
-id: legal-request.legal-intake-update-draft.x.the-draft-beside-the-chat-is-pushed-and-nothing-shows
-rules: [legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows]
+id: legal-request.legal-intake-update-draft.x.the-draft-is-pushed-beside-the-chat
+rules: [legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat]
 case: outside
 states: []
 given:
@@ -545,9 +588,24 @@ given:
 when: the call is accepted
 then:
   - a canvas is built carrying the draft's key, its title, its state, the two fields that changed and what it still lacks, and handed to the platform to post into the chat
-  - nothing appears beside the thread: the kind of canvas named is not one the chat can draw
-  - neither Priya nor the run is told, because the child call is set to carry on when it fails
+  - the draft appears beside the thread, drawn by the app's own draft page inside a frame the chat sizes
+  - had the push failed, neither Priya nor the run would have been told, because the child call is set to carry on when it fails
   - a turn that learned nothing would not have pushed at all, and nor would the same call made by the form
+proof: none
+```
+
+```example
+id: legal-request.legal-intake-update-draft.x.nothing-could-be-checked
+rules: [legal-request.legal-intake-update-draft.r.a-check-that-checked-nothing-leaves-the-list]
+case: "n/a: an always-true rule, not a case"
+states: []
+given:
+  - Priya's draft has two details stored as still missing, and its type has no list of details in the settings row
+when: the next turn stores another fact
+then:
+  - what must happen is that the two details stay stored as missing and the assistant is told nothing was checked
+  - what happens is that the missing list is written empty, which reads exactly like a draft with nothing outstanding
+  - the same thing happens when the settings row cannot be read at all, and nothing tells the difference between the two
 proof: none
 ```
 
@@ -569,10 +627,10 @@ one up.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-request.legal-intake-update-draft.k.same-time | same-time | n/a: two calls cannot be in flight for one draft on the agent's side, because a turn is finished before the next begins, and the one field that two callers could fight over is the title, which the run only writes while nobody has titled it. Each call reads the row, merges its own fields and writes them, so a second writer would overwrite the first's fields rather than lose them |
+| legal-request.legal-intake-update-draft.k.same-time | same-time | q.legal-request-update-draft-same-time |
 | legal-request.legal-intake-update-draft.k.copy | copy | n/a: a draft is never copied. The one thing this run creates is a new row built from fresh values, and a second conversation makes a second draft of its own |
-| legal-request.legal-intake-update-draft.k.outside | outside | legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows |
-| legal-request.legal-intake-update-draft.k.who-may | who-may | legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling |
+| legal-request.legal-intake-update-draft.k.outside | outside | legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat |
+| legal-request.legal-intake-update-draft.k.who-may | who-may | q.legal-request-update-draft-who-may |
 | legal-request.legal-intake-update-draft.k.time | time | legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail |
 | legal-request.legal-intake-update-draft.k.part-done | part-done | legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
 
@@ -589,12 +647,37 @@ match. The one surface it runs behind is the assistant screen at `/assistant`, w
 feat.chat-ask.scope.copilot puts out of scope, so the book defines no control on it. What that screen
 does say about this action is a comment in its own code rather than words shown to anybody, and it is
 quoted on
-legal-request.legal-intake-update-draft.r.the-draft-beside-the-chat-is-pushed-and-nothing-shows,
+legal-request.legal-intake-update-draft.r.the-draft-is-pushed-beside-the-chat,
 where it belongs.
 
 ## 8. Open questions
-None of this action's own. Nothing here waits on a decision: every rule above is read off the run,
-the one clash with a closed door would be a question for the create path and not for this one, and
-the three gaps this page records — the two undeclared columns, the canvas that draws nothing, and the
-absence of any check on who is calling — are each a defect for the developers rather than a choice
-for the product owner. The questions about what a request stores sit on [00-about.md](00-about.md).
+Two, and both are about this run. The gaps this page records besides them — the two undeclared
+columns, the check that could check nothing, and the stale comment on the assistant screen — are each
+a defect for the developers rather than a choice for the product owner. The questions about what a
+request stores sit on [00-about.md](00-about.md).
+
+```question
+id: q.legal-request-update-draft-same-time
+blocks: [legal-request.legal-intake-update-draft.k.same-time]
+ask: `Legal Intake | Update Draft` looks for the chat's draft and makes one when it finds none, and then renames the chat, as separate steps. Two calls in one chat at once could each find no draft and make two; and a run that stores the facts and then fails to rename the chat leaves the chat with an old name. The agent takes its turns one at a time, but the form beside the chat calls the same run, so an agent call and a form call can overlap. What should happen?
+options: [one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix (recommended); the second call is refused while the first runs; nothing: two drafts in one chat are accepted]
+recommended: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix
+default_if_no_answer: one draft per chat is guaranteed by finding it again just before making one, and a failed rename is left for the next call to fix
+door: two-way
+who: the agent team that owns the Legal Intake automations (LB-68)
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-update-draft-who-may
+blocks: [legal-request.legal-intake-update-draft.k.who-may]
+ask: `Legal Intake | Update Draft` tests nobody: whoever is signed in to the chat becomes the person who asked, and any call that names a draft can change it. The two runs beside it, `Legal Intake | Update Field` and `Legal Intake | Add Note`, both resolve the acting member and refuse a stranger; this one does not, and legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling is the record of that. Who may change a draft request?
+options: [only the person who started the chat, through the assistant (recommended); anybody in legal as well; anybody signed in, as today]
+recommended: only the person who started the chat, through the assistant
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```

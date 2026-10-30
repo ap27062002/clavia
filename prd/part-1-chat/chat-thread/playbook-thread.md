@@ -72,7 +72,7 @@ proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:261 "const pb = usePlaybookStore.getState().playbooks.find((p) => p.id === pbId)"
   - fe:clavia/chat/chatStore.ts:262 "if (!pb) return null"
-  - fe:clavia/artifact/ArtifactPanel.tsx:358 "if (!id) return"
+  - fe:clavia/artifact/ArtifactPanel.tsx:378 "if (!id) return"
 ```
 
 Nothing is shown when this happens, which makes it the one refusal in the part a person cannot tell
