@@ -44,6 +44,7 @@ import type {
   LegalAddNoteInput,
   LegalCreateRequestInput,
   LegalDocumentAddInput,
+  LegalDeleteRequestResult,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
@@ -53,6 +54,7 @@ import {
   LEGAL_CHECK_DETAILS,
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
+  LEGAL_DELETE_REQUEST,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
 } from './callables'
@@ -839,4 +841,64 @@ export function useRouteRequest() {
   )
 
   return { routeRequest, isPending, error, reset }
+}
+
+// ─── Legal Intake | Delete Request ───────────────────────────────────────────
+
+/**
+ * THE HARD DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete).
+ *
+ * Deliberately NOT `updateField({ field: 'removed' })`. That flag hides a request and keeps
+ * it; `q.obj-lb-request-delete-code-soft-deletes` answered that it "is not what Delete
+ * means" and that the code was the gap. This closes it. Nothing in the app sets `removed`.
+ *
+ * THERE IS NO UNDO, so every caller must confirm first. The automation also refuses to
+ * anyone who is not a lawyer or a legal admin, and refuses while a contract opened from the
+ * request exists, naming that contract — so a refusal is normal traffic and its `errors`
+ * are written to be read by a person, not logged.
+ *
+ * `ok: false` DOES NOT MEAN NOTHING HAPPENED. The delete is not transactional (the platform
+ * offers no transaction), so a failure part way leaves rows already gone for good. The
+ * automation keeps the request row in that case, so nothing is orphaned, and says in
+ * `errors` what went. That is why the thrown message below is the automation's own text
+ * rather than a generic one: it is the only place the half-done state is described.
+ */
+export function useDeleteRequest() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const deleteRequest = useCallback(
+    async (input: { id: string }) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DELETE_REQUEST.context,
+          id: LEGAL_DELETE_REQUEST.id,
+          inputs: {
+            ...LEGAL_DELETE_REQUEST.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({ id: input.id }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDeleteRequestResult>(envelope)
+      // `!result.ok`, NOT `result.ok === false`, and only on this call. `responseOf` answers
+      // `{}` for an envelope with no `response` key, so `=== false` would read a reply it
+      // could not parse at all as a SUCCESS — and this screen's success is a toast saying the
+      // request is gone and a navigation away from it. An unreadable answer to a delete has
+      // to fail. The other callables here keep `=== false` on purpose: Create Request refuses
+      // with a non-empty `error` and does not always set `ok`, so `!result.ok` would turn its
+      // successes into errors. The shapes differ, so the test differs.
+      if (!result.ok) {
+        throw new Error(
+          result.errors?.filter(Boolean).join('; ') || 'This request could not be deleted.',
+        )
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { deleteRequest, isPending, error, reset }
 }

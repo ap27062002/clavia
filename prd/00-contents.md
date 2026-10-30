@@ -76,7 +76,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 0 | 0 | 2 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 0 | 0 | 4 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 3 | 1 | 11 |
-| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 0 |
+| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 3 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 3 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |

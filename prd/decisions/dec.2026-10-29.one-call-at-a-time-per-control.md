@@ -29,7 +29,7 @@ door: two-way
 decided_by: build agent for LB-127 (delegated by Sujal Aggarwal, 2026-10-29); step: recommended
 date: 2026-10-29
 answers: [q.obj-lb-request-input-while-a-call-runs, q.obj-lb-request-activity-input-while-a-call-runs]
-changes: [legal-activity.legal-intake-update-field.k.input-while-busy]
+changes: [legal-activity.legal-intake-update-field.k.input-while-busy, legal-request.delete.k.input-while-busy]
 door_tests:
 - stored data: no, nothing new is stored; a second call that is dropped writes nothing
 - people part way: no, nobody's state changes; a press is dropped before it leaves the browser

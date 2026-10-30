@@ -248,6 +248,35 @@ export type LegalUpdateFieldInput = UpdateFieldBase &
     | { field: 'removed'; value: boolean }
   )
 
+/* ──────────────────── Legal Intake | Delete Request ────────────────────
+ * 6ae43df83687116aedfd403d · requires `id`
+ *
+ * THE HARD DELETE (legal-request.delete). Not the `removed` flag above — that one hides a
+ * request and keeps it, and `q.obj-lb-request-delete-code-soft-deletes` answered that the
+ * flag "is not what Delete means". This takes the request, its thread, its documents with
+ * their versions, and its comments away for good, and refuses while a contract opened from
+ * the request exists. Decided in dec.2026-10-28.delete-is-a-hard-delete, door one-way.
+ *
+ * NOT TRANSACTIONAL, and the platform offers nothing that would make it so. The automation
+ * runs its guards first and writes nothing if either refuses, deletes children before the
+ * parent, and establishes what happened by RE-COUNTING rather than by trusting each delete's
+ * own answer. If anything is left it keeps the request row — so no row is ever orphaned —
+ * and answers `ok: false` naming what has already gone. A caller must therefore read
+ * `errors` on a false even though rows may already be irrecoverable; "it failed" does not
+ * mean "nothing happened".
+ */
+
+export type LegalDeleteRequestResult = {
+  ok: boolean
+  errors?: string[]
+  /** What was actually removed, measured before-minus-after rather than reported by the
+   *  delete calls, whose shape the catalogue and the runtime disagree about. */
+  deleted?: { activities?: number; documents?: number; versions?: number; comments?: number }
+  requestId?: string
+  /** the request key, e.g. `RQ-1138`, so a caller can name what went */
+  number?: string
+}
+
 /* ─────────────────────── Legal Intake | Add Note ───────────────────────
  * 6add009a4c0e205463f23018 · requires `id` */
 

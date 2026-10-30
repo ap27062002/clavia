@@ -19,10 +19,26 @@ import {
   memberName,
   useMemberIndex,
   useRequestsPage,
+  useDeleteRequest,
+  useRefresh,
+  failureMessage,
+  ENTITY,
   type RequestFilters,
   type RequestRow,
   type RequestView,
 } from '@/data'
+import { toast } from 'sonner'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { NavIcon } from '@/clavia/icons'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
@@ -110,6 +126,31 @@ export default function IntakeListScreen() {
   const { data, loading, error, hasMore } = useRequestsPage({ filters, page, query })
   const rows = data ?? []
   const { move } = useStatusMove(index)
+
+  // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
+  // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
+  // the time the dialog is answered, so the row has to be held somewhere that outlives it.
+  const { deleteRequest, isPending: deleting } = useDeleteRequest()
+  const deleteGate = useOneAtATime()
+  const refresh = useRefresh()
+  const [confirmRow, setConfirmRow] = useState<RequestRow | null>(null)
+  // Lawyer or admin, Vinay's answer of 2026-10-30. Wider than the still-open
+  // `q.obj-lb-request-delete-who-may`, which recommends admins only — see RequestPage.
+  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+
+  const removeRow = (row: RequestRow) =>
+    deleteGate.run(async () => {
+      if (deleting) return
+      try {
+        await deleteRequest({ id: row.id })
+        refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+        toast.success(`${row.request_key} is deleted.`)
+      } catch (failure) {
+        // The automation's sentence: it names the contract that blocks the delete, or says
+        // what has already gone when a part-way failure leaves rows irrecoverable.
+        toast.error(failureMessage(failure, `${row.request_key} could not be deleted.`))
+      }
+    })
 
   // Any change to what is being asked for starts at the first page again — otherwise a
   // narrower filter can land the list on a page that no longer exists.
@@ -348,10 +389,45 @@ export default function IntakeListScreen() {
           ...(isOpen(r)
             ? [{ label: 'Mark as Completed', onSelect: () => void move(r, 'done') }]
             : []),
+          // DELETE. Last, separated and marked danger, so it is not adjacent to Open in a
+          // menu where the rows are one click apart. It only opens the dialog.
+          ...(mayDelete
+            ? [{ label: 'Delete Request', danger: true, separator: true, onSelect: (row: RequestRow) => setConfirmRow(row) }]
+            : []),
         ]}
       />
       {filterPop}
       {form && <RequestForm onClose={() => setForm(false)} />}
+
+      {/* Same warning as the request page's, and for the same reason: `t.no-warning` requires
+          the words to name the thread and the replies the person who asked can read. A row
+          menu makes a delete cheaper to reach than the request page does, so the sentence
+          matters more here, not less. */}
+      <AlertDialog open={!!confirmRow} onOpenChange={(o) => !o && setConfirmRow(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {confirmRow?.request_key} for good?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This takes the request away permanently, with its whole thread — including the
+              messages and replies the person who asked can read — and every document on it
+              with all its versions. It cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep this request</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting || deleteGate.busy}
+              onClick={() => {
+                const row = confirmRow
+                setConfirmRow(null)
+                if (row) void removeRow(row)
+              }}
+            >
+              Delete it for good
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

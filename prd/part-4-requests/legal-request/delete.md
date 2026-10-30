@@ -4,10 +4,9 @@ kind: action
 thing: legal-request
 verb: delete
 title: Delete a request for good
-who_may: [actor.legal-admin]
+who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
 started_by: []
-ours: no-code-yet
 touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request]
 writes_fields: []
 writes_history: []
@@ -23,7 +22,15 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A target. dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code is the gap. No screen deletes today; the only thing in the code is the deleted flag `Legal Intake | Update Field` sets, which hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and which is not what Delete means.
+dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap.
+
+**That gap is now closed.** `Legal Intake | Delete Request` (`6ae43df83687116aedfd403d`) is the hard delete, and it is reached from the request menu and from a list row. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
+
+Two things about the code a reader of this page needs, because neither is a rule and both change what to expect:
+
+**The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. q.legal-request-delete-is-not-atomic asks whether that is acceptable.
+
+**Who may delete is wider in the code than this page's question recommends.** Vinay chose a lawyer or a legal admin on 2026-10-30 and the control ships that way, matching the screens table. q.obj-lb-request-delete-who-may is still open and still recommends a legal admin only, so this may have to narrow; it is the PM's to settle under dec.2026-10-27.pm-is-the-reference.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -133,12 +140,27 @@ None: a delete takes the request away, so nobody is left waiting on it.
 | legal-request.delete.k.outside | outside | legal-request.delete.x.everything-goes |
 | legal-request.delete.k.who-may | who-may | q.obj-lb-request-delete-who-may |
 | legal-request.delete.k.time | time | legal-request.delete.r.takes-the-thread |
-| legal-request.delete.k.input-while-busy | input-while-busy | n/a: no Delete control exists in the app yet; this page is ours: no-code-yet |
+| legal-request.delete.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
+| legal-request.delete.k.part-done | part-done | q.legal-request-delete-is-not-atomic |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | a target under dec.2026-10-28.delete-is-a-hard-delete: the request menu has no delete today. Whatever the item says must warn that the thread and the replies the person who asked can read go with it | legal-request.delete.r.takes-the-thread | no |
+| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The warning this rule asks for is in that dialog: "This takes the request away permanently, with its whole thread — including the messages and replies <the requester> can read — and every document on it with all its versions. It cannot be undone." The requester is named rather than described, because the person deleting is destroying someone else's correspondence | legal-request.delete.r.takes-the-thread | yes |
+| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete Request | under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page | legal-request.delete.r.takes-the-thread | yes |
 
 ## 8. Open questions
-None: the one open question this page names, who may delete, is q.obj-lb-request-delete-who-may.
+Who may delete is q.obj-lb-request-delete-who-may, still open and now shipped wider than it recommends. The second is this page's own.
+
+```question
+id: q.legal-request-delete-is-not-atomic
+blocks: [legal-request.delete.r.takes-the-thread, legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract]
+ask: A request's thread, its documents and its comments live in different objects, and the platform has no transaction across them. So a delete that fails part way cannot be rolled back: some rows are gone for good and the rest are not. The code answers this as safely as it can — guards before any write, children before the parent, the truth taken by re-counting, the request row kept if anything remains so nothing is orphaned, and a refusal naming what has already been destroyed. But the half-deleted state is real and a person can be left holding it. Is that acceptable for an action this page calls permanent?
+options: [accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job; make the delete reversible for a short window by writing the rows aside before removing them, so a part-way failure can be undone, which reopens dec.2026-10-28.delete-is-a-hard-delete; refuse the delete up front when a request has more rows than one run can take, so the failure cannot arise, at the cost of some requests never being deletable from the app]
+recommended: accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job
+default_if_no_answer: accept it, because the mitigation keeps the request row and reports honestly, and a retry finishes the job
+door: two-way
+who: the PM, Apoorva Ankit, with whoever owns records in legal
+status: open
+answer: none
+```

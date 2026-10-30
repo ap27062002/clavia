@@ -22,6 +22,16 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
@@ -80,6 +90,7 @@ import {
   useRequestActivity,
   useRequestDocuments,
   useRouteRequest,
+  useDeleteRequest,
   type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
@@ -475,6 +486,18 @@ export default function RequestPage() {
   const checkGate = useOneAtATime()
   const routeGate = useOneAtATime()
   const sayGate = useOneAtATime()
+  const deleteGate = useOneAtATime()
+
+  // DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete). The dialog's open
+  // state lives HERE, not in the menu's item array: `PopMenu` unmounts on select, so a dialog
+  // owned by the item would be torn down in the same tick it was asked for.
+  const { deleteRequest, isPending: deleting } = useDeleteRequest()
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  // WHO SEES DELETE. Vinay chose lawyer-or-admin on 2026-10-30, which is the screens table's
+  // reading (prd/screens/part-4-requests.md:118) and WIDER than
+  // `q.obj-lb-request-delete-who-may`, still open and recommending a legal admin only. The
+  // question is the PM's to settle (dec.2026-10-27.pm-is-the-reference), so this may narrow.
+  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -487,6 +510,12 @@ export default function RequestPage() {
   // request, under its heading, reading as its own. The row's own fields re-read and are
   // fine; this is the one piece of per-request state the row does not carry.
   useEffect(() => setChecked(null), [r?.id])
+
+  // AND THE DELETE DIALOG, for a worse reason than stale labels. `/intake/:requestId` keeps
+  // this component instance when only the param moves, so a dialog opened for one request
+  // would still be standing over the next one — reading its key, and deleting it. Closing it
+  // means a navigation under an open dialog loses the press, which is the right way to lose.
+  useEffect(() => setConfirmDelete(false), [r?.id])
 
   const runCheck = () => checkGate.run(runCheckOnce)
 
@@ -544,6 +573,35 @@ export default function RequestPage() {
   // The menu closes on select, so nothing on screen is disabled while this runs — the
   // guard has to live here. Re-opening the menu and clicking again mid-run would
   // otherwise start a second route of the same request.
+  // DELETE, the hard one. There is no undo, so the dialog below is the only thing between a
+  // press and permanent loss — `deleteOnce` is never called straight from the menu item.
+  // THE ID AND KEY ARE PINNED BY THE CALLER, not read inside. `runDelete` takes what the
+  // dialog was showing when it was answered, so even if `r` moved between the press and the
+  // call there is no way to delete a request other than the one named on screen. The effect
+  // above closes the dialog on such a move, so this is the second of two guards, not the only
+  // one — but a permanent delete is worth both.
+  const runDelete = (target: { id: string; key: string }) =>
+    deleteGate.run(() => deleteOnce(target))
+
+  const deleteOnce = async (target: { id: string; key: string }) => {
+    if (deleting) return
+    const key = target.key
+    try {
+      await deleteRequest({ id: target.id })
+      // The request is GONE, so there is nothing on this screen left to show. Navigate before
+      // refreshing: `useRequest` does not filter deleted rows (it keys on the number alone),
+      // so staying would re-render a request that no longer exists until the refetch failed.
+      navigate('/intake')
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+      toast.success(`${key} is deleted.`)
+    } catch (failure) {
+      // The automation's own words, deliberately. A refusal names the contract that blocks it
+      // or says the caller may not delete; a part-way failure says what has already gone for
+      // good. A generic message would hide both.
+      toast.error(failureMessage(failure, `${key} could not be deleted.`))
+    }
+  }
+
   const reroute = () => routeGate.run(rerouteOnce)
 
   const rerouteOnce = async () => {
@@ -1607,9 +1665,61 @@ export default function RequestPage() {
             // second run.
             { label: 'Run the Routing Rules Again', icon: 'retry', run: () => void reroute() },
             { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },
+            // DELETE (legal-request.delete.t.menu-item). Offered only to a lawyer or a legal
+            // admin — `q.obj-lb-request-delete-who-may` is still open and recommends admins
+            // only, so this is the WIDER of the two readings and may have to narrow; the
+            // automation refuses independently, so the gate here is about not showing a
+            // control that would only refuse, never the boundary itself.
+            //
+            // Below a rule and marked `danger`, so it does not sit flush against Copy Link.
+            // It opens the dialog; it never deletes. `t.no-warning` requires the warning to
+            // name the thread and the requester's replies, which a bare "Delete Request"
+            // does not — that text is in the dialog, not here.
+            ...(mayDelete
+              ? ([{ rule: true }, { label: 'Delete Request', icon: 'trash', danger: true, run: () => setConfirmDelete(true) }] as MenuEntry[])
+              : []),
           ]}
         />
       )}
+
+      {/* THE ONLY THING BETWEEN A PRESS AND PERMANENT LOSS. There is no undo: the delete takes
+          the request, every line of its thread, every document with all its versions and every
+          comment, and `dec.2026-10-28.delete-is-a-hard-delete` is a one-way door.
+
+          `legal-request.delete.t.no-warning` is explicit that a bare "Delete Request" is not
+          enough — the words must say that the thread AND the replies the person who asked can
+          read go with it. That is why the requester is named here rather than described: the
+          person pressing this is deleting someone else's correspondence, and the sentence is
+          only true to them if it says whose.
+
+          The buttons are verb phrases, as the house pattern has them (StatusButton's
+          backwards-move dialog), so neither reads as the safe default by position alone. */}
+      <AlertDialog open={confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(false)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {r.request_key} for good?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This takes the request away permanently, with its whole thread — including the
+              messages and replies {submitter ?? 'the person who asked'} can read — and every
+              document on it with all its versions. It cannot be undone.
+              {docs.length > 0 && ` ${plural(docs.length, 'document')} will go.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep this request</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting || deleteGate.busy}
+              onClick={() => {
+                const target = { id: r.id, key: r.request_key }
+                setConfirmDelete(false)
+                void runDelete(target)
+              }}
+            >
+              Delete it for good
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
