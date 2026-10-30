@@ -5215,3 +5215,6 @@ body[data-bare] .br-pane { display: none; }
 .sx .mx-none { color: var(--text-faint); }
 /* port: a control shown with nothing behind it yet (New Rule) reads as unavailable */
 .sx .btn:disabled { opacity: .45; cursor: default; }
+/* port: a row that only shows (Request details has no Edit yet) keeps the hairlines on hover */
+.sx .sx-row.is-plain.is-static { grid-template-columns: minmax(0, 1fr); }
+.sx .sx-row.is-static:hover::before, .sx .sx-row.is-static:hover + .sx-row::before { opacity: 1; }
