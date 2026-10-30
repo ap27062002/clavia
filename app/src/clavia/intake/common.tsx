@@ -26,6 +26,7 @@ import {
   toggleFollower,
   useRefresh,
   useUpdateRequestField,
+  dueEdit,
   type DetailEdit,
   type MemberIndex,
   type RequestRow,
@@ -359,6 +360,43 @@ const PICKED = (
  * A field with nothing in it shows `placeholder` rather than a dash, because a dash reads as
  * "there is nothing here" while this control means "nothing here YET, and you can set it".
  */
+/**
+ * The due date, changeable where it is shown (LB-136).
+ *
+ * The list row showed `Due` as plain text while Status and Assigned to beside it were both
+ * editable, so the one date a lawyer actually re-plans was the one field they had to open the
+ * request to change.
+ *
+ * It keeps the SAME `Due` display rather than a date string of its own, so a row that is late
+ * still reads as late while it is being changed — the overdue mark belongs to the value, not
+ * to the control.
+ *
+ * Each instance holds its own picker. A list of twenty rows makes twenty, which is fine: the
+ * picker renders nothing until its anchor is set, so an unopened one costs a hook and no DOM.
+ */
+export function DueButton({ r, done }: { r: RequestRow; done?: boolean }) {
+  const { set: setField, isPending } = useEditField()
+  const picker = useDatePicker(r.due, (ms) => void setField(r, dueEdit(ms)))
+  return (
+    <>
+      <button
+        className="mx-due-b"
+        type="button"
+        disabled={isPending}
+        aria-label={
+          r.due
+            ? `Due ${new Date(r.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Change`
+            : 'Set a due date'
+        }
+        onClick={picker.open}
+      >
+        {r.due ? <Due due={r.due} done={done} /> : <span className="rqv-none">Set a date</span>}
+      </button>
+      {picker.picker}
+    </>
+  )
+}
+
 export function FieldPicker({
   value,
   options,
