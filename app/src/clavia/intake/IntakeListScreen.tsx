@@ -19,7 +19,7 @@ import {
   memberName,
   useMemberIndex,
   useRequestsPage,
-  useDeleteRequest,
+  useSoftDeleteRequest,
   useRefresh,
   failureMessage,
   ENTITY,
@@ -133,7 +133,7 @@ export default function IntakeListScreen() {
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
   // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
   // the time the dialog is answered, so the row has to be held somewhere that outlives it.
-  const { deleteRequest, isPending: deleting } = useDeleteRequest()
+  const { setRemoved, isPending: deleting } = useSoftDeleteRequest()
   const deleteGate = useOneAtATime()
   const refresh = useRefresh()
   const [confirmRow, setConfirmRow] = useState<RequestRow | null>(null)
@@ -145,9 +145,25 @@ export default function IntakeListScreen() {
     deleteGate.run(async () => {
       if (deleting) return
       try {
-        await deleteRequest({ id: row.id })
+        await setRemoved({ id: row.id, removed: true })
         refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-        toast.success(`${row.request_key} is deleted.`)
+        toast.success(`${row.request_key} is deleted.`, {
+          duration: 10000,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              void (async () => {
+                try {
+                  await setRemoved({ id: row.id, removed: false })
+                  refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+                  toast.success(`${row.request_key} is back`)
+                } catch (failure) {
+                  toast.error(failureMessage(failure, `${row.request_key} could not be restored.`))
+                }
+              })()
+            },
+          },
+        })
       } catch (failure) {
         // The automation's sentence: it names the contract that blocks the delete, or says
         // what has already gone when a part-way failure leaves rows irrecoverable.
@@ -421,11 +437,10 @@ export default function IntakeListScreen() {
       <AlertDialog open={!!confirmRow} onOpenChange={(o) => !o && setConfirmRow(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {confirmRow?.request_key} for good?</AlertDialogTitle>
+            <AlertDialogTitle>Delete {confirmRow?.request_key}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This takes the request away permanently, with its whole thread — including the
-              messages and replies the person who asked can read — and every document on it
-              with all its versions. It cannot be undone.
+              It stops showing on Intake, with its thread and its documents. It is not
+              gone — Undo in the message, or ask an administrator to put it back.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -438,7 +453,7 @@ export default function IntakeListScreen() {
                 if (row) void removeRow(row)
               }}
             >
-              Delete it for good
+              Delete it
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
