@@ -38,6 +38,7 @@ import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
+import { requestSummary } from './summary'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
@@ -1334,6 +1335,35 @@ export default function RequestPage() {
   // the documents most recently worked on, newest version first
   const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
   const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
+  /**
+   * THE SUMMARY IS COMPUTED (LB-129). `ai_summary_intro` and `ai_summary_points` are fields on
+   * the request that no automation on the tenant writes, so the block below was gated on a
+   * value that was never there and the Overview's headline feature rendered on no request at
+   * all. The prototype does not store it either — `mxSummary` composes it on every draw.
+   *
+   * A STORED VALUE STILL WINS, so if an automation is written later it takes over without a
+   * change here. `recentDocs` is passed rather than `docs` because it carries the screen's own
+   * newest-first order, and the summary must not name a different document as the latest than
+   * the list two inches below it.
+   */
+  // NOT a `useMemo`: this sits below the early returns that a request still loading takes, so a
+  // hook here would be called conditionally. It is string building over a handful of items.
+  const summary =
+    r.ai_summary_intro
+      ? { intro: r.ai_summary_intro, points: (r.ai_summary_points ?? []).map((p) => ({ lead: p.lead ?? '', text: p.text ?? '' })) }
+      : requestSummary(
+            r,
+            recentDocs.map((d) => ({
+              title: d.title,
+              versions: d.versions.length,
+              latestName: d.versions[d.versions.length - 1]?.name,
+              latestBy: d.versions[d.versions.length - 1]?.by,
+            })),
+            activityRows ?? [],
+            { name: (ref?: string) => memberName(index, ref) },
+            new Date(),
+          )
+
   const eventCtx = {
     me: index.current?.full_name,
     first: (submitter ?? 'the requester').split(/\s+/)[0]!,
@@ -1565,7 +1595,7 @@ export default function RequestPage() {
   const body: Record<Tab, ReactNode> = {
     summary: (
       <>
-        {r.ai_summary_intro && (
+        {summary.intro && (
           <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
             <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
               <span className="rqp-ai-star">{SPARK_ONE}</span>
@@ -1576,10 +1606,10 @@ export default function RequestPage() {
             </button>
             <div className="rqp-ai-body">
               <div className="rqp-ai-t">
-                <p className="rqp-ai-intro">{r.ai_summary_intro}</p>
+                <p className="rqp-ai-intro">{summary.intro}</p>
                 <ul className="rqp-ai-pts">
-                  {(r.ai_summary_points ?? []).map((p, i) => (
-                    <li key={`${p.lead ?? ''}-${i}`}>
+                  {summary.points.map((p, i) => (
+                    <li key={`${p.lead}-${i}`}>
                       {p.lead && <b>{p.lead}</b>} {p.text}
                     </li>
                   ))}
