@@ -12,7 +12,10 @@ export function useMenuAnchor() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   return {
     anchor,
-    toggle: (e: React.MouseEvent<HTMLElement>) => {
+    // A SYNTHETIC event, not a mouse one: the same toggle is reached by Enter and Space on
+    // a value with `role="button"`, and only `stopPropagation` and `currentTarget` are used,
+    // both of which every synthetic event carries.
+    toggle: (e: React.SyntheticEvent<HTMLElement>) => {
       e.stopPropagation()
       const el = e.currentTarget
       setAnchor((a) => (a === el ? null : el))

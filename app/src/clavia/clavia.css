@@ -4880,3 +4880,52 @@ body[data-bare] .br-pane { display: none; }
 .mx-seg--sm .mx-seg-b { height: 24px; padding: 0 10px; font-size: 12px; }
 .mx-seg[data-on="note"] .mx-seg-thumb { transform: translateX(100%); }
 .rqx-say { margin-bottom: 8px; }
+
+/* ── The date picker (custom, replacing the browser's own) ──────────────────
+   Built on the same anchored surface the menus use, so it inherits `.menu`'s
+   position, shadow and open animation and only adds what a calendar needs.
+   Every colour is a token: the grid must read as part of Clavia rather than as
+   the platform's own calendar, which is the whole reason it exists. */
+.cv-cal {
+  position: fixed; z-index: 420;
+  width: 268px; padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(20, 20, 19, .12), 0 2px 6px rgba(20, 20, 19, .06);
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.cv-cal.opening { opacity: 1; transform: none; }
+
+.cv-cal-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px; }
+.cv-cal-m { flex: 1; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.cv-cal-nav {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  color: var(--text-soft); transition: background var(--fast) var(--ease);
+}
+.cv-cal-nav:hover, .cv-cal-nav:focus-visible { background: var(--tint); outline: 0; }
+
+/* seven even columns, shared by the weekday strip and the grid so they line up */
+.cv-cal-wk, .cv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cv-cal-wk { padding-bottom: 4px; }
+.cv-cal-wk span { text-align: center; font-size: 11px; letter-spacing: .04em; color: var(--text-faint); }
+
+.cv-cal-grid { gap: 1px; }
+.cv-cal-d {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  height: 32px; border-radius: 8px; font-size: 13px; color: var(--text);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.cv-cal-d:hover, .cv-cal-d:focus-visible { background: var(--tint); outline: 0; }
+/* the neighbouring months' days are still pickable, just quieter */
+.cv-cal-d.is-out { color: var(--text-faint); }
+/* today is a ring, the same mark the rest of the app uses for "now" */
+.cv-cal-d.is-today { box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* the chosen day is filled, and must stay filled on hover */
+.cv-cal-d.is-on, .cv-cal-d.is-on:hover, .cv-cal-d.is-on:focus-visible {
+  background: var(--text); color: var(--surface); font-weight: 600;
+}
+
+.cv-cal-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
