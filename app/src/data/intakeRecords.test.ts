@@ -16,6 +16,7 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  documentVersionsOf,
   fromLegalStatus,
   legalStatusesFor,
   parseJsonColumn,
@@ -472,5 +473,36 @@ describe('the Details edits', () => {
       value: '',
       said: 'No longer waiting on anyone',
     })
+  })
+})
+
+describe('documentVersionsOf', () => {
+  const index = { members: [] } as unknown as Pick<MemberIndex, 'members'>
+
+  it('carries the text a version keeps when no editable doc holds it', () => {
+    const [v] = documentVersionsOf(
+      [{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1', text: 'Mutual NDA\n\n1.1 Terms' }] }],
+      index,
+    )
+    expect(v.content).toBe('Mutual NDA\n\n1.1 Terms')
+  })
+
+  it('takes the markdown marks off the stored text', () => {
+    const [v] = documentVersionsOf(
+      [
+        {
+          id: 'doc-1',
+          document_key: 'doc-1',
+          versions: [{ n: 1, text: '# Mutual NDA\n\n## Purpose\n\n**Lumen Inc.** and *Acme*\n\n- public\n- known' }],
+        },
+      ],
+      index,
+    )
+    expect(v.content).toBe('Mutual NDA\n\nPurpose\n\nLumen Inc. and Acme\n\n• public\n• known')
+  })
+
+  it('leaves the text empty for a version whose text lives in its doc', () => {
+    const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }], index)
+    expect(v.content).toBeUndefined()
   })
 })
