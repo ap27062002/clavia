@@ -110,7 +110,7 @@ examples: [chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-r
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:82 "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"
-  - fe:clavia/chat/chatStore.ts:80 "const editor = livePlaybookEditor(pbKey)"
+  - fe:clavia/chat/chatStore.ts:79 "const editor = livePlaybookEditor(pbKey)"
 ```
 
 **The id names the trap this rule replaced, and the trap is fixed.** Before LB-169 the empty reply
@@ -384,7 +384,7 @@ What answers a project's conversation is the written planner either way, so the 
 picker is the honest one.
 
 The choice dies with the box, which is thrown away and built again whenever a different conversation
-is opened (`fe:clavia/chat/ThreadScreen.tsx:412 "key={thread.id}"`), so it does not even last
+is opened (`fe:clavia/chat/ThreadScreen.tsx:357 "key={thread.id}"`), so it does not even last
 across conversations. Meanwhile the chip under every reply prices that reply at one of two written
 tiers (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and one of the two carries
 the name of a model this picker offers — which turns an inert control into a misleading one, for the

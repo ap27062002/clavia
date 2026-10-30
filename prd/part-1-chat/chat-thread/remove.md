@@ -65,7 +65,7 @@ questions: []
 examples: [chat-thread.remove.x.nothing-asks-first]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:291 "run: () => {"
+  - fe:clavia/chat/ThreadScreen.tsx:280 "run: () => {"
   - fe:clavia/chat/ThreadScreen.tsx:295 "toast('Conversation deleted.')"
   - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
@@ -94,7 +94,7 @@ examples: [chat-thread.remove.x.takes-its-turns]
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
-  - fe:clavia/chat/chatStore.ts:48 "threads: s.threads.map((t) =>"
+  - fe:clavia/chat/chatStore.ts:65 "threads: s.threads.map((t) =>"
   - fe:clavia/chat/chatStore.ts:68 "{ ...t, messages: t.messages.map((m, i) => (i === index && m.role === 'bot' ? patch(m) : m)) },"
 ```
 

@@ -140,7 +140,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.request-thread~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation goes on as it was, and the new conversation has nothing running in it: its one reply arrives finished and no timer is set | n/a: this action puts a finished reply in a new conversation and reads no turn of any other | today | fe:clavia/chat/chatStore.ts:242 "messages: [" |
+| chat-thread.request-thread~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation goes on as it was, and the new conversation has nothing running in it: its one reply arrives finished and no timer is set | n/a: this action puts a finished reply in a new conversation and reads no turn of any other | today | fe:clavia/chat/chatStore.ts:215 "messages: [" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
