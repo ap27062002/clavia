@@ -294,9 +294,18 @@ export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }
       type="button"
       disabled={isPending}
       aria-pressed={on}
+      // WHAT IT WILL DO, NOT WHAT IS TRUE. "Following" was a state label on a control whose
+      // only purpose is to be pressed, so the one thing it did not say was that pressing it
+      // stops. The state is not lost: a button reading "Unfollow" can only mean you are
+      // following, and `aria-pressed` carries it for a screen reader either way.
+      title={
+        on
+          ? 'You are following this request: it appears in your Following view on Intake. Press to stop.'
+          : 'Keep this request in your Following view on Intake. It does not send you anything.'
+      }
       onClick={() => void toggle(r)}
     >
-      {on ? 'Following' : 'Follow'}
+      {on ? 'Unfollow' : 'Follow'}
     </button>
   )
 }
