@@ -22,12 +22,16 @@ import {
   readChannels,
   readRequestDetailOptions,
   readRequestDetails,
+  dueEdit,
   followerId,
   maySeeRequesterView,
   requestTypeCode,
   requestTypeLabel,
   movesBack,
   toggleFollower,
+  typeEdit,
+  urgentEdit,
+  waitingOnEdit,
   toLegalStatus,
   writeChannels,
   writeRequestDetails,
@@ -418,5 +422,55 @@ describe('movesBack (legal-activity.legal-intake-update-field.r.a-move-backwards
     for (const to of ['waiting', 'done', 'cancelled']) {
       expect(movesBack({ legal_status: 'signature', stage_index: 3 }, to)).toBe(false)
     }
+  })
+})
+
+describe('the Details edits', () => {
+  // Three ways a Details edit goes wrong, none of them visible on screen: the wrong TYPE (a
+  // boolean sent as a string reaches the field as text and fails inside the run — a 500 that
+  // builds green), a LABEL where a CODE belongs, and the wrong FIELD NAME (the row reads back
+  // snake_case through the adapter, which is not the shape the automation takes).
+  it('sends the type as the LABEL the legal object stores, not our code', () => {
+    expect(typeEdit('contract_review')).toEqual({
+      field: 'type',
+      value: 'Contract review',
+      said: 'Type is Contract review',
+    })
+    expect(typeEdit('nda').value).toBe('NDA')
+  })
+
+  it('hands an unknown type straight through rather than losing it', () => {
+    expect(typeEdit('something_new').value).toBe('something_new')
+  })
+
+  it('sends urgent as a BOOLEAN, never a string', () => {
+    expect(urgentEdit(true)).toEqual({ field: 'urgent', value: true, said: 'Marked urgent' })
+    expect(typeof urgentEdit(true).value).toBe('boolean')
+    expect(typeof urgentEdit(false).value).toBe('boolean')
+  })
+
+  it('sends the due date as a NUMBER, not an ISO string', () => {
+    const ms = new Date(2026, 10, 2, 17, 0, 0, 0).getTime()
+    expect(dueEdit(ms).value).toBe(ms)
+    expect(typeof dueEdit(ms).value).toBe('number')
+  })
+
+  // `waitingOn`, not `waiting_on`. Copying the field name off the row would send a name the
+  // automation does not have.
+  it('uses the automation’s field name, not the adapter’s', () => {
+    expect(waitingOnEdit('requester').field).toBe('waitingOn')
+    expect(typeEdit('nda').field).toBe('type')
+    expect(urgentEdit(true).field).toBe('urgent')
+    expect(dueEdit(1).field).toBe('due')
+  })
+
+  it('says who is being waited on, and says the opposite when cleared', () => {
+    expect(waitingOnEdit('requester').said).toBe('Waiting on the requester')
+    // clearing is a real state, and must not read as "Waiting on "
+    expect(waitingOnEdit('')).toEqual({
+      field: 'waitingOn',
+      value: '',
+      said: 'No longer waiting on anyone',
+    })
   })
 })
