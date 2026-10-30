@@ -5,7 +5,7 @@
 // one so clavia.css lays it out identically.
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import PopMenu, { type GlyphKey, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
 export interface ListColumn<T> {
@@ -28,6 +28,8 @@ export interface ListTab<T> {
 
 export interface ListMenuItem<T> {
   label: string
+  /** The line glyph before the label, as the reference's row menus draw one. */
+  icon?: GlyphKey
   onSelect: (row: T) => void
   danger?: boolean
   separator?: boolean
@@ -408,7 +410,7 @@ function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const entries: MenuEntry[] = items.flatMap((m): MenuEntry[] => [
     ...(m.separator ? [{ rule: true as const }] : []),
-    { label: m.label, danger: m.danger, run: () => m.onSelect(row) },
+    { label: m.label, icon: m.icon, danger: m.danger, run: () => m.onSelect(row) },
   ])
   return (
     <>

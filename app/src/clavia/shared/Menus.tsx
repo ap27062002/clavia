@@ -276,6 +276,8 @@ export interface FilterOption {
   on: boolean
   /** A face or a mark before the name. */
   mark?: ReactNode
+  /** How many match, at the end of the row. */
+  n?: ReactNode
 }
 
 const BOX_TICK = (
@@ -337,6 +339,7 @@ export function FilterPop({
                 <span className="mx-fpop-box">{BOX_TICK}</span>
                 {o.mark}
                 <span className="mx-fpop-t">{o.label}</span>
+                {o.n}
               </button>
             ))}
           </div>

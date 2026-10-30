@@ -19,6 +19,9 @@ export const GLYPHS = {
   lock: '<path d="M16 10V7a4 4 0 0 0-8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.4"/>',
   open: '<path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 17.5v-10A1.5 1.5 0 0 1 6.5 6H10"/>',
   share: '<circle cx="9" cy="7.8" r="3.3"/><path d="M3 19.4a6 6 0 0 1 12 0"/><path d="M16 5.2a3.3 3.3 0 0 1 0 5.2"/><path d="M17.4 13.8a6 6 0 0 1 3.6 5.1"/>',
+  /* the row menus' Follow and Mark as Completed (modules.js mxGlyphs) */
+  look: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  use: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>',
 } as const
 export type GlyphKey = keyof typeof GLYPHS
