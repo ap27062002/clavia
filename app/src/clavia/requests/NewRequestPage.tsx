@@ -1,7 +1,24 @@
+// New Contract.
+//
+// IT WRITES A REAL ROW NOW. It used to `add()` into a local zustand store with a random
+// `RQ-###` id, while the Contracts list reads `OBJ_lb_contract` live — so the contract you
+// had just made was never in the list, and the page it navigated to could not find it
+// either. Nothing said so; the row simply was not there.
+//
+// It creates the row directly rather than through an automation because no automation makes
+// a bare contract: `contract.open_from_request` makes one FROM a request, and the review
+// automations write to one that exists. See `useCreateContract`.
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
-import { useRequestStore } from '@/clavia/data/requestStore'
-import { REQUEST_TYPES, type Request, type RequestType } from '@/clavia/data/requests'
+import {
+  CONTRACT_TYPE_LABEL,
+  failureMessage,
+  newContractKey,
+  useCreateContract,
+  type ContractRow,
+} from '@/data'
+import { REQUEST_TYPES, type RequestType } from '@/clavia/data/requests'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -17,7 +34,8 @@ import {
 type ChatMsg = { from: 'you' | 'clavia'; text: string }
 
 export default function NewRequestPage() {
-  const add = useRequestStore((s) => s.add)
+  const createContract = useCreateContract()
+  const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
   const [mode, setMode] = useState<'chat' | 'form'>('chat')
   const [text, setText] = useState('')
@@ -32,27 +50,41 @@ export default function NewRequestPage() {
     detail: '',
   })
 
-  const createFromText = (detail: string, title: string, type: RequestType) => {
-    const id = `RQ-${100 + Math.floor(Math.random() * 900)}`
-    const req: Request = {
-      id,
-      title,
-      type,
-      requester: 'You',
-      team: 'Sales',
-      attorney: null,
-      status: 'new',
-      due: new Date(Date.now() + 5 * 864e5).toISOString(),
-      created: new Date().toISOString(),
-      updated: new Date().toISOString(),
-      counterparty: form.counterparty || null,
-      files: [],
-      detail,
-      firstPass: null,
-      activity: [{ who: 'You', what: 'sent this request', when: new Date().toISOString() }],
+  /**
+   * The screen speaks in LABELS ("Contract review"); the object stores CODES
+   * (`contract_review`), and `type` is a required enum, so a label would be refused. The
+   * label map is the one the rest of the app reads contracts through, inverted here rather
+   * than written out a second time where the two could drift.
+   */
+  const codeFor = (label: RequestType) =>
+    (Object.entries(CONTRACT_TYPE_LABEL).find(([, l]) => l === label)?.[0] ?? 'contract_review')
+
+  const createFromText = async (detail: string, title: string, type: RequestType) => {
+    if (busy) return
+    setBusy(true)
+    const key = newContractKey()
+    try {
+      const created = await createContract({
+        contract_key: key,
+        title,
+        type: codeFor(type),
+        status: 'new',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        // five working days, as the seeded rows carry — the routing rules do not run on a
+        // contract, so nothing else would set one
+        due: Date.now() + 5 * 864e5,
+        counterparty: form.counterparty || undefined,
+        detail,
+      } satisfies Partial<ContractRow> as Record<string, unknown>)
+      // the route is keyed by `contract_key`, which is the object's primary key — not the
+      // record id the create handed back
+      navigate(`/requests/${created?.contract_key ?? key}`)
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'This contract could not be created.'))
+    } finally {
+      setBusy(false)
     }
-    add(req)
-    navigate(`/requests/${id}`)
   }
 
   const send = () => {
@@ -63,7 +95,7 @@ export default function NewRequestPage() {
     setTimeout(() => {
       const title = mine.length > 60 ? mine.slice(0, 57) + '…' : mine
       setMessages((m) => [...m, { from: 'clavia', text: `Got it. This is a new request: “${title}”. Opening it now.` }])
-      setTimeout(() => createFromText(mine, title, 'Contract review'), 700)
+      setTimeout(() => void createFromText(mine, title, 'Contract review'), 700)
     }, 500)
   }
 
@@ -151,8 +183,8 @@ export default function NewRequestPage() {
             <Textarea rows={3} value={form.detail} onChange={(e) => setForm((f) => ({ ...f, detail: e.target.value }))} />
           </label>
           <Button
-            onClick={() => createFromText(form.detail || form.title, form.title || form.detail, form.type)}
-            disabled={!form.title && !form.detail}
+            onClick={() => void createFromText(form.detail || form.title, form.title || form.detail, form.type)}
+            disabled={busy || (!form.title && !form.detail)}
           >
             Create Request
           </Button>

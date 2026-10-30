@@ -1,3 +1,12 @@
+// New Template: the three ways in.
+//
+// ONLY "Start blank" IS BUILT. The other two describe the prototype's own create page
+// (`mxCreatePage`), which this app has not ported. Until it is, they say so.
+//
+// They used to call `makeBlank` as well, so every row produced the same empty template with
+// no error — a person picking "Build with AI" got a blank page and no reason, which reads as
+// broken rather than absent. The same bug lived in New Playbook; both are fixed together.
+import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -45,13 +54,13 @@ export default function NewTemplateMenu({ anchor, onClose }: { anchor: HTMLEleme
       key: 'ai',
       icon: <ClaviaQuill tone="paper" className="pb-way-quill" />,
       name: 'Build with AI',
-      desc: 'Describe the document, and Clavia drafts it with its blanks named.',
+      desc: 'Not available yet. Clavia will draft the document with its blanks named.',
     },
     {
       key: 'upload',
       icon: UPLOAD_IC,
       name: 'From a document',
-      desc: 'Upload one of your own agreements, and its terms become the blanks.',
+      desc: 'Not available yet. Upload an agreement and its terms become the blanks.',
     },
     {
       key: 'blank',
@@ -63,5 +72,16 @@ export default function NewTemplateMenu({ anchor, onClose }: { anchor: HTMLEleme
 
   // stays mounted while the menu is shut, so a create still running finishes here
   if (!anchor) return null
-  return <WaysMenu anchor={anchor} onClose={onClose} ways={ways} onPick={makeBlank} />
+  /** ROUTE BY THE KEY — ignoring it is what made all three rows do the same thing. */
+  const pick = (key: string) => {
+    if (key === 'blank') return void makeBlank()
+    toast(
+      key === 'ai'
+        ? 'Building a template with Clavia is not available yet. Start blank to write one now.'
+        : 'Building a template from a document is not available yet. Start blank to write one now.',
+    )
+    onClose()
+  }
+
+  return <WaysMenu anchor={anchor} onClose={onClose} ways={ways} onPick={pick} />
 }
