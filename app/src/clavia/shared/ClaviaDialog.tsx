@@ -12,6 +12,8 @@ export default function ClaviaDialog({ label, className, onClose, children }: { 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // while a menu opened from the dialog is up, Escape is the menu's; the dialog waits for the next one
+      if (document.querySelector('[data-own-escape]')) return
       e.stopPropagation()
       close()
     }

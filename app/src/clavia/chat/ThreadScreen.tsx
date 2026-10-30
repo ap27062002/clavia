@@ -10,6 +10,7 @@ import { costBand, costOf, threadCost, usd } from '@/clavia/chat/cost'
 import Composer from '@/clavia/chat/Composer'
 import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Glyph } from '@/clavia/chat/sources'
+import { ShareButton } from '@/clavia/chat/ShareChat'
 import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -429,19 +430,7 @@ export function ThreadView({
           </button>
         </div>
         <div className="thread-share">
-          <button
-            className="xp-btn xp-share"
-            type="button"
-            data-scope="me"
-            data-state="off"
-            title="Only the people here can view this chat"
-            onClick={() => toast('Sharing a conversation comes in a later phase.')}
-          >
-            <span className="xp-lock" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: GLYPHS.lock }} />
-            </span>
-            Share
-          </button>
+          <ShareButton key={thread.id} threadId={thread.id} name={thread.title} />
         </div>
         <div className="thread-actions">
           <div className="thread-arts">
