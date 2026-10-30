@@ -425,3 +425,104 @@ export function Popover({
     document.body,
   )
 }
+
+/**
+ * A one-line text editor in a popover, anchored to the value it edits (LB-134, LB-135).
+ *
+ * WHY A POPOVER AND NOT A MODAL. The pickers on the Details tab are popovers anchored to the
+ * row (`FieldPicker` on `WaysMenu`), so a free-text field that opened a centred dialog would
+ * behave differently from the field beside it for no reason a reader could name. The
+ * prototype used `contenteditable` in the row itself; a popover keeps the anchored feel
+ * without putting an editable node inside a table cell, which is where `contenteditable`
+ * goes wrong — it inherits the cell's styling, swallows Escape, and pastes rich text.
+ *
+ * ENTER SAVES, ESCAPE CANCELS. Escape is `Popover`'s own, so it needs nothing here.
+ *
+ * AN UNCHANGED VALUE SAVES NOTHING. Every write is an automation call that also writes an
+ * activity line, so saving an identical value would put "renamed X to X" on the thread.
+ * An empty value is refused locally rather than sent, because the automations answer
+ * `'the new title is empty'` and a round trip to learn that is a round trip wasted.
+ */
+export function TextMenu({
+  anchor,
+  value,
+  label,
+  placeholder,
+  multiline = false,
+  busy = false,
+  onSave,
+  onClose,
+}: {
+  anchor: HTMLElement
+  value?: string
+  /** names the field, both as the heading and to a screen reader */
+  label: string
+  placeholder?: string
+  /** for a value that is genuinely long, like a registered office */
+  multiline?: boolean
+  busy?: boolean
+  /** called only with a non-empty value that differs from `value` */
+  onSave: (next: string) => void
+  onClose: () => void
+}) {
+  const [draft, setDraft] = useState(value ?? '')
+  const trimmed = draft.trim()
+  const canSave = !!trimmed && trimmed !== (value ?? '').trim() && !busy
+
+  const save = () => {
+    if (!canSave) return
+    onSave(trimmed)
+    onClose()
+  }
+
+  return (
+    <Popover anchor={anchor} onClose={onClose} className="cv-txm" label={label}>
+      <span className="cv-txm-l">{label}</span>
+      {multiline ? (
+        <textarea
+          className="mx-rqf-in mx-rqf-ta cv-txm-in"
+          rows={3}
+          autoFocus
+          aria-label={label}
+          placeholder={placeholder}
+          readOnly={busy}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          // Enter inserts a newline in a textarea, so the shortcut is the one the composer
+          // uses: Enter saves, Shift+Enter is a new line.
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              save()
+            }
+          }}
+        />
+      ) : (
+        <input
+          className="mx-rqf-in cv-txm-in"
+          type="text"
+          autoFocus
+          aria-label={label}
+          placeholder={placeholder}
+          readOnly={busy}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              save()
+            }
+          }}
+        />
+      )}
+      <div className="cv-txm-f">
+        <button className="mx-link" type="button" onClick={onClose}>
+          Cancel
+        </button>
+        <button className="pb-btn pb-btn--primary cv-txm-ok" type="button" disabled={!canSave} onClick={save}>
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+    </Popover>
+  )
+}

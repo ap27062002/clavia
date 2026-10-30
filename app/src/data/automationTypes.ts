@@ -333,6 +333,40 @@ export type LegalDocumentAddInput = {
   caseId?: never
 }
 
+/* ──────────────────── Legal Document | Change ────────────────────
+ * 6add049ef14ba609d4f9200e · requires `documentId`
+ *
+ * Rename, delete and restore one document. THE DELETE IS SOFT AND REVERSIBLE — it sets
+ * `removed` on the document row, `op: 'restore'` puts it back, and `useRequestDocuments`
+ * already filters removed rows out of the read, so the tab stops showing it at once.
+ *
+ * That is the opposite of `legal-request.delete`, where the book is explicit that a `removed`
+ * flag "is not what Delete means". The difference is deliberate, not an inconsistency: a
+ * request delete was DECIDED to be permanent, and this automation was built with a `restore`
+ * op, so a document delete is an undo away. The screens should not look alike — a permanent
+ * delete warrants a dialog, this one warrants an Undo.
+ *
+ * REFUSES WITH A SINGULAR `error`, not an `errors` list — the shape `Add Note` and
+ * `Document Add` use, not the shape `Update Field` uses.
+ */
+
+export type LegalDocumentChangeInput = {
+  documentId: string
+  op: 'rename' | 'delete' | 'restore'
+  /** `op: 'rename'` with no `version`: the document's new title. */
+  title?: string
+  /** `op: 'rename'` WITH `version`: that version's new name. Sending `version` switches the
+   *  rename from the document's title to one version's name. */
+  name?: string
+  /** 1-based, and checked against the stored list — `'no version <n>'` when out of range. */
+  version?: number
+}
+
+export type LegalDocumentChangeResult = {
+  ok?: boolean
+  error?: string
+}
+
 /* ═══════════════════════════ our own automations ═══════════════════════════
  * The LB set the app still calls. Snake_case, as these automations name their inputs. */
 

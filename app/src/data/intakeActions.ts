@@ -45,6 +45,8 @@ import type {
   LegalCreateRequestInput,
   LegalDocumentAddInput,
   LegalDeleteRequestResult,
+  LegalDocumentChangeInput,
+  LegalDocumentChangeResult,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
@@ -55,6 +57,7 @@ import {
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_DELETE_REQUEST,
+  LEGAL_DOCUMENT_CHANGE,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
 } from './callables'
@@ -901,4 +904,61 @@ export function useDeleteRequest() {
   )
 
   return { deleteRequest, isPending, error, reset }
+}
+
+// ─── Legal Document | Change ─────────────────────────────────────────────────
+
+/**
+ * Rename, delete or restore one document (LB-134).
+ *
+ * THE DELETE IS REVERSIBLE, so callers should offer an Undo rather than a confirmation. It
+ * sets `removed` on the document row and `op: 'restore'` clears it; `useRequestDocuments`
+ * filters removed rows, so the tab stops showing it without a reload.
+ *
+ * Deliberately unlike `useDeleteRequest`, which is permanent and must confirm first. The two
+ * deletes are different kinds of act and the screens say so.
+ *
+ * Refuses with a SINGULAR `error` — `Update Field`'s `errors` list is a different shape, and
+ * reading the wrong one here would print `undefined` as the reason.
+ */
+export function useChangeDocument() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const changeDocument = useCallback(
+    async (input: LegalDocumentChangeInput) => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_CHANGE.context,
+          id: LEGAL_DOCUMENT_CHANGE.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_CHANGE.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              // `version` is an INTEGER on the automation side — never String(n). Sending it
+              // at all switches a rename from the document's title to one version's name, so
+              // `only` dropping an undefined is what keeps a title rename a title rename.
+              ...only({
+                documentId: input.documentId,
+                op: input.op,
+                title: input.title,
+                name: input.name,
+                version: input.version,
+              }),
+            },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<LegalDocumentChangeResult>(envelope)
+      // `!result.ok`, not `result.ok === false`: `responseOf` answers `{}` for an envelope it
+      // cannot read, and treating that as a success would report a delete that never happened.
+      if (!result.ok) {
+        throw new Error(result.error || 'This document could not be changed.')
+      }
+      return result
+    },
+    [mutateAsync],
+  )
+
+  return { changeDocument, isPending, error, reset }
 }

@@ -37,7 +37,7 @@ import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
-import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
@@ -91,6 +91,7 @@ import {
   useRequestDocuments,
   useRouteRequest,
   useDeleteRequest,
+  useChangeDocument,
   type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
@@ -493,6 +494,21 @@ export default function RequestPage() {
   // owned by the item would be torn down in the same tick it was asked for.
   const { deleteRequest, isPending: deleting } = useDeleteRequest()
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
+  const { changeDocument, isPending: changingDoc } = useChangeDocument()
+  const docGate = useOneAtATime()
+  // The document being renamed, with the anchor the popover hangs off. Held together because
+  // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
+  // the row nor the element it was pressed from can be read back off the menu.
+  const [renameDoc, setRenameDoc] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  // Which document a picked file becomes the next version OF. One hidden input is shared by
+  // every row rather than one per row, so the count does not grow with the document list.
+  // The document AND whose paper the file is. `whose` cannot be guessed: the automation names
+  // the version from it — "<Counterparty>'s markup" against `theirs`, "Our revision" against
+  // `ours` — so those two are the real cases and the menu offers both rather than picking one.
+  const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | null>(null)
+  const newVersionInput = useRef<HTMLInputElement>(null)
   // WHO SEES DELETE. Vinay chose lawyer-or-admin on 2026-10-30, which is the screens table's
   // reading (prd/screens/part-4-requests.md:118) and WIDER than
   // `q.obj-lb-request-delete-who-may`, still open and recommending a legal admin only. The
@@ -600,6 +616,92 @@ export default function RequestPage() {
       // good. A generic message would hide both.
       toast.error(failureMessage(failure, `${key} could not be deleted.`))
     }
+  }
+
+  /** Rename a document's title. The version-name rename the automation also offers is not
+   *  wired: nothing on this tab shows a version's name as its own field yet. */
+  const doRename = (d: IntakeDocument, title: string) =>
+    docGate.run(async () => {
+      try {
+        await changeDocument({ documentId: d.id, op: 'rename', title })
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`Renamed to ${title}`)
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This document could not be renamed.'))
+      }
+    })
+
+  /**
+   * Delete a document — REVERSIBLE, so an Undo rather than a confirmation.
+   *
+   * `Legal Document | Change` sets `removed` and offers `op: 'restore'`, and the documents
+   * read filters removed rows, so the row leaves the tab at once and comes back whole. That
+   * is why this does not use the request delete's dialog: a permanent delete has to be
+   * confirmed, an undoable one only has to be announced.
+   */
+  const doDeleteDoc = (d: IntakeDocument) =>
+    docGate.run(async () => {
+      const title = d.title ?? 'This document'
+      try {
+        await changeDocument({ documentId: d.id, op: 'delete' })
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`${title} deleted`, {
+          duration: 10000,
+          action: {
+            label: 'Undo',
+            // Not gated: the gate is held by the delete that produced this toast, and an
+            // Undo that refused because its own delete was still "in flight" would be the
+            // one press a person is most likely to make quickly.
+            onClick: () => {
+              void (async () => {
+                try {
+                  await changeDocument({ documentId: d.id, op: 'restore' })
+                  refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+                  toast.success(`${title} is back`)
+                } catch (failure) {
+                  toast.error(failureMessage(failure, `${title} could not be restored.`))
+                }
+              })()
+            },
+          },
+        })
+      } catch (failure) {
+        toast.error(failureMessage(failure, `${title} could not be deleted.`))
+      }
+    })
+
+  /** A picked file becomes the NEXT VERSION of `newVersionFor`, not a new document — that is
+   *  the whole difference between this and the tab's "Upload a document", and it is the
+   *  `documentId` on the call that decides it. */
+  const addNewVersion = async (picked: File[]) => {
+    const target = newVersionFor.current
+    newVersionFor.current = null
+    if (!r || !target || !picked.length) return
+    const { d, whose } = target
+    let results
+    try {
+      results = await upload.addFiles(picked)
+    } catch (failure) {
+      toast.error(failureMessage(failure, 'That file could not be uploaded.'))
+      return
+    }
+    for (const f of results) {
+      if (f.status !== 'success' || !f.url) {
+        toast.error(`${f.name} could not be uploaded`, { description: f.error })
+        continue
+      }
+      try {
+        await addDocument({ documentId: d.id, file: toLegalFile(f), whose })
+        toast.success(`${f.name} is now the latest version of ${d.title ?? 'this document'}`)
+      } catch (failure) {
+        toast.error(`${f.name} could not be added`, {
+          description: failureMessage(failure, 'Legal Document | Add did not finish.'),
+          duration: 12000,
+        })
+      }
+      upload.removeFile(f.id)
+    }
+    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest)
   }
 
   const reroute = () => routeGate.run(rerouteOnce)
@@ -1645,6 +1747,37 @@ export default function RequestPage() {
                 disabled: !v,
                 run: () => v && download(d, v),
               },
+              { rule: true },
+              // RENAME takes the anchor the menu was pressed from, because the menu itself is
+              // gone by the time the popover opens and `menu.anchor` would be a detached node.
+              {
+                label: 'Rename',
+                icon: 'rename' as const,
+                run: () => setRenameDoc({ d, anchor: menu.anchor }),
+              },
+              // TWO ITEMS, not one. `whose` decides the version's name on the automation side,
+              // so "upload a new version" alone would have to guess whose paper it is.
+              {
+                label: 'Upload Their Markup',
+                icon: 'files' as const,
+                run: () => {
+                  newVersionFor.current = { d, whose: 'theirs' }
+                  newVersionInput.current?.click()
+                },
+              },
+              {
+                label: 'Upload Our Revision',
+                icon: 'files' as const,
+                run: () => {
+                  newVersionFor.current = { d, whose: 'ours' }
+                  newVersionInput.current?.click()
+                },
+              },
+              { rule: true },
+              // NO CONFIRMATION, deliberately: the delete is reversible and the toast carries
+              // the Undo. A dialog here would make an undoable act look like the request
+              // delete, which is permanent.
+              { label: 'Delete', icon: 'trash' as const, danger: true, run: () => void doDeleteDoc(d) },
             ]
           })()}
         />
@@ -1694,6 +1827,33 @@ export default function RequestPage() {
 
           The buttons are verb phrases, as the house pattern has them (StatusButton's
           backwards-move dialog), so neither reads as the safe default by position alone. */}
+      {/* ONE file input for every document row, clicked through a ref. One per row would grow
+          with the list and they would all be identical; the row is carried in
+          `newVersionFor` instead, set by the menu item just before the click. */}
+      <input
+        ref={newVersionInput}
+        type="file"
+        hidden
+        accept=".docx,.doc,.pdf,.rtf,.txt,.odt"
+        onChange={(e) => {
+          const picked = [...(e.target.files ?? [])]
+          e.target.value = ''
+          void addNewVersion(picked)
+        }}
+      />
+
+      {renameDoc && (
+        <TextMenu
+          anchor={renameDoc.anchor}
+          value={renameDoc.d.title ?? ''}
+          label="Document name"
+          placeholder="What this document is called"
+          busy={changingDoc || docGate.busy}
+          onClose={() => setRenameDoc(null)}
+          onSave={(title) => void doRename(renameDoc.d, title)}
+        />
+      )}
+
       <AlertDialog open={confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>

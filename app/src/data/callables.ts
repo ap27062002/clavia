@@ -553,3 +553,25 @@ export const LEGAL_DELETE_REQUEST = {
   overridable: ["id"],
 } as const
 // <<< callable 6ae43df83687116aedfd403d
+
+// >>> callable 6add049ef14ba609d4f9200e
+export const LEGAL_DOCUMENT_CHANGE = {
+  id: "e_6ae449f17a5baa53a93129b2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3193},
+  automationId: "6add049ef14ba609d4f9200e",
+  storedInputs: {
+  "automationId": "6add049ef14ba609d4f9200e",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "title": "{{title}}",
+    "name": "{{name}}",
+    "version": "{{version}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "title", "name", "version"],
+} as const
+// <<< callable 6add049ef14ba609d4f9200e

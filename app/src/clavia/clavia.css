@@ -4886,6 +4886,26 @@ body[data-bare] .br-pane { display: none; }
    position, shadow and open animation and only adds what a calendar needs.
    Every colour is a token: the grid must read as part of Clavia rather than as
    the platform's own calendar, which is the whole reason it exists. */
+/* The one-line text editor popover (TextMenu). Sized to the pickers beside it rather than to
+   its content, so opening Type and opening Counterparty name do not produce two different
+   shapes in the same column. */
+.cv-txm {
+  position: fixed; z-index: 420;
+  width: 288px; padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(20, 20, 19, .12), 0 2px 6px rgba(20, 20, 19, .06);
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.cv-txm.opening { opacity: 1; transform: none; }
+.cv-txm-l { display: block; font-size: 11px; letter-spacing: .04em; color: var(--text-faint); padding-bottom: 5px; }
+.cv-txm-in { width: 100%; }
+.cv-txm-f { display: flex; align-items: center; justify-content: space-between; padding-top: 9px; }
+/* smaller than a dialog's primary — this is a field save, not a decision */
+.cv-txm-ok { padding: 4px 12px; font-size: 12.5px; }
+
 .cv-cal {
   position: fixed; z-index: 420;
   width: 268px; padding: 10px;
