@@ -47,6 +47,7 @@ import type {
   LegalDeleteRequestResult,
   LegalDocumentChangeInput,
   LegalDocumentChangeResult,
+  LegalUpdateFieldName,
 } from './automationTypes'
 import type { LegalFileRef, LegalPerson } from './intakeRecords'
 import {
@@ -241,19 +242,20 @@ export function useCreateRequest() {
 
 // ─── Legal Intake | Update Field ─────────────────────────────────────────────
 
-/** The fields Update Field changes. `removed: true` is the soft delete. */
-export type LegalField =
-  | 'title'
-  | 'status'
-  | 'stage'
-  | 'assignee'
-  | 'urgent'
-  | 'due'
-  | 'followers'
-  | 'waitingOn'
-  | 'paper'
-  | 'type'
-  | 'removed'
+/**
+ * The fields Update Field changes.
+ *
+ * THIS WAS THE WHOLE OF THE "BACKEND BLOCKER" ON THE DETAILS TAB (LB-135). Eleven names were
+ * listed here while the automation has always accepted twenty, and `LegalUpdateFieldName` in
+ * automationTypes.ts has always declared all twenty — so the contract was never the limit,
+ * this alias was. Counterparty and deal fields read as impossible to write because the hook
+ * would not type them, not because anything refused them.
+ *
+ * It is now that union, so the two cannot drift again. `removed: true` is the SOFT delete and
+ * nothing in the app sends it: the real delete is `useDeleteRequest`
+ * (dec.2026-10-28.delete-is-a-hard-delete).
+ */
+export type LegalField = LegalUpdateFieldName
 
 export interface UpdateFieldResult {
   ok?: boolean
