@@ -23,6 +23,13 @@ old_ids: [obj-lb-request.add-stakeholder.r.a-stakeholder-reads-but-does-not-own]
 <!-- made by build.py: end -->
 
 ## 1. What it does
+**The live record answers both of this page's loose ends, and its rule comes first.** The PM settled
+on 2026-10-30 that this same control is what Follow means, and that the deal-team list on the record
+Intake keeps now is where the person is written — legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both
+and legal-request.f.deal-team. So the thing this page was written to ask has been answered on another
+page, and what follows is the 2026-10-28 reading of the control against the retired record, kept for
+its history.
+
 A target. dec.2026-10-28.stakeholder-is-a-person-row settles where a stakeholder is stored: a row of its own,
 one per person per request, carrying the part the person plays, in the same record that holds a follower under
 dec.2026-10-28.follower-is-a-person-row. Until that record exists there is still nowhere to write.

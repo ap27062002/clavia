@@ -60,7 +60,7 @@ Two of the eleven are owed by the **code**, not by the book, and this ruling mak
 ### A correction on number 11, recorded because the error was in the asking
 Number 11 was put to him on a **false framing**. The message to him said Apoorva's answer did not allow for the backwards-move warning. That was wrong: her answer requires it, in those words — pm:answers.md:20 "any move backwards, of a stage or of a status, warns the person first that they are moving it back". His answer upheld her, so the outcome is unaffected and the warning stays exactly as it was written. The record is corrected here because the uncorrected version would read as though he had reinstated something she had refused, and she had refused nothing. Nobody overrode anybody on number 11.
 
-The **status Undo half** of that item is a different question and is still nobody's answer; it is in section 3's last paragraph below rather than in the table above.
+The **status Undo half** of that item was a different question, and it was nobody's answer when this page was first written. It is Apoorva's now, given on 2026-10-30; the last part of section 3 records how it closed, and it is not in the table above because it is not one of the eleven that merely stood.
 
 ### What this ruling did move, and where each is written
 - **Routing rules.** He settled a question Apoorva had deferred: [dec.2026-10-30.the-routing-rule-record-is-the-rules](dec.2026-10-30.the-routing-rule-record-is-the-rules.md).
@@ -70,7 +70,11 @@ The **status Undo half** of that item is a different question and is still nobod
 - **Templates.** He answered this one twice, in opposite directions, and his later word reverses his earlier one back to Apoorva's deferral, so **nothing in the book moves**. The record of that round trip is on the question itself, `q.legal-template-who-writes-one`, which stays deferred to the Templates chapter — now as a deferral two decision-makers have examined rather than a gap nobody looked at.
 
 ### What is still nobody's answer
-Two items remain outstanding, and the book asserts nothing about either.
+One item remains, and the book asserts nothing about it.
 
-- **The Undo on a Signed or Cancelled status change.** Apoorva has no recorded stance on it — her no-undo ruling was about Delete, and her answer above covers only the warning that comes first — so "accept apoorva's stance" has no content here. Reading the delete ruling across to a status change would join two operations nobody has joined. It was put to him twice; see pm:ruling-2026-10-30-abhishek.md:75 "The Undo on a Signed or Cancelled status change."
 - **His "13"**, which reads as a duplicate of his 15 rather than an answer about routing rules. It changes no outcome, because 15 says the same thing, and the 11:42 message was about substance and not about which number answered what.
+
+### The Undo on a Signed or Cancelled status change, which this page recorded as open and which is now closed
+When the fifteen went up, this item had no answer from either decision-maker. He was given it twice and both times said to accept Apoorva's stance, and she had no stance on it to accept: her no-undo ruling was about Delete, and `pm:answers.md:20` covers only the warning that a backwards move brings first. So his instruction had nothing in it for this item, and reading the delete ruling across would have joined two operations nobody had joined — `pm:ruling-2026-10-30-abhishek.md:75 "The Undo on a Signed or Cancelled status change."`
+
+**She gave one on 2026-10-30, so the record above is closed rather than left standing beside a newer answer.** There is no Undo for either move: `pm:answers.md:88 "there is no Undo on a status change to Cancelled or to Signed"`, with the only route back being a person choosing a status again. It is her answer and not his — he settled nothing here — so this page's ranking is not what makes it the book's; `dec.2026-10-27.pm-is-the-reference` is, exactly as it is for any other answer of hers nobody overrode. The rule is legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo, the question is q.legal-activity-update-field-status-undo, and the cost she accepted — a voided envelope and a withdrawn approval that setting the status back does not bring back — is written out beside the rule. Section 4.3 of the Intake spec asks for the opposite Undo and he was never asked about that either, so nothing of the spec is overridden here and nothing of hers is.

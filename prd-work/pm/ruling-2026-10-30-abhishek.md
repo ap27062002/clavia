@@ -69,6 +69,13 @@ answered them at 11:42 IST, and **this later message governs where it differs fr
 
 ## What is still not settled
 
+> **Annotation, later on 2026-10-30: the item below has since been closed.** Apoorva gave a stance
+> on the status Undo when it was put to her directly — there is no Undo for Cancelled or Signed —
+> and it is carried as `legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo`
+> under `dec.2026-10-27.pm-is-the-reference`, not under this ruling. The section below is left as
+> written because it is the dated record of what the senior lead said and of what was true when this
+> file was made; only his bare "13" remains unaccounted for.
+
 **One item, and only one.** His 11:42 message closed three of the four that were outstanding —
 reopening a closed request, templates, and his duplicated 13 — leaving this:
 

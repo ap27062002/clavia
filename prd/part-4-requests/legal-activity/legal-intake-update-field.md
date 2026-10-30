@@ -527,6 +527,52 @@ twice over. The record holds the value now
 will not do is refuse it from the finished status, because there is no table of allowed moves left to
 refuse with. The waiting side is let go only where it was the requester's.
 
+#### legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo · A move to Cancelled or to the finished status is written with nothing offered to take it back
+**When** a request is moved to Cancelled or to its ladder's finished status, **the system shall** write that move and leave it written: the message confirming it carries no control that reverses it, the thread line it wrote is never taken off the thread, and the only route back is somebody choosing another status by hand.
+
+```rule
+id: legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo
+ears: event
+uses: [legal-request.f.status, legal-activity.f.what]
+cases: []
+states: [legal-request.s.cancelled, legal-request.s.done]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.legal-intake-update-field.x.nothing-takes-a-cancellation-back]
+proofs: []
+sources:
+  - pm:answers.md:88 "there is no Undo on a status change to Cancelled or to Signed"
+  - pm:answers.md:88 "the only way back is to set the status again by hand"
+```
+
+**What the ruling costs, which the PM was told before giving it and accepted.** Choosing Cancelled is
+not only a word written on a row. The busy check goes with it: whatever is out for signature on that
+request is voided, and every approval still sitting with somebody is withdrawn. Setting the status
+back by hand afterwards brings none of that back — no envelope is sent out again, no approval is
+asked for a second time, and the people who were told it had all been called off are not told it is
+on again. So one wrong item chosen on the status menu destroys real work, and with nothing offered to
+take the move back there is no step between the choosing and the loss:
+`pm:answers.md:88 "a mis-click on Cancelled destroys real work that nobody can get back"`.
+
+**The spec asks for the opposite, and only one person has ruled.** Section 4.3 of
+`prd-work/spec/requests-prd-2026-10-30.md` closes by giving the message an Undo button that puts the
+old status back and takes the log entry off, and its own edge case E-43 lists that as behaving
+already. This rule goes the other way, on Apoorva Ankit's ruling of 2026-10-30. The senior lead was
+never put the Undo, so none of this is on his word, and the page is deliberately silent on how the
+two would rank: if somebody argues later for the spec's Undo, that is a live disagreement with
+nothing in the book to settle it.
+
+**What the deployed layer does, which is not the delete story over again.** On delete the code
+offers an undo the ruling takes away. On a status change it offers none: the one place a status move
+is made shows a message that says only where the request has gone, with no action beside it
+(`fe:clavia/intake/common.tsx:166 "labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()"`),
+and the run itself has nothing to reverse either, because a thread line is written once
+(legal-activity.r.written-once). The Undo the spec's E-43 calls working is the prototype's
+(`proto:src/modules-work.js:1192 "{ label: 'Undo', run: () => { r.status = was; (r.activity || []).pop()"`),
+which also pops the activity entry it had just written. So this ruling asks for no code change in the
+deployed layer and names no gap: what it does is stop the Undo being built from the spec later.
+
 #### legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it · The finished status is the end, and nothing moves a request out of it
 **The system shall** treat the finished status as a request's last: no move of any kind carries a request out of it, and the row-menu item that offers to put a finished request back into the work is taken off the menu rather than made to work.
 
@@ -874,6 +920,21 @@ proof: none
 ```
 
 ```example
+id: legal-activity.legal-intake-update-field.x.nothing-takes-a-cancellation-back
+rules: [legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo]
+case: outside
+states: [legal-request.s.cancelled, legal-request.s.done]
+given:
+  - RQ-1052 is at Negotiation, one of its documents is out for signature and an approval on another is still unanswered
+when: Grace means to choose Waiting, chooses Cancelled by one row, and looks for a way out of it
+then:
+  - the envelope is voided and the unanswered approval is withdrawn, and the message that follows offers her nothing to press
+  - choosing Negotiation again puts the status back and leaves the voided envelope voided and the withdrawn approval withdrawn
+  - the line saying she cancelled it stays on the thread beside the line saying she moved it back, so the mistake is readable rather than erased
+proof: none
+```
+
+```example
 id: legal-activity.legal-intake-update-field.x.reopen-succeeds-today
 rules: [legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it]
 case: outside
@@ -937,6 +998,19 @@ proof: none
 | legal-activity.legal-intake-update-field.t.status-option-cancelled | screen.request-page.status-option-cancelled | Cancelled | the PM settled that the option is offered from New, in progress and Waiting and never on a finished request. Nothing in the run enforces that, so wherever the option is put the guard has to be the screen's own until a table of allowed moves exists | legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one | no |
 
 ## 8. Open questions
+
+```question
+id: q.legal-activity-update-field-status-undo
+blocks: [legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo, legal-activity.legal-intake-update-field.t.status-option-cancelled, legal-activity.legal-intake-update-field.t.row-mark-completed]
+ask: Cancelling a request voids whatever is out for signature on it and withdraws every approval still unanswered, and finishing one is the other end a request is not meant to come back from. Should the message that follows either move offer a way of taking it back, as the 2026-10-30 Intake spec's section 4.3 says it should?
+options: [no way back is offered for either move: what is written stays written, the thread keeps the line, and a person who chose wrongly sets the status again by hand; the message offers a short window in which the status goes back and the thread line is removed, as the spec describes; the move is written with no way back, and what is offered instead is a question before it, so the busy check is named and confirmed rather than reversed afterwards]
+recommended: the move is written with no way back, and what is offered instead is a question before it, so the busy check is named and confirmed rather than reversed afterwards
+default_if_no_answer: no way back is offered for either move: what is written stays written, the thread keeps the line, and a person who chose wrongly sets the status again by hand
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option — pm:answers.md:88 "there is no Undo on a status change to Cancelled or to Signed", with pm:answers.md:88 "the move is written, the activity line stands, and the only way back is to set the status again by hand". The recommended option was not taken: no confirmation step is asserted here either, so this answer settles the Undo and nothing else. It had been put to the senior lead twice and he could not settle it, because both times he said to accept Apoorva's stance and she had none on this point; she has one now, dated 2026-10-30, and dec.2026-10-30.the-senior-lead-is-the-final-word is where that round trip is recorded. The cost is the irreversible half, stated in full beside the rule and quoted onto it: pm:answers.md:88 "a mis-click on Cancelled destroys real work that nobody can get back". Section 4.3 of the 2026-10-30 Intake spec asks for the opposite and the senior lead was not asked about it, so no claim is made about which authority would win; a later dispute about the spec's Undo is unsettled and would need asking afresh
+```
 
 ```question
 id: q.legal-activity-update-field-silent-changes

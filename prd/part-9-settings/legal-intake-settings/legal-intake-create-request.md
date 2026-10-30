@@ -389,6 +389,62 @@ stores nothing, which is what
 obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records, and this rule is what
 must replace it.
 
+#### legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send · On a self-serve NDA the run goes as far as the finished draft and stops there
+**When** an ask meets every self-serve test — a mutual NDA on our own paper, the other side already on the register, no file of theirs, and a matched rule that lets Clavia finish alone — **the system shall** carry out every step up to the send, filling the template in, putting the draft on the request, recording how far Clavia took it and leaving the request open with the draft ready, and **shall not** put that draft out for signature, which waits on a person pressing Send, so that no contract leaves the company without somebody having looked at it.
+
+```rule
+id: legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send
+ears: complex
+uses: [legal-request.f.nda-kind, legal-request.f.paper, legal-request.f.counterparty, legal-request.f.handling, legal-request.f.resolved-by, legal-request.f.status]
+cases: []
+states: [legal-request.s.draft, legal-request.s.drafting]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-intake-settings.legal-intake-create-request.x.a-self-serve-nda-waits-for-a-hand]
+proofs: []
+sources:
+  - pm:answers.md:87 "Clavia does everything up to the send and a person presses Send"
+  - pm:answers.md:87 "No contract leaves the company unseen"
+```
+
+**The spec sends it, and one person has ruled that a hand does.** Section 5.3 of
+`prd-work/spec/requests-prd-2026-10-30.md` has a self-serve NDA drafted from the template and put out
+for signature straight away, with the request marked resolved by Clavia. Apoorva Ankit's ruling of
+2026-10-30 keeps every part of that except the sending. She alone has ruled: the self-serve send was
+never put to the senior lead, so his word is behind none of this, and how the spec and her answer
+would rank against each other is left unwritten on purpose. Reinstating the immediate send is
+therefore an open argument, to be had with whoever is asked, and not something either document
+decides by itself.
+
+**It unhooks the draft from the signing connector, which is a real change and not a detail.** The
+configuration Part 1 ships with has every signing rule switched off
+([dec.2026-10-30.part-1-ships-with-the-rules-switched-off](../../decisions/dec.2026-10-30.part-1-ships-with-the-rules-switched-off.md)),
+so a send goes out through DocuSign and nobody may send at all until DocuSign is connected
+([dec.2026-10-30.docusign-is-the-default-signing-service](../../decisions/dec.2026-10-30.docusign-is-the-default-signing-service.md)).
+While the run did its own sending, that made the whole self-serve path wait on a connector. With the
+send moved to a person, the two come apart: the drafting finishes on a workspace with no signing
+service connected at all, the request sits there with a filled-in NDA on it, and the connector is
+needed only at the moment somebody presses Send. So the connection requirement is unchanged and what
+it reaches is narrower.
+
+**The code is wrong about the spec and wrong about this ruling, in opposite directions.** The path a
+person can actually click sends nothing and files nothing: the conversation adds a row to a store in
+the browser and answers that the NDA is out for signature with both parties
+(`fe:clavia/chat/chatStore.ts:133 "useIntakeStore.getState().add(makeSelfServe(d, id, tpl))"`,
+`fe:clavia/intake/requestDraft.ts:218 "export const selfServe"`). Measured against the spec that is a
+send that never happened; measured against this ruling it is a claim of a send that was not anybody's
+to make. `f.submit-with-ai-reports-a-success-it-did-not-have` in `prd-work/findings.md` is the row,
+and it is the one defect on this page that gets no better whichever way the question had gone.
+
+**Why this rule lives on the create action and not in Chat.** What the ruling settles is where a
+run stops — the last step the submitting automation performs on a self-serve ask — and that is a fact
+about this automation, which is also the one that reads the matched rule's permission to let Clavia
+finish (legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits).
+Chat's part in it is only the words a conversation says about what happened, and those are already
+held as screen text on chat-thread.ask; `part-1-chat` is not reopened here, and a rule about the last
+step of the create run is not a change to anything that part decides.
+
 #### legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice · The rules are run once, in the submitting run, and cannot be run over a request again
 **If** the routing rules have already been run over a request, **then the system shall** not run them again, so no second run can give one request two owners or two routing lines on its thread.
 
@@ -763,6 +819,23 @@ proof: none
 ```
 
 ```example
+id: legal-intake-settings.legal-intake-create-request.x.a-self-serve-nda-waits-for-a-hand
+rules: [legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send]
+case: outside
+states: [legal-request.s.draft, legal-request.s.drafting]
+given:
+  - Ana asks for a mutual NDA on our own paper with Northwind, who is already on the register, and attaches nothing
+  - the rule that matches lets Clavia finish on its own, and the workspace has no signing service connected
+when: Ana submits the ask
+then:
+  - the NDA is filled in from our template, put on the request, and the request is left open with the draft ready on it
+  - nothing goes out for signature: the envelope waits for a person to press Send, and nobody is told the NDA has been sent
+  - the whole of that happens with no signing service connected, because only the send needs one
+  - today the conversation adds a row to a store in the browser and answers that the NDA is already out for signature with both parties
+proof: none
+```
+
+```example
 id: legal-intake-settings.legal-intake-create-request.x.the-rules-cannot-run-again
 rules: [legal-intake-settings.legal-intake-create-request.r.the-rules-run-once-and-cannot-run-twice]
 case: same-time
@@ -897,6 +970,19 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-with-the-first-rule-that-fits | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-intake-settings-self-serve-nda-sends-itself
+blocks: [legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send, legal-request.f.resolved-by, legal-request.f.handling]
+ask: On the one kind of ask nobody in legal needs to see — a mutual NDA on our own paper, the other side already on the register, nothing of theirs attached, and a matched rule that lets Clavia finish — how far should the submitting run go? The 2026-10-30 Intake spec has it drafted and put out for signature in the same breath. Sending a contract to somebody outside the company cannot be taken back afterwards.
+options: [the run drafts it and stops, and a person presses Send, so every contract that leaves the company has been seen by somebody; the run drafts it and sends it in the same run, marking the request resolved by Clavia, as the spec describes; the run drafts it and sends it only where an admin has switched self-serve sending on for that kind of ask, so the choice is a workspace's rather than the product's]
+recommended: the run drafts it and stops, and a person presses Send, so every contract that leaves the company has been seen by somebody
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, and the recommended one — pm:answers.md:87 "Clavia does everything up to the send and a person presses Send", on the ground pm:answers.md:87 "No contract leaves the company unseen". Everything the spec's section 5.3 describes up to that point stands: the template is filled in, the draft goes on the request, and how far Clavia took it is recorded. Only the send moves to a person. Two consequences are written beside the rule. The draft stops waiting on the signing connector, because pm:answers.md:87 "drafting is finished whether or not a signing service is connected, and the connection is only needed at the moment a person sends" — so dec.2026-10-30.docusign-is-the-default-signing-service and dec.2026-10-30.part-1-ships-with-the-rules-switched-off reach the send and no longer reach the drafting. And the deployed path disagrees with the spec and with this answer at once, sending nothing while saying it has sent, which is f.submit-with-ai-reports-a-success-it-did-not-have. This is Apoorva Ankit's answer alone: the senior lead was not asked about the self-serve send, so the departure from the spec rests on her and on nobody above her, and whether the spec's immediate send is ever reinstated is unsettled
+```
 
 ```question
 id: q.legal-intake-settings-create-document-count-is-a-promise

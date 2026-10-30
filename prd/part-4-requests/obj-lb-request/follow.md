@@ -28,6 +28,14 @@ per person per request, in the same record that holds a deal-team stakeholder, w
 person plays. dec.2026-10-28.stakeholder-is-a-person-row is the other half of that one shape. The single
 boolean on the request is superseded.
 
+**Read the live record's rule before this page's rules.** On 2026-10-30 the PM settled that following
+is not a concept of its own at all: putting somebody on a request's deal team is what makes them
+follow it, and no Follow item of its own is to be built anywhere. That is
+legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both, on the record Intake keeps
+now, and it is the live statement of what Follow means. Everything below describes the control as it
+was understood on 2026-10-28, against the retired record, and is kept as the history of how that was
+reached.
+
 Following a request is how somebody gets told what happens to it without owning it. The record already carries a mark titled Following, and the list already offers a Following view that filters on that mark, but nothing on any screen or in any automation writes it, so the view can only ever be empty. This page says what Follow must do, and names the one question the stored shape cannot answer as it stands.
 
 ## 2. Rules

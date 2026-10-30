@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 1). Ripple rows: 37. Part-way rows: 12. Questions: 111.
+Things: 11. Actions: 26. Rules: 279 (decided 95, removed 41, today 142, unknown 1). Ripple rows: 37. Part-way rows: 12. Questions: 114.
 
 ## Per part
 
@@ -18,8 +18,8 @@ Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 
 | part-0-front | 0 | 0 | 10 |
 | part-1-chat | 89 | 1 | 12 |
 | part-3-templates | 0 | 0 | 2 |
-| part-4-requests | 159 | 0 | 80 |
-| part-9-settings | 20 | 0 | 5 |
+| part-4-requests | 161 | 0 | 82 |
+| part-9-settings | 21 | 0 | 6 |
 | conventions | 8 | 0 | 2 |
 
 ## Per page
@@ -48,10 +48,10 @@ Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 8 | 0 | 5 |
 | part-4-requests/legal-activity/legal-intake-add-note.md | 13 | 0 | 0 |
-| part-4-requests/legal-activity/legal-intake-update-field.md | 21 | 0 | 3 |
+| part-4-requests/legal-activity/legal-intake-update-field.md | 22 | 0 | 4 |
 | part-4-requests/legal-comment/00-about.md | 6 | 0 | 7 |
 | part-4-requests/legal-document/00-about.md | 4 | 0 | 8 |
-| part-4-requests/legal-request/00-about.md | 4 | 0 | 8 |
+| part-4-requests/legal-request/00-about.md | 5 | 0 | 9 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 11 | 0 | 0 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 9 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
@@ -65,7 +65,7 @@ Things: 11. Actions: 26. Rules: 276 (decided 92, removed 41, today 142, unknown 
 | part-4-requests/obj-lb-request-activity/00-about.md | 8 | 0 | 5 |
 | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 20 | 0 | 6 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
-| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 19 | 0 | 1 |
+| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 20 | 0 | 2 |
 | conventions/money.md | 4 | 0 | 0 |
 | conventions/not-built-yet.md | 4 | 0 | 2 |
 

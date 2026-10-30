@@ -337,6 +337,74 @@ then:
 proof: none
 ```
 
+#### legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both · Following is not its own concept: putting somebody on the deal team is what following is
+**The system shall** hold following and being a stakeholder as one and the same thing: the control that puts somebody on a request's deal team is the control that makes them follow it, no separate Follow item exists on any menu or row, the Following view is the open requests where the person asking is on the deal team and is not the one it is assigned to, and one list of people carries both parts, so nobody follows a request without being on its team and nobody on its team follows it a second time.
+
+```rule
+id: legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both
+ears: ubiquitous
+uses: [legal-request.f.deal-team, legal-request.f.followers, legal-request.f.assignee]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.adding-to-the-deal-team-is-the-follow]
+proofs: []
+sources:
+  - pm:answers.md:89 "follower is same as stakeholder"
+  - pm:answers.md:89 "Add a stakeholder is the Follow control, and the Following view is the requests where you are on the deal team and are not the owner"
+```
+
+**This is a position the PM has held from the first day, and it is worth proving rather than
+asserting.** On 2026-10-28 she answered the two one-way doors about where these people live with one
+shape between them — `pm:answers.md:9 "which is the same record that stores a follower"` on the
+stakeholder door and `pm:answers.md:10 "the same record that stores a stakeholder"` on the follower
+one. On 2026-10-29, shown that the code keeps them as lists on the request instead of rows of their
+own, she took the code and set aside both of her own earlier decisions:
+`pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"`. What
+changed across those three answers is the shape of the store and never the identity of the two
+parts. So this answer restates a position she has held throughout, in plainer words, and reverses
+nothing; a reader meeting it as news should read those three rows first.
+
+**The spec has the view and not the verb, and one person has ruled on what fills the gap.** Its
+section 7.1 lists a Following view, worded as the open requests somebody follows and does not own,
+and its section 8.10 has Add a stakeholder as a Deal Team control whose log line says somebody was
+added to the team. Between them the spec never says what makes anybody a follower: there is no
+Follow control on any row, menu or screen of it, no action that does the following, and no
+notification described as a follower's. Apoorva Ankit's ruling of 2026-10-30 fills that gap without
+minting a control, by making the one already specified do the work. Hers is the only word on it —
+the senior lead was given none of this — and which of the two readings would rank above the other is
+not something this page decides. A later push to make following a concept in its own right would be
+an argument nothing here has settled.
+
+**One set of people, two lists stored side by side, which is now a defect.** The store keeps both:
+legal-request.f.followers, a list of platform user keys that one case of the change-one-field run
+replaces wholesale, and legal-request.f.deal-team, a list of people that only
+`Legal Intake | Change Deal Team` writes. Under this rule the second of those is the record of who
+follows a request, and the first has nothing left of its own to hold. The awkward half is which way
+round the reach runs: the list this answer says should not stand alone is the one a caller can get
+at, and the one it makes the real record is written by an automation nothing in the app can reach.
+`f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable` in `prd-work/findings.md`
+carries both halves with the evidence. Closing it is the developers' work and nothing here is a
+question again.
+
+```example
+id: legal-request.x.adding-to-the-deal-team-is-the-follow
+rules: [legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1052 is assigned to Grace, and Tom in Sales wants to keep an eye on it
+when: Grace adds Tom as a stakeholder on the Deal Team tab, and Tom then goes looking for a Follow item of his own
+then:
+  - Tom is on the deal team and follows the request by that one act, and RQ-1052 is in his Following view
+  - there is no Follow item for him to find, on the row or anywhere else, because adding him was the following
+  - Grace does not see RQ-1052 in her own Following view, since she is the one it is assigned to
+  - the store keeps two lists for this today, and only the follower one can be written from a caller, which is the defect named above
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -369,6 +437,19 @@ Almost every write to a request puts a row on its activity thread, which is its 
 | legal-request.conflict.due-source-values | the column describes itself as holding one of four values — a rule, a type's default, a person by hand, or the agent — and declares no list, so nothing stops a fifth | pm:answers.md:25 "the source records the requester" settled that when a requester asked for a date and the matched rule's floor overrode it, the source is to record the requester, so that the missing-details check stops asking for a date they have already given. There is no requester among the four the column describes, and nothing in the Legal Intake set writes the column at all, so the answered intent has nowhere to land | q.legal-request-due-source-values | be:entities/ENTITY_TYPE/legal_request_1.json:863 "rule \| type_default \| manual \| agent: what set due" |
 
 ## 14. Open questions
+
+```question
+id: q.legal-request-follower-is-the-stakeholder
+blocks: [legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both, legal-request.f.followers, legal-request.f.deal-team]
+ask: The 2026-10-30 Intake spec offers a Following view and an Add a stakeholder control, and says nothing anywhere about what makes somebody a follower — there is no Follow control, no action that follows, and no notification described as a follower's. The record meanwhile keeps two lists of people. Is following a thing of its own, or is it what being on the deal team already means?
+options: [a follower is a stakeholder: Add a stakeholder is the Follow control, the Following view is the open requests where you are on the deal team and are not the owner, and one list of people carries both parts; following is its own thing: a Follow control is built on the row and the request page, the follower list stays as the record of it, and somebody may follow a request without being on its deal team; the deal team is the record and a Follow control is built that writes into it, so the control is new and the store is not]
+recommended: a follower is a stakeholder: Add a stakeholder is the Follow control, the Following view is the open requests where you are on the deal team and are not the owner, and one list of people carries both parts
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, and the recommended one — pm:answers.md:89 "follower is same as stakeholder", with pm:answers.md:89 "Add a stakeholder is the Follow control, and the Following view is the requests where you are on the deal team and are not the owner". It is a restatement and not a reversal: pm:answers.md:9 and pm:answers.md:10 put a follower and a stakeholder in one record on 2026-10-28, and pm:answers.md:28 moved that one record to lists on the request on 2026-10-29 without ever splitting the two parts, so what moved across those answers was the store and never the identity. The consequence is a code defect rather than a further question — pm:answers.md:89 "the two the store keeps side by side are a duplication for the developers to close" — and f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable in prd-work/findings.md has it with both halves verified. The spec's section 7.1 and section 8.10 are what this departs from, and the senior lead was not asked about either, so nothing of this rests on him and no claim is made here about whose word would carry; a later push to make following its own concept is unsettled
+```
 
 ```question
 id: q.legal-request-signing-service-default

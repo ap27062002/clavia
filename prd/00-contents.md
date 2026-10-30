@@ -94,10 +94,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
 | [Activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 8 | 0 | 5 |
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
-| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 21 | 0 | 3 |
+| [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 22 | 0 | 4 |
 | [Comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 7 |
 | [Document on a request](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 4 | 0 | 8 |
-| [Request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 4 | 0 | 8 |
+| [Request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 5 | 0 | 9 |
 | [Build the draft request behind a Submit with AI chat, a turn at a time](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 11 | 0 | 0 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 9 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | draft | 3 | 0 | 3 |
@@ -117,7 +117,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
-| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 19 | 0 | 1 |
+| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 2 |
 
 ## screens
 
