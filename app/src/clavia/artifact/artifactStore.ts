@@ -3,11 +3,11 @@
 // full screen over it, at a version, and the route it was opened for — moving
 // to another page closes it, as the reference's go() does.
 import { create } from 'zustand'
+import type { ArtifactState } from '@/clavia/artifact/types'
 
 export interface OpenArtifact {
-  kind: 'playbook' | 'request'
-  /** A playbook's id, or a request draft's. */
-  id: string
+  /** What is shown, and so which viewer shows it (see ./getArtifactState). */
+  artifact: ArtifactState
   /** The version being read; null is the latest. */
   vi: number | null
   /** The pathname it belongs to; navigating elsewhere closes it. */
@@ -25,9 +25,8 @@ interface ArtifactStore {
   flash: string | null
   /** Hides the clause list on every playbook, as the reference's PB.idxHidden. */
   idxHidden: boolean
-  openPlaybook: (id: string, opts: { route: string; full?: boolean; fromList?: boolean }) => void
-  /** A request being put together in chat, beside its conversation. */
-  openRequest: (draftId: string, route: string) => void
+  /** Beside the view, or full screen over it; `fromList` makes the way out the list it came from. */
+  openArtifact: (artifact: ArtifactState, opts: { route: string; full?: boolean; fromList?: boolean }) => void
   close: () => void
   setExpanded: (on: boolean) => void
   setVersion: (vi: number | null) => void
@@ -42,9 +41,8 @@ export const useArtifactStore = create<ArtifactStore>((set) => ({
   width: null,
   flash: null,
   idxHidden: false,
-  openPlaybook: (id, { route, full = false, fromList = false }) =>
-    set({ open: { kind: 'playbook', id, vi: null, route, fromList }, expanded: full }),
-  openRequest: (id, route) => set({ open: { kind: 'request', id, vi: null, route, fromList: false }, expanded: false }),
+  openArtifact: (artifact, { route, full = false, fromList = false }) =>
+    set({ open: { artifact, vi: null, route, fromList }, expanded: full }),
   close: () => set({ open: null, expanded: false }),
   setExpanded: (on) => set({ expanded: on }),
   setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s)),

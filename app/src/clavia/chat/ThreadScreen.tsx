@@ -16,7 +16,8 @@ import type { CaseControls } from '@/clavia/chat/caseControls'
 import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread, UserMessage } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
+import { PlaybookMark } from '@/clavia/artifact/components/icons'
+import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clavia/artifact/getArtifactState'
 import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
 
@@ -47,17 +48,14 @@ function CostRing({ total }: { total: number }) {
   )
 }
 
-/* a playbook opens beside the conversation; anything else goes to its page */
+/* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
 function useOpenArtifact() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
-  const openRequest = useArtifactStore((s) => s.openRequest)
+  const openArtifact = useArtifactStore((s) => s.openArtifact)
   return (a: ChatArtifact) => {
-    const pb = a.kind === 'playbook' ? /^\/playbooks\/(.+)$/.exec(a.href)?.[1] : null
-    const rq = a.kind === 'request' ? /^\/chat\/rq-ses-(.+)$/.exec(a.href)?.[1] : null
-    if (pb) openPlaybook(pb, { route: pathname })
-    else if (rq) openRequest(rq, pathname)
+    const state = getArtifactState(a)
+    if (state) openArtifact(state, { route: pathname })
     else navigate(a.href)
   }
 }
@@ -352,19 +350,18 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
 export default function ThreadScreen() {
   const { threadId } = useParams()
   const { pathname } = useLocation()
-  const openRequest = useArtifactStore((s) => s.openRequest)
-  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
+  const openArtifact = useArtifactStore((s) => s.openArtifact)
   // a request being put together sits beside its conversation from the start
   useEffect(() => {
     const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null
-    if (draft) openRequest(draft, pathname)
-  }, [threadId, pathname, openRequest])
+    if (draft) openArtifact(requestDraftArtifact(draft), { route: pathname })
+  }, [threadId, pathname, openArtifact])
   // So does the playbook a conversation is about: what the agent writes lands in the
   // editor docked beside it.
   const pbId = threadId ? pbIdOfThread(threadId) : null
   useEffect(() => {
-    if (pbId) openPlaybook(pbId, { route: pathname })
-  }, [pbId, pathname, openPlaybook])
+    if (pbId) openArtifact(playbookArtifact(pbId), { route: pathname })
+  }, [pbId, pathname, openArtifact])
 
   // A playbook's chat is the Clavia agent, drawn in this same thread.
   if (pbId)
