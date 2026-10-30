@@ -39,6 +39,7 @@ import {
   writeRequestDetails,
   LEGAL_OPEN_STATUSES,
   type MemberIndex,
+  memberFor,
 } from '@/data/intakeRecords'
 
 describe('parseJsonColumn', () => {
@@ -517,5 +518,57 @@ describe('stagePath (feat.intake-requester-view.scope.progress-tracker)', () => 
   it('falls back to the drafting path when the request names none or an unknown one', () => {
     expect(stagePath(undefined)).toEqual(stagePath('draft'))
     expect(stagePath('nope')).toEqual(stagePath('draft'))
+  })
+})
+
+// Who a stored person resolves to (LB-137).
+//
+// The bug this guards is specific and was live: `legal_request.submitter.userId` holds the id
+// of whoever's session wrote the row, not the person who asked, so twenty seeded requests all
+// claimed the same submitter while naming twenty different people. An id normally beats a
+// name and still does — the override fires only on a contradiction both halves can be checked
+// against.
+describe('memberFor', () => {
+  const members = [
+    { id: 'sujal-aggarwal', full_name: 'Sujal Aggarwal', email: 'sujal@lumen.io', platform_user_id: '109625' },
+    { id: 'priya-shah', full_name: 'Priya Shah', email: 'priya.shah@lumen.io', platform_user_id: '' },
+    { id: 'vinay-khatri', full_name: 'Vinay Khatri', email: 'vinay@lumen.io', platform_user_id: '106758' },
+  ] as unknown as Parameters<typeof memberFor>[0]['members']
+  const index = { members }
+
+  it('prefers the NAME when the id resolves to somebody else', () => {
+    // the live shape: the seeder's id, the real person's name
+    const m = memberFor(index, { userId: '109625', name: 'Priya Shah', email: 'priya.shah@example.com' })
+    expect(m?.id).toBe('priya-shah')
+  })
+
+  it('still uses the id when the name agrees with it', () => {
+    const m = memberFor(index, { userId: '106758', name: 'Vinay Khatri' })
+    expect(m?.id).toBe('vinay-khatri')
+  })
+
+  it('still uses the id when no name is stored at all', () => {
+    expect(memberFor(index, { userId: '109625' })?.id).toBe('sujal-aggarwal')
+  })
+
+  it('leaves the id standing when the name matches nobody', () => {
+    // an unrecognised name must never turn a resolved person into nobody
+    const m = memberFor(index, { userId: '109625', name: 'Someone Not In The Team' })
+    expect(m?.id).toBe('sujal-aggarwal')
+  })
+
+  it('falls through to email, then name, when the id matches nobody', () => {
+    expect(memberFor(index, { userId: '999999', email: 'priya.shah@lumen.io' })?.id).toBe('priya-shah')
+    expect(memberFor(index, { userId: '999999', name: 'Priya Shah' })?.id).toBe('priya-shah')
+  })
+
+  it('is undefined for nobody, rather than guessing', () => {
+    expect(memberFor(index, undefined)).toBeUndefined()
+    expect(memberFor(index, { userId: '999999', name: 'Nobody At All' })).toBeUndefined()
+  })
+
+  it('ignores an empty platform_user_id rather than matching it', () => {
+    // `priya-shah` carries '', and an id of '' must not match everybody who lacks one
+    expect(memberFor(index, { userId: '' })).toBeUndefined()
   })
 })
