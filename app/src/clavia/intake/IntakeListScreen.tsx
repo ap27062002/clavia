@@ -51,6 +51,7 @@ import {
   Person,
   Source,
   StatusButton,
+  DueButton,
   isOpen,
   useFollow,
   useStatusMove,
@@ -193,7 +194,9 @@ export default function IntakeListScreen() {
       },
     },
     { key: 'created', label: 'Created on', render: (r) => <span className="mx-created">{shortDate(r.created_at)}</span> },
-    { key: 'due', label: 'Due date', render: (r) => <Due due={r.due} done={!isOpen(r)} /> },
+    // EDITABLE (LB-136), like Status and Assigned to beside it. It was the one field on this
+    // row that had to be changed by opening the request, and it is the one most often re-planned.
+    { key: 'due', label: 'Due date', render: (r) => <DueButton r={r} done={!isOpen(r)} /> },
     { key: 'source', label: 'Source', render: (r) => <Source r={r} /> },
   ]
 

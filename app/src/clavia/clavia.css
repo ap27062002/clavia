@@ -4896,6 +4896,17 @@ body[data-bare] .br-pane { display: none; }
 /* The one-line text editor popover (TextMenu). Sized to the pickers beside it rather than to
    its content, so opening Type and opening Counterparty name do not produce two different
    shapes in the same column. */
+/* The due date as a control, on the list row and the Details tab. It must look like the text
+   it replaced until it is pointed at — a date that drew as a button in every row would turn a
+   quiet column into a wall of chrome. */
+.mx-due-b {
+  appearance: none; border: 0; background: none; font: inherit; color: inherit;
+  padding: 2px 6px; margin-left: -6px; border-radius: 7px; cursor: pointer; text-align: left;
+  transition: background var(--fast) var(--ease);
+}
+.mx-due-b:hover:enabled, .mx-due-b:focus-visible { background: var(--tint); outline: 0; }
+.mx-due-b:disabled { cursor: default; }
+
 .cv-txm {
   position: fixed; z-index: 420;
   width: 288px; padding: 10px;
