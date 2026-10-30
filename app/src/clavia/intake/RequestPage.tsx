@@ -35,6 +35,7 @@ import {
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
+import EmptyState from '@/clavia/shared/EmptyState'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
@@ -890,26 +891,14 @@ export default function RequestPage() {
   if (error) {
     return (
       <div className="rqp-host">
-        <p className="pb-empty mx-alt">
-          This request could not be loaded. Try again in a moment.
-          <br />
-          <button className="mx-link" type="button" onClick={() => navigate('/intake')}>
-            Back to Intake
-          </button>
-        </p>
+        <EmptyState size="page" tone="error" title="This request could not be loaded" line="Try again in a moment." actions={[{ label: 'Back to Intake', onClick: () => navigate('/intake') }]} />
       </div>
     )
   }
   if (!r) {
     return (
       <div className="rqp-host">
-        <p className="pb-empty mx-alt">
-          There is no request called “{requestId}”.
-          <br />
-          <button className="mx-link" type="button" onClick={() => navigate('/intake')}>
-            Back to Intake
-          </button>
-        </p>
+        <EmptyState size="page" icon="search" title="Request not found" line={<>There is no request called “{requestId}”.</>} actions={[{ label: 'Back to Intake', onClick: () => navigate('/intake') }]} />
       </div>
     )
   }
@@ -1589,11 +1578,11 @@ export default function RequestPage() {
         </div>
       </div>
       {activityError ? (
-        <p className="rqp-empty">The activity on this request could not be loaded.</p>
+        <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
       ) : activityLoading && !morePending ? (
         <p className="rqp-empty">Loading the activity…</p>
       ) : shownEvents.length === 0 ? (
-        <p className="rqp-empty">Nothing has happened on this request yet.</p>
+        <EmptyState size="box" icon="chat" title="No activity yet" line="Nothing has happened on this request yet. Replies, notes and changes will show here." />
       ) : (
         <>
           {/* Only shown when something IS older — the point of the control is that a
@@ -1664,8 +1653,13 @@ export default function RequestPage() {
             {docList(recentDocs)}
           </section>
         )}
+        {/* NOTHING YET (LB-185): with no documents and no activity both sections step out,
+            and the tab would end at the summary with no word on why */}
+        {!activityError && !activityLoading && !docsLoading && recentDocs.length === 0 && events.length === 0 && (
+          <EmptyState size="box" icon="inbox" title="Nothing here yet" line="Documents and activity on this request will show here as they come in." />
+        )}
         {activityError ? (
-          <p className="rqp-empty">The activity on this request could not be loaded.</p>
+          <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
         ) : events.length > 0 ? (
           <section className="rqv rqv-recent">
             <div className="rqv-hrow">
@@ -1687,7 +1681,7 @@ export default function RequestPage() {
         {docsLoading ? (
           <p className="rqp-empty">Loading the documents…</p>
         ) : docs.length === 0 ? (
-          <p className="rqp-empty">No documents yet.</p>
+          <EmptyState size="box" icon="doc" title="No documents yet" line="Upload the first one below. Drafts, their paper and every version will be kept here." />
         ) : (
           docList(docs)
         )}
@@ -1733,7 +1727,7 @@ export default function RequestPage() {
               </button>
             </div>
           ))}
-          {teamNames.length === 0 && <p className="pb-empty mx-alt">Nobody is on this request yet.</p>}
+          {teamNames.length === 0 && <EmptyState size="box" icon="people" title="No one on the deal team" line="Nobody is on this request yet. Add the people working on it below." />}
         </div>
         {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
             that opens the mx-ap people card, one click to add. Not a failure when nobody

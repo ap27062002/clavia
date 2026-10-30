@@ -17,6 +17,7 @@ import {
   type PublishResult,
 } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import EmptyState from '@/clavia/shared/EmptyState'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import type { Playbook } from '@/clavia/data/playbooks'
@@ -155,7 +156,7 @@ function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLEle
             through New Playbook starts that way — so this was an empty box on the first
             playbook anyone creates. It says what is true instead, and what to do about it. */}
         {versions.length === 0 && (
-          <p className="ver-none">No versions yet. Publishing this playbook takes the first one.</p>
+          <EmptyState size="inline" icon="history" title="No versions yet." line="Publishing this playbook takes the first one." className="ver-none" />
         )}
         {versions
           .map((v, i) => (

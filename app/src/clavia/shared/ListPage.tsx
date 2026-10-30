@@ -6,6 +6,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PopMenu, { type GlyphKey, type MenuEntry } from '@/clavia/chat/PopMenu'
+import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/EmptyState'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
 export interface ListColumn<T> {
@@ -61,6 +62,11 @@ export interface ListTableProps<T> {
   /** Grid columns before the fit pass runs (the reference's --pb-cols). */
   cols?: string
   emptyLabel: string
+  /** The empty state's bold line and glyph (shared/EmptyState); `emptyLabel` is the sentence under it. */
+  emptyTitle?: string
+  emptyIcon?: EmptyGlyph
+  /** What fills an empty list, as a button in the empty state (New Playbook, New Request). */
+  emptyAction?: EmptyAction
   bodyTabs?: ListBodyTab[]
   /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
   toolbar?: ReactNode
@@ -215,6 +221,9 @@ export function ListTable<T>({
   rowMenu,
   cols,
   emptyLabel,
+  emptyTitle,
+  emptyIcon,
+  emptyAction,
   loading = false,
   errorLabel,
   onQuery,
@@ -391,14 +400,17 @@ export function ListTable<T>({
         ) : bodyTab ? (
           bodyTab.body(query.trim().toLowerCase())
         ) : errorLabel ? (
-          <p className="pb-empty mx-alt">{errorLabel}</p>
+          <EmptyState size="page" tone="error" title="This list could not be loaded" line={errorLabel} className="mx-alt" />
         ) : loading && rows.length === 0 ? (
           <p className="pb-empty mx-alt">Loading…</p>
         ) : (
           rows.length === 0 &&
-          emptyLabel !== '' && (
-            <p className="pb-empty mx-alt">{query ? `Nothing matches “${query}”.` : emptyLabel}</p>
-          )
+          emptyLabel !== '' &&
+          (query ? (
+            <EmptyState size="page" icon="search" title={`Nothing matches “${query}”`} line="Try another word, or clear the search." className="mx-alt" />
+          ) : (
+            <EmptyState size="page" icon={emptyIcon} title={emptyTitle} line={emptyLabel} actions={emptyAction ? [emptyAction] : undefined} className="mx-alt" />
+          ))
         )}
         {footer}
       </div>

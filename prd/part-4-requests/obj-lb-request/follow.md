@@ -101,7 +101,7 @@ sources:
   - fe:data/intakeRecords.ts:1377 "property: 'properties.followers'"
   - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
   - fe:clavia/intake/common.tsx:290 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:1845 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/RequestPage.tsx:1839 "<FollowButton r={r} index={index} />"
   - fe:clavia/intake/IntakeListScreen.tsx:70 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```

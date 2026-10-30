@@ -42,6 +42,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import { NavIcon } from '@/clavia/icons'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
 import { WaysMenu } from '@/clavia/shared/Menus'
+import EmptyState from '@/clavia/shared/EmptyState'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { templateChoices, templateNote } from '@/clavia/playbooks/playbookModel'
 
@@ -124,16 +125,17 @@ function TemplatePicker({
           </header>
           {/* never an empty box: each of these says what is true right now */}
           {error ? (
-            <p className="mx-pick-none">
-              These playbooks could not be loaded. Check your connection and try again.
-            </p>
+            <EmptyState size="inline" tone="error" line="These playbooks could not be loaded. Check your connection and try again." />
           ) : loading ? (
             <p className="mx-pick-none">Loading playbooks…</p>
           ) : choices.length === 0 ? (
-            <p className="mx-pick-none">
-              There is no playbook to start from yet. Build manually to write the first one,
-              and it can be the template for the next.
-            </p>
+            <EmptyState
+              size="box"
+              icon="book"
+              title="No playbook to start from yet"
+              line="Build manually to write the first one, and it can be the template for the next."
+              className="mx-pick-empty"
+            />
           ) : (
             <div className="pb-tpls">
               {choices.map((p) => (

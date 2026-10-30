@@ -414,7 +414,7 @@ proof: none
 |---|---|---|
 | create | chat-thread.start | fe:clavia/home/HomeScreen.tsx:22 "void navigate(`/chat/${start(text)}`)" |
 | create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx:264 "const id = seed({" |
-| create | chat-thread.playbook-thread | fe:clavia/artifact/ArtifactPanel.tsx:384 "const id = playbookThread(pb)" |
+| create | chat-thread.playbook-thread | fe:clavia/artifact/ArtifactPanel.tsx:385 "const id = playbookThread(pb)" |
 | update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())" |
 | delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx:288 "label: 'Delete'," |
 | archive | n/a: no archive action exists in the code. Archive sits in the More menu and shows a message, and the record declares no field it could be written to. It is nonetheless **required**: chat-thread.r.pin-unread-and-archive-are-real settles that archiving is to work, with the store and the second list left to the developers, so this row is an absence in the code and not a decision that archiving is out | fe:clavia/chat/ThreadScreen.tsx:397 "run: () => toast('Archived.')" · fe:clavia/chat/types.ts:82 "id: string" · fe:clavia/chat/types.ts:83 "title: string" · fe:clavia/chat/types.ts:85 "meta: string" · fe:clavia/chat/types.ts:86 "messages: Message[]" |
