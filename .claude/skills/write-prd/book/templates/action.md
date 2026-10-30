@@ -11,6 +11,7 @@ touches: [<link ids this action changes>]
 writes_fields: [<field ids it writes>]
 writes_history: [<kind ids of the history rows it writes>]
 edits_kinds: [<kind list ids people walk through that it edits>]
+reads: [<thing ids it reads besides its own>]
 status: draft
 old_ids: []
 ---
@@ -23,6 +24,11 @@ old_ids: []
      With --inventory, a started_from automation that is another action's automation counts too (check K13).
      A started_from that looks like a book id (screen.<..>, timer.<..>, <thing>.<action>) must be defined
      in the book or given by the inventory (check K44).
+     reads: the things this action reads to decide what to do, besides its own thing. Write [] when it reads
+     none. Example: task.remind reads [project], because it sends only while the task's project is active.
+     Every entry must be a thing the book defines (J6). journeys.py uses it to find the readers journeys must test.
+     undoes (optional): the action this one takes back, e.g. label.restore has "undoes: label.delete".
+     Leave the key out when it undoes nothing. It must name an action page (J5).
      status: draft, agreed, or removed. A removed page needs no start (K13 skips it). Give its rules
      status: removed, or move them to the page that holds them now.
      old_ids: ids this page or its rows had before a rename. Never an id that is still defined (check K45).

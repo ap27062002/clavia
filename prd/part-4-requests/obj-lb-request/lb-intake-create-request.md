@@ -267,7 +267,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-create-request.x.ai-path-loses-it]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:114 "add(makeRequest(d, id, tpl))"
+  - fe:clavia/chat/chatStore.ts:143 "add(makeRequest(d, id, tpl))"
   - fe:clavia/intake/RequestForm.tsx:112 "useCreateRequest()"
   - fe:clavia/intake/RequestArtifact.tsx:30 "Submit the request"
 ```

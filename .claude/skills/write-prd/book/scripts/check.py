@@ -9,6 +9,8 @@ Exit code 1 when any blocking check counts more than 0.
 
 Without --inventory the inventory checks (INV1 to INV4, R10 to R12) print "skipped".
 Without --done the done checks (D1 to D4) print "skipped". Run with --done before you call a book done.
+J1 to J7 check journeys.md and the reads and undoes keys (journeys.py). A book with no journeys.md
+gets report R37, not a block, even with --done.
 
 --only <ids> (a comma list, like K24,K08) runs only those checks, plus any check whose shared
 data one of them reads (see DEPENDS below). Use this while writing one page.
@@ -37,6 +39,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import journeys  # noqa: E402
 import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
@@ -1858,6 +1861,11 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return out_
     add("R34", "a source quotes a definition saved ahead of the one deployed: the words are on the line, "
                "and the running code may be the older version", r34, blocking=False)
+
+    # ---- journeys: journeys.md and the reads and undoes keys (the words live in journeys.py).
+    # With no journeys.md, J1 to J4 find nothing and R37 says so, so an old book does not fail.
+    for cid, name in journeys.J_CHECKS + journeys.J_REPORTS:
+        add(cid, name, lambda f=journeys.CHECKS[cid]: f(B, inventory), blocking=cid.startswith("J"))
 
     # ---- done: only with --done. During writing, open one-way doors are normal; at the end they block.
     def d1():

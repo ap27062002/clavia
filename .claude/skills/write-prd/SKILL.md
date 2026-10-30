@@ -22,6 +22,8 @@ Folder names in angle brackets come from `product-book.json` at the app repo roo
 | `book/templates/` | one template per page kind | book builder |
 | `book/scripts/build.py`, `check.py`, `test_checks.py` | build the joined pages, run the checks | book builder |
 | `book/scripts/pm_questions.py` | write the questions file the PM team answers | book builder |
+| `book/scripts/journeys.py` | list the readers journeys must test, and check `journeys.md` | book builder |
+| `book/scripts/score_journeys.py` | score `journeys.md` against known bugs, next to a walk baseline | book builder |
 | `readers/<stack>/read.py` | read an app's code into `inventory.json` | reader builder |
 | `readers/frames/read.py` | read Figma frames (or frames read by eye from images) into `inventory.json` | reader builder |
 | `agents/*.md` | one card per agent role | this skill |
@@ -40,6 +42,7 @@ Give an agent its card path. Do not give it a title or a persona. The card is th
 | `agents/thing-page-writer.md` | write `00-about.md` for each thing in one part |
 | `agents/action-page-writer.md` | write one page per action in one part, then that part's kinds and screens pages |
 | `agents/front-pages-writer.md` | write the front pages and feature pages, with the person |
+| `agents/journey-writer.md` | write `journeys.md` by hand: long user stories that interrupt each important reader |
 | `agents/reviewer.md` | a fresh agent that tries to break the pages and checks facts against the code |
 | `agents/integrator.md` | the only agent that runs build and check; sends each failure to its owner |
 
@@ -52,6 +55,7 @@ Give an agent its card path. Do not give it a title or a persona. The card is th
 ## Files you make
 
 - The book: `<book>/`, default `folders.book` in `product-book.json`. Ask the person if the repo has no clear place.
+  It includes `journeys.md` at its root: the long user stories a tester runs (Way 1 step 5b).
 - A work folder beside it: `<work>/`. It is not part of the book. It holds:
   - `inventory.json` (from the reader) and `inventory-start.json` (a copy made before writing starts)
   - `plan.md` (from the planner)
@@ -139,6 +143,23 @@ In one message, start:
 
 The front-pages writer asks the person the depth and in-or-out of each feature (see its card).
 The person's answers go in `features.md`. Until they answer, depth stays `unknown` with a question id.
+
+### Step 5b. Write journeys
+
+Do this after the action pages and `actors.md` exist. It is "5b" so the other step numbers stay the same.
+1. Run `python3 <plugin>/skills/write-prd/book/scripts/journeys.py list <book> --inventory <work>/inventory.json`.
+   It prints each important reader with its build inputs, change inputs and next steps, and every start pair.
+2. Start one journey writer with `agents/journey-writer.md`. Give it the list output. It writes `<book>/journeys.md` by hand.
+   No script picks the steps: in tests, every time a script picked them, fewer deep bugs were caught.
+   A book too big for one writer is split by person and goal, never by book part, with one writer for the main flow
+   (the card's "Splitting a big book"). Then one gap filler writes short stories for what `check` still flags.
+3. Run `python3 <plugin>/skills/write-prd/book/scripts/journeys.py check <book>`. Send each J line above 0 back to the journey writer.
+   A `reads` that looks wrong goes to the owner of that action page.
+4. When the team has known bugs (a QA sheet, a bug tracker), write each as the book actions that must happen for it
+   to show, in order, in a `bugs.json`, and run `python3 <plugin>/skills/write-prd/book/scripts/score_journeys.py <book> <bugs.json>`.
+   Read "in order" against its walk column (walks along the book's own feeds, same lengths, no judgement):
+   a number near the walk means the journeys do not aim at those bugs. Pass rows are left out; one failure in
+   several rows counts once.
 
 ### Step 6. Build and check
 
@@ -246,6 +267,7 @@ Differences:
 - Every other rule starts `unknown`, with a question. The agent's best guess is the recommended option.
 - A frame shows what a screen offers, not what happens. "Delete" on a frame says nothing about linked things. Those rules are `unknown`.
 - `started_from` names a frame control from the inventory, or a screen control, timer actor or kind the book defines. Check K44 blocks a `started_from` that looks like a book id and is defined nowhere.
+- Then write journeys, as in Way 1 step 5b (with `--inventory` only for frames).
 
 ### Step 4. Ask the PM team, carry the answers in
 
@@ -278,6 +300,7 @@ Use this when a book exists and the app changed, or a feature is being added.
 2. Write a change note in `<book>/changes/open/chg.<date>.<slug>.md`: added, changed and removed rows by id.
 3. Run `build.py`. Read `generated/recheck.md`: it lists every row to re-check.
 4. Run the planner on the changed things only. Then waves 1 to 3 for those folders only.
+   When actions were added or removed, or their `reads`, `undoes` or `started_by` changed, run Way 1 step 5b: the journey writer updates the stories that run them.
 5. Run steps 6 to 10 of Way 1. The reviewer also reads every row in `recheck.md`.
    - With no code yet, new rules follow the book's own truth source: `unknown` with questions, then the PM's answers (Way 2, step 4). Run `check.py --done` before the change is done.
 6. Move the change note to `changes/done/`. Add one line to `CHANGES.md`.
@@ -310,6 +333,7 @@ The book from code (Way 1) says what the app does today. The target book says wh
    - The reference and our code disagree: the target rule follows the reference. Do not copy the code's behaviour. The as-built copy keeps the old behaviour, so the gap scan finds it.
    - An action the reference has and our code lacks: write its page. `started_from` names a screen control the book defines on the screens page, with `ours: no-code-yet`.
    - Never invent what the reference does. No quote, no `decided`.
+   - After the action pages, write journeys for the target book, as in Way 1 step 5b.
 5. **Build and check without `--inventory`.** The target book has actions the code does not have yet.
 6. **Review against the reference.** The reviewer opens every reference quote. It looks hardest for reference features with no page, and for target rules that silently copy the code's behaviour.
 
@@ -431,9 +455,9 @@ A decision is done only when every row it changes says the new thing.
 ## Names the line relies on
 
 Other skills quote these names in bug rows ("why the book missed it": `write-prd <name>: <why>`). Keep them stable. If one must change, say so in the change, so old rows still read right.
-- Card names: the file names in `agents/` without `.md` (`planner`, `thing-page-writer`, `action-page-writer`, `front-pages-writer`, `reviewer`, `integrator`).
+- Card names: the file names in `agents/` without `.md` (`planner`, `thing-page-writer`, `action-page-writer`, `front-pages-writer`, `journey-writer`, `reviewer`, `integrator`).
 - Steps: `Way <n> step <m>`.
-- Check ids: `K..`, `F..`, `INV..`, `D..`, `R..`. A retired id is never given to a new check.
+- Check ids: `K..`, `F..`, `INV..`, `D..`, `J..`, `R..`. A retired id is never given to a new check.
 - The `proofs.md` header: `id | proves | setup | action | oracle | status | last run | source`.
 - Planted fault names in `book/scripts/test_checks.py` are plain strings: the check id for `FAULTS`, the quoted text for `EXTRA_FAULTS`, `REPORT_FAULTS` and `PASSES`. A fixed skill-todo line names one of them (`fixed: <fault name>`).
 

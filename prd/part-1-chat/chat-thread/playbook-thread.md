@@ -50,13 +50,13 @@ questions: []
 examples: [chat-thread.playbook-thread.x.one-conversation-for-each-playbook]
 proofs: []
 sources:
-  - fe:clavia/playbooks/playbookChat.ts:8 "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
-  - fe:clavia/chat/chatStore.ts:259 "const id = pbThreadId(pbId)"
-  - fe:clavia/chat/chatStore.ts:260 "if (get().threads.some((t) => t.id === id)) return id"
+  - fe:clavia/playbooks/playbookChat.ts:14 "export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`"
+  - fe:clavia/chat/chatStore.ts:288 "const id = pbThreadId(pb.id)"
+  - fe:clavia/chat/chatStore.ts:289 "if (get().threads.some((t) => t.id === id)) return id"
 ```
 
-#### chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing · A playbook the store does not hold opens nothing
-**If** no playbook in the store has the id asked for, **then the system shall** make no conversation and return nothing, and the screen that asked **shall** stay where it is without saying anything.
+#### chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing · A playbook the store did not hold used to open nothing
+**If** no playbook in the store has the id asked for, **then the system shall** make no conversation and return nothing, and the screen that asked **shall** stay where it is without saying anything. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing
@@ -64,22 +64,23 @@ ears: unwanted
 uses: [chat-thread.f.id]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [chat-thread.playbook-thread.x.a-playbook-the-store-does-not-hold-gets-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:261 "const pb = usePlaybookStore.getState().playbooks.find((p) => p.id === pbId)"
-  - fe:clavia/chat/chatStore.ts:262 "if (!pb) return null"
-  - fe:clavia/artifact/ArtifactPanel.tsx:378 "if (!id) return"
+  - fe:clavia/chat/chatStore.ts:55 "playbookThread: (pb: Playbook) => string"
+  - fe:clavia/chat/chatStore.ts:287 "playbookThread: (pb) => {"
 ```
 
-Nothing is shown when this happens, which makes it the one refusal in the part a person cannot tell
-from a control that did not register their press. It is reachable, because the canvas can be showing
-a playbook read from the live records while the store this action searches is the prototype's seeded
-one — the two halves of that screen reading two different stores is a conflict the canvas page
-carries.
+**This is not what the maker does now.** LB-169 removed the lookup this rule described: the maker
+takes the playbook itself rather than an id to search for, so a conversation can only be asked for
+by a screen already holding the record, and a playbook the store does not hold cannot reach it. The
+silent nothing — the one refusal in the part a person could not tell from a control that did not
+register their press — is gone with it, and the refusal that remains is spoken: a turn whose
+playbook editor is closed says so, on chat-thread.ask's page. The two-stores conflict this rule's
+prose pointed at was resolved by the same change; the canvas page records that.
 
 #### chat-thread.playbook-thread.r.both-halves-of-the-first-exchange-are-written · The opening exchange puts words in the person's own bubble
 **When** the conversation is made, **the system shall** write both halves of its first exchange itself: a message in the person's own bubble asking to work on that playbook, which the person did not send, and a reply counting the playbook's clauses and sections and offering to make a new version.
@@ -96,9 +97,9 @@ questions: []
 examples: [chat-thread.playbook-thread.x.both-halves-of-the-first-exchange-are-written]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:268 "{ role: 'user', text: `Let's work on the ${pb.name || 'untitled'} playbook.` },"
-  - fe:clavia/chat/chatStore.ts:271 "steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`, count: `${pb.clauses.length} clauses` }],"
-  - fe:clavia/playbooks/playbookChat.ts:13 "export function pbSummary(pb: Playbook) {"
+  - fe:clavia/chat/chatStore.ts:295 "{ role: 'user', text: `Let's work on the ${pb.name || 'untitled'} playbook.` },"
+  - fe:clavia/chat/chatStore.ts:298 "steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`"
+  - fe:clavia/playbooks/playbookChat.ts:25 "export function pbSummary(pb: Playbook) {"
 ```
 
 Three of this part's six conversation shapes do this, and it is the same cost each time: a turn
@@ -164,7 +165,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.playbook-thread~chat-turn.s.running | chat-turn.s.running | keep | nothing is interrupted and nothing is started: a reply running elsewhere goes on, and if this playbook's conversation already exists with a reply running in it, that reply is left exactly as it was and the conversation is handed back as it stands | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read | today | fe:clavia/chat/chatStore.ts:260 "if (get().threads.some((t) => t.id === id)) return id" |
+| chat-thread.playbook-thread~chat-turn.s.running | chat-turn.s.running | keep | nothing is interrupted and nothing is started: a reply running elsewhere goes on, and if this playbook's conversation already exists with a reply running in it, that reply is left exactly as it was and the conversation is handed back as it stands | n/a: the existing conversation is returned before anything is written, and no turn of any conversation is read | today | fe:clavia/chat/chatStore.ts:289 "if (get().threads.some((t) => t.id === id)) return id" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

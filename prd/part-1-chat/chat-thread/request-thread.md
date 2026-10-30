@@ -19,12 +19,12 @@ old_ids: []
 
 **This is not what Submit with AI does now.** Since LB-99, the Submit with AI control opens the
 real Clavia Intake agent at `/assistant`
-(`fe:clavia/intake/IntakeListScreen.tsx:251 "k === 'ai' ? navigate('/assistant')"`), under
+(`fe:clavia/intake/IntakeListScreen.tsx:272 "k === 'ai' ? navigate('/assistant')"`), under
 [dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
 The maker this page describes is still in the code, whole and uncalled
-(`fe:clavia/chat/chatStore.ts:235 "requestThread: () => {"`) — no screen, hook or store reaches it
+(`fe:clavia/chat/chatStore.ts:264 "requestThread: () => {"`) — no screen, hook or store reaches it
 anywhere in the frontend source, and the comment above the old control says why it was left
-(`fe:clavia/intake/IntakeListScreen.tsx:246 "It used to open a /chat thread whose request turn was a simulation"`).
+(`fe:clavia/intake/IntakeListScreen.tsx:267 "It used to open a /chat thread whose request turn was a simulation"`).
 This page is kept at `status: removed` as the record of what the simulated flow did, because a page
 that leaves the book outright marks its change note half-applied for ever; the fuller working notes
 are in `prd-work/notes/unreached-submit-with-ai-thread.md`, to be picked up the day a caller lands.
@@ -63,8 +63,8 @@ questions: []
 examples: [chat-thread.request-thread.x.the-draft-comes-first-and-names-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:236 "const draftId = useDraftStore.getState().create()"
-  - fe:clavia/chat/chatStore.ts:237 "const id = `rq-ses-${draftId}`"
+  - fe:clavia/chat/chatStore.ts:265 "const draftId = useDraftStore.getState().create()"
+  - fe:clavia/chat/chatStore.ts:266 "const id = `rq-ses-${draftId}`"
   - fe:clavia/intake/draftStore.ts:27 "const id = `request-draft-${Date.now().toString(36)}${++n}`"
 ```
 
@@ -89,10 +89,10 @@ questions: []
 examples: [chat-thread.request-thread.x.it-opens-with-a-written-greeting-and-runs-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:246 "text: 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.',"
-  - fe:clavia/chat/chatStore.ts:247 "suggest: STARTS,"
+  - fe:clavia/chat/chatStore.ts:275 "text: 'Tell me what you need from legal, in your own words. I will look up the counterparty and the deal, ask for anything that is missing, and build the request beside this chat before anything is sent.',"
+  - fe:clavia/chat/chatStore.ts:276 "suggest: STARTS,"
   - fe:clavia/intake/requestDraft.ts:21 "export const STARTS = ["
-  - fe:clavia/chat/chatStore.ts:240 "title: 'New request',"
+  - fe:clavia/chat/chatStore.ts:269 "title: 'New request',"
 ```
 
 The conversation is called New request until the intake flow works out a title for the draft and

@@ -151,6 +151,12 @@ function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLEle
     <div className="cv-app menu ver-menu" role="dialog" aria-label="Version history" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
       <div className="ver-head">Version history</div>
       <div className="ver-list">
+        {/* A PLAYBOOK THAT HAS NEVER BEEN PUBLISHED HAS NO VERSIONS, and every playbook made
+            through New Playbook starts that way — so this was an empty box on the first
+            playbook anyone creates. It says what is true instead, and what to do about it. */}
+        {versions.length === 0 && (
+          <p className="ver-none">No versions yet. Publishing this playbook takes the first one.</p>
+        )}
         {versions
           .map((v, i) => (
             <button
@@ -372,10 +378,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     close()
     if (open.fromList) navigate('/playbooks')
   }
-  // the conversation it is edited in, with the playbook docked beside it
+  // the conversation it is edited in, with the playbook docked beside it — the
+  // editor goes along, because the turn writes through this panel's save path
   const editWithChat = () => {
-    const id = playbookThread(pb.id)
-    if (!id) return
+    const id = playbookThread(pb)
     const route = `/chat/${id}`
     navigate(route)
     openPlaybook(pb.id, { route })

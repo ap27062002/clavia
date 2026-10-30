@@ -40,6 +40,8 @@ KINDS = "part-1-work/kinds-task-events.md"
 REMINDED = "| Reminder sent | built | n/a: a history row calls nothing | n/a: it names its task only | no | n/a: a history row is not a trigger |"
 DEC_PATH = "decisions/dec.2026-01-15.reminder-once.md"
 ARCHIVE_TOUCHES = "touches: [task.l.project, label.l.scope-project]"
+J = "journeys.md"
+NO_JOURNEYS = ("DELETE:" + J, None, None)        # remove journeys.md: an old book with no journeys page
 
 # check id -> list of (file in the book, or "INVENTORY", old text, new text)
 FAULTS = {
@@ -88,6 +90,16 @@ FAULTS = {
     "K36": [("answers/project-archive.md", "**keep**", "**block**")],
     "K44": [(T + "remind.md", "started_from: [send-reminders]", "started_from: [send-reminders, timer.ghost-run]")],
     "K45": [(T + "remind.md", "old_ids: []", "old_ids: [task.complete]")],
+    "J1": [(J, "| 4 | label.delete |", "| 4 | label.archive |")],
+    "J2": [(J, "| lead-in; build for task.remind | P1 shows on the project list as active |",
+            "| lead-in; build for task.remind | - |")],
+    "J3": [(J, "| 7 | task.remind |", "| 7 | task.complete |")],
+    "J4": [(T + "remind.md", "started_from: [send-reminders]\n", "started_from: [send-reminders]\nstarted_by: [project.create]\n")],
+    "J5": [(L + "delete.md", "reads: [task]\n", "reads: [task]\nundoes: label.restore\n")],
+    "J6": [(T + "remind.md", "reads: [project]", "reads: [project, folder]")],
+    "J7": [(J, "| 4 | label.delete |", "| 4 | task.complete |")],
+    "J8": [(T + "complete.md", "verb: domain", "verb: read"), (J, "| 3 | task.complete |", "| 3 | task.create |")],
+    "J9": [(J, "| 3 | task.complete |", "| 3 | task.create |")],
     "INV1": [(T + "remind.md", "started_from: [send-reminders]", "started_from: [ghost-job]")],
     "INV2": [("INVENTORY", "actions", {"id": "label.rename", "thing": "label", "verb": "update",
                                        "started_from": [{"kind": "screen", "ref": "screen.label-admin.rename", "source": "x:1 \"y\""}]})],
@@ -258,6 +270,11 @@ IB_TASK = "| task.complete.k.input-while-busy | input-while-busy | n/a: Mark don
 IB_ARCHIVE = "| project.archive.k.input-while-busy | input-while-busy | n/a: Archive turns off until the call ends |\n"
 
 EXTRA_FAULTS = [
+    ("J1", "a journey step names an action page that is removed",
+     [(T + "complete.md", "status: draft\nold_ids", "status: removed\nold_ids")]),
+    ("J2", "a journey step has no wait cell",
+     [(J, "| Ana has one reminder email for T1 | up to 5 minutes after Friday 09:00; look again every minute |",
+       "| Ana has one reminder email for T1 | |")]),
     ("F2", "a history row copies a personal field and the decision allowing it was an agent's own choice",
      DEC_BY_AGENT),
 
@@ -391,6 +408,10 @@ EXTRA_FAULTS = [
 
 # report checks that must list a planted case: (check id, what is planted, faults). The clean book lists none.
 REPORT_FAULTS = [
+    ("R35", "an action page with no reads key", [(T + "remind.md", "reads: [project]\n", "")]),
+    ("R36", "an important reader whose inputs are all changes",
+     [(L + "delete.md", "reads: [task]\n", "reads: []\nstarted_by: [project.archive, task.remind]\n")]),
+    ("R37", "a book with no journeys page", [NO_JOURNEYS]),
     ("R02", "a quote in prose sits on another line of its file",
      [("part-0-front/overview.md", "## What it is not", 'The code says so: app:server/labels.py:1 "deleted".\n\n## What it is not')]),
     ("R15", "a renamed rule: a link row on another page still names its old id", RENAME),
@@ -462,8 +483,9 @@ PASSES = [
      [NO_REMIND_START, ("INVENTORY-SET", "actions", ("task.complete", "automation", "send-reminders"))], []),
     ("inventory kind values with underscores match dashed kind ids",
      [("INVENTORY", "kinds", {"list": "task_event", "value": "done", "source": "x:1 \"y\""})], ["R11"]),
+    # journeys.md goes too: its steps run task.remind, and a step that names a removed page fails J1
     ("a removed action page that nothing starts (K13 skips it)",
-     [NO_REMIND_START, (T + "remind.md", "status: draft\nold_ids", "status: removed\nold_ids")], []),
+     [NO_REMIND_START, (T + "remind.md", "status: draft\nold_ids", "status: removed\nold_ids"), NO_JOURNEYS], []),
     ("a rule with status removed that no live row names",
      [(T + "remind.md", "status: unknown\ndecision: none", "status: removed\ndecision: none")], []),
     ("a renamed rule: a link row on another page still names its old id (R15 lists it)", RENAME, []),
@@ -473,6 +495,8 @@ PASSES = [
        "reason: daily emails were seen as noise in the first trial; see understanding-reminders.md")], []),
     ("a history row names a decision beside its copied fields",
      [(T + "00-about.md", "| task.f.title | yes: the row keeps", "| task.f.title (dec.2026-01-15.reminder-once) | yes: the row keeps")], []),
+    ("a book with no journeys page: J1 to J4 find nothing, so an old book does not fail (R37 lists it)",
+     [NO_JOURNEYS], []),
     ("a delegated decision names the step that picked it",
      [(DEC, "decided_by: product owner\n", "decided_by: product owner (delegated in chat 2026-01-15); step: recommended\n")], ["R19"]),
     ("options split on ' | ' when an option holds ';', and a note in brackets does not split",
@@ -624,6 +648,9 @@ def apply(cid, book, inv, faults):
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, where[5:]), "w") as f:
                 f.write(old)
+            continue
+        if where.startswith("DELETE:"):
+            os.remove(os.path.join(book, where[7:]))
             continue
         if where.startswith("NEW:"):
             os.makedirs(os.path.dirname(os.path.join(book, where[4:])), exist_ok=True)

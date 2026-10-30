@@ -13,8 +13,8 @@ status: draft
 The closed list of things the canvas can show. The value is kept on the open canvas in
 `open.kind` (`fe:clavia/artifact/artifactStore.ts:8 "kind: 'playbook' \| 'request'"`), and exactly
 one thing reads it: the panel, which switches on it and draws one of two components
-(`fe:clavia/artifact/ArtifactPanel.tsx:686 "open?.kind === 'playbook'"`,
-`fe:clavia/artifact/ArtifactPanel.tsx:687 "open?.kind === 'request'"`). There is no third branch and
+(`fe:clavia/artifact/ArtifactPanel.tsx:692 "open?.kind === 'playbook'"`,
+`fe:clavia/artifact/ArtifactPanel.tsx:693 "open?.kind === 'request'"`). There is no third branch and
 no default, so a value outside the list would leave the canvas open and empty. The list is closed by
 the type that declares it; nothing reads it from a record, because nothing stores the canvas at all
 (canvas.r.nothing-stores-it).
@@ -27,7 +27,7 @@ list, a request never is.
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
 | kind.canvas.playbook | `playbook` | Playbook | built | canvas.open-playbook | canvas.l.playbook | yes | n/a: a canvas kind is not a trigger and listens to nothing | fe:clavia/artifact/artifactStore.ts:46 "kind: 'playbook', id, vi: null, route" · fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause" |
-| kind.canvas.request | `request` | Request | built | canvas.open-request | canvas.l.request-draft | no | n/a: a canvas kind is not a trigger and listens to nothing | fe:clavia/artifact/artifactStore.ts:47 "kind: 'request', id, vi: null, route" · fe:clavia/artifact/ArtifactPanel.tsx:687 "<RequestPanel draftId={open.id} />" |
+| kind.canvas.request | `request` | Request | built | canvas.open-request | canvas.l.request-draft | no | n/a: a canvas kind is not a trigger and listens to nothing | fe:clavia/artifact/artifactStore.ts:47 "kind: 'request', id, vi: null, route" · fe:clavia/artifact/ArtifactPanel.tsx:693 "<RequestPanel draftId={open.id} />" |
 
 **Why one of the two reaches outside the app and the other does not.** A playbook canvas is read
 live: the panel asks the server for the playbook, writes every clause edit back to the stored clause
@@ -41,7 +41,7 @@ one control on it that does reach outside, Submit, is part-4-requests' with its 
 **Two values here, five on the card that opens one.** A bot turn's artifact card declares five kinds
 — `fe:clavia/chat/types.ts:55 "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'"` —
 and this list has a value for two of them. A card whose kind is `template` or `contract` navigates to
-that thing's own page instead (`fe:clavia/chat/ThreadScreen.tsx:103 "else navigate(a.href)"`), which
+that thing's own page instead (`fe:clavia/chat/ThreadScreen.tsx:104 "else navigate(a.href)"`), which
 closes whatever canvas was open; `doc` is declared on the card and produced nowhere in the app. The
 two lists are read from two separate declarations and neither knows about the other. That is written
 once, as canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card on the canvas's own page, with the

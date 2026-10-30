@@ -48,13 +48,13 @@ request's own columns is on
 automation declares twenty field names in its own input description
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:269 "removed (true deletes the request, false undoes it)"`),
 and the wrapper the screens call now declares all twenty
-(`fe:data/intakeActions.ts:245 "export type LegalField ="`). When this page was first written the
+(`fe:data/intakeActions.ts:258 "export type LegalField ="`). When this page was first written the
 wrapper declared eleven of the twenty and an Intake control reached exactly two, the status and the
 owner. LB-125 changed that: the Details fields were made editable, and a control now reaches eight —
 the status, the owner, who follows, the kind of work, whose paper it starts from, the due date,
 whether it is urgent, and the side waited on
-(`fe:clavia/intake/common.tsx:324 "export function useEditField()"`,
-`fe:data/intakeRecords.ts:950 "export type DetailEdit = {"`). Twelve of the twenty still reach no
+(`fe:clavia/intake/common.tsx:325 "export function useEditField()"`,
+`fe:data/intakeRecords.ts:989 "export type DetailEdit = {"`). Twelve of the twenty still reach no
 screen, among them the title, the governing law, the obligations, the main document and the deleted
 flag; the deleted flag is reached by nothing on purpose, which is
 legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps. Two columns a reader may look
@@ -87,7 +87,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:269 "removed (true deletes the request, false undoes it)"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "default: errors << 'field ' + field + ' cannot be changed here'"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "List TYPES = ['NDA','Contract review','Drafting','Advice','Termination','Privacy','Signature']"
-  - fe:data/intakeActions.ts:245 "export type LegalField ="
+  - fe:data/intakeActions.ts:258 "export type LegalField ="
 ```
 
 **One of the twenty is missing in a way that matters: the ladder.** The run can set the kind of work
@@ -214,7 +214,7 @@ The mapping is not one to one in either direction. Three different rungs — dra
 researching — all map to the same status, and a status with no rung on the request's own ladder leaves
 the stage where it was. A rung number is also taken only as a number: a numeric string is read as
 minus one and refused, which the wrapper's own comment says costs a five hundred
-(`fe:data/intakeActions.ts:283 "value as int : -1"`).
+(`fe:data/intakeActions.ts:285 "value as int : -1"`).
 
 **The side waited on used to be two surprises and is now neither.** This page carried a rule of its
 own saying that a move into Waiting overwrote whatever side was named with the requester, and that a
@@ -428,7 +428,7 @@ caller may send `expected`, the status, rung or follower list it saw, and a stor
 longer that is refused with words naming what it has become
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the status moved under you: it is now "`);
 the status menu and the Follow button both send it
-(`fe:clavia/intake/common.tsx:204 "expected: r.legal_status,"`). And whether or not a caller sends it,
+(`fe:clavia/intake/common.tsx:205 "expected: r.legal_status,"`). And whether or not a caller sends it,
 the run reads the request again just before the write and refuses when the status, the rung, the side
 waited on or the followers moved in between
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:766 "Refuse when the request moved since it was first read"`).
@@ -489,8 +489,8 @@ sources:
 
 **The warning is built, and it is the screen's rather than the run's.** The status menu works out
 whether the item chosen would send the request back and asks first when it would
-(`fe:clavia/intake/common.tsx:470 "if (movesBack(r, k)) setBack(k)"`,
-`fe:data/intakeRecords.ts:754 "export function movesBack("`), so nothing is written until the person
+(`fe:clavia/intake/common.tsx:560 "if (movesBack(r, k)) setBack(k)"`,
+`fe:data/intakeRecords.ts:769 "export function movesBack("`), so nothing is written until the person
 goes on. The run itself still allows a backwards move without comment, because it holds no order for
 its statuses; that is the right division, since a warning is something a person sees and an
 automation called from the agent has nobody to warn. What the menu asks about is a move to New from
@@ -618,7 +618,7 @@ nothing in the book to settle it.
 **What the deployed layer does, which is not the delete story over again.** On delete the code
 offers an undo the ruling takes away. On a status change it offers none: the one place a status move
 is made shows a message that says only where the request has gone, with no action beside it
-(`fe:clavia/intake/common.tsx:207 "labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()"`),
+(`fe:clavia/intake/common.tsx:208 "labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()"`),
 and the run itself has nothing to reverse either, because a thread line is written once
 (legal-activity.r.written-once). The Undo the spec's E-43 calls working is the prototype's
 (`proto:src/modules-work.js:1192 "{ label: 'Undo', run: () => { r.status = was; (r.activity || []).pop()"`),
@@ -650,7 +650,7 @@ the status that was asked for
 and a rung move on a Done request is refused with it. On the screens, LB-100 took the Reopen item off
 the row menu — a closed row's menu now offers Open and nothing else — and the status button of a
 finished request does not open its menu at all
-(`fe:clavia/intake/common.tsx:480 "disabled={isPending || done}"`). The retired page's sibling ruling
+(`fe:clavia/intake/common.tsx:570 "disabled={isPending || done}"`). The retired page's sibling ruling
 about clearing a finish time has no successor and needs none: this record has no finish-time column
 for a reopening to leave stale, so the dead branch that ruling was about does not exist here.
 
@@ -671,7 +671,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "a soft delete the list stops showing; false is the toast's Undo"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "act(rm ? 'deleted this request' : 'restored this request', 'event')"
-  - fe:data/intakeActions.ts:854 "Deliberately NOT `updateField({ field: 'removed' })`"
+  - fe:data/intakeActions.ts:856 "Deliberately NOT `updateField({ field: 'removed' })`"
 ```
 
 **This page used to say the flag was Delete and that the code was the gap, and both halves have
@@ -718,7 +718,7 @@ call that moves a request into Done from any other status
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "becameDone = true"`), and on
 such a call it hands the request to `Legal Intake | Mask at completion`, which is deployed. The move
 is kept whether or not the masking works, and the screen is told when it failed so it can say so
-(`fe:clavia/intake/common.tsx:209 "if (result.maskError) toast.warning(result.maskError)"`). So LB-95
+(`fe:clavia/intake/common.tsx:210 "if (result.maskError) toast.warning(result.maskError)"`). So LB-95
 built a masking step for an earlier decision — dec.2026-10-29.kept-for-ever-and-only-free-text-masked
 — which the PM reversed the same day in favour of making the access rules real instead.
 
@@ -747,8 +747,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "someone on the legal team the tenant has no user for yet"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Clavia stops working it alone"
-  - fe:clavia/intake/common.tsx:541 "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx:1268 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - fe:clavia/intake/common.tsx:631 "export function useAssign()"
+  - fe:clavia/intake/RequestPage.tsx:1520 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 Most of the seeded team has no platform user yet, so the name-only form is the common one rather than
@@ -773,8 +773,8 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "set('followers', f); act('changed who follows this', 'field')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the followers changed under you since the page was read"
-  - fe:clavia/intake/common.tsx:263 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:264 "expected: r.followers ?? [],"
+  - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
+  - fe:clavia/intake/common.tsx:265 "expected: r.followers ?? [],"
 ```
 
 Replacing the list whole is what makes the stale-write refusal matter here rather than being a
@@ -802,7 +802,7 @@ sources:
 
 The handle written is the member row's own platform user handle rather than the session's, and it is
 the same accessor the Following view narrows on
-(`fe:clavia/intake/common.tsx:230 "the same accessor the Following view filters on, so"`),
+(`fe:clavia/intake/common.tsx:231 "the same accessor the Following view filters on, so"`),
 so the button and the view cannot disagree about whether somebody is following. A person with no
 member row, or a member row with no platform user handle, is told so rather than written as an empty
 string.

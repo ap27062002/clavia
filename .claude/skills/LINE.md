@@ -23,6 +23,7 @@ The line needs a book. write-prd makes it, in one of these ways:
 - a new app from a text request, or from Figma frames (`<plugin>/skills/write-prd/readers/frames/read.py`): the PM team is the reference. Their answers are quoted as `pm:answers.md:<line> "<words>"`.
 
 The book step ends only when `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --done` exits 0. No slice starts before that.
+The book also holds `journeys.md`: long user stories that write-prd's journey writer writes by hand, for testers to run end to end.
 The floor decision (the slug in `reference.floor_decision`) names the reference with `reference: [<aliases>]`, using the aliases in `reference.aliases`. A new app uses `reference: [pm]`.
 
 ## One way in for bugs and features

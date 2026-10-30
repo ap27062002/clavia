@@ -59,9 +59,9 @@ questions: []
 examples: [chat-thread.ask.x.appends-and-runs]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:232 "append(threadId, { role: 'user', text })"
-  - fe:clavia/chat/chatStore.ts:233 "run(threadId, text)"
-  - fe:clavia/chat/chatStore.ts:185 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }"
+  - fe:clavia/chat/chatStore.ts:261 "append(threadId, { role: 'user', text })"
+  - fe:clavia/chat/chatStore.ts:262 "run(threadId, text)"
+  - fe:clavia/chat/chatStore.ts:214 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }"
 ```
 
 #### chat-thread.ask.r.dispatch-is-by-prefix · Which flow answers is decided by the first letters of the handle
@@ -79,23 +79,23 @@ questions: []
 examples: [chat-thread.ask.x.dispatch-is-by-prefix]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:188 "const pbId = pbIdOfThread(threadId)"
-  - fe:clavia/chat/chatStore.ts:190 "const draftId = draftIdOfThread(threadId)"
-  - fe:clavia/playbooks/playbookChat.ts:9 "export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)"
+  - fe:clavia/chat/chatStore.ts:217 "const pbId = pbIdOfThread(threadId)"
+  - fe:clavia/chat/chatStore.ts:219 "const draftId = draftIdOfThread(threadId)"
+  - fe:clavia/playbooks/playbookChat.ts:15 "export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)"
   - fe:clavia/intake/draftStore.ts:41 "export const draftIdOfThread = (threadId: string) => (threadId.startsWith('rq-ses-') ? threadId.slice(7) : null)"
 ```
 
 **The test is a string, in three places, and nobody chose it as a design.** Each of the two prefix
 tests is one line in the helper beside the flow it belongs to, and the request conversation's
 prefix is tested a third time, on its own, by the screen that puts the request in the canvas
-(`fe:clavia/chat/ThreadScreen.tsx:318 "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
+(`fe:clavia/chat/ThreadScreen.tsx:320 "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
 Two of those three cut seven characters off the front by a written number rather than by the length
 of the prefix, so a prefix could not be renamed without finding all three. Both the prefix and the
 number of characters are the kind of thing a reader would expect to find declared once, and they
 are not declared anywhere.
 
-#### chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever · A playbook conversation whose playbook is gone leaves the reply spinning
-**If** a turn runs in a playbook conversation and no playbook in the store has that id, **then the system shall** abandon the turn after the empty reply has already been added — leaving a reply marked as running with no step, no answer and no timer that will ever land, and no message to say so.
+#### chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever · A playbook turn whose editor is closed says so
+**If** a turn runs in a playbook conversation and there is no live playbook editor to write through, **then the system shall** land the reply with a message saying the playbook is closed, so the turn ends spoken rather than spinning.
 
 ```rule
 id: chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever
@@ -109,18 +109,18 @@ questions: []
 examples: [chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:186 "set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, messages: [...x.messages, thinking] } : x)) }))"
-  - fe:clavia/chat/chatStore.ts:58 "const pb = usePlaybookStore.getState().playbooks.find((p) => p.id === pbId)"
-  - fe:clavia/chat/chatStore.ts:59 "if (!pb) return"
+  - fe:clavia/chat/chatStore.ts:82 "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"
+  - fe:clavia/chat/chatStore.ts:80 "const editor = livePlaybookEditor(pbKey)"
 ```
 
-**The order is what makes this a trap rather than a refusal.** The empty reply is added before the
-flow is chosen, so by the time the playbook flow discovers it has no playbook the conversation
-already shows a turn in progress. Nothing clears it: the flag is only ever cleared by a timer that
-this path never sets. And because the box refuses a typed message while any reply in the
-conversation is running (chat-thread.ask.r.one-typed-message-at-a-time), that conversation becomes
-unusable by typing from then on — the only way to send anything else into it is a suggestion under
-an earlier reply.
+**The id names the trap this rule replaced, and the trap is fixed.** Before LB-169 the empty reply
+was added before the flow discovered it had no playbook, and nothing ever cleared it — a reply
+marked running for ever, in a conversation the composer then refused to type into
+(chat-thread.ask.r.one-typed-message-at-a-time). LB-169 rewired the turn to write through the live
+playbook editor, and the no-editor branch now lands a spoken refusal in the same tick-chain as every
+other reply, clearing the running flag. The code's own comment says the intent: "nothing to write
+to, so say that rather than go quiet" (`fe:clavia/chat/chatStore.ts:81`). The findings row
+`f.chat-playbook-turn-can-leave-a-reply-running-for-ever` is retired with it.
 
 #### chat-thread.ask.r.a-project-or-template-conversation-has-no-flow · A project's chat and a template's draft look like flows and are not
 **When** a turn runs in a conversation opened from a project or from a template, **the system shall** answer it with the written planner, which reads nothing of that project and nothing of that template — because only two prefixes are tested, and neither of those two conversations carries one of them.
@@ -137,7 +137,7 @@ questions: []
 examples: [chat-thread.ask.x.a-project-or-template-conversation-has-no-flow]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:193 "const turn = planTurn(prompt)"
+  - fe:clavia/chat/chatStore.ts:222 "const turn = planTurn(prompt)"
   - fe:clavia/projects/ProjectPage.tsx:45 "id: `proj-ses-${p.id}-${c.id}`,"
   - fe:clavia/templates/TemplatePage.tsx:265 "id: `tpl-ses-${pbUid('draft')}`,"
 ```
@@ -243,8 +243,8 @@ questions: []
 examples: [chat-thread.ask.x.one-typed-message-at-a-time]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:342 "const busy = thread.messages.some((m)"
-  - fe:clavia/chat/ThreadScreen.tsx:418 "toast('Clavia is still answering — send that once it lands.')"
+  - fe:clavia/chat/ThreadScreen.tsx:351 "const busy = thread.messages.some((m)"
+  - fe:clavia/chat/ThreadScreen.tsx:427 "toast('Clavia is still answering — send that once it lands.')"
   - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
 ```
 
@@ -263,9 +263,9 @@ questions: []
 examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:321 "const onAsk = (t: string) => {"
-  - fe:clavia/chat/ThreadScreen.tsx:324 "if (thread) ask(thread.id, t)"
-  - fe:clavia/chat/ThreadScreen.tsx:187 "{m.suggest?.length && !suggestUsed ? ("
+  - fe:clavia/chat/ThreadScreen.tsx:330 "const onAsk = (t: string) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:333 "if (thread) ask(thread.id, t)"
+  - fe:clavia/chat/ThreadScreen.tsx:188 "{m.suggest?.length && !suggestUsed ? ("
 ```
 
 Suggestions are not cleared from older replies when a newer turn starts: each reply keeps its own
@@ -290,10 +290,10 @@ questions: []
 examples: [chat-thread.ask.x.the-pace-is-a-display-decision]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:19 "the pace is a design decision: a run you cannot read is not a trace. */"
-  - fe:clavia/chat/chatStore.ts:21 "lead: 1400, // before the first call goes out"
-  - fe:clavia/chat/chatStore.ts:195 "turn.steps.forEach((step, i) => {"
-  - fe:clavia/chat/chatStore.ts:204 "at += PACE.answer"
+  - fe:clavia/chat/chatStore.ts:31 "the pace is a design decision: a run you cannot read is not a trace. */"
+  - fe:clavia/chat/chatStore.ts:33 "lead: 1400, // before the first call goes out"
+  - fe:clavia/chat/chatStore.ts:224 "turn.steps.forEach((step, i) => {"
+  - fe:clavia/chat/chatStore.ts:233 "at += PACE.answer"
 ```
 
 The waits are 1400, 2800 and 1500 milliseconds per step and 1200 before the answer, so a reply with
@@ -451,9 +451,9 @@ questions: []
 examples: [chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:322 "const open = /^open (rq-\d+)$/i.exec(t.trim())"
-  - fe:clavia/chat/ThreadScreen.tsx:323 "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
-  - fe:clavia/chat/chatStore.ts:116 "Submitted. **${id}** is with legal now"
+  - fe:clavia/chat/ThreadScreen.tsx:331 "const open = /^open (rq-\d+)$/i.exec(t.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:332 "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
+  - fe:clavia/chat/chatStore.ts:145 "Submitted. **${id}** is with legal now"
 ```
 
 The test is on the words of the suggestion and not on what produced it, so it is the one place in
@@ -476,8 +476,8 @@ questions: []
 examples: [chat-thread.ask.x.the-intake-flow-renames-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:177 "if (d.title) set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, title: d.title! } : x)) }))"
-  - fe:clavia/chat/chatStore.ts:240 "title: 'New request',"
+  - fe:clavia/chat/chatStore.ts:206 "if (d.title) set((s) => ({ threads: s.threads.map((x) => (x.id === threadId ? { ...x, title: d.title! } : x)) }))"
+  - fe:clavia/chat/chatStore.ts:269 "title: 'New request',"
 ```
 
 ## 3. Examples

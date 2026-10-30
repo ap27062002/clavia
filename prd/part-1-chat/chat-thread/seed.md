@@ -47,9 +47,9 @@ questions: []
 examples: [chat-thread.seed.x.takes-what-it-is-given]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:254 "seed: (thread) => {"
-  - fe:clavia/chat/chatStore.ts:255 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
-  - fe:clavia/chat/chatStore.ts:256 "return thread.id"
+  - fe:clavia/chat/chatStore.ts:283 "seed: (thread) => {"
+  - fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
+  - fe:clavia/chat/chatStore.ts:285 "return thread.id"
 ```
 
 Both opening exchanges are written by the screen that hands them over, and both put words in the
@@ -74,7 +74,7 @@ questions: []
 examples: [chat-thread.seed.x.a-handle-already-in-the-list-is-left-alone]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:255 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
+  - fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
   - fe:clavia/projects/ProjectPage.tsx:45 "id: `proj-ses-${p.id}-${c.id}`,"
 ```
 
@@ -162,7 +162,7 @@ no draft id, so neither chat-thread.l.playbook nor chat-thread.l.draft has anyth
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.seed~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation is untouched, and the conversation taken in has no reply running in it: every turn it arrives with is already finished, and this action starts none | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn | today | fe:clavia/chat/chatStore.ts:255 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))" |
+| chat-thread.seed~chat-turn.s.running | chat-turn.s.running | keep | a reply running in any other conversation is untouched, and the conversation taken in has no reply running in it: every turn it arrives with is already finished, and this action starts none | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn | today | fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

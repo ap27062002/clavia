@@ -17,6 +17,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   documentVersionsOf,
+  stagePath,
   fromLegalStatus,
   legalStatusesFor,
   parseJsonColumn,
@@ -38,6 +39,16 @@ import {
   writeRequestDetails,
   LEGAL_OPEN_STATUSES,
   type MemberIndex,
+  memberFor,
+  counterpartyEdit,
+  counterpartyNameEdit,
+  dealEdit,
+  dealNameEdit,
+  dealOwnerEdit,
+  expectedCloseEdit,
+  governingLawEdit,
+  proposedInEdit,
+  DEAL_STAGE_LABEL,
 } from '@/data/intakeRecords'
 
 describe('parseJsonColumn', () => {
@@ -504,5 +515,133 @@ describe('documentVersionsOf', () => {
   it('leaves the text empty for a version whose text lives in its doc', () => {
     const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }], index)
     expect(v.content).toBeUndefined()
+  })
+})
+
+describe('stagePath (feat.intake-requester-view.scope.progress-tracker)', () => {
+  it("draws the request's own path", () => {
+    expect(stagePath('draft')).toEqual(['Intake', 'Drafting', 'Negotiation', 'Signing', 'Signed'])
+    expect(stagePath('advice')).toEqual(['Intake', 'Research', 'Answered'])
+  })
+
+  it('falls back to the drafting path when the request names none or an unknown one', () => {
+    expect(stagePath(undefined)).toEqual(stagePath('draft'))
+    expect(stagePath('nope')).toEqual(stagePath('draft'))
+  })
+})
+
+// Who a stored person resolves to (LB-137).
+//
+// The bug this guards is specific and was live: `legal_request.submitter.userId` holds the id
+// of whoever's session wrote the row, not the person who asked, so twenty seeded requests all
+// claimed the same submitter while naming twenty different people. An id normally beats a
+// name and still does — the override fires only on a contradiction both halves can be checked
+// against.
+describe('memberFor', () => {
+  const members = [
+    { id: 'sujal-aggarwal', full_name: 'Sujal Aggarwal', email: 'sujal@lumen.io', platform_user_id: '109625' },
+    { id: 'priya-shah', full_name: 'Priya Shah', email: 'priya.shah@lumen.io', platform_user_id: '' },
+    { id: 'vinay-khatri', full_name: 'Vinay Khatri', email: 'vinay@lumen.io', platform_user_id: '106758' },
+  ] as unknown as Parameters<typeof memberFor>[0]['members']
+  const index = { members }
+
+  it('prefers the NAME when the id resolves to somebody else', () => {
+    // the live shape: the seeder's id, the real person's name
+    const m = memberFor(index, { userId: '109625', name: 'Priya Shah', email: 'priya.shah@example.com' })
+    expect(m?.id).toBe('priya-shah')
+  })
+
+  it('still uses the id when the name agrees with it', () => {
+    const m = memberFor(index, { userId: '106758', name: 'Vinay Khatri' })
+    expect(m?.id).toBe('vinay-khatri')
+  })
+
+  it('still uses the id when no name is stored at all', () => {
+    expect(memberFor(index, { userId: '109625' })?.id).toBe('sujal-aggarwal')
+  })
+
+  it('leaves the id standing when the name matches nobody', () => {
+    // an unrecognised name must never turn a resolved person into nobody
+    const m = memberFor(index, { userId: '109625', name: 'Someone Not In The Team' })
+    expect(m?.id).toBe('sujal-aggarwal')
+  })
+
+  it('falls through to email, then name, when the id matches nobody', () => {
+    expect(memberFor(index, { userId: '999999', email: 'priya.shah@lumen.io' })?.id).toBe('priya-shah')
+    expect(memberFor(index, { userId: '999999', name: 'Priya Shah' })?.id).toBe('priya-shah')
+  })
+
+  it('is undefined for nobody, rather than guessing', () => {
+    expect(memberFor(index, undefined)).toBeUndefined()
+    expect(memberFor(index, { userId: '999999', name: 'Nobody At All' })).toBeUndefined()
+  })
+
+  it('ignores an empty platform_user_id rather than matching it', () => {
+    // `priya-shah` carries '', and an id of '' must not match everybody who lacks one
+    expect(memberFor(index, { userId: '' })).toBeUndefined()
+  })
+})
+
+// The counterparty and deal edit builders (LB-135).
+//
+// The bug these guard against is not a crash. Every one of these writes a key into a stored
+// object, and the object's keys are camelCase while the row a screen reads is snake_case —
+// the adapter renames them. Sending `company_type` instead of `kind` is accepted by the
+// automation, writes a second ignored key beside the real one, and LOOKS like it worked. So
+// each test asserts the stored key by name.
+describe('counterparty and deal edits', () => {
+  it('writes the STORED key, not the adapted one', () => {
+    expect(counterpartyEdit({ kind: 'Ltd' }, 'x').value).toEqual({ kind: 'Ltd' })
+    expect(counterpartyEdit({ registeredIn: 'England' }, 'x').value).toEqual({ registeredIn: 'England' })
+    expect(counterpartyEdit({ number: '09876543' }, 'x').value).toEqual({ number: '09876543' })
+    expect(counterpartyEdit({ address: '1 Fetter Lane' }, 'x').value).toEqual({ address: '1 Fetter Lane' })
+    // not company_type, not registered_in, not registration_no, not registered_office
+    for (const e of [counterpartyEdit({ kind: 'Ltd' }, 'x')]) {
+      expect(Object.keys(e.value as object)).not.toContain('company_type')
+    }
+  })
+
+  it('sends ONE key, so a merge cannot drop what it did not read', () => {
+    // the automation merges `asMap(pr.counterparty) + asMap(value)`, so a patch of one key is
+    // the whole point — a read-modify-write here would race the CRM sync
+    expect(Object.keys(counterpartyEdit({ kind: 'Ltd' }, 'x').value as object)).toHaveLength(1)
+    expect(Object.keys(dealEdit({ stage: 'Pilot' }, 'x').value as object)).toHaveLength(1)
+  })
+
+  it('names the right field on the automation', () => {
+    expect(counterpartyNameEdit('Acme').field).toBe('counterpartyName')
+    expect(governingLawEdit('English law').field).toBe('governingLaw')
+    expect(proposedInEdit('their_paper').field).toBe('proposedIn')
+    expect(dealNameEdit('Acme renewal').field).toBe('dealName')
+    expect(counterpartyEdit({ kind: 'Ltd' }, 'x').field).toBe('counterparty')
+    expect(dealEdit({ stage: 'Pilot' }, 'x').field).toBe('deal')
+    expect(expectedCloseEdit(1_800_000_000_000).field).toBe('deal')
+    expect(dealOwnerEdit('106758', 'Vinay').field).toBe('deal')
+  })
+
+  it('keeps expectedClose a NUMBER, never a formatted string', () => {
+    const e = expectedCloseEdit(1_800_000_000_000)
+    expect((e.value as { expectedClose: unknown }).expectedClose).toBe(1_800_000_000_000)
+    expect(typeof (e.value as { expectedClose: unknown }).expectedClose).toBe('number')
+  })
+
+  it('clears the deal owner with an empty string, keeping the key', () => {
+    // dropping the key would leave the previous owner in place, because the automation merges
+    const e = dealOwnerEdit('', '')
+    expect(e.value).toEqual({ ownerUserId: '' })
+    expect(e.said).toBe('Deal owner cleared')
+  })
+
+  it('says something a person can read on the thread', () => {
+    expect(counterpartyNameEdit('Acme').said).toBe('Counterparty is Acme')
+    expect(governingLawEdit('English law').said).toBe('Governing law is English law')
+    expect(proposedInEdit('their_paper').said).toBe('Proposed in is Their paper')
+    expect(dealOwnerEdit('106758', 'Vinay').said).toBe('Deal owner is Vinay')
+  })
+
+  it('offers the prototype\'s eight deal stages', () => {
+    expect(Object.keys(DEAL_STAGE_LABEL)).toEqual([
+      'Discovery', 'Pilot', 'Proposal', 'Negotiation', 'Closing', 'Renewal', 'Closed won', 'Closed lost',
+    ])
   })
 })

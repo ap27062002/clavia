@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`).
 - **Started from:** "Edit with Chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list).
 - **Where the code starts it:** `screen.canvas.edit-with-chat`.
-- **Its own rules:** 3 (3 today).
+- **Its own rules:** 3 (1 removed, 2 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 1 rows.
 - **At a glance:** chat-thread.l.playbook → new-for-all; people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -41,9 +41,9 @@ not written.
 - Status: today.
 - Example chat-thread.playbook-thread.x.one-conversation-for-each-playbook: Given Ana has already opened the DPA playbook in conversation once and asked for two changes in it. When Ana opens the DPA playbook from the list again and presses the control that changes it in conversation. Then the same conversation opens, with her two changes and their replies still in it; the opening exchange has not been written a second time; History holds one conversation for the DPA playbook, not two.
 
-#### chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing · A playbook the store does not hold opens nothing
-**If** no playbook in the store has the id asked for, **then the system shall** make no conversation and return nothing, and the screen that asked **shall** stay where it is without saying anything.
-- Status: today.
+#### chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing · A playbook the store did not hold used to open nothing
+**If** no playbook in the store has the id asked for, **then the system shall** make no conversation and return nothing, and the screen that asked **shall** stay where it is without saying anything. (This is the superseded behaviour; see below.)
+- Status: removed.
 - Example chat-thread.playbook-thread.x.a-playbook-the-store-does-not-hold-gets-nothing: Given the canvas is showing a playbook that was read from the live records and is not in the seeded store. When Ana presses the control that offers to change it in conversation. Then nothing opens and nothing is added to History; no message is shown, so the press looks as though it did not register.
 
 #### chat-thread.playbook-thread.r.both-halves-of-the-first-exchange-are-written · The opening exchange puts words in the person's own bubble

@@ -37,6 +37,8 @@ import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
+import { isTall } from './composerHeight'
+import { requestSummary } from './summary'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
@@ -44,6 +46,8 @@ import {
   AssigneeButton,
   Due,
   FieldPicker,
+  FieldText,
+  DealOwnerButton,
   STATUS_STYLE,
   channelByKey,
   useAssign,
@@ -90,8 +94,17 @@ import {
   useRequestActivity,
   useRequestDocuments,
   useRouteRequest,
-  useDeleteRequest,
+  useSoftDeleteRequest,
   useChangeDocument,
+  counterpartyEdit,
+  counterpartyNameEdit,
+  governingLawEdit,
+  dealEdit,
+  dealNameEdit,
+  dealOwnerEdit,
+  expectedCloseEdit,
+  proposedInEdit,
+  DEAL_STAGE_LABEL,
   type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
@@ -487,12 +500,18 @@ export default function RequestPage() {
   const checkGate = useOneAtATime()
   const routeGate = useOneAtATime()
   const sayGate = useOneAtATime()
+
+  // THE COMPOSER SQUARES OFF ONCE IT GROWS. Its radius is a full pill, which is right for the
+  // one line it usually is and wrong the moment it is three — the ends balloon. No selector
+  // can ask "is this taller than a line", because the box grows by `field-sizing: content`
+  // and `:has()` matches structure, not size, so the measurement is made here.
+  const [tallBox, setTallBox] = useState(false)
   const deleteGate = useOneAtATime()
 
   // DELETE (legal-request.delete, dec.2026-10-28.delete-is-a-hard-delete). The dialog's open
   // state lives HERE, not in the menu's item array: `PopMenu` unmounts on select, so a dialog
   // owned by the item would be torn down in the same tick it was asked for.
-  const { deleteRequest, isPending: deleting } = useDeleteRequest()
+  const { setRemoved, isPending: deleting } = useSoftDeleteRequest()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
@@ -502,6 +521,12 @@ export default function RequestPage() {
   // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
   // the row nor the element it was pressed from can be read back off the menu.
   const [renameDoc, setRenameDoc] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  // RENAMING A VERSION reuses the version list rather than adding a third surface. The flag
+  // turns that menu's rows from "view this version" into "rename this version" for one pass;
+  // `renameVer` then holds the chosen one while the text popover is open, because the menu has
+  // unmounted by then and the row cannot be read back off it.
+  const [verRenameMode, setVerRenameMode] = useState<{ d: IntakeDocument; anchor: HTMLElement } | null>(null)
+  const [renameVer, setRenameVer] = useState<{ d: IntakeDocument; n: number; name: string; anchor: HTMLElement } | null>(null)
   // Which document a picked file becomes the next version OF. One hidden input is shared by
   // every row rather than one per row, so the count does not grow with the document list.
   // The document AND whose paper the file is. `whose` cannot be guessed: the automation names
@@ -532,6 +557,17 @@ export default function RequestPage() {
   // would still be standing over the next one — reading its key, and deleting it. Closing it
   // means a navigation under an open dialog loses the press, which is the right way to lose.
   useEffect(() => setConfirmDelete(false), [r?.id])
+
+  // AND THE DOCUMENT POPOVERS, for the same reason. `/intake/:requestId` keeps this component
+  // instance when only the param moves, so a rename left open over one request would still be
+  // standing over the next — naming a document that belongs to a different request, and
+  // writing to it. Closing them loses the press, which is the right way to lose it.
+  useEffect(() => {
+    setRenameDoc(null)
+    setVerRenameMode(null)
+    setRenameVer(null)
+  }, [r?.id])
+
 
   const runCheck = () => checkGate.run(runCheckOnce)
 
@@ -603,13 +639,33 @@ export default function RequestPage() {
     if (deleting) return
     const key = target.key
     try {
-      await deleteRequest({ id: target.id })
+      await setRemoved({ id: target.id, removed: true })
       // The request is GONE, so there is nothing on this screen left to show. Navigate before
       // refreshing: `useRequest` does not filter deleted rows (it keys on the number alone),
       // so staying would re-render a request that no longer exists until the refetch failed.
       navigate('/intake')
       refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-      toast.success(`${key} is deleted.`)
+      toast.success(`${key} is deleted.`, {
+        duration: 10000,
+        action: {
+          label: 'Undo',
+          // Not gated. The gate is held by the delete that produced this toast, and an Undo
+          // refused because its own delete was still settling is the one press a person is
+          // most likely to make quickly.
+          onClick: () => {
+            void (async () => {
+              try {
+                await setRemoved({ id: target.id, removed: false })
+                refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+                toast.success(`${key} is back`)
+                navigate(`/intake/${key}`)
+              } catch (failure) {
+                toast.error(failureMessage(failure, `${key} could not be restored.`))
+              }
+            })()
+          },
+        },
+      })
     } catch (failure) {
       // The automation's own words, deliberately. A refusal names the contract that blocks it
       // or says the caller may not delete; a part-way failure says what has already gone for
@@ -618,8 +674,23 @@ export default function RequestPage() {
     }
   }
 
-  /** Rename a document's title. The version-name rename the automation also offers is not
-   *  wired: nothing on this tab shows a version's name as its own field yet. */
+  /** Rename ONE version's name — `version` is 1-based and sending it at all is what switches
+   *  the automation from renaming the document's title to renaming that version (LB-130).
+   *  Worth having because version names are machine-written: "Our revision",
+   *  "<Counterparty>'s markup". The automation composes them, so relabelling is the only way
+   *  to say what a version actually is. */
+  const doRenameVersion = (d: IntakeDocument, n: number, name: string) =>
+    docGate.run(async () => {
+      try {
+        await changeDocument({ documentId: d.id, op: 'rename', version: n, name })
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+        toast.success(`v${n} is now “${name}”`)
+      } catch (failure) {
+        toast.error(failureMessage(failure, `v${n} could not be renamed.`))
+      }
+    })
+
+  /** Rename a document's TITLE. */
   const doRename = (d: IntakeDocument, title: string) =>
     docGate.run(async () => {
       try {
@@ -734,6 +805,9 @@ export default function RequestPage() {
   const { set: setField, isPending: editing } = useEditField()
   // the hidden date input the Due row's value opens
   const duePicker = useDatePicker(r?.due, (ms) => void setField(r!, dueEdit(ms)))
+  // The deal's expected close gets its own picker instance. One shared picker would need to
+  // know which field opened it, and two anchors cannot be open at once anyway.
+  const closePicker = useDatePicker(r?.deal_info?.expected_close, (ms) => void setField(r!, expectedCloseEdit(ms)))
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
@@ -753,6 +827,25 @@ export default function RequestPage() {
   // the rule under the tab you are on, and the soft edge once the tabs hold at the top
   const tabsRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLTextAreaElement>(null)
+  // Measured against the box's OWN line-height so it holds at any type scale. `useLayoutEffect`
+  // rather than `useEffect`: the class decides the radius, and reading it a frame late would
+  // show the pill ends for one paint on every keystroke that wraps.
+  //
+  // A RESIZE OBSERVER, not just the typed value. Text re-wraps when the window or the dock
+  // changes width, so the same words are two lines at one width and one line at another —
+  // and typing is not involved, so a `[note]` dependency never fires. Without this, widening
+  // the window leaves a one-line box still square.
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const measure = () => setTallBox(isTall(box.scrollHeight, parseFloat(getComputedStyle(box).lineHeight)))
+    measure()
+    // Observing the box itself rather than the window catches the dock and the sidebar too,
+    // which change its width without changing the window's.
+    const ro = new ResizeObserver(measure)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [note, sayKind])
   const inkRef = useRef<HTMLSpanElement>(null)
   const [stuck, setStuck] = useState(false)
   useLayoutEffect(() => {
@@ -1080,7 +1173,20 @@ export default function RequestPage() {
               All read-only, and not by choice: none of them is on `Legal Intake | Update
               Field`'s contract, so there is no way to write them from here at all. Four come
               off the CRM deal and would be changed there; `proposedIn` is set at intake. */}
-          {cell('Proposed in', labelOf(PROPOSED_IN_LABEL, r.proposed_in) || null)}
+          {/* EDITABLE (LB-135): `proposedIn` has always been on Update Field's contract. It sits
+              in Request rather than in Counterparty, where the prototype has it, because it
+              describes what WE are starting from — `paper` is its coarse twin two rows up, and
+              splitting the pair across two sections would hide that they can disagree. */}
+          {cell(
+            'Proposed in',
+            <FieldPicker
+              value={r.proposed_in}
+              options={Object.entries(PROPOSED_IN_LABEL).map(([code, label]) => ({ code, label }))}
+              placeholder="Set"
+              disabled={editing}
+              onPick={(code) => void setField(r, proposedInEdit(code))}
+            />,
+          )}
           {cell(
             'Their contact',
             r.contact?.name
@@ -1095,12 +1201,81 @@ export default function RequestPage() {
         <section className="rqv">
           <h3 className="rqv-h">Counterparty</h3>
           <div className="rqv-rows">
-            {cell('Name', cp.legal_name || cp.name || null)}
-            {cell('Company type', cp.company_type ?? null)}
-            {cell('Registered in', cp.registered_in ?? null)}
-            {cell('Company no.', cp.registration_no?.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '') ?? null)}
-            {cell('Registered office', r.address ?? cp.registered_office ?? null)}
-            {cell('Governing law', r.governing_law ?? null)}
+            {/* EDITABLE (LB-135). These read as a backend gap and were not one: Update Field
+                has always taken `counterpartyName`, `governingLaw` and a partial `counterparty`
+                merge, and only the app's own `LegalField` alias was short.
+
+                NAME SHOWS `name` FIRST NOW, where it used to prefer `legal_name`. The row has
+                to display the field it writes — `counterpartyName` is the canonical name the
+                list screens and the routing rules read, and the automation keeps
+                `counterparty.name` in step with it. Preferring `legal_name` would have made a
+                successful edit look lost on any counterparty that carries both. */}
+            {cell(
+              'Name',
+              <FieldText
+                value={cp.name || cp.legal_name || ''}
+                label="Counterparty name"
+                placeholder="Who the other side is"
+                busy={editing}
+                onSave={(v) => void setField(r, counterpartyNameEdit(v))}
+              />,
+            )}
+            {cell(
+              'Company type',
+              <FieldText
+                value={cp.company_type ?? ''}
+                label="Company type"
+                placeholder="Ltd, Inc, GmbH…"
+                busy={editing}
+                // `kind` is the STORED key; `company_type` is the adapter's rename of it.
+                // Sending the adapted name would write a second, ignored key beside the real
+                // one and look like it had worked.
+                onSave={(v) => void setField(r, counterpartyEdit({ kind: v }, `Company type is ${v}`))}
+              />,
+            )}
+            {cell(
+              'Registered in',
+              <FieldText
+                value={cp.registered_in ?? ''}
+                label="Registered in"
+                placeholder="Where it is incorporated"
+                busy={editing}
+                onSave={(v) => void setField(r, counterpartyEdit({ registeredIn: v }, `Registered in ${v}`))}
+              />,
+            )}
+            {cell(
+              'Company no.',
+              <FieldText
+                value={cp.registration_no?.replace(/^(Company no\.|File no\.|Licence no\.|NIPC)\s*/i, '') ?? ''}
+                label="Company number"
+                placeholder="Its registration number"
+                busy={editing}
+                // The display strips a leading "Company no." and the like, so what is edited is
+                // the stripped form — writing the prefix back would double it on the next read.
+                onSave={(v) => void setField(r, counterpartyEdit({ number: v }, `Company no. is ${v}`))}
+              />,
+            )}
+            {cell(
+              'Registered office',
+              <FieldText
+                value={r.address ?? cp.registered_office ?? ''}
+                label="Registered office"
+                placeholder="Its registered address"
+                multiline
+                busy={editing}
+                onSave={(v) => void setField(r, counterpartyEdit({ address: v }, 'Registered office updated'))}
+              />,
+            )}
+            {cell(
+              'Governing law',
+              <FieldText
+                value={r.governing_law ?? ''}
+                label="Governing law"
+                placeholder="Which law governs it"
+                busy={editing}
+                onSave={(v) => void setField(r, governingLawEdit(v))}
+              />,
+            )}
           </div>
         </section>
       )}
@@ -1108,13 +1283,61 @@ export default function RequestPage() {
         <section className="rqv">
           <h3 className="rqv-h">Deal</h3>
           <div className="rqv-rows">
-            {cell('Name', deal.name ?? null)}
+            {cell(
+              'Name',
+              <FieldText
+                value={deal.name ?? ''}
+                label="Deal name"
+                placeholder="What the deal is called"
+                busy={editing}
+                onSave={(v) => void setField(r, dealNameEdit(v))}
+              />,
+            )}
+            {/* VALUE STAYS READ-ONLY, and not because the contract refuses it. `value_text` is
+                not a stored field: the adapter FORMATS it from `deal.value` (a number) and
+                `deal.currency`. A free-text box over it would have to parse "£2.5m" back into
+                those two, and a parser that silently reads 2.5 as 2.5 rather than 2,500,000
+                writes a wrong number into a deal field where nobody would question it. Doing
+                this properly means two controls, an amount and a currency, which is a
+                different row from this one. */}
             {cell('Value', deal.value_text ?? null)}
-            {cell('Deal stage', deal.stage ?? null)}
-            {cell('Expected close', longDate(deal.expected_close))}
+            {cell(
+              'Deal stage',
+              <FieldPicker
+                value={deal.stage}
+                options={Object.entries(DEAL_STAGE_LABEL).map(([code, label]) => ({ code, label }))}
+                placeholder="Set a stage"
+                disabled={editing}
+                // The offered set comes from the prototype's own list. The store holds this as
+                // free text, so a CRM-set value outside the list still displays — `FieldPicker`
+                // simply shows no tick against it rather than hiding it.
+                onPick={(code) => void setField(r, dealEdit({ stage: code }, `Deal stage is ${code}`))}
+              />,
+            )}
+            {cell(
+              'Expected close',
+              <span className="rqd-v is-act" role="button" tabIndex={0} onClick={closePicker.open} onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  closePicker.open(e)
+                }
+              }}>
+                {longDate(deal.expected_close) || <span className="rqv-none">Set a date</span>}
+                {closePicker.picker}
+              </span>,
+            )}
             {/* the deal's owner is a platform USER id; `memberName` resolves it when a member
                 row carries that id, and hands the raw value back when none does */}
-            {cell('Owner', deal.owner_user_id ? (memberName(index, deal.owner_user_id) ?? deal.owner_user_id) : null)}
+            {cell(
+              'Owner',
+              <DealOwnerButton
+                r={r}
+                index={index}
+                userId={deal.owner_user_id}
+                busy={editing}
+                onPick={(id, name) => void setField(r, dealOwnerEdit(id, name))}
+              />,
+            )}
           </div>
         </section>
       )}
@@ -1143,6 +1366,35 @@ export default function RequestPage() {
   // the documents most recently worked on, newest version first
   const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
   const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
+  /**
+   * THE SUMMARY IS COMPUTED (LB-129). `ai_summary_intro` and `ai_summary_points` are fields on
+   * the request that no automation on the tenant writes, so the block below was gated on a
+   * value that was never there and the Overview's headline feature rendered on no request at
+   * all. The prototype does not store it either — `mxSummary` composes it on every draw.
+   *
+   * A STORED VALUE STILL WINS, so if an automation is written later it takes over without a
+   * change here. `recentDocs` is passed rather than `docs` because it carries the screen's own
+   * newest-first order, and the summary must not name a different document as the latest than
+   * the list two inches below it.
+   */
+  // NOT a `useMemo`: this sits below the early returns that a request still loading takes, so a
+  // hook here would be called conditionally. It is string building over a handful of items.
+  const summary =
+    r.ai_summary_intro
+      ? { intro: r.ai_summary_intro, points: (r.ai_summary_points ?? []).map((p) => ({ lead: p.lead ?? '', text: p.text ?? '' })) }
+      : requestSummary(
+            r,
+            recentDocs.map((d) => ({
+              title: d.title,
+              versions: d.versions.length,
+              latestName: d.versions[d.versions.length - 1]?.name,
+              latestBy: d.versions[d.versions.length - 1]?.by,
+            })),
+            activityRows ?? [],
+            { name: (ref?: string) => memberName(index, ref) },
+            new Date(),
+          )
+
   const eventCtx = {
     me: index.current?.full_name,
     first: (submitter ?? 'the requester').split(/\s+/)[0]!,
@@ -1312,7 +1564,7 @@ export default function RequestPage() {
           ))}
         </div>
       </div>
-      <div className="mx-rq-composer rqx-compose rqx-compose--rich">
+      <div className={`mx-rq-composer rqx-compose rqx-compose--rich${tallBox ? ' is-tall' : ''}`}>
         <div className="rqx-c-row">
           <textarea
             ref={boxRef}
@@ -1374,7 +1626,7 @@ export default function RequestPage() {
   const body: Record<Tab, ReactNode> = {
     summary: (
       <>
-        {r.ai_summary_intro && (
+        {summary.intro && (
           <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
             <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
               <span className="rqp-ai-star">{SPARK_ONE}</span>
@@ -1385,10 +1637,10 @@ export default function RequestPage() {
             </button>
             <div className="rqp-ai-body">
               <div className="rqp-ai-t">
-                <p className="rqp-ai-intro">{r.ai_summary_intro}</p>
+                <p className="rqp-ai-intro">{summary.intro}</p>
                 <ul className="rqp-ai-pts">
-                  {(r.ai_summary_points ?? []).map((p, i) => (
-                    <li key={`${p.lead ?? ''}-${i}`}>
+                  {summary.points.map((p, i) => (
+                    <li key={`${p.lead}-${i}`}>
                       {p.lead && <b>{p.lead}</b>} {p.text}
                     </li>
                   ))}
@@ -1708,6 +1960,41 @@ export default function RequestPage() {
           }))}
         />
       )}
+      {verRenameMode && (
+        <ListFrom
+          anchor={verRenameMode.anchor}
+          label="Which version"
+          onClose={() => setVerRenameMode(null)}
+          rows={verRenameMode.d.versions
+            .map((v, i) => ({
+              key: String(i),
+              // nothing is selected here: this list chooses what to rename, not what to view
+              on: false,
+              lead: <span className="rqp-ver-v">v{i + 1}</span>,
+              name: v.name,
+              sub: `${pbWhen(v.when)} · ${v.by}`,
+              run: () => {
+                // hand the anchor on: this menu unmounts the moment a row is chosen
+                setRenameVer({ d: verRenameMode.d, n: i + 1, name: v.name, anchor: verRenameMode.anchor })
+                setVerRenameMode(null)
+              },
+            }))
+            .reverse()}
+        />
+      )}
+
+      {renameVer && (
+        <TextMenu
+          anchor={renameVer.anchor}
+          value={renameVer.name}
+          label={`Name for v${renameVer.n}`}
+          placeholder="What this version is"
+          busy={changingDoc || docGate.busy}
+          onClose={() => setRenameVer(null)}
+          onSave={(name) => void doRenameVersion(renameVer.d, renameVer.n, name)}
+        />
+      )}
+
       {menu?.kind === 'ver' && doc && (
         <ListFrom
           anchor={menu.anchor}
@@ -1755,6 +2042,16 @@ export default function RequestPage() {
                 icon: 'rename' as const,
                 run: () => setRenameDoc({ d, anchor: menu.anchor }),
               },
+              // Only offered when there is more than one version: with a single version its
+              // name and the document's title say the same thing, and two controls for that
+              // would be a choice without a difference.
+              ...(d.versions.length > 1
+                ? ([{
+                    label: 'Rename a Version',
+                    icon: 'rename' as const,
+                    run: () => setVerRenameMode({ d, anchor: menu.anchor }),
+                  }] as MenuEntry[])
+                : []),
               // TWO ITEMS, not one. `whose` decides the version's name on the automation side,
               // so "upload a new version" alone would have to guess whose paper it is.
               {
@@ -1857,12 +2154,12 @@ export default function RequestPage() {
       <AlertDialog open={confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {r.request_key} for good?</AlertDialogTitle>
+            <AlertDialogTitle>Delete {r.request_key}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This takes the request away permanently, with its whole thread — including the
-              messages and replies {submitter ?? 'the person who asked'} can read — and every
-              document on it with all its versions. It cannot be undone.
-              {docs.length > 0 && ` ${plural(docs.length, 'document')} will go.`}
+              It stops showing on Intake, with its whole thread — including the messages and
+              replies {submitter ?? 'the person who asked'} can read — and every document on
+              it. It is not gone: Undo in the message, or ask an administrator to put it back.
+              {docs.length > 0 && ` ${plural(docs.length, 'document')} will stop showing.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1875,7 +2172,7 @@ export default function RequestPage() {
                 void runDelete(target)
               }}
             >
-              Delete it for good
+              Delete it
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -47,9 +47,9 @@ questions: []
 examples: [chat-thread.rename.x.the-menu-item-only-opens-the-box]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:280 "setDraft(thread.title)"
-  - fe:clavia/chat/ThreadScreen.tsx:281 "setEditing(true)"
-  - fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thread.id, draft.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:281 "setDraft(thread.title)"
+  - fe:clavia/chat/ThreadScreen.tsx:282 "setEditing(true)"
+  - fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())"
 ```
 
 Both of the menu item's statements are pieces of state in the screen, and the one writer of a
@@ -72,8 +72,8 @@ questions: []
 examples: [chat-thread.rename.x.sets-the-name]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thread.id, draft.trim())"
-  - fe:clavia/chat/chatStore.ts:281 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
+  - fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())"
+  - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
   - fe:clavia/Shell.tsx:121 "{t.title}</span>"
 ```
 
@@ -92,9 +92,9 @@ questions: []
 examples: [chat-thread.rename.x.a-blank-name-is-not-saved]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:243 "const commit = (save: boolean) => {"
-  - fe:clavia/chat/ThreadScreen.tsx:244 "if (save && draft.trim()) rename(thread.id, draft.trim())"
-  - fe:clavia/chat/ThreadScreen.tsx:245 "setEditing(false)"
+  - fe:clavia/chat/ThreadScreen.tsx:244 "const commit = (save: boolean) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:246 "setEditing(false)"
 ```
 
 Nothing is said when this happens: the box closes and the old name is back, which reads as though
@@ -116,8 +116,8 @@ questions: []
 examples: [chat-thread.rename.x.enter-or-clicking-away-saves]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:257 "if (e.key === 'Enter') commit(true)"
-  - fe:clavia/chat/ThreadScreen.tsx:260 "onBlur={() => commit(true)}"
+  - fe:clavia/chat/ThreadScreen.tsx:258 "if (e.key === 'Enter') commit(true)"
+  - fe:clavia/chat/ThreadScreen.tsx:261 "onBlur={() => commit(true)}"
 ```
 
 #### chat-thread.rename.r.escape-leaves-the-name-alone · Escape throws the typing away
@@ -135,8 +135,8 @@ questions: []
 examples: [chat-thread.rename.x.escape-leaves-the-name-alone]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:258 "if (e.key === 'Escape') commit(false)"
-  - fe:clavia/chat/ThreadScreen.tsx:243 "const commit = (save: boolean) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:259 "if (e.key === 'Escape') commit(false)"
+  - fe:clavia/chat/ThreadScreen.tsx:244 "const commit = (save: boolean) => {"
 ```
 
 #### chat-thread.rename.r.a-typed-name-is-not-cut · A name somebody types is kept whole
@@ -154,7 +154,7 @@ questions: []
 examples: [chat-thread.rename.x.a-typed-name-is-not-cut]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:281 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
+  - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
   - fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {"
 ```
 
@@ -258,7 +258,7 @@ never rewritten.
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.rename~chat-turn.s.running | chat-turn.s.running | keep | a reply still running is untouched: it goes on drawing into its own position while the name changes above it, and nothing about the rename reaches a turn. Renaming a conversation in the middle of a reply is safe, and the only oddity is that the intake flow may write its own title over the new name a moment later | n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list | today | fe:clavia/chat/chatStore.ts:281 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"  |
+| chat-thread.rename~chat-turn.s.running | chat-turn.s.running | keep | a reply still running is untouched: it goes on drawing into its own position while the name changes above it, and nothing about the rename reaches a turn. Renaming a conversation in the middle of a reply is safe, and the only oddity is that the intake flow may write its own title over the new name a moment later | n/a: the write replaces one piece of text on the conversation and leaves the turn list as the same list | today | fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"  |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -268,7 +268,7 @@ never rewritten.
 | chat-thread.rename.k.outside | outside | n/a: nothing leaves the browser, and nothing outside the page is told the name changed |
 | chat-thread.rename.k.who-may | who-may | chat-thread.r.who-may |
 | chat-thread.rename.k.time | time | n/a: the name changes at once, in the header and in the rail together |
-| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:281 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the box was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
+| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:308 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the box was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

@@ -29,6 +29,7 @@
 
 import { useMemo } from 'react'
 
+import type { LegalUpdateFieldName } from './automationTypes'
 import type { MemberRow } from './members'
 import { ENTITY } from './bindings'
 import type { LeafFilter } from './bindings'
@@ -528,6 +529,20 @@ export const PROPOSED_IN_LABEL = {
   their_redline: 'Their redline',
 } as const satisfies Record<string, string>
 
+/** The deal stages, as the prototype's Details tab offers them (modules-work.js:1986). The
+ *  store holds this as free text on `deal.stage`, so these are the offered set, not a
+ *  constraint the object enforces — a CRM-set value outside the list still displays. */
+export const DEAL_STAGE_LABEL = {
+  Discovery: 'Discovery',
+  Pilot: 'Pilot',
+  Proposal: 'Proposal',
+  Negotiation: 'Negotiation',
+  Closing: 'Closing',
+  Renewal: 'Renewal',
+  'Closed won': 'Closed won',
+  'Closed lost': 'Closed lost',
+} as const satisfies Record<string, string>
+
 export const WAITING_ON_LABEL = {
   requester: 'the requester',
   counterparty: 'the counterparty',
@@ -815,8 +830,11 @@ const PIPE_STAGES: Record<string, string[]> = {
   notice: ['Intake', 'Drafting', 'Notice Sent'],
   sign: ['Intake', 'Signing', 'Signed'],
 }
+/** Every stage of a request's own path, in order, as the requester's tracker draws them. */
+export const stagePath = (pipe: string | undefined): readonly string[] =>
+  PIPE_STAGES[pipe ?? 'draft'] ?? PIPE_STAGES.draft!
 const stageName = (pipe: string | undefined, index: number | undefined) =>
-  typeof index === 'number' ? (PIPE_STAGES[pipe ?? 'draft'] ?? PIPE_STAGES.draft!)[index] : undefined
+  typeof index === 'number' ? stagePath(pipe)[index] : undefined
 
 // ─── People, matched to member rows ──────────────────────────────────────────
 
@@ -835,7 +853,28 @@ export function memberFor(
   const { members } = index
   if (person.userId) {
     const m = members.find((x) => x.platform_user_id && x.platform_user_id === person.userId)
-    if (m) return m
+    if (m) {
+      // THE NAME WINS A CONTRADICTION (LB-137). An id normally beats a name and still does
+      // here — this only fires when the record NAMES somebody and the id resolves to a
+      // DIFFERENT member, which is a statement the row is making about itself that cannot be
+      // true both ways.
+      //
+      // It is not hypothetical. `legal_request.submitter.userId` is meant to be the person who
+      // asked, and on this tenant it is `109625` on twenty requests — the platform id of
+      // whoever ran the seeding automation — while `submitter.name` holds the real person on
+      // every one of them. So "Submitted by" read as that one account on every seeded request
+      // while the name sat unused in the same object. `Legal Intake | Create Request` stamps
+      // the signed-in user as the submitter, so anything created FOR someone else carries the
+      // same disagreement; that is a backend fix, and this keeps the screen honest meanwhile.
+      //
+      // Only a match wins. An unrecognised name leaves the id's member standing, so this can
+      // never turn a resolved person into nobody.
+      if (person.name) {
+        const named = members.find((x) => lc(x.full_name) === lc(person.name))
+        if (named && named.id !== m.id) return named
+      }
+      return m
+    }
   }
   if (person.email) {
     const m = members.find((x) => lc(x.email) === lc(person.email))
@@ -948,9 +987,71 @@ export function maySeeRequesterView(
  * ./intakeActions, which imports FROM this file, so reaching back for it would close a cycle.
  */
 export type DetailEdit = {
-  field: 'type' | 'urgent' | 'waitingOn' | 'due' | 'paper'
+  field: LegalUpdateFieldName
   value: unknown
   said: string
+}
+
+/* ── the counterparty and the deal (LB-135) ──────────────────────────────────
+ *
+ * These read as a backend gap and were not one. `Legal Intake | Update Field` has always
+ * taken `counterpartyName`, `governingLaw`, `proposedIn`, `dealName`, `counterparty` and
+ * `deal`; only the app's `LegalField` alias was short, so the hook refused to type them.
+ *
+ * `counterparty` and `deal` are a PARTIAL MERGE on the automation side —
+ * `asMap(pr.counterparty) + asMap(value)` — so one key can be sent without reading the rest
+ * of the object first. That matters: a read-modify-write here would race the CRM sync that
+ * also writes these, and would drop whatever it had not read.
+ *
+ * THE KEYS BELOW ARE THE STORED ONES, not the adapted ones. The row a screen reads is
+ * snake_case (`company_type`, `expected_close`, `owner_user_id`) because the adapter renames
+ * them; the object itself holds camelCase (`kind`, `expectedClose`, `ownerUserId`). Sending
+ * an adapted name would write a second, ignored key beside the real one and look like it
+ * worked.
+ */
+
+export function proposedInEdit(code: string): DetailEdit {
+  return { field: 'proposedIn', value: code, said: `Proposed in is ${labelOf(PROPOSED_IN_LABEL, code)}` }
+}
+
+export function governingLawEdit(text: string): DetailEdit {
+  return { field: 'governingLaw', value: text, said: `Governing law is ${text}` }
+}
+
+/** Writes BOTH `counterpartyName` and `counterparty.name` — the automation keeps the two in
+ *  step itself, which is why this is its own op rather than a `counterparty` merge. */
+export function counterpartyNameEdit(text: string): DetailEdit {
+  return { field: 'counterpartyName', value: text, said: `Counterparty is ${text}` }
+}
+
+/** One key of the stored `counterparty`, merged. `said` is passed in because only the caller
+ *  knows which row was edited — the patch alone cannot name itself readably. */
+export function counterpartyEdit(patch: Record<string, unknown>, said: string): DetailEdit {
+  return { field: 'counterparty', value: patch, said }
+}
+
+export function dealNameEdit(text: string): DetailEdit {
+  return { field: 'dealName', value: text, said: `Deal is ${text}` }
+}
+
+/** One key of the stored `deal`, merged. Same reason for `said` as `counterpartyEdit`. */
+export function dealEdit(patch: Record<string, unknown>, said: string): DetailEdit {
+  return { field: 'deal', value: patch, said }
+}
+
+/** `deal.expectedClose` is epoch ms and an INTEGER — never a formatted string. */
+export function expectedCloseEdit(epochMs: number): DetailEdit {
+  return {
+    field: 'deal',
+    value: { expectedClose: epochMs },
+    said: `Expected close is ${new Date(epochMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+  }
+}
+
+/** `deal.ownerUserId` is a platform USER id, not a member row id. An empty string clears it,
+ *  which is how "nobody" is stored rather than by deleting the key. */
+export function dealOwnerEdit(userId: string, name: string): DetailEdit {
+  return { field: 'deal', value: { ownerUserId: userId }, said: userId ? `Deal owner is ${name}` : 'Deal owner cleared' }
 }
 
 export function typeEdit(code: string): DetailEdit {
@@ -1337,6 +1438,11 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
   const result = useData<LegalRequestRow[]>('intake-request', 'storage', {
     object: requestKey ? ENTITY.legalRequest : '',
     where: [
+      // A DELETED REQUEST IS NOT RETURNED (LB-138). The soft delete sets `removed`, and until
+      // now only the list filtered it — so a "deleted" request still opened in full from its
+      // address, from the requester portal and from a contract. Hiding it in one read and not
+      // the others is not a delete, it is a filter.
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
       { property: 'properties.number', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
     ],
     limit: 1,
@@ -1361,7 +1467,11 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
   const index = useMemberIndex()
   const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
     object: id ? ENTITY.legalRequest : '',
-    where: [{ property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } }],
+    where: [
+      // deleted requests are not returned here either — see `useRequest` (LB-138)
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      { property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } },
+    ],
     limit: 1,
   })
   return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])

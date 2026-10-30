@@ -82,7 +82,7 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: n/a, the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:281 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the box was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet.
+- **changed-while-open**: n/a, the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:308 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the box was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet.
 - **copy**: n/a, a conversation is never copied, so no name is ever carried over.
 - **outside**: n/a, nothing leaves the browser, and nothing outside the page is told the name changed.
 - **same-time**: n/a, one person, one box. The box is the only way in, and only one conversation's title can be a box at a time, because the header is built again whenever a different conversation is opened.

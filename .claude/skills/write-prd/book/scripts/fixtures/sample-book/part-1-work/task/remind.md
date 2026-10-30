@@ -10,6 +10,7 @@ touches: []
 writes_fields: [task.f.reminder-state]
 writes_history: [kind.task-event.reminded]
 edits_kinds: []
+reads: [project]
 status: draft
 old_ids: []
 ---

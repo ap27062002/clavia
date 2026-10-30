@@ -196,121 +196,10 @@ export const OPEN_CONTRACT_FROM_REQUEST = {
 } as const
 // <<< callable 6ae1a1900b29da15b974fb0c
 
-// >>> callable 6ae1a4eee88be842a1321ac6
-export const CREATE_REQUEST = {
-  id: "e_6ae1b224e5de10049913cd11",
-  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
-  automationId: "6ae1a4eee88be842a1321ac6",
-  storedInputs: {
-  "automationId": "6ae1a4eee88be842a1321ac6",
-  "version": "-1",
-  "runtimeConnections": {},
-  "parameters": {
-    "title": "{{title}}",
-    "detail": "{{detail}}",
-    "type": "{{type}}",
-    "submitter_member_key": "{{submitter_member_key}}",
-    "source": "{{source}}",
-    "source_where": "{{source_where}}",
-    "paper": "{{paper}}",
-    "counterparty_key": "{{counterparty_key}}",
-    "deal_key": "{{deal_key}}",
-    "team": "{{team}}",
-    "urgent": "{{urgent}}",
-    "purpose": "{{purpose}}",
-    "due": "{{due}}",
-    "documents": "{{documents}}",
-    "thread_ref": "{{thread_ref}}"
-  },
-  "synchronous": true
-},
-  overridable: ["title", "detail", "type", "submitter_member_key", "source", "source_where", "paper", "counterparty_key", "deal_key", "team", "urgent", "purpose", "due", "documents", "thread_ref"],
-} as const
-// <<< callable 6ae1a4eee88be842a1321ac6
 
-// >>> callable 6ae1a3f1dd4a2e2af4583dcf
-export const ROUTE_REQUEST = {
-  id: "e_6ae1b22441396c4fb673ba83",
-  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
-  automationId: "6ae1a3f1dd4a2e2af4583dcf",
-  storedInputs: {
-  "automationId": "6ae1a3f1dd4a2e2af4583dcf",
-  "version": "-1",
-  "runtimeConnections": {},
-  "parameters": {
-    "request_key": "{{request_key}}"
-  },
-  "synchronous": true
-},
-  overridable: ["request_key"],
-} as const
-// <<< callable 6ae1a3f1dd4a2e2af4583dcf
 
-// >>> callable 6ae1a2dedd4a2e2af4580aec
-export const CHANGE_REQUEST_STATUS = {
-  id: "e_6ae1b224a6043b291a19abb5",
-  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
-  automationId: "6ae1a2dedd4a2e2af4580aec",
-  storedInputs: {
-  "automationId": "6ae1a2dedd4a2e2af4580aec",
-  "version": "-1",
-  "runtimeConnections": {},
-  "parameters": {
-    "request_key": "{{request_key}}",
-    "status": "{{status}}",
-    "stage": "{{stage}}",
-    "waiting_on": "{{waiting_on}}",
-    "note": "{{note}}",
-    "by_member_key": "{{by_member_key}}"
-  },
-  "synchronous": true
-},
-  overridable: ["request_key", "status", "stage", "waiting_on", "note", "by_member_key"],
-} as const
-// <<< callable 6ae1a2dedd4a2e2af4580aec
 
-// >>> callable 6ae1a2d3ee6a624e0e15fa3d
-export const POST_REQUEST_ACTIVITY = {
-  id: "e_6ae1b225a6043b291a19abe3",
-  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
-  automationId: "6ae1a2d3ee6a624e0e15fa3d",
-  storedInputs: {
-  "automationId": "6ae1a2d3ee6a624e0e15fa3d",
-  "version": "-1",
-  "runtimeConnections": {},
-  "parameters": {
-    "request_key": "{{request_key}}",
-    "kind": "{{kind}}",
-    "body": "{{body}}",
-    "who_member_key": "{{who_member_key}}",
-    "message_subject": "{{message_subject}}",
-    "via": "{{via}}",
-    "to_name": "{{to_name}}",
-    "links": "{{links}}"
-  },
-  "synchronous": true
-},
-  overridable: ["request_key", "kind", "body", "who_member_key", "message_subject", "via", "to_name", "links"],
-} as const
-// <<< callable 6ae1a2d3ee6a624e0e15fa3d
 
-// >>> callable 6ae1a3c8e88be842a131fa90
-export const CHECK_REQUEST_DETAILS = {
-  id: "e_6ae1b225a6043b291a19ac24",
-  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
-  automationId: "6ae1a3c8e88be842a131fa90",
-  storedInputs: {
-  "automationId": "6ae1a3c8e88be842a131fa90",
-  "version": "-1",
-  "runtimeConnections": {},
-  "parameters": {
-    "request_key": "{{request_key}}"
-  },
-  "synchronous": true
-},
-  overridable: ["request_key"],
-} as const
-// <<< callable 6ae1a3c8e88be842a131fa90
 
 // >>> callable 6ae1a3d90b29da15b98ab40e
 export const IMPORT_PLAYBOOKS_FROM_EB = {
@@ -332,43 +221,6 @@ export const IMPORT_PLAYBOOKS_FROM_EB = {
 } as const
 // <<< callable 6ae1a3d90b29da15b98ab40e
 
-// >>> callable 6adca356a9322f77ca4a336b
-export const LEGAL_CREATE_REQUEST = {
-  id: "e_6ae1e996a6043b291a586939",
-  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3187},
-  automationId: "6adca356a9322f77ca4a336b",
-  storedInputs: {
-  "automationId": "6adca356a9322f77ca4a336b",
-  "version": "-1",
-  "runtimeConnections": {},
-  "parameters": {
-    "title": "{{title}}",
-    "type": "{{type}}",
-    "detail": "{{detail}}",
-    "submitterName": "{{submitterName}}",
-    "submitterEmail": "{{submitterEmail}}",
-    "team": "{{team}}",
-    "source": "{{source}}",
-    "where": "{{where}}",
-    "paper": "{{paper}}",
-    "counterparty": "{{counterparty}}",
-    "counterpartyName": "{{counterpartyName}}",
-    "address": "{{address}}",
-    "deal": "{{deal}}",
-    "dealName": "{{dealName}}",
-    "files": "{{files}}",
-    "templateIds": "{{templateIds}}",
-    "thread": "{{thread}}",
-    "urgent": "{{urgent}}",
-    "received": "{{received}}",
-    "route": "{{route}}",
-    "requestId": "{{requestId}}"
-  },
-  "synchronous": true
-},
-  overridable: ["title", "type", "detail", "submitterName", "submitterEmail", "team", "source", "where", "paper", "counterparty", "counterpartyName", "address", "deal", "dealName", "files", "templateIds", "thread", "urgent", "received", "route", "requestId"],
-} as const
-// <<< callable 6adca356a9322f77ca4a336b
 
 // >>> callable 6adca4097922217b4163b717
 export const LEGAL_UPDATE_FIELD = {

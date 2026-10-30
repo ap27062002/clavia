@@ -225,6 +225,33 @@ export const dayOf = (epochMs: number | undefined) =>
   epochMs ? new Date(epochMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''
 
 /**
+ * The playbooks a new one can be started from (LB-166, "Choose from template").
+ *
+ * ARCHIVED IS LEFT OUT. An archived playbook is one the team took out of use, and reviews
+ * no longer run on it; offering it as a starting point would put retired positions back in
+ * circulation under a new name. A draft stays in: a playbook still being written is often
+ * the house pattern the next one should follow.
+ *
+ * The order is the read's — newest change first (`usePlaybooks` sorts on the server), which
+ * is also the order the list behind the dialog is in, so the two agree.
+ */
+export const templateChoices = (rows: PlaybookRow[]): PlaybookRow[] =>
+  rows.filter((p) => (p.status ?? 'draft') !== 'archived')
+
+/**
+ * What the picker says beside a template's name: how settled that playbook is.
+ *
+ * The same rule as the list's Version column — a published playbook is known by the version
+ * REVIEWS use, a draft by its own. It stands where the reference showed a clause count,
+ * which would cost a read of every clause row in the workspace for a figure nobody decides
+ * on; how settled a playbook is, is what the choice actually turns on.
+ */
+export function templateNote(row: PlaybookRow): string {
+  if (row.status !== 'live') return `Draft v${row.version ?? 1}`
+  return row.published_version == null ? 'Published' : `Published v${row.published_version}`
+}
+
+/**
  * A playbook row, its clauses and its history as one view model.
  *
  * `published` is an INDEX into `versions` because that is what the editor's

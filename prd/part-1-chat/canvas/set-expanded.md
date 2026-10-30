@@ -73,8 +73,8 @@ questions: []
 examples: [canvas.set-expanded.x.the-same-control-puts-it-back]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:708 "onClick={() => setExpanded(!expanded)}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:384 "if (!expanded) return setExpanded(true)"
+  - fe:clavia/artifact/ArtifactPanel.tsx:714 "onClick={() => setExpanded(!expanded)}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:390 "if (!expanded) return setExpanded(true)"
   - fe:clavia/artifact/ArtifactPanel.tsx:386 "setExpanded(false)"
 ```
 
@@ -98,9 +98,9 @@ questions: [q.canvas-a-list-canvas-can-never-leave-full-screen]
 examples: [canvas.set-expanded.x.a-playbook-opened-from-a-list-can-never-leave-full-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:367 "const full = open.fromList && expanded"
-  - fe:clavia/artifact/ArtifactPanel.tsx:570 "{!full && ("
-  - fe:clavia/artifact/ArtifactPanel.tsx:385 "if (open.fromList) return editWithChat()"
+  - fe:clavia/artifact/ArtifactPanel.tsx:373 "const full = open.fromList && expanded"
+  - fe:clavia/artifact/ArtifactPanel.tsx:576 "{!full && ("
+  - fe:clavia/artifact/ArtifactPanel.tsx:391 "if (open.fromList) return editWithChat()"
   - fe:clavia/screens/PlaybooksScreen.tsx:13 "openPlaybook(playbookId, { route: pathname, full: true, fromList: true })"
 ```
 
@@ -113,7 +113,7 @@ changes which kind is open. So nothing leaves a canvas both from a list and not 
 full-screen control is never drawn on it, and the branch that reads the mark inside the toggle can
 never run. It is dead code behind a control the person never sees, and Edit with Chat is on the
 header already as a control of its own
-(`fe:clavia/artifact/ArtifactPanel.tsx:518 "onClick={editWithChat}>"`).
+(`fe:clavia/artifact/ArtifactPanel.tsx:524 "onClick={editWithChat}>"`).
 
 What is a product question rather than a code one is the behaviour the dead branch was written for:
 whether a playbook taking the whole window should be able to be put beside its conversation at all.
@@ -134,8 +134,8 @@ questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.set-expanded.x.escape-leaves-full-screen-on-a-playbook]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:394 "if (expanded && !open.fromList) setExpanded(false)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:389 "Escape leaves full screen, then closes"
+  - fe:clavia/artifact/ArtifactPanel.tsx:400 "if (expanded && !open.fromList) setExpanded(false)"
+  - fe:clavia/artifact/ArtifactPanel.tsx:395 "Escape leaves full screen, then closes"
   - pm:answers.md:66 "so one key never does two different things"
 ```
 
@@ -225,7 +225,7 @@ starts and ends nobody's wait.
 | canvas.set-expanded.k.who-may | who-may | canvas.r.who-may |
 | canvas.set-expanded.k.time | time | n/a: the layout changes at once, and nothing about it is timed |
 | canvas.set-expanded.k.changed-while-open | changed-while-open | n/a: full screen is one boolean in the browser's own memory, written by this action and by the open and close beside it, every one of them this person's own control on this screen — so nothing can change it under the screen it is on. A turn in the conversation beside it writes the frame too, but only the version (canvas.set-version.r.the-chat-puts-it-back-to-the-latest), and it leaves this value alone. What another writer can change is the record the panel draws, which is answered on canvas.open-playbook.k.changed-while-open |
-| canvas.set-expanded.k.input-while-busy | input-while-busy | n/a: the layout write calls nothing, so it has no call of its own to be busy during. The playbook editor's real calls in the panel do not touch it either: the full-screen control is never disabled while a save or a restore runs (only the restore button is, `fe:clavia/artifact/ArtifactPanel.tsx:599 "disabled={working}"`), and it does not need to be, because the two write different stores and neither reads the other |
+| canvas.set-expanded.k.input-while-busy | input-while-busy | n/a: the layout write calls nothing, so it has no call of its own to be busy during. The playbook editor's real calls in the panel do not touch it either: the full-screen control is never disabled while a save or a restore runs (only the restore button is, `fe:clavia/artifact/ArtifactPanel.tsx:605 "disabled={working}"`), and it does not need to be, because the two write different stores and neither reads the other |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

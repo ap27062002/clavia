@@ -14,6 +14,7 @@ import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
+import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
@@ -313,11 +314,19 @@ export default function ThreadScreen() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const openRequest = useArtifactStore((s) => s.openRequest)
+  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
   // a request being put together sits beside its conversation from the start
   useEffect(() => {
     const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null
     if (draft) openRequest(draft, pathname)
   }, [threadId, pathname, openRequest])
+  // So does the playbook a conversation is about, and here it is not decoration:
+  // the turn changes the playbook through the open editor, so returning to this
+  // thread from History with the panel shut would leave it nothing to write to.
+  useEffect(() => {
+    const pb = threadId ? pbIdOfThread(threadId) : null
+    if (pb) openPlaybook(pb, { route: pathname })
+  }, [threadId, pathname, openPlaybook])
   const onAsk = (t: string) => {
     const open = /^open (rq-\d+)$/i.exec(t.trim())
     if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)

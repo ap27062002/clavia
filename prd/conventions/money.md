@@ -43,8 +43,8 @@ examples: [conv.money.x.a-money-figure-is-a-dollar-sign-and-two-decimals]
 proofs: []
 sources:
   - fe:clavia/chat/cost.ts:37 "n < 0.01 && n > 0 ? '<$0.01'"
-  - fe:clavia/chat/ThreadScreen.tsx:171 "{usd(costOf(m))}"
-  - fe:clavia/chat/ThreadScreen.tsx:356 "{total.toFixed(2)}"
+  - fe:clavia/chat/ThreadScreen.tsx:172 "{usd(costOf(m))}"
+  - fe:clavia/chat/ThreadScreen.tsx:365 "{total.toFixed(2)}"
 ```
 
 This much is true of both places a sum of money is drawn, and they get there by different routes: the
@@ -68,17 +68,17 @@ examples: [conv.money.x.a-sum-under-a-cent-is-never-rounded-to-nothing]
 proofs: []
 sources:
   - fe:clavia/chat/cost.ts:37 "n < 0.01 && n > 0 ? '<$0.01'"
-  - fe:clavia/chat/ThreadScreen.tsx:171 "{usd(costOf(m))}"
-  - fe:clavia/chat/ThreadScreen.tsx:351 "This chat has cost ${usd(total)}"
+  - fe:clavia/chat/ThreadScreen.tsx:172 "{usd(costOf(m))}"
+  - fe:clavia/chat/ThreadScreen.tsx:360 "This chat has cost ${usd(total)}"
 ```
 
 **The rule is scoped to those two places because there is a third that does not keep it, and the
 scope is the honest way to say so.** The conversation's header draws a single button. Its tooltip is
 built with the shared formatter, so a total above zero and under a cent reads
-`This chat has cost <$0.01` (fe:clavia/chat/ThreadScreen.tsx:351 "This chat has cost ${usd(total)}").
+`This chat has cost <$0.01` (fe:clavia/chat/ThreadScreen.tsx:360 "This chat has cost ${usd(total)}").
 The figure on the face of that same button does not use the formatter at all: it draws its own dollar
 sign and prints the total to two decimals with no guard
-(fe:clavia/chat/ThreadScreen.tsx:356 "{total.toFixed(2)}"). So one control, at one moment, shows
+(fe:clavia/chat/ThreadScreen.tsx:365 "{total.toFixed(2)}"). So one control, at one moment, shows
 `$0.00` and says under a cent.
 
 **Why this rule is scoped and `today` rather than a conflict waiting to be settled.** It carried
@@ -131,7 +131,7 @@ proofs: []
 sources:
   - fe:clavia/chat/cost.ts:6 "const TIER = {"
   - fe:clavia/chat/cost.ts:18 "const words = m.text.split(/\s+/).filter(Boolean).length"
-  - fe:clavia/chat/chatStore.ts:18 "There is no model behind this"
+  - fe:clavia/chat/chatStore.ts:30 "There is no model behind this"
 ```
 
 Who decides whether this figure is shown at all is the developers', under the answer in §4; this

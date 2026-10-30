@@ -24,13 +24,21 @@ old_ids: []
 ## 1. What it does
 dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap.
 
-**That gap is now closed.** `Legal Intake | Delete Request` (`6ae43df83687116aedfd403d`) is the hard delete, and it is reached from the request menu and from a list row. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
+**That gap was closed and then stood down.** `Legal Intake | Delete Request`
+(`6ae43df83687116aedfd403d`) is the hard delete and is still deployed, but **no screen calls
+it**. dec.2026-10-30.delete-is-reversible-for-now overrides the decision above: Vinay chose the
+reversible delete on 2026-10-30, after seeing the permanent one, so the request menu and the
+list row now set the `removed` flag and offer an Undo. That decision is his and not the PM's,
+its door is two-way, and restoring the hard delete is repointing two call sites.
+
+So the rules on this page describe what Delete is DECIDED to do and what the automation does
+when it is called. They do not describe what the control currently does. It is not the `removed` flag: that flag still hides a request and keeps it (legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps), and no screen sends it.
 
 Two things about the code a reader of this page needs, because neither is a rule and both change what to expect:
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. q.legal-request-delete-is-not-atomic asks whether that is acceptable.
 
-**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admits a lawyer as well (`fe:clavia/intake/RequestPage.tsx:516 "index.current?.role === 'admin' || index.current?.role === 'lawyer'"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:139`), so a lawyer can destroy a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it. The `who_may` line of this page and the who-may column of the screens page both say what ships today, so a reader meets the wider gate where it is real.
+**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admits a lawyer as well (`fe:clavia/intake/RequestPage.tsx:541 "index.current?.role === 'admin' || index.current?.role === 'lawyer'"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:139`), so a lawyer can destroy a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it. The `who_may` line of this page and the who-may column of the screens page both say what ships today, so a reader meets the wider gate where it is real.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 

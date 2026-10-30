@@ -47,9 +47,9 @@ questions: []
 examples: [canvas.set-version.x.an-older-version-is-read-only-and-says-so]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:616 "onPick={(i) => setVersion(i === versions.length - 1 ? null : i)}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:606 "data-readonly={String(!latest)}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:593 "Viewing <b>v{versions[current]?.number"
+  - fe:clavia/artifact/ArtifactPanel.tsx:622 "onPick={(i) => setVersion(i === versions.length - 1 ? null : i)}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:612 "data-readonly={String(!latest)}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:599 "Viewing <b>v{versions[current]?.number"
 ```
 
 **The latest is written as "no version" rather than as the last position**, which is the one thing
@@ -72,7 +72,7 @@ questions: []
 examples: [canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:596 "onClick={() => setVersion(null)}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:602 "onClick={() => setVersion(null)}"
   - fe:clavia/artifact/ArtifactPanel.tsx:459 "setVersion(null)"
 ```
 
@@ -85,7 +85,7 @@ next rule.
 
 A restore also does not always start. It is refused before it writes anything while another restore
 or delete is still running, and when the version being read carries no number at all
-(`fe:clavia/artifact/ArtifactPanel.tsx:437 "if (working || number == null) return"`). Neither
+(`fe:clavia/artifact/ArtifactPanel.tsx:443 "if (working || number == null) return"`). Neither
 refusal touches the version the canvas is reading, and neither says anything on screen.
 
 #### canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen · A restore that fails leaves the canvas on the version it was reading, and says only that it failed
@@ -105,7 +105,7 @@ proofs: []
 sources:
   - fe:clavia/artifact/ArtifactPanel.tsx:459 "setVersion(null)"
   - fe:clavia/artifact/ArtifactPanel.tsx:468 "} catch (failure) {"
-  - fe:clavia/artifact/ArtifactPanel.tsx:469 "This version could not be restored."
+  - fe:clavia/artifact/ArtifactPanel.tsx:475 "This version could not be restored."
 ```
 
 The order in the code is what makes this a rule rather than a detail: the canvas is put back to the
@@ -149,8 +149,8 @@ examples: [canvas.set-version.x.only-a-playbook-canvas-ever-reads-a-version]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts:50 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
-  - fe:clavia/artifact/ArtifactPanel.tsx:693 "its name, Submit, full screen and close"
-  - fe:clavia/artifact/ArtifactPanel.tsx:687 "<RequestPanel draftId={open.id} />"
+  - fe:clavia/artifact/ArtifactPanel.tsx:699 "its name, Submit, full screen and close"
+  - fe:clavia/artifact/ArtifactPanel.tsx:693 "<RequestPanel draftId={open.id} />"
 ```
 
 It does not arise today, because the only ways in are three controls on a playbook canvas and one
@@ -172,22 +172,20 @@ questions: [q.canvas-playbook-panel-and-the-chat-read-two-stores]
 examples: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:71 "useArtifactStore.getState().setVersion(null)"
-  - fe:clavia/chat/chatStore.ts:69 "usePlaybookStore.getState().bump(pbId"
+  - fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)"
+  - fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)"
   - fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause"
   - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
 ```
 
-**This is the one start of this action that is not a control, and it is the record of today rather
-than behaviour** — it was a `conflict` until the PM settled on 2026-10-29 that a conversation and the
-panel beside it must work on one set of records
-(canvas.r.the-chat-and-the-panel-must-work-on-the-same-records), which is what makes this a defect
-with an answer rather than two readings of a screen. Today the two halves read two different databases — see
-canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not, and
-`f.chat-playbook-flow-writes-the-seed-beside-a-live-canvas` in `prd-work/findings.md`, where it is
-filed for the developers. What the canvas does here is correct for the behaviour the turn is claiming
-and wrong for the behaviour it actually had: putting the canvas back to the latest is exactly right
-when a new version has been made, and the turn made one somewhere the canvas cannot read.
+**This is the one start of this action that is not a control.** It was a `conflict` until the PM
+settled on 2026-10-29 that a conversation and the panel beside it must work on one set of records
+(canvas.r.the-chat-and-the-panel-must-work-on-the-same-records), and the defect behind it closed on
+2026-10-30: LB-169 rewired the turn to write through the live playbook editor, so a change asked for
+in the conversation is now a change to the records the panel reads — the history of the two-stores
+split is canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not. Putting the canvas back
+to the latest is exactly right when a change has just been written to the latest version, which is
+now what happens.
 
 ## 3. Examples
 
@@ -298,7 +296,7 @@ part-2-playbooks', which is not written.
 | canvas.set-version.k.who-may | who-may | canvas.r.who-may |
 | canvas.set-version.k.time | time | n/a: the canvas changes version at once. The display pace a chat turn plays out at delays the turn, not this: by the time the turn calls it, the pause is over |
 | canvas.set-version.k.changed-while-open | changed-while-open | canvas.set-version.r.the-chat-puts-it-back-to-the-latest |
-| canvas.set-version.k.input-while-busy | input-while-busy | n/a: a restore is the one real call this part reaches, and the press that starts it is guarded both ways — the button reads Restoring… and is disabled while the call runs (`fe:clavia/artifact/ArtifactPanel.tsx:599 "disabled={working}"`), and the handler returns at once on a second press even if the button is reached another way (`fe:clavia/artifact/ArtifactPanel.tsx:437 "if (working \|\| number == null) return"`), with unsaved clause edits written first so the reload cannot seed them away (`fe:clavia/artifact/ArtifactPanel.tsx:453 "await flush()"`). **What is not guarded is the version picker beside it**, which this action's other two starts use: it is not disabled while a restore runs, so a person may move the canvas to a third version and have the returning call take it off them and put the canvas back to the latest — canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it is the write that does it, and nothing tells them it was theirs that was overruled |
+| canvas.set-version.k.input-while-busy | input-while-busy | n/a: a restore is the one real call this part reaches, and the press that starts it is guarded both ways — the button reads Restoring… and is disabled while the call runs (`fe:clavia/artifact/ArtifactPanel.tsx:605 "disabled={working}"`), and the handler returns at once on a second press even if the button is reached another way (`fe:clavia/artifact/ArtifactPanel.tsx:443 "if (working \|\| number == null) return"`), with unsaved clause edits written first so the reload cannot seed them away (`fe:clavia/artifact/ArtifactPanel.tsx:453 "await flush()"`). **What is not guarded is the version picker beside it**, which this action's other two starts use: it is not disabled while a restore runs, so a person may move the canvas to a third version and have the returning call take it off them and put the canvas back to the latest — canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it is the write that does it, and nothing tells them it was theirs that was overruled |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

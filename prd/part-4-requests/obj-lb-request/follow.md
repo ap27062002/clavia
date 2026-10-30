@@ -96,13 +96,13 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:683 "export function followerId(index: MemberIndex)"
-  - fe:data/intakeRecords.ts:698 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1276 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:263 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:289 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:1593 "<FollowButton r={r} index={index} />"
-  - fe:clavia/intake/IntakeListScreen.tsx:62 "k: 'following', label: 'Following'"
+  - fe:data/intakeRecords.ts:698 "export function followerId(index: MemberIndex)"
+  - fe:data/intakeRecords.ts:713 "export function toggleFollower(followers"
+  - fe:data/intakeRecords.ts:1377 "property: 'properties.followers'"
+  - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
+  - fe:clavia/intake/common.tsx:290 "if (!canFollow) return null"
+  - fe:clavia/intake/RequestPage.tsx:1845 "<FollowButton r={r} index={index} />"
+  - fe:clavia/intake/IntakeListScreen.tsx:64 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 

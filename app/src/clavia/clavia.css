@@ -325,12 +325,12 @@
   padding: 6px 11px;
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
-.btn:hover { background: var(--tint); border-color: var(--text-faint); }
+.btn:hover:not(:disabled) { background: var(--tint); border-color: var(--text-faint); }
 .btn svg { flex: none; color: var(--text-soft); }
 .btn--primary {
   background: var(--rail-bg); color: var(--sand); border-color: var(--rail-bg);
 }
-.btn--primary:hover { background: var(--rail-bg-active-solid); border-color: var(--rail-bg-active-solid); }
+.btn--primary:hover:not(:disabled) { background: var(--rail-bg-active-solid); border-color: var(--rail-bg-active-solid); }
 .peer-av {
   flex: none;
   width: 30px; height: 30px; border-radius: 50%;
@@ -356,9 +356,9 @@
   border-color: var(--rail-bg);
 }
 .btn--primary svg { color: currentColor; }
-.btn--primary:hover,
-.sh-foot .btn--primary:hover,
-.sh-card-pub .btn--primary:hover {
+.btn--primary:hover:not(:disabled),
+.sh-foot .btn--primary:hover:not(:disabled),
+.sh-card-pub .btn--primary:hover:not(:disabled) {
   background: var(--rail-bg-active-solid);
   border-color: var(--rail-bg-active-solid);
   color: #fff;
@@ -630,7 +630,7 @@
   padding: 4px 8px 4px 6px; margin-left: -6px; border-radius: 7px;
   transition: background var(--fast) var(--ease);
 }
-.mx-st-btn:hover, .mx-st-btn[aria-expanded="true"] { background: var(--line-soft); }
+.mx-st-btn:hover:not(:disabled), .mx-st-btn[aria-expanded="true"] { background: var(--line-soft); }
 .mx-src { display: inline-flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; }
 .mx-src-ic { flex: none; display: grid; place-items: center; width: 16px; height: 16px; color: var(--text-soft); }
 .mx-src-ic svg { width: 15px; height: 15px; display: block; }
@@ -2151,9 +2151,14 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
-.pb-btn:hover { background: var(--tint); }
+/* A DISABLED CONTROL MUST NOT ANSWER THE POINTER (LB-172).
+   Without the guard this rule also fired on a disabled button, and on a disabled
+   `.pb-btn--primary` that is unreadable rather than merely odd: the background became the
+   light `--tint` while `color: #fff` stayed, so the label went white on white. The variant's
+   own hover was already guarded, which is why it lost to this one. */
+.pb-btn:hover:not(:disabled) { background: var(--tint); }
 .pb-btn--danger { background: var(--pos-walkaway); border-color: var(--pos-walkaway); color: #fff; }
-.pb-btn--danger:hover { background: #9E3D28; border-color: #9E3D28; }
+.pb-btn--danger:hover:not(:disabled) { background: #9E3D28; border-color: #9E3D28; }
 .pb-btn--primary { background: var(--rail-bg); border-color: var(--rail-bg); color: #fff; }
 .pb-btn--primary:hover:not(:disabled) { background: var(--rail-bg-active-solid); border-color: var(--rail-bg-active-solid); }
 .pb-btn:disabled { opacity: .45; cursor: default; }
@@ -2184,6 +2189,27 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-src-f[aria-checked="true"] .pb-src-box { background: var(--rail-bg); box-shadow: none; color: var(--sand); }
 .pb-src-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-src-foot { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 4px 0; border-top: 1px solid var(--line-soft); }
+/* the template picker (playbooks.css templatePicker, see NewPlaybookDialog) */
+/* The list is bounded and scrolls: the reference picks between the five playbooks it ships,
+   where this is however many the workspace holds. */
+.pb-tpls { display: flex; flex-direction: column; gap: 2px; max-height: min(420px, 56vh); overflow-y: auto; }
+.pb-tpl {
+  appearance: none; border: 0; background: none; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  font: inherit; color: var(--text);
+  padding: 12px 12px; border-radius: 10px; outline: 0;
+  transition: background var(--fast) var(--ease);
+}
+.pb-tpl:hover, .pb-tpl:focus-visible { background: var(--tint); }
+.pb-tpl-ic { width: 16px; height: 16px; color: var(--text-faint); }
+.pb-tpl-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pb-tpl-n { font-size: 14px; font-weight: 500; }
+.pb-tpl-d { font-size: 12.5px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-tpl-ct { flex: none; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+/* port: no row can be pressed while a copy runs, because the copy is a call that takes a
+   moment and the reference's is a local array operation. */
+.pb-tpl-dlg { width: min(520px, calc(100vw - 32px)); }
+.pb-tpl:disabled { background: none; opacity: .55; cursor: default; }
 
 /* ---- modules.css (module detail pages) ---- */
 .mx-tile--file::after {
@@ -3009,7 +3035,11 @@ body[data-bare] .br-pane { display: none; }
 .rqp-pc:hover .rqp-pc-x, .rqp-pc-x:focus-visible { opacity: 1; }
 .rqp-pc-x:hover { background: var(--tint); color: var(--text); }
 .rqp-addsh { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; margin-top: 8px; padding: 0 12px 0 14px; border: 1px solid #E6E2DB; border-radius: 11px; background: var(--surface); font: inherit; font-size: 14px; color: var(--text-soft); cursor: pointer; transition: border-color var(--fast) var(--ease); }
-.rqp-addsh:hover { border-color: var(--text-faint); color: var(--text); }
+/* The upload drop zone is a <label>, not a button, so `:disabled` cannot reach it — it
+   carries `aria-disabled` while a file is going up. Same rule as the buttons: nothing that
+   cannot be used should answer the pointer (LB-172). */
+.rqp-addsh[aria-disabled="true"] { opacity: .55; cursor: default; }
+.rqp-addsh:not([aria-disabled="true"]):hover { border-color: var(--text-faint); color: var(--text); }
 .rqp-addsh .rqp-ver-c { color: var(--text-faint); }
 .rqp-docs { display: flex; flex-direction: column; gap: 8px; }
 .rqp-dc { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px #ECE9E3; cursor: pointer; outline: 0; transition: box-shadow var(--fast) var(--ease); }
@@ -3137,9 +3167,9 @@ body[data-bare] .br-pane { display: none; }
 .rqp-pc-n { font-size: 13.5px; }
 .rqp-pc-r { font-size: 12.5px; color: var(--text-faint); }
 .rqp-addsh { justify-content: flex-start; gap: 12px; width: auto; height: 36px; margin-top: 4px; padding: 0 2px; border: 0; border-radius: 0; background: none; font-size: 13.5px; color: var(--text-soft); }
-.rqp-addsh:hover { color: var(--text); }
+.rqp-addsh:not([aria-disabled="true"]):hover { color: var(--text); }
 .rqp-addsh-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px #DDD8D0; color: var(--text-faint); transition: box-shadow var(--fast) var(--ease), color var(--fast) var(--ease); }
-.rqp-addsh:hover .rqp-addsh-ic { box-shadow: inset 0 0 0 1.25px var(--text-faint); color: var(--text); }
+.rqp-addsh:not([aria-disabled="true"]):hover .rqp-addsh-ic { box-shadow: inset 0 0 0 1.25px var(--text-faint); color: var(--text); }
 .rqp-docs { gap: 2px; }
 .rqp-dc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; text-align: left; cursor: pointer; outline: 0; }
 .rqp-dc + .rqp-dc { border-top: 1px solid #F3F1ED; }
@@ -3258,7 +3288,7 @@ body[data-bare] .br-pane { display: none; }
   .rqp-left .br-tabs:has(.br-tab:nth-of-type(7)) { gap: 12px; }
 }
 .rqp-addsh-ic { box-shadow: none; border: 1.25px dashed #CFCAC2; }
-.rqp-addsh:hover .rqp-addsh-ic { box-shadow: none; border-color: var(--text-faint); }
+.rqp-addsh:not([aria-disabled="true"]):hover .rqp-addsh-ic { box-shadow: none; border-color: var(--text-faint); }
 .rqp-pc-dots { width: 28px; height: 28px; flex: none; color: var(--text-faint); }
 .rqp-pc-dots:hover, .rqp-pc-dots[aria-expanded="true"] { color: var(--text); }
 .rqp-dock { padding-top: 44px; background: linear-gradient(to top, var(--surface) 0%, var(--surface) 52%, rgba(255,255,255,.85) 72%, rgba(255,255,255,0) 100%); }
@@ -4255,6 +4285,13 @@ body[data-bare] .br-pane { display: none; }
 .rqx-file-x:hover { background: #F0EDE8; color: var(--text); }
 .rqx-at { color: #2E5E9E; font-weight: 500; }
 .rqx-compose--rich { border-radius: 999px; padding-left: 8px; }
+/* Once the box is more than a line tall the pill stops working: a 999px radius on a tall box
+   draws balloon ends and eats the first and last words. Same radius the attachment case
+   already drops to, so a composer that is both tall and carrying files looks like one thing. */
+.rqx-compose--rich.is-tall { border-radius: 20px; padding-left: 14px; }
+/* and the send button goes to the bottom, where the caret is, rather than floating in the
+   middle of a paragraph */
+.rqx-compose--rich.is-tall .rqx-c-row { align-items: flex-end; }
 .rqx-compose--rich:has(.rqx-c-files:not([hidden])) { border-radius: 20px; padding-top: 10px; }
 .rqx-c-b { border-radius: 50%; }
 .rqx-up-ic { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #F3F1EC; color: var(--text-soft); }
@@ -4889,6 +4926,21 @@ body[data-bare] .br-pane { display: none; }
 /* The one-line text editor popover (TextMenu). Sized to the pickers beside it rather than to
    its content, so opening Type and opening Counterparty name do not produce two different
    shapes in the same column. */
+/* The due date as a control, on the list row and the Details tab. It must look like the text
+   it replaced until it is pointed at — a date that drew as a button in every row would turn a
+   quiet column into a wall of chrome. */
+.mx-due-b {
+  appearance: none; border: 0; background: none; font: inherit; color: inherit;
+  padding: 2px 6px; margin-left: -6px; border-radius: 7px; cursor: pointer; text-align: left;
+  transition: background var(--fast) var(--ease);
+}
+.mx-due-b:hover:enabled, .mx-due-b:focus-visible { background: var(--tint); outline: 0; }
+.mx-due-b:disabled { cursor: default; }
+
+/* The version popover when there is nothing in it yet. Quiet, and sized so the popover does
+   not collapse to a sliver. */
+.ver-none { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--text-faint); max-width: 240px; }
+
 .cv-txm {
   position: fixed; z-index: 420;
   width: 288px; padding: 10px;

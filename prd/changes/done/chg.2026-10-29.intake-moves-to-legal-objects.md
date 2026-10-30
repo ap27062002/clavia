@@ -380,7 +380,7 @@ page, wrong about one, and already out of date for two. The correction written w
 applied kept Delete without code, and `ae288f3` has since overtaken that too.*
 
 - **Assign** has code: the assignee menus call `Legal Intake | Update Field` with the `assignee`
-  field (`fe:clavia/intake/common.tsx:541 "export function useAssign()"`). It stores a user id and a
+  field (`fe:clavia/intake/common.tsx:631 "export function useAssign()"`). It stores a user id and a
   name, or a name alone, or clears both. Its rules are on legal-activity.legal-intake-update-field.
 - **Follow** and **Add a stakeholder** had already been carried on `main` before this note was
   applied (LB-90 and LB-92): neither page said `ours: no-code-yet` any more. Follow writes the
@@ -636,7 +636,7 @@ closing warning:**
    "the one automation of the Legal Intake set that the frontend never reaches", which was wrong by at
    least three. That sentence is rewritten. **Change Deal Team has since left the list**: `LB-92`
    gave it the Add-a-stakeholder control and a Remove on each Deal Team row
-   (`fe:data/callables.ts:444 "export const LEGAL_CHANGE_DEAL_TEAM = {"`), so it has an action page
+   (`fe:data/callables.ts:296 "export const LEGAL_CHANGE_DEAL_TEAM = {"`), so it has an action page
    rather than a not-written row. Re-read against the merged tree on 2026-10-30, two are still
    caller-less and both keep their row on `part-0-front/features.md`: `Legal Intake | Change Comment`
    (`6add009cf14ba609d4f88640`) and `Legal Intake | Settings` (`6adde3a9fabd1f57db8a6177`), neither id

@@ -7,7 +7,7 @@ title: Start a conversation from a message
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.home-screen.send, screen.composer.send, screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
 not_started_from:
-  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:912 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
+  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:1005 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
@@ -51,8 +51,8 @@ questions: []
 examples: [chat-thread.start.x.puts-the-message-first-and-then-runs]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:224 "start: (text) => {"
-  - fe:clavia/chat/chatStore.ts:228 "run(id, text)"
+  - fe:clavia/chat/chatStore.ts:253 "start: (text) => {"
+  - fe:clavia/chat/chatStore.ts:257 "run(id, text)"
   - fe:clavia/home/HomeScreen.tsx:22 "void navigate(`/chat/${start(text)}`)"
 ```
 
@@ -71,8 +71,8 @@ questions: [q.chat-is-not-stored]
 examples: [chat-thread.start.x.the-handle-counts-up-and-starts-again]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:43 "let liveN = 0"
-  - fe:clavia/chat/chatStore.ts:225 "const id = `live-${++liveN}`"
+  - fe:clavia/chat/chatStore.ts:60 "let liveN = 0"
+  - fe:clavia/chat/chatStore.ts:254 "const id = `live-${++liveN}`"
 ```
 
 Nothing collides inside one visit, because the counter only ever goes up. What the handle cannot do
@@ -128,16 +128,16 @@ questions: []
 examples: [chat-thread.start.x.a-request-page-ask-leaves-this-surface]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:912 "/ask?q=${encodeURIComponent(t)}"
-  - fe:clavia/intake/RequestPage.tsx:899 "It used to call `start(…)` and route to `/chat`"
-  - fe:clavia/intake/RequestPage.tsx:1619 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
+  - fe:clavia/intake/RequestPage.tsx:1005 "/ask?q=${encodeURIComponent(t)}"
+  - fe:clavia/intake/RequestPage.tsx:992 "It used to call `start(…)` and route to `/chat`"
+  - fe:clavia/intake/RequestPage.tsx:1871 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
 ```
 
 **This rule used to say the opposite, and the behaviour moved rather than the line.** Until LB-81 the
 box called `start(…)` with the request's handle and title in front of the typed words and opened
 `/chat`, which is what the rule said and what its old id,
 `chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it`, named. The code now says
-in its own words why that went: `fe:clavia/intake/RequestPage.tsx:900 "could not see this request at all"`.
+in its own words why that went: `fe:clavia/intake/RequestPage.tsx:993 "could not see this request at all"`.
 The Enter key in the third source is the one half that did not move: the same keypress still sends
 the box, it simply sends it somewhere else. That is what makes this a behaviour change and not a
 line that slid down the file, and it is why the citation was not re-pointed at a lookalike call.
@@ -264,7 +264,7 @@ nothing else points at it until a reply in it produces a card.
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.start~chat-turn.s.running | chat-turn.s.running | keep | a reply still running in some other conversation is left exactly as it was: its timers go on firing against their own conversation and their own position in it, and the new conversation starts a reply of its own beside them | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other | today | fe:clavia/chat/chatStore.ts:227 "threads: [{ id, title: titleFor(text), meta: 'now', messages: [{ role: 'user', text }] }, ...s.threads]" |
+| chat-thread.start~chat-turn.s.running | chat-turn.s.running | keep | a reply still running in some other conversation is left exactly as it was: its timers go on firing against their own conversation and their own position in it, and the new conversation starts a reply of its own beside them | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other | today | fe:clavia/chat/chatStore.ts:256 "threads: [{ id, title: titleFor(text), meta: 'now', messages: [{ role: 'user', text }] }, ...s.threads]" |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

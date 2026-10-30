@@ -43,8 +43,8 @@ questions: []
 examples: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:668 "main.style.setProperty('--artifact-w'"
-  - fe:clavia/artifact/ArtifactPanel.tsx:672 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx:674 "main.style.setProperty('--artifact-w'"
+  - fe:clavia/artifact/ArtifactPanel.tsx:678 "setWidth(Math.max(380, Math.min(right - ev.clientX"
   - fe:clavia/artifact/artifactStore.ts:51 "setWidth: (w) => set({ width: w })"
 ```
 
@@ -69,7 +69,7 @@ examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
   - fe:clavia/artifact/ArtifactPanel.tsx:667 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
-  - fe:clavia/artifact/ArtifactPanel.tsx:672 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx:678 "setWidth(Math.max(380, Math.min(right - ev.clientX"
 ```
 
 The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
@@ -95,7 +95,7 @@ proofs: []
 sources:
   - fe:clavia/Shell.tsx:151 "data-artifact={artifact ? 'open' : 'closed'}"
   - fe:clavia/clavia.css:1445 ".split { pointer-events: none; }"
-  - fe:clavia/artifact/ArtifactPanel.tsx:682 "tabIndex={0} onPointerDown={drag} />"
+  - fe:clavia/artifact/ArtifactPanel.tsx:688 "tabIndex={0} onPointerDown={drag} />"
 ```
 
 **Two states and no more.** The second source is a substring of a rule written across two lines, one
@@ -119,8 +119,8 @@ questions: [q.canvas-the-resize-line-answers-no-key]
 examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:682 "tabIndex={0} onPointerDown={drag}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:660 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
+  - fe:clavia/artifact/ArtifactPanel.tsx:688 "tabIndex={0} onPointerDown={drag}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:666 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
   - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
 ```
 

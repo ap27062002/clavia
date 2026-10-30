@@ -26,12 +26,13 @@ import {
   toggleFollower,
   useRefresh,
   useUpdateRequestField,
+  dueEdit,
   type DetailEdit,
   type MemberIndex,
   type RequestRow,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
-import { PeopleMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { useState } from 'react'
@@ -359,6 +360,95 @@ const PICKED = (
  * A field with nothing in it shows `placeholder` rather than a dash, because a dash reads as
  * "there is nothing here" while this control means "nothing here YET, and you can set it".
  */
+
+
+/**
+ * A free-text Details row, editable in place (LB-135).
+ *
+ * The counterpart to `FieldPicker` for the fields that have no option list — a counterparty's
+ * registered office is whatever it is. Same anchored popover, so a text row and a picker row
+ * in the same column behave alike.
+ *
+ * NO CLEAR. `FieldPicker` offers one because a code can be genuinely absent, but the
+ * automations refuse an empty string on these with `'the new title is empty'` and the like,
+ * and `TextMenu` will not offer Save for one. Clearing a counterparty's name is not a thing
+ * a person means to do from a detail row.
+ */
+export function FieldText({
+  value,
+  label,
+  placeholder = 'Set',
+  multiline,
+  busy,
+  onSave,
+}: {
+  value?: string
+  /** names the field in the editor's heading, not the row's own label */
+  label: string
+  placeholder?: string
+  multiline?: boolean
+  busy?: boolean
+  onSave: (next: string) => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  return (
+    <>
+      <button className="pb-st mx-st mx-st-btn" type="button" disabled={busy} onClick={toggle}>
+        {value ? value : <span className="rqv-none">{placeholder}</span>}
+      </button>
+      {anchor && (
+        <TextMenu
+          anchor={anchor}
+          value={value}
+          label={label}
+          placeholder={placeholder}
+          multiline={multiline}
+          busy={busy}
+          onClose={close}
+          onSave={onSave}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * The due date, changeable where it is shown (LB-136).
+ *
+ * The list row showed `Due` as plain text while Status and Assigned to beside it were both
+ * editable, so the one date a lawyer actually re-plans was the one field they had to open the
+ * request to change.
+ *
+ * It keeps the SAME `Due` display rather than a date string of its own, so a row that is late
+ * still reads as late while it is being changed — the overdue mark belongs to the value, not
+ * to the control.
+ *
+ * Each instance holds its own picker. A list of twenty rows makes twenty, which is fine: the
+ * picker renders nothing until its anchor is set, so an unopened one costs a hook and no DOM.
+ */
+export function DueButton({ r, done }: { r: RequestRow; done?: boolean }) {
+  const { set: setField, isPending } = useEditField()
+  const picker = useDatePicker(r.due, (ms) => void setField(r, dueEdit(ms)))
+  return (
+    <>
+      <button
+        className="mx-due-b"
+        type="button"
+        disabled={isPending}
+        aria-label={
+          r.due
+            ? `Due ${new Date(r.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Change`
+            : 'Set a due date'
+        }
+        onClick={picker.open}
+      >
+        {r.due ? <Due due={r.due} done={done} /> : <span className="rqv-none">Set a date</span>}
+      </button>
+      {picker.picker}
+    </>
+  )
+}
+
 export function FieldPicker({
   value,
   options,
@@ -567,6 +657,81 @@ export function useAssign() {
   }
 
   return { assign, isPending: busy }
+}
+
+
+
+/**
+ * Who owns the DEAL — not who owns the request (LB-135).
+ *
+ * Deliberately separate from `AssigneeButton`, which writes `assignee` through its own
+ * automation op and offers only the legal side. A deal owner is normally the salesperson, so
+ * this offers everybody rather than `side === 'legal'`, and it writes one key of the stored
+ * `deal` through a merge.
+ *
+ * IT STORES A PLATFORM USER ID, not a member row id, so a member with no `platform_user_id`
+ * cannot be a deal owner and is not offered. Offering one would write an empty string, which
+ * is how this field stores "nobody".
+ */
+export function DealOwnerButton({
+  index,
+  userId,
+  busy,
+  onPick,
+}: {
+  r: RequestRow
+  index: MemberIndex
+  userId?: string
+  busy?: boolean
+  onPick: (userId: string, name: string) => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  // only people the field can actually hold
+  const people = index.members.filter((m) => !!m.platform_user_id?.trim())
+  const current = userId ? people.find((m) => m.platform_user_id?.trim() === userId) : undefined
+  const name = current ? (current.full_name ?? current.member_key) : (memberName(index, userId) ?? userId ?? null)
+  return (
+    <>
+      <button
+        className={`mx-atty${name ? '' : ' is-none'}`}
+        type="button"
+        aria-haspopup="listbox"
+        aria-label={name ? `The deal is owned by ${name}. Change` : 'Set the deal owner'}
+        disabled={busy}
+        onClick={toggle}
+      >
+        {name ? <Face name={name} className="pb-av" /> : null}
+        {name ? <span className="pb-owner-n">{name}</span> : <span className="mx-atty-t">No owner</span>}
+        <span className="mx-atty-chev">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 6.5 8 10l3.5-3.5" />
+          </svg>
+        </span>
+      </button>
+      {anchor && (
+        <PeopleMenu
+          anchor={anchor}
+          onClose={close}
+          label="Set the deal owner"
+          head={name ? `${name} owns the deal` : 'The deal has no owner'}
+          sub={current?.title ?? undefined}
+          empty={index.loading ? 'Loading people…' : 'Nobody has a platform user id, so no deal owner can be recorded.'}
+          rows={people.map((m) => {
+            const n = m.full_name ?? m.member_key
+            const uid = m.platform_user_id!.trim()
+            return { key: uid, name: n, on: uid === userId, face: <Face name={n} className="pb-av mx-ap-av" /> }
+          })}
+          onPick={(uid) => {
+            const m = people.find((x) => x.platform_user_id?.trim() === uid)
+            onPick(uid, m ? (m.full_name ?? m.member_key) : uid)
+          }}
+          // An empty string is how the field stores nobody — the key stays, which is what the
+          // merge needs; dropping it would leave the old owner in place.
+          remove={name ? { label: 'Clear the owner', run: () => onPick('', '') } : undefined}
+        />
+      )}
+    </>
+  )
 }
 
 /**

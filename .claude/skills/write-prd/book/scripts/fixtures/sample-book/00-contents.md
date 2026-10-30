@@ -80,3 +80,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [A task gets one reminder, never more](decisions/dec.2026-01-15.reminder-once.md) | dec.2026-01-15.reminder-once | decision | agreed | 0 | 0 | 0 |
 | [The PM team confirms what Taskboard must do](decisions/dec.2026-01-20.pm-is-the-reference.md) | dec.2026-01-20.pm-is-the-reference | decision | agreed | 0 | 0 | 0 |
+
+## journeys.md
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Journeys](journeys.md) | book.journeys | journeys | draft | 0 | 0 | 0 |

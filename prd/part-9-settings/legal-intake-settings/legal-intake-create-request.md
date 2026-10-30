@@ -123,12 +123,12 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1378 "properties_nextNumber"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1450 "busy"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1454 "busy: other requests took the next three numbers first; submit again"
-  - fe:data/intakeActions.ts:228 "result.error === 'busy'"
+  - fe:data/intakeActions.ts:229 "result.error === 'busy'"
 ```
 
 **The run says it failed by filling in an answer, not by failing.** Every way out of this automation
 is a successful return; what tells the caller it did not work is a non-empty `error`, and the form is
-written to read that rather than a flag (`fe:data/intakeActions.ts:226 "if (result.error) {"`). That
+written to read that rather than a flag (`fe:data/intakeActions.ts:227 "if (result.error) {"`). That
 is the shape `q.obj-lb-request-create-half-done` was answered against on the retired automation,
 where the same news came back as `success: false`.
 
@@ -423,7 +423,7 @@ submits the draft built in that chat, the draft itself is a stored request the a
 date, and a screen mounts the real Intake agent
 (`fe:clavia/assistant/AssistantScreen.tsx:48 "const AGENT_ID = 'legal_intake_agent'"`). LB-99 pointed
 Submit with AI on the Intake list at that screen
-(`fe:clavia/intake/IntakeListScreen.tsx:251 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
+(`fe:clavia/intake/IntakeListScreen.tsx:272 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
 under dec.2026-10-29.submit-with-ai-opens-the-agent. It used to open a simulated conversation that
 filled a draft in the browser and showed a number that was gone on reload — which is what
 obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records on the retired page.
@@ -471,7 +471,7 @@ it reaches is narrower.
 **The code is wrong about the spec and wrong about this ruling, in opposite directions.** The path a
 person can actually click sends nothing and files nothing: the conversation adds a row to a store in
 the browser and answers that the NDA is out for signature with both parties
-(`fe:clavia/chat/chatStore.ts:133 "useIntakeStore.getState().add(makeSelfServe(d, id, tpl))"`,
+(`fe:clavia/chat/chatStore.ts:162 "useIntakeStore.getState().add(makeSelfServe(d, id, tpl))"`,
 `fe:clavia/intake/requestDraft.ts:218 "export const selfServe"`). Measured against the spec that is a
 send that never happened; measured against this ruling it is a claim of a send that was not anybody's
 to make. `f.submit-with-ai-reports-a-success-it-did-not-have` in `prd-work/findings.md` is the row,

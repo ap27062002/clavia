@@ -61,8 +61,8 @@ questions: []
 examples: [conv.not-built-yet.x.a-stub-says-what-it-waits-for]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:174 "Retry comes with a live model."
-  - fe:clavia/chat/ThreadScreen.tsx:366 "Sharing a conversation comes in a later phase."
+  - fe:clavia/chat/ThreadScreen.tsx:175 "Retry comes with a live model."
+  - fe:clavia/chat/ThreadScreen.tsx:375 "Sharing a conversation comes in a later phase."
   - fe:clavia/chat/Composer.tsx:453 "File upload comes with the Vault, in a later phase."
 ```
 
@@ -72,16 +72,16 @@ verbatim and because the repetitions are themselves a finding:
 
 | the words shown | the control that shows them | source |
 |---|---|---|
-| Retry comes with a live model. | screen.bot-turn.retry | fe:clavia/chat/ThreadScreen.tsx:174 "Retry comes with a live model." |
-| Editing a sent message comes with a live model. | screen.user-turn.edit | fe:clavia/chat/ThreadScreen.tsx:224 "Editing a sent message comes with a live model." |
-| Sharing a conversation comes in a later phase. | screen.thread-screen.share | fe:clavia/chat/ThreadScreen.tsx:366 "Sharing a conversation comes in a later phase." |
+| Retry comes with a live model. | screen.bot-turn.retry | fe:clavia/chat/ThreadScreen.tsx:175 "Retry comes with a live model." |
+| Editing a sent message comes with a live model. | screen.user-turn.edit | fe:clavia/chat/ThreadScreen.tsx:225 "Editing a sent message comes with a live model." |
+| Sharing a conversation comes in a later phase. | screen.thread-screen.share | fe:clavia/chat/ThreadScreen.tsx:375 "Sharing a conversation comes in a later phase." |
 | File upload comes with the Vault, in a later phase. | screen.composer.upload-file | fe:clavia/chat/Composer.tsx:453 "File upload comes with the Vault, in a later phase." |
-| No files in this conversation yet. | screen.thread-screen.more-view-files | fe:clavia/chat/ThreadScreen.tsx:386 "No files in this conversation yet." |
-| Pinned. | screen.title.pin, and again from screen.thread-screen.more-pin-chat | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:387 "label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.')" |
-| Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx:274 "run: () => toast('Marked unread.')" |
-| Archived. | screen.thread-screen.more-archive | fe:clavia/chat/ThreadScreen.tsx:388 "run: () => toast('Archived.')" |
+| No files in this conversation yet. | screen.thread-screen.more-view-files | fe:clavia/chat/ThreadScreen.tsx:395 "No files in this conversation yet." |
+| Pinned. | screen.title.pin, and again from screen.thread-screen.more-pin-chat | fe:clavia/chat/ThreadScreen.tsx:273 "run: () => toast('Pinned.')" · fe:clavia/chat/ThreadScreen.tsx:396 "label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.')" |
+| Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx:275 "run: () => toast('Marked unread.')" |
+| Archived. | screen.thread-screen.more-archive | fe:clavia/chat/ThreadScreen.tsx:397 "run: () => toast('Archived.')" |
 | Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx:390 "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx:182 "Moving chats into projects comes with the project page." |
-| Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx:284 "Adding chats to projects comes with the project page." |
+| Adding chats to projects comes with the project page. | screen.title.add-to-project | fe:clavia/chat/ThreadScreen.tsx:285 "Adding chats to projects comes with the project page." |
 
 **Three of the twelve are going.** Putting a chat in a project is dropped from every menu, in every
 wording, until the Projects part is written

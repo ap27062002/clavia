@@ -40,6 +40,7 @@ import {
   type PlaybookVersionRow,
 } from '@/data'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
+import { registerPlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { blankClause, desiredClauseRows, toPlaybook } from '@/clavia/playbooks/playbookModel'
 
 /** How long after the last keystroke the records are brought level. */
@@ -134,8 +135,16 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const keyRef = useRef<string | undefined>(undefined)
   const seededRef = useRef('')
+  // the same sentence as `saveError`, readable the instant `flush` resolves: a
+  // caller that awaits a save (the chat turn) has to know whether to claim it
+  const saveErrorRef = useRef<string | null>(null)
 
   rowRef.current = row
+
+  const noteSaveError = useCallback((message: string | null) => {
+    saveErrorRef.current = message
+    setSaveError(message)
+  }, [])
 
   // clause_key to its record id. Rebuilt from each read, keeping the rows we
   // created ourselves that the read has not caught up with yet.
@@ -244,17 +253,17 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
         dirtyRef.current = false
         await persistOnce()
       } while (againRef.current)
-      setSaveError(null)
+      noteSaveError(null)
     } catch (failure) {
       // the draft stays dirty, so the next edit tries again
       dirtyRef.current = true
-      setSaveError(failureMessage(failure, 'This change could not be saved.'))
+      noteSaveError(failureMessage(failure, 'This change could not be saved.'))
     } finally {
       runningRef.current = false
       inflightRef.current -= 1
       setSaving(false)
     }
-  }, [persistOnce])
+  }, [persistOnce, noteSaveError])
 
   const flushRef = useRef(flush)
   flushRef.current = flush
@@ -306,7 +315,22 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     [],
   )
 
-  const clearSaveError = useCallback(() => setSaveError(null), [])
+  // Lend this save path to the playbook's conversation, whose turn runs outside
+  // React and must not grow a writer of its own (see ./livePlaybookEditor).
+  useEffect(() => {
+    if (!playbookKey) return
+    return registerPlaybookEditor(playbookKey, {
+      get: () => (draftRef.current?.id === playbookKey ? draftRef.current : undefined),
+      change,
+      flush: async () => {
+        await flushRef.current()
+        return saveErrorRef.current
+      },
+      newClause,
+    })
+  }, [playbookKey, change, newClause])
+
+  const clearSaveError = useCallback(() => noteSaveError(null), [noteSaveError])
 
   return {
     // never hand back a draft of a DIFFERENT playbook: between switching keys
