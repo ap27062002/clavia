@@ -25,3 +25,6 @@ data-model.json
 *.tmp
 .agents/skills/.tmp-*
 /app.json
+
+# Storybook build output
+app/storybook-static/
