@@ -22,13 +22,13 @@ import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
 import {
   ENTITY,
-  REQUEST_STAGE_LABEL,
   SOURCE_LABEL,
   failureMessage,
   labelOf,
   memberName,
   maySeeRequesterView,
   samePerson,
+  stagePath,
   useAddRequestNote,
   useRefresh,
   useRequest,
@@ -203,12 +203,21 @@ export default function RequesterPortal() {
             <span className="mt-sep">·</span>
             {waiting ? <b>Waiting on you</b> : <span>With legal</span>}
           </div>
-          {r.stage && (
-            <ol className="rqo-steps">
-              <li className="rqo-step is-now">
-                <span className="rqo-step-dot" />
-                <span className="rqo-step-t">{labelOf(REQUEST_STAGE_LABEL, r.stage)}</span>
-              </li>
+          {/* The request's own path with where it is marked
+              (feat.intake-requester-view.scope.progress-tracker). Drawn only while a stage is
+              stored: with none, marking a step would be a guess about where the work is. */}
+          {typeof r.stage_index === 'number' && (
+            <ol className="rqo-steps" aria-label="Progress">
+              {stagePath(r.pipeline).map((name, i) => (
+                <li
+                  key={name}
+                  className={`rqo-step${i < r.stage_index! ? ' is-past' : i === r.stage_index ? ' is-now' : ''}`}
+                  aria-current={i === r.stage_index ? 'step' : undefined}
+                >
+                  <span className="rqo-step-dot" />
+                  <span className="rqo-step-t">{name}</span>
+                </li>
+              ))}
             </ol>
           )}
         </div>

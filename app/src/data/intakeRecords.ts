@@ -815,8 +815,11 @@ const PIPE_STAGES: Record<string, string[]> = {
   notice: ['Intake', 'Drafting', 'Notice Sent'],
   sign: ['Intake', 'Signing', 'Signed'],
 }
+/** Every stage of a request's own path, in order, as the requester's tracker draws them. */
+export const stagePath = (pipe: string | undefined): readonly string[] =>
+  PIPE_STAGES[pipe ?? 'draft'] ?? PIPE_STAGES.draft!
 const stageName = (pipe: string | undefined, index: number | undefined) =>
-  typeof index === 'number' ? (PIPE_STAGES[pipe ?? 'draft'] ?? PIPE_STAGES.draft!)[index] : undefined
+  typeof index === 'number' ? stagePath(pipe)[index] : undefined
 
 // ─── People, matched to member rows ──────────────────────────────────────────
 

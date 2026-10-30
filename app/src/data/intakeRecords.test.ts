@@ -17,6 +17,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   documentVersionsOf,
+  stagePath,
   fromLegalStatus,
   legalStatusesFor,
   parseJsonColumn,
@@ -504,5 +505,17 @@ describe('documentVersionsOf', () => {
   it('leaves the text empty for a version whose text lives in its doc', () => {
     const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }], index)
     expect(v.content).toBeUndefined()
+  })
+})
+
+describe('stagePath (feat.intake-requester-view.scope.progress-tracker)', () => {
+  it("draws the request's own path", () => {
+    expect(stagePath('draft')).toEqual(['Intake', 'Drafting', 'Negotiation', 'Signing', 'Signed'])
+    expect(stagePath('advice')).toEqual(['Intake', 'Research', 'Answered'])
+  })
+
+  it('falls back to the drafting path when the request names none or an unknown one', () => {
+    expect(stagePath(undefined)).toEqual(stagePath('draft'))
+    expect(stagePath('nope')).toEqual(stagePath('draft'))
   })
 })
