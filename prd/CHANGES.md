@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-30: chg.2026-10-30.one-empty-state — LB-185: one empty state for Intake and Playbooks, drawn everywhere a screen can be empty, including the places that drew nothing; a filtered list that matches nothing now says so and offers Clear filters.
 - 2026-10-30: chg.2026-10-30.intake-list-clavia-look — LB-190: the Intake list takes the PM's five filters (Status, Assigned to, Submitted by, Source, Due), a count beside every view and option, and the prototype's row-menu glyphs; Type is gone as a filter and a column.
 - 2026-10-29: chg.2026-10-29.submit-with-ai-opens-the-agent — LB-99 and LB-107: Submit with AI opens the Clavia Intake agent, so the conversation ends in a stored request, and Show earlier activity keeps the reader on their row
 - 2026-10-29: chg.2026-10-29.masking-at-done — LB-95: a request's free text (the ask, notes, replies, message bodies) is masked when it moves to Done; names stay, and the erase for a member's name is not built because the PM has not decided one

@@ -11,6 +11,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { WaysMenu } from '@/clavia/shared/Menus'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
+import EmptyState from '@/clavia/shared/EmptyState'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -477,6 +478,9 @@ export default function PlaybookView({
         </button>
       </div>
       <div className="pbv-idx-list">
+        {/* the index says so too, rather than a bare heading over nothing */}
+        {src.clauses.length === 0 && <EmptyState size="inline" line="No clauses yet." />}
+        {q && src.clauses.length > 0 && shown === 0 && <EmptyState size="inline" line="No match." />}
         {idxGroups.map((g, si) => {
           const visible = g.clauses.filter((c) => hit(g, c))
           if (q && !visible.length) return null
@@ -823,16 +827,24 @@ export default function PlaybookView({
             )
           })}
         </div>
-        <p className="pbv-none" hidden={!q || shown > 0}>
-          No clause matches that search.
-        </p>
-        {/* a playbook with nothing in it yet says what to do, rather than
-            leaving a title over empty space */}
-        <p className="pbv-none" hidden={!!q || src.clauses.length > 0}>
-          {editable
-            ? 'No clauses yet. Add one to set out your starting position, what you will not accept, and the fallbacks you would concede.'
-            : 'This version had no clauses.'}
-        </p>
+        {q && shown === 0 && <EmptyState size="box" icon="search" title="No clause matches that search" line="Try another word: a section's name, a clause's title or any position is searched." />}
+        {/* a playbook with nothing in it yet says what to do, rather than leaving a title
+            over empty space (LB-185), and offers the two ways the + in the bar does */}
+        {!q && src.clauses.length === 0 &&
+          (editable ? (
+            <EmptyState
+              size="box"
+              icon="clause"
+              title="No clauses yet"
+              line="Add one to set out your starting position, what you will not accept, and the fallbacks you would concede."
+              actions={[
+                { label: 'Add a clause', onClick: () => addClause(null) },
+                { label: 'Add a section', onClick: addSection },
+              ]}
+            />
+          ) : (
+            <EmptyState size="box" icon="clause" title="No clauses in this version" line="It was published before any clause was written." />
+          ))}
       </div>
     </div>
   )

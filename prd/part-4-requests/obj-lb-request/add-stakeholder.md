@@ -85,16 +85,16 @@ questions: []
 examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1469 "const teamNames: TeamRow[] = ["
-  - fe:clavia/intake/RequestPage.tsx:1470 "role: memberTitle(r.assignee) || 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:1472 "role: memberTitle(r.submitter) || `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:1765 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
-  - fe:clavia/intake/RequestPage.tsx:1530 "They asked for this request, so they stay on it."
-  - fe:clavia/intake/RequestPage.tsx:1474 "...(r.deal_team ?? [])"
-  - fe:clavia/intake/RequestPage.tsx:1479 "remove: p.user_id ? { userId: p.user_id } : null"
-  - fe:clavia/intake/RequestPage.tsx:1736 "Nobody is on this request yet."
-  - fe:clavia/intake/RequestPage.tsx:1494 "Add a stakeholder"
-  - fe:clavia/intake/RequestPage.tsx:617 "!!m.platform_user_id?.trim()"
+  - fe:clavia/intake/RequestPage.tsx:1458 "const teamNames: TeamRow[] = ["
+  - fe:clavia/intake/RequestPage.tsx:1459 "role: memberTitle(r.assignee) || 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:1461 "role: memberTitle(r.submitter) || `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:1759 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx:1519 "They asked for this request, so they stay on it."
+  - fe:clavia/intake/RequestPage.tsx:1463 "...(r.deal_team ?? [])"
+  - fe:clavia/intake/RequestPage.tsx:1468 "remove: p.user_id ? { userId: p.user_id } : null"
+  - fe:clavia/intake/RequestPage.tsx:1730 "Nobody is on this request yet."
+  - fe:clavia/intake/RequestPage.tsx:1740 "Add a stakeholder"
+  - fe:clavia/intake/RequestPage.tsx:618 "!!m.platform_user_id?.trim()"
   - fe:data/intakeActions.ts:638 "export function useChangeDealTeam()"
   - fe:data/callables.ts:296 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```

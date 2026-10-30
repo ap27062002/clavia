@@ -189,7 +189,7 @@ examples: [chat-turn.x.three-card-kinds-leave-the-chat]
 proofs: []
 sources:
   - fe:clavia/chat/ThreadScreen.tsx:104 "else navigate(a.href)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:663 "if (o && pathname !== o.route) close()"
+  - fe:clavia/artifact/ArtifactPanel.tsx:704 "if (o && pathname !== o.route) close()"
   - fe:clavia/chat/types.ts:55 "kind: 'playbook'"
 ```
 

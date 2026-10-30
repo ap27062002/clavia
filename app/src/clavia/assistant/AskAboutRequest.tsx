@@ -28,6 +28,7 @@ import {
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
+import EmptyState from '@/clavia/shared/EmptyState'
 
 /** The same agent `/assistant` mounts. Unprefixed is correct — see AssistantScreen. */
 const AGENT_ID = 'legal_intake_agent'
@@ -186,9 +187,7 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         <Column>
-          <p className="pb-empty mx-alt">
-            This request could not be loaded, so there is nothing to ask about yet.
-          </p>
+          <EmptyState size="page" tone="error" title="This request could not be loaded" line="There is nothing to ask about yet. Try again in a moment." />
         </Column>
       </Frame>
     )
@@ -198,9 +197,7 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         <Column>
-          <p className="pb-empty mx-alt">
-            There is no request numbered “{requestId ?? 'no number'}”.
-          </p>
+          <EmptyState size="page" icon="search" title="Request not found" line={<>There is no request numbered “{requestId ?? 'no number'}”.</>} />
           <Link className="mx-link" to="/intake">
             Back to Intake
           </Link>
@@ -321,10 +318,7 @@ export default function AskAboutRequest() {
         {/* A tenant with no copilot config cannot chat at all, and the failure is otherwise
             silent — the button would just never work. Say so instead. */}
         {!isConfigured && !isLoadingConfig && (
-          <p className="pb-empty mx-alt mt-4">
-            The assistant is not configured on this tenant, so a conversation about this
-            request cannot be started yet.
-          </p>
+          <EmptyState size="box" tone="error" line="The assistant is not configured on this tenant, so a conversation about this request cannot be started yet." className="mt-4" />
         )}
       </Column>
     </Frame>

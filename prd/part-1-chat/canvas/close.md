@@ -50,9 +50,9 @@ questions: []
 examples: [canvas.close.x.any-route-change-closes-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:659 "moving to another page closes it"
-  - fe:clavia/artifact/ArtifactPanel.tsx:663 "if (o && pathname !== o.route) close()"
-  - fe:clavia/artifact/ArtifactPanel.tsx:660 "opening for a route the router has not reached yet is not one"
+  - fe:clavia/artifact/ArtifactPanel.tsx:700 "moving to another page closes it"
+  - fe:clavia/artifact/ArtifactPanel.tsx:704 "if (o && pathname !== o.route) close()"
+  - fe:clavia/artifact/ArtifactPanel.tsx:701 "opening for a route the router has not reached yet is not one"
 ```
 
 **This is the rule the canvas's one contradiction with the PM runs through.** The target is that the
@@ -84,9 +84,9 @@ questions: []
 examples: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:377 "const doClose = () => {"
-  - fe:clavia/artifact/ArtifactPanel.tsx:379 "if (open.fromList) navigate('/playbooks')"
-  - fe:clavia/artifact/ArtifactPanel.tsx:487 "onClick={doClose}>"
+  - fe:clavia/artifact/ArtifactPanel.tsx:378 "const doClose = () => {"
+  - fe:clavia/artifact/ArtifactPanel.tsx:380 "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/ArtifactPanel.tsx:534 "onClick={doClose}>"
 ```
 
 A playbook opened from a list is the only canvas with two controls for one job: the back arrow in
@@ -109,10 +109,10 @@ questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.close.x.escape-closes-only-a-playbook]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:395 "Escape leaves full screen, then closes"
-  - fe:clavia/artifact/ArtifactPanel.tsx:398 "closest?.('textarea, input, [contenteditable]')"
-  - fe:clavia/artifact/ArtifactPanel.tsx:400 "if (expanded && !open.fromList) setExpanded(false)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:401 "else doClose()"
+  - fe:clavia/artifact/ArtifactPanel.tsx:407 "Escape leaves full screen, then closes"
+  - fe:clavia/artifact/ArtifactPanel.tsx:410 "closest?.('textarea, input, [contenteditable]')"
+  - fe:clavia/artifact/ArtifactPanel.tsx:412 "if (expanded && !open.fromList) setExpanded(false)"
+  - fe:clavia/artifact/ArtifactPanel.tsx:413 "else doClose()"
   - pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"
 ```
 
@@ -143,7 +143,7 @@ examples: [canvas.close.x.closing-records-nothing-and-asks-nothing]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts:48 "close: () => set({ open: null, expanded: false })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:663 "if (o && pathname !== o.route) close()"
+  - fe:clavia/artifact/ArtifactPanel.tsx:704 "if (o && pathname !== o.route) close()"
 ```
 
 What closing leaves behind is the subject of
