@@ -3059,10 +3059,6 @@ body[data-bare] .br-pane { display: none; }
 .rqd-v.is-edit:hover { background: #F6F5F2; }
 .rqd-v.is-edit:focus { background: var(--surface); box-shadow: 0 0 0 1px #DDD8D0, 0 0 0 4px rgba(20,20,19,.04); }
 .rqd-v.is-edit:empty::before { content: attr(data-empty); color: var(--text-faint); }
-/* The due-date input on the Details tab (LB-125). Scoped under .rqd-v so it cannot reach
-   the ask bar's own .mt-ask-in, which is full-width by design; here it sits in a detail cell
-   and must only be as wide as a date. */
-.rqd-v .rqd-date { width: auto; min-width: 0; padding: 3px 8px; font-size: 13.5px; }
 .rqd-pri { display: inline-flex; align-items: center; gap: 7px; vertical-align: top; }
 .rqd-pri::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #CFCAC2; }
 .rqd-pri.is-urgent::before { background: #D2332B; }

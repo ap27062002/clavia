@@ -33,7 +33,6 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   AssigneeButton,
   Due,
-  DueField,
   FieldPicker,
   STATUS_STYLE,
   channelByKey,
@@ -44,6 +43,7 @@ import {
   dueSourceSaid,
   isOpen,
   statusOf,
+  useDatePicker,
   useEditField,
 } from '@/clavia/intake/common'
 import {
@@ -65,6 +65,7 @@ import {
   typeEdit,
   urgentEdit,
   waitingOnEdit,
+  paperEdit,
   dueEdit,
   useAddLegalDocument,
   useAddRequestNote,
@@ -570,6 +571,8 @@ export default function RequestPage() {
   // Editing the Details fields (LB-125). One hook for every field, so each change writes its
   // Activity line the same way and a failure reads the automation's own words.
   const { set: setField, isPending: editing } = useEditField()
+  // the hidden date input the Due row's value opens
+  const duePicker = useDatePicker(r?.due, (ms) => void setField(r!, dueEdit(ms)))
 
   const [tab, setTab] = useState<Tab>('summary')
   const [docId, setDocId] = useState<string | null>(null)
@@ -862,15 +865,13 @@ export default function RequestPage() {
                           : `${-dueDays} ${dueDays === -1 ? 'day' : 'days'} late`}
                   </span>
                 )}
+                {/* the hidden input the value opens — see `useDatePicker` */}
+                {duePicker.input}
               </span>
             ) : null,
-          )}
-          {/* The date itself is editable; the reading above stays as the quick glance.
-              Setting it by hand makes `due_source` a hand-set date rather than a rule's,
-              which is why that row is worth keeping beside it. */}
-          {cell(
-            'Change the due date',
-            <DueField due={r.due} disabled={editing} onPick={(ms) => void setField(r, dueEdit(ms))} />,
+            // Clicking the DATE picks a new one, as the prototype does. There is no second
+            // "change it" row: one fact, one row, and the row is the control.
+            editing ? undefined : duePicker.open,
           )}
           {cell('Where the date came from', dueSourceSaid(r.due_source))}
           {cell('Assignee', who(assignee))}
@@ -939,7 +940,18 @@ export default function RequestPage() {
       <section className="rqv">
         <h3 className="rqv-h">Paper</h3>
         <div className="rqv-rows">
-          {cell('Starts from', labelOf(PAPER_LABEL, r.paper) || null)}
+          {/* EDITABLE: `paper` is on Update Field's contract, so unlike the rest of this
+              card it can be written from here. The prototype edits it too. */}
+          {cell(
+            'Starts from',
+            <FieldPicker
+              value={r.paper}
+              options={Object.entries(PAPER_LABEL).map(([code, label]) => ({ code, label }))}
+              disabled={editing}
+              placeholder="Set whose paper"
+              onPick={(code) => void setField(r, paperEdit(code))}
+            />,
+          )}
           {cell('Routed by', r.rule_name ?? null)}
           {cell('Documents', docs.length ? plural(docs.length, 'document') : null, () => setTab('docs'))}
         </div>

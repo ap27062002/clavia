@@ -11,6 +11,7 @@
 //     with `failureMessage`.
 //   * The UI keeps its four statuses (plus Cancelled). The legal object has more — the
 //     mapping both ways is `fromLegalStatus` / `toLegalStatus` in the data layer.
+import { useRef } from 'react'
 import { toast } from 'sonner'
 import {
   ENTITY,
@@ -392,19 +393,38 @@ export function FieldPicker({
 }
 
 /**
- * The due date, as a date you can change.
+ * A date you can change, in the prototype's own shape (`modules-work.js` `pickDate`).
  *
- * A NATIVE DATE INPUT, not a hand-built calendar: keyboard- and screen-reader-usable for
- * free, it speaks the viewer's own date format, and a bespoke one would be a second date
- * control to maintain for no gain.
+ * THE VALUE IS THE CONTROL. The input itself is a hidden 1×1 element — `.rqv-date` is
+ * `position: absolute; width: 1px; opacity: 0; pointer-events: none` in clavia.css, already
+ * ported — and `showPicker()` opens the system calendar over it. The row shows the date, a
+ * chevron appears on hover, and clicking it picks a new one.
  *
- * THE TIME OF DAY IS 17:00 LOCAL, an approximation worth knowing about. The routing
- * automation lands its dates on the workspace cutoff — `legal_intake_settings` puts that at
- * 17:00 `Asia/Kolkata` while the written rule says 17:00 London (LB-112, open). Until that is
- * settled a hand-set date uses the viewer's own 17:00, so it may sit a few hours from an
- * automation-set one.
+ * This replaced a visible `<input type="date">` in its own separate "Change the due date"
+ * row. That was wrong twice over: it ignored the styling the app already carried, and it put
+ * the same fact on screen twice — one row to read the date and another to change it, which
+ * the prototype never does and nobody asked for.
+ *
+ * THE TIME OF DAY IS 17:00 LOCAL, as the prototype also sets (`T17:00:00`). The routing
+ * automation lands its dates on the workspace cutoff, which `legal_intake_settings` puts at
+ * 17:00 `Asia/Kolkata` while the written rule says 17:00 London (LB-112, open), so a
+ * hand-set date may sit a few hours from an automation-set one.
  */
-export function DueField({ due, onPick, disabled }: { due?: number; onPick: (ms: number) => void; disabled?: boolean }) {
+export function useDatePicker(value: number | undefined, onPick: (ms: number) => void) {
+  const ref = useRef<HTMLInputElement>(null)
+
+  const open = () => {
+    const el = ref.current
+    if (!el) return
+    // `showPicker` is what puts the system calendar under the value; focus is the fallback
+    // where a browser does not have it.
+    try {
+      el.showPicker()
+    } catch {
+      el.focus()
+    }
+  }
+
   // `toISOString` is UTC, which can be the wrong DAY either side of it, so the value is
   // built from the local parts instead.
   const asInput = (epoch?: number) => {
@@ -413,13 +433,15 @@ export function DueField({ due, onPick, disabled }: { due?: number; onPick: (ms:
     const p = (n: number) => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
   }
-  return (
+
+  const input = (
     <input
-      className="mt-ask-in rqd-date"
+      ref={ref}
+      className="rqv-date"
       type="date"
-      value={asInput(due)}
-      disabled={disabled}
-      onClick={(e) => e.stopPropagation()}
+      tabIndex={-1}
+      aria-hidden="true"
+      value={asInput(value)}
       onChange={(e) => {
         const [y, m, d] = e.target.value.split('-').map(Number)
         if (!y || !m || !d) return
@@ -427,6 +449,8 @@ export function DueField({ due, onPick, disabled }: { due?: number; onPick: (ms:
       }}
     />
   )
+
+  return { open, input }
 }
 
 /** Where it stands, as a button that moves it and says so in Activity. */

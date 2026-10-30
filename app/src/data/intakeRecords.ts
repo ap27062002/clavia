@@ -946,7 +946,7 @@ export function maySeeRequesterView(
  * ./intakeActions, which imports FROM this file, so reaching back for it would close a cycle.
  */
 export type DetailEdit = {
-  field: 'type' | 'urgent' | 'waitingOn' | 'due'
+  field: 'type' | 'urgent' | 'waitingOn' | 'due' | 'paper'
   value: unknown
   said: string
 }
@@ -976,6 +976,14 @@ export function waitingOnEdit(code: string): DetailEdit {
     said: code
       ? `Waiting on ${labelOf(WAITING_ON_LABEL, code) || code}`
       : 'No longer waiting on anyone',
+  }
+}
+
+export function paperEdit(code: string): DetailEdit {
+  return {
+    field: 'paper',
+    value: code,
+    said: `Starts from ${(labelOf(PAPER_LABEL, code) || code).toLowerCase()}`,
   }
 }
 
