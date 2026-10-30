@@ -150,6 +150,8 @@ export interface LegalDocumentVersion {
   by?: LegalPerson
   file?: LegalFileRef
   note?: string
+  /** the file's text, kept only when no editable doc could be made for it */
+  text?: string
   redline?: unknown[]
   at?: number
 }
@@ -363,7 +365,7 @@ export interface DocumentVersionRow {
   note?: string
   file_name?: string
   file_url?: string
-  /** the legal object keeps no text on the version; the text lives in its doc */
+  /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
 }
@@ -1156,6 +1158,21 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
   }
 }
 
+// The automation keeps a version's text as the markdown its file was read into; the pane
+// draws plain paragraphs, so the heading, emphasis and list marks are taken off here.
+export function markdownAsPlainText(md: string): string {
+  return md
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^\s{0,3}#{1,6}\s+/, '')
+        .replace(/^\s*[-*+]\s+/, '• ')
+        .replace(/(\*\*|__)(.+?)\1/g, '$2')
+        .replace(/(^|[^\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)/g, '$1$2'),
+    )
+    .join('\n')
+}
+
 /** Every version of the given documents, from each document's own `versions` list. */
 export function documentVersionsOf(
   docs: RequestDocumentRow[],
@@ -1179,6 +1196,7 @@ export function documentVersionsOf(
           note: v.note,
           file_name: v.file?.name,
           file_url: v.file?.url,
+          content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
         } satisfies DocumentVersionRow
       })
