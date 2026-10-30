@@ -60,11 +60,32 @@ function ConversationRow({ c, here }: { c: RailConversation; here: boolean }) {
   )
 }
 
+// History starts folded, as in the prototype, and then stays the way the person left it.
+// Without this it folded again on every load and their conversations looked gone.
+const HISTORY_OPEN_KEY = 'clavia.rail.historyOpen'
+const readHistoryOpen = () => {
+  try {
+    return localStorage.getItem(HISTORY_OPEN_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 const isCurrent = (to: string, path: string) => (to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`))
 
 export default function Shell() {
   const [collapsed, setCollapsed] = useState(false)
-  const [historyOpen, setHistoryOpen] = useState(false)
+  const [historyOpen, setHistoryOpenState] = useState(readHistoryOpen)
+  const setHistoryOpen = (next: (open: boolean) => boolean) =>
+    setHistoryOpenState((open) => {
+      const value = next(open)
+      try {
+        localStorage.setItem(HISTORY_OPEN_KEY, String(value))
+      } catch {
+        // storage may be off; the fold still works for this visit
+      }
+      return value
+    })
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const threads = useChatStore((s) => s.threads)
