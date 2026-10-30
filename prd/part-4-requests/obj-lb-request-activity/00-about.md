@@ -73,7 +73,7 @@ does not write.
 | obj-lb-request-activity.f.links | linked requests | `links` | json | no | no | obj-lb-request-activity.l.links | other requests this row names, kept as a list of strings and never joined into one. Which handle those strings carry is the developers' call: nothing reads or writes the field today and the product asks nothing of it yet (`pm:answers.md:55 "nothing reads or writes the field today"`) | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:200 "links" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:202 "Linked requests" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "if (!s.isEmpty()) links << s.toString()" |
 | obj-lb-request-activity.f.portal | requester link sent | `portal` | bool | no | no | n/a: not an id | true when the requester view shows the row, and the whole of the line between what legal says to itself and what the requester reads. The composer sets it from the kind; the status-move automation does not read a kind at all and writes it true on every row it logs, so a status move crosses to the requester too — and under the PM's answer a move that stops a request waiting logs **two** such rows, not one, so the requester sees both — see q.obj-lb-request-activity-status-rows-reach-the-requester | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:207 "portal" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1458 "portal" · pm:answers.md:24 "say both, as two entries" |
 | obj-lb-request-activity.f.first-pass | first pass ready | `first_pass` | bool | no | no | n/a: not an id | true on the row that records a contract review's first pass; only the Contracts part wrote it. **Nothing writes it any more.** `LB \| review.complete` still logs a first-pass row, but it logs it to `legal_activity` and dropped this marker when it moved, so the field is declared on the stored object and written by nothing saved | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:211 "first_pass" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:28 "logs a first-pass activity row" · be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_2.json:23 "first_pass marker dropped" |
-| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row — which is still true after the re-point, where the row the screens are handed ends at the requester flag | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:329 "portal?: boolean" |
+| obj-lb-request-activity.f.contract | contract | `contract` | id | no | no | obj-lb-request-activity.l.contract | the contract the row sits on instead of a request. The row shape the Intake screens read ends without it, so no Intake screen can show such a row — which is still true after the re-point, where the row the screens are handed ends at the requester flag | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:221 "ENTITY_ID:OBJ_lb_contract" · fe:data/intakeRecords.ts:376 "portal?: boolean" |
 
 ## 3. States
 None: an activity row has no state. Every automation that touches the table creates a row or
@@ -127,7 +127,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | id | name | test, in plain words | source |
 |---|---|---|---|
 | obj-lb-request-activity.c.postable-kind | may be posted from a composer | the kind is reply, comment or note. The other six kinds are refused, because the automation that causes them writes them itself | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']" |
-| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:data/intakeRecords.ts:1244 "portal: row.internal === false" · fe:data/intakeRecords.ts:1530 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }" |
+| obj-lb-request-activity.c.requester-may-see | the requester may see the row | the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')" · fe:data/intakeRecords.ts:1349 "portal: row.internal === false" · fe:data/intakeRecords.ts:1852 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }" |
 
 ## 9. Always-true rules
 
@@ -168,7 +168,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:887 "storage_by_unifyapps_create_record"
   - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:362 "versioningEnabled"
-  - fe:data/intakeRecords.ts:1525 "intake-request-activity"
+  - fe:data/intakeRecords.ts:1847 "intake-request-activity"
 ```
 
 #### obj-lb-request-activity.r.ordered-by-seq · The order was `seq`, then `at`, then the row id — superseded
@@ -194,11 +194,11 @@ sources:
 **The ordering fact itself moved, and it lost a rung.** The timeline is now read from
 `legal_activity`, which has no `seq` field, so the first of the three keys is simply not there to sort
 on. What is left is two: the clock, then the row's own id
-(`fe:data/intakeRecords.ts:1534 "{ field: 'properties.at', order: 'DESC' }"` and
-`fe:data/intakeRecords.ts:1535 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
-words as `fe:data/intakeRecords.ts:1484 "A request's activity, oldest first on screen"`. Both keys
+(`fe:data/intakeRecords.ts:1856 "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts:1857 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
+words as `fe:data/intakeRecords.ts:1806 "A request's activity, oldest first on screen"`. Both keys
 read **descending** and the adapted list is then turned round
-(`fe:data/intakeRecords.ts:1541 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
+(`fe:data/intakeRecords.ts:1863 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
 two in the same order and the thread still reaches the screen oldest-first; the descent is how the
 newest page is taken, not a change of ordering. LB-97 made it so, for the reason the cap rule below
 carries.
@@ -212,7 +212,7 @@ writing** for two rows inside one millisecond. Nothing on the new layer records 
 because the number that used to was removed with the allocation
 (obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one). The screen that draws the
 timeline has not caught up with this: its own header comment still says the server ordered the list by
-`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:368 "ordered by (seq, at)"`), which is a stale comment
+`(seq, at)` (`fe:clavia/intake/RequestPage.tsx:378 "ordered by (seq, at)"`), which is a stale comment
 over a read that no longer sorts on `seq` — a defect for the developers, raised as
 `f.stale-seq-comment-over-the-thread-read`, and LB-97 left it untouched. What replaces this rule is
 the next one, which the PM settled on 2026-10-29.
@@ -234,10 +234,10 @@ proofs: []
 sources:
   - pm:answers.md:31 "ordering a thread by time and then by row id is enough"
   - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
-  - fe:data/intakeRecords.ts:1534 "{ field: 'properties.at', order: 'DESC' }"
-  - fe:data/intakeRecords.ts:1535 "{ field: 'id', order: 'DESC' }"
-  - fe:data/intakeRecords.ts:1541 "adaptActivity(r, index)).reverse()"
-  - fe:data/intakeRecords.ts:1484 "A request's activity, oldest first on screen"
+  - fe:data/intakeRecords.ts:1856 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1857 "{ field: 'id', order: 'DESC' }"
+  - fe:data/intakeRecords.ts:1863 "adaptActivity(r, index)).reverse()"
+  - fe:data/intakeRecords.ts:1806 "A request's activity, oldest first on screen"
 ```
 
 **The second half of that sentence is part of the decision, not a caveat on it.** The PM chose this
@@ -379,7 +379,7 @@ with no clock, which two runs at once compute the same — is still unsafe and s
 creation and routing runs. But nothing calls either of them, so the collision can no longer be
 reached from the product. **It was not fixed; it was stranded.** And the new layer does not inherit it:
 there is no composed key to collide, because the store gives each row its own id and the adapter uses
-that (`fe:data/intakeRecords.ts:1225 "activity_key: row.id"`). So
+that (`fe:data/intakeRecords.ts:1330 "activity_key: row.id"`). So
 q.obj-lb-request-activity-key-shape has lost its subject along with
 q.obj-lb-request-activity-seq-collides and q.obj-lb-request-route-same-time — the three that had to be
 answered together are now all three about code the app does not run. None of them should be answered
@@ -404,12 +404,12 @@ questions: [q.obj-lb-request-activity-read-cap]
 examples: [obj-lb-request-activity.x.read-caps-at-200]
 proofs: []
 sources:
-  - fe:data/intakeRecords.ts:1481 "export const ACTIVITY_PAGE_SIZE = 50"
-  - fe:data/intakeRecords.ts:1537 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
-  - fe:data/intakeRecords.ts:1534 "{ field: 'properties.at', order: 'DESC' }"
-  - fe:clavia/intake/RequestPage.tsx:1599 "{(moreActivity || morePending) && ("
-  - fe:clavia/intake/RequestPage.tsx:1605 "anchorRef.current = captureAnchor(leftRef.current)"
-  - fe:clavia/intake/RequestPage.tsx:305 "Show earlier activity"
+  - fe:data/intakeRecords.ts:1803 "export const ACTIVITY_PAGE_SIZE = 50"
+  - fe:data/intakeRecords.ts:1859 "limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages)"
+  - fe:data/intakeRecords.ts:1856 "{ field: 'properties.at', order: 'DESC' }"
+  - fe:clavia/intake/RequestPage.tsx:1647 "{(moreActivity || morePending) && ("
+  - fe:clavia/intake/RequestPage.tsx:1653 "anchorRef.current = captureAnchor(leftRef.current)"
+  - fe:clavia/intake/RequestPage.tsx:315 "Show earlier activity"
 ```
 
 **The heading and the id name the thing this rule used to say, and the behaviour behind it has been
@@ -588,7 +588,7 @@ proof: none
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| obj-lb-request-activity.conflict.history-personal | the code keeps every personal value a thread row holds, in full and for ever: the message, its subject, the first name a reply is addressed to, the full name of whoever acted and the owner's own full name inside the routing sentence. Nothing masks any of it, nothing erases any of it, and — the part that matters now — nothing asks who is reading or writing it: the requester view resolves nobody and the posting automation never loads the request it writes on | the PM settled that keeping all of it is right, and that the protection is who may reach a request, one done properly rather than two done partly, with dec.2026-10-29.only-people-on-the-request-may-post choosing that only the people on a request may post to it. So the decision names a boundary the code does not have on either side. That is the whole of what is left of this row: not whether the data may be kept, which is settled, but that the one thing meant to guard it is unbuilt | q.obj-lb-request-activity-who-may-post | pm:answers.md:36 "Who may reach a request is the protection" · fe:data/intakeRecords.ts:1528 "property: 'properties.requestId'" · fe:clavia/intake/RequesterPortal.tsx:152 "filter((a) => a.portal === true)" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
+| obj-lb-request-activity.conflict.history-personal | the code keeps every personal value a thread row holds, in full and for ever: the message, its subject, the first name a reply is addressed to, the full name of whoever acted and the owner's own full name inside the routing sentence. Nothing masks any of it, nothing erases any of it, and — the part that matters now — nothing asks who is reading or writing it: the requester view resolves nobody and the posting automation never loads the request it writes on | the PM settled that keeping all of it is right, and that the protection is who may reach a request, one done properly rather than two done partly, with dec.2026-10-29.only-people-on-the-request-may-post choosing that only the people on a request may post to it. So the decision names a boundary the code does not have on either side. That is the whole of what is left of this row: not whether the data may be kept, which is settled, but that the one thing meant to guard it is unbuilt | q.obj-lb-request-activity-who-may-post | pm:answers.md:36 "Who may reach a request is the protection" · fe:data/intakeRecords.ts:1850 "property: 'properties.requestId'" · fe:clavia/intake/RequesterPortal.tsx:152 "filter((a) => a.portal === true)" · be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:590 "legal_activity" · be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:311 "piiFields" |
 | obj-lb-request-activity.conflict.what-names-people | in every saved automation the description line is picked from a fixed set of sentences, so obj-lb-request-activity.f.what carries no personal value and is marked not personal | the walkthrough's thread has Clavia entries that name a person, such as writing to Tom, which would put a person's name in that same field. The PM ruled this the developers' call and put one thing on the record with it: because nothing is masked and nothing is erased, a name written into the description line sits in free text that no operation can find, while obj-lb-request-activity.f.to-name and obj-lb-request-activity.f.who-label are at least marked personal and locatable. So the choice is not neutral — it decides whether a name is findable at all | q.obj-lb-request-activity-what-names-people | pm:answers.md:68 "sits in free text that no operation can find" · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "what = 'replied to the requester'" · pm:request-2026-10-28.md:97 "wrote to Tom," |
 | obj-lb-request-activity.conflict.key-shape | the stored object declares the primary key's shape as the request key followed by `-a` and a number, and the creation and routing runs keep it | the composer and the status move append the clock to it, and the three Contracts review runs used the contract key with `-act-` instead, so three of the seven writers built a key the declared shape does not describe. Those three have since moved to `legal_activity` and compose no key, which leaves two of the four remaining writers still undescribed by the declared shape — and neither of the four is called any more, so the disagreement stands in the code and is unreachable from the product | q.obj-lb-request-activity-key-shape | be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json:51 "<request>-aNN." · be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "activityKey = key + '-a' + seq + '-' + now" · be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "activityKey = key + '-a' + seq" |
 
@@ -597,7 +597,7 @@ proof: none
 ```question
 id: q.obj-lb-request-activity-input-while-a-call-runs
 blocks: [obj-lb-request-activity.lb-intake-post-activity.k.input-while-busy]
-ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1578 "disabled={!note.trim() || posting"`, `fe:clavia/intake/RequestPage.tsx:1572 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (before LB-127 the handler read `if (!body || isPending) return`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
+ask: Posting leaves the browser and takes time, and the two composers answer a second send differently. The request page's composer turns its send button off while the post runs but leaves the box typeable and Enter wired to send (`fe:clavia/intake/RequestPage.tsx:1626 "disabled={!note.trim() || posting"`, `fe:clavia/intake/RequestPage.tsx:1620 "if (e.key === 'Enter' && !e.shiftKey)"`), and the handler behind both tests only that there are words, so Enter pressed during a post in flight starts a second one with the same words — the box is cleared on success and not before. The kind buttons stay live through it too, and the mark that decides who may read the row follows the kind. The requester view's Send Answer turns off the same way and does test the flag again in its handler (before LB-127 the handler read `if (!body || isPending) return`), so the same press is dropped there rather than sent. What should a composer do with a second send while the first is still running?
 options: [the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed (recommended); the handler test alone is added to the request page's composer, matching the requester view, and the box stays typeable; the second send is held and posted when the first finishes, so nothing typed is lost; nothing changes: two presses may write two rows, and a duplicate entry is left for whoever reads the thread]
 recommended: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed
 default_if_no_answer: the box and Enter go dead with the button while the post runs, and the handler tests the flag again, so one press is one row wherever it is pressed

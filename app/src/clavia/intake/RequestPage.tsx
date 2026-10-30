@@ -42,6 +42,12 @@ import { isTall } from './composerHeight'
 import { requestSummary } from './summary'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
+import {
+  CommentsPane,
+  SelectionButton,
+  useSelectionComment,
+  type CommentDraft,
+} from '@/clavia/intake/CommentsPane'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   AssigneeButton,
@@ -94,10 +100,12 @@ import {
   useRefresh,
   useRequest,
   useRequestActivity,
+  useRequestComments,
   useRequestDocuments,
   useRouteRequest,
   useSoftDeleteRequest,
   useChangeDocument,
+  unresolvedComments,
   counterpartyEdit,
   counterpartyNameEdit,
   governingLawEdit,
@@ -145,6 +153,8 @@ const PLUS = '<path d="M12 6v12M6 12h12"/>'
 const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
 const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>'
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
+const CMT_D =
+  '<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.3h4.5"/>'
 const CHEV_R = '<path d="M6 3.5 10.5 8 6 12.5"/>'
 const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" /></svg>
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
@@ -482,6 +492,11 @@ export default function RequestPage() {
     error: activityError,
     hasMore: moreActivity,
   } = useRequestActivity(r?.id, activityPages)
+  // Comments on this request's documents (LB-162). ONE read for the whole request, not one
+  // per document or per version: the pane's "On other versions" group is by definition the
+  // threads on versions nobody is looking at, so a narrower read could not produce it.
+  const { data: commentRows, loading: commentsLoading } = useRequestComments(r?.id)
+
   const { addNote, isPending: posting } = useAddRequestNote()
   const { addDocument, isPending: addingDoc } = useAddLegalDocument()
   const upload = useIntakeUpload('intake-request-page-documents')
@@ -817,6 +832,15 @@ export default function RequestPage() {
   const [docId, setDocId] = useState<string | null>(null)
   const [vi, setVi] = useState<number | null>(null)
   const [docHidden, setDocHidden] = useState(false)
+  // The comments pane, open beside the document (LB-162), and the comment being written.
+  // `draft` lives HERE rather than inside the pane because the selection gesture that starts
+  // one happens in the document, which is the pane's sibling, not its child.
+  const [cmtPane, setCmtPane] = useState(false)
+  const [draft, setDraft] = useState<CommentDraft | null>(null)
+  // The page element the quote is searched in, and the box it scrolls inside. Two refs because
+  // the highlight is measured in one and scrolled in the other.
+  const pageRef = useRef<HTMLDivElement>(null)
+  const docScrollRef = useRef<HTMLDivElement>(null)
   const [aiFold, setAiFold] = useState(false)
   const [note, setNote] = useState('')
   // reply and internal note are kept apart on purpose (feat.intake-work.scope.say)
@@ -864,6 +888,34 @@ export default function RequestPage() {
     [docRows, versionRows, index],
   )
   const events = useMemo(() => readActivity(activityRows ?? [], index), [activityRows, index])
+
+  // WHICH DOCUMENT AND VERSION IS ON SCREEN, derived above the early returns below because
+  // the comments pane's hooks need it and a hook cannot be called conditionally.
+  const doc = docs.find((d) => d.id === docId) ?? docs[0] ?? null
+  const latestI = doc ? doc.versions.length - 1 : 0
+  const at = doc ? Math.min(vi ?? latestI, Math.max(0, latestI)) : 0
+  const ver: LiveVersion | null = doc ? (doc.versions[at] ?? null) : null
+
+  const comments = useMemo(() => commentRows ?? [], [commentRows])
+  // The version's rendered text, which is what a quote is searched in — the same `blocks` the
+  // paragraphs below are drawn from, so the pane's ordering and the page agree by construction.
+  const verText = useMemo(() => (ver?.blocks ?? []).map((b) => b.v).join(''), [ver])
+  // A VERSION WITH NO TEXT TAKES COMMENTS, BUT NOT ANCHORED ONES. One document on this tenant
+  // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
+  // the selection gesture is not armed rather than armed and silently doing nothing.
+  const anchorable = !!ver?.blocks?.length
+  // Armed whenever the version HAS text, not only while the pane is open: selecting words is
+  // how the feature is discovered, and the prototype opens the pane from the button rather
+  // than requiring it open first.
+  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable)
+  // A DRAFT DOES NOT FOLLOW THE READER TO ANOTHER VERSION. Its quote is words from the version
+  // it was started on, and `op: 'add'` is always sent the version on screen — so carrying the
+  // draft across would store a quote that is nowhere in the version it was filed against, and
+  // the thread would arrive already unanchorable.
+  useEffect(() => {
+    setDraft(null)
+  }, [docId, vi])
+  const openComments = unresolvedComments(comments.filter((c) => c.document === doc?.id))
 
   // "Show earlier activity" keeps the reader on the row they were reading (LB-107).
   //
@@ -916,10 +968,6 @@ export default function RequestPage() {
   const cpName = cp?.name ?? null
   const missing = r.missing_details ?? []
 
-  const doc = docs.find((d) => d.id === docId) ?? docs[0] ?? null
-  const latestI = doc ? doc.versions.length - 1 : 0
-  const at = doc ? Math.min(vi ?? latestI, Math.max(0, latestI)) : 0
-  const ver: LiveVersion | null = doc ? (doc.versions[at] ?? null) : null
   const paperless = docs.length === 0
   const openDoc = (id: string, v?: number) => {
     setDocId(id)
@@ -1877,7 +1925,7 @@ export default function RequestPage() {
         </div>
 
         {doc && ver && (
-          <section className="rqp-right">
+          <section className={`rqp-right${cmtPane ? ' has-cmts' : ''}`}>
             <header className="rqp-bar">
               <div className="rqp-bar-l">
                 <button className="rqp-docsw" type="button" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'doc' })}>
@@ -1908,13 +1956,32 @@ export default function RequestPage() {
                   <img src={word} alt="" />
                   <span className="rqp-tool-t">Open in Word</span>
                 </button>
+                {/* Comments beside the document (LB-162). The badge counts the threads on THIS
+                    document that are not resolved — a replied thread is not finished, so it
+                    counts too (`unresolvedComments`). */}
+                <button
+                  className="rqp-tool rqp-tool--icon rqp-cmt-btn"
+                  type="button"
+                  aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
+                  aria-pressed={cmtPane}
+                  title="Comments"
+                  onClick={() => setCmtPane((on) => !on)}
+                >
+                  <span>
+                    <S d={CMT_D} vb="0 0 24 24" w={1.6} size={16} />
+                  </span>
+                  <span className="rqp-tool-t">Comments</span>
+                  <span className="rqp-cmt-n" hidden={!openComments}>
+                    {openComments || ''}
+                  </span>
+                </button>
                 <button className="rqp-fold" type="button" aria-label="Hide the document" title="Hide Document" onClick={() => setDocHidden(true)}>
                   <S d={CHEV_R} w={1.6} size={16} />
                 </button>
               </div>
             </header>
             <div className="rqp-docbody">
-              <div className="rqp-scroll">
+              <div className="rqp-scroll" ref={docScrollRef}>
                 {at !== latestI && (
                   <div className="rqp-old">
                     <span>
@@ -1925,7 +1992,7 @@ export default function RequestPage() {
                     </button>
                   </div>
                 )}
-                <div className="doc-page rqp-page">
+                <div className="doc-page rqp-page" ref={pageRef}>
                   {/* stored text, rendered AS TEXT: a document's content is tenant data */}
                   {(ver.blocks ?? []).map((b, i) => (
                     <p key={i} className="doc-p">
@@ -1942,10 +2009,46 @@ export default function RequestPage() {
                   )}
                 </div>
               </div>
+              {cmtPane && (
+                <CommentsPane
+                  documentId={doc.id}
+                  version={at + 1}
+                  comments={comments}
+                  loading={commentsLoading}
+                  index={index}
+                  pageRef={pageRef}
+                  scrollRef={docScrollRef}
+                  text={verText}
+                  anchorable={anchorable}
+                  draft={draft}
+                  onDraft={setDraft}
+                  onClose={() => {
+                    setCmtPane(false)
+                    setDraft(null)
+                  }}
+                />
+              )}
             </div>
           </section>
         )}
       </div>
+
+      {/* Select words in the document and this appears beside them; pressing it opens the pane
+          with a draft on those words. Never offered on a version with no text to select — see
+          `anchorable`. */}
+      {selected && (
+        <SelectionButton
+          at={selected}
+          onPick={() => {
+            setCmtPane(true)
+            setDraft({ quote: selected.quote })
+            clearSelection()
+            // The words stay marked by the pane's own draft highlight, so the browser's own
+            // selection is dropped: two overlapping marks on the same words read as a bug.
+            getSelection()?.removeAllRanges()
+          }}
+        />
+      )}
 
       {menu?.kind === 'doc' && (
         <ListFrom
