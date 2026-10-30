@@ -51,8 +51,19 @@ line nobody returns to.
 ### 1. Gather
 
 ```
-python3 <plugin>/skills/improve-loop/scripts/collect.py --work <work> --pilots <work>/pilots > evidence.json
+python3 <plugin>/skills/improve-loop/scripts/collect.py --work <work> --pilots <work>/pilots [--slice <slice dir>] > evidence.json
 ```
+
+**One row shape, and a refusal for any other.** A follow-up row has the one shape in
+`<plugin>/skills/LINE.md` rule 8. `collect.py` reads that shape from `check-today/scripts/skills_todo.py`,
+the script that writes it. A table in `skills-todo.md` with any other header is listed in
+`refused_tables`, and `collect.py` exits 1: its rows are never read, so they are never dropped in
+silence. Rewrite the table in the one shape (`skills_todo.py add`), then gather again.
+
+**This run's own lines must be read.** Pass `--slice <slice dir>` when the run had a slice. Every
+todo id in that slice's `went-wrong.md` must be read from the table. Any that is not is listed in
+`missing_own_lines`, and `collect.py` exits 1. A gather that finds none of the run's own lines
+never files nothing in silence.
 
 **Slow or costly counts as a fault too .** Besides what went wrong,
 add a row for every step of this run that was slow or costly, with its number: a tool reply over
@@ -106,10 +117,13 @@ PR asks: did the book catch this?" already states for a skill fix.
 The skills are shared by every app, so their fixes live there, not in one app. `triage.py` sets
 this `repo` for you; pass it to `gh` as `--repo`.
 Any other cause goes to the app repo itself. Run `gh` inside the app repo and its git remote
-picks the repo; leave `--repo` out. Set `improve.repo` in `product-book.json` to name it instead. When the fix lives in a tool we use but do not own, the issue goes to that tool's
-own repo, set as the cause's `repo`. The allowed tool repos are the keys of `improve.tool_repos`
-in `product-book.json`: each key is `owner/repo`, each value lists the tool words that cause may
-use. No `repo` means the app repo. `triage.py` refuses any other repo. In a tool's repo the cause
+picks the repo; leave `--repo` out. Set `improve.repo` in `product-book.json` to name it instead. When the fix lives in a tool we use but do not own, the cause names the tool as `tool`
+(a word such as `export-tool`). The issue goes to that tool's own tracker: the key of
+`improve.tool_repos` in `product-book.json` whose list holds that word. Each key is `owner/repo`,
+each value lists the tool words a cause filed there may use. A tool with no tracker there is
+`unroutable`: `triage.py` refuses it and says which setting is missing. It is never filed in our
+repo, where nobody who can fix it would read it. Add the tracker, or tell the tool's owner by hand.
+No `tool` and no `repo` means the app repo. `triage.py` refuses any other repo. In a tool's repo the cause
 may name that tool, never our app. Tool repos do not have our labels; use the labels that repo
 has. Example: a draft test run that does not return the automation's answer belongs to the
 automation tool's repo. Nothing checking our shared files before a merge belongs to ours.

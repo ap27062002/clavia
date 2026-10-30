@@ -14,7 +14,7 @@ Do not start without these.
 Do not read `tasks.md`, `nebula-brief.md`, the builder's notes, or any code diff. A proof written from the build proves the build, not the book.
 
 ## 3. Method
-1. **List what must be proven.** Run `python3 <plugin>/skills/write-proofs/scripts/check.py <slice> --book <book> --before-lock`. P03 and P05 name every row and decision with no proof. Work down that list. The script decides "all covered", not you.
+1. **List what must be proven.** Run `python3 <plugin>/skills/write-proofs/scripts/check.py <slice> --book <book> --before-review`. P03 and P05 name every row and decision with no proof. Work down that list. The script decides "all covered", not you.
 2. **Group rows into proofs.** One proof row may prove several rows when one setup and one action show them all. Never group a part-way row with a row that needs a different person.
 3. **Pick the rule.** `rule` is one rule id. For a rule `chg.md` adds or changes, use it; `kind` is `new`. For a ripple, part-way or history row, use the rule the book row names in its "rule" column; `kind` is `ripple`. Put the other row ids in `rows`.
 4. **Write the setup from what a user does.** Make each link the way the app makes it: save the saved view on its screen, fill the form, send the comment. Write rows straight to the store only for old data that exists before the release, and say so in the setup.
@@ -23,14 +23,15 @@ Do not read `tasks.md`, `nebula-brief.md`, the builder's notes, or any code diff
 7. **Write the expected from the book and the decisions, never from the code.** Parts start with `screen:`, `stored:`, `api:` or `run:`, joined with "; ". At least one `screen:` or `stored:` part. Exact names, numbers and words. An `api:` reply alone proves nothing; a build can answer "ok" and write nothing. Set `oracle` to exactly the kinds of parts you wrote.
 8. **History after a delete (P9).** For every row a delete or merge keeps pointing at a gone record, and every history row, add a `screen:` part that says what the old row shows after the delete. Put "not found", a blank name and the raw id in `fail if:`. Tag `history`.
 9. **Links inside JSON (P10).** When the link's "stored at" is a JSON path (`filter.rules[].labelId`, `rules[].lesson_id`), tag the proof `hidden-link` and copy the path into `json path`. The setup must store the id at that path. When "stored at" names 2 paths, every path needs a proof: list both in one proof (`a, b`) or write one proof each (P11).
-10. **End expected with `fail if:`.** Picture the build that skips the hard part. Write what a tester would see.
-11. **Open questions.** A row whose question is still open (a one-way door the person has not answered) goes in section 5 with `waits on: <q id>` and `book: no`. Write the setup and the action. Do not guess the expected.
-12. **Set `fails today`.** `yes` if today's code fails the proof (it proves the change), `no` if it guards behaviour that stays, `unknown` if you cannot tell from `today.md`.
-13. **What a prover can do on the test tenant.** A setup may: seed rows for old data, call an automation by hand, pause or stop a worker (and say when it starts again), and set a record's date in the past to stand for time passing. It may not move the tenant's clock, change another team's data, or send to a real person. If the proof needs more, write it in section 4 with why.
-14. **A state the engine never picks up.** A row written straight to the store may never be seen by the worker (no event fires, no queue entry). Then the proof passes on a broken build. Make the state the way the app makes it, or add a `run:` part that shows the worker read the seeded row.
-15. **Race proofs.** For two things at once (a delete while a job runs), name the order: pause the worker, do A, do B, start the worker. Write what is seen for each order that can happen. Never "run both at the same time and see".
-16. **One name, one role.** Each person name in a slice is one actor and one record for every proof: Mia is always actor.admin, Ana is always a member. A name used for two roles makes a tester mix up the rows.
-17. **Run the check again** until every blocking line is 0. Never write sections 2 or 3: `lock.py` writes them after the review passes. No `|` inside a cell.
+10. **Read a write again where it shows next (P17).** For a rule of a write (create, update, move, order, delete), the action leaves the page or reopens the record, with no reload, and only then looks. The `screen:` part is read there: the list the new item belongs in, the reopened record, the whole level after every source has joined it. For an ordering rule, seed one row from every source the screen draws at that level. Tag `read-back`. A result checked only on the page that made it passes a list that lags, a sort that ran before other rows joined, and a saved key the open screen looks up another way.
+11. **End expected with `fail if:`.** Picture the build that skips the hard part. Write what a tester would see.
+12. **Open questions.** A row whose question is still open (a one-way door the person has not answered) goes in section 5 with `waits on: <q id>` and `book: no`. Write the setup and the action. Do not guess the expected.
+13. **Set `fails today`.** `yes` if today's code fails the proof (it proves the change), `no` if it guards behaviour that stays, `unknown` if you cannot tell from `today.md`.
+14. **What a prover can do on the test tenant.** A setup may: seed rows for old data, call an automation by hand, pause or stop a worker (and say when it starts again), and set a record's date in the past to stand for time passing. It may not move the tenant's clock, change another team's data, or send to a real person. If the proof needs more, write it in section 4 with why.
+15. **A state the engine never picks up.** A row written straight to the store may never be seen by the worker (no event fires, no queue entry). Then the proof passes on a broken build. Make the state the way the app makes it, or add a `run:` part that shows the worker read the seeded row.
+16. **Race proofs.** For two things at once (a delete while a job runs), name the order: pause the worker, do A, do B, start the worker. Write what is seen for each order that can happen. Never "run both at the same time and see".
+17. **One name, one role.** Each person name in a slice is one actor and one record for every proof: Mia is always actor.admin, Ana is always a member. A name used for two roles makes a tester mix up the rows.
+18. **Run the check again** until every blocking line is 0. Never write sections 2 or 3: `lock.py` writes them after the review passes. No `|` inside a cell.
 
 ## 4. Thinking examples
 
@@ -70,7 +71,7 @@ Do not read `tasks.md`, `nebula-brief.md`, the builder's notes, or any code diff
 
 ### Taskboard: every blocking check before the lock (LINE.md lesson 4)
 - **Read:** in the first run, `check.py --before-lock` passed, then P15 failed after `lock.py`.
-- **Chose:** I run every blocking check with `--before-lock` and fix each one. I never lock to find out what fails.
+- **Chose:** I run every blocking check with `--before-review` and fix each one. I never lock to find out what fails.
 
 ## 5. Writes
 - `<work>/slices/<slice-id>/proofs.md`, in the template's shape: section 1 (one row per proof, every cell) and section 5 (waiting proofs).
@@ -80,7 +81,7 @@ Do not read `tasks.md`, `nebula-brief.md`, the builder's notes, or any code diff
 - Nothing in the book. `lock.py` writes the book rows.
 
 ## 6. Judged by
-- `check.py`: every blocking line 0 (P01 to P16).
+- `check.py`: every blocking line 0 (P01 to P17).
 - The fresh proof reviewer: for each proof, it tries to picture a wrong build that still passes. Each one it finds is a blocking finding.
 - In step S8, a proof that a correct build fails, or a wrong build passes, comes back to this skill through write-back.
 

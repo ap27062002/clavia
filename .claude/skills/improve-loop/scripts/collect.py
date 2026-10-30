@@ -59,14 +59,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
 import settings  # noqa: E402
 sys.path.insert(0, HERE)
 import pr_answer  # noqa: E402
+sys.path.append(os.path.join(SKILLS, "check-today", "scripts"))
+from skills_todo import TODO_HEADER, WENT_FILE, WENT_HEADER, table  # noqa: E402  (the one row shape)
 
 
 def _work_default():
     folder = settings.load().folder("work")
     return str(folder) if folder else "work"
-
-TODO_HEADING = "## From line runs"
-TODO_HEADER = ["id", "slice", "skill", "step", "what", "smallest fix", "status"]
 
 WENT_WRONG_HEADING = re.compile(
     r"^#+\s*(what went wrong|problems found|what the pilot found)", re.I
@@ -89,7 +88,9 @@ BULLET_CLOSED_MARK_RE = re.compile(r"\bDONE\b|\bfixed:|\bnot fixing:", re.I)
 
 
 def from_skills_todo(work):
-    """Returns (rows, duplicate_ids, orphan_rows, unstructured_open_lines). `duplicate_ids` are
+    """Returns (rows, all_ids, refused_tables, duplicate_ids, orphan_rows, unstructured_open_lines).
+    `all_ids` is every row id read, open or closed. `refused_tables` is every table whose header is
+    not TODO_HEADER: its rows are not read, so it is reported, never dropped (#19). `duplicate_ids` are
     ids that appear on more than one row of the recognized table -- the second row shadows the
     first wherever anything downstream keys evidence by id (`triage.by_id`), so a silent
     collision must be visible here first. `orphan_rows` are table-row-shaped lines that sit
@@ -104,18 +105,20 @@ def from_skills_todo(work):
     reliably (#835)."""
     p = os.path.join(work, "notes", "skills-todo.md")
     if not os.path.isfile(p):
-        return [], [], [], []
+        return [], set(), [], [], [], []
     text = read(p)
     rows = []
     seen_ids = set()
     duplicate_ids = []
+    refused_tables = []
     consumed_lines = set()
     for tb in md.tables(text):
+        consumed_lines.update({tb["line"], tb["line"] + 1} | {r["_line"] for r in tb["rows"]})
         if tb["header"] != TODO_HEADER:
+            refused_tables.append(f"notes/skills-todo.md:{tb['line']}: header '| {' | '.join(tb['header'])} |' "
+                                  f"is not '| {' | '.join(TODO_HEADER)} |'; its {len(tb['rows'])} rows were not read")
             continue
-        consumed_lines.update({tb["line"], tb["line"] + 1})
         for r in tb["rows"]:
-            consumed_lines.add(r["_line"])
             rid = r["id"]
             if rid in seen_ids:
                 duplicate_ids.append(rid)
@@ -142,7 +145,19 @@ def from_skills_todo(work):
         if (BULLET_RE.match(line) and BULLET_OPEN_MARK_RE.search(line)
                 and not BULLET_CLOSED_MARK_RE.search(line)):
             unstructured_open_lines.append(f"notes/skills-todo.md:{i}: {line.strip()}")
-    return rows, duplicate_ids, orphan_rows, unstructured_open_lines
+    return rows, seen_ids, refused_tables, duplicate_ids, orphan_rows, unstructured_open_lines
+
+
+def missing_own_lines(slice_dir, all_ids):
+    """The todo ids this run's went-wrong.md names that the gather did not read. A run that wrote
+    nothing wrong still has a went-wrong.md, with todo 'none'."""
+    p = os.path.join(slice_dir, WENT_FILE)
+    if not os.path.isfile(p):
+        return [f"no {WENT_FILE} in {slice_dir}"]
+    rows = table(read(p), WENT_HEADER)
+    if rows is None:
+        return [f"{p} has no '| {' | '.join(WENT_HEADER)} |' table"]
+    return [r["todo"] for r in rows if r["todo"] != "none" and r["todo"] not in all_ids]
 
 
 def _section_text(text, heading_pat):
@@ -248,8 +263,8 @@ def from_prs(prs_path):
     return rows, summary
 
 
-def collect(work, pilots_dir, prs_path=None):
-    todo_rows, duplicate_ids, orphan_rows, unstructured_open_lines = from_skills_todo(work)
+def collect(work, pilots_dir, prs_path=None, slice_dir=None):
+    todo_rows, all_ids, refused_tables, duplicate_ids, orphan_rows, unstructured_open_lines = from_skills_todo(work)
     rows = todo_rows + from_pilots(pilots_dir)
     pr_summary = None
     if prs_path:
@@ -261,7 +276,9 @@ def collect(work, pilots_dir, prs_path=None):
             kept.append(r)
         else:
             skipped.append(r.get("id", "?"))
-    out = {"rows": kept, "skipped": skipped, "duplicate_ids": duplicate_ids, "orphan_rows": orphan_rows,
+    out = {"rows": kept, "skipped": skipped, "refused_tables": refused_tables,
+           "missing_own_lines": missing_own_lines(slice_dir, all_ids) if slice_dir else [],
+           "duplicate_ids": duplicate_ids, "orphan_rows": orphan_rows,
            "unstructured_open_lines": unstructured_open_lines}
     if pr_summary is not None:
         out["prs"] = pr_summary
@@ -273,8 +290,12 @@ def main():
     ap.add_argument("--work", default=_work_default())
     ap.add_argument("--pilots", default=os.path.join(_work_default(), "pilots"))
     ap.add_argument("--prs", help="a `gh pr list --json ...` file of merged pull requests")
+    ap.add_argument("--slice", help="this run's slice folder; every todo id its went-wrong.md names must be read")
     args = ap.parse_args()
-    print(json.dumps(collect(args.work, args.pilots, args.prs), indent=2))
+    out = collect(args.work, args.pilots, args.prs, args.slice)
+    print(json.dumps(out, indent=2))
+    if out["refused_tables"] or out["missing_own_lines"]:
+        sys.exit("refused: " + "; ".join(out["refused_tables"] + [f"not read: {x}" for x in out["missing_own_lines"]]))
 
 
 if __name__ == "__main__":

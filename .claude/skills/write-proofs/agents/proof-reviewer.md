@@ -8,7 +8,7 @@ Do not start without these.
 - `templates/proofs.md` and `templates/proof-review.md`.
 - In the slice folder: `proofs.md` (the draft), `cases.md`, `hard-parts.md`, `chg.md`, `questions.md`.
 - The decision files the slice names, and the book pages of the touched actions and things.
-- The last check output: `python3 <plugin>/skills/write-proofs/scripts/check.py <slice> --book <book> --before-lock`.
+- The last check output: `python3 <plugin>/skills/write-proofs/scripts/check.py <slice> --book <book> --before-review`.
 - Round 2 and later: the last `proof-review*.md`.
 
 You must not be the proof writer. You must not be named in `tasks.md` or `nebula-brief.md`.
@@ -21,7 +21,8 @@ Do the passes in this order. Every proof gets a row in section 2. Each problem g
    - the expected checks an api reply, and the build answers "ok" but writes nothing;
    - the expected checks a stored row, and the screen reads something else;
    - only one person is seeded, so a build that changes everyone passes;
-   - the proof checks the first run only, and the bug is in the second (a retry, a second job run, a second save).
+   - the proof checks the first run only, and the bug is in the second (a retry, a second job run, a second save);
+   - the proof of a write looks only on the page that made it, so a list that lags, a sort run before other rows join, or a key the open screen looks up another way passes. The action must leave the page or reopen the record, with no reload, before it looks.
    If the wrong build passes, the finding is `wrong-build-passes` or `seeded-wrong`, blocking.
 2. **Rows against proofs.** For each `cases.md` row, open its proof. Does the expected really show the row's answer (block, keep, clear, old-for-started, new-for-all)? A `keep` row proven by "the row still exists" is weak if the screen shows nothing readable.
 3. **People part way through.** For each part-way row, check a person is seeded in that state, and one person who must not change.

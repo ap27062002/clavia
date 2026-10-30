@@ -157,7 +157,7 @@ That is a different job with different checks, so it is its own skill. This skil
 ## Last step. What went wrong in this run
 
 Do this before you hand on, every run (LINE.md, "Skills learn from each run").
-For each problem with **this skill** (not slice work), add one line. Fixed shape: skill, step, what, smallest fix.
+For each problem with **this skill** (not slice work), add one line with `skills_todo.py add` below, never by hand. It writes the one row shape in `<plugin>/skills/LINE.md` rule 8.
 
 ```
 python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --slice <slice-id> --skill prove \

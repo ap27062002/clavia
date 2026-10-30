@@ -14,7 +14,8 @@ Lock with review findings the writer could not close (they go to the person; rev
 Other options, as in check.py: --book-proofs <file>, --decisions-dir <dir>.
 
 What it does:
-1. Runs check.py's checks with --before-lock. It locks nothing while any blocking check fails.
+1. Runs check.py's checks with --before-lock. It locks nothing while any blocking check fails, and that
+   includes P01's reviewer part: a reviewer in reviewed_by and a proof-review file from each one.
 2. Runs prove's lock.py on proofs.md for the hash rows (the one lock hash, the same one prove checks in S8),
    and adds a row to "2. Lock" for each proof that has none.
 3. For a locked proof whose hash changed: refuses, unless --change names it, --by is write-back, and
@@ -200,7 +201,7 @@ def main():
     a = ap.parse_args()
     ensure_open_section(os.path.join(a.slice_dir, "proofs.md"))
 
-    res = check.run(a.slice_dir, a.book, a.book_proofs, a.decisions_dir, before_lock=True)
+    res = check.run(a.slice_dir, a.book, a.book_proofs, a.decisions_dir, before="lock")
     bad = [f"{k}: {r['items'][0]}" for k, r in res.items() if r["blocking"] and r["items"] and not r.get("skipped")]
     if bad:
         print("Not locked. Fix these first (run check.py for the full list):")
