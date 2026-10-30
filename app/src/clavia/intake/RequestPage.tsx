@@ -519,6 +519,7 @@ export default function RequestPage() {
   const checkGate = useOneAtATime()
   const routeGate = useOneAtATime()
   const sayGate = useOneAtATime()
+  const msgGate = useOneAtATime()
 
   // THE COMPOSER SQUARES OFF ONCE IT GROWS. Its radius is a full pill, which is right for the
   // one line it usually is and wrong the moment it is three — the ends balloon. No selector
@@ -532,6 +533,13 @@ export default function RequestPage() {
   // owned by the item would be torn down in the same tick it was asked for.
   const { setRemoved, isPending: deleting } = useSoftDeleteRequest()
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // MESSAGE THE REQUESTER (LB-177). The composer's open state and its words live HERE for the
+  // same reason the delete dialog's do: `PopMenu` unmounts on select, so anything the item
+  // owned would be torn down in the tick it was asked for.
+  const [msgOpen, setMsgOpen] = useState(false)
+  const [msg, setMsg] = useState('')
+  const msgBox = useRef<HTMLTextAreaElement>(null)
 
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
@@ -581,10 +589,16 @@ export default function RequestPage() {
   // instance when only the param moves, so a rename left open over one request would still be
   // standing over the next — naming a document that belongs to a different request, and
   // writing to it. Closing them loses the press, which is the right way to lose it.
+  //
+  // AND THE MESSAGE COMPOSER, WORDS AND ALL. It is addressed to one named person: words
+  // written to the requester of RQ-1041, left in the box while the reader moved to RQ-1052,
+  // would post to a different person under a different request. The draft goes with it.
   useEffect(() => {
     setRenameDoc(null)
     setVerRenameMode(null)
     setRenameVer(null)
+    setMsgOpen(false)
+    setMsg('')
   }, [r?.id])
 
 
@@ -962,6 +976,18 @@ export default function RequestPage() {
   const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
   const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
   const channel = channelByKey(r.source)
+  // The requester's first name, said the one way the whole page says it — the composer's
+  // switch, the Waiting pill and the thread all read it from here (`eventCtx.first`).
+  const first = (submitter ?? 'the requester').split(/\s+/)[0]!
+  // WHO MAY BE MESSAGED. Somebody has to be there to write to, and it must not be you: a
+  // lawyer who submitted the request themselves has nobody to message, and the reference
+  // gates on exactly that (proto:src/modules-work.js:2772 `r.submitter !== USER.name`).
+  //
+  // Matched on the MEMBER ROW, not on the name: `memberName` falls back to the raw reference
+  // when no member matches, and two members can share a full name.
+  const submitterRow = r.submitter ? (index.byId.get(r.submitter) ?? index.byKey.get(r.submitter)) : undefined
+  const mayMessage =
+    !!submitter && !(!!index.current && !!submitterRow && submitterRow.id === index.current.id)
   // counterparty and deal are kept ON the legal request, not looked up
   const cp = r.counterparty_info
   const deal = r.deal_info
@@ -992,6 +1018,89 @@ export default function RequestPage() {
     } catch (failure) {
       toast.error(failureMessage(failure, 'This could not be posted.'))
     }
+  }
+
+  /**
+   * Message the requester (LB-177): one `reply` on the thread, addressed to them and tagged
+   * with the channel the request came in on.
+   *
+   * IT DOES NOT SEND, AND NOTHING HERE SAYS IT DOES. `Legal Intake | Add Note` holds storage
+   * reads, storage writes and Groovy — no connector, no mail node, no Slack — so `to` and
+   * `via` are RECORDED on the line and acted on by nobody
+   * (legal-activity.legal-intake-add-note.r.nothing-leaves-the-app). The reference's dialog
+   * reads "Goes to Priya in Outlook" and its toast "Sent to Priya in Outlook"; both would be
+   * false here, so neither is copied. The words say where the message will be READ.
+   */
+  const sendMessage = () => msgGate.run(sendMessageOnce)
+
+  const sendMessageOnce = async () => {
+    const body = msg.trim()
+    if (!body || !submitter) return
+    // A QUESTION PARKS THE REQUEST ON THEM, tested on the question mark as the reference tests
+    // it (proto:src/modules-work.js:2754). Read BEFORE the post, because the post clears the box.
+    const asked = body.includes('?')
+    try {
+      await addNote({
+        id: r.id,
+        kind: 'reply',
+        // Capitalised as the composer's own send capitalises it, so one thread does not hold
+        // two conventions.
+        text: body[0]!.toUpperCase() + body.slice(1),
+        // The NAME, not the member id. `to` is stored as plain text and the thread row draws
+        // it straight back as words ("wrote to Priya"), so an id would be read as a name.
+        to: submitter,
+        // The stored source KEY, not its label: the thread row looks the channel up by key
+        // (`channelByKey`) to draw its logo, and a label would match nothing. A request that
+        // came in with no source sends nothing rather than an empty channel.
+        via: r.source || undefined,
+      })
+      refresh(ENTITY.legalActivity, ENTITY.legalRequest)
+      setMsg('')
+      setMsgOpen(false)
+      // The line is on the thread, so show the thread. It is the one claim this control makes,
+      // and this makes it checkable in a glance rather than on trust.
+      setTab('activity')
+      toast.success(`Recorded on ${r.request_key} for ${first}, who reads it on the request or in their requester view.`)
+      // After the line, and only after it: the message is the point and the status follows it.
+      // Each of these two writes reports itself, so nothing here reports for them.
+      if (asked) await waitOnRequester()
+    } catch (failure) {
+      toast.error(failureMessage(failure, `This could not be posted to ${first}.`))
+    }
+  }
+
+  /**
+   * Mark the request as waiting on the person who asked — the genuinely useful half of LB-177.
+   *
+   * THE STATUS IS MOVED RATHER THAN THE REFUSAL SURFACED, and that is a choice. `Legal Intake
+   * | Update Field` refuses a named side outright unless the request is ALREADY Waiting ("a
+   * side to wait on needs the Waiting status"), while a move INTO Waiting from any other
+   * status sets `waitingOn: 'requester'` itself
+   * (legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step). So:
+   *
+   *   * already Waiting → write the side. It is accepted there, and it is a real change on a
+   *     request parked on the counterparty or on legal.
+   *   * open, not Waiting → move the status, and the automation parks it on the requester.
+   *
+   * Sending the side either way instead would mean the useful half refused on every request
+   * that was not already paused — a control that mostly reports failure. The move is safe to
+   * make from here: `movesBack` is false for every move into Waiting, so no backwards-move
+   * warning is being skipped, and asking the person who asked a question IS the request
+   * waiting on them.
+   *
+   * DONE AND CANCELLED ARE LEFT ALONE. Done is the end
+   * (legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it), so a
+   * move could only be refused; the message is still on the thread and the dialog said the
+   * status would not move.
+   */
+  const waitOnRequester = async () => {
+    if (statusOf(r) === 'waiting') {
+      // A SIDE ALREADY SET TO THEM IS NOT WRITTEN AGAIN. Every Update Field call writes an
+      // Activity line too, so re-sending the same side would put a second, identical "Waiting
+      // on the requester" on the thread for no change — the rule `TextMenu` holds every field
+      // editor to. `move` makes the same test for the status itself.
+      if (r.waiting_on !== 'requester') await setField(r, waitingOnEdit('requester'))
+    } else if (isOpen(r)) await move(r, 'waiting')
   }
 
   /**
@@ -1442,7 +1551,7 @@ export default function RequestPage() {
 
   const eventCtx = {
     me: index.current?.full_name,
-    first: (submitter ?? 'the requester').split(/\s+/)[0]!,
+    first,
     here: r.request_key,
     go: (key: string) => navigate(`/intake/${key}`),
   }
@@ -2189,10 +2298,19 @@ export default function RequestPage() {
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
           // The PM's menu, in the reference's order (pm:request-2026-10-28.md:90): Mark as
-          // Completed, Open Requester View, Share, Copy Link, then Delete Request below a rule.
-          // The reference's "Message <first name>" is not here: it writes to the requester in
-          // their own channel, a send to a real person the book has not decided.
+          // Completed, Open Requester View, Share, Copy Link, then Delete Request below a rule,
+          // with the reference's "Message <first name>" above them, where it has it.
           items={[
+            // MESSAGE THE REQUESTER (LB-177), first, as the reference has it
+            // (proto:src/modules-work.js:2772). It is offered only when there is somebody to
+            // write to and that somebody is not you — the reference gates on the same test.
+            //
+            // IT POSTS NOTHING. The item opens the composer and that is all; the one write is
+            // behind the composer's own button, where the words that say what really happens
+            // can be read first.
+            ...(mayMessage
+              ? [{ label: `Message ${first}`, icon: 'ask' as const, run: () => setMsgOpen(true) }]
+              : []),
             ...(isOpen(r)
               ? [{ label: 'Mark as Completed', icon: 'use' as const, run: () => void move(r, 'done') }]
               : []),
@@ -2289,6 +2407,81 @@ export default function RequestPage() {
               }}
             >
               Delete it
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* THE MESSAGE COMPOSER (LB-177). The house dialog, the one this page already uses for
+          the delete and `StatusButton` for a backwards move — not a third dialog style.
+
+          IT MUST NOT PROMISE DELIVERY, and that is the whole reason it is a dialog rather
+          than a one-line popover: there is a sentence here a person has to be able to read
+          before they press. `Legal Intake | Add Note` writes one activity line and nothing
+          else — no connector, no mail, no Slack — so `to` and `via` are recorded, not acted
+          on (legal-activity.legal-intake-add-note.r.nothing-leaves-the-app). The reference's
+          lead reads "Goes to Priya in Outlook"; this one says where the message will be read.
+
+          AND IT SAYS WHAT THE SEND WILL DO TO THE REQUEST, before the press and not after
+          it, because a question moves the status. */}
+      <AlertDialog open={msgOpen} onOpenChange={(o) => !o && setMsgOpen(false)}>
+        <AlertDialogContent
+          // Radix puts the focus on Cancel when an alert dialog opens, which is right for a
+          // confirmation and wrong for a box you came here to type in.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault()
+            msgBox.current?.focus()
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>Message {first}</AlertDialogTitle>
+            <AlertDialogDescription>
+              It goes on {r.request_key} as a reply addressed to {first}, who reads it here and
+              in their own requester view. Nothing is sent: no email, and no message in{' '}
+              {channel?.name ?? (labelOf(SOURCE_LABEL, r.source) || 'the channel they asked in')}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <textarea
+            ref={msgBox}
+            className="mx-rqf-in mx-rqf-ta"
+            rows={3}
+            aria-label={`Message to ${first}`}
+            placeholder={`Ask ${first} what you need to move this on`}
+            value={msg}
+            readOnly={posting || msgGate.busy}
+            aria-busy={posting || msgGate.busy}
+            onChange={(e) => setMsg(e.target.value)}
+            // The composer's own shortcut, so one page does not hold two: Enter sends,
+            // Shift+Enter is a new line.
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                void sendMessage()
+              }
+            }}
+          />
+          {/* LIVE, because the question mark changes what pressing the button does. */}
+          <p className="rqp-empty">
+            {!isOpen(r)
+              ? `${r.request_key} is ${labelOf(REQUEST_STATUS_LABEL, status).toLowerCase()}, so its status is left alone either way.`
+              : msg.includes('?')
+                ? `It asks a question, so ${r.request_key} is marked as waiting on ${first}.`
+                : `Its status is left alone unless you ask something — anything with a “?”.`}
+          </p>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!msg.trim() || posting || msgGate.busy}
+              // THE DIALOG STAYS OPEN UNTIL THE WRITE LANDS. `preventDefault` stops Radix
+              // closing it on the click, so a refusal leaves the typed words where they are
+              // with the automation's own sentence in a toast beside them; `sendMessageOnce`
+              // closes it on the one path that succeeded.
+              onClick={(e) => {
+                e.preventDefault()
+                void sendMessage()
+              }}
+            >
+              {posting || msgGate.busy ? 'Posting…' : 'Post it to the request'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

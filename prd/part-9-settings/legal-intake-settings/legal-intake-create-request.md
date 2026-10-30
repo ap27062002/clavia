@@ -295,7 +295,7 @@ sources:
 **On the one path a person can reach, this loop never runs at all.** The form sends neither the
 templates it ticked nor the files it uploaded to this automation; it submits the request and then
 calls the document automation itself, once per template and once per file
-(`fe:clavia/intake/RequestForm.tsx:177 "Each document is its own call, so one that fails is named with its reason and the"`).
+(`fe:clavia/intake/RequestForm.tsx:183 "Each document is its own call, so one that fails is named with its reason and the"`).
 So a form submission stores a document count of nought and then has documents, and the count is wrong
 from the moment the first one lands. The agent's draft path does send both, and there the loop runs
 and the count is right. q.legal-intake-settings-create-document-count-is-a-promise asks which of the
@@ -423,7 +423,7 @@ submits the draft built in that chat, the draft itself is a stored request the a
 date, and a screen mounts the real Intake agent
 (`fe:clavia/assistant/AssistantScreen.tsx:48 "const AGENT_ID = 'legal_intake_agent'"`). LB-99 pointed
 Submit with AI on the Intake list at that screen
-(`fe:clavia/intake/IntakeListScreen.tsx:300 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
+(`fe:clavia/intake/IntakeListScreen.tsx:301 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
 under dec.2026-10-29.submit-with-ai-opens-the-agent. It used to open a simulated conversation that
 filled a draft in the browser and showed a number that was gone on reload — which is what
 obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records on the retired page.

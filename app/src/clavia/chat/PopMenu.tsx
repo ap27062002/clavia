@@ -25,6 +25,9 @@ export const GLYPHS = {
   download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>',
   /* a playbook's Rename: a T, for its title (playbooks.js pbMenu) */
   retitle: '<path d="M5.5 7V5.5h13V7"/><path d="M12 5.5v13"/><path d="M9.5 18.5h5"/>',
+  /* the request menu's Message <requester>: the reference's own `ask` bubble, copied off it
+     rather than drawn again (proto:src/modules-work.js:1162 mxGlyphs) */
+  ask: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.4c-.5.4-1.3 0-1.3-.6V16.9A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
 } as const
 export type GlyphKey = keyof typeof GLYPHS
 

@@ -330,7 +330,7 @@ sources:
   - pm:answers.md:65 "a conversation and the panel beside it work on the same records"
   - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
   - fe:clavia/chat/chatStore.ts:93 "editor.change(spec.change)"
-  - fe:clavia/chat/chatStore.ts:80 "const editor = livePlaybookEditor(pbKey)"
+  - fe:clavia/chat/chatStore.ts:79 "const editor = livePlaybookEditor(pbKey)"
 ```
 
 **What this rule deliberately does not say.** It names no store, no table and no automation. The PM's

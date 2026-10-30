@@ -428,11 +428,11 @@ proof: none
 **The fourth create row is a maker nothing reaches.**
 `requestThread` makes the conversation the intake flow answers — the only handle shape that points at
 another thing — and since LB-99 the one control that called it opens the real Clavia Intake agent
-instead (`fe:clavia/intake/IntakeListScreen.tsx:300 "k === 'ai' ? navigate('/assistant')"`), under
+instead (`fe:clavia/intake/IntakeListScreen.tsx:301 "k === 'ai' ? navigate('/assistant')"`), under
 [dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
 The code still holds the maker whole (`fe:clavia/chat/chatStore.ts:264 "requestThread: () => {"`),
 and the comment above the control says why it was left there
-(`fe:clavia/intake/IntakeListScreen.tsx:295 "It used to open a /chat thread whose request turn was a simulation"`).
+(`fe:clavia/intake/IntakeListScreen.tsx:296 "It used to open a /chat thread whose request turn was a simulation"`).
 No screen, hook or store calls it anywhere in the frontend source. Its page,
 [request-thread.md](request-thread.md), stays in the book at `status: removed`; the page's own
 heading says why that shape was chosen over deleting it. The fuller working notes are in
