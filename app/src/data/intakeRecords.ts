@@ -838,7 +838,28 @@ export function memberFor(
   const { members } = index
   if (person.userId) {
     const m = members.find((x) => x.platform_user_id && x.platform_user_id === person.userId)
-    if (m) return m
+    if (m) {
+      // THE NAME WINS A CONTRADICTION (LB-137). An id normally beats a name and still does
+      // here — this only fires when the record NAMES somebody and the id resolves to a
+      // DIFFERENT member, which is a statement the row is making about itself that cannot be
+      // true both ways.
+      //
+      // It is not hypothetical. `legal_request.submitter.userId` is meant to be the person who
+      // asked, and on this tenant it is `109625` on twenty requests — the platform id of
+      // whoever ran the seeding automation — while `submitter.name` holds the real person on
+      // every one of them. So "Submitted by" read as that one account on every seeded request
+      // while the name sat unused in the same object. `Legal Intake | Create Request` stamps
+      // the signed-in user as the submitter, so anything created FOR someone else carries the
+      // same disagreement; that is a backend fix, and this keeps the screen honest meanwhile.
+      //
+      // Only a match wins. An unrecognised name leaves the id's member standing, so this can
+      // never turn a resolved person into nobody.
+      if (person.name) {
+        const named = members.find((x) => lc(x.full_name) === lc(person.name))
+        if (named && named.id !== m.id) return named
+      }
+      return m
+    }
   }
   if (person.email) {
     const m = members.find((x) => lc(x.email) === lc(person.email))
