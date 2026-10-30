@@ -111,6 +111,8 @@ FRONT_TABLES = {
 }
 SLICES_HEADER = "id | trigger | actor | result you can see | rows | blocked by | status"
 PROOFS_HEADER = "id | proves | setup | action | oracle | status | last run | source"
+JOURNEY_HEADER = "n | action | who | scene | must be seen | wait"
+JOURNEY_HEADING = re.compile(r"^(journey\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*) · (\S.*)$")
 DECISION_KEYS = ["id", "question", "options", "chosen", "reason", "door", "decided_by", "date", "answers", "changes"]
 CHANGE_KEYS = ["id", "why", "decisions", "added", "changed", "removed"]
 # columns whose ids are not pointers to check
@@ -261,10 +263,40 @@ def shape_of_page(rel, t, fm, kind, shape_bad):
             bug = blocks[0][0].get("bug", "").strip()
             if "bug" in blocks[0][0] and not re.fullmatch(r"bug\.[a-z0-9]+(?:-[a-z0-9]+)*", bug):
                 shape_bad.append(f"{rel}: change block bug '{bug}' is not a bug id 'bug.<slug>'")
-    if kind in ("feature", "kinds", "screens", "front", "slices", "proofs"):
+    if kind == "journeys":
+        shape_bad += [f"{rel}: {x}" for x in read_journeys(t)[1]]
+    if kind in ("feature", "kinds", "screens", "front", "slices", "proofs", "journeys"):
         for b in ("rule", "example"):
             if list(md.fenced(t, b)):
                 shape_bad.append(f"{rel}: a {kind} page holds a {b} block")
+
+
+def read_journeys(t):
+    """The journeys page: one '## journey.<slug> · <title>' section per journey, with 'actor:' and 'goal:'
+    lines, one step table, and an optional 'also check:' line. Other ## sections (the intro) are skipped.
+    Returns ([{id, title, actor, goal, steps, also_check}], [shape problems])."""
+    out, bad = [], []
+    for head, body in sections(t):
+        m = JOURNEY_HEADING.match(head)
+        if not m:
+            if head.startswith("journey"):
+                bad.append(f"heading '{head}' is not 'journey.<slug> · <title>'")
+            continue
+        jid = m.group(1)
+        line = {k: (re.search(rf"^{k}: *(.*)$", body, re.M) or [None, ""])[1].strip()
+                for k in ("actor", "goal", "also check")}
+        for k in ("actor", "goal"):
+            if not line[k]:
+                bad.append(f"{jid} has no '{k}:' line")
+        tbs = [tb for tb in md.tables(body) if tb["header"][:1] == ["n"]]
+        if len(tbs) != 1:
+            bad.append(f"{jid} needs one step table '{JOURNEY_HEADER}'")
+        bad += [f"{jid}: table header '{' | '.join(tb['header'])}' is not '{JOURNEY_HEADER}'"
+                for tb in tbs if " | ".join(tb["header"]) != JOURNEY_HEADER]
+        steps = [{c: r.get(c, "").strip() for c in JOURNEY_HEADER.split(" | ")} for tb in tbs[:1] for r in tb["rows"]]
+        out.append({"id": jid, "title": m.group(2).strip(), "actor": line["actor"], "goal": line["goal"],
+                    "steps": steps, "also_check": ids_in(line["also check"])})
+    return out, bad
 
 
 def parse(root):
@@ -278,6 +310,7 @@ def parse(root):
     rules, examples, questions, decisions, proofs = {}, {}, {}, {}, {}
     ripple, partway, cases, kinds, controls, actors = {}, {}, {}, {}, {}, {}
     conflicts = {}
+    journeys, journeys_page = [], None  # journeys.md: long user stories an agent writes by hand
     not_written = {}
     screen_texts = {}                   # <action>.t.<slug> rows: screen text that must match
     code_words = set()                  # dotted words the book writes as code (`asset.write`): names, not ids
@@ -325,9 +358,19 @@ def parse(root):
                             "started_from": md.as_list(fm.get("started_from")),
                             "started_by": md.as_list(fm.get("started_by")),
                             "ours": (fm.get("ours") or "").strip(),
+                            # reads: the things it reads besides its own; undoes: the action it takes back
+                            "reads": md.as_list(fm.get("reads")), "has_reads": "reads" in fm,
+                            "undoes": "" if (fm.get("undoes") or "").strip() in ("", "none", "[]")
+                            else fm["undoes"].strip(),
                             "not_started_from": not_started_from(fm.get("not_started_from"))}
 
         shape_of_page(rel, t, fm, kind, shape_bad)
+        if kind == "journeys":
+            journeys_page = rel
+            for j in read_journeys(t)[0]:
+                journeys.append(j)
+                for i in j["also_check"]:
+                    refs[i].add(rel)        # a part-way row hung on a step must exist (K03)
 
         # fenced blocks
         for bkind, store in (("rule", rules), ("example", examples), ("question", questions),
@@ -444,7 +487,7 @@ def parse(root):
                 reach=reach, links=links, conds=conds, verb_rows=verb_rows, history=history, keeps=keeps,
                 rules=rules, examples=examples, questions=questions, decisions=decisions, proofs=proofs,
                 ripple=ripple, partway=partway, cases=cases, kinds=kinds, controls=controls, actors=actors, conflicts=conflicts,
-                not_written=not_written, screen_texts=screen_texts, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
+                not_written=not_written, journeys=journeys, journeys_page=journeys_page, screen_texts=screen_texts, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
                 block_sources=block_sources, shape_bad=shape_bad, aliases=aliases, old_ids=old_ids,
                 changes=changes)
 
