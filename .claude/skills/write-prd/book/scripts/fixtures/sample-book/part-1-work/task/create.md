@@ -10,6 +10,7 @@ touches: [task.l.project, task.l.labels]
 writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, task.f.reminder-state]
 writes_history: [kind.task-event.created]
 edits_kinds: []
+reads: [project, label]
 status: draft
 old_ids: []
 ---

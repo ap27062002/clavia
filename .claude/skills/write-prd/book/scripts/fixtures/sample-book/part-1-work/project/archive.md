@@ -10,6 +10,7 @@ touches: [task.l.project, label.l.scope-project]
 writes_fields: [project.f.status]
 writes_history: []
 edits_kinds: []
+reads: [task]
 status: draft
 old_ids: []
 ---

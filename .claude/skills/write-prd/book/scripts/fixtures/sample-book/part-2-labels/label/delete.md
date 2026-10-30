@@ -10,6 +10,7 @@ touches: [task.l.labels]
 writes_fields: []
 writes_history: []
 edits_kinds: []
+reads: [task]
 status: draft
 old_ids: []
 ---
