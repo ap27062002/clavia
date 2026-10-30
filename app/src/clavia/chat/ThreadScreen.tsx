@@ -16,7 +16,6 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
 import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
-import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
 const ClaviaCopilot = lazy(() => import('@/clavia/assistant/ClaviaCopilot'))
