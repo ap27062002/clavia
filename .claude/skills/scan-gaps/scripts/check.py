@@ -16,8 +16,8 @@ import argparse
 import os
 import sys
 
-from common import (KINDS, SEVERITIES, STATUSES, SRC, aliases, inventory_ids, is_slice_id, load_json, parse,
-                    quote_found)
+from common import (SRC, STATUSES, aliases, inventory_ids, is_slice_id, load_json, parse, quote_found,
+                    row_problems)
 
 BLANK = ("", "-", "n/a", "unknown")
 
@@ -36,9 +36,6 @@ def load(path):
             head = load_json(p)
             return {k: v for k, v in head.items() if k != "rows"}, rows
     sys.exit(f"{path}: no candidates.json or gaps.json in {gaps_dir}, so the book is not known. Run find.py first.")
-
-
-ONE_WAY_REASON = "cannot undo:"
 
 
 def run(gaps_path, draft=False):
@@ -76,13 +73,13 @@ def run(gaps_path, draft=False):
         ("G1", True, "every confirmed row has a book id the target book, the as-built book or the inventory has",
          [f"{r['id']}: '{r.get('book_id')}'" for r in conf if r.get("book_id") not in known]),
         ("G2", True, "every confirmed row has a source quote: alias:path:line \"quote\"",
-         [f"{r['id']}: '{r.get('source')}'" for r in conf if not SRC.fullmatch((r.get("source") or "").strip())]),
+         [f"{r['id']}: '{r.get('source')}'" for r in conf if "G2" in row_problems(r)]),
         ("G3", True, "every row's kind is from the list",
-         [f"{r.get('id')}: '{r.get('kind')}'" for r in rows if r.get("kind") not in KINDS]),
+         [f"{r.get('id')}: '{r.get('kind')}'" for r in rows if "G3" in row_problems(r)]),
         ("G4", True, "every row's severity is from the list",
-         [f"{r.get('id')}: '{r.get('severity')}'" for r in rows if r.get("severity") not in SEVERITIES]),
+         [f"{r.get('id')}: '{r.get('severity')}'" for r in rows if "G4" in row_problems(r)]),
         ("G5", True, "every confirmed row names a slice id: slice.<thing>-<slug>",
-         [f"{r['id']}: '{r.get('slice')}'" for r in conf if not is_slice_id(r.get("slice"))]),
+         [f"{r['id']}: '{r.get('slice')}'" for r in conf if "G5" in row_problems(r)]),
         ("G6", True, "every row id is used once", dup),
         ("G7", not draft, "no row is still a candidate",
          [r["id"] for r in rows if r.get("status") == "candidate"]),
@@ -98,9 +95,7 @@ def run(gaps_path, draft=False):
          [r["id"] for r in conf if blank(r.get("target_says")) or blank(r.get("code_does"))]),
         ("G10", True, "every confirmed one-way-door row says in its reason what cannot be undone: "
                       "'cannot undo: <what is sent or lost for good>'",
-         [r["id"] for r in conf if r.get("severity") == "one-way-door"
-          and not ((r.get("reason") or "").strip().lower().startswith(ONE_WAY_REASON)
-                   and len((r.get("reason") or "").strip()) > len(ONE_WAY_REASON) + 3)]),
+         [r["id"] for r in conf if "G10" in row_problems(r)]),
         ("R2", False, r2_name, r2_items),
         ("R1", False, "source quotes not found again in their file",
          [f"{r['id']}: {why}" for r in conf for why in [quote_found(r.get("source"), alias_map)]

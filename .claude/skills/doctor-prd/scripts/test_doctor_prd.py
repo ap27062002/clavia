@@ -272,30 +272,31 @@ def test_split_tracker_files():
     shutil.rmtree(folder)
 
 
-def test_null_status_keys():
+def test_status_names():
     root, tracker = make_repo()
     cs = _load("doctor_prd_count_sync", os.path.join(HERE, "count_sync.py"))
     mh = _load("doctor_prd_make_health", os.path.join(HERE, "make_health.py"))
-    done_id = json.load(open(os.path.join(root, "product-book.json")))["atlas"]["statuses"]["done"]
+    rc = cs.common.reconcile().common
     folder = tempfile.mkdtemp()
     rows = [
-        {"key": "TB-7", "title": "Closed", "statusKey": None, "statusId": done_id, "book_id": "slice.task-create", "updatedAt": "2026-10-25T08:00:00Z", "assignee": None},
-        {"key": "TB-8", "title": "Backlog", "statusKey": None, "statusId": "e_nothing", "book_id": "slice.task-delete", "updatedAt": "2026-10-22T08:00:00Z", "assignee": None},
+        {"key": "TB-7", "title": "Closed", "status": "Done", "customFields": {"Book id": "slice.task-create"}, "updatedAt": "2026-10-25T08:00:00Z", "assignees": []},
+        {"key": "TB-8", "title": "Backlog", "status": "Backlog", "customFields": {}, "updatedAt": "2026-10-22T08:00:00Z", "assignees": []},
     ]
     with open(os.path.join(folder, "tracker-1.json"), "w") as fh:
         json.dump({"fetched_at": "2026-10-30T09:00:00Z", "issues": rows}, fh)
     path = os.path.join(folder, "tracker.json")
     issues, _, why = cs.read_tracker(path)
-    check("null statusKey with a known statusId becomes its key", issues is not None and issues[0]["statusKey"] == "done")
-    check("null statusKey with an unknown statusId becomes other", issues is not None and issues[1]["statusKey"] == "other")
+    check("a list-tool row's status name reads as its key", issues is not None and rc.ticket_status_key(issues[0]) == "done")
+    check("a status name the app does not list is unknown:<name>", issues is not None and rc.ticket_status_key(issues[1]) == "unknown:Backlog")
     try:
         h = mh.make_health(root, FOLDERS, TODAY, path, "K01 block 0\n", "git:abc files:12345678")
         ok = "tiles" in h
     except Exception as e:
         print(f"  {type(e).__name__}: {e}")
         ok = False
-    check("make_health does not crash on null status keys", ok)
+    check("make_health does not crash on an unknown status or a ticket with no Book id", ok)
     shutil.rmtree(folder)
+
 
 
 def test_no_origin_main():

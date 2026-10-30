@@ -22,8 +22,10 @@ For each finding:
 `<work>/nightly/<date>/judged.json`: one object per finding, the same keys the finders used, plus
 `"verdict"` and `"route"`.
 - Every kept finding needs `route`, `code_does` and `source`. A kept `route: gap` also needs
-  `kind`, `book_id`, `slice` and `target_says`. `slice` must look like `slice.<thing>-<slug>`.
-  The script refuses a finding with a missing or bad key, lists it in `report.json`, and writes the rest.
+  `kind`, `book_id`, `slice` and `target_says`, and passes scan-gaps' own row checks (kind and
+  severity from its lists, `slice` like `slice.<thing>-<slug>`, a one-way-door `reason` that
+  starts `cannot undo:`). The script refuses a finding with a missing or bad key, lists it in
+  `report.json` with the reason, and writes the rest.
 - The script skips a bullet whose `code_does` and `source` are already in the target file
   ("already written"). Running the judge again for the same night is safe.
 

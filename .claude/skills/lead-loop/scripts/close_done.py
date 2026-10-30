@@ -11,9 +11,9 @@ It never hand-edits `gaps.json`: like every other scan-gaps write, it changes th
 
     python3 close_done.py --work <work> --atlas-issues issues.json --date 2026-10-19
 
-issues.json: the same shape `reconcile.py` reads (a list of issues with a `key` and a
-`book_id`, from a `fetch_issues` read, plus whatever status field — `statusKey` or
-`statusId` — the caller has).
+issues.json: the same rows `reconcile.py` reads: the tickets as the tracker's list tool
+returns them (`list_issues` with field customFields), each with a `key`, a `status` name and
+its Book id custom field.
 
 Rules, each with its own planted-fault test in `test_lead_loop.py`:
 - **Never closes a row whose ticket is not Done.** An issue whose status is anything else is
@@ -56,6 +56,7 @@ SCAN_GAPS_SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "scan-g
 if SCAN_GAPS_SCRIPTS not in sys.path:
     sys.path.insert(0, SCAN_GAPS_SCRIPTS)
 import join as scan_gaps_join  # noqa: E402  (scan-gaps)
+from common import load_json, save_json  # noqa: E402  (scan-gaps: the one format of a done/ file)
 
 
 def fixed_reason(ticket_key, date):
@@ -68,7 +69,7 @@ def find_owning_done_file(gaps_dir, row_id):
     row can move between chunk files across scan-gaps runs (fix-group's own join.py comment,
     todo.19)."""
     for path in sorted(glob.glob(os.path.join(gaps_dir, "done", "*.json"))):
-        data = common.read_json(path)
+        data = load_json(path)
         rows = data.get("rows", data) if isinstance(data, dict) else data
         for r in rows:
             if r.get("id") == row_id:
@@ -92,7 +93,7 @@ def close_rows(gaps_dir, row_ids, ticket_key, date):
         by_file.setdefault(path, []).append(rid)
 
     for path, ids in by_file.items():
-        data = common.read_json(path)
+        data = load_json(path)
         is_dict = isinstance(data, dict)
         rows = data["rows"] if is_dict else data
         for r in rows:
@@ -100,7 +101,7 @@ def close_rows(gaps_dir, row_ids, ticket_key, date):
                 r["status"] = "dropped"
                 r["reason"] = fixed_reason(ticket_key, date)
                 changed.append(r["id"])
-        common.write_json(path, data)
+        save_json(path, data)
     return changed, missing_owner
 
 
@@ -117,12 +118,12 @@ def run(work, atlas_issues, date):
     missing_owner_report = []
 
     for issue in atlas_issues:
-        bid = common.atlas_book_id(issue)
+        bid = common.ticket_book_id(issue)
         sid = common.slice_of_book_id(bid)
         if not sid:
             continue
         key = issue.get("key")
-        status = common.atlas_status_key(issue)
+        status = common.ticket_status_key(issue)
 
         if status != "done":
             skipped_not_done.append(key)

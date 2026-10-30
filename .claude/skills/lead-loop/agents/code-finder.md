@@ -37,8 +37,13 @@ add one kind of thing. Name every copy. A finding here changes no behaviour.
 - `route: book-error` when the book has no rule for it. Add `missed_by`: the write-prd or
   scan-gaps step that should have caught it.
 - `route: code-quality` for job repeated-code.
-- `severity` is one of: `law`, `privacy`, `one-way-door`, `part-way`, `normal`, most severe
-  first. Any other value sorts last.
+- `route: gap` rows go into the gap list, so they follow its rules (scan-gaps' `common.py`):
+  `kind` is one of scan-gaps' `KINDS`, and `severity` is one of its `SEVERITIES`:
+  `one-way-door`, `money`, `privacy`, `law`, `part-way`, `normal`, most severe first.
+  A `one-way-door` gap also needs `"reason": "cannot undo: <what is sent or lost for good>"`.
+  The script refuses a gap row that breaks one of these, with the check's id.
+- `source` quotes words with no double quote in them. A quote with one is cut to its longest
+  plain piece.
 - At most 20 findings. Most severe first.
 
 ## 5. Thinking example (Taskboard)

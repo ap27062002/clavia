@@ -108,7 +108,7 @@ def main():
     # literally zero gap rows -- both mean "nothing behind this ticket", for a person to drop.
     rejected_with_ticket = reconcile.build_report(
         "widget", rejected_rows,
-        atlas_issues() + [{"key": "TB-920", "book_id": "slice.widget-rejected", "statusKey": "dev-todo"}],
+        atlas_issues() + [{"key": "TB-920", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-rejected"}}],
         {},
     )
     check("an Atlas ticket pointed at a rejected-only slice is reported ticket_no_gap_row",
@@ -122,7 +122,7 @@ def main():
         [{"id": "x", "book_id": "widget.ghost", "part": "p", "slice": "slice.widget-ghost",
           "status": "dropped", "severity": "normal", "target_says": "", "code_does": "",
           "source": "", "reason": "fixed: by hand, outside the line", "found_by": "f", "kind": "k"}],
-        [{"key": "TB-999", "book_id": "slice.widget-ghost", "statusKey": "dev-todo"}],
+        [{"key": "TB-999", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-ghost"}}],
         {},
     )
     check("a gap closed with Atlas never reaching Done is also drift, not only the Done-but-open case",
@@ -166,19 +166,19 @@ def main():
     issues3 = json.loads(json.dumps(atlas_issues()))
     for i in issues3:
         if i["key"] == "TB-904":
-            i["statusKey"] = "done"
+            i["status"] = "Done"
     moved = close_done.run(work3, issues3, "2026-10-20")
     check("a ticket that moves to Done between runs closes on the run where it is Done",
           any(c["key"] == "TB-904" for c in moved["closed"]))
 
     # ---- dispatch.py: suggest only, grouped by area, never an owner already set ---------
     ready = dispatch.build([
-        {"key": "TB-910", "title": "[slice.widget-clone] widget clone", "statusKey": "dev-todo",
-         "area": "e_fake_area_labels"},
-        {"key": "TB-911", "title": "[slice.widget-rename] widget rename", "statusKey": "dev-todo",
-         "assignee": "pat"},
-        {"key": "TB-912", "title": "[slice.widget-export] widget export", "statusKey": "design-todo"},
-        {"key": "TB-913", "title": "[slice.widget-archive] widget archive", "statusKey": "done"},
+        {"key": "TB-910", "title": "[slice.widget-clone] widget clone", "status": "Dev Todo",
+         "customFields": {"Area": "Labels"}},
+        {"key": "TB-911", "title": "[slice.widget-rename] widget rename", "status": "Dev Todo",
+         "assignees": ["pat"]},
+        {"key": "TB-912", "title": "[slice.widget-export] widget export", "status": "Design Todo"},
+        {"key": "TB-913", "title": "[slice.widget-archive] widget archive", "status": "Done"},
     ])
     check("a ticket with an owner already set is never listed, even if it is Dev Todo",
           all(r["key"] != "TB-911" for rows in ready["by_area"].values() for r in rows))
@@ -260,7 +260,7 @@ def main():
 
     drift_report = reconcile.build_report(
         "widget", common.all_gaps_rows(fresh_work()),
-        [{"key": "TB-920", "book_id": "slice.widget-ghost-2", "statusKey": "dev-todo",
+        [{"key": "TB-920", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-ghost-2"},
           "description": stale_pm_question}],
         {}, book=FIXTURE_BOOK,
     )
@@ -269,7 +269,7 @@ def main():
           drift_report["ticket_text_drift"] == [{"atlas_key": "TB-920", **stale_drift}])
     no_book_report = reconcile.build_report(
         "widget", common.all_gaps_rows(fresh_work()),
-        [{"key": "TB-921", "book_id": "slice.widget-ghost-3", "statusKey": "dev-todo",
+        [{"key": "TB-921", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-ghost-3"},
           "description": stale_pm_question}],
         {},
     )
@@ -290,17 +290,37 @@ def main():
     check("with no --check-report given, blocking_check is simply unchecked, not zero-and-clean",
           reconcile.blocking_report(None)["checked"] is False)
 
-    # ---- common.atlas_status_key: an issue with no statusKey, only a statusId ----------
-    # A real tracker row has no statusKey when its status is not in atlas.statuses.
-    try:
-        known = common.atlas_status_key({"key": "TB-930", "statusId": "e_fake_status_done"})
-        unknown = common.atlas_status_key({"key": "TB-931", "statusId": "e_fake_status_backlog"})
-    except NameError as exc:
-        known = unknown = f"NameError: {exc}"
-    check("an issue with only a statusId in atlas.statuses maps back to its plain key",
-          known == "done")
-    check("an issue with a statusId not in atlas.statuses reports unknown:<id>, not a crash",
-          unknown == "unknown:e_fake_status_backlog")
+    # ---- #69: a list-tool row reconciles and closes the same as the old row shape ----------
+    check("planted: a list-tool row (status 'Dev Todo', field 'Book id') reads as dev-todo and its slice",
+          common.ticket_status_key({"status": "Dev Todo"}) == "dev-todo"
+          and common.ticket_book_id({"customFields": {"Book id": "slice.widget-delete"}}) == "slice.widget-delete")
+    check("a status name not in atlas.statuses reports unknown:<name>, not a crash",
+          common.ticket_status_key({"status": "Backlog"}) == "unknown:Backlog")
+    check("dispatch groups by the Area field's option name",
+          "Labels" in ready["by_area"])
+
+    # ---- #71: closing 1 row changes only that row's lines ----------------------------------
+    work4 = fresh_work()
+    done_file = os.path.join(work4, "gaps", "done", "part-9-fixture.json")
+    before_lines = open(done_file, encoding="utf-8").read().splitlines()
+    close_done.run(work4, [i for i in atlas_issues() if i["key"] == "TB-901"],
+                   "2026-10-19")
+    after_lines = open(done_file, encoding="utf-8").read().splitlines()
+    changed = [(a, b) for a, b in zip(before_lines, after_lines) if a != b]
+    check(f"planted: closing 1 row changes only its status and reason lines, not the file's indent "
+          f"or escaping ({len(changed)} lines changed, {len(before_lines)} -> {len(after_lines)})",
+          len(before_lines) == len(after_lines) and len(changed) == 2
+          and all('"status"' in a or '"reason"' in a for a, _ in changed))
+
+    # ---- #72: a gap row with no slice is listed on its own, never as a slice ---------------
+    no_slice_rows = common.all_gaps_rows(fresh_work()) + [{
+        "id": "rule-differs:widget.r.loose", "book_id": "widget.r.loose", "part": "p", "slice": "",
+        "status": "dropped", "severity": "normal", "reason": "code does what the target says", "kind": "rule-differs",
+    }]
+    no_slice_report = reconcile.build_report("widget", no_slice_rows, atlas_issues(), {})
+    check("planted: a gap row with no slice is in rows_with_no_slice, and no report row has an empty slice",
+          no_slice_report.get("rows_with_no_slice") == ["rule-differs:widget.r.loose"]
+          and all(r["slice"] for r in no_slice_report["rows"]))
 
     print()
     if FAILS:

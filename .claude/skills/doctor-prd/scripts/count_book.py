@@ -89,9 +89,9 @@ def feature_rows(book, gap_rows, issues):
     features = common.md_table(common.read_text(os.path.join(front, "features.md")), "feature")
     tickets_by_slice = {}
     for issue in issues or []:
-        sid = rc.slice_of_book_id(rc.atlas_book_id(issue))
+        sid = rc.slice_of_book_id(rc.ticket_book_id(issue))
         if sid:
-            tickets_by_slice.setdefault(sid, []).append(rc.atlas_status_key(issue))
+            tickets_by_slice.setdefault(sid, []).append(rc.ticket_status_key(issue))
     by_slice = rc.rows_by_slice(gap_rows or [])
     real_slices = {sid for sid, rs in by_slice.items() if sid and rc_mod.gaps_status_of(rs) in ("open", "closed")}
     proofs = count_work.proof_rows(book)

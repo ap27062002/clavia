@@ -4,15 +4,15 @@ the book's own slice ids (from the book's `slices.md`, once write-back has added
 rows in `<work>/gaps/gaps.json`, and the Atlas sub-issues for a module — and reports where
 they disagree. It never picks a winner and never writes a file (same rule as other reconcile loops).
 
-Atlas is given as a small JSON file an agent fetched (`fetch_issues`), never read live by
+Atlas is given as a small JSON file an agent fetched (`list_issues`), never read live by
 this script, so a run is fully testable offline.
 
     python3 reconcile.py --work <work> --module <name> --atlas-issues issues.json \
         [--book-slices <book>/generated/slices.md] [--out drift.json]
 
-issues.json: a list of issues, each `{"key": "TB-901", "title": "...", "book_id": "slice.x"}`
-(or the raw `customFieldValues`/`statusId` shape a real `fetch_issues` call returns -- see
-`common.atlas_book_id` / `common.atlas_status_key`). An issue may also carry `"description"`
+issues.json: the tickets as the tracker's list tool returns them (`list_issues` with field
+customFields): `{"key": "TB-901", "title": "...", "status": "Done", "customFields": {"Book id":
+"slice.x"}}`, read by fix-group's `ticket_status_key` and `ticket_book_id`. An issue may also carry `"description"`
 (the ticket's own text, Tiptap already turned to plain text) -- when it does, `ticket_text_drift`
 below checks it; when it does not, that issue is simply skipped, same "unchecked, not a
 difference" rule as everything else this script cannot read.
@@ -22,6 +22,8 @@ Prints one JSON report to stdout (and to --out, if given):
       "module": "...",
       "missing_in_atlas":   [slice ids with real gap work (open or closed) and no matching
                               Atlas issue -- load candidates],
+      "rows_with_no_slice": [gap row ids with no slice id: they belong to no slice, so they
+                              are listed here and never counted as a slice in `rows`],
       "ticket_no_gap_row":  [Atlas issue keys whose book_id names a slice with no real gap
                               work behind it: either zero gap rows at all, or every row a
                               scan-gaps candidate it rejected itself (never confirmed) --
@@ -243,7 +245,7 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
 
     atlas_by_slice = {}
     for issue in atlas_issues:
-        bid = common.atlas_book_id(issue)
+        bid = common.ticket_book_id(issue)
         sid = common.slice_of_book_id(bid)
         if sid:
             atlas_by_slice.setdefault(sid, []).append(issue)
@@ -293,7 +295,7 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
             # keeps that true -- reconcile only reports when it is not, never merges them.
             issue = issues[0]
             atlas_key = issue.get("key")
-            atlas_status = common.atlas_status_key(issue)
+            atlas_status = common.ticket_status_key(issue)
             if g_status in ("no-rows", "rejected"):
                 ticket_no_gap_row.append(atlas_key)
 
@@ -328,8 +330,11 @@ def build_report(module, gaps_all_rows, atlas_issues, book_slices, book=None):
             if drift:
                 ticket_text_drift.append({"atlas_key": issue.get("key"), **drift})
 
+    rows_with_no_slice = sorted(r["id"] for r in gaps_all_rows if not r.get("slice")
+                                and (not module or common.module_of(r.get("book_id", "")) == module))
     return {
         "module": module,
+        "rows_with_no_slice": rows_with_no_slice,
         "missing_in_atlas": missing_in_atlas,
         "ticket_no_gap_row": ticket_no_gap_row,
         "status_drift": status_drift,

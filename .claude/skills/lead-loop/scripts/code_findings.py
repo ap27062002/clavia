@@ -5,7 +5,11 @@
         --judged <work>/nightly/<date>/judged.json --report <work>/nightly/<date>/report.json
 
 A kept finding must quote a line that holds its words (scan-gaps' quote_found), or it is refused.
-route gap          -> one gap row in <work>/gaps/done/<part>-nightly-<date>.json (join.py reads it)
+A source quote holds no double quote: one that does is cut to its longest plain piece first,
+the same rule write-prd's tidy.py uses on a book.
+route gap          -> one gap row in <work>/gaps/done/<part>-nightly-<date>.json (join.py reads it).
+                      The row must pass scan-gaps' own row checks (row_problems), or it is refused
+                      with the check's id. A one-way-door gap needs "reason": "cannot undo: ...".
 route book-error   -> one bullet in <work>/findings/<part>.md
 route code-quality -> one bullet in <work>/findings/code-quality.md
 At most --cap findings are written, most severe first; the rest are listed as not written.
@@ -19,7 +23,7 @@ import re
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SCAN = os.path.join(HERE, "..", "..", "scan-gaps", "scripts", "common.py")
-SEVERITY_ORDER = ["law", "privacy", "one-way-door", "part-way", "normal", None]
+QUOTED = re.compile(r'([a-z]+:[^\s:"]+:\d+) "(.*)"', re.S)
 ROUTE_ORDER = {"gap": 0, "book-error": 1, "code-quality": 2}
 
 
@@ -55,6 +59,22 @@ def _append(path, line):
         fh.write(line + "\n")
 
 
+def plain_quote(source):
+    """A source whose quote holds a double quote, cut to the quote's longest plain piece."""
+    m = QUOTED.fullmatch((source or "").strip())
+    if not m or '"' not in m.group(2):
+        return source
+    piece = max((x.strip(" ,:{}()") for x in m.group(2).split('"')), key=len)
+    return f'{m.group(1)} "{piece}"'
+
+
+def gap_row(f, part, date, sc):
+    return sc.row(f["kind"], f["book_id"], part, f["target_says"], f["code_does"], source=f["source"],
+                  severity=f.get("severity", "normal"), slice_=f["slice"], status="confirmed",
+                  reason=f.get("reason", ""), found_by="lead-loop-nightly", hint=f.get("why", ""),
+                  rid=f"nightly:{date}:{f['id']}")
+
+
 def _missing(f, sc):
     """Plain reason a kept finding cannot be written, or None."""
     if f.get("route") not in ROUTE_ORDER:
@@ -70,6 +90,10 @@ def _missing(f, sc):
     return None
 
 
+def row_problems(r, sc):
+    return "; ".join(f"{k}: {why}" for k, why in sorted(sc.row_problems(r).items()))
+
+
 def route(judged, work, part, date, alias_map, cap=15):
     sc = _scan_common()
     out = {"gap_rows": [], "book_errors": [], "code_quality": [], "not_written": [], "refused": []}
@@ -80,14 +104,18 @@ def route(judged, work, part, date, alias_map, cap=15):
         if not f.get("id"):
             out["refused"].append({"id": "?", "why": "missing id"})
             continue
+        f = dict(f, source=plain_quote(f.get("source")))
         problem = _missing(f, sc)
+        if not problem and f["route"] == "gap":
+            problem = row_problems(gap_row(f, part, date, sc), sc)
         if not problem:
             problem = sc.quote_found(f.get("source", ""), alias_map)
         if problem:
             out["refused"].append({"id": f["id"], "why": problem})
             continue
         kept.append(f)
-    kept.sort(key=lambda f: (SEVERITY_ORDER.index(f.get("severity")) if f.get("severity") in SEVERITY_ORDER else 5,
+    order = sc.SEVERITIES
+    kept.sort(key=lambda f: (order.index(f["severity"]) if f.get("severity") in order else len(order),
                              ROUTE_ORDER.get(f.get("route"), 3)))
     for f in kept[cap:]:
         out["not_written"].append({"id": f["id"], "why": f"over the cap of {cap}"})
@@ -95,10 +123,7 @@ def route(judged, work, part, date, alias_map, cap=15):
     os.makedirs(findings_dir, exist_ok=True)
     for f in kept[:cap]:
         if f["route"] == "gap":
-            r = sc.row(f["kind"], f["book_id"], part, f["target_says"], f["code_does"], source=f["source"],
-                       severity=f.get("severity", "normal"), slice_=f["slice"], status="confirmed",
-                       found_by="lead-loop-nightly", hint=f.get("why", ""), rid=f"nightly:{date}:{f['id']}")
-            out["gap_rows"].append(r)
+            out["gap_rows"].append(gap_row(f, part, date, sc))
         else:
             word = "book-error" if f["route"] == "book-error" else "code-quality"
             target = f"{part}.md" if f["route"] == "book-error" else "code-quality.md"
@@ -116,15 +141,10 @@ def route(judged, work, part, date, alias_map, cap=15):
             out["book_errors" if f["route"] == "book-error" else "code_quality"].append(dict(f, finding_id=fid))
     if out["gap_rows"]:
         path = os.path.join(work, "gaps", "done", f"{part}-nightly-{date}.json")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        kept_before = []
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as fh:
-                kept_before = json.load(fh).get("rows") or []
+        kept_before = (sc.load_json(path).get("rows") or []) if os.path.exists(path) else []
         now = {r["id"] for r in out["gap_rows"]}
         rows = [r for r in kept_before if r.get("id") not in now] + out["gap_rows"]
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump({"rows": rows}, fh, indent=1)
+        sc.save_json(path, {"rows": rows})
     return out
 
 

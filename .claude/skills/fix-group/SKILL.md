@@ -35,24 +35,24 @@ slice: done, blocked, or waiting on the PM.
 
 | input | from |
 |---|---|
-| the group | a module name, slice ids, or an Atlas project read with `fetch_issues` (title `[slice.<id>]`, or the `book_id` custom field once it exists) |
+| the group | a module name, slice ids, or an Atlas project read with `list_issues` (title `[slice.<id>]`, or the Book id custom field once it exists) |
 | gaps | `<work>/gaps/gaps.json` (made by `scan-gaps`) |
 | the book | `<book>/`, for every rule, link and part-way row the line steps need |
-| Atlas facts | team id, status ids, custom field ids — set in `product-book.json` under `atlas.*`, checked with `fetch_teams` / `fetch_statuses` / `fetch_custom_fields`, never guessed |
+| Atlas facts | team id, and the status, custom field and option names the board shows — set in `product-book.json` under `atlas.*`, checked with `fetch_teams` / `fetch_statuses` / `fetch_custom_fields`, never guessed |
 | each slice's own folder, once a line step has run | `<work>/slices/<slice-id>/*.md` |
 | `<work>/notes/skills-todo.md` | every line skill's own "what went wrong"; fix-group adds its own rows the same way |
 
 ## Method
 
 1. **Resolve.** `python3 <plugin>/skills/fix-group/scripts/slices_for.py --work <work> --module <name>` (or
-   `--slice a,b,c`, or `--atlas-titles titles.json` from a `fetch_issues` read). Refuses with
+   `--slice a,b,c`, or `--atlas-titles titles.json` from a `list_issues` read). Refuses with
    nothing to do if no confirmed gap matches.
-2. **Sync book → Atlas.** Read the group's existing Atlas issues (`fetch_issues`, filter
-   `parent IN [<module issue id>]` once the parent exists, or `title CONTAINS "[module.<name>]"`
-   the first time), build `{book_id: issueId}` from the `book_id` custom field (or, for an
-   issue made before that field existed, from the `[id]` title prefix — fallback only).
-   `python3 <plugin>/skills/fix-group/scripts/sync_atlas.py plan ...` prints the exact `create_issue` / `update_issue`
-   calls; make them. One parent issue per module; one sub-issue per slice, Dev Category
+2. **Sync book → Atlas.** Read the project's existing tickets with `list_issues` (fields
+   description, customFields and project; every page) into one JSON list, and pass it as
+   `--existing`. `python3 <plugin>/skills/fix-group/scripts/sync_atlas.py plan ...` matches each
+   ticket by its Book id field and prints the exact `create_issues` / `update_issues` batch
+   calls (10 creates or 50 updates per call; a new parent alone first); make them in order. An
+   unchanged ticket gets no update. One parent issue per module; one sub-issue per slice, Dev Category
    `Product` when it needs a PM, else `UI`/`BE`/`UI+BE`; `severity` and `book_id` custom fields
    set on every issue (never only in the title).
 3. **Skip what waits on a person.** A slice whose gaps include `law`, `one-way-door`,
@@ -79,7 +79,7 @@ slice: done, blocked, or waiting on the PM.
 6. **Write back, three places, one script.** When a slice's proofs all pass: write-back (S9)
    already updates the book; `scan-gaps`'s own row for each of the slice's gaps is marked
    `fixed` with the slice id (not rewritten by hand — `gaps.json` is scan-gaps' file); then
-   `sync_atlas.py` (or the same `fetch_issues`/`update_issue` calls `plan` would make) moves
+   `sync_atlas.py` (or the same `list_issues`/`update_issues` calls `plan` would make) moves
    the Atlas sub-issue to Dev Review (with the PR or UnifyApps Headless report link) or Done, with a
    comment linking the proofs and the review-pack page. A slice stopped at S6 moves to Dev
    Blocked instead, never Done.

@@ -7,9 +7,9 @@ never assigns).
 
     python3 dispatch.py --atlas-issues issues.json [--out dispatch.md]
 
-issues.json: the same `fetch_issues` shape `reconcile.py` reads, plus whatever the real tool
-gives for an assignee (`assigneeId`, or this script's own fixture shorthand `assignee`) and
-for Area (`area`, or the raw `customFieldValues` entry for `ATLAS_AREA_FIELD`).
+issues.json: the tickets as the tracker's list tool returns them (`list_issues` with field
+customFields), the same rows `reconcile.py` reads. A row's `assignees` is a list of names, and
+its Area is the custom field named in `atlas.fields.area`.
 
 Prints `{by_area: {<area or "(no area)">: [{"key", "title", "status"}]}, total}`.
 """
@@ -35,31 +35,15 @@ common = _load_common()
 READY_STATUSES = {"dev-todo", "design-todo"}
 
 
-def area_of(issue):
-    if issue.get("area"):
-        return issue["area"]
-    for f in issue.get("customFieldValues", []):
-        if f.get("customFieldId") == common.fix_group_common.ATLAS_AREA_FIELD:
-            opts = f.get("optionIds") or []
-            return opts[0] if opts else None
-    return None
-
-
-def has_owner(issue):
-    if "assignee" in issue:
-        return bool(issue["assignee"])
-    return bool(issue.get("assigneeId"))
-
-
 def build(atlas_issues):
     by_area = {}
     for issue in atlas_issues:
-        status = common.atlas_status_key(issue)
+        status = common.ticket_status_key(issue)
         if status not in READY_STATUSES:
             continue
-        if has_owner(issue):
+        if issue.get("assignees"):
             continue
-        area = area_of(issue) or "(no area)"
+        area = common.ticket_field(issue, "ATLAS_AREA_FIELD") or "(no area)"
         by_area.setdefault(area, []).append({
             "key": issue.get("key"), "title": issue.get("title"), "status": status,
         })

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""N1 of the nightly run: the --only list for a part, the new gap candidates, and the checked rows.
+"""N1 of the nightly run: find.py on one part, the new gap candidates, and the checked rows.
 
-    python3 new_candidates.py only --book <book> --part <part>
+    python3 new_candidates.py find --book <book> --part <part> -- <find.py flags>
     python3 new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json \
         --part <part> --report <work>/nightly/<date>/report.json
     python3 new_candidates.py todo --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json --part <part>
     python3 new_candidates.py keep --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json \
         --part <part> --work <work> --date <date> --report <work>/nightly/<date>/report.json
 
-`only` prints `--only <thing> --only <thing> ...` on one line, one per thing folder under
-<book>/<part>/ (a thing's folder name is its id, so it is the prefix of every id on its pages).
+`find` runs scan-gaps' find.py on <book> with the flags after `--`, plus one `--only <thing>`
+per thing folder under <book>/<part>/ (a thing's folder name is its id, so it is the prefix of
+every id on its pages). Each flag is its own argument, so no shell has to split a list.
 A part with no thing folders is refused, so find.py never runs on the whole book by mistake.
 
 `count` reads the candidates.json that find.py wrote in the scratch folder, and counts the
@@ -29,10 +30,23 @@ counts.confirmed_gaps, counts.dropped_candidates and counts.candidates_left. A r
 same file.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+FIND_PY = os.path.join(HERE, "..", "..", "scan-gaps", "scripts", "find.py")
+
+
+def _scan_common():
+    spec = importlib.util.spec_from_file_location(
+        "nightly_scan_common", os.path.join(HERE, "..", "..", "scan-gaps", "scripts", "common.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def things(book, part):
@@ -116,9 +130,7 @@ def keep(scratch, gaps_json, part, work, date, report):
     new = [r for r in _rows(joined) if r.get("id") and r["id"] not in known
            and (r["id"] in sent or r["id"] not in candidate_ids)]  # or a row an agent added
     checked = [r for r in new if r.get("status") in ("confirmed", "dropped")]
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump({"rows": checked}, fh, indent=1)
+    _scan_common().save_json(path, {"rows": checked})
     got = {"confirmed_gaps": sum(r["status"] == "confirmed" for r in checked),
            "dropped_candidates": sum(r["status"] == "dropped" for r in checked),
            "candidates_left": len(new) - len(checked)}
@@ -129,9 +141,10 @@ def keep(scratch, gaps_json, part, work, date, report):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    o = sub.add_parser("only")
+    o = sub.add_parser("find")
     o.add_argument("--book", required=True)
     o.add_argument("--part", required=True)
+    o.add_argument("find_flags", nargs=argparse.REMAINDER, help="-- then find.py's own flags")
     c = sub.add_parser("count")
     for k in ("--scratch", "--gaps", "--part", "--report"):
         c.add_argument(k, required=True)
@@ -154,12 +167,14 @@ if __name__ == "__main__":
         except (OSError, ValueError) as e:
             print(f"refused: {e}")
             sys.exit(1)
-    elif a.cmd == "only":
+    elif a.cmd == "find":
         names = things(a.book, a.part)
         if not names:
             print(f"refused: {os.path.join(a.book, a.part)} has no thing folders")
             sys.exit(1)
-        print(" ".join(f"--only {n}" for n in names))
+        flags = a.find_flags[1:] if a.find_flags[:1] == ["--"] else a.find_flags
+        only = [w for n in names for w in ("--only", n)]
+        sys.exit(subprocess.run([sys.executable, FIND_PY, a.book, *flags, *only]).returncode)
     else:
         try:
             ids = count(a.scratch, a.gaps, a.part, a.report)

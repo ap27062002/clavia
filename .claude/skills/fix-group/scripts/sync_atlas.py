@@ -12,17 +12,16 @@ script did not print.
 Book -> Atlas (`plan`):
     python3 sync_atlas.py plan --work <work> --module task-list \
         --project-id <atlas project id> --existing existing.json
-  Reads the module's slices (slices_for.py's shape) and prints the create_issue /
-  update_issue calls needed: one parent issue, one sub-issue per slice (Product category for a
+  Reads the module's slices (slices_for.py's shape) and prints the create_issues /
+  update_issues calls needed, in batches (10 creates or 50 updates per call), by name: one parent issue, one sub-issue per slice (Product category for a
   slice that needs a PM, UI/BE/UI+BE otherwise, guessed from `side` hints in cases.md if given,
   else left for the caller to set once tasks.md exists), and one sub-issue per open one-way
   question the slices raise. A slice needing a PM always gets one explicit PM question per door
   gap row in its own description, each with lettered options and the book's answer marked first (`pm_question_for`,
   read back by `skills/pm-loop/scripts/pm_question.py`) -- never a gap list with no question for
-  the PM to answer. `--existing` is the {book_id: issueId} map an agent built by
-  reading the project's issues' `book_id` custom field (fetch_issues) or, for an issue made
-  before that field existed, by matching the `[id]` title prefix (fallback only) -- so a second
-  run updates instead of duplicating (idempotent).
+  the PM to answer. `--existing` is the project's tickets as the tracker's list tool returns
+  them (`list_issues` with fields description, customFields and project). A ticket is matched
+  by its Book id field, so a second run updates instead of duplicating (idempotent).
 
 Atlas -> book (`decision`):
     python3 sync_atlas.py decision --book <book> --slice <slice-id> --question q.<id> \
@@ -31,9 +30,10 @@ Atlas -> book (`decision`):
   skills/make-decisions/templates/) with `decided_by: <pm name>`, and prints the row to append
   to `<work>/decisions-taken.md`.
 
-Idempotent: `plan` never prints a create_issue call for a book_id already in `--existing`, only
-an update_issue call when a tracked field (title, counts, severity) changed; `decision` refuses
-to overwrite a decision file that already exists unless --force is given.
+Idempotent: `plan` never creates a ticket for a book_id already in `--existing`. An update
+names only the fields that differ from the ticket as read, and an unchanged ticket gets no
+update at all. `decision` refuses to overwrite a decision file that already exists unless
+--force is given.
 
 Every sub-issue `plan` prints -- create or update -- is a team-ready ticket on its own, never a
 thin stub someone has to rewrite by hand before a Dev/Designer/PM can start from it (the cost
@@ -43,13 +43,9 @@ body, every one of them in Dev Todo even when the fix changes a screen). `check_
 below is the one place that rule is enforced, so a future change to this file cannot bring that
 shape back without a planted test noticing.
 
-`plan --update` additionally brings a book_id already in `--existing` fully into this shape
-(project, title, body, and -- only when its current status is still one `plan` sets on its own:
-Dev Todo, Design Todo or Awaiting Customer -- status), for the sub-issues an older run of this
-script, or the removed `build_plan.py`, left thin. `--existing` for that pass is
-`{book_id: {"issueId": ..., "status": "dev-todo"}}` (status from a fresh `fetch_issues` read,
-never guessed); a plain `{book_id: issueId}` map (status unknown) skips the status field, never
-guesses it is still safe to move.
+`plan --update` also moves an existing ticket's status, but only while its own status is still
+one `plan` sets on its own (Dev Todo, Design Todo or Awaiting Customer). A ticket a person moved
+on is never moved back.
 """
 import argparse
 import json
@@ -83,23 +79,11 @@ def read_json(p):
         return json.load(fh)
 
 
-def _existing_entry(existing, book_id):
-    """One `--existing` row, in either shape: a plain issueId string (status unknown), or
-    `{"issueId": ..., "status": "dev-todo"}` (status known, from a fresh Atlas read).
-    Returns (issueId, status) -- status is None when not given, never guessed."""
-    v = existing.get(book_id)
-    if v is None:
-        return None, None
-    if isinstance(v, str):
-        return v, None
-    return v.get("issueId"), v.get("status")
-
-
 def check_slice_shape(*, book_id, title, body, has_project, status, needs_pm, is_screen_change):
     """Refuses (raises `ShapeError`) a slice sub-issue call that would repeat an old miss that
     had to be fixed by hand: no project, an id-first title, a body
     with nothing but a gap list, or a screen-changing slice left in Dev Todo. Called on every
-    create_issue and update_issue call `plan_calls` builds for a slice -- there is no second
+    create and update `plan_calls` builds for a slice -- there is no second
     code path that can print a slice call this check did not see."""
     errors = []
     if not has_project:
@@ -347,133 +331,129 @@ def dev_category_for(s):
     return common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]
 
 
-def plan_calls(module, result, existing, project_id, idempotency_prefix, gaps_by_id,
+CREATES_PER_CALL = 10  # create_issues takes 1 to 10 issues
+UPDATES_PER_CALL = 50  # update_issues takes 1 to 50 updates
+NEW_PARENT = "<key of the new parent, from the first create_issues result>"
+
+
+def _fields(**by_constant):
+    """[{field, value}] by field name, for create_issues / update_issues. A None value is left out."""
+    return [{"field": common.atlas_setting(c), "value": v} for c, v in by_constant.items() if v is not None]
+
+
+def _plain(text):
+    return " ".join((text or "").split())
+
+
+def _project_of(row):
+    p = row.get("project")
+    return p.get("id") if isinstance(p, dict) else p
+
+
+def changed_fields(row, want):
+    """The part of `want` (one ticket as plan would write it) that differs from `row`, the
+    ticket as the list tool read it. A field the row does not hold counts as changed."""
+    out = {}
+    for k in ("title", "priority", "status"):
+        if k in want and row.get(k) != want[k]:
+            out[k] = want[k]
+    if "description" in want and ("description" not in row or _plain(row["description"]) != _plain(want["description"])):
+        out["description"] = want["description"]
+    if "project" in want and _project_of(row) != want["project"]:
+        out["project"] = want["project"]
+    have = row.get("customFields") or {}
+    fields = [f for f in want.get("customFields", []) if have.get(f["field"]) != f["value"]]
+    if fields:
+        out["customFields"] = fields
+    return out
+
+
+def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, gaps_by_id,
                update=False, book=None):
-    """Return the list of MCP calls (as plain dicts an agent reads and makes) to bring Atlas
-    in step with this module's slices.
+    """{"creates": [...], "updates": [...]}: the create_issues and update_issues items that
+    bring Atlas in step with this module's slices.
 
-    `existing` is `{book_id: issueId}` or, richer, `{book_id: {"issueId": ..., "status": ...}}`
-    (see `_existing_entry`). `update=True` is `plan --update`: for a book_id already in
-    `existing`, also bring its sub-issue's status into shape -- but only when that issue's own
-    current status is one `plan` itself would have set (Dev Todo, Design Todo, Awaiting
-    Customer); a ticket a person already moved to In Dev, Dev Review, Done or Dev Blocked never
-    has its status touched here, `update` or not. Project and body are always kept in shape,
-    `update` or not -- those are never a person's decision to hold back.
+    `existing_rows` are the project's tickets as the list tool returns them (with
+    description, customFields and project). A ticket is matched by its Book id field. An
+    update names only the fields that differ, and a ticket with none is left out. Status is
+    sent only with `update=True`, and only while the ticket's own status is one plan sets
+    itself (AUTO_SET_STATUSES): a ticket a person moved on is never moved back.
 
-    Every slice call this function builds is checked by `check_slice_shape` before it is
-    appended; a call that would violate the team-ready shape raises `ShapeError` instead of
-    being printed.
+    Every slice ticket is checked by `check_slice_shape` first; one that breaks the
+    team-ready shape raises `ShapeError` instead of being planned.
     """
+    by_book_id = {common.ticket_book_id(r): r for r in existing_rows if common.ticket_book_id(r)}
     slices = result["slices"]
-    calls = []
+    creates, updates = [], []
+
+    def keep(want, row):
+        diff = changed_fields(row, want)
+        if diff:
+            updates.append(dict(issue=row["key"], **diff))
 
     all_module_rows = [gaps_by_id[g] for s in slices for g in s["gaps"] if g in gaps_by_id]
-    module_area = common.area_option_for(all_module_rows)
-
     parent_book_id = common.book_id_of("module", module)
-    parent_fields = [
-        {"fieldId": common.ATLAS_BOOK_ID_FIELD, "textValue": parent_book_id},
-    ]
-    if module_area:
-        parent_fields.append({"fieldId": common.ATLAS_AREA_FIELD, "optionIds": [module_area]})
-    parent_title = f"{common.module_title(module)} [{parent_book_id}]"
-    parent_issue_id, _parent_status = _existing_entry(existing, parent_book_id)
-    if parent_issue_id:
-        calls.append({
-            "tool": "update_issue",
-            "args": {
-                "issueId": parent_issue_id,
-                "projectId": project_id,
-                "title": parent_title,
-                "description": parent_description(module, slices),
-                "customFieldValues": [
-                    {"customFieldId": common.ATLAS_BOOK_ID_FIELD, "textValue": parent_book_id},
-                ] + ([{"customFieldId": common.ATLAS_AREA_FIELD, "optionIds": [module_area]}]
-                     if module_area else []),
-            },
-        })
-        parent_ref = parent_issue_id
+    parent = {
+        "project": project_id,
+        "title": f"{common.module_title(module)} [{parent_book_id}]",
+        "description": parent_description(module, slices),
+        "customFields": _fields(ATLAS_BOOK_ID_FIELD=parent_book_id,
+                                ATLAS_AREA_FIELD=common.area_option_for(all_module_rows)),
+    }
+    parent_row = by_book_id.get(parent_book_id)
+    if parent_row:
+        keep(parent, parent_row)
+        parent_ref = parent_row["key"]
     else:
-        calls.append({
-            "tool": "create_issue",
-            "args": {
-                "teamId": common.ATLAS_TEAM_ID,
-                "projectId": project_id,
-                "title": parent_title,
-                "description": parent_description(module, slices),
-                "customFields": parent_fields,
-                "idempotencyKey": f"{idempotency_prefix}:{parent_book_id}",
-            },
-        })
-        parent_ref = "<new parent issue id, from the create_issue result>"
+        creates.append(dict(parent, team=common.ATLAS_TEAM_ID,
+                            idempotencyKey=f"{idempotency_prefix}:{parent_book_id}"))
+        parent_ref = NEW_PARENT
 
     for s in slices:
         book_id = common.book_id_of("slice", s["slice"])
-        title = f"{common.slice_title(s['slice'])} [{book_id}]"
-        sev_option = common.ATLAS_SEVERITY_OPTION[s["severity"]]
         slice_rows = [gaps_by_id[g] for g in s["gaps"] if g in gaps_by_id]
-        area_option = common.area_option_for(slice_rows)
         is_screen_change = common.touches_screen(slice_rows)
         status_key = common.status_for_slice(s["needs_pm"], is_screen_change)
-        status_id = common.ATLAS_STATUS[status_key]
-        body = slice_description(module, s, gaps_by_id, book=book)
-        custom_fields = [
-            {"fieldId": common.ATLAS_BOOK_ID_FIELD, "textValue": book_id},
-            {"fieldId": common.ATLAS_SEVERITY_FIELD, "optionIds": [sev_option]},
-            {"fieldId": common.ATLAS_DEV_CATEGORY_FIELD, "optionIds": [dev_category_for(s)]},
-            {"fieldId": common.ATLAS_CATEGORY_FIELD, "optionIds": [common.ATLAS_CATEGORY_OPTION["Bug"]]},
-        ]
-        if area_option:
-            custom_fields.append({"fieldId": common.ATLAS_AREA_FIELD, "optionIds": [area_option]})
-        priority = common.SEVERITY_PRIORITY[s["severity"]]
-        issue_id, current_status = _existing_entry(existing, book_id)
-        if issue_id:
-            update_fields = [
-                {"customFieldId": common.ATLAS_BOOK_ID_FIELD, "textValue": book_id},
-                {"customFieldId": common.ATLAS_SEVERITY_FIELD, "optionIds": [sev_option]},
-            ]
-            if area_option:
-                update_fields.append({"customFieldId": common.ATLAS_AREA_FIELD, "optionIds": [area_option]})
-            update_args = {
-                "issueId": issue_id,
-                "projectId": project_id,
-                "title": title,
-                "description": body,
-                "priority": priority,
-                "customFieldValues": update_fields,
-            }
-            # a status this script sets on its own is only touched when we were told the
-            # ticket's own current status (never guessed), it is still one of the three
-            # statuses a plan run sets, and the caller asked for the fuller --update pass.
-            move_status = (update and current_status is not None
-                           and current_status in common.AUTO_SET_STATUSES)
+        want = {
+            "project": project_id,
+            "title": f"{common.slice_title(s['slice'])} [{book_id}]",
+            "description": slice_description(module, s, gaps_by_id, book=book),
+            "priority": common.SEVERITY_PRIORITY[s["severity"]],
+            "customFields": _fields(ATLAS_BOOK_ID_FIELD=book_id,
+                                    ATLAS_SEVERITY_FIELD=common.ATLAS_SEVERITY_OPTION[s["severity"]],
+                                    ATLAS_AREA_FIELD=common.area_option_for(slice_rows)),
+        }
+        row = by_book_id.get(book_id)
+        if row:
+            move_status = update and common.ticket_status_key(row) in common.AUTO_SET_STATUSES
             if move_status:
-                update_args["statusId"] = status_id
-            check_slice_shape(
-                book_id=book_id, title=title, body=body, has_project=True,
-                status=status_key if move_status else None,
-                needs_pm=s["needs_pm"], is_screen_change=is_screen_change,
-            )
-            calls.append({"tool": "update_issue", "args": update_args})
+                want["status"] = common.ATLAS_STATUS[status_key]
+            check_slice_shape(book_id=book_id, title=want["title"], body=want["description"], has_project=True,
+                              status=status_key if move_status else None,
+                              needs_pm=s["needs_pm"], is_screen_change=is_screen_change)
+            keep(want, row)
         else:
-            check_slice_shape(
-                book_id=book_id, title=title, body=body, has_project=True,
-                status=status_key, needs_pm=s["needs_pm"], is_screen_change=is_screen_change,
-            )
-            calls.append({
-                "tool": "create_issue",
-                "args": {
-                    "teamId": common.ATLAS_TEAM_ID,
-                    "projectId": project_id,
-                    "parentIssueId": parent_ref,
-                    "title": title,
-                    "description": body,
-                    "priority": priority,
-                    "statusId": status_id,
-                    "customFields": custom_fields,
-                    "idempotencyKey": f"{idempotency_prefix}:{book_id}",
-                },
-            })
+            check_slice_shape(book_id=book_id, title=want["title"], body=want["description"], has_project=True,
+                              status=status_key, needs_pm=s["needs_pm"], is_screen_change=is_screen_change)
+            want["status"] = common.ATLAS_STATUS[status_key]
+            want["customFields"] += _fields(
+                ATLAS_DEV_CATEGORY_FIELD=dev_category_for(s),
+                ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION["Bug"])
+            creates.append(dict(want, team=common.ATLAS_TEAM_ID, parent=parent_ref,
+                                idempotencyKey=f"{idempotency_prefix}:{book_id}"))
+    return {"creates": creates, "updates": updates}
+
+
+def batch_calls(plan):
+    """The plan as tool calls: a new parent alone first (its key is needed by the rest), then
+    create_issues in tens and update_issues in fifties."""
+    creates, calls = list(plan["creates"]), []
+    if creates and "parent" not in creates[0]:
+        calls.append({"tool": "create_issues", "args": {"issues": [creates.pop(0)]}})
+    for i in range(0, len(creates), CREATES_PER_CALL):
+        calls.append({"tool": "create_issues", "args": {"issues": creates[i:i + CREATES_PER_CALL]}})
+    for i in range(0, len(plan["updates"]), UPDATES_PER_CALL):
+        calls.append({"tool": "update_issues", "args": {"updates": plan["updates"][i:i + UPDATES_PER_CALL]}})
     return calls
 
 
@@ -481,16 +461,16 @@ def cmd_plan(args):
     result = read_json(args.slices_json) if args.slices_json else None
     if result is None:
         sys.exit("pass --slices-json (output of slices_for.py)")
-    existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else {}
+    existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else []
     all_gap_rows = common.gaps_rows(args.work)
     gaps_by_id = {r["id"]: r for r in all_gap_rows}
     try:
-        calls = plan_calls(result["module"] or args.module, result, existing, args.project_id,
-                           args.idempotency_prefix or f"fix-group:{result['module'] or args.module}",
-                           gaps_by_id, update=args.update, book=args.book)
+        plan = plan_calls(result["module"] or args.module, result, existing, args.project_id,
+                          args.idempotency_prefix or f"fix-group:{result['module'] or args.module}",
+                          gaps_by_id, update=args.update, book=args.book)
     except ShapeError as e:
         sys.exit(f"refused: {e}")
-    print(json.dumps(calls, indent=2))
+    print(json.dumps(batch_calls(plan), indent=2))
 
 
 DECISION_TEMPLATE = """---
@@ -636,13 +616,12 @@ def main():
     p.add_argument("--slices-json", required=True, help="output of slices_for.py")
     p.add_argument("--project-id", required=True)
     p.add_argument("--existing",
-                    help="{book_id: issueId} or {book_id: {issueId, status}} JSON, from a "
-                         "fetch_issues read")
+                    help="the project's tickets as the list tool returns them, read with "
+                         "fields description, customFields and project")
     p.add_argument("--idempotency-prefix")
     p.add_argument("--update", action="store_true",
-                    help="also bring a book_id already in --existing fully into shape "
-                         "(status, when its current status is still one plan sets on its "
-                         "own) -- see the module docstring")
+                    help="also move an existing ticket's status, while it is still one plan "
+                         "sets on its own -- see the module docstring")
     p.set_defaults(func=cmd_plan)
 
     d = sub.add_parser("decision", help="Atlas -> book: write a decision file from a PM answer")

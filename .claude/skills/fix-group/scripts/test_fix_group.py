@@ -33,6 +33,21 @@ def _raises_shape_error(**kwargs):
     return False
 
 
+def field(item, constant):
+    """One custom field's value on a planned create or update item."""
+    name = common.atlas_setting(constant)
+    return next((f["value"] for f in item.get("customFields", []) if f["field"] == name), None)
+
+
+def item_for(items, book_id):
+    return next(i for i in items if field(i, "ATLAS_BOOK_ID_FIELD") == book_id)
+
+
+def ticket(key, book_id, status="Dev Todo", **rest):
+    """A ticket as the list tool returns it: status by name, custom fields by field name."""
+    return dict({"key": key, "status": status, "customFields": {"Book id": book_id}}, **rest)
+
+
 def check(name, cond):
     if cond:
         print(f"ok   {name}")
@@ -85,55 +100,75 @@ def main():
     result = slices_for.to_result("widget", grouped)
     gaps_by_id = {r["id"]: r for r in common.gaps_rows(FIXTURE_WORK)}
 
-    calls_fresh = sync_atlas.plan_calls("widget", result, {}, "proj-1", "test", gaps_by_id)
-    creates = [c for c in calls_fresh if c["tool"] == "create_issue"]
+    fresh = sync_atlas.plan_calls("widget", result, [], "proj-1", "test", gaps_by_id)
+    creates = fresh["creates"]
     check("a fresh plan creates one parent issue plus one per slice (1 + 3 = 4)",
-          len(creates) == 4)
-    check("every create_issue call carries an idempotencyKey",
-          all("idempotencyKey" in c["args"] for c in creates))
+          len(creates) == 4 and fresh["updates"] == [])
+    check("every create carries an idempotencyKey", all("idempotencyKey" in c for c in creates))
 
     parent_book_id = common.book_id_of("module", "widget")
     slice_book_id = common.book_id_of("slice", "slice.widget-delete")
-    existing = {parent_book_id: "issue-parent", slice_book_id: "issue-delete"}
-    calls_second = sync_atlas.plan_calls("widget", result, existing, "proj-1", "test", gaps_by_id)
-    creates2 = [c for c in calls_second if c["tool"] == "create_issue"]
-    updates2 = [c for c in calls_second if c["tool"] == "update_issue"]
-    check("a slice already in Atlas (by book_id) is updated, never re-created",
-          slice_book_id not in [c["args"].get("customFields", [{}])[0].get("textValue")
-                                 for c in creates2] and
-          any(c["args"]["issueId"] == "issue-delete" for c in updates2))
-    check("re-running plan with the same existing map creates only the still-missing issues",
+    existing = [ticket("TB-1", parent_book_id), ticket("TB-2", slice_book_id)]
+    second = sync_atlas.plan_calls("widget", result, existing, "proj-1", "test", gaps_by_id)
+    creates2, updates2 = second["creates"], second["updates"]
+    check("a slice already in Atlas (by its Book id field) is updated, never re-created",
+          all(field(c, "ATLAS_BOOK_ID_FIELD") != slice_book_id for c in creates2)
+          and any(u["issue"] == "TB-2" for u in updates2))
+    check("re-running plan with the same tickets creates only the still-missing issues",
           len(creates2) == 2)  # widget-clone and widget-privacy, not widget-delete or the parent
 
-    delete_call = next(c for c in calls_second if c["args"].get("issueId") == "issue-delete")
-    sev_field = next(f for f in delete_call["args"]["customFieldValues"]
-                      if f["customFieldId"] == common.ATLAS_SEVERITY_FIELD)
-    check("widget-delete's severity field is set to part-way, not its first or last gap's",
-          sev_field["optionIds"] == [common.ATLAS_SEVERITY_OPTION["part-way"]])
+    delete_update = next(u for u in updates2 if u["issue"] == "TB-2")
+    check("widget-delete's severity is set to part-way by its option name, not its first or last gap's",
+          field(delete_update, "ATLAS_SEVERITY_FIELD") == common.ATLAS_SEVERITY_OPTION["part-way"] == "Part-way")
 
-    clone_create = next(c for c in creates2
-                         if any(f.get("textValue") == common.book_id_of("slice", "slice.widget-clone")
-                                for f in c["args"]["customFields"] if "textValue" in f))
-    dev_cat = next(f for f in clone_create["args"]["customFields"]
-                   if f["fieldId"] == common.ATLAS_DEV_CATEGORY_FIELD)
+    clone_create = item_for(creates2, common.book_id_of("slice", "slice.widget-clone"))
     check("a slice needing no PM answer never gets Dev Category Product",
-          dev_cat["optionIds"] != [common.ATLAS_DEV_CATEGORY_OPTION["Product"]])
-
-    privacy_create = next(c for c in creates2
-                           if any(f.get("textValue") == common.book_id_of("slice", "slice.widget-privacy")
-                                  for f in c["args"]["customFields"] if "textValue" in f))
-    dev_cat_p = next(f for f in privacy_create["args"]["customFields"]
-                      if f["fieldId"] == common.ATLAS_DEV_CATEGORY_FIELD)
+          field(clone_create, "ATLAS_DEV_CATEGORY_FIELD") != common.ATLAS_DEV_CATEGORY_OPTION["Product"])
+    privacy_create = item_for(creates2, common.book_id_of("slice", "slice.widget-privacy"))
     check("a slice that needs a PM answer gets Dev Category Product",
-          dev_cat_p["optionIds"] == [common.ATLAS_DEV_CATEGORY_OPTION["Product"]])
+          field(privacy_create, "ATLAS_DEV_CATEGORY_FIELD") == common.ATLAS_DEV_CATEGORY_OPTION["Product"])
+    check("a new slice under a parent made in the same run points at the parent made first",
+          clone_create["parent"] == "TB-1" and fresh["creates"][1]["parent"] == sync_atlas.NEW_PARENT)
 
     # The fixture's book part ("part-9-fixture") is not one of the settings fixture's 4 parts, so
     # area_option_for must leave Area unset rather than invent a mapping -- this is the planted
     # fault: a version that falls back to a default area instead of `None` must fail here.
-    area_field = next((f for f in delete_call["args"]["customFieldValues"]
-                        if f["customFieldId"] == common.ATLAS_AREA_FIELD), None)
     check("an unmapped book part leaves Area unset, never a guessed default",
-          area_field is None)
+          field(item_for(creates, slice_book_id), "ATLAS_AREA_FIELD") is None)
+
+    # ---- #70: an unchanged ticket gets no update; a parent gets only its slice list -------
+    clone_book_id = common.book_id_of("slice", "slice.widget-clone")
+    as_read = [dict(ticket(c.get("key", f"TB-{n}"), field(c, "ATLAS_BOOK_ID_FIELD"), status=c.get("status", "In Dev")),
+                    title=c["title"], description=c["description"], priority=c.get("priority"), project=c["project"],
+                    customFields={f["field"]: f["value"] for f in c["customFields"]})
+               for n, c in enumerate(fresh["creates"], 1) if field(c, "ATLAS_BOOK_ID_FIELD") != clone_book_id]
+    parent_row = next(r for r in as_read if r["customFields"]["Book id"] == parent_book_id)
+    parent_row["description"] = "**2 slices, 3 confirmed gaps.**"
+    one_new = sync_atlas.plan_calls("widget", result, as_read, "proj-1", "test", gaps_by_id)
+    check(f"planted: 2 unchanged slices and 1 new one give 1 create and 1 parent update "
+          f"({len(one_new['creates'])} creates, {len(one_new['updates'])} updates)",
+          [field(c, "ATLAS_BOOK_ID_FIELD") for c in one_new["creates"]] == [clone_book_id]
+          and [u["issue"] for u in one_new["updates"]] == [parent_row["key"]])
+    check("the parent update changes only its slice list (the description)",
+          set(one_new["updates"][0]) == {"issue", "description"})
+
+    # ---- #69: a list-tool row (status name, field by name) is read the same as before ----
+    check("planted: a list-tool row with status 'Dev Todo' reads as dev-todo",
+          common.ticket_status_key({"status": "Dev Todo"}) == "dev-todo"
+          and common.ticket_status_key({"status": "awaiting customer"}) == "awaiting-pm")
+    check("a status name not in atlas.statuses is unknown:<name>, not a crash",
+          common.ticket_status_key({"status": "Backlog"}) == "unknown:Backlog")
+    check("planted: a list-tool row's Book id field is read by its name",
+          common.ticket_book_id(ticket("TB-3", "slice.widget-clone")) == "slice.widget-clone")
+
+    # ---- batch_calls: a new parent first, then tens of creates and fifties of updates ----
+    many = {"creates": [{"title": "parent"}] + [{"title": f"c{i}", "parent": sync_atlas.NEW_PARENT} for i in range(23)],
+            "updates": [{"issue": f"TB-{i}"} for i in range(120)]}
+    calls = sync_atlas.batch_calls(many)
+    sizes = [(c["tool"], len(c["args"].get("issues") or c["args"].get("updates"))) for c in calls]
+    check(f"planted: 1 new parent, 23 creates and 120 updates are 7 batch calls ({sizes})",
+          sizes == [("create_issues", 1), ("create_issues", 10), ("create_issues", 10), ("create_issues", 3),
+                    ("update_issues", 50), ("update_issues", 50), ("update_issues", 20)])
 
     check("area_option_for returns the Labels option for part-4-segments",
           common.area_option_for([{"part": "part-4-labels"}]) ==
@@ -310,57 +345,48 @@ def main():
     gadget_grouped = common.slices_in_module(FIXTURE_WORK, "gadget")
     gadget_result = slices_for.to_result("gadget", gadget_grouped)
     gadget_gaps_by_id = {r["id"]: r for r in common.gaps_rows(FIXTURE_WORK)}
-    gadget_calls = sync_atlas.plan_calls("gadget", gadget_result, {}, "proj-1", "test", gadget_gaps_by_id)
-    rename_create = next(
-        c for c in gadget_calls if c["tool"] == "create_issue"
-        and any(f.get("textValue") == "slice.gadget-rename"
-                for f in c["args"].get("customFields", []) if "textValue" in f))
+    gadget_plan = sync_atlas.plan_calls("gadget", gadget_result, [], "proj-1", "test", gadget_gaps_by_id)
+    rename_create = item_for(gadget_plan["creates"], "slice.gadget-rename")
     check("gadget-rename (a real screen gap, no PM door) is filed as Design Todo, never Dev Todo",
-          rename_create["args"]["statusId"] == common.ATLAS_STATUS["design-todo"])
-    check("every slice create_issue call carries a projectId, the exact ~110-ticket miss",
-          all("projectId" in c["args"] for c in gadget_calls if c["tool"] == "create_issue"))
+          rename_create["status"] == common.ATLAS_STATUS["design-todo"] == "Design Todo")
+    check("every create carries a project, the exact ~110-ticket miss",
+          all(c.get("project") == "proj-1" for c in gadget_plan["creates"]))
     check("gadget-rename's title has plain words first, the book id last",
-          rename_create["args"]["title"] == "gadget rename [slice.gadget-rename]")
+          rename_create["title"] == "gadget rename [slice.gadget-rename]")
     for section in sync_atlas.REQUIRED_BODY_SECTIONS:
         check(f"gadget-rename's body carries the '{section}' section",
-              section in rename_create["args"]["description"])
+              section in rename_create["description"])
     check("a screen change's 'How to check it' names its screen-rows.md with address, input and exact text",
-          "slices/slice.gadget-rename/screen-rows.md" in rename_create["args"]["description"]
-          and "start address" in rename_create["args"]["description"])
-    widget_delete_create = next(c for c in creates if any(
-        f.get("textValue") == "slice.widget-delete" for f in c["args"].get("customFields", []) if "textValue" in f))
+          "slices/slice.gadget-rename/screen-rows.md" in rename_create["description"]
+          and "start address" in rename_create["description"])
+    widget_delete_create = item_for(creates, "slice.widget-delete")
     check("a backend-only change's 'How to check it' names no screen rows",
-          "screen-rows.md" not in widget_delete_create["args"]["description"])
+          "screen-rows.md" not in widget_delete_create["description"])
 
-    delete_create = next(
-        c for c in gadget_calls if c["tool"] == "create_issue"
-        and any(f.get("textValue") == "slice.gadget-delete"
-                for f in c["args"].get("customFields", []) if "textValue" in f))
+    delete_create = item_for(gadget_plan["creates"], "slice.gadget-delete")
     check("gadget-delete (a plain backend gap, no screen, no PM door) is filed as Dev Todo",
-          delete_create["args"]["statusId"] == common.ATLAS_STATUS["dev-todo"])
+          delete_create["status"] == common.ATLAS_STATUS["dev-todo"])
 
     # ---- plan --update: a ticket already past Dev Todo never has its status moved back ------
-    existing_rich = {
-        common.book_id_of("module", "gadget"): {"issueId": "issue-parent-g"},
-        common.book_id_of("slice", "slice.gadget-rename"): {"issueId": "issue-rename", "status": "in-dev"},
-        common.book_id_of("slice", "slice.gadget-delete"): {"issueId": "issue-delete-g", "status": "dev-todo"},
-    }
-    update_calls = sync_atlas.plan_calls("gadget", gadget_result, existing_rich, "proj-1", "test",
-                                          gadget_gaps_by_id, update=True)
-    rename_update = next(c for c in update_calls if c["args"].get("issueId") == "issue-rename")
+    gadget_tickets = [
+        ticket("TB-20", common.book_id_of("module", "gadget")),
+        ticket("TB-21", "slice.gadget-rename", status="In Dev"),
+        ticket("TB-22", "slice.gadget-delete", status="Design Todo"),
+    ]
+    with_update = sync_atlas.plan_calls("gadget", gadget_result, gadget_tickets, "proj-1", "test",
+                                        gadget_gaps_by_id, update=True)["updates"]
+    rename_update = next(u for u in with_update if u["issue"] == "TB-21")
     check("a slice already moved to In Dev keeps its status untouched, even with --update",
-          "statusId" not in rename_update["args"])
-    check("that same call still carries a projectId (project is always brought into shape)",
-          rename_update["args"].get("projectId") == "proj-1")
-    delete_update = next(c for c in update_calls if c["args"].get("issueId") == "issue-delete-g")
-    check("a slice still sitting in Dev Todo gets its status re-asserted under --update",
-          "statusId" in delete_update["args"])
-
-    no_update_calls = sync_atlas.plan_calls("gadget", gadget_result, existing_rich, "proj-1", "test",
-                                             gadget_gaps_by_id, update=False)
-    rename_no_update = next(c for c in no_update_calls if c["args"].get("issueId") == "issue-rename")
+          "status" not in rename_update)
+    check("that same update still sets a project the ticket does not have",
+          rename_update.get("project") == "proj-1")
+    delete_update = next(u for u in with_update if u["issue"] == "TB-22")
+    check("a slice still in a status plan sets itself is moved to the right one under --update",
+          delete_update.get("status") == "Dev Todo")
+    no_update = sync_atlas.plan_calls("gadget", gadget_result, gadget_tickets, "proj-1", "test",
+                                      gadget_gaps_by_id, update=False)["updates"]
     check("without --update, status is never touched on an existing ticket at all",
-          "statusId" not in rename_no_update["args"])
+          all("status" not in u for u in no_update))
 
     # ---- pm_question_for with --book: the live decision wins, provenance is labelled --------
     # (#841: a gap row's own paraphrase drifted from a decision made after it was written, and
