@@ -96,12 +96,16 @@ function AskOnce({
     return () => clearInterval(t)
   }, [question, host, sendMessage])
 
+  // Before the first message creates the conversation the copilot reports the placeholder
+  // id `new`. It is not a conversation: showing the chat on it flashed the empty welcome
+  // screen, and putting it in the URL left `?case=new` behind.
+  const real = chatId && chatId !== 'new' ? chatId : undefined
   useEffect(() => {
-    if (isGenerating || chatId) onStarted()
-  }, [isGenerating, chatId, onStarted])
+    if (isGenerating || real) onStarted()
+  }, [isGenerating, real, onStarted])
   useEffect(() => {
-    if (chatId) onChat(chatId)
-  }, [chatId, onChat])
+    if (real) onChat(real)
+  }, [real, onChat])
   return null
 }
 
@@ -177,7 +181,18 @@ export default function AskAboutRequest() {
     return (
       <Frame>
         {header}
-        <div ref={host} className="min-h-0 flex-1" style={{ visibility: started ? 'visible' : 'hidden' }}>
+        <div className="relative min-h-0 flex-1">
+          {/* While the copilot warms up (it reads its config before its composer exists),
+              the question already sits where the copilot will show it, so the swap to the
+              live chat moves nothing. */}
+          {!started && (
+            <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto flex max-w-[760px] justify-end px-6 pt-6">
+              <div className="max-w-[80%] rounded-2xl bg-[#F1EFEB] px-4 py-2.5 text-[14px] leading-relaxed text-[#1A1A18]">
+                {asking}
+              </div>
+            </div>
+          )}
+        <div ref={host} className="h-full min-h-0" style={{ visibility: started ? 'visible' : 'hidden' }}>
           {r && (
             <CopilotProvider
               agentId={AGENT_ID}
@@ -196,6 +211,7 @@ export default function AskAboutRequest() {
               <CopilotChat />
             </CopilotProvider>
           )}
+        </div>
         </div>
       </Frame>
     )

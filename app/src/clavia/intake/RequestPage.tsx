@@ -1434,6 +1434,8 @@ export default function RequestPage() {
                 aria-label={`Ask about ${r.request_key}`}
                 placeholder={`Ask about ${r.request_key}`}
                 value={ask}
+                // fetch the chat screen's code while they type, so Enter opens it at once
+                onFocus={() => void import('@/clavia/assistant/AskAboutRequest')}
                 onChange={(e) => setAsk(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && askClavia()}
               />
