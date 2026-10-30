@@ -12,6 +12,7 @@ import { WaysMenu } from '@/clavia/shared/Menus'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
+import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -92,22 +93,6 @@ const G = {
   search: <S vb="0 0 24 24" w={1.7} d='<circle cx="11" cy="11" r="7"/><path d="m21 21-5.2-5.2"/>' />,
 }
 const POS_LABEL: Record<PosKind, string> = { preferred: 'Starting Position', walkaway: 'Not acceptable', fallback: 'Fallback' }
-
-interface Group {
-  name: string
-  clauses: Clause[]
-}
-/* sections are the distinct names, in the order they first appear */
-const groupsOf = (clauses: Clause[]): Group[] => {
-  const out: Group[] = []
-  for (const c of clauses) {
-    const name = c.section || 'General'
-    let g = out.find((x) => x.name === name)
-    if (!g) out.push((g = { name, clauses: [] }))
-    g.clauses.push(c)
-  }
-  return out
-}
 
 /** A field typed into where it is read; the textarea grows to fit (field-sizing in clavia.css). */
 function Field({
@@ -377,47 +362,73 @@ export default function PlaybookView({
       return n
     })
 
-  /* ── carrying a clause to a new place in the index ──
+  /* ── an order put down is saved like every other edit ──
+     The clauses are written in their new order; `section_order` and
+     `clause_order` are numbered from it on save, so a section moved is only its
+     clauses moved (LB-188). */
+  const [movedSec, setMovedSec] = useState<string | null>(null)
+  const flashSec = (name: string) => {
+    setMovedSec(name)
+    setTimeout(() => setMovedSec((s) => (s === name ? null : s)), 2600)
+  }
+  /** Writes the order when it differs from the playbook's; true when it did. */
+  const commitOrder = (order: Group[]) => {
+    const next = clausesOf(order)
+    if (next.length !== pb.clauses.length || orderKey(next) === orderKey(pb.clauses)) return false
+    change((p) => {
+      const byId = new Map(p.clauses.map((x) => [x.id, x]))
+      p.clauses = next.map((x) => ({ ...byId.get(x.id)!, section: x.section }))
+    })
+    return true
+  }
+
+  /* ── carrying a clause, or a whole section, to a new place in the index ──
      Pointer-driven, so the row follows the hand, the list opens a slot for it
-     as it goes and the numbers count themselves again before it is put down. */
-  const [drag, setDrag] = useState<{ id: string; order: Group[]; x: number; y: number; dx: number; dy: number; w: number; label: ReactNode } | null>(null)
+     as it goes and the numbers count themselves again before it is put down.
+     A section is carried by its heading, and while it is, every section folds
+     to its heading: the list becomes just the things being put in order. */
+  const [drag, setDrag] = useState<{ id: string; sec: string | null; order: Group[]; x: number; y: number; dx: number; dy: number; w: number; label: ReactNode } | null>(null)
   const dragRef = useRef(drag)
   dragRef.current = drag
-  const startDrag = (e: React.PointerEvent, c: Clause, label: ReactNode) => {
-    if (!editable || e.button !== 0 || q) return
+  const startDrag = (e: React.PointerEvent, what: { clause: Clause } | { sec: string }, label: ReactNode) => {
+    if (!editable || e.button !== 0 || q || sdragRef.current) return
+    // a section's heading also holds its rename and fold buttons, and the rename box
+    if ('sec' in what && (renamingSec || (e.target as HTMLElement).closest('.pbv-idx-ren, .pbv-idx-fold, input'))) return
     const row = e.currentTarget as HTMLElement
     const x0 = e.clientX
     const y0 = e.clientY
+    const sec = 'sec' in what ? what.sec : null
+    const carried = 'clause' in what ? what.clause : null
     let started = false
     const move = (ev: PointerEvent) => {
       if (!started) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return
         started = true
         const r = row.getBoundingClientRect()
-        setDrag({ id: c.id, order: groupsOf(pb.clauses), x: ev.clientX, y: ev.clientY, dx: x0 - r.left, dy: y0 - r.top, w: r.width, label })
+        setDrag({ id: carried?.id ?? '', sec, order: groupsOf(pb.clauses), x: ev.clientX, y: ev.clientY, dx: x0 - r.left, dy: y0 - r.top, w: r.width, label })
       }
       ev.preventDefault()
       const d = dragRef.current
       if (!d) return
+      if (d.sec != null) {
+        // a whole section goes before the first heading the pointer is above
+        const heads = [...(idxRef.current?.querySelectorAll<HTMLElement>('.pbv-idx-group:not(.is-slot) > .pbv-idx-sec') ?? [])]
+        const next = heads.find((el) => {
+          const r = el.getBoundingClientRect()
+          return ev.clientY < r.top + r.height / 2
+        })
+        setDrag({ ...d, order: placeSection(d.order, d.sec, next?.dataset.sec ?? null), x: ev.clientX, y: ev.clientY })
+        return
+      }
       // what the pointer is over decides where the slot goes
       const stops = [...(idxRef.current?.querySelectorAll<HTMLElement>('.pbv-idx-it:not(.is-slot), .pbv-idx-sec') ?? [])].filter((el) => el.offsetParent)
       const next = stops.find((el) => {
         const r = el.getBoundingClientRect()
         return ev.clientY < r.top + r.height / 2
       })
-      const order = d.order.map((g) => ({ ...g, clauses: g.clauses.filter((x) => x.id !== d.id) }))
-      const carried = pb.clauses.find((x) => x.id === d.id)!
-      if (next?.classList.contains('pbv-idx-it')) {
-        const g = order.find((x) => x.name === next.closest<HTMLElement>('.pbv-idx-group')!.dataset.group)!
-        g.clauses.splice(g.clauses.findIndex((x) => x.id === next.dataset.id), 0, carried)
-      } else {
-        // above a heading is the end of the section before it; past the last row, the end of the last section
-        const gi = next ? order.findIndex((x) => x.name === next.dataset.sec) - 1 : order.length - 1
-        const g = order[Math.max(0, gi)]!
-        if (gi < 0) g.clauses.unshift(carried)
-        else g.clauses.push(carried)
-      }
-      setDrag({ ...d, order, x: ev.clientX, y: ev.clientY })
+      // above a heading is the end of the section before it; past the last row, the end of the last section
+      const stop: ClauseStop = !next ? null : next.classList.contains('pbv-idx-it') ? { clause: next.dataset.id! } : { sec: next.dataset.sec! }
+      setDrag({ ...d, order: placeClause(d.order, d.id, stop, carried!), x: ev.clientX, y: ev.clientY })
     }
     const up = (cancel: boolean) => {
       removeEventListener('pointermove', move)
@@ -433,13 +444,13 @@ export default function PlaybookView({
       idxRef.current?.addEventListener('click', eat, { capture: true })
       setTimeout(() => idxRef.current?.removeEventListener('click', eat, { capture: true }), 0)
       setDrag(null)
-      if (cancel) return
-      const next = d.order.flatMap((g) => g.clauses.map((x) => ({ ...x, section: g.name })))
-      if (next.map((x) => x.id + x.section).join() === pb.clauses.map((x) => x.id + x.section).join()) return
-      change((p) => {
-        const byId = new Map(p.clauses.map((x) => [x.id, x]))
-        p.clauses = next.map((x) => ({ ...byId.get(x.id)!, section: x.section }))
-      })
+      if (cancel || !commitOrder(d.order)) return
+      if (d.sec != null) {
+        const name = d.sec
+        flashSec(name)
+        requestAnimationFrame(() => goSec(name))
+        return
+      }
       setFresh({ id: d.id, how: 'is-changed' })
       requestAnimationFrame(() => jump(d.id))
     }
@@ -456,6 +467,238 @@ export default function PlaybookView({
     addEventListener('keydown', key, true)
   }
   const idxGroups = drag ? drag.order : groups
+
+  /* ── reordering on the sheet itself (LB-188) ──
+     A clause is far too tall to carry down a page. So the moment one is
+     picked up the sheet folds to an outline — every clause a single line,
+     the one in hand a line too — and it is put in order like a list. Put
+     down, the sheet opens again around the place it landed. A section is
+     carried the same way, among section headings only. Escape, or a
+     cancelled pointer, puts it back. */
+  type SheetDrag = { sec: boolean; key: string; order: Group[]; w: number; landing: boolean }
+  const [sdrag, setSdrag] = useState<SheetDrag | null>(null)
+  const sdragRef = useRef<{
+    sec: boolean
+    key: string
+    order: Group[]
+    carried: Clause | null
+    x: number
+    y: number
+    dx: number
+    dy: number
+    top0: number
+    raf: number
+    land: { left: number; top: number } | null
+  } | null>(null)
+  const [opening, setOpening] = useState(false)
+  const clsRef = useRef<HTMLDivElement>(null)
+  const ghostRef = useRef<HTMLDivElement>(null)
+  /* what a change displaces slides to its new place rather than jumping: the
+     rows' tops are taken before a render and played back after it */
+  const flip = useRef<{ sec: boolean; before?: Map<string, number>; skip?: string; keep?: { sel: string; top: number }; after?: () => void } | null>(null)
+  const sheetRows = (sec: boolean) => [...(clsRef.current?.querySelectorAll<HTMLElement>(sec ? '.pbv-sec' : '.pbv-cl, .pbv-sec-head') ?? [])]
+  const rowKey = (el: HTMLElement) =>
+    el.classList.contains('pbv-cl') ? `c:${el.dataset.id}` : `s:${el.closest<HTMLElement>('.pbv-sec')?.dataset.sec}${el.classList.contains('pbv-sec-head') ? ':h' : ''}`
+  const tops = (sec: boolean) => new Map(sheetRows(sec).map((el) => [rowKey(el), el.getBoundingClientRect().top]))
+  const headSel = (sec: boolean, key: string) =>
+    sec ? `.pbv-sec[data-sec="${CSS.escape(key)}"] > .pbv-sec-head` : `.pbv-cl[data-id="${CSS.escape(key)}"] > .pbv-cl-head`
+  useLayoutEffect(() => {
+    /* the line in hand follows the pointer, or settles into its slot */
+    const d = sdragRef.current
+    const g = ghostRef.current
+    if (d && g) {
+      const at = d.land ?? { left: d.x - d.dx, top: d.y - d.dy }
+      g.style.left = `${at.left}px`
+      g.style.top = `${at.top}px`
+    }
+    const f = flip.current
+    if (!f) return
+    flip.current = null
+    const sc = scroll.current
+    /* the sheet has just changed height: keep the heading under the hand */
+    if (f.keep && sc) {
+      const head = clsRef.current?.querySelector(f.keep.sel)
+      if (head) sc.scrollTop += head.getBoundingClientRect().top - f.keep.top
+    }
+    f.after?.()
+    if (!f.before) return
+    for (const el of sheetRows(f.sec)) {
+      const k = rowKey(el)
+      const was = f.before.get(k)
+      if (k === f.skip || was == null) continue
+      const now = el.getBoundingClientRect().top
+      if (now < -80 || now > innerHeight + 80) continue // only what can be seen
+      const dy = was - now
+      if (!dy) continue
+      // far-off rows arrive from a little way, not from across the page
+      const near = Math.max(-140, Math.min(140, dy))
+      el.animate([{ transform: `translateY(${near}px)`, opacity: near === dy ? 1 : 0 }, { transform: 'none', opacity: 1 }], {
+        duration: 240,
+        easing: 'cubic-bezier(.2,0,0,1)',
+      })
+    }
+  })
+  const sheetLift = (el: HTMLElement, sec: boolean, x0: number, y0: number) => {
+    ;(document.activeElement as HTMLElement | null)?.blur?.()
+    // a clause moved to another section mounts again: a new clause's title must not take the focus back
+    setFocusId(null)
+    const head = el.querySelector<HTMLElement>(sec ? '.pbv-sec-head' : '.pbv-cl-head')!
+    const hr = head.getBoundingClientRect()
+    const er = el.getBoundingClientRect()
+    const key = (sec ? el.dataset.sec : el.dataset.id) ?? ''
+    // the carried line sits exactly over the heading it was lifted from
+    const gx = sec ? er.left - 22 : er.left
+    const gy = hr.top - (sec ? 10 : 8)
+    const order = groupsOf(pb.clauses)
+    const d = {
+      sec,
+      key,
+      order,
+      carried: sec ? null : (pb.clauses.find((x) => x.id === key) ?? null),
+      x: x0,
+      y: y0,
+      dx: x0 - gx,
+      dy: y0 - gy,
+      top0: scroll.current?.scrollTop ?? 0,
+      raf: 0,
+      land: null,
+    }
+    sdragRef.current = d
+    flip.current = { sec, before: tops(sec), skip: sec ? `s:${key}` : `c:${key}`, keep: { sel: headSel(sec, key), top: hr.top } }
+    setSdrag({ sec, key, order, w: sec ? er.width + 36 : er.width, landing: false })
+    d.raf = requestAnimationFrame(sheetScroll)
+  }
+  /* where the pointer is decides where the slot goes */
+  const sheetPlace = () => {
+    const d = sdragRef.current
+    const box = clsRef.current
+    if (!d || !box || d.land) return
+    const under = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect()
+      return d.y < r.top + r.height / 2
+    }
+    let order: Group[]
+    if (d.sec) {
+      const next = [...box.querySelectorAll<HTMLElement>('.pbv-sec:not(.is-slot)')].find(under)
+      order = placeSection(d.order, d.key, next?.dataset.sec ?? null)
+    } else {
+      // above a section's heading means the end of the section before it; past the last row, the end of the last section
+      const next = [...box.querySelectorAll<HTMLElement>('.pbv-cl:not(.is-slot), .pbv-sec-head')].find(under)
+      const stop: ClauseStop = !next ? null : next.classList.contains('pbv-cl') ? { clause: next.dataset.id! } : { sec: next.closest<HTMLElement>('.pbv-sec')!.dataset.sec! }
+      order = placeClause(d.order, d.key, stop, d.carried!)
+    }
+    if (orderKey(clausesOf(order)) === orderKey(clausesOf(d.order)) && order.map((g) => g.name).join('\n') === d.order.map((g) => g.name).join('\n')) return
+    flip.current = { sec: d.sec, before: tops(d.sec), skip: d.sec ? `s:${d.key}` : `c:${d.key}` }
+    d.order = order
+    setSdrag((s) => s && { ...s, order })
+  }
+  const sheetStep = (ev: PointerEvent) => {
+    const d = sdragRef.current
+    if (!d) return
+    d.x = ev.clientX
+    d.y = ev.clientY
+    if (ghostRef.current) {
+      ghostRef.current.style.left = `${d.x - d.dx}px`
+      ghostRef.current.style.top = `${d.y - d.dy}px`
+    }
+    sheetPlace()
+  }
+  /* near the top or bottom edge the sheet scrolls, faster the nearer */
+  const sheetScroll = () => {
+    const d = sdragRef.current
+    const sc = scroll.current
+    if (!d || !sc || d.land) return
+    const r = sc.getBoundingClientRect()
+    const top = r.top + 110
+    const bottom = r.bottom - 70
+    const v = d.y < top ? -(top - d.y) / 5 : d.y > bottom ? (d.y - bottom) / 5 : 0
+    if (v) {
+      const was = sc.scrollTop
+      sc.scrollTop += Math.max(-16, Math.min(16, v))
+      if (sc.scrollTop !== was) sheetPlace()
+    }
+    d.raf = requestAnimationFrame(sheetScroll)
+  }
+  const sheetDrop = (cancel: boolean) => {
+    const d = sdragRef.current
+    if (!d) return
+    cancelAnimationFrame(d.raf)
+    /* the carried line settles into its slot */
+    const el = clsRef.current?.querySelector<HTMLElement>(d.sec ? `.pbv-sec[data-sec="${CSS.escape(d.key)}"]` : `.pbv-cl[data-id="${CSS.escape(d.key)}"]`)
+    const home = clsRef.current?.querySelector(headSel(d.sec, d.key))?.getBoundingClientRect()
+    if (el && home) d.land = { left: d.sec ? home.left - 22 : el.getBoundingClientRect().left, top: home.top - (d.sec ? 10 : 8) }
+    setSdrag((s) => s && { ...s, landing: true })
+    setTimeout(() => {
+      sdragRef.current = null
+      const changed = !cancel && commitOrder(d.order)
+      /* the sheet opens again around the thing that was carried: its heading
+         stays where it was put down. A cancelled carry goes back where it began. */
+      flip.current = {
+        sec: d.sec,
+        after: () => {
+          const sc = scroll.current
+          if (!sc) return
+          const now = clsRef.current?.querySelector(headSel(d.sec, d.key))
+          if (cancel || !now || !home) sc.scrollTop = d.top0
+          else sc.scrollTop += now.getBoundingClientRect().top - home.top
+        },
+      }
+      setSdrag(null)
+      if (changed && d.sec) flashSec(d.key)
+      if (changed && !d.sec) {
+        const landed = clausesOf(d.order).find((x) => x.id === d.key)?.section
+        if (landed) setSecFolded((s) => (s.has(landed) ? new Set([...s].filter((x) => x !== landed)) : s))
+        setFresh({ id: d.key, how: 'is-changed' })
+      }
+      setOpening(true)
+      setTimeout(() => setOpening(false), 420)
+      held.current = false
+      requestAnimationFrame(spy)
+    }, 200)
+  }
+  const gripDown = (e: React.PointerEvent, sec: boolean) => {
+    if (!editable || e.button !== 0 || q || sdragRef.current || dragRef.current) return
+    e.preventDefault() // a grip is not text: nothing to select, nothing to focus
+    const el = (e.currentTarget as HTMLElement).closest<HTMLElement>(sec ? '.pbv-sec' : '.pbv-cl')
+    if (!el) return
+    const x0 = e.clientX
+    const y0 = e.clientY
+    let lifted = false
+    const move = (ev: PointerEvent) => {
+      if (!lifted) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return
+        lifted = true
+        sheetLift(el, sec, x0, y0)
+      }
+      ev.preventDefault()
+      sheetStep(ev)
+    }
+    const stop = (cancel: boolean) => {
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerup', up)
+      removeEventListener('pointercancel', abort)
+      removeEventListener('keydown', key, true)
+      if (lifted) sheetDrop(cancel)
+    }
+    const up = () => stop(false)
+    const abort = () => stop(true)
+    // caught first, so the panel's own Escape (leave full screen) never sees it
+    const key = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && sdragRef.current) {
+        ev.stopPropagation()
+        ev.preventDefault()
+        stop(true)
+      }
+    }
+    addEventListener('pointermove', move)
+    addEventListener('pointerup', up)
+    addEventListener('pointercancel', abort)
+    addEventListener('keydown', key, true)
+  }
+  const sheetGroups = sdrag ? sdrag.order : groups
+  /* the line in hand counts itself again as it moves, like everything else */
+  const ghostAt = sdrag ? sheetGroups.findIndex((g) => (sdrag.sec ? g.name === sdrag.key : g.clauses.some((c) => c.id === sdrag.key))) : -1
+  const ghostSec = ghostAt >= 0 ? sheetGroups[ghostAt]! : null
 
   /* ── the index ── */
   const index = (
@@ -477,7 +720,7 @@ export default function PlaybookView({
           {G.panel}
         </button>
       </div>
-      <div className="pbv-idx-list">
+      <div className={`pbv-idx-list${drag?.sec != null ? ' is-sec-drag' : ''}`}>
         {/* the index says so too, rather than a bare heading over nothing */}
         {src.clauses.length === 0 && <EmptyState size="inline" line="No clauses yet." />}
         {q && src.clauses.length > 0 && shown === 0 && <EmptyState size="inline" line="No match." />}
@@ -486,12 +729,37 @@ export default function PlaybookView({
           if (q && !visible.length) return null
           const open = !!q || !idxFolded.has(g.name)
           return (
-            <div key={g.name} className="pbv-idx-group" data-group={g.name}>
-              <div className={`pbv-idx-sec${renamingSec === g.name ? ' is-renaming' : ''}`} data-sec={g.name} data-open={String(open)} aria-current={cur.sec === g.name}>
-                {/* NO GRIP HERE. One was drawn, with `cursor: grab`, and nothing listened —
-                    only `.pbv-idx-it` is wired for dragging, never `.pbv-idx-sec`. A handle
-                    that invites a pull and does nothing is worse than no handle, so it is
-                    gone until section reordering is actually built (LB-171). */}
+            <div key={g.name} className={`pbv-idx-group${drag?.sec === g.name ? ' is-slot' : ''}`} data-group={g.name}>
+              <div
+                className={`pbv-idx-sec${renamingSec === g.name ? ' is-renaming' : ''}`}
+                data-sec={g.name}
+                data-open={String(open)}
+                aria-current={cur.sec === g.name}
+                onPointerDown={
+                  editable
+                    ? (e) =>
+                        startDrag(
+                          e,
+                          { sec: g.name },
+                          <>
+                            <span className="pbv-idx-grip" aria-hidden="true">
+                              {G.grip}
+                            </span>
+                            <span className="pbv-idx-no pbv-idx-sec-no">{si + 1}.</span>
+                            <span className="pbv-idx-sec-t">
+                              <span className="pbv-idx-sec-name">{g.name}</span>
+                            </span>
+                          </>,
+                        )
+                    : undefined
+                }
+              >
+                {/* the whole heading carries the section (LB-188); the grip only says so */}
+                {editable && !q && (
+                  <span className="pbv-idx-grip" aria-hidden="true">
+                    {G.grip}
+                  </span>
+                )}
                 <span className="pbv-idx-no pbv-idx-sec-no">{si + 1}.</span>
                 {renamingSec === g.name ? (
                   <input
@@ -546,7 +814,7 @@ export default function PlaybookView({
                     onPointerDown={(e) =>
                       startDrag(
                         e,
-                        c,
+                        { clause: c },
                         <>
                           <span className="pbv-idx-grip" aria-hidden="true">
                             {G.grip}
@@ -597,12 +865,17 @@ export default function PlaybookView({
 
   const clauseEl = (c: Clause, n: string) => {
     const folded = !q && clFolded.has(c.id)
-    const cls = `pbv-cl${folded ? ' is-folded' : ''}${fresh?.id === c.id ? ` ${fresh.how}` : ''}`
+    const slot = !!sdrag && !sdrag.sec && sdrag.key === c.id
+    const cls = `pbv-cl${folded ? ' is-folded' : ''}${slot ? ' is-slot' : ''}${fresh?.id === c.id ? ` ${fresh.how}` : ''}`
     return (
       <section key={c.id} className={cls} data-id={c.id}>
         <div className="pbv-cl-head">
-          {/* Dragging on the SHEET was never wired — the only pointer handler on this screen
-              is the index's. The grip that used to be here promised otherwise (LB-171). */}
+          {/* picked up, the sheet folds to an outline and the clause is put in order as a line (LB-188) */}
+          {editable && !q && (
+            <span className="pbv-grip" aria-hidden="true" title="Drag to Reorder" onPointerDown={(e) => gripDown(e, false)}>
+              {G.grip}
+            </span>
+          )}
           <span className="pbv-cl-n">{n}</span>
           {editable ? (
             <Field tag="input" className="pbv-cl-t" value={c.topic} onChange={(v) => onClause(c.id, (x) => void (x.topic = v))} placeholder="Untitled clause" focusOnMount={focusId === c.id} />
@@ -774,15 +1047,28 @@ export default function PlaybookView({
         ) : src.description ? (
           <p className="pbv-desc">{src.description}</p>
         ) : null}
-        <div className={`pbv-cls${q ? ' is-searching' : ''}`}>
-          {groups.map((g, si) => {
+        <div
+          ref={clsRef}
+          className={`pbv-cls${q ? ' is-searching' : ''}${sdrag ? (sdrag.sec ? ' is-sec-outline' : ' is-outline') : ''}${opening ? ' is-opening' : ''}`}
+        >
+          {sheetGroups.map((g, si) => {
             const visible = g.clauses.filter((c) => hit(g, c))
             if (q && !visible.length) return null
             const folded = !q && secFolded.has(g.name)
+            const slot = !!sdrag?.sec && sdrag.key === g.name
             return (
-              <section key={g.name} className={`pbv-sec${folded ? ' is-folded' : ''}`} data-sec={g.name}>
+              <section
+                key={g.name}
+                className={`pbv-sec${folded ? ' is-folded' : ''}${slot ? ' is-slot' : ''}${movedSec === g.name ? ' is-moved' : ''}`}
+                data-sec={g.name}
+              >
                 <header className="pbv-sec-head">
-                  {/* Same: no sheet drag, so no handle (LB-171). */}
+                  {/* a section is carried the same way, among section headings only (LB-188) */}
+                  {editable && !q && (
+                    <span className="pbv-grip" aria-hidden="true" title="Drag to Reorder" onPointerDown={(e) => gripDown(e, true)}>
+                      {G.grip}
+                    </span>
+                  )}
                   <span className="pbv-sec-n">{si + 1}.</span>
                   {editable ? (
                     <input
@@ -853,7 +1139,7 @@ export default function PlaybookView({
   const app = typeof document !== 'undefined' ? document.querySelector('.cv-app') : null
 
   return (
-    <div className={`pbv${idxHidden ? ' is-idx-hidden' : ''}${editable ? ' is-editable' : ''}${drag ? ' is-dragging' : ''}`}>
+    <div className={`pbv${idxHidden ? ' is-idx-hidden' : ''}${editable ? ' is-editable' : ''}${drag || sdrag ? ' is-dragging' : ''}${sdrag ? ' is-sheet-drag' : ''}`}>
       <div className="pbv-idx-wrap">{index}</div>
       <div className="pbv-scroll" ref={scroll}>
         {sheet}
@@ -880,8 +1166,32 @@ export default function PlaybookView({
       {drag &&
         app &&
         createPortal(
-          <div className="pbv-idx-it pbv-drag-ghost" style={{ position: 'fixed', left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w }}>
+          <div
+            className={`${drag.sec != null ? 'pbv-idx-sec' : 'pbv-idx-it'} pbv-drag-ghost`}
+            style={{ position: 'fixed', left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w }}
+          >
             {drag.label}
+          </div>,
+          app,
+        )}
+
+      {/* the line in hand on the sheet; where it sits is set as the pointer moves, not by render */}
+      {sdrag &&
+        app &&
+        createPortal(
+          <div
+            ref={ghostRef}
+            className={`pbv-drag-ghost pbv-sheet-ghost${sdrag.sec ? ' is-sec' : ''}${sdrag.landing ? ' is-landing' : ''}`}
+            style={{ position: 'fixed', width: sdrag.w }}
+          >
+            <span className="pbv-grip">{G.grip}</span>
+            <span className="pbv-ghost-n">
+              {ghostSec ? (sdrag.sec ? `${ghostAt + 1}.` : `${ghostAt + 1}.${ghostSec.clauses.findIndex((c) => c.id === sdrag.key) + 1}`) : ''}
+            </span>
+            <span className="pbv-ghost-t">{sdrag.sec ? sdrag.key : pb.clauses.find((c) => c.id === sdrag.key)?.topic || 'Untitled clause'}</span>
+            {sdrag.sec && (
+              <span className="pbv-ghost-ct">{((n) => `${n} ${n === 1 ? 'clause' : 'clauses'}`)(ghostSec?.clauses.length ?? 0)}</span>
+            )}
           </div>,
           app,
         )}
