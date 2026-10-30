@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6adca357a9322f77ca4a339d",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adca357a9322f77ca4a339d",
-  "version": 2,
-  "cachedAt": "2026-10-29T12:42:43.434Z",
-  "source": "read",
+  "version": 3,
+  "cachedAt": "2026-10-30T20:52:28.823Z",
+  "source": "build",
   "ref": {
     "kind": "automation",
     "id": "6adca357a9322f77ca4a339d"
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793182072176,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793261629204,
-      "deployedBy": 87133,
-      "deployedDefinitionId": "6ae3003c9f98372f255888ce",
-      "deploymentNotes": "LB-84: authority gate between the request read and the rest of the fetch. Resolves the acting member from the signed-in platform user (platform_user_id then email) and refuses with ok:false and error, returning no request data, when they have no member row or may not touch the request. Result schema gains ok and error; the success answer now also carries ok:true and error:\"\".",
+      "deployedAt": 1793393398090,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6ae502f5bd879d1920db807c",
+      "deploymentNotes": "v3: adds summary {intro, points, gist, gistAt, gistStale} for the request page's AI summary box, with the workspace time zone and newest meaningful activity fetches. Existing output keys unchanged. Tested on RQ-1146 and a TEST request. [nebula task t_c4d73f08283f]",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 2
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "Everything the request page shows in one call: the request, its documents with their versions, the deal team, the latest activity and, with includeComments, the comment threads (filtered) and their counts per status, per document and on the caller.",
     "edges": [
@@ -95,6 +95,20 @@
         "fromNodeId": "n_cmts",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_2t8ri",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2t8ri",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b1lsz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b1lsz",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_assemble",
         "type": "next"
       },
@@ -107,11 +121,11 @@
       }
     ],
     "id": "6adca357a9322f77ca4a339d",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793261629205,
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793393398092,
     "lcName": "legal intake | get request",
-    "modifiedTime": 1793261629205,
+    "modifiedTime": 1793393398092,
     "name": "Legal Intake | Get Request",
     "nodes": [
       {
@@ -169,6 +183,10 @@
                 "type": "boolean"
               },
               "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "summary": {
                 "additionalProperties": true,
                 "type": "object"
               }
@@ -628,6 +646,155 @@
       },
       {
         "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_2t8ri",
+        "index": 10,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the workspace time zone for the summary's days and dates",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_b1lsz",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.id }}"
+                }
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "properties_ev",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "submit"
+                    }
+                  },
+                  {
+                    "property": "properties_ev",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "status"
+                    }
+                  },
+                  {
+                    "property": "properties_ev",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "assign"
+                    }
+                  },
+                  {
+                    "property": "properties_ev",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "version"
+                    }
+                  },
+                  {
+                    "property": "properties_ev",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "reply"
+                    }
+                  },
+                  {
+                    "property": "properties_ev",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "note"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_at",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 25,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Newest meaningful activity, so the summary's last word and gist staleness never miss a row cut off by the page",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "code_by_unifyapps",
           "resourceVersion": 1072,
           "resourceName": "code_by_unifyapps_groovy",
@@ -638,7 +805,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_assemble",
-        "index": 10,
+        "index": 12,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -678,6 +845,10 @@
               "request": {
                 "additionalProperties": true,
                 "type": "object"
+              },
+              "summary": {
+                "additionalProperties": true,
+                "type": "object"
               }
             },
             "required": [],
@@ -707,6 +878,24 @@
                 },
                 "type": "array"
               },
+              "members": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "recent": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "params": {
                 "additionalProperties": true,
                 "type": "object"
@@ -722,7 +911,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap r = asMap(binding.hasVariable('record') ? record : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { Map d -> asMap(d) }\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { Map d -> asMap(d) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { Map d -> asMap(d) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\ndef row = { Map d -> [id: str(d.id)] + asMap(d.properties) }\nMap req = row(r)\nList ds = docs.findAll { !(asMap(it.properties).removed == true) }.collect { row(it) }\n// the deal team: platform users on the request (dealTeam)\nList ps = asList(req.dealTeam).collect { asMap(it) }\nList as_ = acts.collect { row(it) }.sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\nint open = ds.sum { Map d -> asMap(d.openComments).open ?: 0 } ?: 0\nMap out = [request: req, documents: ds, people: ps, activity: as_, counts: [documents: ds.size(), people: ps.size(), activity: as_.size()]]\nif (p.includeComments == true || str(p.includeComments) == 'true') {\n    // the Comments tab and the pane's list: by document, status, who it is on and words, with the counts the tabs show\n    String cd = str(p.commentsDocumentId), cs = str(p.commentsStatus), q = str(p.commentsQ).toLowerCase()\n    Object av = p.commentsAssignee\n    List asg = (av instanceof List ? (List) av : (str(av) ? [av] : [])).collect { str(it) }.findAll { it }\n    List all = cmts.collect { row(it) }.findAll { it.removed != true }\n    out.comments = all.findAll { Map c -> (!cd || str(c.documentId) == cd) && (!cs || str(c.status) == cs) &&\n        (!asg || asg.contains(str(c.assignee))) &&\n        (!q || (str(c.text) + ' ' + str(c.quote) + ' ' + asList(c.replies).collect { str(asMap(it).text) }.join(' ')).toLowerCase().contains(q)) }\n                      .sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\n    List unresolved = all.findAll { str(it.status) != 'resolved' }\n    Map byDoc = [:]\n    unresolved.each { byDoc[str(it.documentId)] = (byDoc[str(it.documentId)] ?: 0) + 1 }\n    out.counts.openComments = unresolved.size()\n    out.counts.comments = [open: all.count { str(it.status) == 'open' }, replied: all.count { str(it.status) == 'replied' },\n        resolved: all.count { str(it.status) == 'resolved' }, onMe: meId ? unresolved.count { str(it.assignee) == meId } : 0,\n        byDocument: byDoc]\n}\nreturn out",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap r = asMap(binding.hasVariable('record') ? record : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { Map d -> asMap(d) }\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { Map d -> asMap(d) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { Map d -> asMap(d) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\ndef row = { Map d -> [id: str(d.id)] + asMap(d.properties) }\nMap req = row(r)\nList ds = docs.findAll { !(asMap(it.properties).removed == true) }.collect { row(it) }\n// the deal team: platform users on the request (dealTeam)\nList ps = asList(req.dealTeam).collect { asMap(it) }\nList as_ = acts.collect { row(it) }.sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\nint open = ds.sum { Map d -> asMap(d.openComments).open ?: 0 } ?: 0\nMap out = [request: req, documents: ds, people: ps, activity: as_, counts: [documents: ds.size(), people: ps.size(), activity: as_.size()]]\nif (p.includeComments == true || str(p.includeComments) == 'true') {\n    // the Comments tab and the pane's list: by document, status, who it is on and words, with the counts the tabs show\n    String cd = str(p.commentsDocumentId), cs = str(p.commentsStatus), q = str(p.commentsQ).toLowerCase()\n    Object av = p.commentsAssignee\n    List asg = (av instanceof List ? (List) av : (str(av) ? [av] : [])).collect { str(it) }.findAll { it }\n    List all = cmts.collect { row(it) }.findAll { it.removed != true }\n    out.comments = all.findAll { Map c -> (!cd || str(c.documentId) == cd) && (!cs || str(c.status) == cs) &&\n        (!asg || asg.contains(str(c.assignee))) &&\n        (!q || (str(c.text) + ' ' + str(c.quote) + ' ' + asList(c.replies).collect { str(asMap(it).text) }.join(' ')).toLowerCase().contains(q)) }\n                      .sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\n    List unresolved = all.findAll { str(it.status) != 'resolved' }\n    Map byDoc = [:]\n    unresolved.each { byDoc[str(it.documentId)] = (byDoc[str(it.documentId)] ?: 0) + 1 }\n    out.counts.openComments = unresolved.size()\n    out.counts.comments = [open: all.count { str(it.status) == 'open' }, replied: all.count { str(it.status) == 'replied' },\n        resolved: all.count { str(it.status) == 'resolved' }, onMe: meId ? unresolved.count { str(it.assignee) == meId } : 0,\n        byDocument: byDoc]\n}\n// the Overview's summary box: facts built here, the gist read from the request\nMap stg = asMap(binding.hasVariable('settings') ? settings : null)\nList mbrs = asList(binding.hasVariable('members') ? members : null).collect { asMap(it) }\nList recent = asList(binding.hasVariable('recent') ? recent : null).collect { row(asMap(it)) }\nZoneId sz = zoneOf(str(stg.timezone) ?: 'Asia/Kolkata')\nLocalDate today = LocalDate.now(sz)\ndef low = { Object v -> str(v).toLowerCase() }\ndef firstName = { Object v -> String n = str(v); n ? n.split(/\\s+/)[0] : '' }\ndef clip = { Object v, int max ->\n    String t = str(v)\n    if (t.length() <= max) return t\n    String cut = t.substring(0, max - 1)\n    int sp = cut.lastIndexOf(' ')\n    if (sp > 0) cut = cut.substring(0, sp)\n    return cut.replaceAll(/[\\s,;:.\\-]+$/, '') + '…'\n}\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\ndef dayLabel = { long ms ->\n    ZonedDateTime d = Instant.ofEpochMilli(ms).atZone(sz)\n    String s = d.dayOfMonth + ' ' + d.format(DateTimeFormatter.ofPattern('MMM', Locale.ENGLISH))\n    return d.year == today.year ? s : s + ' ' + d.year\n}\nMap sub = asMap(req.submitter)\nString who = str(sub.name) ?: 'Someone'\nString whoFirst = firstName(sub.name)\nString team = str(sub.team)\nString cp = str(req.counterpartyName) ?: str(asMap(req.counterparty).name)\nString tp = low(req.type)\nMap WANTS = [\n    'nda': 'an NDA',\n    'contract review': 'a contract reviewed', 'contract_review': 'a contract reviewed', 'review': 'a contract reviewed',\n    'drafting': 'an agreement drafted', 'draft': 'an agreement drafted',\n    'advice': 'an answer to a question', 'question': 'an answer to a question',\n    'termination': 'an agreement ended', 'notice': 'an agreement ended',\n    'privacy': 'privacy terms agreed', 'dpa': 'privacy terms agreed',\n    'signature': 'an agreement signed', 'sign': 'an agreement signed'\n]\nString wants = WANTS[tp] ?: 'help'\nboolean advice = (tp == 'advice' || tp == 'question')\nString deal = str(req.dealName) ?: str(asMap(req.deal).name)\nString dealPhrase = deal\nString dash = ' — '\nif (cp && dealPhrase.toLowerCase().startsWith((cp + dash).toLowerCase())) {\n    dealPhrase = dealPhrase.substring((cp + dash).length())\n} else if (dealPhrase.contains(dash)) {\n    dealPhrase = dealPhrase.substring(dealPhrase.indexOf(dash) + dash.length())\n}\ndealPhrase = dealPhrase.trim()\nif (dealPhrase && !(dealPhrase ==~ /(?i).*\\bdeal$/)) dealPhrase = dealPhrase + ' deal'\nString intro = who + (team ? ' in ' + team : '') + ' needs ' + wants + (cp ? ' with ' + cp : '') + (dealPhrase ? ' for the ' + dealPhrase : '') + '.'\n\nList points = []\n// Question\nif (advice && str(req.detail)) points << [lead: 'Question', text: clip(req.detail, 160)]\n// Timing\nString stl = low(req.status)\nLong dueMs = toMs(req.due)\nString dueShort\nif (['done', 'cancelled', 'completed', 'signed', 'closed'].contains(stl)) {\n    dueShort = 'Done'\n} else if (dueMs == null) {\n    dueShort = 'No due date'\n} else {\n    long days = java.time.temporal.ChronoUnit.DAYS.between(today, Instant.ofEpochMilli(dueMs).atZone(sz).toLocalDate())\n    dueShort = days < -1 ? 'Was due ' + (-days) + ' days ago' : (days == -1 ? 'Was due yesterday' : (days == 0 ? 'Due today' : (days == 1 ? 'Due tomorrow' : 'Due in ' + days + ' days')))\n}\nString asgId = str(req.assignee)\nString asgName = str(req.assigneeName)\nif (!asgName && asgId) asgName = str(ps.find { str(it.userId) == asgId }?.name)\nif (!asgName && asgId) asgName = str(mbrs.find { str(it.platform_user_id) == asgId }?.full_name)\nString hasIt = asgName ? asgName + ' has it' : 'Nobody on legal has picked it up yet'\npoints << [lead: 'Timing', text: dueShort + '. ' + hasIt + '.']\n// Latest\ndef vAt = { Map d -> (asList(d.versions).collect { toMs(asMap(it).at) ?: 0L }.max() ?: 0L) as long }\nList live = ds.sort(false) { a, b -> vAt(b) <=> vAt(a) }\nif (live) {\n    Map nd = live[0]\n    List vs = asList(nd.versions).collect { asMap(it) }\n    Map nv = vs ? vs.max { (toMs(it.at) ?: 0L) as long } : [:]\n    String title = str(nd.title).replaceAll(/(?i)\\.(docx|doc|pdf|txt|md)$/, '')\n    int vc = vs.size() ?: ((toMs(nd.currentVersion) ?: 1L) as int)\n    String vn = str(nv.name)\n    String maker = str(asMap(nv.by).name)\n    String from = (vn ==~ /(?i)^(uploaded|new version).*/) ? 'uploaded' : (maker ? 'from ' + maker : 'added')\n    Long nAt = toMs(nv.at)\n    String line = title + ' v' + vc + ', ' + from + (nAt ? ' on ' + dayLabel(nAt) : '') + '.'\n    if (ds.size() > 1) line += ' ' + ds.size() + ' documents in all.'\n    points << [lead: 'Latest', text: line]\n} else if (!advice) {\n    points << [lead: 'Latest', text: 'No document has come in yet.']\n}\n// Needed\nList miss = asList(req.missing).collect { str(it) }.findAll { it }\nif (miss) points << [lead: 'Needed', text: 'From ' + (whoFirst ?: 'the requester') + ': ' + miss.join(' and ') + '.']\n// Last word and gistStale read the same activity: the page's rows plus the newest meaningful ones\nMap seen = [:]\n(as_ + recent).each { Map a -> String k = str(a.id) ?: (str(a.at) + str(a.what)); if (!seen.containsKey(k)) seen[k] = a }\nList feed = seen.values().toList().sort { a, b -> ((toMs(b.at) ?: 0L) as long) <=> ((toMs(a.at) ?: 0L) as long) }\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\ndef ACK = /(?i)^\\s*(thanks|thank you|thx|ok|okay|noted|sure|got it|👍)[\\s!.,️👍]*$/\nMap lw = feed.find { Map a -> ['reply', 'note'].contains(low(a.ev)) && byPerson(a) && str(a.what ?: a.msg) && !(str(a.what ?: a.msg) ==~ ACK) }\nif (lw) {\n    String nm = firstName(asMap(lw.who).name) ?: 'Someone'\n    points << [lead: 'Last word', text: nm + ': “' + clip(lw.what ?: lw.msg, 120) + '”']\n}\nString gist = str(req.gist)\nLong gistAt = toMs(req.gistAt)\nlong lastMeaningful = (feed.findAll { meaningful(it) }.collect { (toMs(it.at) ?: 0L) as long }.max() ?: 0L) as long\nLong subAt = toMs(req.submittedAt)\nif (subAt != null && subAt > lastMeaningful) lastMeaningful = subAt\nout.summary = [\n    intro: intro,\n    points: points,\n    gist: gist ?: null,\n    gistAt: gistAt,\n    gistStale: !gist || lastMeaningful > ((gistAt ?: 0L) as long)\n]\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -741,6 +930,20 @@
               "source": "{{ n_docs.outputs.objects }}",
               "items": "{{ n_docs.outputs.objects[0] }}"
             },
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_rj916.outputs.objects }}",
+              "items": {
+                "full_name": "{{ n_rj916.outputs.objects[0].properties.full_name }}",
+                "platform_user_id": "{{ n_rj916.outputs.objects[0].properties.platform_user_id }}"
+              }
+            },
+            "recent": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_b1lsz.outputs.objects }}",
+              "items": "{{ n_b1lsz.outputs.objects[0] }}"
+            },
+            "settings": "{{ n_2t8ri.outputs.objects[0].properties }}",
             "params": "{{ n_start.outputs }}",
             "record": "{{ n_req.outputs }}",
             "userId": "{{ __RUN__.outputs.userId }}"
@@ -768,7 +971,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_stop",
-        "index": 11,
+        "index": 13,
         "inputs": {
           "result": {
             "activity": {
@@ -794,7 +997,8 @@
               "source": "{{ n_assemble.outputs.result.people }}",
               "items": "{{ n_assemble.outputs.result.people[0] }}"
             },
-            "request": "{{ n_assemble.outputs.result.request }}"
+            "request": "{{ n_assemble.outputs.result.request }}",
+            "summary": "{{ n_assemble.outputs.result.summary }}"
           }
         },
         "options": {
@@ -822,7 +1026,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 2,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
