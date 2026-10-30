@@ -1,10 +1,15 @@
 // A dialog in the reference's own dress (pb-dim, pb-dlg): dims the page, closes
 // on Escape or a click outside, and fades out as it goes.
-import { useEffect, useState, type ReactNode } from 'react'
+import { createContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+
+/** This dialog's id, for a menu opened from it to mark itself `data-own-escape={id}`: while
+ *  that menu is up, Escape is the menu's, and only THIS dialog waits for the next one. */
+export const DialogEscapeOwner = createContext<string | null>(null)
 
 export default function ClaviaDialog({ label, className, onClose, children }: { label: string; className: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
   const [closing, setClosing] = useState(false)
+  const id = useId()
   const close = () => {
     setClosing(true)
     setTimeout(onClose, 150)
@@ -13,7 +18,7 @@ export default function ClaviaDialog({ label, className, onClose, children }: { 
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       // while a menu opened from the dialog is up, Escape is the menu's; the dialog waits for the next one
-      if (document.querySelector('[data-own-escape]')) return
+      if (document.querySelector(`[data-own-escape="${CSS.escape(id)}"]`)) return
       e.stopPropagation()
       close()
     }
@@ -24,7 +29,7 @@ export default function ClaviaDialog({ label, className, onClose, children }: { 
   return createPortal(
     <div className={`pb-dim${closing ? ' is-closing' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className={`pb-dlg ${className}`} role="dialog" aria-modal="true" aria-label={label}>
-        {children(close)}
+        <DialogEscapeOwner.Provider value={id}>{children(close)}</DialogEscapeOwner.Provider>
       </div>
     </div>,
     host,

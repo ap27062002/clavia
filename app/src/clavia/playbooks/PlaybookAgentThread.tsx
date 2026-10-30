@@ -15,8 +15,8 @@
 // copies that record into ours, and finds the playbook to update by
 // `source_eb_playbook_id`. The import takes the reply's `e_artifact_detail` id (`pageInputs.artifactId`). So this playbook is tagged with the agent's record id first, and
 // the import then writes into it: the same key, the same docked editor, never a second
-// playbook. An import runs only for a reply newer than the playbook's last save, so a
-// conversation reopened later never writes over edits made by hand since.
+// playbook. An import runs only for a canvas that arrived after a message sent from this
+// page, so a conversation reopened later never writes an older agent copy over edits since.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -146,6 +146,18 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   }, [history.messages, allMessages])
 
   const name = playbook?.name || 'Untitled playbook'
+
+  // An import runs only for a canvas that arrived after a message sent from this page: the
+  // signature of the canvas standing at that send is kept, and a different one landing is
+  // what gets imported. Reopening a conversation imports nothing, so an older agent copy
+  // (or an older conversation's) never goes back over what was written since.
+  const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a.at}` : '')
+  const mergedRef = useRef(merged)
+  mergedRef.current = merged
+  const sentFrom = useRef<string | null>(null)
+  const markSent = () => {
+    sentFrom.current = sigOf(agentPlaybookOf(mergedRef.current))
+  }
   const extra = useMemo(
     () => ({ messageContentType: 'MARKDOWN', runtimeContext: { playbookId: playbookKey, playbookName: name } }),
     [playbookKey, name],
@@ -163,20 +175,21 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     void loadChats().catch(() => {})
   }, [startCase, brief, isConfigured, loadChats])
   const readConversation = useReadConversation()
+  const chatIdRef = useRef(chatId)
+  chatIdRef.current = chatId
+  const searched = useRef(false)
   useEffect(() => {
-    if (startCase || brief || chatId || !chats.length) return
+    if (startCase || brief || chatId || !chats.length || searched.current) return
+    searched.current = true
     let gone = false
     void (async () => {
-      // the list rows do not carry the runtime context, so the newest few are read in turn
+      // the list rows do not carry the runtime context, so the newest few are read, together
       const newest = [...chats].sort((a, b) => (b.modifiedTime as number ?? b.createdTime ?? 0) - (a.modifiedTime as number ?? a.createdTime ?? 0)).slice(0, 12)
-      for (const c of newest) {
-        const got = await readConversation(c.caseId).catch(() => undefined)
-        if (gone) return
-        if (got?.runtimeContext?.playbookId === playbookKey) {
-          openChat(c.caseId)
-          return
-        }
-      }
+      const read = await Promise.all(newest.map((c) => readConversation(c.caseId).catch(() => undefined)))
+      const i = read.findIndex((got) => got?.runtimeContext?.playbookId === playbookKey)
+      // not over a conversation the user started while this was reading
+      if (gone || i < 0 || sentFrom.current !== null || chatIdRef.current) return
+      openChat(newest[i]!.caseId)
     })()
     return () => {
       gone = true
@@ -187,14 +200,28 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   useEffect(() => {
     if (!brief || sent.current || !isConfigured) return
     sent.current = true
+    markSent()
     send(brief, { ...extra, runtimeContext: { ...extra.runtimeContext, intent: 'create_playbook' } }).catch((e: unknown) =>
       toast(failureMessage(e, 'The brief could not be sent to Clavia.')),
     )
   }, [brief, isConfigured, send, extra])
 
   // the conversation's id in the address, once there is one; the brief leaves with it
+  const wrote = useRef(startCase)
   useEffect(() => {
-    if (chatId && chatId !== 'new' && params.get('case') !== chatId) navigate(`${pathname}?case=${chatId}`, { replace: true, state: null })
+    const asked = params.get('case')
+    // another conversation of this playbook, opened from a link or the history rail
+    if (asked && asked !== wrote.current && asked !== chatId) {
+      wrote.current = asked
+      sentFrom.current = null
+      openChat(asked)
+      return
+    }
+    if (chatId && chatId !== 'new' && asked !== chatId) {
+      wrote.current = chatId
+      navigate(`${pathname}?case=${chatId}`, { replace: true, state: null })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, params, pathname, navigate])
 
   // what the agent wrote shows in the docked editor once its reply lands; the editor only
@@ -214,10 +241,9 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const importing = useRef('')
   useEffect(() => {
     if (working || !agentPlaybook || !playbook) return
-    const { artifactId, entityId, at } = agentPlaybook
-    if (at && at <= (playbook.updated_at ?? 0)) return
-    const once = `${entityId}:${at}`
-    if (importing.current === once) return
+    const { artifactId, entityId } = agentPlaybook
+    const once = sigOf(agentPlaybook)
+    if (sentFrom.current === null || once === sentFrom.current || importing.current === once) return
     importing.current = once
     void (async () => {
       try {
@@ -269,6 +295,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     }
   }
   const ask = (t: string) => {
+    markSent()
     void withPlaybook()
       .then((x) => send(t, x))
       .catch((e: unknown) => toast(failureMessage(e, 'That message could not be sent.')))

@@ -83,6 +83,7 @@ export function runPendingDeletes() {
 }
 
 if (typeof window !== 'undefined') {
+  // pagehide only: beforeunload fires before a "Leave site?" prompt the user may cancel,
+  // and a delete sent then could no longer be undone on a page that stayed
   window.addEventListener('pagehide', runPendingDeletes)
-  window.addEventListener('beforeunload', runPendingDeletes)
 }

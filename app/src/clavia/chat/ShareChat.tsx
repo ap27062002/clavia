@@ -5,12 +5,12 @@
 // NOTHING HERE GRANTS ACCESS YET. The choices live in this browser for as long as the page is
 // open, and the dialog says so. Real sharing is the platform's (the enterprise chat's "Share
 // Chat" does it), and wiring it is a permissions decision the PM makes — see the book.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import { useMemberNames, type MemberRow } from '@/data'
-import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { useSignedInUser } from '@/data/signedInUser'
 
 type Role = 'view' | 'edit'
@@ -123,6 +123,7 @@ interface Pop {
 }
 
 function Dropdown({ pop, onClose }: { pop: Pop; onClose: () => void }) {
+  const owner = useContext(DialogEscapeOwner)
   const card = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ left: number; top: number; flip: boolean } | null>(null)
   useLayoutEffect(() => {
@@ -154,7 +155,7 @@ function Dropdown({ pop, onClose }: { pop: Pop; onClose: () => void }) {
         ref={card}
         className="dd-card"
         role="menu"
-        data-own-escape
+        data-own-escape={owner ?? undefined}
         data-flip={String(at?.flip ?? false)}
         style={at ? { left: at.left, top: at.top } : { visibility: 'hidden' }}
         onKeyDown={(e) => {
@@ -517,7 +518,11 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
       {() => (
         <>
           <header className="sh-head">{head}</header>
-          <div className="sh-body">{body}</div>
+          <div className="sh-body">
+            {body}
+            {/* nothing here reaches /api/governance/share yet, and the dialog says so */}
+            <p className="sh-note">Sharing is not live yet: these choices stay in this browser and give nobody access.</p>
+          </div>
           <footer className="sh-foot">{foot}</footer>
           {/* in the app's root, beside the dialog, so it reads the app's colours and is
               never clipped by the dialog's scrolling body */}

@@ -5615,3 +5615,6 @@ body[data-bare] .br-pane { display: none; }
 }
 .pb-row.is-new { animation: pbArrive 520ms var(--ease-out) backwards, pbGlow 1600ms var(--ease) 200ms; }
 @keyframes pbGlow { 0%, 30% { background: #F6F1E6; } 100% { background: transparent; } }
+
+/* the share dialog's honest line: nothing it sets reaches the platform yet */
+.sh-note { margin: 10px 2px 2px; font-size: 12.8px; line-height: 1.5; color: var(--text-soft); }
