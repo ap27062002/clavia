@@ -1,8 +1,14 @@
 // A playbook's own conversation (the reference's pbSession, pbSummary,
 // pbSuggest, PB_ASKS and playbookTurn): what it says when the playbook opens
-// beside it, what it suggests, and the plain kinds of change it can make —
-// each one a new version, the one before it kept in the history.
-import { blankClause, pbUid } from '@/clavia/data/playbookStore'
+// beside it, what it suggests, and the plain kinds of change it can make.
+//
+// NOTHING HERE TAKES A VERSION, AND THE WORDING SAYS SO.
+// The reference's turn bumped an in-memory version on every change. A version is
+// a stored row here, and the only thing that writes one is the publish
+// automation — which also puts the playbook live, which nobody asked for by
+// saying "make governing law a hard line". So a turn makes the change as
+// unpublished work and says to publish it, which is what the Publish button
+// beside the chat then offers.
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 
 export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`
@@ -10,18 +16,27 @@ export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-'
 
 const sections = (pb: Playbook) => new Set(pb.clauses.map((c) => c.section || 'General'))
 
+/** The version number the panel's v-tag shows: the newest row's, never an index + 1. */
+export const pbLatestVersion = (pb: Playbook) => {
+  const versions = pb.versions ?? []
+  return versions[versions.length - 1]?.number ?? pb.version
+}
+
 export function pbSummary(pb: Playbook) {
   const n = pb.clauses.length
   const hard = pb.clauses.filter((c) => !c.fallbacks.length).length
   const two = pb.clauses.filter((c) => c.fallbacks.length > 1).length
   const secs = sections(pb).size
-  const v = `v${pb.versions?.length ?? pb.version}`
-  const pub = pb.published != null ? `v${pb.published + 1} is the one reviews use` : 'nothing is published yet'
+  const v = `v${pbLatestVersion(pb)}`
+  // `published` is an INDEX into the history, so the number is read off the row
+  // it points at — a history numbered with a gap would otherwise name the wrong one
+  const publishedNumber = pb.published != null ? (pb.versions ?? [])[pb.published]?.number : undefined
+  const pub = publishedNumber != null ? `v${publishedNumber} is the one reviews use` : 'nothing is published yet'
   return (
-    `It is open beside this chat — ${n} clauses in ${secs} ${secs === 1 ? 'section' : 'sections'}. ` +
+    `It is open beside this chat — ${n} ${n === 1 ? 'clause' : 'clauses'} in ${secs} ${secs === 1 ? 'section' : 'sections'}. ` +
     (hard ? `${hard} hold one line with nothing to concede` : 'Every clause has somewhere to move to') +
     (two ? `, and ${two} have more than one fallback.` : '.') +
-    `\n\nYou are on ${v}; ${pub}. Tell me what to change and I will make it a new version — the one before it stays in the history.`
+    `\n\nYou are on ${v}; ${pub}. Tell me what to change and I will change it in the playbook — then publish it when it is ready and every new review uses it.`
   )
 }
 
@@ -94,7 +109,17 @@ export interface PbChange {
 
 const at = (pb: Playbook, id: string) => pb.clauses.find((c) => c.id === id)!
 
-const ASKS: { test: (q: string) => boolean; run: (pb: Playbook, q: string) => PbChange | null }[] = [
+/**
+ * An empty clause keyed for the playbook being changed.
+ *
+ * Handed in rather than made here, because a clause's id IS its stored
+ * `clause_key` and the object forms that key `<playbook_key>-<token>`. A clause
+ * keyed any other way saves fine and then the playbook automations stop seeing
+ * it, so only the editor — which knows the key — may mint one.
+ */
+export type NewClause = (section: string) => Clause
+
+const ASKS: { test: (q: string) => boolean; run: (pb: Playbook, q: string, newClause: NewClause) => PbChange | null }[] = [
   {
     // a hard line
     test: (q) => /hard (red )?line|no fallback|non-?negotiable|red line/.test(q),
@@ -153,19 +178,18 @@ const ASKS: { test: (q: string) => boolean; run: (pb: Playbook, q: string) => Pb
   {
     // a new clause
     test: (q) => /\b(add|new)\b.*\b(clause|rule|position)\b/.test(q),
-    run: (pb, q) => {
+    run: (pb, q, newClause) => {
       const m = /(?:covering|for|on|about|around)\s+(?:the\s+)?(.+?)[.?!]?$/.exec(q)
       const subject = (m ? m[1]! : 'a new subject').replace(/\s+as a (standalone|separate) clause$/, '')
       const topic = cap(subject)
       const section = guessSection(pb, subject)
-      const id = pbUid('clause')
+      const blank = newClause(section)
       return {
-        clauseId: id,
+        clauseId: blank.id,
         name: `Added ${topic}`,
         change: (p) => {
           const c: Clause = {
-            ...blankClause(section),
-            id,
+            ...blank,
             topic,
             covers: `Anything on ${subject}`,
             preferred: `${topic} on our standard terms: mutual, limited to what the agreement needs, and written into the agreement rather than a side letter.`,
@@ -186,10 +210,26 @@ const ASKS: { test: (q: string) => boolean; run: (pb: Playbook, q: string) => Pb
   },
 ]
 
-export function pbChangeFor(pb: Playbook, prompt: string): PbChange | null {
+export function pbChangeFor(pb: Playbook, prompt: string, newClause: NewClause): PbChange | null {
   const q = prompt.toLowerCase()
-  return ASKS.find((a) => a.test(q))?.run(pb, q) ?? null
+  return ASKS.find((a) => a.test(q))?.run(pb, q, newClause) ?? null
 }
 
 export const PB_MISS =
-  'I could not tell which clause that is about. Name the clause and the position — Starting Position, Not acceptable, or a fallback — and I will make the change as a new version.'
+  'I could not tell which clause that is about. Name the clause and the position — Starting Position, Not acceptable, or a fallback — and I will make the change in the playbook.'
+
+/** What follows a change that landed: it is real, and it is not live yet. */
+export const PB_SAVED =
+  'It is saved in the playbook. Reviews keep using the published version until you press Publish.'
+
+/**
+ * No playbook to change: it is not open beside the chat, or it is still being
+ * read. The wording covers both, because from here the two look the same — and
+ * saying either beats the silence that was LB-169.
+ */
+export const PB_CLOSED =
+  'The playbook is not open beside this chat yet, so there is nothing for me to change. Give it a moment, or open it from Playbooks and press Edit with Chat.'
+
+/** What it says when the save was refused: the text is on screen, not in the records. */
+export const pbSaveFailed = (failure: string) =>
+  `${failure} The change is in the playbook beside this chat but not in the records — edit it there to try again.`

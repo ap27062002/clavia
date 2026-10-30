@@ -6,9 +6,21 @@ import { create } from 'zustand'
 import { SEED_THREADS } from '@/clavia/chat/sessions'
 import { planTurn, titleFor } from '@/clavia/chat/planner'
 import type { BotMessage, Message, Thread } from '@/clavia/chat/types'
-import { usePlaybookStore } from '@/clavia/data/playbookStore'
+import type { Playbook } from '@/clavia/data/playbooks'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import { PB_MISS, pbChangeFor, pbIdOfThread, pbSuggest, pbSummary, pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
+import {
+  PB_CLOSED,
+  PB_MISS,
+  PB_SAVED,
+  pbChangeFor,
+  pbIdOfThread,
+  pbLatestVersion,
+  pbSaveFailed,
+  pbSuggest,
+  pbSummary,
+  pbThreadId,
+} from '@/clavia/playbooks/playbookChat'
 import { draftIdOfThread, useDraftStore } from '@/clavia/intake/draftStore'
 import { STARTS, templateIdFor, answer as rqAnswer, lookUp, makeRequest, makeSelfServe, next as rqNext, nextId, question, readInto, ready, selfSay, selfServe, tell } from '@/clavia/intake/requestDraft'
 import { useIntakeStore } from '@/clavia/data/intakeStore'
@@ -34,8 +46,13 @@ interface ChatStore {
   seed: (thread: Thread) => string
   /** Starts Submit with Clavia: a chat with the request beside it. Returns the thread id. */
   requestThread: () => string
-  /** The conversation a playbook is edited in, made the first time it is asked for; returns its id. */
-  playbookThread: (pbId: string) => string | null
+  /**
+   * The conversation a playbook is edited in, made the first time it is asked for;
+   * returns its id. Takes the playbook the editor is holding, not its key: the
+   * opening message describes the REAL clauses, and reading it from anywhere else
+   * is what made this silently do nothing for every playbook this app creates.
+   */
+  playbookThread: (pb: Playbook) => string
   rename: (threadId: string, title: string) => void
   remove: (threadId: string) => void
 }
@@ -52,31 +69,43 @@ export const useChatStore = create<ChatStore>((set, get) => {
       ),
     }))
 
-  /* In a playbook's own conversation a turn is a change to that playbook:
-     one step, quick, and a new version when it is understood (playbookTurn). */
-  const playbookTurn = (threadId: string, pbId: string, index: number, prompt: string) => {
-    const pb = usePlaybookStore.getState().playbooks.find((p) => p.id === pbId)
-    if (!pb) return
-    const spec = pbChangeFor(pb, prompt)
-    const step = { source: 'playbook' as const, query: spec ? spec.name : 'Read the request against each clause', count: spec ? 'new version' : 'no change' }
+  /* In a playbook's own conversation a turn is a change to that playbook: one
+     step, quick, written through the open editor's own save path — the stored
+     clause rows, diffed, not an in-memory copy (livePlaybookEditor). */
+  const playbookTurn = (threadId: string, pbKey: string, index: number, prompt: string) => {
+    const land = (patch: Partial<BotMessage>, ms: number) =>
+      setTimeout(() => patchBot(threadId, index, (m) => ({ ...m, thinking: false, ...patch })), ms)
+
+    const editor = livePlaybookEditor(pbKey)
+    const pb = editor?.get()
+    // nothing to write to, so say that rather than go quiet
+    if (!editor || !pb) return land({ text: PB_CLOSED }, 420)
+
+    const spec = pbChangeFor(pb, prompt, editor.newClause)
+    const step = { source: 'playbook' as const, query: spec ? spec.name : 'Read the request against each clause', count: spec ? 'changing' : 'no change' }
     setTimeout(() => patchBot(threadId, index, (m) => ({ ...m, steps: [{ ...step, running: true }] })), 320)
-    setTimeout(() => patchBot(threadId, index, (m) => ({ ...m, steps: [{ ...step, running: false }] })), 1200)
-    setTimeout(() => {
-      if (!spec) {
-        patchBot(threadId, index, (m) => ({ ...m, thinking: false, text: PB_MISS, suggest: pbSuggest(pb) }))
-        return
-      }
-      const n = usePlaybookStore.getState().bump(pbId, spec.name, spec.change)
-      useArtifactStore.getState().setFlash(spec.clauseId)
-      useArtifactStore.getState().setVersion(null)
+    if (!spec) {
+      setTimeout(() => patchBot(threadId, index, (m) => ({ ...m, steps: [{ ...step, running: false }] })), 1200)
+      return land({ text: PB_MISS, suggest: pbSuggest(pb) }, 1700)
+    }
+
+    const card = { kind: 'playbook' as const, name: pb.name, href: `/playbooks/${pbKey}` }
+    editor.change(spec.change)
+    useArtifactStore.getState().setFlash(spec.clauseId)
+    // a change belongs to the latest version, so an older one on screen gets out of the way
+    useArtifactStore.getState().setVersion(null)
+    // the answer waits for the records: claiming the change before the write
+    // lands would be the same lie in a different place. The floor keeps the
+    // reference's pace when the write is quicker than it is readable.
+    void Promise.all([editor.flush(), new Promise((r) => setTimeout(r, 1380))]).then(([failure]) =>
       patchBot(threadId, index, (m) => ({
         ...m,
         thinking: false,
-        steps: [{ ...step, count: `Version ${n}` }],
-        text: spec.say,
-        artifact: { kind: 'playbook', name: pb.name, sub: `Playbook · Version ${n}`, href: `/playbooks/${pbId}` },
-      }))
-    }, 1700)
+        steps: [{ ...step, running: false, count: failure ? 'not saved' : 'saved' }],
+        text: failure ? pbSaveFailed(failure) : `${spec.say}\n\n${PB_SAVED}`,
+        artifact: { ...card, sub: failure ? 'Playbook · not saved' : `Playbook · changed since v${pbLatestVersion(pb)}` },
+      })),
+    )
   }
 
   /* In a request's conversation a turn reads what was said into the draft,
@@ -255,11 +284,9 @@ export const useChatStore = create<ChatStore>((set, get) => {
       if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))
       return thread.id
     },
-    playbookThread: (pbId) => {
-      const id = pbThreadId(pbId)
+    playbookThread: (pb) => {
+      const id = pbThreadId(pb.id)
       if (get().threads.some((t) => t.id === id)) return id
-      const pb = usePlaybookStore.getState().playbooks.find((p) => p.id === pbId)
-      if (!pb) return null
       const thread: Thread = {
         id,
         title: pb.name || 'Untitled playbook',
@@ -268,9 +295,9 @@ export const useChatStore = create<ChatStore>((set, get) => {
           { role: 'user', text: `Let's work on the ${pb.name || 'untitled'} playbook.` },
           {
             role: 'bot',
-            steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`, count: `${pb.clauses.length} clauses` }],
+            steps: [{ source: 'playbook', query: `Read ${pb.name || 'the playbook'}`, count: `${pb.clauses.length} ${pb.clauses.length === 1 ? 'clause' : 'clauses'}` }],
             text: pbSummary(pb),
-            artifact: { kind: 'playbook', name: pb.name, sub: `Playbook · Version ${pb.versions?.length ?? pb.version}`, href: `/playbooks/${pbId}` },
+            artifact: { kind: 'playbook', name: pb.name, sub: `Playbook · v${pbLatestVersion(pb)}`, href: `/playbooks/${pb.id}` },
             suggest: pbSuggest(pb),
           },
         ],

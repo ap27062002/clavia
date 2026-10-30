@@ -1,0 +1,147 @@
+// What a turn in a playbook's conversation works out from what was asked.
+//
+// `pbChangeFor` is the pure half of LB-169: it reads a playbook and an ask and
+// hands back a mutation. The wiring around it — which playbook it reads and where
+// the result is written — is covered by the editor it now borrows. What is worth
+// pinning here is that the mutation is applied to the playbook it was HANDED, and
+// that a new clause carries the key the editor minted rather than one of its own,
+// because a clause keyed any other way saves and then goes unseen.
+
+import { describe, expect, it } from 'vitest'
+
+import type { Clause, Playbook } from '@/clavia/data/playbooks'
+import { pbChangeFor, pbLatestVersion } from '@/clavia/playbooks/playbookChat'
+import { blankClause } from '@/clavia/playbooks/playbookModel'
+
+const KEY = 'playbook-7k2m9x'
+const MINTED = `${KEY}-abc123`
+
+/** The editor's own clause maker, stubbed so the key is assertable. */
+const newClause = (section: string): Clause => blankClause(MINTED, section)
+
+const clause = (over: Partial<Clause> & { id: string }): Clause => ({
+  topic: '',
+  section: 'General',
+  covers: '',
+  preferred: '',
+  walkaway: '',
+  preferred_language: '',
+  fallbacks: [],
+  ...over,
+})
+
+const playbook = (): Playbook => ({
+  id: KEY,
+  name: 'SaaS subscription agreement',
+  description: '',
+  status: 'draft',
+  owner: 'Roger Bennett',
+  updated: '2026-10-01T10:00:00Z',
+  version: 2,
+  clauses: [
+    clause({
+      id: `${KEY}-liability`,
+      topic: 'Limitation of liability',
+      section: 'Risk allocation',
+      preferred: 'Mutual cap at 12 months of fees.',
+      walkaway: 'Unlimited liability.',
+      fallbacks: [{ text: 'Up to 24 months of fees.', language: '' }],
+    }),
+    clause({
+      id: `${KEY}-audit`,
+      topic: 'Audit rights',
+      section: 'Compliance and assistance',
+      preferred: 'One audit a year, on notice.',
+      fallbacks: [{ text: 'Two audits a year.', language: '' }],
+    }),
+    clause({
+      id: `${KEY}-term`,
+      topic: 'Term and termination',
+      section: 'Commercial terms',
+      preferred: 'Obligations last five (5) years.',
+      fallbacks: [{ text: 'Three years.', language: '' }],
+    }),
+  ],
+})
+
+/** Work out the change and apply it, the way the turn does. */
+function apply(prompt: string) {
+  const pb = playbook()
+  const spec = pbChangeFor(pb, prompt, newClause)
+  if (!spec) return null
+  spec.change(pb)
+  return { pb, spec }
+}
+
+const find = (pb: Playbook, id: string) => pb.clauses.find((c) => c.id === id)!
+
+describe('pbChangeFor', () => {
+  it('makes a clause a hard line by dropping its fallbacks', () => {
+    const result = apply('Make limitation of liability a hard line, with no fallback')
+    expect(result).not.toBeNull()
+    const changed = find(result!.pb, `${KEY}-liability`)
+    expect(changed.fallbacks).toEqual([])
+    expect(changed.walkaway).toMatch(/no fallback/)
+    expect(result!.spec.clauseId).toBe(`${KEY}-liability`)
+  })
+
+  it('moves a term to the number of years that was asked for', () => {
+    const changed = find(apply('Change the term to a shorter 2-year window')!.pb, `${KEY}-term`)
+    expect(changed.preferred).toContain('two (2) years')
+  })
+
+  it('appends a fallback rather than replacing the ones there', () => {
+    const changed = find(apply('Add a second fallback to audit rights')!.pb, `${KEY}-audit`)
+    expect(changed.fallbacks).toHaveLength(2)
+    expect(changed.fallbacks[0]!.text).toBe('Two audits a year.')
+    expect(changed.fallbacks[1]!.text).toMatch(/Legal sign-off/)
+  })
+
+  it('keys a new clause with the key the editor minted, never one of its own', () => {
+    const result = apply('Add a clause covering AI training on personal data')!
+    expect(result.spec.clauseId).toBe(MINTED)
+    const added = find(result.pb, MINTED)
+    // the whole of the bug in one assertion: a clause key the playbook
+    // automations read is `<playbook_key>-<token>`
+    expect(added.id.startsWith(`${KEY}-`)).toBe(true)
+    expect(added.topic).toBe('Ai training on personal data')
+    expect(added.fallbacks).toHaveLength(1)
+  })
+
+  it('puts a new clause at the end of the section it belongs in', () => {
+    const { pb } = apply('Add a clause covering AI training on personal data')!
+    expect(pb.clauses.map((c) => c.id)).toEqual([
+      `${KEY}-liability`,
+      `${KEY}-audit`,
+      MINTED,
+      `${KEY}-term`,
+    ])
+    expect(find(pb, MINTED).section).toBe('Compliance and assistance')
+  })
+
+  it('answers nothing for an ask it cannot place, so the turn can say so', () => {
+    expect(pbChangeFor(playbook(), 'What does this playbook cover?', newClause)).toBeNull()
+  })
+
+  it('leaves every other clause alone', () => {
+    const { pb } = apply('Make limitation of liability a hard line, with no fallback')!
+    expect(find(pb, `${KEY}-audit`)).toEqual(find(playbook(), `${KEY}-audit`))
+    expect(find(pb, `${KEY}-term`)).toEqual(find(playbook(), `${KEY}-term`))
+  })
+})
+
+describe('pbLatestVersion', () => {
+  it('reads the newest version row s number, not its position', () => {
+    const pb = playbook()
+    // a history with a gap: index + 1 would say 2
+    pb.versions = [
+      { name: 'First draft', when: '', by: '', snap: { name: '', description: '', clauses: [] }, number: 1 },
+      { name: 'Clause review', when: '', by: '', snap: { name: '', description: '', clauses: [] }, number: 4 },
+    ]
+    expect(pbLatestVersion(pb)).toBe(4)
+  })
+
+  it('falls back to the row s own version when there is no history', () => {
+    expect(pbLatestVersion(playbook())).toBe(2)
+  })
+})
