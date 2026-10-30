@@ -1,5 +1,5 @@
 {
-  "commit": "22993b8d09ebfb7521b1babfdd3f66495b70e104",
+  "commit": "011166708cc07c1c0021151300a44c045a644eb6",
   "files": {
     "scripts/check_findings_folder.py": "90728527955482897818073467b6861502de94e244a550a2b194855ef8568172",
     "scripts/copy_to_app.py": "a59733ca0869ccf3724f09c6407e4b5068d128572c44d31b6a733b56755f1a02",
@@ -273,7 +273,7 @@
     "skills/lead-loop/scripts/close_done.py": "b5eba3def0074bfa4f9bc5b345ffe785ef4fc03f583c7e0b5a6fc668ef054786",
     "skills/lead-loop/scripts/close_findings.py": "22676ee6d0a90666c2c7a4da88d84fd88ff468f74fafa40209265914c49ca3b2",
     "skills/lead-loop/scripts/code_findings.py": "e0b92a958039626fcce518da07c029b8964a425ae7630e4d14157632a1f4dbed",
-    "skills/lead-loop/scripts/common.py": "334cfffb9c63e092459a1bfadc59a89ad6d66660a73d4814002c7b6b760b403d",
+    "skills/lead-loop/scripts/common.py": "7c41ba184681de52e4a337f678c561b462b2e6b9c0eeb322041c64e361fe319a",
     "skills/lead-loop/scripts/dispatch.py": "c05c7002213ada2e49bbbd84cb889c5f27a0ca92f31867897652d77c894f7b69",
     "skills/lead-loop/scripts/merge_main.py": "f2910276bb59dd45f9e5c8aa220858b75ab1a7884ed863035a9067bf1c27ce3d",
     "skills/lead-loop/scripts/new_candidates.py": "46c9f7b24ba30a1fd1a15859623cc7d1e7ba4cab5ad38f7f760c279e4b7586cf",
@@ -283,7 +283,7 @@
     "skills/lead-loop/scripts/report_json.py": "e9fbccb23cad7b50216e521f237e6a4460d2a9711e1c203274715ec5a63731a4",
     "skills/lead-loop/scripts/root_notes.py": "839989d0a8d3ac35d4dc914bfe104f7efecab54c2ed3bab0048099e26ad38012",
     "skills/lead-loop/scripts/slice_scratch.py": "fa7aa17798bfca8cd158058646eefe169b938e1ee718f39553bc2e01b7d68b56",
-    "skills/lead-loop/scripts/test_lead_loop.py": "cf71ed07883f100044cf0f7bbdc93b3a04d16276b6e3ff06db2f00916bb569fb",
+    "skills/lead-loop/scripts/test_lead_loop.py": "169d09ea09a33b4f6042d85d54c488917ea302bb5de0869339949cdafae89077",
     "skills/lead-loop/scripts/test_nightly.py": "e3d1cbce2b20bb41af92183c9b4958d148bc01974287941e395bf2206aefc403",
     "skills/make-decisions/SKILL.md": "766eb70afc151623bee1597fbead8c8e2c836e82ae1615811c602a30e9156876",
     "skills/make-decisions/agents/decision-maker.md": "366cee145c1ce407e332db78a45fbfded8c283d476607c3c95a172e7bffe9de7",
@@ -724,7 +724,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "workflows": {
     ".github/workflows/product-book-check.yml": "8a1e1fd1254575c0f92789ae81d28d6a928f59b91595eb8d295010b6b65e0ae7"
   }

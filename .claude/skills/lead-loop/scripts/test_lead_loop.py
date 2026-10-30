@@ -290,6 +290,18 @@ def main():
     check("with no --check-report given, blocking_check is simply unchecked, not zero-and-clean",
           reconcile.blocking_report(None)["checked"] is False)
 
+    # ---- common.atlas_status_key: an issue with no statusKey, only a statusId ----------
+    # A real tracker row has no statusKey when its status is not in atlas.statuses.
+    try:
+        known = common.atlas_status_key({"key": "TB-930", "statusId": "e_fake_status_done"})
+        unknown = common.atlas_status_key({"key": "TB-931", "statusId": "e_fake_status_backlog"})
+    except NameError as exc:
+        known = unknown = f"NameError: {exc}"
+    check("an issue with only a statusId in atlas.statuses maps back to its plain key",
+          known == "done")
+    check("an issue with a statusId not in atlas.statuses reports unknown:<id>, not a crash",
+          unknown == "unknown:e_fake_status_backlog")
+
     print()
     if FAILS:
         print(f"{len(FAILS)} FAILED: {FAILS}")

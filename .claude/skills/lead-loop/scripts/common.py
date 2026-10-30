@@ -94,13 +94,19 @@ slices_in_module = fix_group_common.slices_in_module
 _LAZY = {"ATLAS_TEAM_ID", "ATLAS_STATUS", "ATLAS_BOOK_ID_FIELD"}
 
 
+def status_key_of_id():
+    """Atlas statusId -> the plain status key this skill reports with ("done", "dev-todo", ...),
+    built from fix-group's own ATLAS_STATUS map, so lead-loop keeps no second copy of the ids.
+    A function, not a bare global: module `__getattr__` serves `common.X` from outside, never
+    a bare name read inside this file."""
+    return {v: k for k, v in fix_group_common.ATLAS_STATUS.items()}
+
+
 def __getattr__(name):  # module-level, read when first used (PEP 562)
     if name in _LAZY:
         return getattr(fix_group_common, name)
     if name == "STATUS_KEY_OF_ID":
-        # Atlas statusId -> the plain status key this skill reports with ("done", "dev-todo", ...),
-        # built from fix-group's own ATLAS_STATUS map, so lead-loop keeps no second copy of the ids.
-        return {v: k for k, v in fix_group_common.ATLAS_STATUS.items()}
+        return status_key_of_id()
     raise AttributeError("module %r has no attribute %r" % (__name__, name))
 
 
@@ -146,14 +152,14 @@ def atlas_status_key(issue):
     """The plain status key for an issue read from a fetch_issues JSON file.
 
     Accepts either `statusKey` (what slices_for.py / fix-group assume once the real tool
-    returns it) or `statusId` (the raw id, mapped back through STATUS_KEY_OF_ID), so a lead-
+    returns it) or `statusId` (the raw id, mapped back through status_key_of_id()), so a lead-
     loop fixture or a real Atlas read can use either shape without a second script to adapt
     it.
     """
     if issue.get("statusKey"):
         return issue["statusKey"]
     sid = issue.get("statusId")
-    return STATUS_KEY_OF_ID.get(sid, f"unknown:{sid}")
+    return status_key_of_id().get(sid, f"unknown:{sid}")
 
 
 def atlas_book_id(issue):
