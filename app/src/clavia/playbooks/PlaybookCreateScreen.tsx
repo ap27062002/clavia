@@ -1,35 +1,50 @@
-// Build with AI: a new conversation with the Clavia agent, there to write a playbook.
-// The list's New Playbook menu opens it at /playbooks/new, the way the enterprise chat's
-// New Playbook opens a fresh chat headed "Create a new Playbook".
-//
-// The page is the heading and the copilot, nothing else. What the agent builds, and where
-// it saves it, is the agent's: `runtimeContext.intent` tells it why this chat was opened.
-import { lazy, Suspense } from 'react'
-import { Link } from 'react-router-dom'
+// Build with AI: the prototype's Create New Playbook page (playbooks.js pbCreatePage) — the
+// quill, the heading and the ask box under a way back to the list. Sending the brief hands
+// it to the Clavia agent and the page becomes that conversation, as New Playbook does in
+// the enterprise chat.
+import { lazy, Suspense, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ClaviaQuill } from '@/clavia/Quill'
+import Composer from '@/clavia/chat/Composer'
 
-// Lazy for the same reason as /assistant: `<Copilot>` is large.
-const ClaviaCopilot = lazy(() => import('@/clavia/assistant/ClaviaCopilot'))
+// Lazy: `<Copilot>` is large, and nothing needs it until a brief is sent.
+const PlaybookCreateChat = lazy(() => import('@/clavia/playbooks/PlaybookCreateChat'))
+
+const CHEV = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 3.5L5.5 8l4.5 4.5" />
+  </svg>
+)
 
 export default function PlaybookCreateScreen() {
+  const navigate = useNavigate()
+  const [brief, setBrief] = useState<string | null>(null)
+
+  if (brief)
+    return (
+      <Suspense fallback={<div className="h-full" />}>
+        <PlaybookCreateChat brief={brief} />
+      </Suspense>
+    )
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="px-6 pt-5">
-        <Link className="mx-link" to="/playbooks">
-          ← Playbooks
-        </Link>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="display">Create a new Playbook</h1>
-          <p className="muted">Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews.</p>
-        </div>
+    <div className="home pb-create">
+      <button className="pb-create-back" type="button" onClick={() => navigate('/playbooks')}>
+        <span className="pb-create-back-ar">{CHEV}</span>
+        Playbooks
+      </button>
+      <div className="home-head">
+        <ClaviaQuill tone="paper" className="home-glyph" state="greet" then="idle" />
+        <h1 className="display">Create New Playbook</h1>
       </div>
-      <div className="min-h-0 flex-1">
-        <Suspense fallback={<div className="h-full" />}>
-          <ClaviaCopilot
-            placeholder="Define what kind of playbook you want…"
-            runtimeContext={{ intent: 'create_playbook' }}
-            chatSource="playbook_new"
-          />
-        </Suspense>
+      <div className="askwrap">
+        <Composer
+          noModel
+          className="pb-create-ask"
+          ariaLabel="Describe the playbook"
+          placeholder="Describe what the playbook should cover, or add relevant files"
+          onSend={(text) => setBrief(text)}
+        />
       </div>
     </div>
   )

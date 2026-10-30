@@ -58,7 +58,7 @@ const Column = ({ children }: { children: ReactNode }) => (
  * is the sign it has, so the question goes once, after that — never on a timer that could
  * send it twice.
  */
-function AskOnce({
+export function AskOnce({
   question,
   host,
   onStarted,
@@ -109,7 +109,7 @@ function AskOnce({
  * slot of OUR own appended to it — never a change to the copilot's own nodes, which its
  * React owns — and the quill is portalled into that slot. The letter is hidden in CSS.
  */
-function ClaviaAvatars({ root }: { root: RefObject<HTMLDivElement | null> }) {
+export function ClaviaAvatars({ root }: { root: RefObject<HTMLDivElement | null> }) {
   const [slots, setSlots] = useState<HTMLElement[]>([])
   useEffect(() => {
     const el = root.current

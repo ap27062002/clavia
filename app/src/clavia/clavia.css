@@ -5235,3 +5235,17 @@ body[data-bare] .br-pane { display: none; }
    comment is being written about. */
 ::highlight(rqp-wc) { background: #FBEBC7; }
 ::highlight(rqp-draft) { background: #FBEBC7; }
+/* Build with AI (playbooks.css .pb-create): the New Chat page with a way back to the list */
+.pb-create { position: relative; }
+.pb-create-back {
+  position: absolute; top: 18px; left: 22px;
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+  font: inherit; font-size: 13px; color: var(--text-soft);
+  padding: 5px 9px 5px 5px; border-radius: 7px;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.pb-create-back:hover { background: var(--tint); color: var(--text); }
+.pb-create-back-ar svg { width: 14px; height: 14px; display: block; }
+/* no model picker here to push it, so the send button takes the far end itself */
+.pb-create .askbar .send { margin-left: auto; }
