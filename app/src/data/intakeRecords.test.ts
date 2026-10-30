@@ -487,6 +487,20 @@ describe('documentVersionsOf', () => {
     expect(v.content).toBe('Mutual NDA\n\n1.1 Terms')
   })
 
+  it('takes the markdown marks off the stored text', () => {
+    const [v] = documentVersionsOf(
+      [
+        {
+          id: 'doc-1',
+          document_key: 'doc-1',
+          versions: [{ n: 1, text: '# Mutual NDA\n\n## Purpose\n\n**Lumen Inc.** and *Acme*\n\n- public\n- known' }],
+        },
+      ],
+      index,
+    )
+    expect(v.content).toBe('Mutual NDA\n\nPurpose\n\nLumen Inc. and Acme\n\n• public\n• known')
+  })
+
   it('leaves the text empty for a version whose text lives in its doc', () => {
     const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }], index)
     expect(v.content).toBeUndefined()

@@ -1158,6 +1158,21 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
   }
 }
 
+// The automation keeps a version's text as the markdown its file was read into; the pane
+// draws plain paragraphs, so the heading, emphasis and list marks are taken off here.
+export function markdownAsPlainText(md: string): string {
+  return md
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^\s{0,3}#{1,6}\s+/, '')
+        .replace(/^\s*[-*+]\s+/, '• ')
+        .replace(/(\*\*|__)(.+?)\1/g, '$2')
+        .replace(/(^|[^\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)/g, '$1$2'),
+    )
+    .join('\n')
+}
+
 /** Every version of the given documents, from each document's own `versions` list. */
 export function documentVersionsOf(
   docs: RequestDocumentRow[],
@@ -1181,7 +1196,7 @@ export function documentVersionsOf(
           note: v.note,
           file_name: v.file?.name,
           file_url: v.file?.url,
-          content: typeof v.text === 'string' ? v.text : undefined,
+          content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
         } satisfies DocumentVersionRow
       })
