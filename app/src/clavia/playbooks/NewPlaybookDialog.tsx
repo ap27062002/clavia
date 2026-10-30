@@ -1,5 +1,14 @@
-// New Playbook: the three ways in, each of which now writes a real
-// OBJ_lb_playbook row and opens it.
+// New Playbook: the three ways in.
+//
+// ONLY "Build manually" IS BUILT. The other two describe a composer page the prototype has
+// (`pbCreatePage`: an attach menu, six connected sources, web and deep-research toggles, a
+// live progress line) and this app has not ported. Until it is, they say so.
+//
+// They used to call `makeBlank` as well — every row in the menu produced the same empty
+// playbook, with no error and nothing to tell you the thing you asked for had not happened.
+// A person picking "Build with AI" got a blank page and no reason, which reads as the
+// feature being broken rather than absent. Saying "not yet" is worse product and better
+// information.
 //
 // `owner` is REQUIRED on the object and is a lookup, so it has to be a member key
 // that exists. The skill's rule holds: only ever write an id that came back from
@@ -78,13 +87,13 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
       key: 'ai',
       icon: <ClaviaQuill tone="paper" className="pb-way-quill" />,
       name: 'Build with AI',
-      desc: 'Describe the kind of agreement, and Clavia drafts starting positions and fallbacks.',
+      desc: 'Not available yet. Clavia will draft starting positions and fallbacks from a description.',
     },
     {
       key: 'template',
       icon: <NavIcon name="templates" className="ico" />,
       name: 'Choose from template',
-      desc: 'Start from one of Clavia’s own playbooks and adjust it.',
+      desc: 'Not available yet. Start from one of Clavia’s own playbooks and adjust it.',
     },
     {
       key: 'blank',
@@ -94,7 +103,21 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
     },
   ]
 
+  /**
+   * ROUTE BY THE KEY. `WaysMenu` hands back the key of the row picked; ignoring it is what
+   * made all three rows do the same thing.
+   */
+  const pick = (key: string) => {
+    if (key === 'blank') return void makeBlank()
+    toast(
+      key === 'ai'
+        ? 'Building a playbook with Clavia is not available yet. Build manually to start one now.'
+        : 'Starting from another playbook is not available yet. Build manually to start one now.',
+    )
+    onClose()
+  }
+
   // stays mounted while the menu is shut, so a create still running finishes here
   if (!anchor) return null
-  return <WaysMenu anchor={anchor} onClose={onClose} ways={ways} onPick={() => void makeBlank()} />
+  return <WaysMenu anchor={anchor} onClose={onClose} ways={ways} onPick={pick} />
 }

@@ -25,6 +25,7 @@ import {
   toggleFollower,
   useRefresh,
   useUpdateRequestField,
+  type DetailEdit,
   type MemberIndex,
   type RequestRow,
 } from '@/data'
@@ -288,6 +289,143 @@ export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }
     >
       {on ? 'Following' : 'Follow'}
     </button>
+  )
+}
+
+/**
+ * Change one field on a request and say so (LB-125).
+ *
+ * Every write goes through `Legal Intake | Update Field`, which writes the change AND its
+ * Activity line — so this is never a bare field write, and the thread always records who
+ * changed what. Its refusals arrive as a successful HTTP call, so the wrapper throws and the
+ * automation's own words are what the person reads.
+ *
+ * It takes a `DetailEdit` rather than loose arguments so the value and the sentence cannot
+ * drift apart — the builders in the data layer are where the type and code mistakes live.
+ */
+export function useEditField() {
+  const { updateField, isPending } = useUpdateRequestField()
+  const refresh = useRefresh()
+
+  const set = async (r: RequestRow, edit: DetailEdit) => {
+    try {
+      await updateField({ id: r.id, field: edit.field, value: edit.value })
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
+      toast.success(edit.said)
+      return true
+    } catch (failure) {
+      toast.error(failureMessage(failure, `${r.request_key} could not be changed.`))
+      return false
+    }
+  }
+
+  return { set, isPending }
+}
+
+/** A tick for the choice in force, matching the status menu's own marker. */
+const PICKED = (
+  <span className="mx-st-mi">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.5 8.5l3 3 6-6.5" />
+    </svg>
+  </span>
+)
+
+/**
+ * A value you can change, drawn exactly as the status and assignee controls are: the same
+ * `mx-st-btn` pill, the same `WaysMenu` beneath it, the same `useMenuAnchor`.
+ *
+ * Deliberately NOT a new menu component. The app carried two menu systems for a while and
+ * LB-116 spent a PR removing the generic one; adding a third here, however small, undoes it.
+ *
+ * A field with nothing in it shows `placeholder` rather than a dash, because a dash reads as
+ * "there is nothing here" while this control means "nothing here YET, and you can set it".
+ */
+export function FieldPicker({
+  value,
+  options,
+  onPick,
+  onClear,
+  placeholder = 'Set',
+  disabled,
+}: {
+  value?: string
+  options: { code: string; label: string }[]
+  onPick: (code: string) => void
+  onClear?: () => void
+  placeholder?: string
+  disabled?: boolean
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  const current = options.find((o) => o.code === value)
+  // A null byte cannot occur in a stored code, so this can never collide with a real one.
+  const CLEAR = '\u0000clear'
+  return (
+    <>
+      <button className="pb-st mx-st mx-st-btn" type="button" aria-haspopup="menu" disabled={disabled} onClick={toggle}>
+        {current ? current.label : <span className="rqv-none">{placeholder}</span>}
+        <span className="rqp-stage-chev">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 6.5 8 10l3.5-3.5" />
+          </svg>
+        </span>
+      </button>
+      {anchor && (
+        <WaysMenu
+          small
+          anchor={anchor}
+          onClose={close}
+          ways={[
+            ...options.map((o) => ({
+              key: o.code,
+              name: o.label,
+              on: o.code === value,
+              icon: o.code === value ? PICKED : <span className="mx-st-mi" />,
+            })),
+            ...(onClear && current ? [{ key: CLEAR, name: 'Clear', icon: <span className="mx-st-mi" /> }] : []),
+          ]}
+          onPick={(k) => (k === CLEAR ? onClear?.() : onPick(k))}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * The due date, as a date you can change.
+ *
+ * A NATIVE DATE INPUT, not a hand-built calendar: keyboard- and screen-reader-usable for
+ * free, it speaks the viewer's own date format, and a bespoke one would be a second date
+ * control to maintain for no gain.
+ *
+ * THE TIME OF DAY IS 17:00 LOCAL, an approximation worth knowing about. The routing
+ * automation lands its dates on the workspace cutoff — `legal_intake_settings` puts that at
+ * 17:00 `Asia/Kolkata` while the written rule says 17:00 London (LB-112, open). Until that is
+ * settled a hand-set date uses the viewer's own 17:00, so it may sit a few hours from an
+ * automation-set one.
+ */
+export function DueField({ due, onPick, disabled }: { due?: number; onPick: (ms: number) => void; disabled?: boolean }) {
+  // `toISOString` is UTC, which can be the wrong DAY either side of it, so the value is
+  // built from the local parts instead.
+  const asInput = (epoch?: number) => {
+    if (typeof epoch !== 'number' || !Number.isFinite(epoch)) return ''
+    const d = new Date(epoch)
+    const p = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+  }
+  return (
+    <input
+      className="mt-ask-in rqd-date"
+      type="date"
+      value={asInput(due)}
+      disabled={disabled}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => {
+        const [y, m, d] = e.target.value.split('-').map(Number)
+        if (!y || !m || !d) return
+        onPick(new Date(y, m - 1, d, 17, 0, 0, 0).getTime())
+      }}
+    />
   )
 }
 

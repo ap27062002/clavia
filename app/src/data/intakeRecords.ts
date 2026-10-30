@@ -97,7 +97,20 @@ export interface LegalRequestRow {
   counterpartyName?: string
   governingLaw?: string
   proposedIn?: string
-  deal?: { name?: string; value?: number; currency?: string; stage?: string }
+  deal?: {
+    name?: string
+    value?: number
+    currency?: string
+    stage?: string
+    /** epoch ms */
+    expectedClose?: number
+    /** a platform USER id */
+    ownerUserId?: string
+    crmId?: string
+  }
+  /** the counterparty's own person — `contact` on the object, singular */
+  contact?: { name?: string; role?: string; email?: string; crmId?: string }
+  playbookId?: string
   dealName?: string
   paper?: string
   templateIds?: string[]
@@ -242,7 +255,28 @@ export interface RequestRow {
     registration_no?: string
     registered_office?: string
   }
-  deal_info?: { name?: string; value_text?: string }
+  /**
+   * The deal, as the store holds it. `stage`, `expected_close` and `owner` come straight off
+   * `legal_request.deal` and were never adapted through before — the Details tab showed a
+   * name and a value while the row carried five facts.
+   */
+  deal_info?: {
+    name?: string
+    value_text?: string
+    stage?: string
+    /** epoch ms */
+    expected_close?: number
+    /** a platform USER id — `deal.ownerUserId` */
+    owner_user_id?: string
+  }
+  /** `proposedIn`: our_template | our_draft | their_paper | their_redline */
+  proposed_in?: string
+  /** `contact` — the counterparty's person, not ours */
+  contact?: { name?: string; role?: string; email?: string }
+  /** the templates the request started from */
+  template_ids?: string[]
+  /** the playbook a review of this request runs against */
+  playbook_id?: string
   /** platform USER ids */
   followers?: string[]
   /**
@@ -481,6 +515,15 @@ export const SOURCE_LABEL = {
 export const PAPER_LABEL = {
   ours: 'Our paper',
   theirs: 'Their paper',
+} as const satisfies Record<string, string>
+
+/** `legal_request.proposedIn` — whose paper the request starts from, in more detail than
+ *  `paper` says. The object declares exactly these four. */
+export const PROPOSED_IN_LABEL = {
+  our_template: 'Our template',
+  our_draft: 'Our draft',
+  their_paper: 'Their paper',
+  their_redline: 'Their redline',
 } as const satisfies Record<string, string>
 
 export const WAITING_ON_LABEL = {
@@ -884,6 +927,63 @@ export function maySeeRequesterView(
   return (request.deal_team ?? []).some((p) => is(p?.user_id, p?.email))
 }
 
+/**
+ * What one Details edit sends, and what the screen says when it lands (LB-125).
+ *
+ * PURE AND SEPARATE FROM THE CONTROL, because this is where an edit goes wrong and none of
+ * the ways are visible on screen:
+ *
+ *   * the WRONG TYPE. `urgent` is a boolean and `due` an integer. `String(true)` typechecks,
+ *     reaches the field as text, and fails inside the run — a 500 that builds green.
+ *   * a LABEL WHERE A CODE BELONGS. The screen says `nda`; the object stores `NDA`.
+ *   * the WRONG FIELD NAME. `waitingOn`, not the `waiting_on` the row reads back through the
+ *     adapter.
+ *
+ * Returning the sentence beside the value keeps the two from drifting: a control cannot
+ * report "Marked urgent" while sending something else.
+ *
+ * The field name is spelt out rather than imported as `LegalField` — that type lives in
+ * ./intakeActions, which imports FROM this file, so reaching back for it would close a cycle.
+ */
+export type DetailEdit = {
+  field: 'type' | 'urgent' | 'waitingOn' | 'due'
+  value: unknown
+  said: string
+}
+
+export function typeEdit(code: string): DetailEdit {
+  // the LABEL the legal object stores, not our code
+  return {
+    field: 'type',
+    value: toLegalType(code) ?? code,
+    said: `Type is ${labelOf(REQUEST_TYPE_LABEL, code) || code}`,
+  }
+}
+
+export function urgentEdit(urgent: boolean): DetailEdit {
+  // a BOOLEAN, never String(b)
+  return {
+    field: 'urgent',
+    value: urgent,
+    said: urgent ? 'Marked urgent' : 'Back to normal priority',
+  }
+}
+
+export function waitingOnEdit(code: string): DetailEdit {
+  return {
+    field: 'waitingOn',
+    value: code,
+    said: code
+      ? `Waiting on ${labelOf(WAITING_ON_LABEL, code) || code}`
+      : 'No longer waiting on anyone',
+  }
+}
+
+export function dueEdit(epochMs: number): DetailEdit {
+  // an INTEGER on the automation side
+  return { field: 'due', value: epochMs, said: 'Due date set' }
+}
+
 // ─── The adapter ─────────────────────────────────────────────────────────────
 
 const valueText = (deal: LegalRequestRow['deal']) => {
@@ -973,7 +1073,20 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
             registered_office: cp?.address,
           }
         : undefined,
-    deal_info: dealName || row.deal ? { name: dealName, value_text: valueText(row.deal) } : undefined,
+    deal_info:
+      dealName || row.deal
+        ? {
+            name: dealName,
+            value_text: valueText(row.deal),
+            stage: row.deal?.stage,
+            expected_close: row.deal?.expectedClose,
+            owner_user_id: row.deal?.ownerUserId,
+          }
+        : undefined,
+    proposed_in: row.proposedIn,
+    contact: row.contact,
+    template_ids: row.templateIds,
+    playbook_id: row.playbookId,
     followers: row.followers,
     // Every field the store holds, kept as the store holds it — see `deal_team`'s note.
     // A row with neither a name nor a user id is nothing a screen can draw or act on, so it
