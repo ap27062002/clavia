@@ -1939,6 +1939,8 @@ input.pbv-sec-t { field-sizing: content; width: auto; min-width: 4ch; max-width:
 .pbv-sel mark, .pbv-sel mark.is-cur { background: transparent; box-shadow: none; }
 .pbv-sel.is-held mark { background: #CFE0FC; box-shadow: 0 0 0 1px #CFE0FC; border-radius: 2px; }
 .pbv-ask-pop { max-width: none; padding: 4px; border-radius: 999px; }
+/* the list, and a version that reads only, are marked by the browser's own highlight */
+::highlight(pbv-find) { background-color: #FFE680; color: inherit; }
 .pbv-cls.is-searching .pbv-sec.is-folded { margin-bottom: 38px; }
 .pbv-cl-head { position: relative; display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0 0 0 8px; }
 .pbv-cl-n { flex: none; min-width: 22px; font-size: 13px; font-weight: 500; color: var(--text-soft); font-variant-numeric: tabular-nums; }
