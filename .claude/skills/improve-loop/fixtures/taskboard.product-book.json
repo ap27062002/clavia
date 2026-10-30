@@ -4,6 +4,6 @@
   "atlas": { "ticket_prefix": "TB" },
   "improve": {
     "repo": "acme/taskboard",
-    "tool_repos": { "acme/nebula-plugin": ["nebula", "unifyapps", "unify-apps"] }
+    "tool_repos": { "acme/nebula-plugin": ["nebula", "unifyapps", "unify-apps"], "acme/export-tool": ["export-tool"] }
   }
 }

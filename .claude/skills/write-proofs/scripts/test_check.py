@@ -40,8 +40,8 @@ def run_lock(slice_dir, book, *extra):
     return p.returncode, p.stdout + p.stderr
 
 
-def failing(slice_dir, book, before_lock=False, lock_base=None):
-    res = check.run(slice_dir, book, before_lock=before_lock, lock_base=lock_base)
+def failing(slice_dir, book, before=None, lock_base=None):
+    res = check.run(slice_dir, book, before=before, lock_base=lock_base)
     return {k: r["items"] for k, r in res.items() if r["blocking"] and r["items"]}
 
 
@@ -127,7 +127,7 @@ plants = [
      lambda s: edit(os.path.join(s, PF), "| lesson.delete~enrolment.s.mid-course | none | part-way |",
                     "| none | none | part-way |")),
     ("a proof has no expected result you can see", "P06",
-     lambda s: edit(os.path.join(s, PF), 'screen: the lesson list no longer shows "Spare"; stored: the lesson table has 0 rows '
+     lambda s: edit(os.path.join(s, PF), 'screen: back on the lesson list, it no longer shows "Spare"; stored: the lesson table has 0 rows '
                     'with id L7; fail if:', "api: the lesson is handled correctly; fail if:")),
     ("a part-way proof seeds nobody in the state", "P09",
      lambda s: edit(os.path.join(s, PF), "| part-way | enrolment.s.mid-course | none | actor.admin | no |",
@@ -142,13 +142,18 @@ plants = [
     ("the proof writer is named as a builder", "P16",
      lambda s: open(os.path.join(s, "nebula-brief.md"), "w").write("## automation-agent\nBuilt by proof-writer-1.\n")),
     ("an actor the book does not have", "P08",
-     lambda s: edit(os.path.join(s, PF), "| rule | none | none | actor.admin |", "| rule | none | none | actor.teacher |")),
+     lambda s: edit(os.path.join(s, PF), "| rule, read-back | none | none | actor.admin |", "| rule, read-back | none | none | actor.teacher |")),
     ("a proof of an old rule says kind new", "P02",
      lambda s: edit(os.path.join(s, PF), "| progress-event.r.keeps-title | ripple |", "| progress-event.r.keeps-title | new |")),
     # run.md (second run): P11 read only the first JSON path of a link stored in two places
     ("a link stored at two JSON paths has a proof for only the first", "P11", second_json_path),
     ("the proof writer is also one of the reviewers", "P16",
      lambda s: edit(os.path.join(s, PF), "reviewed_by: proof-reviewer-1", "reviewed_by: proof-reviewer-1, proof-writer-1")),
+    # #53: a write checked only where it was made; nothing reads it again from the next place that shows it
+    ("a proof of a write rule is not tagged read-back", "P17",
+     lambda s: edit(os.path.join(s, PF), "| none | none | rule, read-back |", "| none | none | rule |")),
+    ("a read-back proof has no screen: part", "P17",
+     lambda s: edit(os.path.join(s, PF), 'screen: back on the lesson list, it no longer shows "Spare"; ', "")),
     ("the rule column is not a rule id", "P04",
      lambda s: edit(os.path.join(s, PF), "| lesson.delete.r.removes-lesson | new | screen, stored |",
                     "| lesson.delete | new | screen, stored |")),
@@ -156,7 +161,7 @@ plants = [
 for name, want, plant in plants:
     root, s, b = fresh()
     plant(s)
-    expect(name, failing(s, b, before_lock=True), want)
+    expect(name, failing(s, b, before="review"), want)
     code, out = run_lock(s, b, "--by", "proof-writer-1")
     if code == 0:
         fails.append(name + " (lock)")
@@ -231,12 +236,12 @@ expect("the book row does not name the lock hash", failing(s, b), "P15")
 
 root, s, b = locked_fixture()
 edit(os.path.join(s, PF), "| yes | after-write-back |", "| yes | yes |")
-expect("book: yes for a proof whose rule is not in the book yet", failing(s, b, before_lock=False), "P15")
+expect("book: yes for a proof whose rule is not in the book yet", failing(s, b), "P15")
 
 # P15 runs before the lock too, so the writer sees it before lock.py
 root, s, b = fresh()
 edit(os.path.join(s, PF), "| yes | after-write-back |", "| yes | yes |")
-expect("book: yes for a rule not in the book, seen before the lock", failing(s, b, before_lock=True), "P15")
+expect("book: yes for a rule not in the book, seen before the lock", failing(s, b, before="review"), "P15")
 
 # lock.py sets status: locked; a locked file that still says draft fails P13
 root, s, b = locked_fixture()
@@ -265,7 +270,7 @@ expect("an open finding with an empty cell", failing(s, b), "P01")
 # an older proofs.md with no section 6: the check says so; lock.py adds it
 root, s, b = fresh()
 edit(os.path.join(s, PF), "\n## 6. Open findings\nNone: no open review findings.\n", "\n")
-expect("proofs.md has no '6. Open findings'", failing(s, b, before_lock=True), "P01")
+expect("proofs.md has no '6. Open findings'", failing(s, b, before="review"), "P01")
 code, out = run_lock(s, b, "--by", "proof-writer-1")
 if code == 0 and "## 6. Open findings" in open(os.path.join(s, PF)).read():
     print("ok    lock.py adds a missing '6. Open findings' with a None line")
@@ -274,16 +279,55 @@ else:
     print(f"FAIL  lock.py did not add section 6 (exit {code}):\n{out}")
 
 # ---------------------------------------------------------------- 3a. reviewed_by (run.md, second run)
-# before any review, the writer's --before-lock run must pass with reviewed_by still empty
+# before any review, the writer's --before-review run must pass with reviewed_by still empty
 root, s, b = fresh()
 edit(os.path.join(s, PF), "reviewed_by: proof-reviewer-1", "reviewed_by: <fresh proof reviewer agent name>")
-got = failing(s, b, before_lock=True)
+got = failing(s, b, before="review")
 if got.get("P01"):
     fails.append("empty reviewed_by before review")
-    print(f"FAIL  an empty reviewed_by before any review must pass P01 with --before-lock: {got['P01']}")
+    print(f"FAIL  an empty reviewed_by before any review must pass P01 with --before-review: {got['P01']}")
 else:
-    print("ok    an empty reviewed_by before any review passes P01 with --before-lock")
+    print("ok    an empty reviewed_by before any review passes P01 with --before-review")
 expect("reviewed_by still empty at the lock", failing(s, b), "P01")
+
+# #10 planted: lock.py runs before any review. It must refuse and write no lock row.
+def lock_rows(slice_dir):
+    return [ln for ln in open(os.path.join(slice_dir, PF)).read().split("## 2. Lock", 1)[1].split("## 3.", 1)[0]
+            .splitlines() if ln.startswith("| proof.")]
+
+
+root, s, b = fresh()
+edit(os.path.join(s, PF), "reviewed_by: proof-reviewer-1", "reviewed_by: <fresh proof reviewer agent name>")
+os.remove(os.path.join(s, "proof-review.md"))
+code, out = run_lock(s, b, "--by", "proof-writer-1")
+if code and not lock_rows(s):
+    print("ok    planted: lock.py refuses with no reviewer and no review file, and writes no lock row")
+else:
+    fails.append("lock before review")
+    print(f"FAIL  lock.py locked with no reviewer and no review file (exit {code}, rows {len(lock_rows(s))}):\n{out}")
+
+# a reviewer is named, but wrote no review file: still refused
+root, s, b = fresh()
+os.remove(os.path.join(s, "proof-review.md"))
+code, out = run_lock(s, b, "--by", "proof-writer-1")
+if code and not lock_rows(s):
+    print("ok    planted: lock.py refuses when a named reviewer wrote no proof-review file")
+else:
+    fails.append("lock with no review file")
+    print(f"FAIL  lock.py locked with no review file (exit {code}, rows {len(lock_rows(s))}):\n{out}")
+expect("a named reviewer with no review file, after the lock", failing(s, b), "P01")
+
+# the writer's --before-review run still passes before any reviewer exists
+root, s, b = fresh()
+edit(os.path.join(s, PF), "reviewed_by: proof-reviewer-1", "reviewed_by: <fresh proof reviewer agent name>")
+os.remove(os.path.join(s, "proof-review.md"))
+got = failing(s, b, before="review")
+if got:
+    fails.append("writer before review")
+    print(f"FAIL  the writer's --before-review run must pass before any review: {got}")
+else:
+    print("ok    the writer's --before-review run passes before any reviewer exists")
+expect("--before-lock still checks the reviewer", failing(s, b, before="lock"), "P01")
 
 # two review rounds: reviewed_by lists both names; a round file by someone not listed fails
 root, s, b = locked_fixture()
@@ -302,7 +346,7 @@ else:
 root, s, b = fresh()
 second_json_path(s)
 edit(os.path.join(s, PF), "| rules[].lesson_id |", "| rules[].lesson_id, unlock.lesson_ids[] |")
-got = failing(s, b, before_lock=True)
+got = failing(s, b, before="review")
 if got.get("P11"):
     fails.append("two json paths")
     print(f"FAIL  a proof naming both JSON paths must pass P11: {got['P11']}")
@@ -315,7 +359,7 @@ root, s, b = fresh()
 edit(os.path.join(s, "hard-parts.md"), HP_LINE, HP_LINE + HP_MORE)
 edit(os.path.join(s, PF), "| lesson.delete.k.same-time | none | other-case, part-way |",
      "| lesson.delete.k.same-time, hp.move-keeps-quiz | none | other-case, part-way |")
-got = failing(s, b, before_lock=True)
+got = failing(s, b, before="review")
 if "P04" in got or "P03" in got:
     fails.append("hp ids in rows")
     print(f"FAIL  a proof naming a kept hard part in rows must pass P03 and P04: {got.get('P04') or got.get('P03')}")

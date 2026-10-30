@@ -5,9 +5,11 @@ Run:  python3 check.py <slice-dir> --book <book-dir>
           [--decisions-dir <dir>]    decision files not yet in the book (worked examples, dry runs)
           [--lock-base <file>]       an older copy of this proofs.md; its lock rows must still be there
                                      (default: the copy at git HEAD, when proofs.md is in git)
-          [--before-lock]            skip the lock checks P13 and P14, and the book-row part of P15
-                                     (lock.py uses this before it locks). P15's "book: yes or after-write-back"
-                                     part runs always, so the writer sees it before the lock.
+          [--before-review]          the writer and the reviewer, before any review: skips the reviewer
+                                     part of P01 and everything --before-lock skips
+          [--before-lock]            lock.py, after the review: skips the lock checks P13 and P14, and the
+                                     book-row part of P15. The reviewer part of P01 still runs.
+                                     P15's "book: yes or after-write-back" part runs always.
 
 Prints one line per check: <ID> <block|report> <count> <first 5 failing items>.
 Exit code 1 if any blocking count is above 0.
@@ -23,12 +25,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (BOOK, BOOK_HEADER, CHANGED_HEADER, COVERS, DEC_ID, FAILS_TODAY, KINDS, LOCK_HEADER,  # noqa: E402
+from common import (BOOK, BOOK_HEADER, CHANGED_HEADER, CORE_VERBS, COVERS, DEC_ID, FAILS_TODAY, KINDS, LOCK_HEADER,  # noqa: E402
                     NO_PROOF_HEADER, OPEN_HEADER, OPEN_SECTION, ORACLES, PROOF_HEADER, PROOF_ID, SECTIONS, SEEN, VAGUE, WAITING_EXTRA,
                     as_list, json_paths_of, lock_check, md, none_line, parse, parts, prove, q_ids, read,
                     read_cases, read_change, read_decision_dir, read_hard_parts, read_proofs, read_questions, shape)
 
 LOCK_CHECKS = ("P13", "P14")
+BEFORE = (None, "lock", "review")   # what has not happened yet; "review" comes before "lock"
 
 
 def git_base(path):
@@ -42,7 +45,11 @@ def git_base(path):
     return got.stdout if got.returncode == 0 else None
 
 
-def run(slice_dir, book, book_proofs=None, decisions_dir=None, lock_base=None, before_lock=False):
+def run(slice_dir, book, book_proofs=None, decisions_dir=None, lock_base=None, before=None):
+    if before not in BEFORE:
+        raise ValueError(f"before is one of {BEFORE}, not {before!r}")
+    before_review = before == "review"
+    before_lock = before is not None
     out = {}
 
     def add(cid, name, items, blocking=True):
@@ -106,19 +113,24 @@ def run(slice_dir, book, book_proofs=None, decisions_dir=None, lock_base=None, b
             covered.setdefault(rid, []).append(pid)
 
     # ---- P01 front matter and sections
-    # reviewed_by is a list, one name per review round ('a, b'). Before the lock it may still be empty or the
-    # template's '<...>': the writer runs --before-lock before any reviewer exists (run.md, second run).
+    # reviewed_by is a list, one name per review round ('a, b'), and each round leaves a proof-review file.
+    # Only the writer's and reviewer's --before-review runs come before any reviewer exists.
     reviewers = [x for x in as_list(fm.get("reviewed_by", "")) if not x.startswith("<")]
     p01 = [f"front matter has no {k}" for k in ("id", "kind", "slice", "written_by", "status")
            if not fm.get(k, "").strip()]
-    if not reviewers and not before_lock:
-        p01.append("front matter has no reviewed_by (a name per review round, 'a, b')")
-    if not before_lock:
+    if not before_review:
+        if not reviewers:
+            p01.append("front matter has no reviewed_by (a name per review round, 'a, b')")
+        wrote = {}
         for rf in sorted(os.listdir(slice_dir)):
             if re.fullmatch(r"proof-review(?:-round-\d+)?\.md", rf):
                 who = md.front_matter(read(os.path.join(slice_dir, rf))).get("reviewed_by", "").strip()
+                wrote[who] = rf
                 if who and not who.startswith("<") and who not in reviewers:
                     p01.append(f"{rf} was written by {who}, who is not in reviewed_by")
+        for who in reviewers:
+            if who not in wrote:
+                p01.append(f"{who} is in reviewed_by, but no proof-review*.md names {who} as its reviewed_by")
     if fm.get("kind", "").strip() not in ("", "proofs"):
         p01.append(f"kind is {fm.get('kind')}, not proofs")
     for s in SECTIONS:
@@ -390,6 +402,22 @@ def run(slice_dir, book, book_proofs=None, decisions_dir=None, lock_base=None, b
         "proof has a book row naming the lock hash",
         p15)
 
+    # ---- P17 a write is read again from the next place that shows it
+    p17 = []
+    for pid, r in proofs.items():
+        rule = r.get("rule", "").strip()
+        act = B["actions"].get(rule.split(".r.", 1)[0], {}) if ".r." in rule else {}
+        writes = act.get("verb") in CORE_VERBS or (act.get("verb") == "domain" and act.get("writes_fields"))
+        covers = as_list(r.get("covers"))
+        if not writes or "refusal" in covers:
+            continue
+        if "read-back" not in covers:
+            p17.append(f"{pid}: proves {rule}, a rule of a write, but is not tagged read-back")
+        elif not any(x.startswith("screen:") for x in parts(r.get("expected"))):
+            p17.append(f"{pid}: tagged read-back, but expected has no screen: part from the place that shows it again")
+    add("P17", "every proof of a write rule is tagged read-back and has a screen: part read after the person leaves "
+        "the page or reopens the record", p17)
+
     # ---- P16 the writer is not a builder
     p16 = []
     w = fm.get("written_by", "").strip()
@@ -434,14 +462,16 @@ def main():
     ap.add_argument("--book-proofs")
     ap.add_argument("--decisions-dir")
     ap.add_argument("--lock-base")
-    ap.add_argument("--before-lock", action="store_true")
+    when = ap.add_mutually_exclusive_group()
+    when.add_argument("--before-review", dest="before", action="store_const", const="review")
+    when.add_argument("--before-lock", dest="before", action="store_const", const="lock")
     a = ap.parse_args()
-    res = run(a.slice_dir, a.book, a.book_proofs, a.decisions_dir, a.lock_base, a.before_lock)
+    res = run(a.slice_dir, a.book, a.book_proofs, a.decisions_dir, a.lock_base, a.before)
     bad = 0
     for cid, r in res.items():
         kind = "block" if r["blocking"] else "report"
         if r.get("skipped"):
-            print(f"{cid} {kind} 0 skipped: --before-lock")
+            print(f"{cid} {kind} 0 skipped: --before-{a.before}")
             continue
         n = len(r["items"])
         rep = cid.startswith("R")

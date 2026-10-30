@@ -23,7 +23,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402  (write-prd)
 from ids import shape  # noqa: E402,F401  (write-prd)
-from parse import ids_in, parse  # noqa: E402,F401  (write-prd)
+from parse import CORE_VERBS, ids_in, parse  # noqa: E402,F401  (write-prd)
 
 # prove's common.py has the same file name as ours, so load it under another name
 _spec = importlib.util.spec_from_file_location("prove_common", os.path.join(PROVE_SCRIPTS, "common.py"))
@@ -49,7 +49,7 @@ KINDS = prove.KINDS                              # new, ripple
 ORACLES = prove.ORACLES                          # stored, screen, api, run
 SEEN = ("screen", "stored")                      # a person or a script sees these without trusting a reply
 COVERS = ["rule", "refusal", "ripple", "part-way", "history", "hidden-link", "screen-text", "other-case",
-          "hard-part"]
+          "hard-part", "read-back"]
 FAILS_TODAY = ["yes", "no", "unknown"]
 BOOK = ["yes", "after-write-back", "no"]
 # words that let a wrong build pass, because nobody can check them

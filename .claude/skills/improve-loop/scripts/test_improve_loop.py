@@ -103,6 +103,8 @@ def main():
           "as a closed table row",
           not any("already resolved by hand" in o for o in result["unstructured_open_lines"]))
 
+    test_one_row_shape()
+
     # ---- triage.py: two lines, one cause -> one group ---------------------------------
     evidence = {"rows": rows, "skipped": result["skipped"]}
     good_cause = {
@@ -188,6 +190,23 @@ def main():
     ok9, _ = triage.check_causes([dict(skill_cause, slug="skill-fix-here", repo="acme/taskboard")], by_id)
     check("a cause that names its repo keeps it, even with a skill area",
           len(ok9) == 1 and ok9[0]["repo"] == "acme/taskboard")
+
+    # ---- triage.py: a tool's fault goes to that tool's tracker, or is reported unroutable (#9) ----
+    export_fault = {"slug": "export-says-synced", "tool": "export-tool",
+                    "cause": "the export-tool sync says it worked with zero changes and leaves the export old",
+                    "fix_lives_in": "the export-tool sync step", "area": "tooling", "evidence_ids": ["todo.1"]}
+    ok10, problems10 = triage.check_causes([export_fault], by_id)
+    check("a cause that names its tool goes to the tracker improve.tool_repos lists for that tool",
+          len(ok10) == 1 and ok10[0]["repo"] == "acme/export-tool" and problems10 == [])
+    no_tracker = dict(export_fault, slug="encoder-drops-frames", tool="video-encoder",
+                      cause="the video-encoder reports success for a file it did not write")
+    ok11, problems11 = triage.check_causes([no_tracker], by_id)
+    check("PLANTED FAULT (#9) caught: a tool cause with no tracker is unroutable, never filed in our repo",
+          ok11 == [] and problems11 and problems11[0]["problem"] == "unroutable"
+          and "video-encoder" in " ".join(problems11[0]["detail"]))
+    ok12, problems12 = triage.check_causes([dict(export_fault, slug="tool-in-ours", repo="acme/taskboard")], by_id)
+    check("PLANTED FAULT (#9) caught: a tool cause pointed at our own repo is refused",
+          ok12 == [] and problems12 and problems12[0]["problem"] == "unroutable")
 
     # ---- dedupe.py: PLANTED FAULT 2, existing fingerprint -> comment, not create -----
     existing = [
@@ -288,6 +307,55 @@ def main():
         print(f"{len(FAILS)} FAILED: {FAILS}")
         sys.exit(1)
     print("all improve-loop tests passed")
+
+
+FOUR_COLUMNS = """
+## From line runs
+
+| skill | step | what | smallest fix |
+|---|---|---|---|
+| write-proofs | Step 2 | a Taskboard task create was checked only on the new task's page | read the project list again after leaving |
+"""
+
+
+def run_collect(work, *extra):
+    import subprocess
+    p = subprocess.run([sys.executable, os.path.join(HERE, "collect.py"), "--work", work,
+                        "--pilots", os.path.join(work, "no-pilots"), *extra], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def test_one_row_shape():
+    # PLANTED FAULT (#19): a run writes its lines in a 4-column table. They must be refused, not dropped.
+    work = fresh_work()
+    with open(os.path.join(work, "notes", "skills-todo.md"), "a", encoding="utf-8") as fh:
+        fh.write(FOUR_COLUMNS)
+    result = collect.collect(work, os.path.join(FIXTURES, "pilots"))
+    check("PLANTED FAULT (#19) caught: a table whose header is not the one row shape is in refused_tables",
+          any("skill | step | what | smallest fix" in t for t in result.get("refused_tables", [])))
+    code, out = run_collect(work)
+    check("PLANTED FAULT (#19) caught: collect.py exits 1 when it refuses a table", code == 1)
+
+    # PLANTED FAULT (#19): went-wrong.md says this run wrote todo.12, but the gather cannot find it
+    slice_dir = os.path.join(work, "slices", "slice.task-create")
+    os.makedirs(slice_dir)
+    with open(os.path.join(slice_dir, "went-wrong.md"), "w", encoding="utf-8") as fh:
+        fh.write("| skill | step | todo |\n|---|---|---|\n| write-proofs | Step 2 | todo.12 |\n")
+    result = collect.collect(work, os.path.join(FIXTURES, "pilots"), slice_dir=slice_dir)
+    check("PLANTED FAULT (#19) caught: a run whose own line the gather cannot find is in missing_own_lines",
+          result.get("missing_own_lines") == ["todo.12"])
+
+    # the run's own lines are in the one shape: nothing missing, nothing refused
+    work = fresh_work()
+    slice_dir = os.path.join(work, "slices", "slice.widget-rename")
+    os.makedirs(slice_dir)
+    with open(os.path.join(slice_dir, "went-wrong.md"), "w", encoding="utf-8") as fh:
+        fh.write("| skill | step | todo |\n|---|---|---|\n| scan-gaps | find step | todo.2 |\n"
+                 "| write-proofs | Step 4 | none |\n")
+    code, out = run_collect(work, "--slice", slice_dir)
+    got = json.loads(out) if code == 0 else {}
+    check("a run whose own lines are all in the one shape passes, with nothing refused",
+          code == 0 and got.get("missing_own_lines") == [] and got.get("refused_tables") == [])
 
 
 def test_merged_prs(work):

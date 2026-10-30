@@ -15,11 +15,15 @@ GitHub issue:
      repo script/CI, or Atlas setup) and a real "area" for its GitHub label.
   4. two evidence rows naming the same cause slug fold into ONE group -- the group count is
      never "one issue per row."
+  5. a cause whose fix lives in a tool we do not own names it as "tool". It goes to the repo
+     improve.tool_repos lists that word under. With no such repo it is "unroutable", never
+     filed in our own repo.
 
 Input shape (causes.json), written by the triaging agent:
 
     {"causes": [{"slug": "...", "cause": "<general words>", "fix_lives_in": "...",
-                 "area": "...", "evidence_ids": ["todo.1", "design-loop.md:...:1"]}]}
+                 "area": "...", "evidence_ids": ["todo.1", "design-loop.md:...:1"],
+                 "tool": "<only when the fix lives in a tool we do not own>"}]}
 
     python3 triage.py --evidence evidence.json --causes causes.json
 
@@ -96,6 +100,16 @@ def check_causes(causes, evidence_by_id):
         if bad_ids:
             problems.append({"slug": slug, "problem": "evidence", "detail": bad_ids})
             continue
+        tool = c.get("tool", "").strip()
+        if tool:
+            trackers = [r for r, words in common.TOOL_REPOS.items() if tool in words]
+            if not trackers or (c.get("repo") and c["repo"] not in trackers):
+                problems.append({"slug": slug, "problem": "unroutable", "detail": [
+                    f"no tracker for the tool '{tool}'" + (f" is {c['repo']}" if c.get("repo") else "")
+                    + "; add its repo to improve.tool_repos in product-book.json, with the word "
+                    f"'{tool}', or report it to the tool's owner by hand. It is never filed in our repo."]})
+                continue
+            c = {**c, "repo": c.get("repo") or trackers[0]}
         repo = c.get("repo") or common.default_repo(c)
         if repo not in common.TOOL_REPOS:
             problems.append({"slug": slug, "problem": "unknown repo", "detail": [repo, *common.TOOL_REPOS]})

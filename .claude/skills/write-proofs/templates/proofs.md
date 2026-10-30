@@ -25,7 +25,7 @@ status: draft   # lock.py sets status: locked when every proof in section 1 is l
      The other columns are checked by check.py and are not in the hash:
      rows: the cases.md rows, chg.md rules and hp. ids this proof also proves, or none.
      decisions: every dec. id that settles a row it proves, or none.
-     covers: rule, refusal, ripple, part-way, history, hidden-link, screen-text, other-case, hard-part.
+     covers: rule, refusal, ripple, part-way, history, hidden-link, screen-text, other-case, hard-part, read-back.
        part-way: "states" lists every state the setup puts a person in.
        history: an expected screen: part says what the old row shows after the delete.
        hidden-link: "json path" is the link's "stored at" path, for example filter.rules[].labelId.
