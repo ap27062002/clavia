@@ -22,13 +22,27 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCopilotChat, type CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { ENTITY, failureMessage, toPayload, useImportPlaybooksFromEb, usePlaybook, useRefresh, useUpdatePlaybook } from '@/data'
-import { useConversationHistory, useReadConversation } from '@/data/copilotCase'
+import { useConversationHistory, useCopilotFeedback, useReadConversation } from '@/data/copilotCase'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ThreadView } from '@/clavia/chat/ThreadScreen'
+import { useCaseControls } from '@/clavia/chat/caseControls'
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import type { Playbook } from '@/clavia/data/playbooks'
-import type { BotMessage, ChatArtifact, Message, Thread, TraceStep } from '@/clavia/chat/types'
+import type { BotMessage, ChatArtifact, Cite, Message, Thread, TraceStep } from '@/clavia/chat/types'
+import Clarifications from '@/clavia/chat/Clarifications'
+import {
+  CLARIFICATION_RESPONSE,
+  citeMarkers,
+  clarificationsIn,
+  followupsOf,
+  isActivity,
+  isAwaitingUser,
+  isClarificationResponse,
+  isStreamingMessage,
+  parseClarificationText,
+  pendingClarifications,
+} from '@/clavia/chat/agentChat'
 
 /** The user's own messages are 'Fan' on the wire, not 'USER'. */
 const isUser = (m: CopilotMessage) => m.messageType === 'Fan'
@@ -37,12 +51,42 @@ const thoughtStep = (m: CopilotMessage): TraceStep => ({
   query: String((m as { label?: unknown }).label ?? m.text ?? 'Working'),
 })
 
+/** What the thread knows beyond the messages: the person's thumbs, set here before a reload. */
+export interface TurnOptions {
+  reactions?: Record<string, 'like' | 'dislike' | undefined>
+}
+
+const reactionOf = (m: CopilotMessage, over: TurnOptions['reactions']) => {
+  if (over && m.messageId in over) return over[m.messageId]
+  const r = (m as { feedback?: { reaction?: string } }).feedback?.reaction
+  return r === 'like' || r === 'dislike' ? r : undefined
+}
+
+/** The reply's sources, as the thread's cites, numbered as the agent numbered them. */
+function citesOf(m: CopilotMessage): Cite[] | undefined {
+  const raw = (m as { citations?: unknown }).citations
+  const list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.values(raw) : []
+  const out = list
+    .map((c) => c as { title?: string; name?: string; referenceUrl?: string })
+    .map((c) => ({ source: 'read' as const, title: c.title || c.name || c.referenceUrl || 'Source' }))
+  return out.length ? out : undefined
+}
+
 /**
- * The agent's conversation as Clavia's turns. Its thoughts become the trace of the reply
- * they led to; a reply still coming is a turn that is thinking. The first reply that built the
- * playbook carries its card, as the prototype's build reply does; a question back carries none.
+ * The agent's conversation as Clavia's turns, by the platform Copilot block's rules. Its
+ * thoughts become the trace of the reply they led to; a reply still coming is a turn that is
+ * thinking. A message that only asks questions is not drawn — the card asks them — and the
+ * answer reads back as its question and answer pairs. Follow-ups show under the last reply
+ * only. The first reply that built the playbook carries its card, as the prototype's build
+ * reply does; a question back carries none.
  */
-export function toMessages(all: CopilotMessage[], generating: boolean, current: string | undefined, card: ChatArtifact | undefined): Message[] {
+export function toMessages(
+  all: CopilotMessage[],
+  generating: boolean,
+  current: string | undefined,
+  card: ChatArtifact | undefined,
+  opts: TurnOptions = {},
+): Message[] {
   const out: Message[] = []
   let steps: TraceStep[] = []
   // the canvas rides on its own message beside the reply's text, so the card goes on the
@@ -50,30 +94,65 @@ export function toMessages(all: CopilotMessage[], generating: boolean, current: 
   let turnBuilt = false
   let turnReply: BotMessage | undefined
   let carded = false
+  let lastFollowups: { bot: BotMessage; items: string[] } | undefined
+  // the platform puts a turn's real cost on the person's message that started it; it shows
+  // on the turn's last reply, and the turn's other replies cost nothing more
+  let turnCost = 0
+  let turnLast: BotMessage | undefined
   const closeTurn = () => {
     if (card && !carded && turnBuilt && turnReply) {
       turnReply.artifact = card
       carded = true
     }
+    if (turnLast) turnLast.cost = turnCost
     turnBuilt = false
     turnReply = undefined
+    turnLast = undefined
+    turnCost = 0
   }
   for (const m of all) {
     if (agentPlaybookOf([m])) turnBuilt = true
+    if (isActivity(m)) continue
     if (isUser(m)) {
       closeTurn()
-      out.push({ role: 'user', text: m.text ?? '' })
+      turnCost = Number((m.additional as { llmUsageDetails?: { cost?: unknown } } | undefined)?.llmUsageDetails?.cost) || 0
+      const text = m.text ?? ''
+      const pairs = isClarificationResponse(m) || m.isOptimistic ? parseClarificationText(text) : undefined
+      out.push({ role: 'user', text, ...(m.isOptimistic ? {} : { id: m.messageId }), ...(pairs ? { pairs } : {}) })
       steps = []
+      lastFollowups = undefined
     } else if (m.isThought) {
-      steps.push(thoughtStep(m))
+      if (m.label || m.text) steps.push(thoughtStep(m))
+    } else if (clarificationsIn(m).length) {
+      // the card asks these; what the agent was doing on the way still shows as a turn
+      if (steps.length) {
+        out.push({ role: 'bot', steps, text: '' })
+        steps = []
+      }
     } else if (m.text) {
-      const bot: BotMessage = { role: 'bot', steps, text: m.text, thinking: !!m.isStreaming }
-      if (!m.isStreaming) turnReply = bot
+      const streaming = isStreamingMessage(m)
+      const reaction = reactionOf(m, opts.reactions)
+      const cites = citesOf(m)
+      const bot: BotMessage = {
+        role: 'bot',
+        steps,
+        text: citeMarkers(m.text),
+        thinking: streaming,
+        id: m.messageId,
+        cost: 0,
+        ...(reaction ? { reaction } : {}),
+        ...(cites ? { cites } : {}),
+      }
+      if (!streaming) turnReply = bot
+      turnLast = bot
       out.push(bot)
       steps = []
+      const items = followupsOf(m)
+      lastFollowups = items.length ? { bot, items } : undefined
     }
   }
   closeTurn()
+  if (lastFollowups && !generating) lastFollowups.bot.suggest = lastFollowups.items
   const last = out[out.length - 1]
   if (generating && !(last?.role === 'bot' && last.thinking)) {
     const running = current ? [...steps, { source: 'think' as const, query: current, running: true }] : steps
@@ -131,6 +210,13 @@ function rememberCase(playbookKey: string, caseId: string) {
     // storage blocked: the next open looks it up again
   }
 }
+function forgetCase(playbookKey: string) {
+  try {
+    localStorage.removeItem(CASE_KEY(playbookKey))
+  } catch {
+    // storage blocked: nothing was kept
+  }
+}
 
 export default function PlaybookAgentThread({ playbookKey }: { playbookKey: string }) {
   const navigate = useNavigate()
@@ -146,21 +232,40 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // would drop the reply that is streaming in
   const [startCase] = useState(() => params.get('case') ?? undefined)
   const chat = useCopilotChat({ aiAgentId: CLAVIA_AGENT_ID, chatId: startCase })
-  const { allMessages, isGenerating, isSending, agentState, currentThought, chatId, isConfigured, error, send, chats, loadChats, openChat } = chat
-  // working from the moment a message leaves until the agent answers or asks something back
-  const working = isGenerating || isSending || agentState === 'THINKING' || agentState === 'GENERATING_THOUGHTS' || agentState === 'GENERATING_RESPONSE'
+  const { allMessages, isGenerating, isSending, agentState, currentThought, chatId, isConfigured, error, send, stop, chats, loadChats, openChat } = chat
 
   // what was said before this page opened (the hook cannot read it back; see
   // useConversationHistory), merged under the hook's live messages by id
   const history = useConversationHistory(chatId && chatId !== 'new' ? chatId : undefined)
+  // an edited message: what came after it is gone, and it reads as it was rewritten
+  const [edit, setEdit] = useState<{ hide: Set<string>; text: Record<string, string> }>(() => ({ hide: new Set(), text: {} }))
   const merged = useMemo(() => {
     const byId = new Map(history.messages.map((m) => [m.messageId, m]))
     for (const m of allMessages) byId.set(m.messageId, m)
     const all = [...byId.values()]
     // the hook's stand-in for a message being sent, once history holds the real one
     const said = new Set(all.filter((m) => isUser(m) && !m.isOptimistic).map((m) => m.text))
-    return all.filter((m) => !(m.isOptimistic && said.has(m.text))).sort((a, b) => (a.createdTime ?? 0) - (b.createdTime ?? 0))
-  }, [history.messages, allMessages])
+    return all
+      .filter((m) => !(m.isOptimistic && said.has(m.text)) && !edit.hide.has(m.messageId))
+      .map((m) => (edit.text[m.messageId] != null ? { ...m, text: edit.text[m.messageId] } : m))
+      .sort((a, b) => (a.createdTime ?? 0) - (b.createdTime ?? 0))
+  }, [history.messages, allMessages, edit])
+
+  // working from the moment a message leaves until the agent answers or asks something back.
+  // Waiting on the person is not working, judged as the platform's copilot judges it: past
+  // the trailing thoughts, a question card or an interactive interface (the hook looks only
+  // at the very last message).
+  const awaiting = isAwaitingUser(merged)
+  // A send that has left but whose answer has not begun is working too: the conversation
+  // is read for its own status right after (see `useConversationHistory`).
+  const working =
+    !awaiting &&
+    (isGenerating ||
+      isSending ||
+      history.generating ||
+      agentState === 'THINKING' ||
+      agentState === 'GENERATING_THOUGHTS' ||
+      agentState === 'GENERATING_RESPONSE')
 
   const name = playbook?.name || 'Untitled playbook'
 
@@ -264,7 +369,13 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     if (working || !agentPlaybook || !playbook) return
     const { artifactId, entityId } = agentPlaybook
     const once = sigOf(agentPlaybook)
-    if (sentFrom.current === null || once === sentFrom.current || importing.current === once) return
+    if (importing.current === once) return
+    // what this page asked for since opening — or a playbook the agent built while nobody was
+    // watching (the page was closed or reloaded mid-build): one newer than our last save,
+    // so it never goes over edits made after it
+    const askedHere = sentFrom.current !== null && once !== sentFrom.current
+    const unseen = agentPlaybook.at > (playbook.updated_at ?? 0)
+    if (!askedHere && !unseen) return
     importing.current = once
     void (async () => {
       try {
@@ -307,7 +418,9 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     sub: `Playbook · Version ${playbook?.version ?? 1}`,
     href: `/playbooks/${playbookKey}`,
   }
-  const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card)
+  // the person's thumbs, ahead of the next read; a failed call takes them back
+  const [reactions, setReactions] = useState<Record<string, 'like' | 'dislike' | undefined>>({})
+  const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card, { reactions })
   const thread: Thread = { id: pbThreadId(playbookKey), title: name, meta: 'now', messages }
   // what is typed on the sheet is saved first, and the agent is handed the playbook as it
   // reads now, told to work from it rather than from its own last copy
@@ -324,11 +437,98 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       },
     }
   }
-  const ask = (t: string) => {
+  /** Sends; resolves false when it did not go, so the composer puts the draft back. */
+  const say = (t: string, params: Record<string, unknown> = {}) => {
     markSent()
-    void withPlaybook()
-      .then((x) => send(t, x))
-      .catch((e: unknown) => toast(failureMessage(e, 'That message could not be sent.')))
+    return withPlaybook()
+      .then((x) => send(t, { ...x, ...params }))
+      .then(() => {
+        // the conversation's own status, once the send has reached it
+        setTimeout(() => void history.reload().catch(() => {}), 1500)
+        return true
+      })
+      .catch((e: unknown) => {
+        toast(failureMessage(e, 'That message could not be sent.'))
+        return false
+      })
   }
-  return <ThreadView thread={thread} busy={working} onAsk={ask} onSend={ask} />
+  const ask = (t: string) => say(t)
+
+  // the agent's questions take the composer's place until answered or closed — never while
+  // it is still answering, and not again once closed
+  const asked = pendingClarifications(merged)
+  const [dismissed, setDismissed] = useState<string>()
+  const questions = asked && !working && asked.messageId !== dismissed ? asked : undefined
+
+  const older = useMemo(() => ({ has: history.hasOlder, load: history.loadOlder }), [history.hasOlder, history.loadOlder])
+
+  const feedback = useCopilotFeedback()
+  const onFeedback = (messageId: string, reaction: 'like' | 'dislike' | 'reset') => {
+    const was = reactions[messageId]
+    setReactions((r) => ({ ...r, [messageId]: reaction === 'reset' ? undefined : reaction }))
+    feedback(messageId, reaction).then(
+      () => {
+        if (reaction !== 'reset') toast('Thanks for the feedback!')
+      },
+      (e: unknown) => {
+        setReactions((r) => ({ ...r, [messageId]: was }))
+        toast(failureMessage(e, 'That feedback could not be sent.'))
+      },
+    )
+  }
+
+  // the header's Pin, Rename, Archive and Delete act on this conversation's case; once it is
+  // archived or deleted the playbook is still there, so that is where the person goes
+  const chatCase = useCaseControls(chatId && chatId !== 'new' ? chatId : undefined, {
+    busy: working,
+    onGone: () => {
+      forgetCase(playbookKey)
+      navigate(`/playbooks/${playbookKey}`)
+    },
+  })
+
+  // the platform's edit: the message is sent again under its own id, and the conversation
+  // carries on from there — what followed it goes
+  const onEdit = (messageId: string, text: string) => {
+    const at = merged.find((m) => m.messageId === messageId)?.createdTime ?? 0
+    const after = merged.filter((m) => m.messageId !== messageId && (m.createdTime ?? 0) >= at).map((m) => m.messageId)
+    const before = edit
+    setEdit((e) => ({ hide: new Set([...e.hide, ...after]), text: { ...e.text, [messageId]: text } }))
+    void say(text, { messageId }).then((ok) => {
+      if (!ok) setEdit(before)
+    })
+  }
+
+  return (
+    <ThreadView
+      thread={thread}
+      busy={working}
+      chatCase={chatCase}
+      onAsk={ask}
+      onSend={ask}
+      agent={{
+        generating: working,
+        onStop: () =>
+          void stop()
+            .then(() => history.reload())
+            .catch((e: unknown) => toast(failureMessage(e, 'Clavia could not be stopped.'))),
+        dock: questions ? (
+          <Clarifications
+            key={questions.messageId}
+            questions={questions.questions}
+            onClose={() => setDismissed(questions.messageId)}
+            onSubmit={(text) => {
+              setDismissed(questions.messageId)
+              void say(text, { internalMessageType: CLARIFICATION_RESPONSE }).then((ok) => {
+                if (!ok) setDismissed(undefined)
+              })
+            }}
+          />
+        ) : undefined,
+        onFeedback,
+        onEdit,
+        older,
+      }}
+    />
+  )
 }

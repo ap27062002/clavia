@@ -5618,3 +5618,129 @@ body[data-bare] .br-pane { display: none; }
 
 /* the share dialog's honest line: nothing it sets reaches the platform yet */
 .sh-note { margin: 10px 2px 2px; font-size: 12.8px; line-height: 1.5; color: var(--text-soft); }
+
+/* ── An agent's conversation, as the platform's Copilot block behaves, in the prototype's
+   look (chat/Clarifications.tsx, chat/Markdown.tsx, ThreadView's AgentControls) ── */
+.prose a.prose-a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
+.prose a.prose-a:hover { text-decoration-color: var(--text); }
+.prose i { font-style: italic; }
+.prose-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: var(--tint); border-radius: 5px; padding: 1px 5px; }
+.prose-pre { margin: 0 0 14px; padding: 12px 14px; background: var(--tint); border-radius: 10px; overflow-x: auto; }
+.prose-pre code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.55; white-space: pre; }
+.prose-pre:last-child, .prose-table:last-child, .prose-quote:last-child { margin-bottom: 0; }
+.prose-table { margin: 0 0 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prose-table table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.5; }
+.prose-table th { text-align: left; font-weight: 600; background: var(--tint); }
+.prose-table th, .prose-table td { padding: 8px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.prose-table td { display: table-cell; max-height: 9em; }
+.prose-table tr:last-child td { border-bottom: 0; }
+.prose-hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.prose-quote { margin: 0 0 14px; padding: 2px 0 2px 14px; border-left: 2px solid var(--line-strong); color: var(--text-soft); }
+
+/* Stop, in the send button's place while the agent answers */
+.send.send-stop { background: var(--rail-bg); color: var(--sand); }
+.send.send-stop svg { width: 14px; height: 14px; }
+
+/* thumbs on a reply; the one given stays lit */
+.msg-act[data-on] { color: var(--text); }
+
+/* editing a sent message in place */
+.msg-edit { width: min(100%, 560px); }
+.msg-edit-in {
+  width: 100%; resize: vertical; font: inherit; font-size: 15px; line-height: 1.55; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; padding: 11px 16px; outline: 0;
+}
+.msg-edit-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* the top of a long conversation, where its older part is read */
+.thread-older { height: 1px; }
+
+/* jump to latest, over the composer */
+.thread-dock { position: relative; }
+.thread-jump {
+  position: absolute; left: 50%; top: -44px; transform: translateX(-50%); z-index: 2;
+  appearance: none; cursor: pointer; width: 32px; height: 32px; border-radius: 999px;
+  display: grid; place-items: center; color: var(--text-soft);
+  background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 4px 12px -6px rgba(20,20,19,.18);
+}
+.thread-jump:hover { color: var(--text); border-color: var(--line-strong); }
+.thread-jump svg { width: 15px; height: 15px; }
+
+/* the agent's questions, in the composer's place */
+.clar {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; outline: 0;
+  box-shadow: 0 1px 2px rgba(20,20,19,.04), 0 4px 10px -5px rgba(20,20,19,.06), 0 14px 28px -20px rgba(20,20,19,.12);
+  animation: rise 260ms var(--ease-out) backwards;
+}
+.clar:focus-within, .clar:focus { border-color: var(--line-strong); }
+.clar-head { display: flex; align-items: flex-start; gap: 10px; padding: 16px 14px 8px 20px; }
+.clar-q { flex: 1; min-width: 0; }
+.clar-q .prose { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.clar-nav { flex: none; display: flex; align-items: center; gap: 2px; color: var(--text-faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.clar-count { padding: 0 4px; white-space: nowrap; }
+.clar-arr, .clar-x {
+  appearance: none; border: 0; background: none; cursor: pointer; color: var(--text-faint);
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+}
+.clar-arr:hover:not(:disabled), .clar-x:hover { background: var(--tint); color: var(--text); }
+.clar-arr:disabled { opacity: .4; cursor: default; }
+.clar-arr svg, .clar-x svg { width: 14px; height: 14px; }
+.clar-list { max-height: 220px; overflow-y: auto; padding: 0 8px; display: flex; flex-direction: column; }
+.clar-opt {
+  appearance: none; border: 0; background: none; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px;
+  font: inherit; font-size: 14.5px; color: var(--text); padding: 8px 12px; border-radius: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.clar-opt:first-child { border-top-color: transparent; }
+.clar-opt[data-focus] { background: var(--tint); border-top-color: transparent; }
+.clar-opt[data-focus] + .clar-opt { border-top-color: transparent; }
+.clar-opt[data-muted] { opacity: .45; cursor: default; }
+.clar-num {
+  flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  font-size: 12px; color: var(--text-soft); background: var(--tint); font-variant-numeric: tabular-nums;
+}
+.clar-opt[data-focus] .clar-num { background: var(--surface); }
+.clar-opt[data-on] .clar-num { background: var(--rail-bg); color: var(--sand); }
+.clar-check {
+  flex: none; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--line-strong);
+  display: grid; place-items: center; color: var(--sand);
+}
+.clar-opt[data-on] .clar-check { background: var(--rail-bg); border-color: var(--rail-bg); }
+.clar-check svg { width: 12px; height: 12px; }
+.clar-opt-t { flex: 1; min-width: 0; }
+.clar-foot { display: flex; align-items: center; gap: 10px; margin: 6px 8px 10px; padding: 6px 6px 6px 12px; border-radius: 10px; }
+.clar-foot[data-focus] { background: var(--tint); }
+.clar-pen { flex: none; width: 22px; height: 22px; display: grid; place-items: center; color: var(--text-faint); }
+.clar-pen svg { width: 14px; height: 14px; }
+.clar-in { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font: inherit; font-size: 14.5px; color: var(--text); padding: 6px 0; }
+.clar-in::placeholder { color: var(--text-faint); }
+.clar-sel { flex: none; font-size: 12.5px; color: var(--text-faint); }
+.clar-skip {
+  flex: none; appearance: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px;
+}
+.clar-skip:hover { border-color: var(--line-strong); }
+.clar-go {
+  flex: none; appearance: none; border: 0; cursor: pointer; width: 32px; height: 32px; border-radius: 9px;
+  background: var(--rail-bg); color: var(--sand); display: grid; place-items: center;
+}
+.clar-go:hover { background: var(--rail-bg-active-solid); }
+.clar-go svg { width: 15px; height: 15px; }
+
+/* an answer to those questions, read back */
+.clar-pairs {
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; max-width: 78%; margin-left: auto;
+  display: flex; flex-direction: column; gap: 10px; background: var(--surface);
+}
+.clar-pair-q { font-size: 13px; line-height: 1.45; color: var(--text-faint); white-space: pre-wrap; }
+.clar-pair-a { font-size: 14.5px; line-height: 1.5; color: var(--text); white-space: pre-wrap; }
+
+/* The working quill sits 35px left of a reply (.trace-load), past the column's 24px gutter.
+   A wide window leaves room outside the 720px column; a narrow one (the canvas open beside
+   the chat) does not, and the quill was cut off and scrolled the thread sideways. */
+.thread-scroll { container-type: inline-size; overflow-x: hidden; }
+@container (max-width: 780px) {
+  .thread-inner { padding-left: 40px; }
+}

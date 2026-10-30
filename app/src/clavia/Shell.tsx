@@ -11,6 +11,8 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import { useMemberIndex, useSignedInUser } from '@/data'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { useAgentConversations, type RailConversation } from '@/data/chatCase'
 
 interface NavItem {
   to: string
@@ -32,14 +34,43 @@ const NAV: NavItem[] = [
   { to: '/projects', label: 'Projects', icon: 'projects' },
 ]
 
+/** When a conversation last moved, as the rail's other rows say it: a time today, a date before. */
+const railWhen = (at: number | undefined) => {
+  if (!at) return ''
+  const d = new Date(at)
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
+/** A conversation with the agent: it opens on its playbook's chat, on this conversation. */
+function ConversationRow({ c, here }: { c: RailConversation; here: boolean }) {
+  const navigate = useNavigate()
+  return (
+    <button
+      className="rail-item"
+      type="button"
+      aria-current={String(here) as 'true' | 'false'}
+      title={c.title}
+      onClick={() => navigate(`/chat/${pbThreadId(c.playbookKey)}?case=${c.caseId}`)}
+    >
+      <span className="rail-item-label">{c.title}</span>
+      <span className="rail-item-meta">{railWhen(c.at)}</span>
+    </button>
+  )
+}
+
 const isCurrent = (to: string, path: string) => (to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`))
 
 export default function Shell() {
   const [collapsed, setCollapsed] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const threads = useChatStore((s) => s.threads)
+  // the person's real conversations with the agent, pinned ones in a section of their own
+  const conversations = useAgentConversations()
+  const openCase = new URLSearchParams(search).get('case')
   const artifact = useArtifactStore((s) => s.open)
   const expanded = useArtifactStore((s) => s.expanded)
   const artifactW = useArtifactStore((s) => s.width)
@@ -90,6 +121,19 @@ export default function Shell() {
             ))}
           </div>
 
+          {conversations.pinned.length > 0 && (
+            <section className="rail-section rail-section-history rail-section-pinned">
+              <header className="rail-section-head">
+                <span>Pinned</span>
+              </header>
+              <div className="rail-group">
+                {conversations.pinned.map((c) => (
+                  <ConversationRow key={c.caseId} c={c} here={openCase === c.caseId} />
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="rail-section rail-section-history">
             <header className="rail-section-head">
               <button className="sec-toggle" type="button" aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}>
@@ -110,6 +154,9 @@ export default function Shell() {
             </header>
             {/* conversations, newest first; the one open is marked like a nav item */}
             <div className="rail-group rail-fold" data-folded={!historyOpen}>
+              {conversations.recent.map((c) => (
+                <ConversationRow key={c.caseId} c={c} here={openCase === c.caseId} />
+              ))}
               {threads.map((t) => (
                 <button
                   key={t.id}

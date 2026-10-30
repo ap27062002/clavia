@@ -62,6 +62,10 @@ export interface UserMessage {
   role: 'user'
   text: string
   files?: { name: string }[]
+  /** the agent's id for it, when an agent answers: what Edit resends from */
+  id?: string
+  /** an answer to the agent's questions, read back as question and answer pairs */
+  pairs?: { question: string; answer: string }[]
 }
 
 export interface BotMessage {
@@ -74,6 +78,12 @@ export interface BotMessage {
   suggest?: string[]
   /** True while the turn is still running. */
   thinking?: boolean
+  /** the agent's id for the reply, when an agent answers: what feedback is about */
+  id?: string
+  /** the person's thumbs on it */
+  reaction?: 'like' | 'dislike'
+  /** what the turn really cost, when the platform says; otherwise it is estimated */
+  cost?: number
 }
 
 export type Message = UserMessage | BotMessage
