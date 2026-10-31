@@ -36,7 +36,7 @@ import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { useTrailing } from '@/clavia/intake/useTrailing'
-import { pbWhen } from '@/clavia/data/playbookStore'
+import { pbWhen } from '@/clavia/data/pbFormat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
@@ -418,7 +418,7 @@ function Event({
  * said in full.
  */
 function ActivityList({ events, ctx, recent }: { events: Said[]; ctx: Parameters<typeof Event>[0]['ctx']; recent?: boolean }) {
-  // newest first for reading, from a list the SERVER ordered by (seq, at)
+  // newest first for reading, from a list the SERVER ordered by (at, id)
   const all = gather([...events].reverse())
   const list = recent ? all.slice(0, 5) : all
   return (
