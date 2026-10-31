@@ -4,13 +4,16 @@
 // no link to any other part of the app: Office keeps the pane on the add-in's own pages, and a
 // link out would leave the person on a web page inside Word with no way back.
 //
-// Two pages, as in the old add-in: /word is Ask (what the ribbon button opens) and /word/playbook
-// is the playbook review. The old add-in had no tab bar between them, so this has none either.
+// Two pages: /word is Ask (what the ribbon button opens) and /word/playbook is the playbook
+// review. A tab bar at the foot of the pane switches between them, as the current ChargePoint
+// add-in does (LB-198): Playbook on the left, Ask Clavia on the right. Without it the playbook
+// review could not be reached inside Word at all, since the ribbon opens /word only.
 
 import { Suspense, lazy } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { BookOpen, LoaderCircle } from 'lucide-react'
 
+import { ClaviaQuill } from '@/clavia/Quill'
 import { useClauseStream } from '@/word/review/session/clauseStream'
 
 import './word.css'
@@ -21,6 +24,7 @@ const PlaybookReviewScreen = lazy(() => import('@/word/review/PlaybookReviewScre
 
 export default function WordPane() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const isPlaybook = /\/word\/playbook\/?$/.test(pathname)
 
   // a /word url the pane does not know stays in the pane
@@ -28,24 +32,41 @@ export default function WordPane() {
 
   return (
     <div className="word-pane relative flex h-dvh min-h-0 flex-col">
-      <WordPaneScreen isPlaybook={isPlaybook} />
+      <WordPaneScreen isPlaybook={isPlaybook} onSwitch={(playbook) => navigate(playbook ? '/word/playbook' : '/word')} />
     </div>
   )
 }
 
-/** Ask or the playbook review. Also used by the Word test page (src/word/dev), beside its fake document. */
-export function WordPaneScreen({ isPlaybook }: { isPlaybook: boolean }) {
+/**
+ * Ask or the playbook review, with the tab bar under it. Also used by the Word test page
+ * (src/word/dev), beside its fake document, which switches with state instead of the address.
+ */
+export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; onSwitch: (playbook: boolean) => void }) {
   // here, not in the playbook screen, so a run's clauses keep arriving while Ask is open
   useClauseStream()
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-full items-center justify-center text-muted-foreground">
-          <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
-        </div>
-      }
-    >
-      {isPlaybook ? <PlaybookReviewScreen /> : <AskScreen />}
-    </Suspense>
+    <>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <Suspense
+          fallback={
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+            </div>
+          }
+        >
+          {isPlaybook ? <PlaybookReviewScreen /> : <AskScreen />}
+        </Suspense>
+      </div>
+      <nav className="word-tabs" aria-label="Word pane">
+        <button type="button" className="word-tab" aria-current={isPlaybook ? 'page' : undefined} onClick={() => onSwitch(true)}>
+          <BookOpen className="word-tab-icon" fill="currentColor" strokeWidth={1.5} aria-hidden />
+          <span>Playbook</span>
+        </button>
+        <button type="button" className="word-tab" aria-current={isPlaybook ? undefined : 'page'} onClick={() => onSwitch(false)}>
+          <ClaviaQuill tone="paper" size={18} className="word-tab-icon" />
+          <span>Ask Clavia</span>
+        </button>
+      </nav>
+    </>
   )
 }

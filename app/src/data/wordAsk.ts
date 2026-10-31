@@ -1,31 +1,35 @@
-// The Word pane's Ask tab: which agent answers, and how the empty chat greets the person.
+// The Word pane's Ask tab: which agent answers, what the empty chat says, and the model picker.
 //
-// The wording is read the same way the old no-code add-in read it (its global page,
-// `updateESConfig`): the platform's `enterprise_search_global_config` record,
-// `copilot.instances.msAddins`, laid over the defaults below. The person's name comes from their `ai_agent_user_setting` alias,
-// and falls back to their platform name.
+// The wording is Clavia's, as the current ChargePoint add-in shows it (LB-198): "Ask Clavia",
+// its subtitle, and the composer's "Ask, or tell Clavia what to do". It is fixed here rather
+// than read from `enterprise_search_global_config`, which every app on the tenant shares, so
+// another app's greeting cannot leak into this pane. The model picker still reads that record
+// (`copilot.instances.msAddins` and `copilot.shared.modelSelector`), as the old add-in did.
 
 import { useMemo } from 'react'
 
 import { useData } from '@/lib/data'
-import { useSignedInUser } from '@/data/signedInUser'
+import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 
 const GLOBAL_CONFIG = 'enterprise_search_global_config'
-const USER_SETTING = 'ai_agent_user_setting'
 const MODEL_OBJECT = 'ai_agent_llm_model'
 
 /**
- * The agent that answers in the Word pane: "Legal Brain Word Assistant" on orbit, made on
- * 2026-10-30 as a copy of QA's `enterprise_search_agent` (the old add-in's agent). Named
- * here, not read from `enterprise_search_global_config`: that record is shared by every app on
- * the tenant, so its agent id is not this app's to rely on.
+ * The agent that answers in the Word pane: the app's own, `clavia_agent`, the one every Clavia
+ * chat uses (LB-197). Its word-add-in skill carries the Word behaviour, and its document-review
+ * and clause-guidance skills are the ones ChargePoint's "Ask Clavia" agent uses. The Word tools
+ * are not the agent's: the word.js bundle hands them to whichever agent the copilot talks to.
+ *
+ * It replaced `legal_brain_word_agent`, a copy of QA's `enterprise_search_agent` with no
+ * instructions, tools or skills: the ChargePoint add-in's fallback agent, not its Ask Clavia.
  */
-const WORD_AGENT_ID = 'legal_brain_word_agent'
+const WORD_AGENT_ID = CLAVIA_AGENT_ID
 
-/** Today's add-in defaults, from the old app's `updateESConfig`. */
-const DEFAULTS = {
-  inputPlaceholder: 'Ask anything',
-  greetingSubtitle: 'How can I help you today?',
+/** What the empty chat and the composer say, word for word as the ChargePoint add-in has them. */
+export const WORD_ASK_TEXT = {
+  title: 'Ask Clavia',
+  subtitle: 'Ask about this contract, or have it flagged and redrafted against the playbook.',
+  placeholder: 'Ask, or tell Clavia what to do',
 } as const
 
 /** A model the person may pick in the composer (a flat `ai_agent_llm_model` row). */
@@ -43,12 +47,6 @@ export interface WordAskSettings {
   modelSelectorEnabled: boolean
   /** the models the picker offers; it can be empty while the picker is on, as on QA */
   models: WordAskModel[]
-  placeholder: string
-  /** the name in the greeting, set in italics as the old `Hello <i>name</i>` was; '' when unknown */
-  greetingName: string
-  /** "Hello <name>" — the old greeting title, without its HTML */
-  greetingTitle: string
-  greetingSubtitle: string
   loading: boolean
 }
 
@@ -59,38 +57,16 @@ interface GlobalConfigRow {
     instances?: {
       msAddins?: {
         modelSelectorEnabled?: boolean
-        inputPlaceholder?: string
-        greetingTitle?: string
-        greetingSubtitle?: string
       }
     }
   }
 }
 
-interface UserSettingRow {
-  id: string
-  alias?: string
-}
-
-const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
-
-// The old greeting title held HTML (`Hello <i>alias</i>`). The pane draws its own emphasis.
-const plain = (value: string) => value.replace(/<[^>]*>/g, '').trim()
-
 export function useWordAskSettings(): WordAskSettings {
-  const user = useSignedInUser()
-
   const config = useData<GlobalConfigRow[]>('wordAskGlobalConfig', 'storage', {
     object: GLOBAL_CONFIG,
     limit: 1,
   })
-  const setting = useData<UserSettingRow[]>('wordAskUserSetting', 'storage', {
-    // empty object = no read until the user id is known
-    object: user.userId ? USER_SETTING : '',
-    where: user.userId ? [{ property: 'id', filter: { operator: 'EQUAL', value: user.userId } }] : [],
-    limit: 1,
-  })
-
   const configRow = config.data?.[0]
   const modelSelectorEnabled = configRow?.copilot?.instances?.msAddins?.modelSelectorEnabled !== false
   const modelIds = modelSelectorEnabled ? (configRow?.copilot?.shared?.modelSelector?.enabledModelIds ?? []) : []
@@ -100,21 +76,15 @@ export function useWordAskSettings(): WordAskSettings {
     limit: 50,
   })
 
-  return useMemo(() => {
-    const instance = configRow?.copilot?.instances?.msAddins
-    const name = text(setting.data?.[0]?.alias) ?? text(user.name) ?? ''
-    const title = text(instance?.greetingTitle)
-    return {
+  return useMemo(
+    () => ({
       agentId: WORD_AGENT_ID,
       modelSelectorEnabled,
       models: models.data ?? [],
-      placeholder: text(instance?.inputPlaceholder) ?? DEFAULTS.inputPlaceholder,
-      greetingName: title ? '' : name,
-      greetingTitle: title ? plain(title) : name ? `Hello ${name}` : 'Hello',
-      greetingSubtitle: text(instance?.greetingSubtitle) ?? DEFAULTS.greetingSubtitle,
-      // the placeholder is read once by the copilot, so wait for the config before mounting
+      // the composer reads its actions once, so wait for the config before mounting
       loading: config.loading,
-    }
-  }, [configRow, config.loading, modelSelectorEnabled, models.data, setting.data, user.name])
+    }),
+    [config.loading, modelSelectorEnabled, models.data],
+  )
 }
 

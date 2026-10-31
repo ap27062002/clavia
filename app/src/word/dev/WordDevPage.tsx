@@ -106,27 +106,9 @@ export default function WordDevPage() {
           <DocumentView doc={doc} typingAs={typingAs} />
         </main>
         <section className="flex w-[360px] shrink-0 flex-col border-l border-neutral-300 bg-white" aria-label="Word pane">
-          {/* The real pane has no tab bar (/word and /word/playbook are separate pages in Word).
-              This switch exists only on the test page. */}
-          <div className="flex border-b border-neutral-200" role="tablist">
-            {[
-              { label: 'Ask', playbook: false },
-              { label: 'Playbook', playbook: true },
-            ].map((tab) => (
-              <button
-                key={tab.label}
-                type="button"
-                role="tab"
-                aria-selected={isPlaybook === tab.playbook}
-                onClick={() => setIsPlaybook(tab.playbook)}
-                className="flex-1 border-b-2 border-transparent py-2 aria-selected:border-neutral-900 aria-selected:font-semibold"
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          {/* the pane's own tab bar switches Ask and Playbook; here it flips state, in Word the address */}
           <div className="word-pane relative flex min-h-0 flex-1 flex-col">
-            <WordPaneScreen key={String(isPlaybook)} isPlaybook={isPlaybook} />
+            <WordPaneScreen key={String(isPlaybook)} isPlaybook={isPlaybook} onSwitch={setIsPlaybook} />
           </div>
         </section>
       </div>
