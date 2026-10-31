@@ -163,7 +163,7 @@ export function usersOf(answer: unknown): PlatformUser[] {
 export const USER_SEARCH_PAGE = 20
 
 /**
- * The app's users whose name holds `query`, for the Publish dialog's "Add people", a page at
+ * The app's users that `query` finds, by name or email, for the Publish dialog's "Add people", a page at
  * a time: the list asks for the next page when it is scrolled to its end, as the enterprise
  * chat's picker does. The platform answers only for users of this app, which is who a
  * playbook can be shared with.
@@ -181,7 +181,9 @@ export function useUserSearch(query: string, enabled = true) {
         body: JSON.stringify({
           type: 'ByQuery',
           lookupType: 'USER',
-          ...(q ? { filter: { field: 'name', op: 'ICONTAINS', values: [q] } } : {}),
+          // the platform's own text search, name and email alike, as the enterprise chat's
+          // useUserSearch asks it (`query`), not a filter on the name alone
+          query: q,
           page: { limit: USER_SEARCH_PAGE, offset: pageParam },
         }),
       })

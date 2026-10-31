@@ -229,7 +229,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
   const doClose = () => {
     close()
-    if (open.page) navigate('/')
+    // the link page's Back returns to the list that opened it; its Home to the start
+    if (open.page) navigate(open.fromList ? '/playbooks' : '/')
     else if (open.fromList) navigate('/playbooks')
   }
   // the conversation it is edited in, with the playbook docked beside it — the
@@ -360,13 +361,22 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       <header className="deck-top">
         <div className="deck-top-lead">
           {open.page ? (
-            // the enterprise chat's details page: Home, then the artifact's mark beside its name
+            // the enterprise chat's details page: Home (Back, when the list opened it — Back wins
+            // there, getNavButton), then the artifact's mark beside its name
             <>
-              <button className="pbv-back" type="button" aria-label="Home" title="Home" onClick={doClose}>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
-                </svg>
-              </button>
+              {open.fromList ? (
+                <button className="pbv-back" type="button" aria-label="Back" title="Back" onClick={doClose}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10 3.5 5.5 8l4.5 4.5" />
+                  </svg>
+                </button>
+              ) : (
+                <button className="pbv-back" type="button" aria-label="Home" title="Home" onClick={doClose}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
+                  </svg>
+                </button>
+              )}
               <span className="pbv-kind" aria-hidden="true">
                 <PlaybookMark />
               </span>

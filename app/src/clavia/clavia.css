@@ -521,12 +521,9 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 /* the Playbooks list's Shared / Private chip, beside the name */
-.pb-access {
-  flex: none; margin-left: 8px;
-  font-size: 11px; line-height: 1.5; color: var(--text-soft);
-  border: 1px solid var(--line); border-radius: 999px; padding: 0 7px;
-}
-.pb-access[data-access="private"] { color: var(--text-faint); }
+/* who can see it: a lock or people, after when it was updated, as the Playbooks page there */
+.pb-access { flex: none; margin-left: 8px; display: inline-grid; place-items: center; color: var(--text-faint); }
+.pb-access .ic { width: 14px; height: 14px; }
 .pb-td-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pb-td-by { color: var(--text-faint); }
 .pb-td-act { justify-content: flex-end; }
@@ -5815,7 +5812,7 @@ body[data-bare] .br-pane { display: none; }
 .pbp-status { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 500; color: var(--text-faint); }
 .pbp-status svg { flex: none; width: 14px; height: 14px; }
 .pbp-status[data-tone="available"] { color: #1a7f4b; }
-.pbp-status[data-tone="taken"], .pbp-status[data-tone="empty"], .pbp-status[data-tone="short"] { color: #c0392b; }
+.pbp-status[data-tone="taken"], .pbp-status[data-tone="empty"] { color: #c0392b; }
 
 .pbp-scopes { display: flex; flex-direction: column; gap: 12px; }
 .pbp-scope { gap: 16px; padding: 10px 16px 10px 12px; min-height: 56px; }
@@ -5849,6 +5846,8 @@ button.pbp-scope:hover { background: var(--tint); }
 .pbp-banner-t { font-size: 14px; font-weight: 600; color: var(--text-soft); }
 .pbp-banner-s { font-size: 12px; line-height: 1.5; color: var(--text-faint); }
 .pbp-notice { margin: 0; font-size: 14px; line-height: 1.5; color: #c0392b; }
+/* Publish while it runs: the enterprise chat's loading Button. The request page's ring, in the button's own colour */
+.pbp-spin { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rqb-spin .8s linear infinite; }
 
 /* Restricted: the people field, its list, and who has access */
 .pbp-people { position: relative; }
@@ -5900,7 +5899,7 @@ button.pbp-scope:hover { background: var(--tint); }
   display: flex; flex-direction: column; align-items: center; text-align: center;
   gap: 10px; padding: 96px 24px; max-width: 460px; margin: 0 auto;
 }
-.pb-blocked-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--bg-sunk); color: var(--text-soft); }
+.pb-blocked-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-sunk); color: var(--text-soft); }
 .pb-blocked-ic svg { width: 22px; height: 22px; }
 .pb-blocked-t { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--text); }
 .pb-blocked-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }

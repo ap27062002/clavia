@@ -3,9 +3,10 @@
 // it, and puts it live.
 //
 //   * Playbook URL — [tile][/playbooks/][name][copy]. The name is editable until the first
-//     publish and fixed after it; once edited it is checked against every other playbook
-//     ("Checking availability…", "This URL is available", "This URL is already taken. Try
-//     another slug"). The link copied ends in /details; the row does not show that end.
+//     publish and fixed after it. The name offered counts as free; once edited it is checked
+//     against every other playbook ("Checking availability…", "This URL is available", "This
+//     URL is already taken. Try another slug"). The link copied ends in /details; the row
+//     does not show that end.
 //     Copy waits for the first publish.
 //   * Visible to — opens "Who can view this?": Restricted, only the owner and the people they
 //     add (the default, unless it already has an audience), or everyone at the workspace.
@@ -23,7 +24,6 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import { toast } from 'sonner'
 
 import {
-  CLIPBOARD_FAILED,
   LINK_STATUS_WORDS,
   audienceChanged,
   copyPlaybookLink,
@@ -51,6 +51,7 @@ import {
   type PublishResult,
 } from '@/data'
 import type { Playbook } from '@/clavia/data/playbooks'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Face } from '@/clavia/shared/Face'
 import { hasUnpublishedChanges } from '@/clavia/playbooks/playbookModel'
@@ -152,7 +153,8 @@ export default function PublishPlaybookDialog({
   onClose: () => void
 }) {
   const me = useSignedInUser()
-  const workspace = me.workspace || 'your workspace'
+  // blank when it has no name, as the enterprise chat's orgName is: "Everyone at "
+  const workspace = me.workspace ?? ''
   const { publish } = usePublishPlaybook()
   const updatePlaybook = useUpdatePlaybook()
 
@@ -176,12 +178,16 @@ export default function PublishPlaybookDialog({
   const [name, setName] = useState(() => link ?? defaultName)
   // the line under the field: shown after an edit, hidden on leaving the main view
   const [showStatus, setShowStatus] = useState(false)
+  // the name offered counts as free until it is edited (the enterprise chat's isUniqueNameDirty);
+  // one edit is enough, even back to the offered name
+  const [nameEdited, setNameEdited] = useState(false)
   const [audience, setAudience] = useState<Audience>(storedAudience ?? 'restricted')
   const [people, setPeople] = useState<string[]>(storedPeople)
   // who could see it as last published, which Publish Changes compares the draft against
   const [baseline, setBaseline] = useState(() => ({ audience: storedAudience, people: storedPeople }))
   const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<{ message: string; clauses: string[] } | null>(null)
+  // the clauses a refused publish named, which the enterprise chat has no check for
+  const [problem, setProblem] = useState<string[] | null>(null)
   // a name another playbook took between the check and the write
   const [lost, setLost] = useState<string | null>(null)
 
@@ -194,14 +200,15 @@ export default function PublishPlaybookDialog({
   const settledName = linkCandidate(settled)
   const { playbook: holder, loading: lookingUp, reread: rereadHolders } = usePlaybookByUniqueName(linkSet ? undefined : settledName || undefined)
   const { reread } = usePlaybook(pb.id)
-  // the offered name is looked up too: it is free only when no other playbook holds it
-  const checked = !!settledName
+  // the offered name is still looked up, for the check after it is written, but its answer
+  // is not shown or waited on until the name is edited
+  const checked = nameEdited && !!settledName
   const status: LinkStatus = (() => {
     const s = linkStatusOf({
       name,
-      settled,
+      settled: nameEdited ? settled : name,
       checking: checked && lookingUp,
-      available: !checked || lookingUp ? undefined : !holder || holder.playbook_key === pb.id,
+      available: !nameEdited ? true : !checked || lookingUp ? undefined : !holder || holder.playbook_key === pb.id,
     })
     return s !== 'empty' && lost !== null && lost === linkCandidate(name) ? 'taken' : s
   })()
@@ -268,15 +275,15 @@ export default function PublishPlaybookDialog({
         try {
           await updatePlaybook(before.id, toPayload(before))
         } catch {
-          // the problem below is still the one to show
+          // the failure said below is still the one to say
         }
       }
-      // a refusal carries the clauses it refused, not just a sentence
+      // said the enterprise chat's way (onMutationError): a toast with the failure's own words,
+      // the dialog kept open on the playbook as it is read again below
+      toast.error(failureMessage(failure, 'Something went wrong. Please try again'))
+      // a refusal carries the clauses it refused, not just a sentence: they stay listed here
       const problems = failureResult<PublishResult>(failure)?.problems ?? []
-      setProblem({
-        message: failureMessage(failure, 'This playbook could not be published.'),
-        clauses: problems.map((p) => p.clause_key),
-      })
+      setProblem(problems.length > 0 ? problems.map((p) => p.clause_key) : null)
       onPublished()
     } finally {
       setBusy(false)
@@ -301,9 +308,8 @@ export default function PublishPlaybookDialog({
       className="sh-card sh-card-pub pbp"
       onClose={onClose}
       busy={busy}
-      // Escape steps back a panel, as Back does; only on the main view does it close
-      // nothing steps back under a publish that is running
-      onEscape={(close) => (busy ? undefined : view === 'restricted' ? setView('whoCanView') : view === 'whoCanView' ? setView('main') : close())}
+      // Escape closes the whole dialog from any panel, as the enterprise chat's Modal does;
+      // `busy` holds it while a publish runs
     >
       {(close) => {
         if (view === 'whoCanView') {
@@ -363,13 +369,7 @@ export default function PublishPlaybookDialog({
             <div className={`sh-body pbp-body${published ? ' is-published' : ''}`}>
               {problem && (
                 <p className="pbp-notice" role="alert">
-                  {problem.message}
-                  {problem.clauses.length > 0 && (
-                    <>
-                      {' '}
-                      Finish {problem.clauses.length === 1 ? 'this clause' : `these ${problem.clauses.length} clauses`}: {problem.clauses.join(', ')}.
-                    </>
-                  )}
+                  Finish {problem.length === 1 ? 'this clause' : `these ${problem.length} clauses`}: {problem.join(', ')}.
                 </p>
               )}
               {justPublished && <PublishedBanner words={publishedWords(audience, people.length)} />}
@@ -384,6 +384,7 @@ export default function PublishPlaybookDialog({
                   status={!(linkSet || busy) && showStatus ? status : undefined}
                   onChange={(typed) => {
                     setName(normalizeLinkInput(typed))
+                    setNameEdited(true)
                     setShowStatus(true)
                   }}
                   onCommit={() => commitName(name)}
@@ -410,15 +411,22 @@ export default function PublishPlaybookDialog({
                     Done
                   </button>
                 ) : (
-                  <button
-                    className="btn btn--primary"
-                    type="button"
-                    aria-disabled={!canPublish || undefined}
-                    title={busy ? undefined : gate.reason}
-                    onClick={canPublish ? () => void run() : undefined}
-                  >
-                    {busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}
-                  </button>
+                  // the reason it is held back, in a tooltip (the enterprise chat's
+                  // publishUnavailableReason); a running publish has none
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        className="btn btn--primary"
+                        type="button"
+                        aria-disabled={!canPublish || undefined}
+                        onClick={canPublish ? () => void run() : undefined}
+                      >
+                        {busy && <span className="pbp-spin" aria-hidden="true" />}
+                        {busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}
+                      </button>
+                    </TooltipTrigger>
+                    {!busy && gate.reason && <TooltipContent className="z-[200]">{gate.reason}</TooltipContent>}
+                  </Tooltip>
                 )}
               </span>
             </footer>
@@ -520,11 +528,11 @@ function UrlField({
   }, [copied])
   const copy = async () => {
     if (!copyName) return
-    // the tick is the feedback; only a failure is said
+    // the tick is the feedback; a failure says nothing either (the enterprise chat's
+    // useCopyUrl suppresses its snackbar)
     if (await copyPlaybookLink(copyName, () => {})) setCopied(true)
-    else toast(CLIPBOARD_FAILED)
   }
-  const bad = status === 'empty' || status === 'short' || status === 'taken'
+  const bad = status === 'empty' || status === 'taken'
   return (
     <div className="pbp-url-wrap">
       <div className="pbp-box pbp-url">

@@ -57,6 +57,8 @@ export type MenuEntry =
       danger?: boolean
       more?: boolean
       tick?: boolean
+      /** Runs with the menu left open, so the row can say what it did (Copy Link → Copied). */
+      stay?: boolean
       /** Shown but not pickable; `why` says what stops it, as the item's tooltip. */
       disabled?: boolean
       why?: string
@@ -127,7 +129,7 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
             onClick={(e) => {
               if (it.disabled) return
               if (it.sub) return setSub({ label: it.label, row: e.currentTarget.getBoundingClientRect() })
-              onClose()
+              if (!it.stay) onClose()
               it.run()
             }}
           >

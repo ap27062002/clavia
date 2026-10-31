@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 const COPY = {
   access: {
     title: 'You need access to this artifact',
-    line: "Sorry, you can't access this artifact. You might not have the right permissions, or it hasn't been shared with you.",
+    line: 'Sorry, you can’t access this artifact. You might not have the right permissions, or it hasn’t been shared with you.',
   },
   broken: {
     title: 'This artifact link is broken',
@@ -36,8 +36,10 @@ export default function ArtifactBlocked({ kind, onBack }: { kind: BlockedKind; o
       </span>
       <h2 className="pb-blocked-t">{title}</h2>
       <p className="pb-blocked-p">{line}</p>
+      {/* the enterprise chat's words; its button goes to its Artifacts page, and this app's
+          nearest is the Playbooks list */}
       <button className="btn btn--primary" type="button" onClick={onBack ?? (() => navigate('/playbooks'))}>
-        Back to playbooks
+        Back to artifacts
       </button>
     </div>
   )

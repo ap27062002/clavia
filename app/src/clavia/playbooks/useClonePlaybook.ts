@@ -39,7 +39,8 @@ export function useClonePlaybook() {
         // the copy's page greets it once: the navigation carries the word (`copied`)
         if (result.playbook_key) navigate(`/playbooks/${result.playbook_key}`, { state: { copied: true } })
       } catch {
-        toast("Couldn't clone this playbook. Try again.")
+        // the enterprise chat's words, artifact and all (CloneArtifact.Failed)
+        toast("Couldn't clone this artifact. Try again.")
       } finally {
         setCloning(false)
       }

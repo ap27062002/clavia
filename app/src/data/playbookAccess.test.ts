@@ -9,6 +9,7 @@ import {
   defaultLinkName,
   detailsPath,
   detailsUrl,
+  listDetailsUrl,
   linkPageState,
   rowOpensAt,
   isOwner,
@@ -86,8 +87,10 @@ describe('the link name', () => {
     expect(long.endsWith('-def123')).toBe(true)
     expect(long.split('-').slice(0, -1).join('-').length).toBeLessThanOrEqual(33)
   })
+  it('is the title and the end of the key for a clone too, whose key is made from its title', () => {
+    expect(defaultLinkName('Test playbook by Sujal (Cloned)', 'test-playbook-by-sujal-cloned')).toBe('test-playbook-by-sujal-cloned-cloned')
+  })
   it('is just the end of the key when the title gives nothing', () => {
-    expect(defaultLinkName('Test playbook by Sujal (Cloned)', 'test-playbook-by-sujal-cloned')).toBe('test-playbook-by-sujal-cloned')
     expect(defaultLinkName('', 'pb-xy12zz')).toBe('xy12zz')
     expect(defaultLinkName('!!!', 'pb-xy12zz')).toBe('xy12zz')
   })
@@ -122,9 +125,8 @@ describe('the link status', () => {
     expect(at('-', '-', false, true)).toBe('empty')
     expect(at('my-nda-', 'my-nda', false, true)).toBe('available')
   })
-  it('is short under three characters, as a link name always had to be', () => {
-    expect(at('ab', 'ab', false, true)).toBe('short')
-    expect(at('abc', 'abc', false, true)).toBe('available')
+  it('has no shortest length, as the enterprise chat has none', () => {
+    expect(at('a', 'a', false, true)).toBe('available')
   })
 })
 
@@ -185,6 +187,11 @@ describe('the link keeps the path the app is mounted under', () => {
   it('puts it between the origin and /playbooks/<name>/details', () => {
     vi.stubGlobal('location', { origin: 'https://clavia.example' })
     expect(detailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
+    vi.unstubAllGlobals()
+  })
+  it("adds ?isArtifactPreview=true on a list row's link, as the Playbooks page copies it", () => {
+    vi.stubGlobal('location', { origin: 'https://clavia.example' })
+    expect(listDetailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details?isArtifactPreview=true`)
     vi.unstubAllGlobals()
   })
 })

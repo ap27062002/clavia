@@ -77,10 +77,9 @@ export function ownerTab(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | und
 // The link name follows the enterprise chat's rules for an artifact's unique name word for
 // word (ArtifactsHelper there): the same characters, the same cap, the same default.
 
-/** The longest link name, as the enterprise chat allows it. */
+/** The longest link name, as the enterprise chat allows it. There is no shortest: the
+ *  enterprise chat has none, and nothing that writes or reads `unique_name` needs one. */
 export const LINK_NAME_MAX = 40
-/** The shortest link name, as it always was here (the old isLinkName). */
-export const LINK_NAME_MIN = 3
 const SUFFIX = 6
 const SEP = '-'
 
@@ -108,11 +107,8 @@ export function linkCandidate(name: string): string {
  * fits, a dash, and the last six characters of its key. With no title, just those six.
  */
 export function defaultLinkName(title: string, playbookKey: string): string {
-  // a key made from the title (a clone's is) is already unique: its last six characters
-  // would only repeat the title's end ("…-cloned-cloned")
-  const key = linkCandidate(normalizeLinkInput(playbookKey))
-  const slug = linkCandidate(normalizeLinkInput(title))
-  if (slug && key.length <= LINK_NAME_MAX && key.startsWith(slug)) return key
+  // always the title and the key's end, a clone's too ("…-cloned-cloned"), as
+  // ArtifactsHelper.getDefaultUniqueName has it.
   // committed form: a key ending in '_' or '-' must not leave a dash at the end of the link
   const tail = linkCandidate(normalizeLinkInput(playbookKey.slice(-SUFFIX)))
   const head = linkCandidate(normalizeLinkInput(title).slice(0, LINK_NAME_MAX - tail.length - SEP.length))
@@ -120,12 +116,11 @@ export function defaultLinkName(title: string, playbookKey: string): string {
 }
 
 /** Where a link name stands while it is typed: the line under the field says it. */
-export type LinkStatus = 'empty' | 'short' | 'checking' | 'taken' | 'available'
+export type LinkStatus = 'empty' | 'checking' | 'taken' | 'available'
 
 /** The line under the link field, and the reason on a Publish it holds back. */
 export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
   empty: 'Enter a name for the link',
-  short: `Use at least ${LINK_NAME_MIN} characters`,
   checking: 'Checking availability…',
   taken: 'This URL is already taken. Try another slug',
   available: 'This URL is available',
@@ -138,7 +133,6 @@ export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
 export function linkStatusOf(args: { name: string; settled: string; checking: boolean; available?: boolean }): LinkStatus {
   const candidate = linkCandidate(args.name)
   if (!candidate) return 'empty'
-  if (candidate.length < LINK_NAME_MIN) return 'short'
   if (linkCandidate(args.settled) !== candidate || args.checking) return 'checking'
   if (args.available === false) return 'taken'
   if (args.available === true) return 'available'
@@ -256,6 +250,15 @@ async function copyUrl(url: string, say: (words: string) => void): Promise<boole
 
 /** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
 export const copyPlaybookLink = (uniqueName: string, say: (words: string) => void) => copyUrl(detailsUrl(uniqueName), say)
+
+/**
+ * The link a row of the Playbooks list copies: the enterprise chat's Playbooks page adds
+ * `?isArtifactPreview=true` to it. The link page reads only the name, so it opens the same.
+ */
+export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`
+
+/** Copy Link on a row of the Playbooks list. */
+export const copyPlaybookListLink = (uniqueName: string, say: (words: string) => void) => copyUrl(listDetailsUrl(uniqueName), say)
 
 /** Copy link before the first publish: the playbook's own page (the enterprise chat copies its preview). */
 export const copyPlaybookPageLink = (playbookKey: string, say: (words: string) => void) => copyUrl(playbookPageUrl(playbookKey), say)

@@ -31,9 +31,15 @@ export interface ListMenuItem<T> {
   label: string
   /** The line glyph before the label, as the reference's row menus draw one. */
   icon?: GlyphKey
-  onSelect: (row: T) => void
+  /** A `false` back means it did not happen, and `done` is not said. */
+  onSelect: (row: T) => void | Promise<unknown>
   danger?: boolean
   separator?: boolean
+  /**
+   * Said in the item's place once it ran, with a tick, the menu left open: the enterprise
+   * chat's Playbooks page turns Copy Link into Copied. The menu's next opening starts afresh.
+   */
+  done?: string
 }
 
 /** A tab that shows something other than the table (a vault's Review). */
@@ -67,6 +73,11 @@ export interface ListTableProps<T> {
   emptyIcon?: EmptyGlyph
   /** What fills an empty list, as a button in the empty state (New Playbook, New Request). */
   emptyAction?: EmptyAction
+  /**
+   * What a search that finds nothing says, in a page's own words (the Playbooks page's "No
+   * match found"), with a button that clears the search. Left out, the shared wording.
+   */
+  noMatch?: { title: string; line: string; clear: string }
   bodyTabs?: ListBodyTab[]
   /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
   toolbar?: ReactNode
@@ -230,6 +241,7 @@ export function ListTable<T>({
   emptyTitle,
   emptyIcon,
   emptyAction,
+  noMatch,
   loading = false,
   errorLabel,
   onQuery,
@@ -415,7 +427,26 @@ export function ListTable<T>({
           rows.length === 0 &&
           emptyLabel !== '' &&
           (query ? (
-            <EmptyState size="page" icon="search" title={`Nothing matches “${query}”`} line="Try another word, or clear the search." className="mx-alt" />
+            noMatch ? (
+              <EmptyState
+                size="page"
+                icon="search"
+                title={noMatch.title}
+                line={noMatch.line}
+                actions={[
+                  {
+                    label: noMatch.clear,
+                    onClick: () => {
+                      setQuery('')
+                      onQuery?.('')
+                    },
+                  },
+                ]}
+                className="mx-alt"
+              />
+            ) : (
+              <EmptyState size="page" icon="search" title={`Nothing matches “${query}”`} line="Try another word, or clear the search." className="mx-alt" />
+            )
           ) : (
             <EmptyState size="page" icon={emptyIcon} title={emptyTitle} line={emptyLabel} actions={emptyAction ? [emptyAction] : undefined} className="mx-alt" />
           ))
@@ -428,10 +459,27 @@ export function ListTable<T>({
 /* A row's ⋯: the prototype's menu() under the dots, its items as the list gave them. */
 function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  // the item that ran and now says its `done`
+  const [ran, setRan] = useState<string | null>(null)
   const entries: MenuEntry[] = items.flatMap((m): MenuEntry[] => [
     ...(m.separator ? [{ rule: true as const }] : []),
-    { label: m.label, icon: m.icon, danger: m.danger, run: () => m.onSelect(row) },
+    m.done && ran === m.label
+      ? { label: m.done, icon: 'use', stay: true, run: () => {} }
+      : {
+          label: m.label,
+          icon: m.icon,
+          danger: m.danger,
+          stay: !!m.done,
+          run: () =>
+            void Promise.resolve(m.onSelect(row)).then((ok) => {
+              if (m.done && ok !== false) setRan(m.label)
+            }),
+        },
   ])
+  const closeMenu = () => {
+    setAnchor(null)
+    setRan(null)
+  }
   return (
     <>
       <button
@@ -442,12 +490,13 @@ function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
         aria-expanded={!!anchor}
         onClick={(e) => {
           const el = e.currentTarget
+          setRan(null)
           setAnchor((a) => (a ? null : el))
         }}
       >
         <MoreDots />
       </button>
-      {anchor && <PopMenu anchor={anchor} items={entries} onClose={() => setAnchor(null)} />}
+      {anchor && <PopMenu anchor={anchor} items={entries} onClose={closeMenu} />}
     </>
   )
 }
