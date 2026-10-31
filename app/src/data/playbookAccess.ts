@@ -191,6 +191,9 @@ export function publishedWords(audience: Audience, people: number): string {
     : 'Only you can view this artifact. Everything else stays private.'
 }
 
+/** A playbook's own page, inside the app, by its key. */
+export const playbookPath = (playbookKey: string) => `/playbooks/${encodeURIComponent(playbookKey)}`
+
 /** The path the link opens, inside the app. */
 export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURIComponent(uniqueName)}/details`
 
@@ -218,9 +221,9 @@ export function rowOpensAt(
   row: Access & Pick<PlaybookRow, 'playbook_key' | 'status' | 'unique_name'>,
   me: string | undefined,
 ): { path: string; edit: boolean } {
-  if (canEdit(row, me)) return { path: `/playbooks/${row.playbook_key}`, edit: true }
+  if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }
   if (row.status === 'live' && row.unique_name) return { path: detailsPath(row.unique_name), edit: false }
-  return { path: `/playbooks/${row.playbook_key}`, edit: false }
+  return { path: playbookPath(row.playbook_key), edit: false }
 }
 
 /** A path inside the app, as a whole link: the origin, the app's mount path (the router's
@@ -237,7 +240,7 @@ export const LINK_COPIED = 'Link copied.'
 export const CLIPBOARD_FAILED = 'Could not reach the clipboard.'
 
 /** A playbook's own page, by its key: where a row of it opens before it has a link. */
-export const playbookPageUrl = (playbookKey: string) => appUrl(`/playbooks/${encodeURIComponent(playbookKey)}`)
+export const playbookPageUrl = (playbookKey: string) => appUrl(playbookPath(playbookKey))
 
 /** A url on the clipboard, and what happened. */
 async function copyUrl(url: string, say: (words: string) => void): Promise<boolean> {

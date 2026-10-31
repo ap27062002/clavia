@@ -100,7 +100,7 @@ async function lookUpPage(ids: string[]): Promise<unknown> {
   return response.json()
 }
 
-async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string> }> {
+async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string>; partial: boolean }> {
   const answers = await Promise.allSettled(lookupPages(ids).map(lookUpPage))
   const read = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
   // every page refused: say so; a page or two refused costs only their names
@@ -111,8 +111,12 @@ async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>;
     for (const [id, name] of userNamesOf(answer)) names.set(id, name)
     for (const [id, email] of userEmailsOf(answer)) emails.set(id, email)
   }
-  return { names, emails }
+  return { names, emails, partial: read.length < answers.length }
 }
+
+/** A partial answer (a page refused) is stale at once and read again shortly, so the people on
+ *  that page are not 'Unknown user' for the whole five minutes. */
+const PARTIAL_RETRY_MS = 15_000
 
 const NO_ONE = new Map<string, string>()
 
@@ -124,7 +128,8 @@ export function useUserNames(ids: readonly (string | undefined)[]) {
     queryKey: ['platform-users', key],
     queryFn: () => lookUpUsers(wanted),
     enabled: wanted.length > 0,
-    staleTime: 5 * 60_000,
+    staleTime: (q) => (q.state.data?.partial ? 0 : 5 * 60_000),
+    refetchInterval: (q) => (q.state.data?.partial ? PARTIAL_RETRY_MS : false),
   })
   const names = data?.names ?? NO_ONE
   const emails = data?.emails ?? NO_ONE

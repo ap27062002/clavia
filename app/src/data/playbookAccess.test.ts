@@ -217,5 +217,7 @@ describe('where a Playbooks row opens', () => {
   })
   it('opens one with no link yet on its own page', () => {
     expect(rowOpensAt({ ...row, unique_name: undefined }, 'v')).toEqual({ path: '/playbooks/pb-1', edit: false })
+    // the same encoded path the copied page link carries
+    expect(rowOpensAt({ ...row, playbook_key: 'a/b?c' }, 'o').path).toBe('/playbooks/a%2Fb%3Fc')
   })
 })

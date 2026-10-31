@@ -25,6 +25,12 @@ export default function PlaybookDetailsPage() {
   useEffect(() => {
     if (key) openArtifact(playbookArtifact(key), { route: pathname, full: true, published: true, page: true })
   }, [key, pathname, openArtifact])
+  // leaving by Back or Clone, not Home: the page's artifact goes with the page, so <Shell>
+  // never draws it (full, with no Close) on the way in
+  const close = useArtifactStore((s) => s.close)
+  useEffect(() => () => {
+    if (useArtifactStore.getState().open?.page) close()
+  }, [close])
 
   return (
     <div className="cv-app pb-page">
