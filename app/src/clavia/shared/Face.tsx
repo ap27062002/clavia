@@ -35,5 +35,3 @@ export function Face({ name, className = '' }: { name: string; className?: strin
     </span>
   )
 }
-
-export const CURRENT_USER = 'Roger Bennett'

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { SEED_INTAKE, type IntakeEvent, type IntakeRequest } from '@/clavia/data/intake'
-import { CURRENT_USER } from '@/clavia/shared/Face'
+import { signedInName } from '@/data/signedInName'
 
 interface IntakeStore {
   requests: IntakeRequest[]
@@ -26,7 +26,7 @@ export const useIntakeStore = create<IntakeStore>((set) => ({
   log: (id, e) =>
     set((s) => ({
       requests: s.requests.map((r) =>
-        r.id === id ? { ...r, updated: new Date().toISOString(), activity: [...r.activity, { who: CURRENT_USER, when: new Date().toISOString(), ...e } as IntakeEvent] } : r,
+        r.id === id ? { ...r, updated: new Date().toISOString(), activity: [...r.activity, { who: signedInName(), when: new Date().toISOString(), ...e } as IntakeEvent] } : r,
       ),
     })),
   add: (r) => set((s) => ({ requests: [r, ...s.requests] })),

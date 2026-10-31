@@ -7,7 +7,7 @@
 import { COUNTERPARTIES, CONTACTS, DEALS, type Counterparty, type DocBlock, type IntakeRequest } from '@/clavia/data/intake'
 import type { Template } from '@/clavia/data/templates'
 import type { TraceStep } from '@/clavia/chat/types'
-import { CURRENT_USER } from '@/clavia/shared/Face'
+import { signedInName } from '@/data/signedInName'
 
 export const WHAT: Record<string, string> = {
   NDA: 'an NDA',
@@ -301,6 +301,8 @@ export const stagesFor = (type: string, theirPaper: boolean) =>
 export function makeRequest(d: RequestDraft, id: string, tpl?: Template): IntakeRequest {
   const now = new Date().toISOString()
   const cp = d.co?.key ?? d.counterparty ?? null
+  // read once, so one request cannot be credited to two different names as it is built
+  const who = signedInName()
   return {
     id,
     title: (d.title ?? 'New request').trim(),
@@ -310,7 +312,7 @@ export function makeRequest(d: RequestDraft, id: string, tpl?: Template): Intake
     team: d.team ?? 'Sales',
     urgent: !!d.urgent,
     due: d.due ?? day(5),
-    submitter: CURRENT_USER,
+    submitter: who,
     attorney: null,
     status: 'new',
     detail: d.said.join('\n\n'),
@@ -319,15 +321,15 @@ export function makeRequest(d: RequestDraft, id: string, tpl?: Template): Intake
     address: d.co?.addr ?? null,
     template: d.type === 'NDA' ? (/one-way/i.test(d.ndaKind ?? '') ? 'one-way-nda' : 'mutual-nda') : undefined,
     people: [
-      { name: CURRENT_USER, role: `Submitter · ${d.team ?? 'Sales'}`, side: 'business' },
+      { name: who, role: `Submitter · ${d.team ?? 'Sales'}`, side: 'business' },
       ...(d.contact ? [{ name: d.contact.name, role: d.contact.role, side: 'counterparty' as const, email: d.contact.email }] : []),
     ],
     documents: d.files.length
-      ? d.files.map((f, i) => ({ id: `d${i + 1}`, title: f, versions: [{ name: 'Uploaded', by: CURRENT_USER, when: now, file: f, note: `${f}, as uploaded. The text of an uploaded file is read in a later phase.` }] }))
+      ? d.files.map((f, i) => ({ id: `d${i + 1}`, title: f, versions: [{ name: 'Uploaded', by: who, when: now, file: f, note: `${f}, as uploaded. The text of an uploaded file is read in a later phase.` }] }))
       : tpl
         ? [{ id: 'd1', title: `${cp ?? 'Draft'} — ${tpl.name}.docx`, source: tpl.id, versions: [{ name: 'First draft', by: 'Clavia', when: now, file: `${cp ?? 'Draft'} — ${tpl.name}.docx`, blocks: draftBlocks(tpl, { counterparty: d.co?.legal ?? cp ?? '', counterparty_address: d.co?.addr ?? '', purpose: (d.purpose ?? '').replace(/^\w/, (c) => c.toLowerCase()) }) }] }]
         : [],
-    activity: [{ who: CURRENT_USER, ev: 'submit', what: 'asked for this in a chat with Clavia', when: now }, ...(tpl && !d.files.length ? [{ who: 'Clavia', ev: 'clavia', what: `drafted v1 from the ${tpl.name} template`, when: now, ref: { doc: 'd1', v: 1 } }] : [])],
+    activity: [{ who, ev: 'submit', what: 'asked for this in a chat with Clavia', when: now }, ...(tpl && !d.files.length ? [{ who: 'Clavia', ev: 'clavia', what: `drafted v1 from the ${tpl.name} template`, when: now, ref: { doc: 'd1', v: 1 } }] : [])],
     stages: stagesFor(d.type ?? 'Advice', d.paper === 'theirs'),
     stage: 0,
     comments: [],
@@ -339,6 +341,8 @@ export function makeSelfServe(d: RequestDraft, id: string, tpl: Template): Intak
   const r = makeRequest(d, id)
   const now = r.created
   const who = d.contact?.name ?? 'their contact'
+  // read once, as in makeRequest; `who` above is THEIR contact, this is the signed-in person
+  const me = signedInName()
   const vals: Record<string, string> = {
     counterparty: d.co!.legal,
     counterparty_address: d.co!.addr ?? d.co!.where ?? '',
@@ -346,17 +350,17 @@ export function makeSelfServe(d: RequestDraft, id: string, tpl: Template): Intak
     purpose: (d.purpose ?? 'discussing a possible partnership').replace(/^\w/, (c) => c.toLowerCase()),
     term_years: 'three years',
     governing_law: 'England and Wales',
-    signatory: `${CURRENT_USER}, General Counsel`,
+    signatory: `${me}, General Counsel`,
   }
   const file = `${r.counterparty} — Mutual NDA.docx`
   r.documents = [{ id: 'd1', title: file, source: 'mutual-nda', versions: [{ name: 'Ready to sign', by: 'Clavia', when: now, file, blocks: draftBlocks(tpl, vals), note: 'Our Mutual NDA template, every field filled in, nothing changed' }] }]
   r.status = 'progress'
   r.stage = Math.max(0, r.stages.indexOf('Signing'))
   r.activity = [
-    { who: CURRENT_USER, ev: 'submit', what: 'asked for this in a chat with Clavia', when: now },
+    { who: me, ev: 'submit', what: 'asked for this in a chat with Clavia', when: now },
     { who: 'Clavia', ev: 'clavia', what: 'filled in the Mutual NDA template', when: now, ref: { doc: 'd1', v: 1 } },
     { who: 'Clavia', ev: 'clavia', what: 'checked it against the NDA playbook: standard terms, nothing changed', when: now },
-    { who: 'Clavia', ev: 'clavia', what: `sent it for signature to ${who} and ${CURRENT_USER}`, when: now, ref: { doc: 'd1', v: 1 } },
+    { who: 'Clavia', ev: 'clavia', what: `sent it for signature to ${who} and ${me}`, when: now, ref: { doc: 'd1', v: 1 } },
   ]
   return r
 }

@@ -6,7 +6,8 @@ import { useNavigate } from 'react-router-dom'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import { useDraftStore } from '@/clavia/intake/draftStore'
 import { WHAT, needsDoc, ready } from '@/clavia/intake/requestDraft'
-import { CURRENT_USER, Face } from '@/clavia/shared/Face'
+import { Face } from '@/clavia/shared/Face'
+import { SIGNED_IN_UNKNOWN, useSignedInName } from '@/data/signedInName'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 
@@ -41,9 +42,12 @@ export function SubmitButton({ draftId, threadId }: { draftId: string; threadId:
 
 export default function RequestArtifact({ draftId }: { draftId: string }) {
   const st = useDraftStore((s) => s.drafts[draftId])
+  const me = useSignedInName()
   if (!st) return <div className="pbv-gone">This request draft is gone.</div>
   const { d, done } = st
-  const first = CURRENT_USER.split(' ')[0]
+  // only a real name has a first name to take: `SIGNED_IN_UNKNOWN` is a label, and its own
+  // first word ('Signed') would read as somebody called Signed in the summary below.
+  const first = me === SIGNED_IN_UNKNOWN ? me : me.split(' ')[0]!
 
   if (!d.type)
     return (

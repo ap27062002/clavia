@@ -22,7 +22,7 @@ import { Face } from '@/clavia/shared/Face'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import PickDialog from '@/clavia/shared/PickDialog'
 import { Tile } from '@/clavia/shared/cells'
-import { CURRENT_USER } from '@/clavia/shared/Face'
+import { useSignedInName } from '@/data/signedInName'
 import { StatusMenu } from '@/clavia/projects/ProjectsListScreen'
 
 type ItemType = 'chat' | 'vault' | 'playbook' | 'request'
@@ -72,6 +72,7 @@ export default function ProjectPage() {
   const seed = useChatStore((s) => s.seed)
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const navigate = useNavigate()
+  const me = useSignedInName()
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const [picking, setPicking] = useState<'vaults' | 'playbooks' | 'requests' | null>(null)
 
@@ -174,7 +175,7 @@ export default function ProjectPage() {
         ariaLabel="Ask about this project"
         placeholder="Ask about this project"
         onSend={(text) => {
-          const c: ProjectChat = { id: pbUid('c'), title: titleFor(text), by: CURRENT_USER, when: new Date().toISOString(), q: text, a: '' }
+          const c: ProjectChat = { id: pbUid('c'), title: titleFor(text), by: me, when: new Date().toISOString(), q: text, a: '' }
           update(p.id, (x) => x.chats.unshift(c))
           openChat(c)
         }}

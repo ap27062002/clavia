@@ -112,6 +112,8 @@ export * from './intakeActions'
 // connectors — one named read per wrapper, plus the code→label maps the screens show.
 export * from './intakeRecords'
 export * from './signedInUser'
+// What we CALL the signed-in person, which has an answer when no member row matches them.
+export * from './signedInName'
 // Contracts and their review clauses (LB-40) — the contract, its documents, text and own
 // activity, and the review clauses by (contract, n). Reads only; writes go through
 // ./reviewActions.
