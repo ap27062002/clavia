@@ -448,6 +448,7 @@ then:
   - the moment on the line is the server's clock and not the browser's
   - RQ-1052's last-active moment is the same number as the moment on the line, to the millisecond
   - the three lines that were there are untouched
+  - read back: the reopened RQ-1052 shows the new line at the top of its Activity tab, after the three that were there
 proof: none
 ```
 
@@ -463,6 +464,7 @@ then:
   - the note's line is stored as a note and is marked as held inside legal
   - the reply's line is stored as a reply and is marked as not held inside legal
   - no line anywhere can be a reply held inside legal, or a note the requester may read, because one test decided both
+  - read back: Roger's requester view of RQ-1052, opened next, shows the reply and not the note
 proof: none
 ```
 
@@ -559,6 +561,7 @@ then:
   - the reply's line keeps Roger and keeps whatsapp, which nothing checks against any list
   - the note's line keeps neither, and nothing says they were dropped
   - a reply sent from either box keeps neither, because neither box passes them
+  - read back: reading the two lines from RQ-1052's thread again finds Roger and whatsapp on the reply's line and on the note's line nothing
 proof: none
 ```
 
@@ -574,6 +577,7 @@ then:
   - the line holds those words, with the at sign and Ben's name inside them as plain text
   - the field for the people a line names is empty, because the box sends nothing for it
   - the line is attached to no document and carries no file, for the same reason
+  - read back: the reopened RQ-1052 shows the note on its Activity tab with Ben's name inside the words, and no document or file beside it
 proof: none
 ```
 
@@ -604,6 +608,7 @@ then:
   - the reply arrives in Roger's Outlook thread
   - nothing is sent for the note
   - today neither of the two sends anything at all, and no screen even passes the channel it would be sent on
+  - read back: Roger's Outlook thread holds the reply and not the note, and the reopened RQ-1052 shows both on its Activity tab
 proof: none
 ```
 
@@ -619,6 +624,7 @@ then:
   - Ben's name is kept on the line as a person it names, not only inside the words
   - Ben is told that Ana named him on RQ-1052
   - today the box offers no list, so Ana types the name herself, the field for it stays empty, and Ben is told nothing
+  - read back: Ben, opening RQ-1052 next, finds the line naming him on its Activity tab
 proof: none
 ```
 

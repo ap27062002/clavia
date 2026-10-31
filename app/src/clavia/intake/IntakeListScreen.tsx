@@ -18,9 +18,10 @@ import {
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
   UNASSIGNED,
+  followerId,
   labelOf,
-  memberName,
-  useMemberIndex,
+  personName,
+  usePeople,
   useRequestCount,
   useRequestsPage,
   useSoftDeleteRequest,
@@ -93,14 +94,13 @@ const STATUS_CHOICES = (['new', 'progress', 'waiting', 'done', 'cancelled'] as c
 }))
 
 /** What a filter set asks the server for. */
-const toFilters = (view: RequestView, p: Record<FilterKey, string[]>, meId?: string): RequestFilters => ({
+const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFilters => ({
   view,
   statuses: p.statuses,
   sources: p.sources,
   assignees: p.assignees,
   submitters: p.submitters,
   due: p.due[0] as DueWindow | undefined,
-  meId,
 })
 
 /** How many rows a filter set lists, as the reference's faint number beside a choice. */
@@ -179,12 +179,12 @@ export default function IntakeListScreen() {
 
   const [form, setForm] = useState(false)
 
-  const index = useMemberIndex()
-  const meId = index.current?.id
-  const filters = useMemo<RequestFilters>(() => toFilters(view, picked, meId), [view, picked, meId])
+  const people = usePeople()
+  const meId = followerId(people.me)
+  const filters = useMemo<RequestFilters>(() => toFilters(view, picked), [view, picked])
   const { data, loading, error, hasMore, total } = useRequestsPage({ filters, page, query })
   const rows = data ?? []
-  const { move } = useStatusMove(index)
+  const { move } = useStatusMove()
 
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
   // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
@@ -193,9 +193,9 @@ export default function IntakeListScreen() {
   const deleteGate = useOneAtATime()
   const refresh = useRefresh()
   const [confirmRow, setConfirmRow] = useState<RequestRow | null>(null)
-  // Lawyer or admin, Vinay's answer of 2026-10-30. Wider than the still-open
-  // `q.obj-lb-request-delete-who-may`, which recommends admins only — see RequestPage.
-  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+  // Any signed-in user until roles exist (dec.2026-10-31.intake-people-are-platform-users) —
+  // `Legal Intake | Delete Request` checks the same. See RequestPage.
+  const mayDelete = !!meId
 
   const removeRow = (row: RequestRow) =>
     deleteGate.run(async () => {
@@ -246,19 +246,17 @@ export default function IntakeListScreen() {
     return () => clearTimeout(t)
   }, [typed])
 
-  const legal = useMemo(() => index.members.filter((m) => m.side === 'legal'), [index.members])
-  const business = useMemo(() => index.members.filter((m) => m.side !== 'legal'), [index.members])
 
   const columns: ListColumn<RequestRow>[] = [
     { key: 'id', label: 'Request #', cellClass: 'pb-td-name', render: (r) => <span className="mx-req-id">{r.request_key}</span> },
     { key: 'title', label: 'Request', render: (r) => <span className="pb-row-name">{r.title ?? 'Untitled request'}</span> },
-    { key: 'status', label: 'Status', render: (r) => <StatusButton r={r} index={index} /> },
-    { key: 'assignee', label: 'Assigned to', render: (r) => <AssigneeButton r={r} index={index} /> },
+    { key: 'status', label: 'Status', render: (r) => <StatusButton r={r} /> },
+    { key: 'assignee', label: 'Assigned to', render: (r) => <AssigneeButton r={r} people={people} /> },
     {
       key: 'submitter',
       label: 'Submitted by',
       render: (r) => {
-        const name = memberName(index, r.submitter) ?? r.submitter_name ?? null
+        const name = personName(people, r.submitter_user_id, r.submitter_name)
         return name ? (
           <span className="mx-dlg">
             <Person name={name} />
@@ -282,8 +280,7 @@ export default function IntakeListScreen() {
     if (key === 'sources') return labelOf(SOURCE_LABEL, v) || v
     if (key === 'due') return DUE_WINDOW_LABEL[v as DueWindow] ?? v
     if (v === UNASSIGNED) return 'Unassigned'
-    const m = index.byId.get(v)
-    return m?.full_name ?? m?.member_key ?? v
+    return people.byId.get(v)?.name ?? v
   }
   const toolbar = (
     <div className="mx-drops">
@@ -341,7 +338,7 @@ export default function IntakeListScreen() {
           anchor={pop.anchor}
           onClose={closePop}
           label="View"
-          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view, n: <Count filters={toFilters(x.k, picked, meId)} /> }))}
+          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view, n: <Count filters={toFilters(x.k, picked)} /> }))}
           onToggle={(k) => setView(k as RequestView)}
         />
       )
@@ -350,8 +347,8 @@ export default function IntakeListScreen() {
     if (!f) return null
     const on = picked[key]
     // each choice's count is the list as it stands, with this filter set to that one choice
-    const countOf = (value: string) => <Count filters={toFilters(view, { ...picked, [key]: [value] }, meId)} />
-    const people = key === 'assignees' ? legal : key === 'submitters' ? business : []
+    const countOf = (value: string) => <Count filters={toFilters(view, { ...picked, [key]: [value] })} />
+    const choosable = key === 'assignees' || key === 'submitters' ? people.users : []
     const choices: { key: string; label: string; mark?: ReactNode }[] =
       key === 'statuses'
         ? STATUS_CHOICES.map((c) => ({
@@ -368,19 +365,16 @@ export default function IntakeListScreen() {
             : [
                 ...(key === 'assignees' ? [{ key: UNASSIGNED, label: 'Unassigned', mark: <span className="mx-fpop-none mx-fpop-av" aria-hidden="true" /> }] : []),
                 // you first, then everyone else, as the reference orders its people
-                ...[...people]
+                ...[...choosable]
                   .sort((a, b) => Number(b.id === meId) - Number(a.id === meId))
-                  .map((m) => {
-                    const n = m.full_name ?? m.member_key
-                    return { key: m.id, label: m.id === meId ? `${n} (You)` : n, mark: <Face name={n} className="pb-av mx-fpop-av" /> }
-                  }),
+                  .map((u) => ({ key: u.id, label: u.id === meId ? `${u.name} (You)` : u.name, mark: <Face name={u.name} className="pb-av mx-fpop-av" /> })),
               ]
     return (
       <FilterPop
         anchor={pop.anchor}
         onClose={closePop}
         label={f.label}
-        note={(key === 'assignees' || key === 'submitters') && index.loading ? 'Loading people…' : undefined}
+        note={(key === 'assignees' || key === 'submitters') && people.loading ? 'Loading people…' : undefined}
         options={choices.map((c) => ({ ...c, on: on.includes(c.key), n: countOf(c.key) }))}
         onToggle={(v) => narrow(key, v)}
       />
@@ -450,8 +444,8 @@ export default function IntakeListScreen() {
         emptyTitle={
           activeFilters > 0
             ? 'No requests match these filters'
-            : !index.current && !index.loading && (view === 'mine' || view === 'following')
-              ? 'You are not on the team yet'
+            : !meId && !people.me.loading && (view === 'mine' || view === 'following')
+              ? 'You are not signed in'
               : view === 'open'
                 ? 'No open requests'
                 : view === 'mine'
@@ -467,13 +461,11 @@ export default function IntakeListScreen() {
           activeFilters > 0
             ? 'Take a filter off, or clear them all to see every request in this view.'
             : // The two personal views cannot say anything about "you" when we do not know who
-          // you are. Since LB-106 the member comes from the platform session, so a session
-          // no member row claims resolves to nobody and `requestWhere` correctly narrows
-          // both views to nothing — but "Nothing is with you right now" would report that
-          // as an empty workload rather than as an unknown person, and the two call for
-          // different actions.
-          !index.current && !index.loading && (view === 'mine' || view === 'following')
-            ? 'You have no member record in this workspace, so there is nothing to show here. An administrator must add you to the team.'
+          // you are. A session that names nobody narrows both views to nothing in
+          // `requestWhere` — but "Nothing is with you right now" would report that as an
+          // empty workload rather than as an unknown person.
+          !meId && !people.me.loading && (view === 'mine' || view === 'following')
+            ? 'Sign in to see what is assigned to you and what you follow.'
             : view === 'open'
               ? 'No open requests. Everything the business asked for is done.'
               : view === 'mine'
@@ -487,8 +479,8 @@ export default function IntakeListScreen() {
         footer={pager}
         rowMenu={(r) => [
           { label: 'Open', icon: 'files', onSelect: () => navigate(`/intake/${r.request_key}`) },
-          // NO FOLLOW ITEM (LB-90). Following is being on the deal team and not the owner, so
-          // Add a stakeholder is the Follow control (pm:answers.md:89) and the row offers none.
+          // NO FOLLOW (LB-90). Following is being a stakeholder, so Add a stakeholder on the
+          // request's Deal Team tab is the Follow control (pm:answers.md:89).
           // NO REOPEN. A request that is finished stays finished: product answered
           // `q.obj-lb-request-reopen-a-done-request` with "no: Done is the end, and Reopen
           // is taken off the row menu". A closed row's menu offers only Open.

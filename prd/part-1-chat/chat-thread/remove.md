@@ -46,8 +46,8 @@ examples: [chat-thread.remove.x.drops-it-and-leaves]
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
-  - fe:clavia/chat/ThreadScreen.tsx:293 "remove(thread.id)"
-  - fe:clavia/chat/ThreadScreen.tsx:294 "navigate('/')"
+  - fe:clavia/chat/ThreadScreen.tsx:338 "remove(thread.id)"
+  - fe:clavia/chat/ThreadScreen.tsx:339 "navigate('/')"
 ```
 
 #### chat-thread.remove.r.nothing-asks-first · Nobody is asked, and nothing is offered back
@@ -65,13 +65,13 @@ questions: []
 examples: [chat-thread.remove.x.nothing-asks-first]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:280 "run: () => {"
-  - fe:clavia/chat/ThreadScreen.tsx:295 "toast('Conversation deleted.')"
+  - fe:clavia/chat/ThreadScreen.tsx:317 "run: () => {"
+  - fe:clavia/chat/ThreadScreen.tsx:340 "toast('Conversation deleted.')"
   - fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
 The item is marked as the dangerous one in its menu and carries a keyboard hint
-(`fe:clavia/chat/ThreadScreen.tsx:291 "danger: true,"`), so it is one press, from a menu that opens
+(`fe:clavia/chat/ThreadScreen.tsx:335 "danger: true,"`), so it is one press, from a menu that opens
 on the conversation's own name, with the whole conversation behind it. Whether that should ask was not
 asked as a product question here, because what came first was whether a conversation lives at all —
 and it now does (chat-thread.r.a-conversation-is-kept). A conversation that did not survive a reload
@@ -143,6 +143,7 @@ then:
   - the conversation is gone from History
   - she is on the home screen
   - a message says the conversation has been deleted
+  - read back: the rail's History has no row for it, and its old address opens the page that says there is no conversation there
 proof: none
 ```
 
@@ -173,6 +174,7 @@ then:
   - the conversation and all of its turns are gone at once
   - the steps and the answer still due are worked out, find no conversation and are never shown
   - nothing goes wrong on screen, and no record of the lost answer is kept anywhere
+  - read back: the rail's History has no row for it once the answer was due, and no reply turns up anywhere
 proof: none
 ```
 
@@ -188,6 +190,7 @@ then:
   - both were gone from History, and both said they had been deleted
   - after the reload the written one is back, exactly as it was
   - her own one is not back, and neither is anything else she did this visit
+  - read back: the rail's History after the reload holds the five written conversations and nothing else
 proof: none
 ```
 

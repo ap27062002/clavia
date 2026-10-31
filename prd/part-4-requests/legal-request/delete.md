@@ -38,7 +38,7 @@ Two things about the code a reader of this page needs, because neither is a rule
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. q.legal-request-delete-is-not-atomic asks whether that is acceptable.
 
-**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admits a lawyer as well (`fe:clavia/intake/RequestPage.tsx:578 "index.current?.role === 'admin' || index.current?.role === 'lawyer'"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:139`), so a lawyer can destroy a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it. The `who_may` line of this page and the who-may column of the screens page both say what ships today, so a reader meets the wider gate where it is real.
+**Who may delete was settled, and the shipped gate is wider than the answer.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"`. The control that shipped on 2026-10-30 admitted a lawyer as well. Since 2026-10-31 it admits any signed-in user, until roles exist (dec.2026-10-31.intake-people-are-platform-users): `fe:clavia/intake/RequestPage.tsx:593 "const mayDelete = !!followerId(people.me)"`, and the list row is gated the same way at `fe:clavia/intake/IntakeListScreen.tsx:200`. So anybody signed in can delete a request the answer puts out of their reach. The action itself is what was asked for and only its gate is not, which makes this a defect for the developers to close rather than a second answer: `f.delete-gate-admits-a-lawyer` carries it, and `f.delete-gate-admits-every-signed-in-user` carries the wider gate. The `who_may` line of this page and the who-may column of the screens page still name a lawyer and a legal admin, the last gate a person chose by role; they are not widened here, because who may delete is the PM's to decide.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -114,6 +114,7 @@ when: a legal admin deletes RQ-1060 and then RQ-1052
 then:
   - RQ-1060, its lines, its documents, their versions and the comment thread are gone for good, with its followers and its deal team
   - the delete of RQ-1052 is refused, naming its contract
+  - read back: the Intake list, opened next, has no RQ-1060 and still has RQ-1052, and a link to RQ-1060 says Request not found
 proof: none
 ```
 
@@ -127,6 +128,7 @@ given:
 when: a new ask is submitted
 then:
   - the new request is RQ-1061, because the counter never counts back
+  - read back: the Intake list shows the new request as RQ-1061, and no request as the deleted number
 proof: none
 ```
 

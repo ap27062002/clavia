@@ -3,16 +3,15 @@
   "key": "ENTITY_TYPE:legal_request",
   "entityType": "ENTITY_TYPE",
   "id": "legal_request",
-  "version": 1,
-  "cachedAt": "2026-10-28T12:19:06.732Z",
-  "source": "solution-refresh",
+  "version": 2,
+  "cachedAt": "2026-10-30T20:52:30.066Z",
+  "source": "build",
   "ref": {
-    "id": "legal_request",
-    "type": "ENTITY_TYPE",
-    "state": "COMPLETED"
+    "kind": "object",
+    "id": "legal_request"
   },
   "entity": {
-    "columnCounts": 58,
+    "columnCounts": 61,
     "createdTime": 1793182175962,
     "deleted": false,
     "description": "One request the business made to legal: what was asked, who has it, where it stands.",
@@ -79,7 +78,10 @@
           "contractId",
           "triaged",
           "dueSource",
-          "overdueNotifiedAt"
+          "overdueNotifiedAt",
+          "gist",
+          "gistAt",
+          "gistRefreshingSince"
         ],
         "assignee": {
           "ui:widget": "LookupWidget",
@@ -873,14 +875,37 @@
             "dateFormat": "epoch",
             "filterable": true,
             "sortable": true
+          },
+          "gist": {
+            "type": "string",
+            "title": "Gist",
+            "description": "One line written by Clavia: where the request stands. Written by Legal Intake | Refresh Summary or by Clavia while drafting; never written as Activity."
+          },
+          "gistAt": {
+            "type": "integer",
+            "title": "Gist written at",
+            "description": "When gist was written, epoch ms.",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "gistRefreshingSince": {
+            "type": "integer",
+            "title": "Gist refreshing since",
+            "description": "Set while a Refresh Summary run holds the job (compare-and-set); cleared when it ends. Epoch ms.",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
           }
         },
         "required": []
       }
     },
-    "lastModifiedBy": 109625,
-    "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793189767074,
+    "lastModifiedBy": 86073,
+    "lastPlatformUpdateBy": 86073,
+    "lastPlatformUpdateOn": 1793392446392,
     "lcName": "legal | request",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -937,6 +962,8 @@
       "dateFields": [
         "overdueNotifiedAt",
         "due",
+        "gistAt",
+        "gistRefreshingSince",
         "received",
         "lastActivityAt",
         "neededBy",
@@ -1048,7 +1075,10 @@
         "contractId",
         "triaged",
         "dueSource",
-        "overdueNotifiedAt"
+        "overdueNotifiedAt",
+        "gist",
+        "gistAt",
+        "gistRefreshingSince"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -1123,7 +1153,7 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793189767074,
+    "modifiedTime": 1793392446392,
     "name": "Legal | Request",
     "ownerUserId": 86073,
     "packaged": false,
@@ -1912,6 +1942,29 @@
             "dateFormat": "epoch",
             "filterable": true,
             "sortable": true
+          },
+          "gist": {
+            "type": "string",
+            "title": "Gist",
+            "description": "One line written by Clavia: where the request stands. Written by Legal Intake | Refresh Summary or by Clavia while drafting; never written as Activity."
+          },
+          "gistAt": {
+            "type": "integer",
+            "title": "Gist written at",
+            "description": "When gist was written, epoch ms.",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "gistRefreshingSince": {
+            "type": "integer",
+            "title": "Gist refreshing since",
+            "description": "Set while a Refresh Summary run holds the job (compare-and-set); cleared when it ends. Epoch ms.",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
           }
         },
         "required": []
@@ -1922,7 +1975,7 @@
       "legal",
       "intake"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "ENTITY_TYPE"
   }
 }

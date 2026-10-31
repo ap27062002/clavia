@@ -2,20 +2,28 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import { costBand, costOf, threadCost, usd } from '@/clavia/chat/cost'
 import Composer from '@/clavia/chat/Composer'
 import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
-import { Glyph } from '@/clavia/chat/sources'
+import { Prose } from '@/clavia/chat/Markdown'
+import { ClarificationPairs } from '@/clavia/chat/Clarifications'
+import { ShareButton } from '@/clavia/chat/ShareChat'
+import type { CaseControls } from '@/clavia/chat/caseControls'
 import Trace from '@/clavia/chat/Trace'
-import type { BotMessage, ChatArtifact, Cite, Message, Thread } from '@/clavia/chat/types'
+import type { BotMessage, ChatArtifact, Cite, Message, Thread, UserMessage } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import { PlaybookMark } from '@/clavia/artifact/ArtifactPanel'
+import { PlaybookMark } from '@/clavia/artifact/components/icons'
+import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clavia/artifact/getArtifactState'
 import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
+
+// A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
+const PlaybookAgentThread = lazy(() => import('@/clavia/playbooks/PlaybookAgentThread'))
+const PlaybookChatGate = lazy(() => import('@/clavia/playbooks/PlaybookChatGate'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 function CostRing({ total }: { total: number }) {
@@ -41,66 +49,14 @@ function CostRing({ total }: { total: number }) {
   )
 }
 
-/* **bold** and [n] cites are the only markup an answer needs */
-function inline(text: string, cites: Cite[] | undefined, onCite: (c: Cite) => void): ReactNode[] {
-  const out: ReactNode[] = []
-  const re = /\*\*([^*]+)\*\*|\[(\d+)\]/g
-  let last = 0
-  let m: RegExpExecArray | null
-  while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index))
-    if (m[1]) out.push(<b key={m.index}>{m[1]}</b>)
-    else {
-      const c = cites?.[Number(m[2]) - 1]
-      if (c)
-        out.push(
-          <button key={m.index} className="cite" type="button" title={c.title} aria-label={`Source: ${c.title}`} onClick={() => onCite(c)}>
-            <span className="cite-mark" aria-hidden="true">
-              <Glyph source={c.source} cls="cite-ic" />
-            </span>
-            {c.label ?? c.title}
-          </button>,
-        )
-    }
-    last = m.index + m[0].length
-  }
-  if (last < text.length) out.push(text.slice(last))
-  return out
-}
-
-/* blank lines make paragraphs, leading dashes make a list */
-function Prose({ text, cites, onCite }: { text: string; cites?: Cite[]; onCite: (c: Cite) => void }) {
-  return (
-    <div className="prose">
-      {text.split(/\n{2,}/).map((b, i) => {
-        const lines = b.split('\n')
-        return lines.every((l) => l.trim().startsWith('-')) ? (
-          <ul key={i} className="prose-ul">
-            {lines.map((l, j) => (
-              <li key={j}>{inline(l.replace(/^\s*-\s*/, ''), cites, onCite)}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={i} className="prose-p">
-            {inline(b.replace(/\n/g, ' '), cites, onCite)}
-          </p>
-        )
-      })}
-    </div>
-  )
-}
-
-/* a playbook opens beside the conversation; anything else goes to its page */
+/* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
 function useOpenArtifact() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
-  const openRequest = useArtifactStore((s) => s.openRequest)
+  const openArtifact = useArtifactStore((s) => s.openArtifact)
   return (a: ChatArtifact) => {
-    const pb = a.kind === 'playbook' ? /^\/playbooks\/(.+)$/.exec(a.href)?.[1] : null
-    const rq = a.kind === 'request' ? /^\/chat\/rq-ses-(.+)$/.exec(a.href)?.[1] : null
-    if (pb) openPlaybook(pb, { route: pathname })
-    else if (rq) openRequest(rq, pathname)
+    const state = getArtifactState(a)
+    if (state) openArtifact(state, { route: pathname })
     else navigate(a.href)
   }
 }
@@ -142,7 +98,7 @@ const copy = (text: string) =>
     () => toast('Could not copy.'),
   )
 
-function BotTurn({ m, onAsk, openMenu }: { m: BotMessage; onAsk: (t: string) => void; openMenu: (a: HTMLElement, items: MenuEntry[]) => void }) {
+function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: string) => void; openMenu: (a: HTMLElement, items: MenuEntry[]) => void; agent?: AgentControls }) {
   // open while it runs; folded once the answer lands, unless someone opened it
   const [traceOpen, setTraceOpen] = useState<boolean | null>(null)
   const [suggestUsed, setSuggestUsed] = useState(false)
@@ -166,13 +122,22 @@ function BotTurn({ m, onAsk, openMenu }: { m: BotMessage; onAsk: (t: string) => 
         <>
           <Prose text={m.text} cites={m.cites} onCite={onCite} />
           {m.artifact && <ArtifactCard a={m.artifact} />}
-          <div className="msg-acts">
+          {/* not while the reply is still coming, as the block holds its footer back */}
+          {!m.thinking && <div className="msg-acts">
             <button className="cost-chip" type="button" data-band={costBand(costOf(m))} title="What this turn cost">
               <CostRing total={costOf(m)} />
               <span className="cost-chip-v">{usd(costOf(m))}</span>
             </button>
             <Act label="Copy" g="copy" onClick={() => copy(m.text)} />
-            <Act label="Retry" g="retry" onClick={() => toast('Retry comes with a live model.')} />
+            {agent?.onFeedback && m.id ? (
+              <>
+                <Thumb up on={m.reaction === 'like'} onClick={() => agent.onFeedback!(m.id!, m.reaction === 'like' ? 'reset' : 'like')} />
+                <Thumb on={m.reaction === 'dislike'} onClick={() => agent.onFeedback!(m.id!, m.reaction === 'dislike' ? 'reset' : 'dislike')} />
+              </>
+            ) : (
+              // an agent's reply has no Retry: the platform's copilot offers none either
+              !agent && <Act label="Retry" g="retry" onClick={() => toast('Retry comes with a live model.')} />
+            )}
             <Act
               label="More"
               g="dots"
@@ -184,7 +149,7 @@ function BotTurn({ m, onAsk, openMenu }: { m: BotMessage; onAsk: (t: string) => 
                 ])
               }}
             />
-          </div>
+          </div>}
           {m.suggest?.length && !suggestUsed ? (
             <div className="sugg">
               <div className="sugg-h">Suggestions</div>
@@ -215,34 +180,109 @@ function BotTurn({ m, onAsk, openMenu }: { m: BotMessage; onAsk: (t: string) => 
   )
 }
 
-function UserTurn({ text }: { text: string }) {
+function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(m.text)
+  // the block's inline edit: your own message, while nothing is being answered
+  const canEdit = !!(agent?.onEdit && m.id && !m.pairs)
+  const update = () => {
+    const t = draft.trim()
+    if (!t) return
+    setEditing(false)
+    agent!.onEdit!(m.id!, t)
+  }
+  if (editing)
+    return (
+      <div className="msg msg-user">
+        <div className="msg-col msg-edit">
+          <textarea
+            className="msg-edit-in"
+            value={draft}
+            autoFocus
+            rows={Math.min(8, draft.split('\n').length + 1)}
+            placeholder="Update message"
+            aria-label="Update message"
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                update()
+              } else if (e.key === 'Escape') setEditing(false)
+            }}
+          />
+          <div className="msg-edit-acts">
+            <button className="btn" type="button" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+            <button className="btn btn--primary" type="button" disabled={!draft.trim()} onClick={update}>
+              Update
+            </button>
+          </div>
+        </div>
+      </div>
+    )
   return (
     <div className="msg msg-user">
       <div className="msg-col">
-        <div className="bubble">{text}</div>
+        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : <div className="bubble">{m.text}</div>}
         <div className="msg-acts">
-          <Act label="Copy" g="copy" onClick={() => copy(text)} />
-          <Act label="Edit" g="rename" onClick={() => toast('Editing a sent message comes with a live model.')} />
+          <Act label="Copy" g="copy" onClick={() => copy(m.text)} />
+          {agent ? (
+            canEdit &&
+            !agent.generating && (
+              <Act
+                label="Edit"
+                g="rename"
+                onClick={() => {
+                  setDraft(m.text)
+                  setEditing(true)
+                }}
+              />
+            )
+          ) : (
+            <Act label="Edit" g="rename" onClick={() => toast('Editing a sent message comes with a live model.')} />
+          )}
         </div>
       </div>
     </div>
   )
 }
 
-function Turn({ m, onAsk, openMenu }: { m: Message; onAsk: (t: string) => void; openMenu: (a: HTMLElement, items: MenuEntry[]) => void }) {
-  return m.role === 'user' ? <UserTurn text={m.text} /> : <BotTurn m={m} onAsk={onAsk} openMenu={openMenu} />
+function Thumb({ up, on, onClick }: { up?: boolean; on: boolean; onClick: () => void }) {
+  const label = up ? 'Good response' : 'Bad response'
+  return (
+    <button className="msg-act" type="button" aria-label={label} title={label} aria-pressed={on} data-on={on || undefined} onClick={onClick}>
+      <svg viewBox="0 0 16 16" width="15" height="15" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true" style={up ? undefined : { transform: 'rotate(180deg)' }}>
+        <path d="M5 7v6.5H3a.5.5 0 0 1-.5-.5V7.5A.5.5 0 0 1 3 7h2zm0 0 2.6-4.6a1 1 0 0 1 1.8.6L9 6h3.6a1.2 1.2 0 0 1 1.2 1.4l-.9 5a1.2 1.2 0 0 1-1.2 1H5" />
+      </svg>
+    </button>
+  )
 }
 
-function Title({ thread, openMenu }: { thread: Thread; openMenu: (a: HTMLElement, items: MenuEntry[]) => void }) {
+function Turn({ m, onAsk, openMenu, agent }: { m: Message; onAsk: (t: string) => void; openMenu: (a: HTMLElement, items: MenuEntry[]) => void; agent?: AgentControls }) {
+  return m.role === 'user' ? <UserTurn m={m} agent={agent} /> : <BotTurn m={m} onAsk={onAsk} openMenu={openMenu} agent={agent} />
+}
+
+function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: HTMLElement, items: MenuEntry[]) => void; chatCase?: CaseControls }) {
   const rename = useChatStore((s) => s.rename)
   const remove = useChatStore((s) => s.remove)
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(thread.title)
+  // a conversation the agent answers is named by its case, and renamed there
+  const title = chatCase?.title ?? thread.title
+  const [draft, setDraft] = useState(title)
+  // Enter or Escape closes the box, and the blur that follows must not act a second time
+  const closed = useRef(false)
 
   if (editing) {
     const commit = (save: boolean) => {
-      if (save && draft.trim()) rename(thread.id, draft.trim())
+      if (closed.current) return
+      closed.current = true
+      const name = draft.trim()
+      if (save && name && name !== title) {
+        if (chatCase) chatCase.rename(name)
+        else rename(thread.id, name)
+      }
       setEditing(false)
     }
     return (
@@ -271,14 +311,18 @@ function Title({ thread, openMenu }: { thread: Thread; openMenu: (a: HTMLElement
       onClick={(e) => {
         e.stopPropagation()
         openMenu(e.currentTarget, [
-          { label: 'Pin', icon: 'pin', keyHint: 'P', run: () => toast('Pinned.') },
+          chatCase
+            ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
+            : // a chat with no messages is not saved anywhere yet: there is nothing to pin
+              { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
           { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
           {
             label: 'Rename',
             icon: 'rename',
             keyHint: 'R',
             run: () => {
-              setDraft(thread.title)
+              setDraft(title)
+              closed.current = false
               setEditing(true)
             },
           },
@@ -290,6 +334,7 @@ function Title({ thread, openMenu }: { thread: Thread; openMenu: (a: HTMLElement
             keyHint: 'D',
             danger: true,
             run: () => {
+              if (chatCase) return chatCase.askDelete()
               remove(thread.id)
               navigate('/')
               toast('Conversation deleted.')
@@ -298,7 +343,7 @@ function Title({ thread, openMenu }: { thread: Thread; openMenu: (a: HTMLElement
         ])
       }}
     >
-      <span className="thread-title-text">{thread.title}</span>
+      <span className="thread-title-text">{title}</span>
       <span className="caret" aria-hidden="true" />
     </button>
   )
@@ -306,39 +351,42 @@ function Title({ thread, openMenu }: { thread: Thread; openMenu: (a: HTMLElement
 
 export default function ThreadScreen() {
   const { threadId } = useParams()
-  const thread = useChatStore((s) => s.threads.find((t) => t.id === threadId))
-  const ask = useChatStore((s) => s.ask)
-  const scroller = useRef<HTMLDivElement>(null)
-  const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
-  const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
-  const navigate = useNavigate()
   const { pathname } = useLocation()
-  const openRequest = useArtifactStore((s) => s.openRequest)
-  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
+  const openArtifact = useArtifactStore((s) => s.openArtifact)
   // a request being put together sits beside its conversation from the start
   useEffect(() => {
     const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null
-    if (draft) openRequest(draft, pathname)
-  }, [threadId, pathname, openRequest])
-  // So does the playbook a conversation is about, and here it is not decoration:
-  // the turn changes the playbook through the open editor, so returning to this
-  // thread from History with the panel shut would leave it nothing to write to.
+    if (draft) openArtifact(requestDraftArtifact(draft), { route: pathname })
+  }, [threadId, pathname, openArtifact])
+  // So does the playbook a conversation is about: what the agent writes lands in the
+  // editor docked beside it.
+  const pbId = threadId ? pbIdOfThread(threadId) : null
   useEffect(() => {
-    const pb = threadId ? pbIdOfThread(threadId) : null
-    if (pb) openPlaybook(pb, { route: pathname })
-  }, [threadId, pathname, openPlaybook])
+    if (pbId) openArtifact(playbookArtifact(pbId), { route: pathname })
+  }, [pbId, pathname, openArtifact])
+
+  // A playbook's chat is the Clavia agent, drawn in this same thread.
+  if (pbId)
+    return (
+      <Suspense fallback={<div className="h-full" />}>
+        <PlaybookChatGate playbookKey={pbId}>
+          <PlaybookAgentThread key={pbId} playbookKey={pbId} />
+        </PlaybookChatGate>
+      </Suspense>
+    )
+  return <StoreThread key={threadId} threadId={threadId} />
+}
+
+/** A conversation the app answers itself, from the chat store. */
+function StoreThread({ threadId }: { threadId: string | undefined }) {
+  const thread = useChatStore((s) => s.threads.find((t) => t.id === threadId))
+  const ask = useChatStore((s) => s.ask)
+  const navigate = useNavigate()
   const onAsk = (t: string) => {
     const open = /^open (rq-\d+)$/i.exec(t.trim())
     if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)
     if (thread) ask(thread.id, t)
   }
-  const closeMenu = useCallback(() => setMenu(null), [])
-
-  // follow the conversation as it grows
-  const size = thread ? JSON.stringify(thread.messages.map((m) => (m.role === 'bot' ? [m.steps.length, m.text.length] : m.text.length))) : ''
-  useEffect(() => {
-    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
-  }, [size])
 
   if (!thread)
     return (
@@ -347,14 +395,121 @@ export default function ThreadScreen() {
       </div>
     )
 
-  const total = threadCost(thread)
   const busy = thread.messages.some((m) => m.role === 'bot' && m.thinking)
+  return <ThreadView thread={thread} busy={busy} onAsk={onAsk} onSend={(t) => ask(thread.id, t)} />
+}
+
+/**
+ * What an agent's conversation adds to the thread, each as the platform's Copilot block
+ * does it: Stop while it answers, its questions in the composer's place, thumbs on a reply,
+ * editing a sent message, and the older part of a long conversation.
+ */
+export interface AgentControls {
+  /** the agent is answering: the send button stops it */
+  generating: boolean
+  onStop: () => void
+  /** drawn instead of the composer, such as the agent's questions */
+  dock?: ReactNode
+  onFeedback?: (messageId: string, reaction: 'like' | 'dislike' | 'reset') => void
+  onEdit?: (messageId: string, text: string) => void
+  older?: { has: boolean; load: () => Promise<void> }
+}
+
+/** How far from the bottom the jump-to-latest button shows (the block's 148px). */
+const JUMP_AT = 148
+
+/**
+ * A conversation on screen: the title with its menu, what it has cost, Share, the turns,
+ * and the composer docked under them. Whoever answers hands it the thread.
+ */
+export function ThreadView({
+  thread,
+  busy,
+  onAsk,
+  onSend,
+  agent,
+  chatCase,
+}: {
+  thread: Thread
+  /** a turn is still running, so the composer holds the next message */
+  busy: boolean
+  /** a suggestion, or a card's follow-up, was picked */
+  onAsk: (t: string) => void
+  /** false, or a promise of false, puts the text back in the box: it was not sent */
+  onSend: (t: string) => boolean | void | Promise<boolean | void>
+  agent?: AgentControls
+  /** the platform case behind the conversation, when there is one: the header acts on it */
+  chatCase?: CaseControls
+}) {
+  const openArtifact = useOpenArtifact()
+  const scroller = useRef<HTMLDivElement>(null)
+  const top = useRef<HTMLDivElement>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
+  const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  const closeMenu = useCallback(() => setMenu(null), [])
+  // follow the conversation only while the reader is at its foot
+  const atFoot = useRef(true)
+  const [away, setAway] = useState(false)
+  const onScroll = () => {
+    const el = scroller.current
+    if (!el) return
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight
+    atFoot.current = gap < 40
+    setAway(gap > JUMP_AT)
+  }
+  const toFoot = () => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
+
+  // follow the conversation as it grows
+  const size = JSON.stringify(thread.messages.map((m) => (m.role === 'bot' ? [m.steps.length, m.text.length] : m.text.length)))
+  const last = thread.messages[thread.messages.length - 1]
+  const sentNow = last?.role === 'user'
+  useEffect(() => {
+    // your own message always brings you down to it
+    if (atFoot.current || sentNow) toFoot()
+  }, [size, sentNow])
+
+  // the older part of a long conversation, read as its top comes near (600px ahead)
+  const older = agent?.older
+  const loadingOlder = useRef(false)
+  useEffect(() => {
+    const el = top.current
+    const box = scroller.current
+    if (!el || !box || !older?.has) return
+    const io = new IntersectionObserver(
+      (seen) => {
+        if (!seen[0]?.isIntersecting || loadingOlder.current) return
+        loadingOlder.current = true
+        // keep the reader's place while the older turns land above it
+        const from = box.scrollHeight - box.scrollTop
+        void older
+          .load()
+          .catch(() => {})
+          .finally(() => {
+            loadingOlder.current = false
+            requestAnimationFrame(() => {
+              box.scrollTop = box.scrollHeight - from
+            })
+          })
+      },
+      { root: box, rootMargin: '600px 0px 0px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [older])
+
+  // the platform's own count when there is a case; a chat the app answers itself estimates
+  const total = chatCase?.cost ?? threadCost(thread)
   const lastArtifact = [...thread.messages].reverse().find((m): m is BotMessage => m.role === 'bot' && !!m.artifact)?.artifact
+  // everything the conversation produced or pointed at, once each, newest first
+  const files = [...thread.messages]
+    .reverse()
+    .flatMap((m) => (m.role === 'bot' && m.artifact ? [m.artifact] : []))
+    .filter((a, i, all) => all.findIndex((b) => b.href === a.href) === i)
 
   return (
     <div className="thread">
       <header className="thread-head">
-        <Title key={thread.id} thread={thread} openMenu={openMenu} />
+        <Title key={thread.id} thread={thread} openMenu={openMenu} chatCase={chatCase} />
         <div className="presence" />
         <div className="thread-cost">
           <button className="xp-btn cost-btn" type="button" title={`This chat has cost ${usd(total)}`} data-band={costBand(total)}>
@@ -366,19 +521,7 @@ export default function ThreadScreen() {
           </button>
         </div>
         <div className="thread-share">
-          <button
-            className="xp-btn xp-share"
-            type="button"
-            data-scope="me"
-            data-state="off"
-            title="Only the people here can view this chat"
-            onClick={() => toast('Sharing a conversation comes in a later phase.')}
-          >
-            <span className="xp-lock" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: GLYPHS.lock }} />
-            </span>
-            Share
-          </button>
+          <ShareButton key={thread.id} threadId={thread.id} name={thread.title} />
         </div>
         <div className="thread-actions">
           <div className="thread-arts">
@@ -391,10 +534,28 @@ export default function ThreadScreen() {
             aria-haspopup="menu"
             onClick={(e) => {
               e.stopPropagation()
-              openMenu(e.currentTarget, [
-                { label: 'View files in chat', icon: 'files', run: () => toast('No files in this conversation yet.') },
-                { label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.') },
-                { label: 'Archive', icon: 'archive', run: () => toast('Archived.') },
+              const more = e.currentTarget
+              openMenu(more, [
+                {
+                  label: 'View files in chat',
+                  icon: 'files',
+                  run: () => {
+                    if (!files.length) return void toast('No files in this conversation yet.')
+                    // the list opens where the menu was, after this one has closed
+                    requestAnimationFrame(() =>
+                      openMenu(
+                        more,
+                        files.map((a) => ({ label: a.name, icon: 'files', run: () => openArtifact(a) })),
+                      ),
+                    )
+                  },
+                },
+                chatCase
+                  ? { label: chatCase.pinned ? 'Unpin chat' : 'Pin chat', icon: 'pin', run: chatCase.togglePin }
+                  : { label: 'Pin chat', icon: 'pin', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
+                chatCase
+                  ? { label: 'Archive', icon: 'archive', run: chatCase.archive }
+                  : { label: 'Archive', icon: 'archive', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
                 { rule: true },
                 { label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') },
               ])
@@ -405,35 +566,48 @@ export default function ThreadScreen() {
         </div>
       </header>
 
-      <div className="thread-scroll" ref={scroller}>
+      <div className="thread-scroll" ref={scroller} onScroll={onScroll}>
         <div className="thread-inner">
+          {older?.has && <div ref={top} className="thread-older" aria-hidden="true" />}
           {thread.messages.map((m, i) => (
             <Fragment key={i}>
-              <Turn m={m} onAsk={onAsk} openMenu={openMenu} />
+              <Turn m={m} onAsk={onAsk} openMenu={openMenu} agent={agent} />
             </Fragment>
           ))}
         </div>
       </div>
 
       <div className="thread-dock">
+        {away && (
+          <button className="thread-jump" type="button" aria-label="Jump to latest" title="Jump to latest" onClick={toFoot}>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
+            </svg>
+          </button>
+        )}
         <div className="askwrap">
-          <Composer
-            key={thread.id}
-            mini
-            ariaLabel="Write a message"
-            placeholder="Write a message…"
-            onSend={(t) => {
-              if (busy) {
-                toast('Clavia is still answering — send that once it lands.')
-                return false
-              }
-              ask(thread.id, t)
-            }}
-          />
+          {agent?.dock ?? (
+            <Composer
+              key={thread.id}
+              mini
+              ariaLabel="Write a message"
+              placeholder="Write a message…"
+              generating={agent?.generating}
+              onStop={agent?.onStop}
+              onSend={(t) => {
+                if (busy) {
+                  toast('Clavia is still answering — send that once it lands.')
+                  return false
+                }
+                return onSend(t)
+              }}
+            />
+          )}
         </div>
       </div>
 
       {menu && <PopMenu anchor={menu.anchor} items={menu.items} onClose={closeMenu} />}
+      {chatCase?.dialog}
     </div>
   )
 }

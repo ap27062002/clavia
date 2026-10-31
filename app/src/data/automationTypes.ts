@@ -638,7 +638,7 @@ export type CreateCopilotCaseInput = {
    *  `string`, so this stays a string — it is read off the tenant's config record, never
    *  written by us. */
   copilotType?: string
-  /** [contract] Which agent answers. `legal_intake_agent`, unprefixed — see the note on
+  /** [contract] Which agent answers. `clavia_agent`, unprefixed — see the note on
    *  `AGENT_ID` in clavia/assistant/AssistantScreen.tsx. */
   aiAgentId?: string
   /** [contract] Omit to CREATE a case. Passing one posts into that existing conversation

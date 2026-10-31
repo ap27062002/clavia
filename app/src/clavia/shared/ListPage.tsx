@@ -70,6 +70,9 @@ export interface ListTableProps<T> {
   bodyTabs?: ListBodyTab[]
   /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
   toolbar?: ReactNode
+  /** Beside the tabs, before the search: a second control that keeps the tabs (Playbooks'
+   *  status filter next to its owner tabs). */
+  controls?: ReactNode
   /** Narrows the rows before the tab and search do. */
   where?: (row: T) => boolean
   /** A live list: nothing has arrived yet. Shown instead of the empty state. */
@@ -210,6 +213,7 @@ export function ListTable<T>({
   allLabel = 'All',
   bodyTabs = [],
   toolbar,
+  controls,
   where,
   items,
   getId,
@@ -308,6 +312,7 @@ export function ListTable<T>({
               style={{ width: bar.w, transform: `translateX(${bar.x}px)` }}
             />
           </div>
+          {controls}
           <div className="pb-find pb-list-find">
             <button className="pb-find-btn" type="button" aria-label={searchPlaceholder} tabIndex={-1}>
               <SearchGlyph />

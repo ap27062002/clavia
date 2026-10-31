@@ -11,6 +11,7 @@ const TIER = {
 const cache = new WeakMap<BotMessage, number>()
 
 export function costOf(m: BotMessage) {
+  if (m.cost != null) return m.cost
   const hit = cache.get(m)
   if (hit != null) return hit
   const searches = m.steps.filter((s) => s.source !== 'think')

@@ -605,11 +605,12 @@ export function useImportPlaybooksFromEb() {
   )
 
   const importFromEb = useCallback(
-    (input: { artifactIds: string[]; ownerMemberKey?: string; keyPrefix?: string }) =>
+    (input: { artifactIds: string[]; keyPrefix?: string }) =>
       call({
         // an array of strings on the automation side — never joined into one
         artifact_ids: input.artifactIds,
-        owner_member_key: input.ownerMemberKey,
+        // no owner is sent: the rows are created by the signed-in user's run, so the
+        // platform makes them their ownerUserId
         key_prefix: input.keyPrefix,
       }),
     [call],

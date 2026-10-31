@@ -34,7 +34,7 @@ reload, so deleting a seeded conversation hides it for the rest of the visit and
 #### chat-thread.remove.r.drops-it-and-leaves · The conversation goes, and the browser goes to the home screen
 **When** somebody chooses Delete on a conversation, **the system shall** take it out of the list, move to the home screen, and say that the conversation has been deleted.
 - Status: today.
-- Example chat-thread.remove.x.drops-it-and-leaves: Given Ana is reading a conversation she started this visit. When Ana opens its title menu and chooses Delete. Then the conversation is gone from History; she is on the home screen; a message says the conversation has been deleted.
+- Example chat-thread.remove.x.drops-it-and-leaves: Given Ana is reading a conversation she started this visit. When Ana opens its title menu and chooses Delete. Then the conversation is gone from History; she is on the home screen; a message says the conversation has been deleted; read back: the rail's History has no row for it, and its old address opens the page that says there is no conversation there.
 
 #### chat-thread.remove.r.nothing-asks-first · Nobody is asked, and nothing is offered back
 **The system shall** delete a conversation as soon as the menu item is pressed, without asking anybody to confirm it, and **shall** offer no way of bringing it back — the message that says it is gone has nothing in it to undo with.
@@ -44,12 +44,12 @@ reload, so deleting a seeded conversation hides it for the rest of the visit and
 #### chat-thread.remove.r.takes-its-turns · Every turn goes with it, including one still running
 **When** a conversation is deleted, **the system shall** take every turn in it away with it, and **shall** leave a reply that was still being drawn with nowhere to be drawn into — its remaining steps and its answer are worked out on their own timers, find no conversation under that handle, and are never shown or recorded anywhere.
 - Status: today.
-- Example chat-thread.remove.x.takes-its-turns: Given Ana sent a message two seconds ago and its reply is on its first step, still running. When Ana deletes that conversation before the answer lands. Then the conversation and all of its turns are gone at once; the steps and the answer still due are worked out, find no conversation and are never shown; nothing goes wrong on screen, and no record of the lost answer is kept anywhere.
+- Example chat-thread.remove.x.takes-its-turns: Given Ana sent a message two seconds ago and its reply is on its first step, still running. When Ana deletes that conversation before the answer lands. Then the conversation and all of its turns are gone at once; the steps and the answer still due are worked out, find no conversation and are never shown; nothing goes wrong on screen, and no record of the lost answer is kept anywhere; read back: the rail's History has no row for it once the answer was due, and no reply turns up anywhere.
 
 #### chat-thread.remove.r.a-seeded-conversation-comes-back · A deleted seed is back at the next reload
 **When** one of the five written conversations is deleted, **the system shall** take it out of the list for as long as the tab is open, and **shall** have it there again the next time the page loads, because the list is built from the written seeds every time.
 - Status: today; open: q.chat-is-not-stored.
-- Example chat-thread.remove.x.a-seeded-conversation-comes-back: Given History holds the five written conversations and one Ana started this visit. When Ana deletes one written conversation and her own one, and then reloads the page. Then both were gone from History, and both said they had been deleted; after the reload the written one is back, exactly as it was; her own one is not back, and neither is anything else she did this visit.
+- Example chat-thread.remove.x.a-seeded-conversation-comes-back: Given History holds the five written conversations and one Ana started this visit. When Ana deletes one written conversation and her own one, and then reloads the page. Then both were gone from History, and both said they had been deleted; after the reload the written one is back, exactly as it was; her own one is not back, and neither is anything else she did this visit; read back: the rail's History after the reload holds the five written conversations and nothing else.
 
 ## 3. What happens to linked things
 

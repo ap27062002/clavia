@@ -141,7 +141,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Map STATUS_LABEL = [new: 'New', drafting: 'Drafting'"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!STATUS_LABEL.containsKey(k)) { errors << 'unknown status ' + k; break }"
-  - be:entities/ENTITY_TYPE/legal_request_1.json:196 "draft"
+  - be:entities/ENTITY_TYPE/legal_request_2.json:196 "draft"
 ```
 
 Whether that is a loss depends on who is meant to be able to pull a request back out of legal's
@@ -570,7 +570,7 @@ sources:
 
 **Both halves are built, and when this was answered neither was.** The record declared four statuses
 then and cancelled was none of them; it holds the value now
-(`be:entities/ENTITY_TYPE/legal_request_1.json:224 "cancelled"`) and the run writes it from any open
+(`be:entities/ENTITY_TYPE/legal_request_2.json:224 "cancelled"`) and the run writes it from any open
 status. And the refusal the ruling asks for is there: a request that is Done refuses every status
 move, Cancelled included, by name
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (curStatus == 'done')"`). The
@@ -751,8 +751,9 @@ sources:
   - fe:clavia/intake/RequestPage.tsx:1739 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
-Most of the seeded team has no platform user yet, so the name-only form is the common one rather than
-the exception. Nothing of the person is read: the run stores the handle it is handed and the display
+Since dec.2026-10-31.intake-people-are-platform-users every screen that assigns picks a user of the
+app and sends their handle with their name, so no screen uses the name-only form any more; the run
+still accepts it from any other caller. Nothing of the person is read: the run stores the handle it is handed and the display
 name it is handed beside it. The line it writes says who took it on when the caller is the person
 being given it, and who it was assigned to otherwise.
 
@@ -800,12 +801,12 @@ sources:
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 
-The handle written is the member row's own platform user handle rather than the session's, and it is
+The handle written is the signed-in person's own platform user handle, from the session, and it is
 the same accessor the Following view narrows on
-(`fe:clavia/intake/common.tsx:231 "the same accessor the Following view filters on, so"`),
-so the button and the view cannot disagree about whether somebody is following. A person with no
-member row, or a member row with no platform user handle, is told so rather than written as an empty
-string.
+(`fe:clavia/intake/common.tsx:236 "accessor the Following view filters on, so the button and the view cannot disagree"`),
+so the button and the view cannot disagree about whether somebody is following. A session that names
+nobody is told so rather than written as an empty string. Since
+dec.2026-10-31.intake-people-are-platform-users no member row is read for it.
 
 ## 3. Examples
 
@@ -836,6 +837,7 @@ then:
   - both changes are written to the request
   - the thread gains nothing for either, so the Activity tab shows the last thing before them as the last thing that happened
   - a change to the settings fields in the same request writes one line per name whose value really changed, and none for a name set to what it already held
+  - read back: the reopened request shows the new main document and obligations, and its Activity tab ends where it ended before
 proof: none
 ```
 
@@ -927,6 +929,7 @@ then:
   - the kind of work is stored and the thread says so
   - the ladder is still the advice one, so the request's rungs are the three a question has and not the five a review has
   - a later move to the signing status leaves the rung alone, because the advice ladder has no signing rung
+  - read back: the reopened request shows the new kind of work and still the three rungs of the advice ladder
 proof: none
 ```
 
@@ -957,6 +960,7 @@ then:
   - RQ-1052 is out for signature, and its last-activity moment has moved
   - its thread says nothing about the move, so nothing anywhere records that Roger made it or when
   - no part of this can be put right later, because a thread line is written once and the moment it would have carried is gone
+  - read back: the reopened RQ-1052 shows the signing status in its header and nothing about the move on its Activity tab
 proof: none
 ```
 
@@ -989,6 +993,7 @@ then:
   - the status moves on by itself, with nobody clicking anything
   - the header and the thread say the same thing about the request
   - today the status stays at New while the thread says Clavia has taken it on, because nothing calls this run when Clavia starts
+  - read back: the Intake list, opened next, shows the request at its moved-on status, the same as its Activity tab
 proof: none
 ```
 
@@ -1004,6 +1009,7 @@ then:
   - the status is written and the thread says Grace moved it
   - nothing was waiting for Clavia to move it first
   - this half is built: the status control on the list and on the request page both call this run
+  - read back: the Intake list, once Grace goes back to it, shows the request at the drafting status
 proof: none
 ```
 
@@ -1020,6 +1026,7 @@ then:
   - the status menu sends the status it last read, so her run refuses before it works anything out
   - a caller that sent no expected status would still be caught by the read the run makes just before it writes
   - two runs a moment apart could still both pass that read and both write, which is the window that is left
+  - read back: the Intake list, opened next by either of them, shows the request at the signing status
 proof: none
 ```
 
@@ -1036,6 +1043,7 @@ then:
   - the signing rung is accepted, because it is the next one up
   - the ask on RQ-1060 is refused outright, because the last rung is final
   - a rung number outside the ladder altogether is refused by naming the range
+  - read back: the reopened RQ-1052 shows the signing rung and RQ-1060 shows the rung it was on
 proof: none
 ```
 
@@ -1051,6 +1059,7 @@ then:
   - he is warned that he is moving the request back and can stop before anything is written
   - nothing is sent to the automation until he goes on
   - the warning is the screen's: the run itself would have written the move without comment, because it holds no order for its statuses
+  - read back: had Roger gone on, the Intake list, once he goes back to it, shows the request as New; had he stopped, it shows the status it had
 proof: none
 ```
 
@@ -1082,6 +1091,7 @@ then:
   - two lines are written: one saying it moved to Negotiation, and one saying the requester is no longer being waited on
   - the second line is stamped a millisecond after the first, so a thread ordered by time and then by row id reads them in that order
   - had it been Waiting on legal or on the other side, the same two lines would have been written and that side let go
+  - read back: the reopened request's Activity tab shows the move to Negotiation and, after it, the line saying the requester is no longer waited on
 proof: none
 ```
 
@@ -1112,6 +1122,7 @@ then:
   - the envelope is voided and the unanswered approval is withdrawn, and the message that follows offers her nothing to press
   - choosing Negotiation again puts the status back and leaves the voided envelope voided and the withdrawn approval withdrawn
   - the line saying she cancelled it stays on the thread beside the line saying she moved it back, so the mistake is readable rather than erased
+  - read back: the reopened request's Activity tab shows both lines, the cancellation and the move back to Negotiation
 proof: none
 ```
 
@@ -1127,6 +1138,7 @@ then:
   - every ask is refused by name and nothing is written
   - there is nothing on a screen to press: the Reopen item is off the row menu, and the status button of a finished request does not open its menu
   - nothing stale is left behind either way, because this record has no finish-time column for a reopening to contradict
+  - read back: the reopened request still shows its finished status, and its Activity tab gains no line
 proof: none
 ```
 
@@ -1159,6 +1171,7 @@ then:
   - what happens is that the move to Done is written and the words are overwritten in place by a second automation
   - the move stands even when the masking fails, and the screen says so when it does
   - nothing anywhere holds the original words, so no later change of mind can bring them back
+  - read back: the reopened request shows the person's words on its Overview exactly as they were written, which today it does not
 proof: none
 ```
 
@@ -1168,14 +1181,16 @@ rules: [legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name]
 case: outside
 states: []
 given:
-  - Ana is on the legal team in Settings and has no platform user in the tenant yet
+  - Ana is a user of the app
   - RQ-1052 was handed to Clavia end to end by a routing rule
-when: Priya gives RQ-1052 to Ana, and then unassigns it again
+when: Priya gives RQ-1052 to Ana from the assignee menu, and then unassigns it again
 then:
-  - the handle is cleared and the assignee name says Ana, because there is no user to point at
+  - the handle is Ana's platform user id and the assignee name says Ana
   - Clavia no longer works it alone, and the thread says Priya assigned it to Ana
   - unassigning clears both the handle and the name, with a line saying she unassigned it
   - had Priya given it to herself, the line would have said she took it on
+  - a caller that sends a name and no handle, which no screen does today, stores the name alone
+  - read back: after the first step the Intake list, once Priya goes back to it, shows Ana in the Assigned to column of RQ-1052; after the second it shows Unassigned
 proof: none
 ```
 
@@ -1192,6 +1207,7 @@ then:
   - Tom's screen sends the whole list it built, not just himself
   - his second press is refused, because the list it was built from no longer matches the stored one, so Mia is not dropped
   - his screen reads the request again and shows the real list
+  - read back: Tom's Following view on the Intake list, opened next, lists RQ-1052, and so do Priya's and Mia's
 proof: none
 ```
 

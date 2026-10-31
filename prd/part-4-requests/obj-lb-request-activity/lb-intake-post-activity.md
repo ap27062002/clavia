@@ -338,7 +338,7 @@ sources:
 **What this rule does not cover.** It is about what the composer writes, where the flag really does follow the kind. The status-move automation reads no kind and marks every row it logs for the requester, and under the PM's answer a move that stops a request waiting logs two of those rows rather than one (`pm:answers.md:24 "say both, as two entries"`), so for that move the flag is set twice and the kind decides neither. Which of those rows the requester should see is q.obj-lb-request-activity-status-rows-reach-the-requester, and the rule that writes them is obj-lb-request.lb-intake-change-status.r.leaving-waiting-writes-two-entries.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking · The requester view asks who is looking, and tells a stranger nothing
-**If** the person who opens a request's requester view is neither a lawyer nor an admin nor the person who submitted that request, **then the system shall** refuse them the page and say nothing about the request — not its title, not who asked for it, not whether that number exists at all — and **shall** refuse a session it cannot put a name to in the same way.
+**If** the person who opens a request's requester view is neither somebody who works requests for legal (until roles exist, every signed-in user of the app) nor the person who submitted that request nor on its deal team, **then the system shall** refuse them the page and say nothing about the request — not its title, not who asked for it, not whether that number exists at all — and **shall** refuse a session it cannot put a name to in the same way.
 
 ```rule
 id: obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking
@@ -352,9 +352,10 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.requester-view-asks-who-is-looking]
 proofs: []
 sources:
-  - fe:clavia/intake/RequesterPortal.tsx:145 "maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)"
-  - fe:data/intakeRecords.ts:1063 "if (role === 'admin' || role === 'lawyer') return true"
-  - fe:data/intakeRecords.ts:1014 "return false"
+  - fe:clavia/intake/RequesterPortal.tsx:148 "maySeeRequesterView({ userId: me.userId, email: me.email, legal }, r)"
+  - fe:clavia/intake/RequesterPortal.tsx:101 "const legal = !!followerId(me) || !!me.email?.trim()"
+  - fe:data/intakeRecords.ts:1060 "if (asker.legal) return true"
+  - fe:data/intakeRecords.ts:1007 "return false"
   - fe:clavia/intake/RequesterPortal.tsx:89 "This request is not yours to view."
 ```
 
@@ -371,10 +372,12 @@ request exists is itself part of what a guessed address used to give them — an
 "no such request" and "not yours" must not be two distinguishable answers, or the pair of them becomes
 the way to find out which requests are real. Only legal is told that a number does not exist, since
 legal may see any request and so learns nothing from it. The screen also waits for the two reads
-behind it — who is signed in, and that person's member row — before it refuses anything
-(`fe:clavia/intake/RequesterPortal.tsx:104 "if (loading || me.loading || index.loading)"`), so the real
-requester is never shown a stranger's refusal in the moment before the answer lands. The role it
-tests is the one on the asker's own member row, not anything the browser passes.
+behind it — the request, and who is signed in — before it refuses anything
+(`fe:clavia/intake/RequesterPortal.tsx:106 "if (loading || me.loading)"`), so the real
+requester is never shown a stranger's refusal in the moment before the answer lands. Since
+dec.2026-10-31.intake-people-are-platform-users no member row and no role is read: until roles exist,
+every signed-in user counts as legal and is let in, so in practice only a session that names nobody
+is refused.
 
 **It matches on platform user id or address, and it does not reuse samePerson, which sits beside it
 and compares the same shape.** samePerson is id-exclusive: when both sides carry an id it compares
@@ -899,14 +902,14 @@ rules: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-wh
 case: who-may
 states: []
 given:
-  - RQ-1052 was submitted by Roger, whose member row carries one platform user id and his address
-  - Ana is a lawyer; Mia is in sales and is neither on RQ-1052 nor the person who asked
+  - RQ-1052 was submitted by Roger, whose platform user carries one id and his address
+  - Ana is a lawyer; Mia is in sales and is neither on RQ-1052 nor the person who asked; both are signed in
 when: Roger, Ana and Mia each open the requester view of RQ-1052, and so does a browser nobody is signed in to
 then:
   - Roger is let in, and is let in again on a day his session carries his other platform user id, because his address matches the one on the request
   - Ana is let in, because legal may always see what the requester is being shown
-  - Mia is refused, and is told only that the request is not hers to view; she learns nothing of its title, of Roger, or of whether RQ-1052 exists
-  - the signed-out browser is refused the same way, and none of the four is told anything different from the others
+  - Mia is let in too today, because until roles exist every signed-in user counts as legal; once roles come she is refused, and is told only that the request is not hers to view
+  - the signed-out browser is refused, and is told nothing of RQ-1052's title, of Roger, or of whether RQ-1052 exists
 proof: none
 ```
 

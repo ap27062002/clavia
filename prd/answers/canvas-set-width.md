@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Resize artifact panel (the aria-label); it shows no words" on The canvas (the split line between the conversation and the canvas).
 - **Where the code starts it:** `screen.canvas.resize`.
-- **Its own rules:** 5 (1 decided, 4 today).
+- **Its own rules:** 6 (1 decided, 5 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -31,7 +31,7 @@ then applies to every canvas afterwards until it is dragged again or the page is
 #### canvas.set-width.r.the-width-is-kept-when-the-drag-ends · The line follows the pointer, and the width is kept when the drag ends
 **When** somebody drags the line between the conversation and the canvas, **the system shall** move it with the pointer as they drag, and **shall** keep the width it ended at once they let go — so nothing is kept from a drag in progress, and letting go anywhere on the screen ends it.
 - Status: today.
-- Example canvas.set-width.x.the-width-is-kept-when-the-drag-ends: Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; a canvas she opens in another conversation afterwards opens at that same width.
+- Example canvas.set-width.x.the-width-is-kept-when-the-drag-ends: Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; read back: a canvas she opens in another conversation afterwards opens at that same width.
 
 #### canvas.set-width.r.neither-side-may-be-squeezed-away · Neither side can be dragged away: 380 pixels for the canvas, 360 for the conversation
 **When** the line is dragged past either limit, **the system shall** hold it at the limit rather than following the pointer, keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels, so a drag cannot hide either side.
@@ -41,7 +41,7 @@ then applies to every canvas afterwards until it is dragged again or the page is
 #### canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen · The line cannot be dragged with nothing open, or while the canvas is full screen
 **While** nothing is open in the canvas, or the canvas is full screen, **the system shall** leave the line on the screen but take no pointer on it, so there is nothing to drag and no width is written.
 - Status: today.
-- Example canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen: Given Priya has a conversation open with no canvas beside it. When Priya presses where the line would be, and then opens a canvas, puts it full screen and tries again. Then neither press starts a drag and no width is written; the width kept from an earlier drag is untouched, so putting the canvas back beside the conversation brings it back at that width.
+- Example canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen: Given Priya has a conversation open with no canvas beside it. When Priya presses where the line would be, and then opens a canvas, puts it full screen and tries again. Then neither press starts a drag and no width is written; the width kept from an earlier drag is untouched; read back: putting the canvas back beside the conversation shows it at the width of that earlier drag.
 
 #### canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it · The line can be tabbed to and cannot be moved from the keyboard
 **If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it.
@@ -52,6 +52,11 @@ then applies to every canvas afterwards until it is dragged again or the page is
 **When** the line between the conversation and the canvas has the focus and an arrow key is pressed, **the system shall** move the line by one step in that direction, and **when** Home or End is pressed, **the system shall** take it to that end's limit — so the resize the separator announces can be done from the keyboard alone, within the same two limits a drag is held to.
 - Status: decided.
 - Example canvas.set-width.x.the-keyboard-moves-the-line: Given Priya has a canvas open beside a conversation and is working without a pointer. When Priya tabs to the line, presses the left arrow twice, and then presses End. Then each arrow press moves the line one step to the left, so the canvas is read wider by two steps; End takes the line to that end's limit in one press, and the limit is the same one a drag stops at; no key takes either side below its limit, so neither the conversation nor the canvas can be hidden from the keyboard.
+
+#### canvas.set-width.r.each-tab-keeps-its-own-width · A drag in one tab leaves every other tab's width alone
+**When** the line is dragged in one tab of the app, **the system shall** keep the width that drag ends at in that tab only, so a second tab of the app keeps the width it had, and within one tab the last drag to end is the width kept.
+- Status: today.
+- Example canvas.set-width.x.each-tab-keeps-its-own-width: Given Priya has the app open in two tabs, each with a canvas beside a conversation at the layout's own 54%. When Priya drags the line narrower in the first tab and lets go. Then the first tab keeps the narrower width; the second tab is not told and its canvas does not move; read back: switching to the second tab shows its canvas still at 54%.
 
 ## 3. What happens to linked things
 
@@ -75,8 +80,8 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **changed-while-open**: n/a, the width belongs to the frame, not to the record in it. The frame's second writer — a turn in the conversation putting the version back to the latest, canvas.set-version.r.the-chat-puts-it-back-to-the-latest — redraws the content at the same width, and nothing that changes the playbook or the draft under the open frame touches the width at all.
 - **copy**: n/a, a canvas is never copied. The width is carried to the next canvas anyway, which is canvas.r.the-width-and-the-hidden-clause-list-outlive-it and is not a copy of anything.
 - **input-while-busy**: n/a, the drag writes one browser store and calls nothing, so it has no call of its own to be busy during. A playbook-editor save in flight in the panel neither blocks the drag nor is touched by it, because the width lives outside the record being saved.
-- **outside**: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends](../part-1-chat/canvas/set-width.md). Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; a canvas she opens in another conversation afterwards opens at that same width.
-- **same-time**: n/a, one pointer, one browser, one value. Nothing else writes the width, and nothing outside this browser can see it.
+- **outside**: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends](../part-1-chat/canvas/set-width.md). Given Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%. When Priya drags the line left and lets go with the pointer over the conversation. Then the line follows her pointer the whole way, with both sides redrawing as it moves; the width it ended at is kept, and PB-1 stays at it; read back: a canvas she opens in another conversation afterwards opens at that same width.
+- **same-time**: [canvas.set-width.r.each-tab-keeps-its-own-width](../part-1-chat/canvas/set-width.md) · A drag in one tab leaves every other tab's width alone (today).
 - **time**: n/a, the width is kept the moment the drag ends, and nothing about it is timed.
 - **who-may**: [canvas.set-width.r.the-keyboard-moves-the-line](../part-1-chat/canvas/set-width.md) · The arrow keys move the line, and Home and End take it to each limit (decided).
 
@@ -86,7 +91,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 9. Rules on other pages that decide part of this
 
-- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - [canvas.r.the-width-and-the-hidden-clause-list-outlive-it](../part-1-chat/canvas/00-about.md) · Closing a canvas puts back what is open and nothing else (today).
 
 ## 10. Open questions on the way
