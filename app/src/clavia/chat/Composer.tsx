@@ -166,11 +166,25 @@ export default function Composer({
   const hinted = [...sorted].reverse().find((p) => p.hint)
   const canSend = !!text.trim() || sorted.length > 0
 
-  // the field is one line until it is not — grow it to fit, up to the stylesheet's cap
+  // the field is one line until it is not — grow it to fit, up to the stylesheet's cap; and
+  // again whenever its width changes, or a height read while the column was still narrow
+  // (a canvas opening beside the thread) is kept once it widens
   useLayoutEffect(() => {
-    if (!mini || !box.current) return
-    box.current.style.height = 'auto'
-    box.current.style.height = `${box.current.scrollHeight}px`
+    const el = box.current
+    if (!mini || !el) return
+    const fit = () => {
+      el.style.height = 'auto'
+      el.style.height = `${el.scrollHeight}px`
+    }
+    fit()
+    let width = el.clientWidth
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === width) return
+      width = el.clientWidth
+      fit()
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [text, mini])
 
   // outside clicks and Escape close whatever is open
