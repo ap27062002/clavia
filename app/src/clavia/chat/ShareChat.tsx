@@ -1,41 +1,49 @@
-// Share this chat (the prototype's publishDialog in artifacts.js, as a chat's header opens it):
-// people with access and their roles, general access, a note to the people you add, and the
-// link. The header's Share button wears the answer — a lock, a building or a globe.
+// Share this chat: the enterprise chat's "Share Chat" dialog (`www` carbon
+// `ShareEntityRecordModal/components/ShareRecordModal`), in Clavia's look. Who has access and
+// with which role, General access (Restricted, or anyone with the link), Copy Link, and the
+// invite step the first pick opens. The header's Share button wears the answer — a lock, people
+// or a globe — and shows only to someone the chat lets share (`SHARE`).
 //
-// NOTHING HERE GRANTS ACCESS YET. The choices live in this browser for as long as the page is
-// open, and the dialog says so. Real sharing is the platform's (the enterprise chat's "Share
-// Chat" does it), and wiring it is a permissions decision the PM makes — see the book.
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+// Every change is a real grant on the chat's `service_hub_case`, sent the moment it is made, the
+// way the enterprise chat sends it: `@/data/chatShare` has the calls and why each is shaped so.
+// Book: prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
-import { create } from 'zustand'
-import { useMemberNames, type MemberRow } from '@/data'
+import { usePeoplePicker, useUserNames, type PickerPerson } from '@/data/users'
+import {
+  CHAT_ROLES,
+  DEFAULT_CHAT_ROLE,
+  accessLevelOf,
+  buildInvite,
+  buildLevelChange,
+  buildPersonRemoval,
+  buildPersonRoleChange,
+  linkMapping,
+  peopleGrants,
+  roleLabel,
+  shareFaceOf,
+  useCaseAccess,
+  useChatRoleMappings,
+  useChatShare,
+  type AccessLevel,
+  type ShareWrite,
+} from '@/data/chatShare'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { useSignedInUser } from '@/data/signedInUser'
-
-type Role = 'view' | 'edit'
-type Scope = 'me' | 'org' | 'link'
 
 interface Person {
   key: string
   name: string
   email?: string
   photo?: string
-  role: Role | 'owner'
-}
-
-interface ShareState {
-  people: Person[]
-  general: Scope
-  generalRole: Role
-  published: boolean
 }
 
 const PUB_IC: Record<string, string> = {
   me: '<path d="M16 10V7a4 4 0 0 0-8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.4"/>',
-  org:
-    '<path d="M3 20h18M5 20V5.2a1.2 1.2 0 0 1 1.2-1.2h7.6A1.2 1.2 0 0 1 15 5.2V20"/>' +
-    '<path d="M15 20v-9h3.8A1.2 1.2 0 0 1 20 12.2V20"/><path d="M8 8h4M8 12h4M8 16h4"/>',
+  people:
+    '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.4 19.2a5.6 5.6 0 0 1 11.2 0"/>' +
+    '<path d="M15.6 5.6a3.2 3.2 0 0 1 0 6"/><path d="M17.6 13.9a5.6 5.6 0 0 1 3 5.3"/>',
   link: '<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6a13 13 0 0 1 0 16.8 13 13 0 0 1 0-16.8"/>',
 }
 const Ic = ({ k }: { k: string }) => (
@@ -58,28 +66,15 @@ const TICK = (
   </svg>
 )
 
-const GENERAL: Record<Scope, { label: string; sub: string }> = {
-  me: { label: 'Restricted', sub: 'Only the people above can view it' },
-  org: { label: 'Everyone at UnifyApps', sub: 'Anyone signed in to your workspace' },
-  link: { label: 'Anyone with the link', sub: 'Anyone on the internet with the link can view' },
+/** The enterprise chat's two levels for a chat, in its words (a space level needs a space). */
+const GENERAL: Record<AccessLevel, { label: string; sub: string }> = {
+  restricted: { label: 'Restricted', sub: 'Only the people above can view it' },
+  link: { label: 'Shared via link', sub: 'Anyone with the link can view' },
 }
-const ROLES: Record<Role, { label: string; sub: string }> = {
-  view: { label: 'Viewer', sub: 'Can read it and download a copy' },
-  edit: { label: 'Editor', sub: 'Can change it, and open the chat behind it' },
-}
+const ROLE_OPTS: Record<string, { label: string }> = Object.fromEntries(CHAT_ROLES.map((r) => [r.id, { label: r.label }]))
 
-/** What the header button says under its lock — the audience in one phrase. */
-const scopeSummary = (s: ShareState) => {
-  if (s.general !== 'me') return GENERAL[s.general].label
-  const n = s.people.filter((x) => x.role !== 'owner').length
-  return n ? `${n} invited ${n === 1 ? 'person' : 'people'}` : 'Only you'
-}
-
-/** Each chat's sharing, for as long as the page is open. */
-const useShareStore = create<{ byThread: Record<string, ShareState>; set: (id: string, s: ShareState) => void }>((set) => ({
-  byThread: {},
-  set: (id, s) => set((st) => ({ byThread: { ...st.byThread, [id]: s } })),
-}))
+/** The enterprise chat's failure line for any share write; the screen goes back as it was. */
+const FAILED = 'Something went wrong'
 
 const tintOf = (n: string) => {
   let h = 0
@@ -103,14 +98,6 @@ function Avatar({ p, small }: { p: Pick<Person, 'name' | 'photo'>; small?: boole
     </span>
   )
 }
-
-const personOf = (m: MemberRow, role: Person['role']): Person => ({
-  key: m.member_key,
-  name: m.full_name?.trim() || m.email || m.member_key,
-  email: m.email,
-  photo: m.photo_url,
-  role,
-})
 
 /* ── one dropdown, used by every choice in the dialog ── */
 interface Pop {
@@ -215,42 +202,180 @@ function Dropdown({ pop, onClose }: { pop: Pop; onClose: () => void }) {
   )
 }
 
-function ShareDialog({ threadId, name, onClose }: { threadId: string; name: string; onClose: () => void }) {
-  const { members, currentMember } = useMemberNames()
-  const saved = useShareStore((s) => s.byThread[threadId])
-  const save = useShareStore((s) => s.set)
-  // the owner is the person looking: their member row when one is theirs, else their sign-in
-  const session = useSignedInUser()
-  const me: Person | undefined = currentMember
-    ? personOf(currentMember, 'owner')
-    : session.userId
-      ? { key: `user:${session.userId}`, name: session.name || session.email || 'You', email: session.email, role: 'owner' }
-      : undefined
-  const base: ShareState = saved ?? { people: [], general: 'me', generalRole: 'view', published: false }
-  const S: ShareState = me && !base.people.some((p) => p.role === 'owner') ? { ...base, people: [me, ...base.people] } : base
-  const commit = (next: Partial<ShareState>) => save(threadId, { ...S, ...next })
+/** A picked person, as the people list holds one. */
+const personOfUser = (u: PickerPerson): Person => ({
+  key: `u:${u.id}`,
+  name: u.name,
+  email: u.subtitle,
+})
 
-  const [query, setQuery] = useState('')
-  // Editor by default: the reason to add someone to a conversation is so they can work on it
-  const [pending, setPending] = useState<Role>('edit')
-  const [staged, setStaged] = useState<Person[]>([])
-  const [notify, setNotify] = useState(true)
-  const [message, setMessage] = useState('')
-  const [pop, setPop] = useState<Pop | null>(null)
+/** What was typed, once typing has paused — the enterprise chat's picker waits 400ms too. */
+function useSettled(value: string, ms = 400) {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value), ms)
+    return () => clearTimeout(t)
+  }, [value, ms])
+  return settled
+}
 
-  const taken = new Set([...S.people, ...staged].map((p) => p.key))
-  const q = query.toLowerCase()
-  const matches = q
-    ? members.filter((m) => !taken.has(m.member_key) && `${m.full_name ?? ''} ${m.email ?? ''}`.toLowerCase().includes(q)).slice(0, 8)
-    : []
+/**
+ * The enterprise chat's "Invite people" list (`www` carbon `UsersSelectWidget`): it opens on a
+ * click with the app's people already listed, 30 at a time and more as it is scrolled to its end;
+ * each row is a tick box, a face, the name and under it the email (else the username); a tick
+ * adds the person and a second tick takes them off again, and the list stays open for more.
+ * Nobody is given anything here — that waits for the button under the list.
+ */
+function PeopleList({
+  query,
+  selfId,
+  picked,
+  onToggle,
+  onClose,
+  anchor,
+  listRef,
+}: {
+  query: string
+  selfId: string | undefined
+  picked: ReadonlySet<string>
+  onToggle: (u: PickerPerson) => void
+  onClose: () => void
+  /** the field it hangs under: the list floats over the dialog, as the chat's popper does */
+  anchor: HTMLElement | null
+  listRef: React.RefObject<HTMLDivElement | null>
+}) {
+  const [at, setAt] = useState<{ left: number; top: number; width: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!anchor) return
+    const place = () => {
+      const r = anchor.getBoundingClientRect()
+      setAt({ left: r.left, top: r.bottom + 5, width: r.width })
+    }
+    place()
+    // the dialog grows in as it opens, so measure again once it has settled
+    const settle = setTimeout(place, 220)
+    const grown = new ResizeObserver(place)
+    grown.observe(anchor)
+    addEventListener('resize', place)
+    addEventListener('scroll', place, true)
+    return () => {
+      clearTimeout(settle)
+      grown.disconnect()
+      removeEventListener('resize', place)
+      removeEventListener('scroll', place, true)
+    }
+  }, [anchor])
+  // Escape closes the list, not the dialog under it
+  const owner = useContext(DialogEscapeOwner)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      onClose()
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [onClose])
+  const settled = useSettled(query)
+  const { people, loading, error, fetchNextPage } = usePeoplePicker(settled, selfId ? [selfId] : [], true)
+  let inner: ReactNode
+  if (loading) inner = <div className="sh-pick-state" role="status">Loading people…</div>
+  else if (error) inner = <div className="sh-pick-state">Couldn’t load people</div>
+  else if (!people.length)
+    inner = (
+      <div className="sh-pick-state">{settled.trim() ? `Your search “${settled.trim()}” did not match any users` : 'No users found'}</div>
+    )
+  else
+    inner = people.map((u) => {
+      const on = picked.has(`u:${u.id}`)
+      return (
+        <button key={u.id} className="sh-sugg sh-pick" type="button" role="option" aria-selected={on} onMouseDown={(e) => e.preventDefault()} onClick={() => onToggle(u)}>
+          <span className="set-box sh-pick-box" data-on={on} aria-hidden="true">
+            {TICK}
+          </span>
+          <Avatar p={{ name: u.name }} />
+          <span className="sh-sugg-main">
+            <span className="sh-name">{u.name}</span>
+            {u.subtitle ? <span className="sh-sub">{u.subtitle}</span> : null}
+          </span>
+        </button>
+      )
+    })
+  return createPortal(
+    <div
+      ref={listRef}
+      className="sh-suggest sh-picker"
+      style={at ? { position: 'fixed', left: at.left, top: at.top, width: at.width, right: 'auto' } : { visibility: 'hidden' }}
+      role="listbox"
+      aria-multiselectable="true"
+      data-own-escape={owner ?? undefined}
+      onScroll={(e) => {
+        const el = e.currentTarget
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 24) fetchNextPage()
+      }}
+    >
+      {inner}
+    </div>,
+    document.querySelector('.cv-app') ?? document.body,
+  )
+}
 
-  const copyLink = () =>
-    navigator.clipboard?.writeText(window.location.href).then(
-      () => toast('Link copied.'),
+/** Copy Link: the address of this page; the icon is a tick for 3 seconds after, as the chat's is. */
+function useCopyLink() {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 3000)
+    return () => clearTimeout(t)
+  }, [copied])
+  const copy = () =>
+    void navigator.clipboard?.writeText(window.location.href).then(
+      () => setCopied(true),
       () => toast('Could not reach the clipboard.'),
     )
+  return { copied, copy }
+}
 
-  const roleBtn = (value: Role, onPick: (r: Role) => void, onRemove?: () => void) => (
+function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: string | undefined; onClose: () => void }) {
+  const session = useSignedInUser()
+  const selfId = session.userId != null ? String(session.userId) : undefined
+  const { mappings, loading, error } = useChatRoleMappings(caseId)
+  const share = useChatShare(caseId)
+  const grants = peopleGrants(mappings).filter((g) => g.principalId !== ownerId)
+  const { names, emails, loading: namesLoading } = useUserNames([ownerId, ...grants.map((g) => g.principalId)])
+  const level = accessLevelOf(mappings)
+  const levelRole = linkMapping(mappings)?.roleIds?.[0]
+  const { copied, copy } = useCopyLink()
+
+  /** One write, sent now. `current` is the list the platform has, so the diff is against it. */
+  const send = (write: ShareWrite, done?: () => void) =>
+    share.mutate({ write, current: mappings }, { onSuccess: () => done?.(), onError: () => toast(FAILED) })
+
+  const [query, setQuery] = useState('')
+  // the invite step opens on the first pick and stays until Back, Cancel or the invite lands
+  const [inviting, setInviting] = useState(false)
+  const [pending, setPending] = useState<string>(DEFAULT_CHAT_ROLE)
+  const [staged, setStaged] = useState<Person[]>([])
+  const [invalid, setInvalid] = useState<string | null>(null)
+  const [pop, setPop] = useState<Pop | null>(null)
+
+  // the people list is open from a click in the field until a click outside it, or Escape
+  const [listOpen, setListOpen] = useState(false)
+  const addRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const [fieldEl, setFieldEl] = useState<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!listOpen) return
+    const away = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (!addRef.current?.contains(t) && !listRef.current?.contains(t)) setListOpen(false)
+    }
+    addEventListener('mousedown', away)
+    return () => removeEventListener('mousedown', away)
+  }, [listOpen])
+  const pickedKeys = new Set(staged.map((p) => p.key))
+
+  const roleBtn = (value: string | undefined, onPick: (roleId: string) => void, onRemove?: () => void) => (
     <button
       className="sh-role"
       type="button"
@@ -260,45 +385,45 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
         e.stopPropagation()
         setPop({
           anchor: e.currentTarget,
-          opts: ROLES,
-          current: value,
-          onPick: (k) => onPick(k as Role),
+          opts: ROLE_OPTS,
+          current: value ?? '',
+          onPick,
           align: 'right',
           extra: onRemove ? { label: 'Remove access', run: onRemove } : undefined,
         })
       }}
     >
-      {ROLES[value].label}
+      {roleLabel(value) ?? 'Select role'}
       <span className="caret" aria-hidden="true" />
     </button>
   )
 
-  const suggestions = (onPick: (m: MemberRow) => void): ReactNode =>
-    matches.length ? (
-      <div className="sh-suggest">
-        {matches.map((m) => {
-          const p = personOf(m, pending)
-          return (
-            <button key={m.member_key} className="sh-sugg" type="button" onClick={() => onPick(m)}>
-              <Avatar p={p} />
-              <span className="sh-sugg-main">
-                <span className="sh-name">{p.name}</span>
-                {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    ) : null
+  const suggestions = (): ReactNode =>
+    listOpen ? <PeopleList query={query} selfId={selfId} picked={pickedKeys} onToggle={toggle} onClose={closeList} anchor={fieldEl} listRef={listRef} /> : null
 
-  const stage = (m: MemberRow) => {
-    setStaged((s) => [...s, personOf(m, pending)])
-    setQuery('')
+  // a tick adds the person, a second tick takes them off; the list stays open for more
+  const toggle = (u: PickerPerson) => {
+    const key = `u:${u.id}`
+    setInviting(true)
+    setInvalid(null)
+    setStaged((s) => (s.some((p) => p.key === key) ? s.filter((p) => p.key !== key) : [...s, personOfUser(u)]))
   }
   const resetCompose = () => {
+    setInviting(false)
     setStaged([])
     setQuery('')
-    setMessage('')
+    setInvalid(null)
+    setPending(DEFAULT_CHAT_ROLE)
+    setListOpen(false)
+  }
+  const openList = () => setListOpen(true)
+  const closeList = useCallback(() => setListOpen(false), [])
+
+  const invite = () => {
+    if (!staged.length) return setInvalid('Please select at least one user or team')
+    if (!pending) return setInvalid('Role cannot be empty')
+    const ids = staged.map((p) => p.key.slice(2))
+    send(buildInvite(mappings, ids, pending), resetCompose)
   }
 
   const close = (
@@ -306,13 +431,30 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
       {X_IC}
     </button>
   )
+  const copyBtn = (
+    <button className="btn sh-copy" type="button" onClick={copy} data-copied={copied}>
+      {copied ? <span className="sh-copied">{TICK}</span> : LINK_IC}
+      Copy Link
+    </button>
+  )
+
+  // the people with access: the owner first (they hold no grant of their own), then each grant
+  const ownerRow: (Person & { roleId: 'owner' }) | undefined = ownerId
+    ? { key: ownerId, name: names.get(ownerId) ?? (namesLoading ? '…' : 'Unknown user'), email: emails.get(ownerId), roleId: 'owner' }
+    : undefined
+  const grantRows = grants.flatMap((g) => {
+    const name = names.get(g.principalId)
+    // a person the platform will not name is left off, as the chat does; their grant stays
+    if (!name && !namesLoading) return []
+    return [{ key: g.principalId, name: name ?? '…', email: emails.get(g.principalId), roleId: g.roleId }]
+  })
+  const rows = [...(ownerRow ? [ownerRow] : []), ...grantRows]
 
   let head: ReactNode
   let body: ReactNode
   let foot: ReactNode
 
-  if (staged.length) {
-    // the note, once someone is picked: nobody gets access until Send
+  if (inviting) {
     head = (
       <>
         <button className="icon-btn icon-btn-canvas sh-back" type="button" aria-label="Back" onClick={resetCompose}>
@@ -320,27 +462,20 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <h2 className="sh-title">
-          Share <span>“{name}”</span>
-        </h2>
+        <h2 className="sh-title">Share Chat</h2>
         <div className="sh-head-act">{close}</div>
       </>
     )
     body = (
       <>
         <div className="sh-compose">
-          <div className="sh-add">
-            <div className="sh-add-field sh-add-chips">
-              {staged.map((p, i) => (
+          <div className="sh-add" ref={addRef}>
+            <div className="sh-add-field sh-add-chips" ref={setFieldEl} onMouseDown={openList}>
+              {staged.map((p) => (
                 <span key={p.key} className="sh-person">
                   <Avatar p={p} small />
                   {p.name}
-                  <button
-                    className="sh-person-x"
-                    type="button"
-                    aria-label={`Remove ${p.name}`}
-                    onClick={() => setStaged((s) => s.filter((_, j) => j !== i))}
-                  >
+                  <button className="sh-person-x" type="button" aria-label={`Remove ${p.name}`} onClick={() => setStaged((s) => s.filter((x) => x.key !== p.key))}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                       <path d="M6 6l12 12M18 6L6 18" />
                     </svg>
@@ -351,51 +486,44 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
                 className="sh-search"
                 type="search"
                 value={query}
-                placeholder="Add more"
-                aria-label="Add more people"
-                onChange={(e) => setQuery(e.target.value.trim())}
+                placeholder=""
+                aria-label="Invite people"
+                role="combobox"
+                aria-expanded={listOpen}
+                onFocus={openList}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setListOpen(true)
+                }}
               />
             </div>
-            {suggestions(stage)}
+            {suggestions()}
           </div>
-          {/* one role for everyone in this batch, the way it is asked */}
+          {/* one role for everyone in this invite, the way the chat asks it */}
           <div className="sh-compose-role">
             {roleBtn(pending, (r) => {
               setPending(r)
-              setStaged((s) => s.map((p) => ({ ...p, role: r })))
+              setInvalid(null)
             })}
           </div>
         </div>
-        <button className="set-row sh-notify" type="button" role="checkbox" aria-checked={notify} onClick={() => setNotify((n) => !n)}>
-          <span className="set-box" aria-hidden="true">
-            {TICK}
-          </span>
-          <span>Notify people</span>
-        </button>
-        {notify ? (
-          <textarea className="sh-message" rows={4} placeholder="Message" aria-label="Message" value={message} onChange={(e) => setMessage(e.target.value)} />
+        {invalid ? (
+          <p className="sh-invalid" role="alert">
+            {invalid}
+          </p>
         ) : null}
       </>
     )
     foot = (
       <>
-        <button className="icon-btn icon-btn-canvas" type="button" title="Copy link" aria-label="Copy link" onClick={copyLink}>
-          {LINK_IC}
-        </button>
+        {copyBtn}
         <span className="sh-foot-end">
-          <button className="btn btn-quiet" type="button" onClick={resetCompose}>
+          {/* Cancel leaves the dialog, as the chat's does; Back is the way to the list */}
+          <button className="btn btn-quiet" type="button" onClick={onClose}>
             Cancel
           </button>
-          <button
-            className="btn btn--primary"
-            type="button"
-            onClick={() => {
-              commit({ people: [...S.people, ...staged], published: true })
-              resetCompose()
-              toast('Added here. Sharing is not live yet, so nobody was sent anything.')
-            }}
-          >
-            Send
+          <button className="btn btn--primary" type="button" disabled={share.isPending} onClick={invite}>
+            Invite
           </button>
         </span>
       </>
@@ -403,56 +531,66 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
   } else {
     head = (
       <>
-        <h2 className="sh-title">
-          Share <span>“{name}”</span>
-        </h2>
+        <h2 className="sh-title">Share Chat</h2>
         <div className="sh-head-act">{close}</div>
       </>
     )
-    body = (
+    body = error ? (
+      <p className="sh-pick-state">Couldn’t load who has access</p>
+    ) : loading ? (
+      <p className="sh-pick-state" role="status">
+        Loading…
+      </p>
+    ) : (
       <>
-        <div className="sh-add">
-          <div className="sh-add-field">
+        <div className="sh-add" ref={addRef}>
+          <div className="sh-add-field" ref={setFieldEl} onMouseDown={openList}>
             <input
               className="sh-search"
               type="search"
               value={query}
-              autoFocus
-              placeholder="Add people and groups"
-              aria-label="Add people and groups"
-              onChange={(e) => setQuery(e.target.value.trim())}
+              placeholder="Invite people"
+              aria-label="Invite people"
+              role="combobox"
+              aria-expanded={listOpen}
+              onFocus={openList}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setListOpen(true)
+              }}
             />
-            {query ? roleBtn(pending, setPending) : null}
+            <span className="sh-pick-caret caret" aria-hidden="true" />
           </div>
-          {suggestions(stage)}
+          {suggestions()}
         </div>
-        <div className="sh-sec">People with access</div>
-        <div className="sh-list">
-          {S.people.map((p, i) => (
-            <div key={p.key} className="sh-row">
-              <Avatar p={p} />
-              <span className="sh-row-main">
-                <span className="sh-name">
-                  {p.name}
-                  {p.key === me?.key ? <span className="sh-you">you</span> : null}
-                </span>
-                {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
-              </span>
-              {p.role === 'owner' ? (
-                <span className="sh-owner">Owner</span>
-              ) : (
-                roleBtn(
-                  p.role,
-                  (r) => commit({ people: S.people.map((x, j) => (j === i ? { ...x, role: r } : x)) }),
-                  () => {
-                    commit({ people: S.people.filter((_, j) => j !== i) })
-                    toast(`${p.name} removed.`)
-                  },
-                )
-              )}
+        {rows.length ? (
+          <>
+            <div className="sh-sec">People with access ({rows.length})</div>
+            <div className="sh-list">
+              {rows.map((p) => (
+                <div key={p.key} className="sh-row">
+                  <Avatar p={p} />
+                  <span className="sh-row-main">
+                    <span className="sh-name">
+                      {p.name}
+                      {p.key === selfId ? <span className="sh-you">you</span> : null}
+                    </span>
+                    {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
+                  </span>
+                  {p.roleId === 'owner' ? (
+                    <span className="sh-owner">Owner</span>
+                  ) : (
+                    roleBtn(
+                      p.roleId,
+                      (r) => send(buildPersonRoleChange(mappings, p.key, r)),
+                      () => send(buildPersonRemoval(mappings, p.key)),
+                    )
+                  )}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        ) : null}
         <div className="sh-sec">General access</div>
         <div className="sh-general">
           <button
@@ -465,64 +603,38 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
               setPop({
                 anchor: e.currentTarget,
                 opts: GENERAL,
-                current: S.general,
-                // a page anyone can reach is one anyone can only read
-                onPick: (k) => commit({ general: k as Scope, ...(k === 'link' ? { generalRole: 'view' as Role } : {}) }),
+                current: level,
+                onPick: (k) => {
+                  if (k !== level) send(buildLevelChange(mappings, k as AccessLevel, DEFAULT_CHAT_ROLE))
+                },
                 align: 'left',
               })
             }}
           >
-            <span className="sh-gen-ic" data-scope={S.general} aria-hidden="true">
-              <Ic k={S.general} />
+            <span className="sh-gen-ic" data-scope={level === 'link' ? 'link' : 'me'} aria-hidden="true">
+              <Ic k={level === 'link' ? 'link' : 'me'} />
             </span>
             <span className="sh-gen-main">
               <span className="sh-gen-name">
-                {GENERAL[S.general].label}
+                {GENERAL[level].label}
                 <span className="caret" aria-hidden="true" />
               </span>
-              <span className="sh-sub">{GENERAL[S.general].sub}</span>
+              <span className="sh-sub">{GENERAL[level].sub}</span>
             </span>
           </button>
-          {S.general === 'me' ? null : S.general === 'link' ? (
-            <span className="sh-owner">Viewer</span>
-          ) : (
-            roleBtn(S.generalRole, (r) => commit({ generalRole: r }))
-          )}
+          {level === 'restricted' ? null : roleBtn(levelRole, (r) => send(buildLevelChange(mappings, 'link', r)))}
         </div>
       </>
     )
-    foot = (
-      <>
-        <button className="btn sh-copy" type="button" onClick={copyLink}>
-          {LINK_IC}
-          Copy link
-        </button>
-        <span className="sh-foot-end">
-          <button
-            className="btn btn--primary"
-            type="button"
-            onClick={() => {
-              if (!S.published) commit({ published: true })
-              onClose()
-            }}
-          >
-            Done
-          </button>
-        </span>
-      </>
-    )
+    foot = copyBtn
   }
 
   return (
-    <ClaviaDialog label="Share" className="sh-card sh-card-pub" onClose={onClose}>
+    <ClaviaDialog label="Share Chat" className="sh-card sh-card-pub" onClose={onClose}>
       {() => (
         <>
           <header className="sh-head">{head}</header>
-          <div className="sh-body">
-            {body}
-            {/* nothing here reaches /api/governance/share yet, and the dialog says so */}
-            <p className="sh-note">Sharing is not live yet: these choices stay in this browser and give nobody access.</p>
-          </div>
+          <div className="sh-body">{body}</div>
           <footer className="sh-foot">{foot}</footer>
           {/* in the app's root, beside the dialog, so it reads the app's colours and is
               never clipped by the dialog's scrolling body */}
@@ -533,30 +645,34 @@ function ShareDialog({ threadId, name, onClose }: { threadId: string; name: stri
   )
 }
 
-/** The header's Share button, wearing who can see the chat. */
-export function ShareButton({ threadId, name }: { threadId: string; name: string }) {
+const FACE_TITLE = { me: 'Restricted · only the people with access can open this chat', people: 'Shared with people', link: 'Shared via link' } as const
+
+/** The header's Share button, wearing who can see the chat. Only someone the chat lets share sees it. */
+export function ShareButton({ caseId }: { caseId: string }) {
   const [open, setOpen] = useState(false)
-  const saved = useShareStore((s) => s.byThread[threadId])
-  const scope: Scope = saved?.published ? saved.general : 'me'
+  const { canShare, ownerId } = useCaseAccess(caseId)
+  const { mappings } = useChatRoleMappings(canShare ? caseId : '')
+  if (!canShare) return null
+  const face = shareFaceOf(mappings)
   return (
     <>
       <button
         className="xp-btn xp-share"
         type="button"
-        data-scope={scope}
-        data-state={saved?.published ? 'live' : 'off'}
-        title={saved?.published ? `Shared · ${scopeSummary(saved)}` : 'Only the people here can view this chat'}
+        data-scope={face}
+        data-state={face === 'me' ? 'off' : 'live'}
+        title={FACE_TITLE[face]}
         onClick={(e) => {
           e.stopPropagation()
           setOpen(true)
         }}
       >
         <span className="xp-lock" aria-hidden="true">
-          <Ic k={scope} />
+          <Ic k={face} />
         </span>
         Share
       </button>
-      {open && <ShareDialog threadId={threadId} name={name} onClose={() => setOpen(false)} />}
+      {open && <ShareDialog caseId={caseId} ownerId={ownerId} onClose={() => setOpen(false)} />}
     </>
   )
 }

@@ -5,7 +5,7 @@ thing: chat-thread
 verb: update
 title: Rename a conversation
 who_may: [actor.lawyer, actor.requester]
-started_from: [screen.thread-rename.commit]
+started_from: [screen.rename-chat.update, screen.rename-chat.enter]
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.title]
@@ -22,21 +22,27 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Rename in the conversation's title menu does **not** rename anything: it turns the title into a box
-with the current name selected, and that is the whole of it
-(chat-thread.rename.r.the-menu-item-only-opens-the-box). The rename is committed by the box —
-Enter or clicking away saves what is in it, Escape leaves the name as it was, and a box left empty
-saves nothing. So the one control a reader would credit with this action is not the one that starts
-it. It is one of only two writes in the whole part that change a conversation — the
-other is chat-thread.remove — and it is the only one anybody can undo, by typing the old name back.
-The same box sits on a conversation the agent answers, and there it renames the platform case behind
-the conversation instead (`fe:clavia/chat/ThreadScreen.tsx:283 "if (chatCase) chatCase.rename(name)"`),
-which is not this record and not this action.
+Rename, in the conversation's title menu, opens the Rename Chat dialog in the middle of the screen,
+with the conversation's name in its field and the caret after it, and writes nothing
+(chat-thread.rename.r.the-menu-item-only-opens-the-box). The rename is saved by the dialog: Update, or
+Enter in the field, saves what is in it, and Cancel, the ×, Escape or a click outside the dialog
+close it and save nothing. An empty field cannot be saved. Since 2026-10-31 the dialog replaced the
+box that used to stand in for the title, which saved on Enter and on being clicked away from; the PM
+asked for complete parity with the enterprise chat, whose rename is this dialog. It is one of only
+two writes in the whole part that change a conversation — the other is chat-thread.remove — and the
+only one anybody can undo, by typing the old name back.
+
+The same dialog opens from a conversation the agent answers, and from the ⋯ or ⋮ of a row in the
+rail's History and Pinned and on the History page; there it renames the platform case behind the
+conversation instead (`fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"`,
+`fe:clavia/history/chatRowActions.tsx:62 "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
+which is not this record and not this action. Only the header of a conversation of the chat store
+reaches this action now: the rail no longer lists those conversations.
 
 ## 2. Rules
 
-#### chat-thread.rename.r.the-menu-item-only-opens-the-box · The Rename menu item changes nothing but what is on screen
-**When** somebody chooses Rename in a conversation's title menu, **the system shall** put the current name into a box and give the box the focus, and **shall** write nothing: the conversation's name is unchanged until the box itself is committed.
+#### chat-thread.rename.r.the-menu-item-only-opens-the-box · Rename opens the Rename Chat dialog and changes nothing yet
+**When** somebody chooses Rename — in a conversation's title menu, or in the menu of a row in the rail or on the History page — **the system shall** open the one Rename Chat dialog in the middle of the screen, with the conversation's name in its field, the field focused and the caret after the name, and **shall** write nothing: the name is unchanged until the dialog is saved.
 
 ```rule
 id: chat-thread.rename.r.the-menu-item-only-opens-the-box
@@ -44,24 +50,29 @@ ears: event
 uses: [chat-thread.f.title]
 cases: []
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [chat-thread.rename.x.the-menu-item-only-opens-the-box]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:324 "setDraft(title)"
-  - fe:clavia/chat/ThreadScreen.tsx:326 "setEditing(true)"
-  - fe:clavia/chat/ThreadScreen.tsx:284 "else rename(thread.id, name)"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "I want complete parity"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:18 "check beehaviour here if not done and then match completely"
+  - fe:clavia/chat/ThreadScreen.tsx:299 "run: () => setRenaming(true),"
+  - fe:clavia/history/chatRowActions.tsx:50 "{ label: 'Rename', icon: 'rename', run: () => setRenaming(row) },"
+  - fe:clavia/chat/RenameChatDialog.tsx:9 "export const RENAME_CHAT_TITLE = 'Rename Chat'"
+  - fe:clavia/chat/RenameChatDialog.tsx:55 "onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}"
 ```
 
-Both of the menu item's statements are pieces of state in the screen, and the one writer of a
-conversation's name is reached from exactly one place, inside the box's own commit. That is why this
-action's only start is screen.thread-rename.commit and why the menu item is not among its starts:
-abandoning the box leaves the name as it was, so choosing Rename and walking away renames nothing.
+Rewritten on 2026-10-31. Before, the menu item turned the title into a box with the name selected;
+the PM's request for complete parity with the enterprise chat, whose Rename opens this dialog, is
+why the rule is now `decided`. Both of the menu item's statements are still pieces of state on the
+screen, and the one writer of a conversation's name is reached only from the dialog's save. That is
+why this action's starts are screen.rename-chat.update and screen.rename-chat.enter, and why the menu
+item is not among them: closing the dialog without saving leaves the name as it was.
 
 #### chat-thread.rename.r.sets-the-name · The name becomes what was typed
-**When** somebody saves a new name for a conversation, **the system shall** replace its name with the words in the box, with the blank space at each end dropped, and **shall** show the new name in the conversation's header and in the rail at once.
+**When** somebody presses Update, or Enter in the field, with a name in it, **the system shall** replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and **shall** show the new name in the conversation's header at once.
 
 ```rule
 id: chat-thread.rename.r.sets-the-name
@@ -75,14 +86,18 @@ questions: []
 examples: [chat-thread.rename.x.sets-the-name]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:281 "const name = draft.trim()"
-  - fe:clavia/chat/ThreadScreen.tsx:284 "else rename(thread.id, name)"
+  - fe:clavia/chat/RenameChatDialog.tsx:24 "const next = value.trim()"
+  - fe:clavia/chat/RenameChatDialog.tsx:31 "await onSave(next)"
+  - fe:clavia/chat/RenameChatDialog.tsx:58 "if (e.key === 'Enter') void save()"
+  - fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"
   - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
-  - fe:clavia/Shell.tsx:189 "{t.title}</span>"
 ```
 
-#### chat-thread.rename.r.a-blank-name-is-not-saved · An empty box leaves the name alone
-**If** the box holds nothing, or nothing but blank space, or the very name the conversation already has, when it is saved, **then the system shall** write nothing, leave the conversation's name as it was and close the box, so no conversation can be left without a name.
+The dialog no longer compares the new name with the old one: saving the very name the conversation
+already has writes it again, which changes nothing a person can see.
+
+#### chat-thread.rename.r.a-blank-name-is-not-saved · An empty field cannot be saved
+**If** the field holds nothing, or nothing but blank space, **then the system shall** keep Update off and make Enter do nothing, so the dialog stays open and the conversation keeps its name; no conversation can be left without one.
 
 ```rule
 id: chat-thread.rename.r.a-blank-name-is-not-saved
@@ -96,17 +111,16 @@ questions: []
 examples: [chat-thread.rename.x.a-blank-name-is-not-saved]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:278 "const commit = (save: boolean) => {"
-  - fe:clavia/chat/ThreadScreen.tsx:282 "if (save && name && name !== title) {"
-  - fe:clavia/chat/ThreadScreen.tsx:286 "setEditing(false)"
+  - fe:clavia/chat/RenameChatDialog.tsx:25 "const canSave = !!next && !saving"
+  - fe:clavia/chat/RenameChatDialog.tsx:28 "if (!canSave) return"
+  - fe:clavia/chat/RenameChatDialog.tsx:65 "disabled={!canSave} onClick={() => void save()}"
 ```
 
-Nothing is said when this happens: the box closes and the old name is back, which reads as though
-the rename had been saved. It is the same shape as the silent refusal on
-chat-thread.playbook-thread.r.a-playbook-the-store-does-not-hold-gets-nothing.
+Before 2026-10-31 an empty box closed and said nothing, which read as though the empty name had been
+taken. Now the refusal is on screen: Update is drawn off while the field is empty.
 
-#### chat-thread.rename.r.enter-or-clicking-away-saves · Enter and clicking away both save
-**When** somebody presses Enter in the name box or moves the focus out of it, **the system shall** save what is in the box, so a rename does not have to be confirmed and cannot be left half done by clicking elsewhere.
+#### chat-thread.rename.r.enter-or-clicking-away-saves · Enter and clicking away used to save
+**When** somebody pressed Enter in the name box or moved the focus out of it, **the system shall** have saved what was in the box. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.rename.r.enter-or-clicking-away-saves
@@ -114,19 +128,22 @@ ears: event
 uses: [chat-thread.f.title]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [chat-thread.rename.x.enter-or-clicking-away-saves]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:298 "if (e.key === 'Enter') commit(true)"
-  - fe:clavia/chat/ThreadScreen.tsx:301 "onBlur={() => commit(true)}"
-  - fe:clavia/chat/ThreadScreen.tsx:279 "if (closed.current) return"
+  - fe:clavia/chat/RenameChatDialog.tsx:58 "if (e.key === 'Enter') void save()"
 ```
 
-#### chat-thread.rename.r.escape-leaves-the-name-alone · Escape throws the typing away
-**When** somebody presses Escape in the name box, **the system shall** close it and leave the conversation's name exactly as it was, whatever has been typed.
+**This is not what the rename does now.** On 2026-10-31 the box gave way to the Rename Chat dialog,
+and a click away from the dialog closes it and saves nothing, the way the enterprise chat's does. The
+name is saved only by Update or Enter (chat-thread.rename.r.sets-the-name) and every other way out leaves it
+alone (chat-thread.rename.r.escape-leaves-the-name-alone).
+
+#### chat-thread.rename.r.escape-leaves-the-name-alone · Escape, Cancel, the × and a click outside throw the typing away
+**When** somebody presses Escape, Cancel or the × in the dialog, or clicks outside it, **the system shall** close the dialog and leave the conversation's name exactly as it was, whatever has been typed.
 
 ```rule
 id: chat-thread.rename.r.escape-leaves-the-name-alone
@@ -140,12 +157,38 @@ questions: []
 examples: [chat-thread.rename.x.escape-leaves-the-name-alone]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:299 "if (e.key === 'Escape') commit(false)"
-  - fe:clavia/chat/ThreadScreen.tsx:278 "const commit = (save: boolean) => {"
+  - fe:clavia/shared/ClaviaDialog.tsx:44 "else close()"
+  - fe:clavia/shared/ClaviaDialog.tsx:51 "onClick={(e) => e.target === e.currentTarget && close()}"
+  - fe:clavia/chat/RenameChatDialog.tsx:44 "<CloseX onClick={close} />"
+  - fe:clavia/chat/RenameChatDialog.tsx:62 "disabled={saving} onClick={close}"
 ```
 
+#### chat-thread.rename.r.update-waits-for-the-save · While a name is being saved, the dialog waits
+**While** a name is being saved, **the system shall** keep Update and Cancel off and let neither Escape nor a click outside close the dialog, and once the save has finished or failed it **shall** close the dialog; a failure is said in a message of its own (`This chat could not be renamed.`), and a success on an agent's conversation says `Chat renamed.`.
+
+```rule
+id: chat-thread.rename.r.update-waits-for-the-save
+ears: state
+uses: [chat-thread.f.title]
+cases: [input-while-busy]
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.rename.x.update-waits-for-the-save]
+proofs: []
+sources:
+  - fe:clavia/chat/RenameChatDialog.tsx:29 "setSaving(true)"
+  - fe:clavia/chat/RenameChatDialog.tsx:34 "onClose()"
+  - fe:clavia/shared/ClaviaDialog.tsx:33 "if (busy) return"
+  - fe:clavia/chat/caseControls.tsx:80 "rename: (name) => act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),"
+```
+
+For a conversation of the chat store the save is a write in the page and is over at once, so the
+wait is not seen and nothing is said. For an agent's conversation it is a call to the platform.
+
 #### chat-thread.rename.r.a-typed-name-is-not-cut · A name somebody types is kept whole
-**When** a name is saved from the box, **the system shall** keep every word of it, however long it is, and **shall** not shorten it the way a name worked out from a first message is shortened.
+**When** a name is saved from the dialog, **the system shall** keep every word of it, however long it is, and **shall** not shorten it the way a name worked out from a first message is shortened.
 
 ```rule
 id: chat-thread.rename.r.a-typed-name-is-not-cut
@@ -163,9 +206,9 @@ sources:
   - fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {"
 ```
 
-So two conversations side by side in the rail can be named by two different rules, and the rail gives
-each row one line of space for the name whichever rule made it. A name shortened to 38 characters
-fits; one typed at length does not, and nothing on the way in says so.
+So two conversations can be named by two different rules: one cut at 38 characters, one typed at
+length. The header gives the name one line and shows as much of it as fits; nothing on the way in
+says a long name will not be seen whole.
 
 ## 3. Examples
 
@@ -176,11 +219,12 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Ana's conversation is called Acme cap
-when: Ana opens the title menu, chooses Rename, and then presses the browser's back button without touching the box
+when: Ana opens the title menu, chooses Rename, and then presses the browser's back button without touching the dialog
 then:
+  - the Rename Chat dialog opened in the middle of the screen with Acme cap in its field and the caret after it
   - the conversation is still called Acme cap
-  - nothing was written at any point, because the only thing the menu item did was fill a box and focus it
-  - read back: the conversation's row in the rail's History still reads Acme cap
+  - nothing was written at any point
+  - read back: Ana goes forward to the conversation again, and its header still reads Acme cap
 proof: none
 ```
 
@@ -191,12 +235,11 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Ana's conversation is called "Where does Acme's v3 liability cap…"
-when: Ana chooses Rename, types "  Acme cap  " and presses Enter
+when: Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter
 then:
-  - the header reads Acme cap, without the spaces at either end
-  - the row in History reads Acme cap too
+  - the dialog closes and the header reads Acme cap, without the spaces at either end
   - nothing else about the conversation changed
-  - read back: Ana opens another screen and comes back to the conversation from its History row, and its header still reads Acme cap; after a reload it does not, because nothing is kept (chat-thread.r.nothing-is-stored)
+  - read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap; after a reload it does not, because nothing is kept (chat-thread.r.nothing-is-stored)
 proof: none
 ```
 
@@ -207,10 +250,10 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Ana's conversation is called Acme cap
-when: Ana chooses Rename, clears the box and presses Enter
+when: Ana chooses Rename, clears the field and presses Enter
 then:
+  - nothing happens: the dialog stays open with an empty field, and Update is drawn off
   - the conversation is still called Acme cap
-  - the box closes and nothing is said, so it looks as though the empty name was taken
 proof: none
 ```
 
@@ -220,6 +263,7 @@ rules: [chat-thread.rename.r.enter-or-clicking-away-saves]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
+  - this is the behaviour before 2026-10-31, kept with its removed rule
   - Ana's conversation is called Acme cap
 when: Ana chooses Rename, types Kestrel cap and then clicks on the conversation behind the box
 then:
@@ -235,11 +279,26 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Ana's conversation is called Acme cap
-when: Ana chooses Rename, types a whole new name and presses Escape
+when: Ana chooses Rename, types a whole new name and clicks the dimmed page outside the dialog
 then:
-  - the conversation is still called Acme cap
-  - what she typed is gone
-  - read back: the conversation's row in the rail's History still reads Acme cap
+  - the dialog closes, and the conversation is still called Acme cap
+  - what she typed is gone, and Escape, Cancel or the × would have done the same
+  - read back: Ana chooses Rename again, and the field holds Acme cap
+proof: none
+```
+
+```example
+id: chat-thread.rename.x.update-waits-for-the-save
+rules: [chat-thread.rename.r.update-waits-for-the-save]
+case: input-while-busy
+states: []
+given:
+  - Ana is in a conversation the agent answers, called Kestrel, and the platform is slow to answer
+when: she renames it to Kestrel MSA, presses Update, and presses Escape while the save is still running
+then:
+  - Update and Cancel are off while it runs, and Escape does not close the dialog
+  - once the platform has answered, the dialog closes and Chat renamed. is said
+  - read back: the header reads Kestrel MSA, and so does its row in the rail's History and on the History page
 proof: none
 ```
 
@@ -254,8 +313,7 @@ when: Ana renames it to "Acme MSA v3 liability and termination, for the Thursday
 then:
   - the whole of that name is kept
   - the header shows as much of it as it has room for
-  - a conversation beside it in the rail, named from its own first message, is still 38 characters
-  - read back: Ana reopens the conversation from History, and its header holds the whole name she typed
+  - read back: Ana chooses Rename again, and the field holds the whole name she typed
 proof: none
 ```
 
@@ -272,18 +330,19 @@ never rewritten.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| chat-thread.rename.k.same-time | same-time | n/a: one person, one box. The box is the only way in, and only one conversation's title can be a box at a time, because the header is built again whenever a different conversation is opened |
+| chat-thread.rename.k.same-time | same-time | n/a: one person, one dialog. The dialog is the only way in, and only one can be open at a time, because it dims the page behind it |
 | chat-thread.rename.k.copy | copy | n/a: a conversation is never copied, so no name is ever carried over |
-| chat-thread.rename.k.outside | outside | n/a: nothing leaves the browser, and nothing outside the page is told the name changed |
+| chat-thread.rename.k.outside | outside | n/a: for a conversation of the chat store nothing leaves the browser, and nothing outside the page is told the name changed |
 | chat-thread.rename.k.who-may | who-may | chat-thread.r.who-may |
-| chat-thread.rename.k.time | time | n/a: the name changes at once, in the header and in the rail together |
-| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:308 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the box was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
+| chat-thread.rename.k.time | time | n/a: the name changes at once, in the header |
+| chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts:308 "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the dialog was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
+| chat-thread.rename.k.input-while-busy | input-while-busy | chat-thread.rename.r.update-waits-for-the-save |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.rename.t.name-box | screen.thread-rename.commit | Conversation name | the box is what it says it is, and it saves on Enter and on being left; what it does not say is that an empty box saves nothing | chat-thread.rename.r.a-blank-name-is-not-saved | no |
-| chat-thread.rename.t.menu-item | screen.title.rename | Rename, with R offered as its key | it opens a box and writes nothing. A reader who takes the word as the action will think choosing it has renamed the conversation, and the rename happens only once the box is committed | chat-thread.rename.r.the-menu-item-only-opens-the-box | no |
+| chat-thread.rename.t.name-box | screen.rename-chat.field | Rename Chat, over one field labelled Chat name, with Cancel and Update under it | the field holds the name, Update and Enter save it, and every other way out saves nothing; an empty field cannot be saved, and Update says so by being drawn off | chat-thread.rename.r.a-blank-name-is-not-saved | yes |
+| chat-thread.rename.t.menu-item | screen.title.rename | Rename, with R offered as its key | it opens the Rename Chat dialog and writes nothing, which is what a reader expects of a menu item that opens a dialog | chat-thread.rename.r.the-menu-item-only-opens-the-box | yes |
 
 ## 8. Open questions
 None of its own. What reaches it is chat-thread.r.a-conversation-is-kept: today a name typed here is

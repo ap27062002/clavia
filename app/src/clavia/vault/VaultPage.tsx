@@ -25,7 +25,13 @@ const kindOf = (name: string) =>
 function useAsk() {
   const start = useChatStore((s) => s.start)
   const navigate = useNavigate()
-  return (v: Vault, f?: VaultFile) => navigate(`/chat/${start(f ? `What does ${f.name} say, and what should I watch for?` : `Summarise what is in the ${v.name} vault.`)}`)
+  return (v: Vault, f?: VaultFile) => {
+    const question = f ? `What does ${f.name} say, and what should I watch for?` : `Summarise what is in the ${v.name} vault.`
+    // Asking the same thing again goes back to that conversation. History lists only the
+    // agent's conversations now, so this ask is the way back into one made here.
+    const asked = useChatStore.getState().threads.find((t) => t.id.startsWith('live-') && t.messages[0]?.role === 'user' && t.messages[0].text === question)
+    navigate(`/chat/${asked ? asked.id : start(question)}`)
+  }
 }
 
 function QuickLook({ v, f, onClose }: { v: Vault; f: VaultFile; onClose: () => void }) {

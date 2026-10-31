@@ -70,7 +70,18 @@ export type MenuEntry =
       run: () => void
     }
 
-export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElement; items: MenuEntry[]; onClose: () => void }) {
+export default function PopMenu({
+  anchor,
+  items,
+  onClose,
+  align = 'end',
+}: {
+  anchor: HTMLElement
+  items: MenuEntry[]
+  onClose: () => void
+  /** which edge of the opener the menu lines up with: its right (the default), or its left */
+  align?: 'start' | 'end'
+}) {
   const el = useRef<HTMLDivElement>(null)
   const subEl = useRef<HTMLDivElement>(null)
   const [sub, setSub] = useState<{ label: string; row: DOMRect } | null>(null)
@@ -92,9 +103,9 @@ export default function PopMenu({ anchor, items, onClose }: { anchor: HTMLElemen
     const r = anchor.getBoundingClientRect()
     const flip = innerHeight - r.bottom < m.offsetHeight + 16
     m.style.top = `${flip ? r.top - m.offsetHeight - 6 : r.bottom + 6}px`
-    m.style.left = `${Math.max(12, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12))}px`
+    m.style.left = `${Math.max(12, Math.min(align === 'start' ? r.left : r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12))}px`
     m.classList.add('opening')
-  }, [anchor])
+  }, [anchor, align])
 
   useEffect(() => {
     const close = () => onClose()

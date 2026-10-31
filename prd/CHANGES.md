@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-10-31: chg.2026-10-31.chat-history-parity — the rail's History and a new History page follow the enterprise chat: one list of the agent's conversations, newest message first (decided), a header that folds anywhere (decided), See All opening the History page (decided) and Rename as the Rename Chat dialog (decided); the chat store's conversations leave the rail, and a chat's delete for good waits on a one-way question.
 - 2026-10-31: chg.2026-10-31.after-lb-85-90-95-192 — the book says what the code does after LB-85 (every document reaches the requester), LB-90 (no Follow control; Following is the deal team), LB-95 (nothing is masked) and LB-192 (only .docx is added; server half on main, screen half in #122).
 - 2026-10-30: chg.2026-10-30.request-menu-clavia-items — LB-175: the request page's ⋯ menu takes the PM's items, adding Mark as Completed and Share; the Requester view already matched.
 - 2026-10-30: chg.2026-10-30.one-empty-state — LB-185: one empty state for Intake and Playbooks, drawn everywhere a screen can be empty, including the places that drew nothing; a filtered list that matches nothing now says so and offers Clear filters.

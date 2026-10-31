@@ -1,0 +1,27 @@
+{
+  "id": "6ad80beb1459405421d1ee80",
+  "name": "Default Role",
+  "applicationId": "app-7d0745e1e831",
+  "description": "Default role for application users",
+  "standardRole": true,
+  "entityTypeEnablement": "ALL",
+  "connectorsEnablement": "ALL",
+  "entityPermissions": {
+    "service_hub_case": ["CREATE", "EDIT", "VIEW"],
+    "ai_routine": ["CREATE", "EDIT", "VIEW"],
+    "DATA_PIPELINE": ["VIEW"],
+    "STANDARD_WORKFLOW_DEFINITION": ["CANCEL_EXECUTION", "VIEW"],
+    "APPLICATION": ["VIEW"],
+    "e_routine_run": ["CREATE", "EDIT", "VIEW"],
+    "ai_agent": ["GUARDRAILS", "AGENT_TASKS", "VIEW"],
+    "ENTITY_TYPE": ["VIEW"],
+    "ROLE_DEFINITION": ["VIEW"],
+    "WORKFLOW_DEFINITION": ["CANCEL_EXECUTION", "VIEW"],
+    "e_space": ["VIEW"],
+    "ai_agent_llm_model": ["VIEW"],
+    "NODE_BUILDER": ["VIEW"],
+    "NODE_BUILDER_RESOURCE": ["VIEW"],
+    "e_ai_agent_settings": ["VIEW"],
+    "STANDARD_AI_AGENT": ["VIEW"]
+  }
+}

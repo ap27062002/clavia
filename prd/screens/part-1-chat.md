@@ -13,7 +13,10 @@ here; it is on the action page.
 
 The surface is four files and one panel: the greeting at `/` (fe:App.tsx:94 "element={<HomeScreen />}"),
 one conversation at `/chat/:threadId` (fe:App.tsx:95 "element={<ThreadScreen />}"), the ask box both
-of them render, the nav rail that wraps every screen, and the canvas beside the conversation.
+of them render, the nav rail that wraps every screen, and the canvas beside the conversation. Since
+the History parity pass of 2026-10-31 it also has the History page at `/history`
+(fe:App.tsx:100 "element={<HistoryScreen />}") and two dialogs every list of conversations shares:
+Rename Chat and the Delete chat question.
 
 **How a control is named here.** Two conventions, and a reader should know which is in force on each
 row. **Where `prd-work/repoint/inventory.json` already names a control, this page keeps the
@@ -70,6 +73,8 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.rename-chat.enter | Enter | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
+| screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/legal-intake-settings-legal-intake-create-request.md](../answers/legal-intake-settings-legal-intake-create-request.md) |
 | screen.request-page.add-stakeholder | Add a stakeholder, over a searchable picker of people | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
@@ -90,7 +95,6 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.request-page.upload-their-markup | Upload Their Markup | [answers/legal-document-add.md](../answers/legal-document-add.md) |
 | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
-| screen.thread-rename.commit | Conversation name (the aria-label); the name is in it, selected, when it opens | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
@@ -103,40 +107,44 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 
 | id | screen | where | source |
 |---|---|---|---|
-| screen.home-screen | New Chat | route /. Since 2026-10-31 it is the Clavia agent through the platform's own copilot, which draws its own greeting and its own ask box (fe:clavia/home/HomeScreen.tsx:12 "<ClaviaCopilot placeholder=") | fe:App.tsx:94 "element={<HomeScreen />}" |
+| screen.home-screen | New Chat | route /. Since 2026-10-31 it is the Clavia agent through the platform's own copilot, which draws its own greeting and its own ask box (fe:clavia/home/HomeScreen.tsx:18 "<ClaviaCopilot"). The same screen at /chat/c/<case> is the copilot resumed on that conversation, which is where History opens a conversation about no playbook (fe:App.tsx:98 "/chat/c/:caseId") | fe:App.tsx:94 "element={<HomeScreen />}" |
 | screen.thread-screen | One conversation | route /chat/:threadId | fe:App.tsx:95 "element={<ThreadScreen />}" |
 | screen.rail | The nav rail | down the left of every screen inside the shell | fe:clavia/Shell.tsx:107 "aria-label=" |
 | screen.composer | The ask box | one row docked at the foot of screen.thread-screen. The greeting no longer draws it: screen.home-screen is the agent's copilot, with a box of its own | fe:clavia/chat/Composer.tsx:119 "export default function Composer(" |
 | screen.title | The conversation's name and its menu | top left of the thread header | fe:clavia/chat/ThreadScreen.tsx:266 "function Title({ thread, openMenu, chatCase }" |
-| screen.thread-rename | The name box | replaces screen.title while the name is being typed | fe:clavia/chat/ThreadScreen.tsx:277 "if (editing) {" |
 | screen.user-turn | One message you sent | the conversation, right-hand bubbles | fe:clavia/chat/ThreadScreen.tsx:183 "function UserTurn({ m, agent }" |
 | screen.bot-turn | One reply | the conversation, left-hand replies | fe:clavia/chat/ThreadScreen.tsx:262 "function Turn({ m, onAsk, openMenu, agent }" |
 | screen.trace | How it got there | folded into the top of every reply | fe:clavia/chat/Trace.tsx:89 "<div className=" |
 | screen.canvas | The canvas | the panel beside the conversation, and the split line before it | fe:clavia/artifact/ArtifactPanel.tsx:9 "export default function ArtifactPanel()" |
+| screen.history-screen | History | route /history, opened by See All and View all in the rail | fe:App.tsx:100 "element={<HistoryScreen />}" |
+| screen.rename-chat | The Rename Chat dialog | in the middle of the screen, over a dimmed page; opened by Rename in a conversation's title menu and in the menu of any listed conversation | fe:clavia/chat/RenameChatDialog.tsx:11 "export default function RenameChatDialog({" |
+| screen.delete-chat | The Delete chat question | in the middle of the screen, over a dimmed page; opened by Delete in the menu of a conversation listed in the rail or on screen.history-screen | fe:clavia/history/chatRowActions.tsx:66 "<ClaviaConfirm" |
 
 ## Controls
 
-Seventy-nine rows: 73 this part's own, and 6 `other part:` rows. **Twenty-two reach an action**, and
-all twenty-two reach an action of this part — the master chat calls no automation at all, so not one
-row here names one. The other 57 say `no action:` and give the reason: they navigate, open a menu,
-change only what is on screen, show a message and change nothing, or cannot be picked.
+Ninety-seven rows: 91 this part's own, and 6 `other part:` rows. **Twenty-three reach an action**,
+and all twenty-three reach an action of this part — the master chat calls no automation at all, so
+not one row here names one. The other 74 say `no action:` and give the reason: they navigate, open a
+menu or a dialog, change only what is on screen, show a message and change nothing, cannot be picked,
+or write the platform case behind an agent conversation, which no action page of this book describes.
 
 The plan of 2026-10-29 put the figure at 65. It was 79, and on 2026-10-31 it became 81, because the
-rail now lists the person's pinned and recent conversations with the agent, and then 79 again the same
-day, because the playbook parity pass took Back to latest and Restore this version off the canvas. The sixteen are not
-padding: the plan's own §5.2 omits four real starts (§ Four starts the plan did not have), its
-composer list of "24" names 25, and this page adds the ask box itself, the Escape that cancels a
-rename and the rail's two new kinds of row. The number that matters is not 65 or 79 but that no row
-here is a control the code does not have. **Twelve of the 79 do nothing**: eight are stubs that say
-what they wait for (screen.thread-screen.more-view-files only while nothing is carded), three are
-drawn off with a reason in a conversation of the chat store, and one, screen.rail.history-see-all,
-has no handler of any kind. Those twelve are written as what they are, under
-[conv.not-built-yet](../conventions/not-built-yet.md), and never as working controls.
+rail now lists the person's pinned and recent conversations with the agent, then 79 again the same
+day, because the playbook parity pass took Back to latest and Restore this version off the canvas,
+and then 97, because the History parity pass added the History page (eight rows), the Rename Chat
+dialog (six) in place of the name box (two), the Delete chat question (two) and the rail's row menu
+and View all (five), and took this store's History rows away (one). The number that matters is not
+65 or 97 but that no row here is a control the code does not have. **Eleven of the 97 do nothing**:
+eight are stubs that say what they wait for (screen.thread-screen.more-view-files only while nothing
+is carded), and three are drawn off with a reason in a conversation of the chat store. Those eleven
+are written as what they are, under [conv.not-built-yet](../conventions/not-built-yet.md), and never
+as working controls. Until 2026-10-31 there was a twelfth, screen.rail.history-see-all, with no
+handler of any kind; it now opens the History page.
 
 The hardest row to get right on this page was screen.title.rename, and it is worth saying why in the
 open. A menu item called Rename, sitting in a menu beside Delete which really does delete, reads
-like the control that renames a conversation. It is not: it opens the name box and fills it, and the
-name is written by whatever closes the box. An index that credited it with chat-thread.rename would
+like the control that renames a conversation. It is not: it opens the Rename Chat dialog and fills
+it, and the name is written by the dialog's Update or Enter. An index that credited it with chat-thread.rename would
 be telling a reader that a control performs an action it never reaches, which is the one failure
 this kind of page exists to prevent. **The control that opens a box is not the control that commits
 what is typed into it**, and where the two are separate this page gives the action to the second.
@@ -149,29 +157,38 @@ there. The rail's wordmark, which is also a link to `/`, is the same navigation 
 no row of its own. Collapse is rail chrome rather than this part's, and is defined here because no
 part has claimed it yet.
 
-**Since 2026-10-31 the rail lists two kinds of conversation.** A Pinned section, drawn only when the
-person has pinned something, and the head of the History fold hold their conversations with the
-Clavia agent, read from the platform; under them the fold goes on with the conversations of this
-part's chat store, as before. An agent conversation is listed only when its case belongs to a
-playbook, so a conversation started from New Chat has no row in either list
-(fe:data/chatCase.ts:263 "if (!playbookKey) return []").
+**Since the History parity pass of 2026-10-31 the rail lists one kind of conversation.** A Pinned
+section, drawn only when the person has pinned something, and the History fold hold their
+conversations with the Clavia agent, read from the platform, whatever they are about; this part's
+chat store has no row in either any more
+(chat-thread.r.history-lists-only-the-agents-conversations). The rows show no time, the fold opens
+expanded on every load, and each row has a ⋯ on hover for Pin, Rename and Delete
+(fe:clavia/Shell.tsx:52 "aria-label={`More options for ${c.title}`}").
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.rail.new-chat | New Chat | first entry of the rail, drawn primary | no action: navigates to /, opening screen.home-screen. It starts no conversation — the greeting's ask box does that | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:27 "{ to: '/', label: 'New Chat', icon: 'plus', primary: true }" |
 | screen.rail.collapse | Collapse sidebar, or Expand sidebar once it is narrow (the aria-label) | top right of the rail | no action: narrows the rail to its icons. Rail chrome, not this part's, and claimed here only because no other part has | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:121 "aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}" |
-| screen.rail.history | History | the heading of the rail's conversation list | no action: folds the conversation list open or shut | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:160 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}" |
-| screen.rail.history-chevron | Collapse history, or Expand history (the aria-label) | beside History, and it shows no words of its own | no action: the same fold as screen.rail.history, from a second control | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:171 "aria-label={historyOpen ? 'Collapse history' : 'Expand history'}" |
-| screen.rail.history-see-all | See All | beside History | no action: **nothing at all is bound to it**, so pressing it does not even show a message — the one control in this part with no handler of any kind, which is conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three. **It is no longer an undecided control but an owed screen**: the PM settled on 2026-10-29 that a History screen is built, and left its design to the developers (pm:answers.md:63 "a History screen is built, and its design is the developers' call"), so what this row waits for is a screen to navigate to and not a product answer. The screen itself is nobody's page in this book yet | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:165 "See All" |
-| screen.rail.pinned-item | the conversation's name, with the time it last moved today or its date before today | the Pinned section, one per pinned conversation with the agent | no action: navigates to the playbook's conversation, /chat/pb-ses-<playbook>?case=<case>, opening screen.thread-screen drawn by the agent | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:151 "{conversations.pinned.map((c) => (" |
-| screen.rail.recent-item | the conversation's name, with the time it last moved today or its date before today | the head of the History fold, one per recent conversation with the agent that is not pinned | no action: the same navigation as screen.rail.pinned-item | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:178 "{conversations.recent.map((c) => (" |
-| screen.rail.history-item | the conversation's name, with how long ago beside it | one per conversation of the chat store in the fold, under the agent's rows, newest first | no action: navigates to /chat/:threadId, opening screen.thread-screen. The time beside it is the word now on every conversation this app makes (chat-thread.r.meta-is-the-word-now-for-ever) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:187 "onClick={() => navigate(`/chat/${t.id}`)}" |
+| screen.rail.history | History | the heading of the rail's conversation list, a button that fills the header row, so its empty space is the same control | no action: folds the conversation list open or shut (chat-thread.r.the-history-head-folds-the-list) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:166 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}" |
+| screen.rail.history-chevron | no words: the chevron is hidden from screen readers and from the keyboard, which reach the fold through screen.rail.history | beside See All, at the end of the header row | no action: the same fold as screen.rail.history, for the mouse only | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:177 "aria-hidden=" |
+| screen.rail.history-see-all | See All | beside History | no action: navigates to /history, opening screen.history-screen (chat-thread.r.see-all-opens-the-history-page). Until 2026-10-31 nothing at all was bound to it; the History screen the PM settled on 2026-10-29 is now built | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:170 "onClick={() => navigate('/history')}" |
+| screen.rail.pinned-item | the conversation's name, and no time | the Pinned section, one per pinned conversation with the agent | no action: navigates to where the conversation lives, beside its playbook at /chat/pb-ses-<playbook>?case=<case> or in the home chat at /chat/c/<case> (chat-thread.r.a-history-row-opens-where-its-conversation-lives) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:156 "{conversations.pinned.map(row)}" |
+| screen.rail.recent-item | the conversation's name, and no time | the History fold, one per conversation with the agent that is not pinned, the twenty with the newest last message, newest first | no action: the same navigation as screen.rail.pinned-item | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:189 "{!conversations.loading && conversations.recent.map(row)}" |
+| screen.rail.row-more | More options for <the conversation's name> (the aria-label); a ⋯ that shows on hover or focus | the right end of each Pinned and History row | no action: opens that row's menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:55 "onClick={(e) => onMenu(e.currentTarget)}" |
+| screen.rail.row-pin | Pin, or Unpin on a pinned row | the row's menu | no action: pins or unpins the platform case behind the conversation, which no action page of this book describes, and says Chat pinned. or Chat unpinned. (chat-thread.r.a-row-menu-pins-renames-and-deletes) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx:47 "label: 'Pin', icon: 'pin' as const" |
+| screen.rail.row-rename | Rename | the row's menu | no action: opens screen.rename-chat with the conversation's name in it, and writes nothing (chat-thread.rename.r.the-menu-item-only-opens-the-box) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx:50 "{ label: 'Rename', icon: 'rename', run: () => setRenaming(row) }," |
+| screen.rail.row-delete | Delete, drawn as a danger item | the row's menu, under a rule | no action: opens screen.delete-chat, and deletes nothing yet | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx:52 "{ label: 'Delete', icon: 'trash', danger: true, run: () => setDeleting(row) }," |
+| screen.rail.view-all | View all | the last row of the History fold, drawn only when the platform has more than the twenty listed | no action: navigates to /history, opening screen.history-screen | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx:193 "View all" |
+
+The rows of this part's chat store are gone from the fold, and with them screen.rail.history-item,
+which opened one at /chat/:threadId. The time beside each row went too: the agent's rows printed a
+time today or a date before, and this store's printed its fixed word.
 
 ### The greeting
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.home-screen.send | no words of its own: this is what the ask box's send does on the greeting | screen.home-screen | no action: since 2026-10-31 the greeting's box is the platform copilot's, and what is typed in it goes to the Clavia agent, which is not this part's chat store. It starts no conversation here, so chat-thread.start no longer names it | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/home/HomeScreen.tsx:12 "<ClaviaCopilot placeholder=" |
+| screen.home-screen.send | no words of its own: this is what the ask box's send does on the greeting | screen.home-screen | no action: since 2026-10-31 the greeting's box is the platform copilot's, and what is typed in it goes to the Clavia agent, which is not this part's chat store. It starts no conversation here, so chat-thread.start no longer names it | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/home/HomeScreen.tsx:18 "<ClaviaCopilot" |
 
 The row is kept because it was the line chat-thread.start was started from until 2026-10-31, and two
 feature pages still name it as a step. The greeting now hands what is typed to the agent through the
@@ -226,7 +243,7 @@ gets no row; who is meant to appear in it is q.chat-presence-is-empty.
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.thread-screen.cost | a dial and the running total in dollars, with This chat has cost $<n> as the tooltip | the header, right of the name | no action: it shows a figure and takes no press that leads anywhere. How the figure is shown is conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals, and the figure itself is conv.money.r.nothing-meters-a-money-figure-in-the-chat | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:515 "This chat has cost ${usd(total)}" |
-| screen.thread-screen.share | Share, with Only the people here can view this chat as the tooltip, and Shared · <who> once something is picked | the header | no action: opens the share dialog, whose choices are kept in this browser and give nobody access, and which says so under them. It changes the button's own icon and tooltip and nothing else, which is conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ShareChat.tsx:559 "{open && <ShareDialog threadId={threadId} name={name} onClose={() => setOpen(false)} />}" |
+| screen.thread-screen.share | Share, with Restricted · only the people with access can open this chat, Shared with people, or Shared via link as the tooltip | the header, on a chat that has been saved | no action: the book has no share action page yet. It opens the Share Chat dialog, which grants and removes access to the chat through the platform with the Admin, Contributor and Commenter roles, and turns link access on or off. Its rules are written on chat-thread.r.only-the-starter-may-read-it | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ShareChat.tsx:675 "{open && <ShareDialog caseId={caseId} ownerId={ownerId} onClose={() => setOpen(false)} />}" |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | the header, and only while this conversation has carded something | canvas.open-playbook or canvas.open-request | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:619 "onClick={() => openArtifact(a)}>" |
 | screen.thread-screen.more | More actions (the aria-label) | the kebab at the top right | no action: opens the conversation's second menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:311 "onClick={(e) => {" |
 | screen.thread-screen.more-view-files | View files in chat | the More actions menu | no action: opens a second menu listing each thing this conversation has carded, once each and newest first, and each item opens it as its card does. With nothing carded it is a stub and shows `No files in this conversation yet.` | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:540 "label: 'View files in chat'" |
@@ -242,22 +259,50 @@ gets no row; who is meant to appear in it is q.chat-presence-is-empty.
 | screen.title.menu | the conversation's own name | top left of the header | no action: opens the name menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:308 "thread-title" |
 | screen.title.pin | Pin, with P as its key hint | the name menu | no action: drawn off in a conversation of the chat store, with the same reason as screen.thread-screen.more-pin-chat; see q.chat-thread-has-no-pin-unread-or-archive. In a conversation the agent answers it reads Pin or Unpin and acts on the platform case | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:317 "{ label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true" |
 | screen.title.mark-unread | Mark as unread, with U as its key hint | the name menu | no action: a stub. It shows `Marked unread.` and there is no read marker for it to turn over | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:318 "run: () => toast('Marked unread.')" |
-| screen.title.rename | Rename, with R as its key hint | the name menu | no action: it opens screen.thread-rename and puts the current name in it, and that is all it does. **It does not rename anything** — the name is committed by screen.thread-rename.commit, which is the only control that reaches chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:320 "label: 'Rename'," |
+| screen.title.rename | Rename, with R as its key hint | the name menu | no action: it opens screen.rename-chat with the current name in it, and that is all it does. **It does not rename anything** — the name is saved by screen.rename-chat.update or screen.rename-chat.enter, the only two controls that reach chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:320 "label: 'Rename'," |
 | screen.title.add-to-project | Add to project | the name menu. **A control the PM has decided to take away** (2026-10-29), with the other two, under the same answer | no action: a stub. It shows `Adding chats to projects comes with the project page.`, which is the second of the two wordings this one behaviour was offered under | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:329 "label: 'Add to project'" |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | the name menu, under a rule | chat-thread.remove | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:332 "label: 'Delete'," |
 
-### The name box
+### The Rename Chat dialog
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.thread-rename.commit | Conversation name (the aria-label); the name is in it, selected, when it opens | in place of screen.title.menu, after Rename | chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:298 "if (e.key === 'Enter') commit(true)" |
-| screen.thread-rename.escape | Escape | the name box | no action: shuts the box and leaves the name as it was (chat-thread.rename.r.escape-leaves-the-name-alone) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:299 "if (e.key === 'Escape') commit(false)" |
+| screen.rename-chat.field | Chat name (the aria-label), under the title Rename Chat; it opens holding the name, focused, with the caret after it | the middle of the dialog | no action: a text field. What is typed is held in it until Update or Enter | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:49 "aria-label=" |
+| screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | the foot of the dialog, on the right. Opened from a conversation the agent answers, or from a listed conversation's menu, it renames the platform case behind it instead, which no action page of this book describes | chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:65 "disabled={!canSave} onClick={() => void save()}" |
+| screen.rename-chat.enter | Enter | the field; the same save as screen.rename-chat.update, and nothing while the field is empty | chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:58 "if (e.key === 'Enter') void save()" |
+| screen.rename-chat.cancel | Cancel | the foot of the dialog, on the left | no action: closes the dialog and saves nothing (chat-thread.rename.r.escape-leaves-the-name-alone) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:63 "Cancel" |
+| screen.rename-chat.close | Close (the aria-label and the title), an × | the top right of the dialog | no action: the same as screen.rename-chat.cancel | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:44 "<CloseX onClick={close} />" |
+| screen.rename-chat.escape | Escape, or a click on the dimmed page outside the dialog | anywhere while the dialog is open | no action: the same as screen.rename-chat.cancel; neither works while a save is running | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ClaviaDialog.tsx:51 "onClick={(e) => e.target === e.currentTarget && close()}" |
 
-Clicking away saves, and so does Enter; only Escape abandons. Both saving ways are
-screen.thread-rename.commit, which is why that row carries one action and not two — and why it is
-**the only control in this part that reaches chat-thread.rename**. screen.title.rename opens this
-box and writes nothing; the store's writer is called from one place, inside the commit this row
-names (fe:clavia/chat/ThreadScreen.tsx:284 "else rename(thread.id, name)").
+Only Update and Enter save, and both are the same save, which is why they are the two starts of
+chat-thread.rename. Every rename in the app is this one dialog: the conversation's title menu, the
+rail's row menus and the History page's. Until 2026-10-31 a rename was a box in place of the title,
+saved by Enter or by clicking away (chat-thread.rename.r.enter-or-clicking-away-saves, removed), and
+its two rows, screen.thread-rename.commit and screen.thread-rename.escape, went with it.
+
+### The Delete chat question
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.delete-chat.confirm | Delete, drawn as a danger button, under the title Delete chat and the line This will permanently delete this chat and its messages. This can’t be undone. | the foot of the question, on the right | no action: deletes the platform case behind the listed conversation for good, says Chat deleted. and reads the lists again (chat-thread.r.deleting-a-listed-chat-is-for-ever). No action page of this book describes the platform case's delete | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx:74 "await actions.remove(deleting.caseId)" |
+| screen.delete-chat.cancel | Cancel, which has the focus, so Enter is no; Escape and a click outside are no too | the foot of the question, on the left | no action: closes the question and deletes nothing | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ClaviaConfirm.tsx:35 "<button className=" |
+
+### The History page
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.history-screen.search | Search... (the placeholder), Search chats (the aria-label) | under the heading History and the line Find all your chat history here | no action: narrows both tables to what matches, once the typing has stopped (chat-thread.r.the-history-page-search) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/HistoryScreen.tsx:161 "aria-label=" |
+| screen.history-screen.sort | the order in force, Most Recent when the page opens, with a sort glyph | under the search box | no action: opens the sort menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/HistoryScreen.tsx:176 "{current.label}" |
+| screen.history-screen.sort-option | Most Recent, Oldest First, A to Z or Z to A, with a tick on the one in force; one row covers all four | the sort menu | no action: lists both tables again in that order (chat-thread.r.the-history-page-sorts-four-ways) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/HistoryScreen.tsx:183 "items={HISTORY_SORTS.map((s) => ({ label: s.label, tick: s.key === sort, run: () => setSort(s.key) }))}" |
+| screen.history-screen.row | the conversation's name, the words that matched under it while searching, and its age under TIME & DATE | one per conversation, in the Pinned table and in Recents | no action: navigates to where the conversation lives, as screen.rail.recent-item does; Enter on a focused row does the same | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/HistoryScreen.tsx:90 "onClick={() => navigate(r.to)}" |
+| screen.history-screen.row-more | More options for <the conversation's name> (the aria-label); a ⋮ that takes the age's place on hover or focus | the TIME & DATE cell of each row | no action: opens that row's menu | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/HistoryScreen.tsx:107 "onClick={(e) => menu.toggle(r, e.currentTarget)}" |
+| screen.history-screen.row-rename | Rename | the row's menu | no action: opens screen.rename-chat, as screen.rail.row-rename does | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx:50 "{ label: 'Rename', icon: 'rename', run: () => setRenaming(row) }," |
+| screen.history-screen.row-delete | Delete, drawn as a danger item | the row's menu, under a rule | no action: opens screen.delete-chat, as screen.rail.row-delete does | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx:52 "{ label: 'Delete', icon: 'trash', danger: true, run: () => setDeleting(row) }," |
+| screen.history-screen.more | no words: a mark at the foot of Recents that nobody presses, with Loading more… while the next thirty are read | the end of the Recents table | no action: `event: auto`. Reads the next thirty when it comes within reach of the screen (chat-thread.r.the-history-page-reads-thirty-at-a-time) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/HistoryScreen.tsx:208 "<div ref={end} aria-hidden=" |
+
+The page's row menu has no Pin, as the enterprise chat's page has none; a conversation is pinned
+from the rail or from its own header. The enterprise chat's menu also has Comment, which did nothing
+visible there, and the code leaves it out (fe:clavia/history/HistoryScreen.tsx:8 "The enterprise chat's menu also has Comment.").
 
 ### One message you sent
 
@@ -358,7 +403,7 @@ Two rules hold on more rows here than any one action owns, so they live in `prd/
 cited by id rather than repeated:
 [conv.money](../conventions/money.md), which three rows cite, and
 [conv.not-built-yet](../conventions/not-built-yet.md), which the stubs, the three
-changes-only-the-screen controls and the one control with no handler all cite.
+changes-only-the-screen controls cite, as See All did while it had no handler.
 
 ### What the PM has settled, and what was handed to the developers
 
@@ -373,8 +418,9 @@ each control reaches now, and says beside it what has been settled about its fut
   decided to take away, for two reasons: the index still has to account for three menu items a
   person can press today, and q.chat-move-to-project-says-two-things names all three of those ids in
   its `blocks:`, so deleting the rows would leave that question pointing at nothing.
-* **A History screen is built**, its design the developers'. screen.rail.history-see-all stops being
-  an undecided dead control and becomes one whose screen is owed.
+* **A History screen is built**, its design the developers'. screen.rail.history-see-all stopped being
+  an undecided dead control and became one whose screen was owed; since 2026-10-31 the screen is
+  built, as screen.history-screen, and See All opens it.
 * **Escape closes nothing**, and screen.canvas.close becomes the only way out.
   screen.canvas.escape keeps an action cell naming the two it reaches today, marked as a control the
   PM has decided to take away.
@@ -398,8 +444,8 @@ that it is going.
 ## Screen cases
 
 What each screen works out for itself from what it reads. Almost everything on this surface is read
-from a store in the page, so it is drawn whole and at once; the rail and the bot's reply are the two
-that come in pieces.
+from a store in the page, so it is drawn whole and at once; the rail, the History page and the bot's
+reply are the three that come in pieces.
 
 | id | case | rule, example or reason |
 |---|---|---|
@@ -409,10 +455,10 @@ that come in pieces.
 | screen.thread-screen.k.figures | figures | chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer |
 | screen.thread-screen.k.before-first-answer | before-first-answer | n/a: a conversation of the chat store is in the page and is drawn at once, and a handle the store does not hold shows `No conversation here. It may have been deleted.` at once. A playbook's conversation is the agent's, and draws an empty block until its thread has loaded |
 | screen.thread-screen.k.loads-in-pieces | loads-in-pieces | n/a: a conversation of the chat store is one list in the page and is drawn whole. A playbook's conversation is the agent's and reads its older turns as the top of the thread comes near, which this book does not describe yet (prd-work/findings.md) |
-| screen.rail.k.figures | figures | n/a: the rail counts and totals nothing; the times beside its rows are chat-thread.r.meta-is-the-word-now-for-ever for this store's rows |
-| screen.rail.k.before-first-answer | before-first-answer | chat-thread.x.history-puts-the-agents-conversations-first |
-| screen.rail.k.loads-in-pieces | loads-in-pieces | chat-thread.r.history-puts-the-agents-conversations-first |
-| screen.rail.k.direct-link | direct-link | n/a: the rail is not opened by a link. Whatever address is open, it reads the same lists, and the row whose conversation is open is marked once it is drawn |
+| screen.rail.k.figures | figures | n/a: the rail counts and totals nothing, and since 2026-10-31 its rows show no time (chat-thread.r.a-chats-age-is-said-short); its one cap is the twenty of chat-thread.r.history-lists-only-the-agents-conversations |
+| screen.rail.k.before-first-answer | before-first-answer | chat-thread.x.history-lists-only-the-agents-conversations |
+| screen.rail.k.loads-in-pieces | loads-in-pieces | chat-thread.r.history-lists-only-the-agents-conversations |
+| screen.rail.k.direct-link | direct-link | chat-thread.r.the-lists-are-read-again |
 | screen.rail.k.filter-cleared | filter-cleared | n/a: the rail has no filter |
 | screen.composer.k.figures | figures | chat-thread.ask.r.the-apps-menu-connects-nothing |
 | screen.composer.k.before-first-answer | before-first-answer | n/a: the box reads nothing before it is drawn; its menus are lists written into the code |
@@ -420,9 +466,17 @@ that come in pieces.
 | screen.title.k.figures | figures | n/a: the name shows no number |
 | screen.title.k.before-first-answer | before-first-answer | n/a: a conversation of the chat store carries its name in the page, so it is drawn at once |
 | screen.title.k.loads-in-pieces | loads-in-pieces | n/a: one name, read with the conversation |
-| screen.thread-rename.k.figures | figures | n/a: the box shows no number |
-| screen.thread-rename.k.before-first-answer | before-first-answer | n/a: the box opens filled with the name already on screen and reads nothing |
-| screen.thread-rename.k.loads-in-pieces | loads-in-pieces | n/a: the box reads nothing |
+| screen.rename-chat.k.figures | figures | n/a: the dialog shows no number |
+| screen.rename-chat.k.before-first-answer | before-first-answer | n/a: the dialog opens filled with the name already on screen and reads nothing |
+| screen.rename-chat.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads nothing |
+| screen.delete-chat.k.figures | figures | n/a: the question shows no number |
+| screen.delete-chat.k.before-first-answer | before-first-answer | n/a: the question is written into the code and reads nothing |
+| screen.delete-chat.k.loads-in-pieces | loads-in-pieces | n/a: the question reads nothing |
+| screen.history-screen.k.figures | figures | chat-thread.r.a-chats-age-is-said-short |
+| screen.history-screen.k.before-first-answer | before-first-answer | chat-thread.r.the-history-page-says-what-it-is-waiting-for |
+| screen.history-screen.k.loads-in-pieces | loads-in-pieces | chat-thread.r.the-history-page-reads-thirty-at-a-time |
+| screen.history-screen.k.direct-link | direct-link | chat-thread.r.the-history-page-sorts-four-ways |
+| screen.history-screen.k.filter-cleared | filter-cleared | chat-thread.r.the-history-page-search |
 | screen.user-turn.k.figures | figures | n/a: a message you sent shows no number |
 | screen.user-turn.k.before-first-answer | before-first-answer | n/a: the bubble is your own words, in the page before it is drawn |
 | screen.user-turn.k.loads-in-pieces | loads-in-pieces | n/a: one bubble, drawn whole |

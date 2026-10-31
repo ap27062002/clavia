@@ -1,0 +1,252 @@
+// Who may see one chat, and the writes that change it — the enterprise chat's "Share Chat"
+// dialog (`www` carbon `ShareEntityRecordModal/components/ShareRecordModal`), call for call.
+//
+// Book: prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
+// Roles: backend/docs/features/chat-sharing-roles.md.
+//
+// ── THE GRANTS ARE THE PLATFORM'S ──
+//
+// A chat is one `service_hub_case`. Who may open it is the case's role mappings: one row per
+// person (`u`) or for everyone with the link (`g`, id `''`), each with the role it grants.
+// `ROLE_MAPPING` reads them, `/api/governance/share` changes them. The owner holds no row of
+// their own; the dialog shows them from the case's `ownerUserId`.
+//
+// ── EVERY WRITE NAMES THE WHOLE LIST THAT SURVIVES IT ──
+//
+// The write is worked out from two lists: the mappings the record has now and the complete list
+// that should be left. Anyone missing from the second is REMOVED. So every builder below returns
+// the full surviving list, never a patch — a builder that forgot someone would revoke them.
+import { useMemo } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
+
+import { appHeaders } from './appHeaders'
+
+const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
+const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
+
+export const SHARE_ENTITY = 'service_hub_case'
+
+/** The three roles a chat is shared with, made for this app on orbit (2026-10-31). */
+export const CHAT_ROLES = [
+  { id: '6ae5d9479bb47a32e2e92165', label: 'Admin' },
+  { id: '6ae5d9499bb47a32e2e92166', label: 'Contributor' },
+  { id: '6ae5d94a9bb47a32e2e92167', label: 'Commenter' },
+] as const
+/** What a person or the link is given unless another role is picked — the enterprise chat's too. */
+export const DEFAULT_CHAT_ROLE = CHAT_ROLES[0].id
+
+export const roleLabel = (roleId: string | undefined) => CHAT_ROLES.find((r) => r.id === roleId)?.label
+
+/** `u` a person, `ug` a team, `g` everyone with the link, `s` a space. */
+export type PrincipalType = 'u' | 'ug' | 'g' | 's' | (string & {})
+
+export interface RoleMapping {
+  principalType?: PrincipalType
+  principalId?: string
+  roleIds?: string[]
+  scopeType?: string
+  scopeId?: string
+}
+
+export interface ShareWrite {
+  /** the COMPLETE list that should survive the write — anyone left out is removed */
+  roleMappings: RoleMapping[]
+  /** people (or the link) to add, all with `roleId` */
+  newAdded?: { principalId: string; principalType: PrincipalType }[]
+  roleId?: string
+}
+
+export type AccessLevel = 'restricted' | 'link'
+
+/** The read of one chat's grants, as the enterprise chat sends it. */
+export const roleMappingRequest = (caseId: string) => ({
+  type: 'ByQuery',
+  lookupType: 'ROLE_MAPPING',
+  options: { scopeType: SHARE_ENTITY, scopeId: caseId },
+})
+
+/**
+ * The lookup's rows for this chat; anything else is no grants. The lookup also answers with
+ * mappings the person inherits from wider scopes (the app's "all users" team on the
+ * APPLICATION scope). Those are not the chat's grants: kept, the next write would list them
+ * as removed and strip the app's own mapping.
+ */
+export function roleMappingsOf(answer: unknown, caseId?: string): RoleMapping[] {
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  if (!Array.isArray(objects)) return []
+  return (objects.filter((o) => o && typeof o === 'object') as RoleMapping[]).filter(
+    (m) => (m.scopeType ?? SHARE_ENTITY) === SHARE_ENTITY && (!caseId || !m.scopeId || m.scopeId === caseId),
+  )
+}
+
+const same = (a: RoleMapping | undefined, b: RoleMapping) =>
+  !!a &&
+  a.principalType === b.principalType &&
+  a.principalId === b.principalId &&
+  JSON.stringify(a.roleIds ?? []) === JSON.stringify(b.roleIds ?? [])
+
+const byType = (rows: { principalType?: PrincipalType; principalId?: string }[]) => {
+  const out: Record<string, string[]> = {}
+  for (const r of rows) (out[r.principalType ?? ''] ??= []).push(r.principalId ?? '')
+  return out
+}
+
+/**
+ * The `/api/governance/share` body for one write: the enterprise chat's
+ * `getShareMutationObjectData`. Removed is every current mapping whose principal is not in the
+ * surviving list; updated is every surviving mapping that differs from the current one.
+ */
+export function shareRequest(caseId: string, current: RoleMapping[], write: ShareWrite) {
+  const updated = write.roleMappings.filter((m) => !same(current.find((c) => c.principalId === m.principalId), m))
+  const removed = current.filter((c) => !write.roleMappings.some((m) => m.principalId === c.principalId))
+  return {
+    entityType: SHARE_ENTITY,
+    entityId: caseId,
+    ...(write.newAdded?.length ? { add: { principals: byType(write.newAdded), roleIds: write.roleId ? [write.roleId] : [] } } : {}),
+    ...(removed.length ? { remove: { principals: byType(removed) } } : {}),
+    ...(updated.length
+      ? { update: updated.map((m) => ({ principals: { [m.principalType ?? '']: [m.principalId ?? ''] }, roleIds: m.roleIds })) }
+      : {}),
+  }
+}
+
+/** What the grants look like once a write lands, so the screen can show it before the answer. */
+export function applyWrite(write: ShareWrite): RoleMapping[] {
+  const added = (write.newAdded ?? []).map((a) => ({ ...a, roleIds: write.roleId ? [write.roleId] : [] }))
+  return [...write.roleMappings, ...added]
+}
+
+const isLevel = (m: RoleMapping) => m.principalType === 'g' || m.principalType === 's'
+
+/** The link grant, when it grants something. */
+export const linkMapping = (mappings: RoleMapping[]) => mappings.find((m) => m.principalType === 'g' && !!m.roleIds?.length)
+
+/** Restricted, or open to anyone with the link. A space is never offered: a chat has none here. */
+export const accessLevelOf = (mappings: RoleMapping[]): AccessLevel => (linkMapping(mappings) ? 'link' : 'restricted')
+
+/** Move the chat to a level. The levels exclude each other, so the other one is dropped. */
+export function buildLevelChange(mappings: RoleMapping[], level: AccessLevel, roleId: string = DEFAULT_CHAT_ROLE): ShareWrite {
+  const rest = mappings.filter((m) => !isLevel(m))
+  if (level === 'restricted') return { roleMappings: rest }
+  const stored = mappings.filter((m) => m.principalType === 'g')
+  if (stored.length) return { roleMappings: [...rest, ...stored.map((m) => ({ ...m, roleIds: [roleId] }))] }
+  return { roleMappings: rest, newAdded: [{ principalId: '', principalType: 'g' }], roleId }
+}
+
+export const buildPersonRoleChange = (mappings: RoleMapping[], principalId: string, roleId: string): ShareWrite => ({
+  roleMappings: mappings.map((m) => (m.principalId === principalId ? { ...m, roleIds: [roleId] } : m)),
+})
+
+export const buildPersonRemoval = (mappings: RoleMapping[], principalId: string): ShareWrite => ({
+  roleMappings: mappings.filter((m) => m.principalId !== principalId),
+})
+
+export const buildInvite = (mappings: RoleMapping[], userIds: string[], roleId: string): ShareWrite => ({
+  roleMappings: mappings,
+  newAdded: userIds.map((id) => ({ principalId: id, principalType: 'u' })),
+  roleId,
+})
+
+/** The people rows: named users only, in grant order, one row each. */
+export function peopleGrants(mappings: RoleMapping[]): { principalId: string; roleId: string }[] {
+  const seen = new Set<string>()
+  const out: { principalId: string; roleId: string }[] = []
+  for (const m of mappings) {
+    const id = m.principalId
+    const roleId = m.roleIds?.[0]
+    if (m.principalType !== 'u' || !id || !roleId || seen.has(id)) continue
+    seen.add(id)
+    out.push({ principalId: id, roleId })
+  }
+  return out
+}
+
+/**
+ * The header button's face, from the grants: a globe when the link opens it, people when someone
+ * holds a grant, else a lock. The enterprise chat picks its icon off the same mappings.
+ */
+export function shareFaceOf(mappings: RoleMapping[]): 'link' | 'people' | 'me' {
+  if (linkMapping(mappings)) return 'link'
+  return peopleGrants(mappings).length ? 'people' : 'me'
+}
+
+/** The case read the enterprise chat's `fetchCase` makes: its owner and what the reader may do. */
+export const caseAccessRequest = (caseId: string) => ({
+  context: { appName: 'storage_by_unifyapps', resourceName: 'storage_by_unifyapps_get_record_by_id' },
+  inputs: {
+    includeCurrentUserPermissions: true,
+    translationsOption: 'DEFAULT',
+    id: caseId,
+    readThroughSessionVariables: false,
+    object_type: SHARE_ENTITY,
+    includeRoleMappings: true,
+  },
+})
+
+export function caseAccessOf(answer: unknown): { ownerId?: string; canShare: boolean } {
+  const r = (answer as { response?: { ownerUserId?: unknown; currentUserPermissions?: unknown } } | undefined)?.response
+  const perms = Array.isArray(r?.currentUserPermissions) ? r.currentUserPermissions : []
+  const owner = r?.ownerUserId
+  return {
+    ownerId: typeof owner === 'number' || typeof owner === 'string' ? String(owner) : undefined,
+    canShare: perms.includes('SHARE'),
+  }
+}
+
+/** Who owns the chat and whether the person looking may share it. */
+export function useCaseAccess(caseId: string) {
+  const request = useMemo(() => caseAccessRequest(caseId), [caseId])
+  const { data, isLoading, error } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId } })
+  return { ...caseAccessOf(data), loading: isLoading, error }
+}
+
+const mappingKey = (caseId: string) => ['chat-role-mapping', caseId] as const
+
+async function post(path: string, body: unknown) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    // in the app, as the SDK's hooks are: outside it the chat roles cannot be seen
+    headers: { 'Content-Type': 'application/json', ...appHeaders() },
+    credentials: FETCH_CREDENTIALS,
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) throw new Error(`${path} answered ${response.status}`)
+  const text = await response.text()
+  return text ? JSON.parse(text) : undefined
+}
+
+/** One chat's grants, read when the dialog or the button needs them. */
+export function useChatRoleMappings(caseId: string) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: mappingKey(caseId),
+    queryFn: async () => roleMappingsOf(await post('/api/lookup?ByQuery=ROLE_MAPPING', roleMappingRequest(caseId)), caseId),
+    enabled: !!caseId,
+  })
+  return { mappings: data ?? NO_MAPPINGS, loading: isLoading, error }
+}
+const NO_MAPPINGS: RoleMapping[] = []
+
+/**
+ * Sends one write. A change to someone already listed (a role, a removal, the level) shows at
+ * once and is put back if the platform refuses; an invite waits for the answer, as the enterprise
+ * chat's does. The grants are read again afterwards either way.
+ */
+export function useChatShare(caseId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { write: ShareWrite; current: RoleMapping[] }) =>
+      post('/api/governance/share', shareRequest(caseId, input.current, input.write)),
+    onMutate: async ({ write }) => {
+      if (write.newAdded?.some((a) => a.principalType === 'u' || a.principalType === 'ug')) return { previous: undefined }
+      await queryClient.cancelQueries({ queryKey: mappingKey(caseId) })
+      const previous = queryClient.getQueryData<RoleMapping[]>(mappingKey(caseId))
+      queryClient.setQueryData(mappingKey(caseId), applyWrite(write))
+      return { previous }
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(mappingKey(caseId), ctx.previous)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: mappingKey(caseId) }),
+  })
+}

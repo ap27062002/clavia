@@ -6372,3 +6372,104 @@ button.pbp-scope:hover { background: var(--tint); }
 /* the card clips to its rounded corners; while the people list is open it floats over the
    card's edge instead of being cut off by it (the enterprise chat's list is a popper) */
 .sh-card-pub:has(.pbp-list) { overflow: visible; }
+
+/* ── The rail's History and Pinned rows (the enterprise chat's ChatRow and CollapsibleSection) ── */
+/* the title fills the header row, so a click on its empty space folds the list too */
+.rail-section-head .sec-toggle { flex: 1; min-width: 0; text-align: left; }
+.rail-section-head:hover { color: var(--rail-text); }
+.rail-row { position: relative; }
+.rail-row > .rail-item { padding-right: 30px; }
+/* the ⋯ shows on hover or focus, and stays while its menu is open */
+.rail-row-more {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  opacity: 0;
+}
+.rail-row-more svg { width: 14px; height: 14px; }
+.rail-row:hover .rail-row-more, .rail-row:focus-within .rail-row-more, .rail-row[data-menu] .rail-row-more { opacity: 1; }
+.app[data-rail="collapsed"] .rail-row-more { display: none; }
+.rail-empty { margin: 0; padding: 6px var(--item-pad); font-size: 12.5px; color: var(--rail-text-faint); white-space: nowrap; }
+.app[data-rail="collapsed"] .rail-empty { opacity: 0; }
+.rail-item-all { color: var(--rail-text-faint); }
+
+/* ── History (the enterprise chat's /history page) ── */
+.hx { max-width: 1040px; margin: 0 auto; }
+.hx-head { margin-bottom: 22px; }
+.hx-title { margin: 0; font-size: 34px; }
+.hx-sub { margin: 4px 0 0; font-size: 14px; color: var(--text-soft); }
+.hx-find {
+  display: flex; align-items: center; gap: 10px;
+  height: 46px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(20,20,19,.03);
+  color: var(--text-faint);
+}
+.hx-find:focus-within { border-color: var(--line-strong); }
+.hx-find svg { width: 16px; height: 16px; flex: none; }
+.hx-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: var(--text); }
+.hx-find input::placeholder { color: var(--text-faint); }
+.hx-find input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.hx-tools { margin: 18px 0 26px; }
+.hx-sort {
+  appearance: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  font: inherit; font-size: 13px; color: var(--text-soft);
+}
+.hx-sort:hover, .hx-sort[aria-expanded="true"] { color: var(--text); border-color: var(--line-strong); }
+.hx-section + .hx-section { margin-top: 30px; }
+.hx-section-t { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--text); }
+.hx-table { --pb-cols: minmax(0, 1fr) 132px; }
+.hx-th { cursor: default; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.hx-th:hover { background: none; color: var(--text-faint); }
+.hx-th-when { justify-self: end; margin-left: 0; margin-right: -6px; }
+.hx-row { min-height: 52px; }
+.hx-table .pb-thead { border-bottom: 1px solid var(--line); }
+.hx-td-name { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 0; }
+.hx-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text); }
+.hx-snippet { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--text-faint); }
+.hx-td-when { justify-content: flex-end; position: relative; }
+.hx-when { font-size: 13px; color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* on hover the age gives way to the ⋮, which stays while its menu is open */
+.hx-more { position: absolute; right: -4px; top: 50%; transform: translateY(-50%); opacity: 0; pointer-events: none; }
+.hx-row:hover .hx-more, .hx-row:focus-within .hx-more, .hx-row[data-menu] .hx-more { opacity: 1; pointer-events: auto; }
+.hx-row:hover .hx-when, .hx-row:focus-within .hx-when, .hx-row[data-menu] .hx-when { visibility: hidden; }
+.hx-lists { transition: opacity var(--fast) var(--ease); }
+.hx-lists[data-stale] { opacity: .55; }
+.hx-line { margin: 8px 0; font-size: 13.5px; color: var(--text-faint); }
+.hx-line-more { text-align: center; }
+
+/* the Rename Chat dialog (the enterprise chat's RenameChatModal): centred, a serif title with
+   its × beside it, one field, then Cancel and Update */
+.pb-dim:has(> .rn-dlg) { place-items: center; padding-top: 0; }
+.pb-dlg.rn-dlg { width: min(440px, calc(100vw - 32px)); padding: 18px 16px 18px 22px; }
+.rn-dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.rn-dlg .pb-dlg-t { font-size: 21px; line-height: 1.25; padding-top: 2px; }
+.rn-dlg .pb-confirm-foot { margin-right: 6px; }
+.rn-dlg-input {
+  display: block; width: calc(100% - 6px); height: 40px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface);
+  font: inherit; font-size: 14px; color: var(--text); outline: 0;
+}
+.rn-dlg-input:focus { border-color: var(--text-faint); }
+
+/* the share dialog's people list (the enterprise chat's "Invite people"): opens on a click,
+   a tick box, a face, the name and the email or username under it; 300px tall, as theirs */
+.sh-picker { max-height: 300px; z-index: 430; }
+.sh-pick { gap: 10px; }
+.sh-pick-box { flex: none; }
+.sh-pick-box[data-on="true"] { background: var(--rail-bg); border-color: var(--rail-bg); color: #fff; }
+.sh-pick-state {
+  min-height: 120px; display: grid; place-items: center; text-align: center;
+  padding: 18px 12px; font-size: 12.6px; color: var(--text-faint);
+}
+.sh-pick-caret {
+  width: 6px; height: 6px; flex: none; margin: 0 8px 3px 4px;
+  border-right: 1.4px solid var(--text-faint); border-bottom: 1.4px solid var(--text-faint);
+  transform: rotate(45deg);
+}
+/* the real Share Chat: people on the button, the invite's check line, Copy Link's tick */
+.xp-share[data-scope="people"] .xp-lock { color: var(--gold); }
+.sh-invalid { margin: 8px 2px 0; font-size: 12.6px; color: #B4442F; }
+.sh-copied { display: inline-flex; width: 14px; height: 14px; color: #2F6B45; }
+.sh-copied svg { width: 14px; height: 14px; }
