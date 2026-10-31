@@ -22,7 +22,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Superseded: not what Intake does now.** Follow writes the request's own followers list through legal-activity.legal-intake-update-field, and dec.2026-10-29.people-are-lists-on-the-request settles that shape. This page was written against the retired record and is kept, marked removed.
+**Removed: Intake has no Follow control.** A Follow button once wrote the request's own followers list through legal-activity.legal-intake-update-field, and LB-90 (PR #120) took it out, on the row menu and on the request page, because the PM settled that following is being on the deal team. This page was written against the retired record and is kept, marked removed, as the history of how that was reached.
 
 The stored shape is still a target. dec.2026-10-28.follower-is-a-person-row settles where a follower is stored: a row of its own, one
 per person per request, in the same record that holds a deal-team stakeholder, with a column for the part the
@@ -35,11 +35,11 @@ follow it, and no Follow item of its own is to be built anywhere. That is
 legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both, on the record Intake keeps
 now, and it is the live statement of what Follow means. Everything below describes the control as it
 was understood on 2026-10-28, against the retired record, and is kept as the history of how that was
-reached. A Follow button of its own did ship in the meantime, under LB-90, so what the code offers
-and what the product now wants point different ways; closing that is the live record's rule to do,
-not this page's.
+reached. A Follow button of its own did ship in the meantime, and LB-90 (PR #120) then took it out and
+pointed the Following view at the deal team, so what the code offers and what the product wants
+agree again.
 
-Following a request is how somebody gets told what happens to it without owning it. The record this page is written about carries a mark titled Following, and nothing ever wrote it. The request the app keeps today carries a list of people instead, and the Follow button writes that list, so the Following view the list has always offered now fills. This page says what Follow was to do, and what the button does.
+Following a request is how somebody gets told what happens to it without owning it. The record this page is written about carries a mark titled Following, and nothing ever wrote it. The request the app keeps today carries a list of people instead, which a Follow button wrote until LB-90 took the button out; the Following view now lists the requests where the person is on the deal team and is not the one it is assigned to. This page says what Follow was to do, and what the button did.
 
 ## 2. Rules
 
@@ -71,7 +71,7 @@ ears: event
 uses: [obj-lb-request.f.followed]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-28.follower-is-a-person-row
 questions: []
 examples: [obj-lb-request.follow.x.stop-following]
@@ -96,25 +96,22 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:812 "export function followerId(me: Pick<SignedInUser, 'userId'>)"
-  - fe:data/intakeRecords.ts:828 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1664 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:267 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:293 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:2086 "<FollowButton r={r} people={people} />"
-  - fe:clavia/intake/IntakeListScreen.tsx:71 "k: 'following', label: 'Following'"
+  - fe:data/intakeRecords.ts:807 "export function followerId(me: Pick<SignedInUser, 'userId'>)"
+  - fe:clavia/intake/RequestPage.tsx:2094 "NO FOLLOW BUTTON (LB-90)."
+  - fe:clavia/intake/IntakeListScreen.tsx:482 "NO FOLLOW (LB-90)."
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
+  - pm:answers.md:89 "no Follow control is to be built"
 ```
 
-**One accessor, so the button and the view cannot disagree.** The id written is the signed-in
+**Removed by LB-90 (PR #120): the button is gone, and this rule is what it did.** **What the code did until LB-90, kept as history.** The button, a `FollowButton` on the request page and a Follow item on the row menu, toggled the person's id in the list and filtered the Following view on `properties.followers`; none of that is in the code now. **One accessor, so the button and the view could not disagree.** The id written was the signed-in
 person's own platform user id, from the session, and the same function hands it to the Following
 view's filter, which is why a follow can never be recorded under a value the view does not search
 for. Since dec.2026-10-31.intake-people-are-platform-users no member row is read for it. A session
-that names nobody is offered no button at all — a button that could only refuse is worse than
+that names nobody was offered no button at all — a button that could only refuse is worse than
 none — and the Following view says the same thing in words.
 
-**The write is a read-modify-write, and it has to be.** `Legal Intake \| Update Field` takes
-`followers` as the whole list and replaces it, so the button sends the list it wants to end up with;
+**The write was a read-modify-write, and it had to be.** `Legal Intake \| Update Field` takes
+`followers` as the whole list and replaces it, so the button sent the list it wanted to end up with;
 a caller that sent only its own id would quietly unfollow everybody else. Duplicates are dropped on
 the way out, because the list is a set in meaning and the filter is an `IN`.
 
@@ -187,9 +184,9 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | was a target on the row menu, which holds Open and one status item and nothing else, and is a target no longer: the PM settled on 2026-10-30 that no Follow control of its own is to be built, so this item is withdrawn rather than owed. Following from the request page shipped under LB-90 — obj-lb-request.follow.t.button — and is the thing that ruling has to be reconciled with, on the live record | obj-lb-request.follow.r.marks-it-followed | no |
-| obj-lb-request.follow.t.button | screen.request-page.follow | Follow, and Following once it is on | exactly that: the button reads the list on the request, says which way it stands for the person looking at it, and writes the list back with their id added or taken away. It is absent, not refusing, for somebody whose session names no platform user. What it writes is the list the request itself keeps, not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.follow.r.one-mark-for-everybody-today | yes |
-| obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true now of a person who follows nothing, which is what the sentence says. It is also what somebody with no platform user id sees whatever they do, and for them it reads as a choice they have made rather than a record they cannot be part of; the Follow button is simply absent for them, which is the only thing that says so. dec.2026-10-28.follower-is-a-person-row is the shape that was to fill this view, and the PM replaced it on 2026-10-29 with the list the request itself keeps | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
+| obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | nothing: the item is off the row menu since LB-90 (PR #120), so there is no text to match. The PM settled on 2026-10-30 that no Follow control of its own is to be built, so it is withdrawn rather than owed | obj-lb-request.follow.r.marks-it-followed | yes |
+| obj-lb-request.follow.t.button | screen.request-page.follow | Follow, and Following once it is on | nothing: the button is gone since LB-90 (PR #120), so there is no text to match and no list to write. Add a stakeholder on the Deal Team tab is the Follow control. What it wrote was the list the request itself keeps, not the row per person dec.2026-10-28.follower-is-a-person-row chose | obj-lb-request.follow.r.one-mark-for-everybody-today | yes |
+| obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true of a person who is on no request's deal team except as its owner: since LB-90 the view lists the requests where the person is on the deal team and is not the one it is assigned to. Somebody with no platform user id is told to sign in instead. The words still say following, which now means being a stakeholder | legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both | yes |
 
 ## 8. Open questions
 
