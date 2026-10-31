@@ -147,6 +147,16 @@ export interface LegalActivityRow {
   msg?: { subject?: string; body?: string }
   rule?: string
   attachments?: LegalFileRef[]
+  /**
+   * The people the line names, each an id and a name
+   * (`dec.2026-10-31.a-mention-is-an-id-and-a-name`).
+   *
+   * `string` is in this type because it is what the store really returns today, not because a
+   * mention is ever meant to be one: the object still declares a list of plain strings, so each
+   * object written is stringified on the way in. `readMentions` takes both. Once the declaration
+   * is fixed the string arm goes unused, and may then be dropped from this type.
+   */
+  mentions?: (LegalPerson | string)[]
   at?: number
 }
 
@@ -381,6 +391,8 @@ export interface RequestActivityRow {
   links?: string[]
   /** true when the requester can see it: the row is marked `internal: false` */
   portal?: boolean
+  /** the people the line names, so the thread can draw a mention apart from the words (LB-96) */
+  mentions?: { user_id?: string; name?: string }[]
 }
 
 export interface RequestDocumentRow {
@@ -1328,6 +1340,51 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
   }
 }
 
+/**
+ * The people an activity line names, read back whatever shape the store hands over (LB-96).
+ *
+ * TWO SHAPES, AND THE SECOND ONE IS NOT A GUESS. `dec.2026-10-31.a-mention-is-an-id-and-a-name`
+ * settles that a mention is an id and a name, and `Legal Intake | Add Note` sends it as an object.
+ * But `legal_activity` still DECLARES `mentions` as a list of plain strings, and the platform
+ * honours that declaration by stringifying each object on the way in — a write of
+ * `{userId: '116065', name: 'Zoe Park'}` is stored as the 38-character string
+ * `{"userId":"116065","name":"Zoe Park"}`. Read on orbit UAT on 2026-10-31, row
+ * `e_6ae5d3c87a5baa53a9a028d5`. The write is not refused and nothing warns; the value simply comes
+ * back as text, and reading `.name` off it gives `undefined`.
+ *
+ * So every entry is taken either as the object it should be or as the JSON string the store makes
+ * of it. The declaration cannot be changed in place — the platform refuses an `items` change on an
+ * object that holds rows (error 5008) and the only route is to drop the field and re-add it, which
+ * is a delete and nobody's to do unasked — so this reader is what makes the mention path work in
+ * the meantime. It keeps working unchanged once the declaration is fixed, because the object arm
+ * is the one that then runs. `legal-activity.conflict.mentions-is-a-list-of-people` is the gap.
+ */
+export function readMentions(mentions: LegalActivityRow['mentions']): { user_id?: string; name?: string }[] {
+  return (mentions ?? []).flatMap((entry) => {
+    const m = typeof entry === 'string' ? parsePerson(entry) : entry
+    // An entry with neither half names nobody, which is how both automations that write the
+    // field treat theirs.
+    return m && (m.userId || m.name) ? [{ user_id: m.userId, name: m.name }] : []
+  })
+}
+
+/** A stringified person back into one, or null when the text is not one. */
+function parsePerson(text: string): LegalPerson | null {
+  const trimmed = text.trim()
+  if (!trimmed.startsWith('{')) return null
+  try {
+    const parsed: unknown = JSON.parse(trimmed)
+    if (!parsed || typeof parsed !== 'object') return null
+    const { userId, name } = parsed as Record<string, unknown>
+    return {
+      ...(typeof userId === 'string' && userId ? { userId } : {}),
+      ...(typeof name === 'string' && name ? { name } : {}),
+    }
+  } catch {
+    return null
+  }
+}
+
 export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
   const ev = row.ev ?? 'event'
   const said = ev === 'reply' || ev === 'note'
@@ -1355,6 +1412,8 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     // Only a row marked `internal: false` reaches the requester. A row that says nothing
     // (the automations' own status, assign and submit lines) stays inside legal.
     portal: row.internal === false,
+    // The people the line names, in whichever shape the store hands them over (LB-96).
+    mentions: readMentions(row.mentions),
   }
 }
 

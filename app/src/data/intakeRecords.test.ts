@@ -50,6 +50,7 @@ import {
   governingLawEdit,
   proposedInEdit,
   DEAL_STAGE_LABEL,
+  readMentions,
 } from '@/data/intakeRecords'
 
 describe('parseJsonColumn', () => {
@@ -716,5 +717,73 @@ describe('a status move on the thread, word for word', () => {
   it('still keeps a reply\'s text out of `what`, where Add Note puts it', () => {
     expect(adaptActivity({ id: 'a2', ev: 'reply', what: 'said something', at: 0 }).what).toBe('')
     expect(adaptActivity({ id: 'a3', ev: 'note', what: 'an internal note', at: 0 }).what).toBe('')
+  })
+})
+
+// The shape of what comes back is the whole point here. `legal_activity` declares `mentions` as a
+// list of plain STRINGS while Add Note writes OBJECTS, so the platform stringifies each one on the
+// way in and hands back text. Reading `.name` off that gives undefined, silently, and the mention
+// would vanish from the screen with nothing to show it ever happened — exactly the class of bug
+// this file was started for. Proved on orbit UAT, row e_6ae5d3c87a5baa53a9a028d5 (LB-96).
+describe('readMentions (LB-96)', () => {
+  it('reads the object shape the record is meant to declare', () => {
+    expect(readMentions([{ userId: '116065', name: 'Zoe Park' }])).toEqual([
+      { user_id: '116065', name: 'Zoe Park' },
+    ])
+  })
+
+  it('reads the JSON string the store really hands back today', () => {
+    expect(readMentions(['{"userId":"116065","name":"Zoe Park"}'])).toEqual([
+      { user_id: '116065', name: 'Zoe Park' },
+    ])
+  })
+
+  it('reads a row holding one of each, which a part-migrated field would', () => {
+    expect(
+      readMentions(['{"userId":"1","name":"Ana Beltran"}', { userId: '2', name: 'Dev Anand' }]),
+    ).toEqual([
+      { user_id: '1', name: 'Ana Beltran' },
+      { user_id: '2', name: 'Dev Anand' },
+    ])
+  })
+
+  it('keeps an entry with only one half, the way both automations do', () => {
+    expect(readMentions([{ userId: '7' }, { name: 'Zoe Park' }])).toEqual([
+      { user_id: '7', name: undefined },
+      { user_id: undefined, name: 'Zoe Park' },
+    ])
+  })
+
+  it('drops an entry that names nobody', () => {
+    expect(readMentions([{}, { userId: '', name: '' }, '{}'])).toEqual([])
+  })
+
+  it('drops text that is not a person, rather than throwing on it', () => {
+    expect(readMentions(['Zoe Park', '', 'not json at all', '{broken'])).toEqual([])
+  })
+
+  it('gives an empty list for the empty list every existing row holds', () => {
+    expect(readMentions([])).toEqual([])
+    expect(readMentions(undefined)).toEqual([])
+  })
+})
+
+describe('adaptActivity carries the mentions (LB-96)', () => {
+  it('puts them on the row the thread draws, out of the stringified shape', () => {
+    const row = adaptActivity({
+      id: 'a4',
+      ev: 'note',
+      what: '@Zoe Park can you look at clause 7',
+      at: 0,
+      mentions: ['{"userId":"116065","name":"Zoe Park"}'],
+    })
+    expect(row.mentions).toEqual([{ user_id: '116065', name: 'Zoe Park' }])
+    // and the words still go to the body, not to `what`
+    expect(row.what).toBe('')
+    expect(row.message_body).toBe('@Zoe Park can you look at clause 7')
+  })
+
+  it('leaves an empty list on a line that names nobody', () => {
+    expect(adaptActivity({ id: 'a5', ev: 'note', what: 'nobody named', at: 0 }).mentions).toEqual([])
   })
 })

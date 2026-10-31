@@ -382,7 +382,7 @@ is refused.
 **It matches on platform user id or address, and it does not reuse samePerson, which sits beside it
 and compares the same shape.** samePerson is id-exclusive: when both sides carry an id it compares
 those and never looks at the address
-(`fe:data/intakeRecords.ts:1012 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
+(`fe:data/intakeRecords.ts:1024 "if (a.userId && b.userId) return a.userId === b.userId"`), which is
 right where it is used, for deciding who wrote a thread entry, because two ids there mean two actors.
 It is wrong for letting somebody in on this tenant, where one person legitimately holds two ids
 (`fe:data/intakeRecords.ts:1046 "ids: a session can carry"`), so
@@ -523,7 +523,7 @@ sources:
 **Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
 no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
 platform id as its key and composes nothing
-(`fe:data/intakeRecords.ts:1336 "activity_key: row.id"`). That the allocation itself is gone is not an
+(`fe:data/intakeRecords.ts:1393 "activity_key: row.id"`). That the allocation itself is gone is not an
 absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
 sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
 the same words on `LB | review.decide_clause`
@@ -729,13 +729,16 @@ sources:
   - pm:answers.md:69 "the name is stored, and the person named is told"
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/RequestPage.tsx:1797 "onChange={(e) => setNote(e.target.value)}"
+  - fe:clavia/intake/mentions.ts:77 "export function mentionRows"
 ```
 
-Nothing of this is built. The live box is a plain text area with no picker and no notification
-(`fe:clavia/intake/RequestPage.tsx:1797 "onChange={(e) => setNote(e.target.value)}"`), and the only
-working version of it is the prototype's own comment box, which offers the names and stores them but
-tells nobody (`proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"`).
+**This control is of the superseded layer; what got built, got built on the live one.** Since LB-96
+the live note composer does offer people and does store the name
+(`fe:clavia/intake/mentions.ts:77 "export function mentionRows"`), under
+legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them, which is
+this rule's successor and where the detail now lives. The prototype's own comment box was the only
+working version of it before that, offering the names and storing them but telling nobody
+(`proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"`).
 Telling the person named is the half that exists nowhere yet. **Telling somebody is an outside
 effect**, so it is the first thing on this page that reaches beyond the store, and it lands on a
 thread whose rows are kept whole and for ever: a name picked into a message body is stored in free
