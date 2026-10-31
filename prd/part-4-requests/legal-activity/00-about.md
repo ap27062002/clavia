@@ -94,6 +94,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
 | legal-request.delete (Delete a request for good) | legal-activity.l.request | cascade | Deleting a request takes its whole thread with it | legal-activity.r.a-request-delete-takes-the-whole-thread | [open](../../answers/legal-request-delete.md) |
+| legal-document.add (Add a document to a request, or a new version to a document, and only a Word .docx) | legal-activity.l.request | keep | the request keeps its thread and gains one Version line; a refused file writes no line | legal-document.add.r.a-file-becomes-a-document-or-the-next-version | [open](../../answers/legal-document-add.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-request.delete (Delete a request for good) | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | [open](../../answers/legal-request-delete.md) |
@@ -271,18 +272,14 @@ typed words in `what`, the handle in `to`, the body inside `msg` and the names i
 not one has an operation that could take it out, and the PM said plainly that none is to be built
 (`pm:answers.md:34 "nothing takes a name out: it stays"`).
 
-**The code now does the opposite, and that is a gap against this rule.** `Legal Intake | Mask at completion`
-is deployed and replaces the words of a note or a reply line, and the body of every message line,
-with a fixed sentence once a request is Done
+**The code did the opposite for a while, and that gap is closed.** `Legal Intake | Mask at completion`
+replaces the words of a note or a reply line, and the body of every message line, with a fixed
+sentence once a request is Done
 (`be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:903 "in ['note', 'reply']"`,
-`be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:903 "nm.body = MASK"`), and
-`Legal Intake | Update Field` calls it at the move into Done
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:22 "LB-95: Update Field v4 calls Mask at completion when status becomes done and returns masked counts."`).
-That code was built for dec.2026-10-29.kept-for-ever-and-only-free-text-masked, whose masking half
-dec.2026-10-29.nothing-is-masked-access-is-the-protection then replaced hours later on the PM's own
-answer (`pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped"`).
-So the masking that runs today is a change the product has withdrawn, and taking it back out is work
-owed, not a rule to reword. Nothing sweeps a line at a date and nothing blanks a name, so the rest
+`be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json:903 "nm.body = MASK"`). It was built
+for a decision the PM reversed, was called at the move into Done for a while, and is called by
+nothing that runs today; the history and what the backend folder on main still holds are on
+legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing. Nothing sweeps a line at a date and nothing blanks a name, so the rest
 of the permanence here is the default as well as the choice.
 
 **And the protection chosen instead does not exist on this object.** The PM made access the whole of
@@ -483,7 +480,6 @@ given:
 when: RQ-1052 is marked done, and then a year passes
 then:
   - every word of the note still reads back, because nothing is masked at any point
-  - today it does not: `Legal Intake | Mask at completion` ran at the move into Done and replaced the words of the note, which is the withdrawn masking this rule says must come out
   - Ana's name and email still read back on the note, her name still reads back inside the routing sentence, and Roger's handle still reads back on the reply
   - no line is swept away at any date, and Ana's request cannot be met by any operation that exists
   - anybody who can reach the request id can read all of it, because no code asks who is reading

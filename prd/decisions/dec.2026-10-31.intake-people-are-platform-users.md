@@ -29,7 +29,7 @@ may_change_if: roles are added — then delete, the requester view and "who work
 ## 3. Why
 **What the store already holds.** A legal request embeds its people as platform users: `submitter.userId`, `assignee`, `followers`, `dealTeam[].userId`, each with the name beside it. `Update Field` and `Change Deal Team` take platform user ids. The member row added nothing but a role and a side.
 
-**What the app does now.** "Assigned to me" is `assignee = <your user id>`, "Following" is `followers ∋ <your user id>`, the Assigned to and Submitted by filters are by user id, and Assign, Deal owner, Add a stakeholder and the filters offer the app's platform users (the platform's USER lookup). A name is the one the row stored, else the user's own. A thread line is legal's unless the requester's side (the submitter, or a business stakeholder) wrote it.
+**What the app does now.** "Assigned to me" is `assignee = <your user id>`, "Following" was `followers ∋ <your user id>` (since LB-90 it is the requests whose deal team holds your user id and whose assignee is not you), the Assigned to and Submitted by filters are by user id, and Assign, Deal owner, Add a stakeholder and the filters offer the app's platform users (the platform's USER lookup). A name is the one the row stored, else the user's own. A thread line is legal's unless the requester's side (the submitter, or a business stakeholder) wrote it.
 
 **What the automations do now.** `Legal Intake | Create Request (gated)`, `Update Field`, `Add Note`, `Check Details`, `Route Request` and `Delete Request` no longer read `OBJ_lb_member` for the caller. Any signed-in user may act; only "not signed in" is refused. Proved on orbit UAT on 2026-10-31 by a user with no member row (runs in the session log).
 

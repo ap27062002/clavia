@@ -42,6 +42,12 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
 
+## legal-document
+
+Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/legal-document/00-about.md)
+
+- [Add a document to a request, or a new version to a document, and only a Word .docx](legal-document-add.md) (`legal-document.add`)
+
 ## legal-request
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)

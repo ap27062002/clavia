@@ -44,10 +44,9 @@ in for it, and a legal admin's hand is the whole of the erasure story.
 **Nothing is masked and nothing is erased, so access is the whole of the protection.** Masking was the
 other half of this page as recently as the same morning, and it is gone: on 2026-10-29 the PM dropped
 it entirely, including the free text an earlier answer that day had masked at completion. Say what the
-store does, not only what was decided: `Legal Intake \| Mask at completion` is deployed and the run
-that moves a request into Done calls it, so free text is being masked at completion right now. The
-decision is not weakened by that — it was taken on the PM's own ground and not in answer to any commit
-— and the masking that runs is a gap for the developers to close. Nothing
+store does, not only what was decided: for a while the run that moves a request into Done called
+`Legal Intake \| Mask at completion`, and LB-95 (PR #121) took that call out, so the deployed runs mask
+nothing and the store now does what was decided. The masked count on UAT is 0. Nothing
 takes a name out either — a former employee's name sits in every request they ever touched, and a
 request to be forgotten cannot be met today. Both are settled, deliberately, in
 [dec.2026-10-29.nothing-is-masked-access-is-the-protection](../decisions/dec.2026-10-29.nothing-is-masked-access-is-the-protection.md),

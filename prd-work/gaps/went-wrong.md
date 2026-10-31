@@ -27,3 +27,6 @@ slice: gaps
 | write-prd | - | none |
 | write-prd | K24 | todo.21 |
 | write-prd | K44 | todo.22 |
+| write-prd | K24, Way 3 | todo.23 |
+| write-prd | action-page-writer, screens template | todo.24 |
+| write-prd | K21, K22 | todo.25 |
