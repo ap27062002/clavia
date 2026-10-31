@@ -30,7 +30,7 @@ Every 5 minutes the reminder job looks for due tasks. It emails the person on ea
 **When** the reminder job runs and a task passes task.c.can-remind, **the system shall** send one email to its person and mark the reminder sent, so the task never gets a second one.
 - Status: decided.
 - Uses the test [task.c.can-remind](../part-1-work/task/00-about.md) (can get a reminder): the task is not done, its reminder is due, its due time has come, and its project is active
-- Example task.remind.x.sent-once: Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; the run at 09:08 sends nothing for T1.
+- Example task.remind.x.sent-once: Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; read back: the run at 09:08 reads T1 as reminded and sends nothing for it.
 
 #### task.remind.r.mail-fails · A failed email is not decided
 **If** the email service refuses a reminder, **the system shall** do what q.remind-retry decides; today the code leaves the reminder due.
@@ -60,9 +60,9 @@ History types it writes, and the triggers that listen to them:
 ## 7. Other cases
 
 - **copy**: n/a, tasks are never copied.
-- **outside**: [task.remind.x.sent-once](../part-1-work/task/remind.md). Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; the run at 09:08 sends nothing for T1.
+- **outside**: [task.remind.x.sent-once](../part-1-work/task/remind.md). Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; read back: the run at 09:08 reads T1 as reminded and sends nothing for it.
 - **same-time**: [task.remind.r.send-once](../part-1-work/task/remind.md) · One reminder per task (decided).
-- **time**: [task.remind.x.sent-once](../part-1-work/task/remind.md). Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; the run at 09:08 sends nothing for T1.
+- **time**: [task.remind.x.sent-once](../part-1-work/task/remind.md). Given task T1 for Ana was due at 09:00 and is not done. When the reminder job runs at 09:03, and again at 09:08. Then Ana gets one email at 09:03; read back: the run at 09:08 reads T1 as reminded and sends nothing for it.
 - **who-may**: n/a, only the reminder job runs it, with no user.
 
 ## 8. Where the screen says something else

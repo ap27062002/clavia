@@ -35,7 +35,7 @@ A member chooses Add task on a project's board and fills in a title, a person an
 #### task.create.r.reminder-set · A due date sets a reminder
 **When** a task is added with a due date, **the system shall** set its reminder state to due, so the reminder job picks it up.
 - Status: today.
-- Example task.create.x.with-due-date: Given project P1 is active. When a member adds task T1 for Ana, due on Friday at 09:00. Then the reminder state of T1 is due; the reminder job picks T1 up on Friday soon after 09:00.
+- Example task.create.x.with-due-date: Given project P1 is active. When a member adds task T1 for Ana, due on Friday at 09:00. Then the reminder state of T1 is due; read back: the task board, opened again, lists T1 with its due date; the reminder job picks T1 up on Friday soon after 09:00.
 
 ## 3. What happens to linked things
 

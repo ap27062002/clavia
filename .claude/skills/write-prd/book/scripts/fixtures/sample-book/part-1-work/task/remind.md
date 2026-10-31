@@ -74,7 +74,7 @@ given:
 when: the reminder job runs at 09:03, and again at 09:08
 then:
   - Ana gets one email at 09:03
-  - the run at 09:08 sends nothing for T1
+  - read back: the run at 09:08 reads T1 as reminded and sends nothing for it
 proof: none
 ```
 

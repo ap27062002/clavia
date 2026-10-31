@@ -39,3 +39,16 @@ A control that calls nothing says why. Behaviour is never written here; it is on
 | screen.task-board.mark-done | Mark done | each task card | task.complete | actor.member | app:web/TaskBoard.tsx:8 "Mark done" |
 | screen.task-board.export | Export | bottom of the board | no action: the button is always off | actor.member | app:web/TaskBoard.tsx:11 "Button disabled" |
 | screen.label-admin.delete | Delete | each label row | label.delete | actor.member | app:web/LabelAdmin.tsx:5 "Delete" |
+
+## Screen cases
+| id | case | rule, example or reason |
+|---|---|---|
+| screen.project-list.k.figures | figures | n/a: the list shows names only, no number or total |
+| screen.project-list.k.before-first-answer | before-first-answer | n/a: the list draws one layout, and fills its rows when the read answers |
+| screen.project-list.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every project |
+| screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |
+| screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
+| screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
+| screen.label-admin.k.figures | figures | n/a: the page shows label names only |
+| screen.label-admin.k.before-first-answer | before-first-answer | n/a: the page has one layout |
+| screen.label-admin.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every label |

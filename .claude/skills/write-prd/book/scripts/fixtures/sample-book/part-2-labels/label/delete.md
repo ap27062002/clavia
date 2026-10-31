@@ -57,7 +57,7 @@ given:
 when: a member deletes Urgent
 then:
   - T1 and T2 have no Urgent tag
-  - the label list no longer shows Urgent
+  - read back: the task board, opened again, shows T1 and T2 with no Urgent tag, and the label list no longer shows Urgent
 proof: none
 ```
 

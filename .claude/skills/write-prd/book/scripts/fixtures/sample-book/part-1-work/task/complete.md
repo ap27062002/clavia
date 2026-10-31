@@ -57,6 +57,7 @@ when: Ana marks T1 done on Thursday
 then:
   - the reminder of T1 is cancelled
   - Ana gets no email on Friday
+  - read back: the task board, opened again, shows T1 in the done column
 proof: none
 ```
 
@@ -71,7 +72,7 @@ None: marking a task done changes no link.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| task.complete.k.same-time | same-time | n/a: the reminder job reads the done flag just before it sends |
+| task.complete.k.same-time | same-time | q.done-while-sending |
 | task.complete.k.copy | copy | n/a: tasks are never copied |
 | task.complete.k.outside | outside | task.complete.x.reminder-cancelled |
 | task.complete.k.who-may | who-may | project.r.who-may |
@@ -83,4 +84,15 @@ None: marking a task done changes no link.
 None: the screen says Mark done and promises nothing more.
 
 ## 8. Open questions
-None: nothing is open.
+
+```question
+id: q.done-while-sending
+blocks: [task.complete.k.same-time]
+ask: If the reminder job is sending a task's reminder at the moment its person marks it done, may that one email still go?
+options: [yes, one email may still go (recommended); no, the job reads the done flag again just before it sends]
+default_if_no_answer: yes, one email may still go
+door: two-way
+who: product owner
+status: open
+answer: none
+```

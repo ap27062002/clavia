@@ -26,7 +26,7 @@ PARTWAY = rf"{ACTION}~(?:{STATE}|{KIND})"
 OTHER = (
     rf"q\.{W}|dec\.{DATE}\.{W}|chg\.{DATE}\.{W}|proof\.{W}|slice\.{W}"
     rf"|kind\.{W}(?:\.{W})?|feat\.{W}(?:\.(?:scope|step|work)\.{W})?"
-    rf"|screen\.{W}(?:\.{W})?|actor\.{W}|target\.{W}|duty\.{W}|cost\.{W}|word\.{W}|book\.{W}"
+    rf"|screen\.{W}(?:\.k\.{W}|\.{W})?|actor\.{W}|target\.{W}|duty\.{W}|cost\.{W}|word\.{W}|book\.{W}"
     rf"|conv\.{W}(?:\.(?:r|x)\.{W})?"
 )
 # order matters: longest shapes first
@@ -47,7 +47,7 @@ def shape(i):
         if head == "kind":
             return "kinds-page" if n == 1 else "kind"
         if head == "screen":
-            return "screen" if n == 1 else "control"
+            return {1: "screen", 2: "control", 3: "screen-case"}[n]
         if head == "feat":
             return "feature" if n == 1 else "feature-row"
         if head == "conv":
@@ -105,13 +105,15 @@ GOOD = {
     "dec.2026-01-15.reminder-once": "decision", "chg.2026-01-20.task-edit": "change",
     "proof.remind-once": "proof", "slice.add-and-remind": "slice", "kind.task-event": "kinds-page",
     "kind.task-event.done": "kind", "feat.tasks": "feature", "feat.tasks.step.add": "feature-row",
-    "screen.task-board": "screen", "screen.task-board.add-task": "control", "actor.member": "actor",
+    "screen.task-board": "screen", "screen.task-board.add-task": "control",
+    "screen.task-board.k.figures": "screen-case", "actor.member": "actor",
     "target.remind-on-time": "target", "duty.erase-on-request": "duty", "cost.email": "cost", "word.reminder": "word",
     "book.readme": "page", "conv.screens": "conventions-page", "conv.screens.r.dates": "rule",
     "conv.screens.x.date-shown": "example",
 }
 BAD = ["Task", "task.", "task.f", "q.Bad", "kind.task-event.done.x", "label.delete~task",
-       "dec.2026-1-2.x", "ENT-task", "1.5", "task.f.title.x", "q.a.b", "conv.screens.k.dates", "conv.screens.dates"]
+       "dec.2026-1-2.x", "ENT-task", "1.5", "task.f.title.x", "q.a.b", "conv.screens.k.dates", "conv.screens.dates",
+       "screen.task-board.x.figures"]
 
 if __name__ == "__main__":
     wrong = {g: (shape(g), want) for g, want in GOOD.items() if shape(g) != want}

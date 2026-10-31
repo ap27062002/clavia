@@ -214,6 +214,21 @@ def main():
             run("join.py", gaps)
             code, out = run("check.py", gaps)
             expect(code == 1 and check_line(out, cid) == 1, f"check fires {cid} when a row has no {key}", out)
+        # 4a. a row that cites a retired id: G1 names the page whose old_ids holds it, and its live id
+        inv_page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        with open(inv_page) as fh:
+            page_text = fh.read()
+        with open(inv_page, "w") as fh:
+            fh.write(page_text.replace("old_ids: []", "old_ids: [invoice.create.r.gone -> invoice.create]", 1))
+        broken = [dict(r, book_id="invoice.create.r.gone") if r["id"] == "stale-code:customer.merge" else r for r in done]
+        with open(done_path, "w") as fh:
+            json.dump(broken, fh, indent=1)
+        run("join.py", gaps)
+        code, out = run("check.py", gaps)
+        expect(code == 1 and "an old id on part-1-billing/invoice/create.md; use invoice.create" in out,
+               "G1 names the page whose old_ids holds a retired id, and its live id", out)
+        with open(inv_page, "w") as fh:
+            fh.write(page_text)
         with open(done_path, "w") as fh:
             json.dump(done, fh, indent=1)
 

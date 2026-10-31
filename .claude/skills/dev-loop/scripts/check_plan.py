@@ -29,7 +29,7 @@ import settings  # noqa: E402
 SLICE = pathlib.Path(__file__).parent
 BOOK = settings.load().folder("book")
 
-# `old_ids: [a.r.b, c.r.d]` on a book page — every id a change note has replaced.
+# `old_ids: [a.r.b, c.r.d -> c.r.e]` on a book page — every id a change note has replaced, with its live id after `->` when named.
 OLD_IDS = re.compile(r"^old_ids:\s*\[([^\]]*)\]", re.M)
 
 
@@ -52,7 +52,7 @@ def book_ids(book=BOOK):
     for page in book.glob("**/*.md"):   # every page, not only part-*/*/
         text = page.read_text()
         for group in OLD_IDS.findall(text):
-            retired.update(i.strip().strip("`") for i in group.split(",") if i.strip())
+            retired.update(i.partition("->")[0].strip().strip("`") for i in group.split(",") if i.strip())
         live.update(LIVE_ID.findall(text))
         live.update(added_ids(text))
     return retired, live

@@ -30,7 +30,7 @@ A member chooses Mark done on a task card. The task is finished and leaves the o
 #### task.complete.r.cancel-reminder · A done task gets no reminder
 **When** a task is marked done, **the system shall** cancel its reminder if it still waits, so its person gets no email about finished work.
 - Status: today.
-- Example task.complete.x.reminder-cancelled: Given task T1 is due on Friday and waits for its reminder. When Ana marks T1 done on Thursday. Then the reminder of T1 is cancelled; Ana gets no email on Friday.
+- Example task.complete.x.reminder-cancelled: Given task T1 is due on Friday and waits for its reminder. When Ana marks T1 done on Thursday. Then the reminder of T1 is cancelled; Ana gets no email on Friday; read back: the task board, opened again, shows T1 in the done column.
 
 ## 3. What happens to linked things
 
@@ -57,8 +57,8 @@ History types it writes, and the triggers that listen to them:
 - **changed-while-open**: n/a, the card shows only the done flag, and the board reloads every card after any write.
 - **copy**: n/a, tasks are never copied.
 - **input-while-busy**: n/a, Mark done turns off until the call ends.
-- **outside**: [task.complete.x.reminder-cancelled](../part-1-work/task/complete.md). Given task T1 is due on Friday and waits for its reminder. When Ana marks T1 done on Thursday. Then the reminder of T1 is cancelled; Ana gets no email on Friday.
-- **same-time**: n/a, the reminder job reads the done flag just before it sends.
+- **outside**: [task.complete.x.reminder-cancelled](../part-1-work/task/complete.md). Given task T1 is due on Friday and waits for its reminder. When Ana marks T1 done on Thursday. Then the reminder of T1 is cancelled; Ana gets no email on Friday; read back: the task board, opened again, shows T1 in the done column.
+- **same-time**: [q.done-while-sending](../part-1-work/task/complete.md). Open question: If the reminder job is sending a task's reminder at the moment its person marks it done, may that one email still go?
 - **time**: n/a, the change takes effect at once.
 - **who-may**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 
@@ -72,7 +72,6 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
-None.
-
+- [q.done-while-sending](../part-1-work/task/complete.md) (two-way door, open): If the reminder job is sending a task's reminder at the moment its person marks it done, may that one email still go? If no answer: yes, one email may still go.
 
 See also: [the task page](../part-1-work/task/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

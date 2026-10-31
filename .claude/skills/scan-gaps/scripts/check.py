@@ -22,6 +22,14 @@ from common import (SRC, STATUSES, aliases, inventory_ids, is_slice_id, load_jso
 BLANK = ("", "-", "n/a", "unknown")
 
 
+def old_id_hint(T, i):
+    """When a missing book id is an old id, the page whose old_ids holds it, and its live id."""
+    if i not in T["old_ids"]:
+        return ""
+    live = T["live_id_of"].get(i)
+    return f" (an old id on {sorted(T['old_ids'][i])[0]}" + (f"; use {live})" if live else ")")
+
+
 def load(path):
     """(head, rows). A gaps.json holds both. A done/<part>.json holds rows only (a list, or {"rows": [...]});
     its head comes from candidates.json (or gaps.json) in the gaps folder above done/."""
@@ -71,7 +79,7 @@ def run(gaps_path, draft=False):
 
     checks = [
         ("G1", True, "every confirmed row has a book id the target book, the as-built book or the inventory has",
-         [f"{r['id']}: '{r.get('book_id')}'" for r in conf if r.get("book_id") not in known]),
+         [f"{r['id']}: '{r.get('book_id')}'" + old_id_hint(T, r.get("book_id")) for r in conf if r.get("book_id") not in known]),
         ("G2", True, "every confirmed row has a source quote: alias:path:line \"quote\"",
          [f"{r['id']}: '{r.get('source')}'" for r in conf if "G2" in row_problems(r)]),
         ("G3", True, "every row's kind is from the list",

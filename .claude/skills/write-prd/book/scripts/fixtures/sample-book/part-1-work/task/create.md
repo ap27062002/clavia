@@ -88,6 +88,7 @@ given:
 when: a member adds task T1 for Ana, due on Friday at 09:00
 then:
   - the reminder state of T1 is due
+  - read back: the task board, opened again, lists T1 with its due date
   - the reminder job picks T1 up on Friday soon after 09:00
 proof: none
 ```

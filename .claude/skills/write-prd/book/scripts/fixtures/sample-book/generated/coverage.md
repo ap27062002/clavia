@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 3. Actions: 6. Rules: 10 (decided 2, today 7, unknown 1). Ripple rows: 5. Part-way rows: 3. Questions: 7.
+Things: 3. Actions: 6. Rules: 10 (decided 2, today 7, unknown 1). Ripple rows: 5. Part-way rows: 3. Questions: 8.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 1 |
-| part-1-work | 9 | 2 | 4 |
+| part-1-work | 9 | 2 | 5 |
 | part-2-labels | 1 | 0 | 2 |
 
 ## Per page
@@ -27,7 +27,7 @@ Things: 3. Actions: 6. Rules: 10 (decided 2, today 7, unknown 1). Ripple rows: 5
 | part-1-work/project/00-about.md | 1 | 0 | 2 |
 | part-1-work/project/archive.md | 2 | 1 | 1 |
 | part-1-work/project/create.md | 1 | 0 | 0 |
-| part-1-work/task/complete.md | 1 | 0 | 0 |
+| part-1-work/task/complete.md | 1 | 0 | 1 |
 | part-1-work/task/create.md | 2 | 0 | 0 |
 | part-1-work/task/remind.md | 2 | 1 | 1 |
 | part-2-labels/label/00-about.md | 0 | 0 | 2 |

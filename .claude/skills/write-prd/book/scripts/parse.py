@@ -20,12 +20,13 @@ END_COLS = {"delete": "if target deleted", "archive": "if target archived", "mer
 ANSWERS = {"block", "cascade", "clear", "keep", "copy", "old-for-started", "new-for-all", "unknown"}
 STATUSES = {"today", "decided", "unknown", "conflict"}
 RULE_STATUSES = STATUSES | {"removed"}   # a rule kept for its history; no live row may name it
-CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done",
-              "changed-while-open", "input-while-busy"]
-# "part-done" is only required of an action whose writes reach more than one stored thing
-# (check.py's K26 decides that from writes_fields/touches, not from this list) -- an action
-# with a single stored write has nothing a half-finished run could leave in two different states.
-MULTI_WRITE_ONLY_CASES = {"part-done"}
+CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done", "call-fails",
+              "changed-while-open", "input-while-busy", "scope"]
+# Two cases about a run that stops half way, asked of an action whose writes reach more than one
+# stored thing (check.py's K26 decides that from writes_fields), because only then can a half-finished
+# run leave two things in different states:
+# "part-done": a later step is refused. "call-fails": a later step throws, times out or never answers.
+MULTI_WRITE_ONLY_CASES = {"part-done", "call-fails"}
 # Two cases about a screen that stays open while things change (check.py's K26 decides when):
 # "changed-while-open": what the open screen shows after another writer changes the record on it,
 #   with and without unsaved edits. Needed when the action starts from a screen, is not a create,
@@ -35,8 +36,22 @@ MULTI_WRITE_ONLY_CASES = {"part-done"}
 #   screen and its own "outside" case is answered (not n/a): a call that leaves the app takes time.
 # "same-time" is two calls at once in storage; these two are what the person sees on the screen.
 OPEN_SCREEN_CASES = {"changed-while-open", "input-while-busy"}
+# "scope": which caller scope a read reads in (a workspace, a team, an account), and which value
+# when the scope field holds many. Asked of every action whose verb is read.
+READ_ONLY_CASES = {"scope"}
+# What a screen works out for itself from what it reads, one row per screen and case (check.py's K72):
+# "figures": every number or total it shows: which rows it counts, which it leaves out, its cap,
+#   and what it shows when a value or its default is missing.
+# "before-first-answer": what shows before the first read answers: the same layout, or a named placeholder.
+# "loads-in-pieces": the order the pieces come in, and what it shows before the last one.
+# When loads-in-pieces is answered (not n/a), also "direct-link" (what is open and loaded when the screen
+# is opened from a link to one item) and "filter-cleared" (what comes back when a filter is cleared).
+SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared"]
+PIECES_ONLY_CASES = {"direct-link", "filter-cleared"}
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
+# A field's required cell `when <mode field id> = <value>`: a choice field picks this field to hold the content.
+WHEN_MODE = re.compile(r"^\s*when\s+([a-z][\w-]*\.f\.[\w-]+)\s*(?:=|is)\s*`?([^`\s,;]+)", re.I)
 SRC = re.compile(r'([a-z]+):([^\s:"]+):(\d+) "([^"]+)"')
 NOT_WRITTEN_HEADER = ["inventory id", "what", "reason"]
 
@@ -69,7 +84,8 @@ T = {  # exact table headers, by page kind and section
     },
     "kinds": {"2. Kinds": "id | value stored | label | status | calls actions | stores links | outside effect | listens to | source"},
     "screens": {"Screens": "id | screen | where | source",
-                "Controls": "id | control (words shown) | where | action | who sees it | source"},
+                "Controls": "id | control (words shown) | where | action | who sees it | source",
+                "Screen cases": "id | case | rule, example or reason"},
     "decision": {},
     "conventions": {},
     "change": {"2. Rows": "id | added, changed or removed | page | what"},
@@ -84,7 +100,7 @@ HEADINGS = {
     "feature": ["1. Job", "2. In and out", "3. How a user does it", "4. Work with no screen", "5. Targets",
                 "6. Slices", "7. Questions about scope"],
     "kinds": ["1. What the list is", "2. Kinds", "3. Open questions"],
-    "screens": ["Screens", "Controls"],
+    "screens": ["Screens", "Controls", "Screen cases"],
     "decision": ["1. Question", "2. Choice", "3. Why"],
     "conventions": ["1. What it covers", "2. Rules", "3. Examples", "4. Open questions"],
     "change": ["1. Why", "2. Rows", "3. New and changed rows in full"],
@@ -92,7 +108,7 @@ HEADINGS = {
 NEEDS_TABLE = {"thing": ["2. Fields", "10. Actions", "11. History rule", "12. Keep and erase rule"],
                "action": ["6. Other cases"],
                "feature": ["3. How a user does it"], "kinds": ["2. Kinds"],
-               "screens": ["Screens", "Controls"], "change": ["2. Rows"]}
+               "screens": ["Screens", "Controls", "Screen cases"], "change": ["2. Rows"]}
 # front pages: the template's headings, which must appear in this order (other headings may sit between)
 FRONT_HEADINGS = {
     "book.readme": ["How to read it", "How to jump in", "How to write in it", "Checks"],
@@ -299,6 +315,29 @@ def read_journeys(t):
     return out, bad
 
 
+def choice_values(cell):
+    """A field's type cell. 'choice: once, weekly, never (none)' is a choice field that lists its values;
+    '(none)' marks a value that on purpose picks no other field. Returns {values, picks_none}, or None
+    for any other type cell."""
+    m = re.fullmatch(r"choice:\s*(.+)", cell.strip())
+    if not m:
+        return None
+    vals = [v.strip() for v in m.group(1).split(",") if v.strip()]
+    return {"values": [re.sub(r"\s*\(none\)$", "", v) for v in vals],
+            "picks_none": [re.sub(r"\s*\(none\)$", "", v) for v in vals if v.endswith("(none)")]}
+
+
+def is_write(x):
+    """An action page that stores something: a core verb, or a domain verb that names fields it writes."""
+    return x["verb"] in CORE_VERBS or (x["verb"] == "domain" and bool(x["writes_fields"]))
+
+
+def live_actions(B):
+    """The action pages that still describe the app: every one whose status is not removed.
+    A removed page is the historical record; nothing in today's code starts it."""
+    return {a: x for a, x in B["actions"].items() if x.get("status") != "removed"}
+
+
 def parse(root):
     files = load(root)
     notes = []
@@ -309,6 +348,7 @@ def parse(root):
     verb_rows, history, keeps = defaultdict(lambda: defaultdict(list)), [], []   # thing -> verb -> [rows]
     rules, examples, questions, decisions, proofs = {}, {}, {}, {}, {}
     ripple, partway, cases, kinds, controls, actors = {}, {}, {}, {}, {}, {}
+    screens, screen_cases, choices = {}, {}, {}
     conflicts = {}
     journeys, journeys_page = [], None  # journeys.md: long user stories an agent writes by hand
     not_written = {}
@@ -317,6 +357,7 @@ def parse(root):
     blank, unknown_noq, src_cells, block_sources, shape_bad = [], [], [], [], []
     aliases = {}
     old_ids = defaultdict(list)          # old id -> the pages that list it under old_ids
+    live_id_of = {}                      # old id -> the live id that replaced it ("<old> -> <live>")
 
     for rel, t in files.items():
         code_words.update(re.findall(r"`([a-z][\w-]*\.[a-z][\w-]*)`", t))
@@ -331,8 +372,11 @@ def parse(root):
         pid, kind = fm.get("id", ""), fm.get("kind", "")
         if pid:
             defs[pid].append(rel)
-        for o in md.as_list(fm.get("old_ids")):
+        for item in md.as_list(fm.get("old_ids")):
+            o, _, live = (p.strip() for p in item.partition("->"))
             old_ids[o].append(rel)
+            if live:
+                live_id_of[o] = live
         for k in ("who_may", "touches", "writes_fields", "writes_history", "edits_kinds", "features", "actors", "uses",
                   "started_by"):
             for v in md.as_list(fm.get(k)):
@@ -437,6 +481,10 @@ def parse(root):
                     continue
                 s = shape(rid) or ""
                 if s == "field":
+                    vals = choice_values(r["type"])
+                    if vals:
+                        r["type"] = "choice"
+                        choices[rid] = vals
                     fields[rid] = r
                 elif s == "state":
                     (partway_states if sec.startswith("4.") else states)[rid] = r
@@ -463,6 +511,10 @@ def parse(root):
                     kinds[rid] = dict(r, _file=rel, _list=fm.get("id"))
                 elif s == "control":
                     controls[rid] = dict(r, _file=rel)
+                elif s == "screen":
+                    screens[rid] = dict(r, _file=rel)
+                elif s == "screen-case":
+                    screen_cases[rid] = dict(r, _file=rel)
                 elif s == "actor":
                     actors[rid] = dict(r, _file=rel)
                 elif s == "screen-text":
@@ -486,9 +538,9 @@ def parse(root):
                 things=things, actions=actions, fields=fields, states=states, partway_states=partway_states,
                 reach=reach, links=links, conds=conds, verb_rows=verb_rows, history=history, keeps=keeps,
                 rules=rules, examples=examples, questions=questions, decisions=decisions, proofs=proofs,
-                ripple=ripple, partway=partway, cases=cases, kinds=kinds, controls=controls, actors=actors, conflicts=conflicts,
+                ripple=ripple, partway=partway, cases=cases, kinds=kinds, controls=controls, screens=screens, screen_cases=screen_cases, choices=choices, actors=actors, conflicts=conflicts,
                 not_written=not_written, journeys=journeys, journeys_page=journeys_page, screen_texts=screen_texts, code_words=code_words, blank=blank, unknown_noq=unknown_noq, src_cells=src_cells,
-                block_sources=block_sources, shape_bad=shape_bad, aliases=aliases, old_ids=old_ids,
+                block_sources=block_sources, shape_bad=shape_bad, aliases=aliases, old_ids=old_ids, live_id_of=live_id_of,
                 changes=changes)
 
 

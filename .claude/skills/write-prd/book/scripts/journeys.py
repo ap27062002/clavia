@@ -39,7 +39,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from parse import parse, ids_in  # noqa: E402
+from parse import parse, ids_in, live_actions  # noqa: E402
 
 PEOPLE = {"person", "role", "attacker"}
 CHANGE_VERBS = {"delete", "archive", "merge", "move", "restore"}
@@ -61,10 +61,6 @@ J_REPORTS = [("R35", "action pages with no reads key (J3 runs with what is there
              ("R36", "important readers with no build input or no change input (they cannot be interrupted: "
                      "run the inputs they have, then the reader)"),
              ("R37", "the book has no journeys page yet (J1 to J4 and J7 to J9 check nothing until journeys.md exists)")]
-
-
-def live_actions(B):
-    return {a: x for a, x in B["actions"].items() if x.get("status") != "removed"}
 
 
 def non_person_starts(B, inventory=None):

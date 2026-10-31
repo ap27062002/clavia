@@ -77,7 +77,7 @@ given:
 when: a member archives P1
 then:
   - T1 and T2 still belong to P1
-  - the board shows P1 as archived
+  - read back: the project list, after the member leaves P1, shows P1 as archived, and its board still lists T1 and T2
 proof: none
 ```
 
@@ -92,6 +92,7 @@ when: a member archives P1 today
 then:
   - the reminder of T1 is cancelled
   - Ana, who owns T1, gets no email tomorrow
+  - read back: the reminder job's run tomorrow finds no reminder due for T1
 proof: none
 ```
 

@@ -138,7 +138,7 @@ An agent that thinks an action is missing from the inventory writes it in its no
 ### Step 5. Write kinds, screens and front pages (wave 3)
 
 In one message, start:
-- each part's action-page writer again (same card) for its `kinds-<list>.md` and `screens/<menu area>.md`;
+- each part's action-page writer again (same card) for its `kinds-<list>.md` and `screens/<menu area>.md`, with a `Screen cases` row for each thing a screen works out for itself (K72);
 - one front-pages writer for `part-0-front/`, `README.md`, and every `feature-<name>.md`.
 
 The front-pages writer asks the person the depth and in-or-out of each feature (see its card).
@@ -366,6 +366,13 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A renamed or rewritten rule keeps old text in its rows, id or title (round 3) | 209 confirmed | K56 blocks; R26, R29 list |
 | A decision reaches some rows, not all (round 3) | 670 confirmed | K57 to K60 block; R27 lists |
 | Personal values in history or audit rows, or kept with no erase path (round 3) | 29 confirmed | K61 to K64 block; R28 lists |
+| A lock rule's example refuses an action that a state table lists as a way in from that state, or one label stands for two states | 1, found after merge | K69, K70, K71 block |
+| A read never says which scope it reads in, or reads the first value of a many-valued scope field | 2, found after merge | K26 asks `scope` of every read |
+| A screen works out a state from what it reads (a count, the layout before the first answer, what is open when data comes in pieces), and no rule says it | 3, found after merge | K72 asks each screen's cases |
+| A choice field decides another field's shape, and the book gives the shape for some values only | 1, found after merge | K73 asks every value |
+| A rule id moved to `old_ids`, and gap rows still cite it; scan-gaps blocks later, far from the rename | 5 rows looked up by hand | K74 blocks; old_ids names the live id |
+| A write is checked only where it was made, never where it is shown again | 3, found after merge | K76 asks each write rule's example for a `read back:` line |
+| A case answered in one form only: same-time n/a on an action that sends, one half-way rule on an action of 2 writes | 7 in one part, 1 one-way door | K26 refuses same-time n/a when outside is answered; asks `call-fails` beside `part-done` |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
 | A quote that decorates: the rule's number or detail is in none of its quotes | about 25 | R22 lists numbers; the reviewer reads the rest |
 | A decision with an empty `changes` list | 246 of 618 | R16 lists; `--done` D2 blocks |
@@ -432,7 +439,7 @@ A decision is done only when every row it changes says the new thing.
 - `changes:` lists every row id the decision changes. An empty list means no row carries it. Report R16 lists those.
 - Each row in `changes` names this decision (a rule's `decision:` key, or the decision id in the row). Report R17 lists a row that still names another decision: it may still say the old thing.
 - **Move `blocks:` with the choice.** When an answered question's choice goes into a rule, the rule now holds the choice. Take the rows the question blocked and check each one. Any row that still waits on something gets a new open question. The rule names the decision, not the old question.
-- **Rename an id that names the old bug.** When a rule's text changes to the fix, and its id names the old behaviour (`email.r.sends-twice`), give it a new id that names the fix (`email.r.sends-once`). Put the old id in the page's `old_ids:`. Rows on other pages that still use the old id pass, and report R15 lists them for renaming. An `old_ids` value may never be an id that is still defined (check K45).
+- **Rename an id that names the old bug.** When a rule's text changes to the fix, and its id names the old behaviour (`email.r.sends-twice`), give it a new id that names the fix (`email.r.sends-once`). Put the old id in the page's `old_ids:`, with the new id after an arrow (`old_ids: [email.r.sends-twice -> email.r.sends-once]`). Rows on other pages that still use the old id pass, and report R15 lists them with the new id. A gap row in `<work>/gaps/` that still cites the old id blocks (K74), so it is moved now, not found later by scan-gaps. An `old_ids` value may never be an id that is still defined (check K45).
 - **A removed rule** keeps its block with `status: removed`, so its history stays readable. No live ripple or part-way row may name it (check K08). Move a rule that still holds to the page that now owns it, keeping its id.
 
 ## Rules for every agent
@@ -450,7 +457,7 @@ A decision is done only when every row it changes says the new thing.
 - No blank cells. Use `n/a: <reason>` or `unknown` with a question id.
 - Plain English. Short sentences. One idea per sentence.
 - Every inventory `json_id_paths` row becomes a link row on its holder's thing page, not only foreign keys. INV3 blocks a missing one. A link kept inside JSON (a filter that names an email) was the first real book bug the line found.
-- An action the code does not have yet (Way 4) says `ours: no-code-yet` in its front matter. INV1 then skips it when the inventory has no start for it, and R23 lists it. Never use it to hide a wrong `started_from` on an action the code has.
+- An action the code does not have yet (Way 4) says `ours: no-code-yet` in its front matter. INV1 then skips it when the inventory has no start for it, and R23 lists it. It may hold no `today` row (K75): when the code lands, take the mark off. Never use it to hide a wrong `started_from` on an action the code has.
 
 ## Names the line relies on
 
