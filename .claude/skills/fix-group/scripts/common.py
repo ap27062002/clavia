@@ -64,6 +64,53 @@ _ATLAS_KEYS = {
 }
 
 
+# each options map in product-book.json, and the field whose live choices it must name
+_OPTIONS_OF_FIELD = {
+    "ATLAS_SEVERITY_OPTION": "ATLAS_SEVERITY_FIELD",
+    "ATLAS_DEV_CATEGORY_OPTION": "ATLAS_DEV_CATEGORY_FIELD",
+    "ATLAS_CATEGORY_OPTION": "ATLAS_CATEGORY_FIELD",
+    "ATLAS_AREA_OPTION_BY_PART": "ATLAS_AREA_FIELD",
+}
+
+
+def settings_not_live(replies):
+    """What product-book.json names that the tracker does not hold as a live choice now.
+
+    `replies` is the tracker's custom-fields read for the team (fetch_custom_fields with the team
+    id, which also returns the workspace fields), saved as one reply or a list of every page in
+    order. Each reply is {"fields": [{"name", "archived", "options": [{"label", "archived"}]}],
+    "hasMore", "truncated": {"fields", "options"}}. A name in the settings was copied once from a
+    board that people keep changing, so it is checked against this read every run.
+    Returns one line per fault; [] when every name is live."""
+    replies = replies if isinstance(replies, list) else [replies]
+    if not replies or not all(isinstance(r, dict) and isinstance(r.get("fields"), list) for r in replies):
+        return ["the live fields file is not the tracker's custom-fields reply (a 'fields' list per page)"]
+    bad = []
+    for n, r in enumerate(replies, 1):
+        cut = r.get("truncated") or {}
+        if cut.get("fields") or cut.get("options"):
+            bad.append(f"page {n} of the live fields is cut short (truncated); read it again with a smaller limit")
+    if replies[-1].get("hasMore"):
+        bad.append("the live fields have more pages (hasMore); save every page, in order")
+    live = {f.get("name"): {o.get("label") for o in f.get("options") or [] if not o.get("archived")}
+            for r in replies for f in r["fields"] if not f.get("archived")}
+    for const, (key, how, kind) in _ATLAS_KEYS.items():
+        if not const.endswith("_FIELD"):
+            continue
+        name = atlas_setting(const)
+        if name not in live:
+            bad.append(f"field '{name}' ({key}) is not a live field of the team")
+    for opts, fconst in _OPTIONS_OF_FIELD.items():
+        name = atlas_setting(fconst)
+        if name not in live:
+            continue
+        for k, label in atlas_setting(opts).items():
+            if label not in live[name]:
+                bad.append(f"option '{label}' ({_ATLAS_KEYS[opts][0]}.{k}) is not a live choice of '{name}'; "
+                           f"live: {', '.join(sorted(live[name])[:8]) or 'none'}")
+    return bad
+
+
 class AtlasKeyMissing(SystemExit):
     """Stops the run with a plain message that names the missing settings key."""
 

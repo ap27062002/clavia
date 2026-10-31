@@ -1,0 +1,193 @@
+[
+  {
+    "status": "SUCCESS",
+    "message": "",
+    "hasMore": true,
+    "truncated": {
+      "fields": false,
+      "options": false,
+      "optionsCutFieldIds": []
+    },
+    "fields": [
+      {
+        "id": "e_book_id",
+        "scope": "team",
+        "teamId": "fake-team-1",
+        "entityType": "issue",
+        "key": "book_id",
+        "name": "Book id",
+        "type": "text",
+        "archived": false,
+        "options": []
+      },
+      {
+        "id": "e_severity",
+        "scope": "team",
+        "teamId": "fake-team-1",
+        "entityType": "issue",
+        "key": "severity",
+        "name": "Severity",
+        "type": "dropdown",
+        "archived": false,
+        "options": [
+          {
+            "id": "e_severity_1",
+            "label": "Law",
+            "position": 1,
+            "archived": false
+          },
+          {
+            "id": "e_severity_2",
+            "label": "One-way door",
+            "position": 2,
+            "archived": false
+          },
+          {
+            "id": "e_severity_3",
+            "label": "Privacy",
+            "position": 3,
+            "archived": false
+          },
+          {
+            "id": "e_severity_4",
+            "label": "Part-way",
+            "position": 4,
+            "archived": false
+          },
+          {
+            "id": "e_severity_5",
+            "label": "Normal",
+            "position": 5,
+            "archived": false
+          }
+        ]
+      },
+      {
+        "id": "e_area",
+        "scope": "team",
+        "teamId": "fake-team-1",
+        "entityType": "issue",
+        "key": "area",
+        "name": "Area",
+        "type": "dropdown",
+        "archived": false,
+        "options": [
+          {
+            "id": "e_area_1",
+            "label": "Projects",
+            "position": 1,
+            "archived": false
+          },
+          {
+            "id": "e_area_2",
+            "label": "Tasks",
+            "position": 2,
+            "archived": false
+          },
+          {
+            "id": "e_area_3",
+            "label": "People",
+            "position": 3,
+            "archived": false
+          },
+          {
+            "id": "e_area_4",
+            "label": "Labels",
+            "position": 4,
+            "archived": false
+          },
+          {
+            "id": "e_area_5",
+            "label": "Comments",
+            "position": 5,
+            "archived": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "status": "SUCCESS",
+    "message": "",
+    "hasMore": false,
+    "truncated": {
+      "fields": false,
+      "options": false,
+      "optionsCutFieldIds": []
+    },
+    "fields": [
+      {
+        "id": "e_dev_category",
+        "scope": "team",
+        "teamId": "fake-team-1",
+        "entityType": "issue",
+        "key": "dev_category",
+        "name": "Dev Category",
+        "type": "dropdown",
+        "archived": false,
+        "options": [
+          {
+            "id": "e_dev_category_1",
+            "label": "UI",
+            "position": 1,
+            "archived": false
+          },
+          {
+            "id": "e_dev_category_2",
+            "label": "BE",
+            "position": 2,
+            "archived": false
+          },
+          {
+            "id": "e_dev_category_3",
+            "label": "UI+BE",
+            "position": 3,
+            "archived": false
+          },
+          {
+            "id": "e_dev_category_4",
+            "label": "Product",
+            "position": 4,
+            "archived": false
+          },
+          {
+            "id": "e_dev_category_5",
+            "label": "Design",
+            "position": 5,
+            "archived": false
+          }
+        ]
+      },
+      {
+        "id": "e_category",
+        "scope": "team",
+        "teamId": "fake-team-1",
+        "entityType": "issue",
+        "key": "category",
+        "name": "Category",
+        "type": "dropdown",
+        "archived": false,
+        "options": [
+          {
+            "id": "e_category_1",
+            "label": "Bug",
+            "position": 1,
+            "archived": false
+          },
+          {
+            "id": "e_category_2",
+            "label": "Feature",
+            "position": 2,
+            "archived": false
+          },
+          {
+            "id": "e_category_3",
+            "label": "Chore",
+            "position": 3,
+            "archived": false
+          }
+        ]
+      }
+    ]
+  }
+]

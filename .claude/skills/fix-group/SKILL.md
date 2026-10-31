@@ -49,7 +49,11 @@ slice: done, blocked, or waiting on the PM.
    nothing to do if no confirmed gap matches.
 2. **Sync book → Atlas.** Read the project's existing tickets with `list_issues` (fields
    description, customFields and project; every page) into one JSON list, and pass it as
-   `--existing`. `python3 <plugin>/skills/fix-group/scripts/sync_atlas.py plan ...` matches each
+   `--existing`. Also read the team's custom fields (`fetch_custom_fields` with the team id; every page, in order)
+   into one JSON list, and pass it as `--live-fields`. `plan` refuses, and prints no call, while any field or
+   option name in `product-book.json` is not a live choice there: those names were copied once from a board
+   people keep changing (one run lost 53 creates to a dropped "Bug" choice).
+   `python3 <plugin>/skills/fix-group/scripts/sync_atlas.py plan ...` matches each
    ticket by its Book id field and prints the exact `create_issues` / `update_issues` batch
    calls (10 creates or 50 updates per call; a new parent alone first); make them in order. An
    unchanged ticket gets no update. One parent issue per module; one sub-issue per slice, Dev Category
