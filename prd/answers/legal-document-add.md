@@ -81,7 +81,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 8. Where the screen says something else
 
-- screen.request-form.upload-their-paper shows: Their paper, and under it Drop or upload Word or PDF. What really happens: not true: a PDF, or a .doc, is uploaded and then refused when Submit Request adds it, so the request is made without it and the file is named among those that could not be added. The hint promises a format the server refuses; LB-192's app change (#122) rewrites it (rule [legal-document.add.r.refuses-a-file-that-is-not-a-docx](../part-4-requests/legal-document/add.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
