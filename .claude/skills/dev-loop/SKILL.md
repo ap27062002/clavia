@@ -155,7 +155,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
      blocks). CLAUDE.md "Nothing is built until the book is ready."
   3. Check the test app setup for the ticket's side (frontend: `<frontend>/.env` has `APP_AUTH_TOKEN`,
      not committed; backend: the UnifyApps Headless solution folder for this repo is bound — see Part 2 below).
-  4. Save the tickets' Atlas rows to a JSON file and run `<plugin>/skills/dev-loop/scripts/pick.py --tickets <file> --out
+  4. Save the tickets' rows (`list_issues` with `fields: [customFields]`) to a JSON file and run `<plugin>/skills/dev-loop/scripts/pick.py --tickets <file> --out
      batch.json --in-dev <file>`, before any S1-S5 work, so no work is spent on a ticket that then leaves. After
      `batch_plan.py` (Batch mode, step 1) splits the tickets into batches, run `pick.py` again on
      each batch's own tickets: each batch gets its own `batch.json`, so a group never mixes

@@ -322,6 +322,15 @@ def main():
     test_screen_texts_built()
     test_merge_keeps_worse_severity()
     test_stored_shapes()
+    test_marked_not_built()
+    test_sibling_more_concerns()
+    test_sibling_answered()
+    test_false_effect_severity()
+    test_second_press()
+    test_hazards()
+    test_join_also()
+    test_old_versions()
+    test_id_gone()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -1118,6 +1127,405 @@ def test_stored_shapes():
         code, out = run(*find)
         got = [i for i in cand(gaps) if i.startswith("reader-misses-shape:")]
         expect(got == [], f"#32: a book with no mode field gives no rows (got {got})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def add_void_page(book, rule_status="decided"):
+    """The not-built invoice.void page, listed on the invoice thing page."""
+    with open(os.path.join(book, "part-1-billing", "invoice", "void.md"), "w") as fh:
+        fh.write(VOID_PAGE.replace("status: decided\ndecision: dec", f"status: {rule_status}\ndecision: dec"))
+    edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+         "| create | invoice.create |", "| domain | invoice.void | ref:billing-guide.md:12 \"voided\" |\n| create | invoice.create |")
+
+
+def edit_inventory(inv, change):
+    with open(inv) as fh:
+        data = json.load(fh)
+    change(data)
+    with open(inv, "w") as fh:
+        json.dump(data, fh, indent=1)
+
+
+def test_marked_not_built():
+    """Issue #16: a page marked `ours: no-code-yet` is a claim about the code, and the claim can
+    be false. When the inventory holds a start that reaches the action (here a screen control
+    that calls it), the mark is wrong: one row says so, and the page's rules are compared like
+    any other page's. With no start in the inventory, the page stays a missing action."""
+    void_action = {"id": "invoice.void", "thing": "invoice", "verb": "domain", "writes": ["invoices"],
+                   "started_from": [{"kind": "screen", "ref": "screen.invoice-list.void",
+                                     "source": "app:web/InvoiceList.tsx:3 \"New invoice\""}],
+                   "source": "app:server/billing.py:4 \"INVOICE_STATUSES = [\""}
+
+    # a. a start in the code: the mark is wrong, and the rules are compared
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        edit_inventory(inv, lambda d: d["actions"].append(void_action))
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("marked-not-built:invoice.void" in got,
+               f"#16: a no-code-yet page whose action has a start in the code is raised (got {sorted(got)})", out)
+        expect("rule-differs:invoice.void.r.only-open" in got,
+               f"#16: the rules of a wrongly marked page are compared (got {sorted(got)})", out)
+        expect("missing-action:invoice.void" not in got,
+               f"#16: an action the code starts is not called missing (got {sorted(got)})", out)
+        r = got.get("marked-not-built:invoice.void") or {}
+        expect("screen.invoice-list.void" in r.get("code_does", ""),
+               f"#16: the row names the start it found (got {r.get('code_does')!r})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # b. no start in the code: still a missing action, no mark row
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("missing-action:invoice.void" in got and "marked-not-built:invoice.void" not in got,
+               f"#16: a no-code-yet page with no start stays a missing action (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # c. a `today` rule says the code does it now, which the mark denies: the page says both
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book, rule_status="today")
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("marked-not-built:invoice.void" in got,
+               f"#16: a no-code-yet page with a today rule is raised (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+SHOWS_AT_ONCE_RULE = (
+    "#### invoice.create.r.shows-at-once · The new invoice shows in the list at once\n"
+    "**When** an invoice is made, **the system shall** put it in the list at once, with no reload.\n\n"
+    "```rule\n"
+    "id: invoice.create.r.shows-at-once\n"
+    "ears: event\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
+    "questions: []\nexamples: []\nproofs: []\n"
+    "sources:\n  - app:web/InvoiceList.tsx:3 \"New invoice\"\n"
+    "```\n\n"
+    "#### invoice.create.r.due-in-30"
+)
+
+IMPORT_PAGE = """---
+id: customer.import
+kind: action
+thing: customer
+verb: create
+title: Import customers
+who_may: [actor.clerk]
+started_from: []
+touches: []
+writes_fields: [customer.f.name]
+writes_history: []
+edits_kinds: []
+status: draft
+old_ids: []
+---
+
+# Import customers
+
+## 1. What it does
+A clerk imports a file of customers. Each line becomes one customer.
+The new customers show in the list at once: n/a, the import runs at night and nobody has the list open.
+
+## 2. Rules
+None: the import has no rules of its own.
+
+## 3. Examples
+None: no examples yet.
+
+## 4. Ripple
+None: an import changes no link.
+
+## 5. People part way through
+None: nobody waits on an import.
+
+## 6. Other cases
+None: no other cases yet.
+
+## 7. Screen text that must match
+None: the import has no screen.
+
+## 8. Open questions
+None: nothing is open.
+"""
+
+
+def test_sibling_more_concerns():
+    """Issue #52: a behaviour settled for one writer of a list (the new item shows in the list
+    at once) was never asked of the other writers. Three creates: invoice.create settles it,
+    customer.create is silent, customer.import says why it does not apply."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+             "#### invoice.create.r.due-in-30", SHOWS_AT_ONCE_RULE)
+        with open(os.path.join(book, "part-1-billing", "customer", "import.md"), "w") as fh:
+            fh.write(IMPORT_PAGE)
+        edit(os.path.join(book, "part-1-billing", "customer", "00-about.md"),
+             "| create | customer.create |", "| create | customer.create |\n| create | customer.import | ref:billing-guide.md:12 \"import\" |")
+        code, out = run(*find)
+        got = {i for i in cand(gaps) if i.startswith("sibling-differs:")}
+        expect("sibling-differs:customer.create.shows-at-once" in got,
+               f"#52: a silent writer of the list is a candidate (got {sorted(got)})", out)
+        expect("sibling-differs:customer.import.shows-at-once" not in got,
+               f"#52: a sibling that says why it does not apply is not listed (got {sorted(got)})", out)
+        expect("sibling-differs:invoice.create.shows-at-once" not in got,
+               f"#52: the page that settles it is not listed (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+DUPLICATE_RULE = (
+    "#### invoice.create.r.one-per-press · A create pressed twice makes one invoice\n"
+    "**If** the clerk presses New invoice twice, **the system shall** make one invoice.\n\n"
+    "```rule\n"
+    "id: invoice.create.r.one-per-press\n"
+    "ears: unwanted\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
+    "questions: []\nexamples: []\nproofs: []\n"
+    "sources:\n  - app:web/InvoiceList.tsx:3 \"New invoice\"\n"
+    "```\n\n"
+    "#### invoice.create.r.due-in-30"
+)
+ESCAPE_RULE = (
+    "#### customer.create.r.name-escaped · A customer name is escaped\n"
+    "**When** a name is shown, **the system shall** show it escaped, never as raw html.\n\n"
+    "```rule\n"
+    "id: customer.create.r.name-escaped\n"
+    "ears: event\nuses: [customer.f.name]\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
+    "questions: []\nexamples: []\nproofs: []\n"
+    "sources:\n  - app:server/billing.py:10 \"name\"\n"
+    "```\n\n"
+    "#### customer.create.r.email-needed"
+)
+SHARED_ROLLBACK_RULE = (
+    "## 9. Always-true rules\n\n"
+    "#### customer.r.one-write · A customer is one write\n"
+    "**The system shall** store a customer in one write, so a failed add leaves nothing behind.\n\n"
+    "```rule\n"
+    "id: customer.r.one-write\n"
+    "ears: ubiquitous\nuses: []\ncases: []\nstates: []\nstatus: today\ndecision: none\n"
+    "questions: []\nexamples: []\nproofs: []\n"
+    "sources:\n  - app:server/billing.py:10 \"db.insert(CUSTOMERS\"\n"
+    "```"
+)
+
+
+def test_sibling_answered():
+    """Issue #74: 80% of the sibling candidates of one night were dropped by hand, because the
+    page already answered the case in its other-cases table or in a shared rule, or the case
+    could not apply to it."""
+    # a. the same-time row of the other-cases table answers the duplicate concern
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+             "#### invoice.create.r.due-in-30", DUPLICATE_RULE)
+        edit(os.path.join(book, "part-1-billing", "customer", "create.md"),
+             "| customer.create.k.who-may |",
+             "| customer.create.k.same-time | same-time | n/a: two adds make two customers |\n| customer.create.k.who-may |")
+        code, out = run(*find)
+        got = {i for i in cand(gaps) if i.startswith("sibling-differs:")}
+        expect("sibling-differs:customer.create.duplicate" not in got,
+               f"#74: a page whose same-time row answers it gets no duplicate candidate (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # b. a shared rule of the page's own thing answers it
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+             "#### invoice.create.r.due-in-30", ROLLBACK_RULE)
+        for b in (book, built):
+            edit(os.path.join(b, "part-1-billing", "customer", "00-about.md"),
+                 "## 9. Always-true rules\nNone: every rule belongs to an action.", SHARED_ROLLBACK_RULE)
+        code, out = run(*find)
+        got = {i for i in cand(gaps) if i.startswith("sibling-differs:")}
+        expect("sibling-differs:customer.create.rollback" not in got,
+               f"#74: a shared rule of the page's thing answers the concern (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # c. escaping cannot apply to an action that stores no text and sends nothing
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "customer", "create.md"),
+             "#### customer.create.r.email-needed", ESCAPE_RULE)
+        code, out = run(*find)
+        got = {i for i in cand(gaps) if i.startswith("sibling-differs:")}
+        expect("sibling-differs:invoice.create.injection" not in got,
+               f"#74: an action that stores no text and sends nothing is not asked about escaping (got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_false_effect_severity():
+    """Issue #57: a screen that tells a person an effect happened, when the code never does it,
+    was ranked normal. The row takes the severity of the effect it promises."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+             "## 7. Screen text that must match\nNone: the button says New invoice and nothing more.",
+             "## 7. Screen text that must match\n"
+             "| id | screen control | text shown | what really happens | rule | match |\n"
+             "|---|---|---|---|---|---|\n"
+             "| invoice.create.t.pushed | screen.invoice-list.new-invoice | Saved. We push your invoice to the outside system | "
+             "nothing is sent anywhere | n/a: no rule cited | no |")
+        code, out = run(*find)
+        r = cand(gaps).get("rule-differs:invoice.create.t.pushed") or {}
+        expect(r.get("severity") == "one-way-door",
+               f"#57: a screen promising a send the code never does is ranked by that send (got {r.get('severity')!r})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_second_press():
+    """Issue #58: no pass read how a control behaves when it is used. A save button with no
+    guard against a second press must be listed; a button with a guard must not."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        code, out = run(*find)
+        got = {i for i in cand(gaps) if i.endswith(".second-press")}
+        expect(got == set(), f"#58: buttons with a busy guard are not listed (got {sorted(got)})", out)
+        edit(os.path.join(tmp, "sample-src", "web", "InvoiceList.tsx"), "disabled={busy} ", "")
+        code, out = run(*find)
+        got = cand(gaps)
+        want = "rule-differs:screen.invoice-list.new-invoice.second-press"
+        expect(want in got, f"#58: a save button with no guard against a second press is listed (got {sorted(got)})", out)
+        r = got.get(want) or {}
+        expect(r.get("book_id") == "screen.invoice-list.new-invoice" and r.get("source", "").startswith("app:web/InvoiceList.tsx:3 "),
+               f"#58: the row names the control and quotes its line (got {r})")
+        edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+             "| invoice.create.k.time |",
+             "| invoice.create.k.input-while-busy | input-while-busy | n/a: the call is one quick write |\n| invoice.create.k.time |")
+        code, out = run(*find)
+        expect(want not in cand(gaps), "#58: a page that says input-while-busy does not apply is not listed", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_hazards():
+    """Issue #59: a known platform hazard lived only in notes no scan reads. The app's settings
+    name it (platform.hazards), with the code text that marks a guard of that kind; every code
+    line holding that text becomes a candidate."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(os.path.join(tmp, "sample-src", "server", "reminders.py"), "w") as fh:
+            fh.write("def remind(invoice):\n    if is_empty(invoice['notes']):\n        return\n    send(invoice)\n")
+        with open(os.path.join(FIX, "product-book.json")) as fh:
+            s = json.load(fh)
+        s["platform"] = {"hazards": [{"says": "is_empty is false for a list that holds one empty string",
+                                      "code": "is_empty("}]}
+        settings_path = os.path.join(tmp, "product-book.json")
+        with open(settings_path, "w") as fh:
+            json.dump(s, fh)
+        p = subprocess.run([sys.executable, *find], cwd=HERE, capture_output=True, text=True,
+                           env=dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path))
+        rows = [r for r in cand(gaps).values() if r["id"].startswith("seed:hazard-")]
+        expect(len(rows) == 1 and rows[0]["source"] == 'app:server/reminders.py:2 "is_empty("',
+               f"#59: the guard a settings hazard names is a candidate (got {rows})", p.stdout + p.stderr)
+        if rows:
+            expect("is false for a list" in rows[0]["target_says"] and rows[0]["part"] == "unplaced",
+                   f"#59: the row says the hazard and waits for a confirmer to place it (got {rows[0]})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_join_also():
+    """Issue #75: a scratch gaps folder joined alone cannot see the main gap list, so a drop
+    that points at a row confirmed there was reported as pointing at nothing."""
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-also-test-")
+    try:
+        main_dir, scratch = os.path.join(tmp, "main"), os.path.join(tmp, "scratch")
+        a = gap_row("rule-differs:thing-a.r.x1", "thing-a.r.x1", "slice.thing-a-create")
+        b = gap_row("rule-differs:thing-a.r.x2", "thing-a.r.x2", "slice.thing-a-create")
+        os.makedirs(main_dir)
+        with open(os.path.join(main_dir, "gaps.json"), "w") as fh:
+            json.dump({"rows": [dict(a, status="confirmed")]}, fh)
+        os.makedirs(os.path.join(scratch, "done"))
+        with open(os.path.join(scratch, "candidates.json"), "w") as fh:
+            json.dump({"made_at": "2026-01-01T00:00:00Z", "book": "x", "as_built": None, "inventory": "x",
+                       "seed": None, "rows": [b]}, fh)
+        with open(os.path.join(scratch, "done", "part-1.json"), "w") as fh:
+            json.dump([dict(b, status="dropped", reason="same as rule-differs:thing-a.r.x1")], fh)
+        problems = run_join(scratch)
+        expect(any("thing-a.r.x2" in p for p in problems),
+               f"#75: alone, the scratch join still says the target is not a row (got {problems})")
+        code, out = run("join.py", scratch, "--also", os.path.join(main_dir, "gaps.json"))
+        expect(code == 0 and "problem:" not in out,
+               "#75: with --also, a drop pointing at a row confirmed in the main list is no problem", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_old_versions():
+    """Issue #76: the inventory keeps the version a file had when it was read. find.py warns
+    per item when a higher version of that file is on disk."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        flows = os.path.join(tmp, "sample-src", "server", "flows")
+        os.makedirs(flows)
+        for v in (4, 7):
+            with open(os.path.join(flows, f"invoice-create_{v}.json"), "w") as fh:
+                fh.write('{"name": "create invoice"}\n')
+        edit_inventory(inv, lambda d: d["actions"][1].update(
+            automation="invoice-create", version=4, source='app:server/flows/invoice-create_4.json:1 "create invoice"'))
+        code, out = run(*find)
+        expect("warning:" in out and "invoice.create" in out and "invoice-create_7.json" in out,
+               "#76: an inventory naming v4 with v7 on disk prints a warning", out)
+        edit_inventory(inv, lambda d: d["actions"][1].update(
+            version=7, source='app:server/flows/invoice-create_7.json:1 "create invoice"'))
+        code, out = run(*find)
+        expect("warning:" not in out, "#76: no warning when the inventory names the newest version", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+FILTER_LINK = ("| invoice.l.filter-customer | customer | `filter.customer_ids[]` | many | code | id only | {deleted} | "
+               "n/a: customers have no archive | n/a: customers are never merged | n/a: invoices are never copied | "
+               "app:server/billing.py:14 \"db.get(CUSTOMERS, customer_id)\" |\n")
+
+
+def test_id_gone():
+    """Issue #79: a saved filter keeps the ids of other things inside a JSON value. When a target is
+    deleted and the id stays (`keep`), nothing asked what a reader does with an id that no longer
+    resolves, and the reader answered ok with zero matches."""
+    def plant(book, inv, deleted):
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+             "| invoice.l.customer |", FILTER_LINK.format(deleted=deleted) + "| invoice.l.customer |")
+        edit_inventory(inv, lambda d: d["json_id_paths"].append(
+            {"holder": "invoice", "field": "filter", "path": "filter.customer_ids[]", "points_to": "customer",
+             "source": "app:server/billing.py:14 \"db.get(CUSTOMERS, customer_id)\""}))
+
+    want = "rule-differs:invoice.l.filter-customer.target-gone"
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        plant(book, inv, "keep")
+        code, out = run(*find)
+        got = cand(gaps)
+        expect(want in got, f"#79: an id kept in a stored value after its target is deleted is a candidate (got {sorted(got)})", out)
+        r = got.get(want) or {}
+        expect(r.get("book_id") == "invoice.l.filter-customer" and "filter.customer_ids[]" in r.get("target_says", ""),
+               f"#79: the row names the link and the stored path (got {r})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        plant(book, inv, "keep: a filter naming a customer that no longer exists is refused")
+        code, out = run(*find)
+        expect(want not in cand(gaps), "#79: a link row that says what a reader does with a gone id is answered", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        plant(book, inv, "clear")
+        code, out = run(*find)
+        expect(want not in cand(gaps), "#79: an id cleared when its target is deleted cannot be gone", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

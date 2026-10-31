@@ -182,9 +182,10 @@ def cmd_run(args):
         "ticket": issue.get("identifier"),
         "drafted_from_rules": [d["rule_id"] for d in drafted],
         "out": args.out,
-        "atlas_write": ("update_issue: set the ticket's description to the amended text in "
-                         f"{args.out} -- then read it back with `answer.py show` before "
-                         "recording a pick"),
+        "update_issues_item": {"issue": issue.get("identifier"), "description": new_text},
+        "atlas_write": ("update_issues with update_issues_item, which sets the ticket's "
+                         "description to the amended text -- then read it back with "
+                         "`answer.py show` before recording a pick"),
     }, indent=2))
 
 

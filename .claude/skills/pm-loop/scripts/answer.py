@@ -20,15 +20,14 @@ small file and prints the comment text, the `sync_atlas.py decision` command to 
 status the ticket moves to (SKILL.md "Writes": "an Atlas comment with the choice; calls
 `sync_atlas.py decision`... Atlas status moves to Dev Todo or Design Todo").
 
-`record` also prints `clear_assignee` and `dev_category_field_update`: moving a ticket out of
-Awaiting Customer hands it to a dev or designer, so the PM's own name must come off as assignee
-and the Dev Category field must come off "Product" -- two facts `sync_atlas.py plan` set for
-the PM's own queue that are now stale (#756).
+`record` also prints `update_issues_item`: one item for the tracker's `update_issues` tool, by
+name. It moves the status and, because moving a ticket out of Awaiting Customer hands it to a
+dev or designer, clears the PM as assignee and moves the Dev Category off "Product" -- two
+facts `sync_atlas.py plan` set for the PM's own queue that are now stale (#756).
 
-`record` also prints `atlas_write_order`: make the `update_issue` call (status, assignee, Dev
-Category) before the `create_comment` call, never after -- the comment bumps the ticket's
-version, so a status move printed after it and made with the version `fetch_issue_details`
-read fails with a version conflict every time (#798).
+`record` also prints `atlas_write_order`: make the `update_issues` call before the
+`create_comment` call, never after -- the comment bumps the ticket's version, so a status move
+made after it with the version read before it fails with a version conflict (#798).
 """
 import argparse
 import json
@@ -53,15 +52,14 @@ def load_ticket(path):
 # Printing the comment call before the status-move call used to mean: add the comment first
 # (which bumps the ticket's version), then move the status with the version read before that
 # comment -- the move always failed with a version conflict on its first try (#798). Moving
-# the status (and clearing the assignee / Dev Category in the same `update_issue` call) first,
+# the status (and clearing the assignee / Dev Category in the same `update_issues` item) first,
 # then posting the comment last, needs no second read: nothing after the comment claims a
 # version it changed. `atlas_write_order` says this in the printed output itself, so the order
 # does not depend on where a key happens to sit in the JSON.
 ATLAS_WRITE_ORDER = [
-    "update_issue first: move_to_status, clear_assignee, dev_category_field_update "
-    "(one call, the version from fetch_issue_details)",
+    "update_issues first: update_issues_item (status, assignees, Dev Category in one item)",
     "create_comment last: comment_text -- posting it first bumps the version and causes a "
-    "version conflict on the update_issue call above; nothing after the comment needs that "
+    "version conflict on the update_issues call above; nothing after the comment needs that "
     "version, so posting it last is always safe",
 ]
 
@@ -312,8 +310,7 @@ def release_or_wait(status, out_dir, identifier, questions):
         return {
             "move_to_status": None,
             "still_open": still_open,
-            "clear_assignee": False,
-            "dev_category_field_update": None,
+            "update_issues_item": None,
             "atlas_write_order": [
                 "create_comment only: comment_text. The ticket stays in Awaiting Customer "
                 f"until every question has its own pick; still open: {still_open}"],
@@ -330,10 +327,12 @@ def release_or_wait(status, out_dir, identifier, questions):
     return {
         "move_to_status": status,
         "still_open": [],
-        "clear_assignee": True,
-        "dev_category_field_update": {
-            "fieldId": common.ATLAS_DEV_CATEGORY_FIELD,
-            "optionIds": [common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]],
+        "update_issues_item": {
+            "issue": identifier,
+            "status": common.ATLAS_STATUS[status],
+            "assignees": [],
+            "customFields": [{"field": common.ATLAS_DEV_CATEGORY_FIELD,
+                              "value": common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]}],
         },
         "atlas_write_order": ATLAS_WRITE_ORDER,
     }

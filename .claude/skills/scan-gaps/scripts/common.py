@@ -3,6 +3,8 @@
 It finds write-prd's book reader and uses it. It does not read books itself.
 It holds the gap kinds, the severities, and the shape of one gap row.
 """
+import functools
+import importlib.util
 import json
 import os
 import re
@@ -27,9 +29,28 @@ from parse import SRC, parse, sections  # noqa: E402,F401  (write-prd)
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
 from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
 
+# door words have one home: make-decisions (LINE.md rule 5). Loaded by path: that folder has a common.py too.
+_MD_SCRIPTS = os.path.join(os.path.dirname(SKILL), "make-decisions", "scripts")
+
+
+@functools.lru_cache(maxsize=1)
+def _door_module():
+    spec = importlib.util.spec_from_file_location("md_common", os.path.join(_MD_SCRIPTS, "common.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def door_hits(text):
+    """[(door test, words)] from make-decisions' DOOR_WORDS: sends, lost data, stored shape, privacy."""
+    return _door_module().door_hits(text)
+
+
 KINDS = {
     "missing-action": "the target has an action the code does not have, or a button asks for a job the code does not do",
-    "missing-screen-control": "the target has a screen control the code does not have",
+    "marked-not-built": "the book marks an action ours: no-code-yet, but the code starts it, or one of "
+                        "its rules is today (what the code does now)",
+    "missing-screen-control":"the target has a screen control the code does not have",
     "rule-differs": "the code follows a rule differently from the target",
     "ripple-differs": "an action does something to a linked thing that the target does not say",
     "part-way-differs": "people part way through get something the target does not say",

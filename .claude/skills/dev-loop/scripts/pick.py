@@ -5,14 +5,13 @@
 
 `tickets.json` is a JSON array. pick.py never calls Atlas itself; the caller passes rows it
 already read, in any of these shapes:
-  - a full `fetch_issue_details` read (the `{"issue": ..., "customFields": [...]}` shape, or
-    the issue dict alone with `customFields` folded in);
-  - a `fetch_issues` row (has `properties`, which may hold a compact `cf` dict);
+  - a `list_issues` row with `fields: [customFields]` (`{"key": ..., "customFields": {<field
+    name>: <value>}}`), read with fix-group's `ticket_book_id`;
   - a plain record `{"key": "TB-351", "book_id": "slice.email-template-delete"}`, or the
     same with `ticket`/`slice` (dev-loop's own `batch_plan.py` tickets.json names).
 In every shape the one fact pick.py needs is the ticket's readable key and its Book id custom
-field (which holds a slice id, fix-group's own `book_id_of("slice", ...)` shape) -- read with
-`ATLAS_BOOK_ID_FIELD`, never re-derived from the title.
+field (which holds a slice id, fix-group's own `book_id_of("slice", ...)` shape) -- never
+re-derived from the title.
 
 For each ticket: read its slice's gap rows (`<work>/gaps/gaps.json`, `fix-group`'s own
 `gaps_rows()`). Every row is given one piece of work, decided by its `source` and book id first,
@@ -141,13 +140,6 @@ if BOOK_SCRIPTS not in sys.path:
 from ids import action_of, shape  # noqa: E402  (write-prd)
 
 
-
-def __getattr__(name):  # read the book id field when first used, so a missing setting stops only then
-    if name == "ATLAS_BOOK_ID_FIELD":
-        return fix_group_common.atlas_setting("ATLAS_BOOK_ID_FIELD")
-    raise AttributeError("module %r has no attribute %r" % (__name__, name))
-
-
 gaps_rows = fix_group_common.gaps_rows
 SCREEN_ID_SHAPES = fix_group_common.SCREEN_ID_SHAPES
 BookText = hand_to_nebula_common.BookText
@@ -160,25 +152,6 @@ def read_json(path):
 
 
 # ---------------------------------------------------------------- ticket identity
-def _book_id_from_fields(fields):
-    """The `book_id` custom field's text value from a `customFields` list
-    (`fetch_issue_details`'s own shape) or a compact `cf` dict (`fetch_issues`'s own shape)."""
-    field_id = fix_group_common.atlas_setting("ATLAS_BOOK_ID_FIELD")
-    if isinstance(fields, dict):  # the compact "cf" dict: {fieldId: {"v": [...]} | {"textValue": ...}}
-        cell = fields.get(field_id, {})
-        val = cell.get("v") if isinstance(cell, dict) else None
-        if val is None and isinstance(cell, dict):
-            val = cell.get("textValue")
-        return val[0] if isinstance(val, list) else val
-    for f in fields or []:
-        if f.get("id") == field_id or f.get("customFieldId") == field_id or f.get("key") == "book_id":
-            v = f.get("value")
-            if isinstance(v, dict):
-                return v.get("textValue")
-            return f.get("textValue")
-    return None
-
-
 def _slice_id_or_problem(raw, key):
     """A raw Book id field value into a slice id pick.py can look up gap rows by, or a plain
     problem string when `raw` does not name a slice at all. A module ticket's Book id is
@@ -201,21 +174,8 @@ def ticket_identity(record):
     if key and raw:
         return (key,) + _slice_id_or_problem(raw, key)
 
-    # 2. a fetch_issues row: {"properties": {...; "identifier", "cf" or "customFields"}}
-    props = record.get("properties")
-    # 3. a fetch_issue_details read: {"issue": {...}, "customFields": [...], ...} -- customFields
-    #    sits beside "issue", not inside it, so fold it in before reading.
-    if props is None:
-        issue = record.get("issue")
-        if issue is not None:
-            props = dict(issue)
-            props.setdefault("customFields", record.get("customFields", []))
-        else:
-            props = record
-
-    key = key or props.get("identifier")
-    fields = props.get("customFields") if "customFields" in props else props.get("cf")
-    raw = raw or _book_id_from_fields(fields)
+    # 2. a list-tool row: {"key": ..., "customFields": {<field name>: <value>}}
+    raw = raw or fix_group_common.ticket_book_id(record)
     if not key:
         return None, None, "no ticket key found (no key/ticket/identifier field)"
     if not raw:

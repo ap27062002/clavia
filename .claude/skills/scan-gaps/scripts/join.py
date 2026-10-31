@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Joins candidates with what the confirm agents wrote, into gaps.json and gaps.md.
 
-    python3 scripts/join.py <gaps-dir>
+    python3 scripts/join.py <gaps-dir> [--also <main gaps.json>]
 
 Reads <gaps-dir>/candidates.json and every <gaps-dir>/done/<part>.json.
+--also: a scratch folder (one night's rows) is joined alone, but a drop there may say
+"same as" a row of the main gap list; that row is looked up in this file too.
 A row in done/ replaces the candidate with the same id. A done row with a new id is a gap
 the agent found by itself, and is added. Run it again any time; it rebuilds both files.
 """
+import argparse
 import glob
 import os
 import re
@@ -23,8 +26,9 @@ def chunk_base(part_name):
     return re.sub(r"-\d+$", "", part_name)
 
 
-def join(gaps_dir):
+def join(gaps_dir, also=None):
     cand = load_json(os.path.join(gaps_dir, "candidates.json"))
+    also_rows = {r["id"]: r for r in load_json(also)["rows"]} if also else {}
     rows = {r["id"]: r for r in cand["rows"]}
     problems, owner = [], {}
     for path in sorted(glob.glob(os.path.join(gaps_dir, "done", "*.json"))):
@@ -53,7 +57,7 @@ def join(gaps_dir):
         if not m:
             continue
         ref = m.group(1).rstrip(".,;:")
-        target = rows.get(ref)
+        target = rows.get(ref) or also_rows.get(ref)
         if target is None:
             same_as_unconfirmed.append(f"{r['id']}: dropped as same as {ref}, which is not a row at all")
         elif target.get("status") != "confirmed":
@@ -114,10 +118,12 @@ def markdown(head, rows):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    probs = join(os.path.abspath(sys.argv[1]))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("gaps_dir")
+    ap.add_argument("--also", help="the main gaps.json, when gaps_dir is a scratch folder")
+    args = ap.parse_args()
+    probs = join(os.path.abspath(args.gaps_dir), os.path.abspath(args.also) if args.also else None)
     for p in probs:
         print("problem:", p)
-    print(f"wrote {sys.argv[1]}/gaps.json and gaps.md")
+    print(f"wrote {args.gaps_dir}/gaps.json and gaps.md")
     sys.exit(1 if probs else 0)

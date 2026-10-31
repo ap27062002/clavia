@@ -154,20 +154,20 @@ def main():
     key, sl, problem = pick.ticket_identity({"ticket": "W-2", "slice": "slice.widget-delete"})
     ok("ticket/slice shape (batch_plan.py's own names)", (key, sl, problem) == ("W-2", "slice.widget-delete", None))
 
-    fetch_issue_details_row = {
-        "issue": {"identifier": "W-3"},
-        "customFields": [{"id": pick.ATLAS_BOOK_ID_FIELD, "key": "book_id", "value": {"textValue": "slice.widget-save"}}],
-    }
-    key, sl, problem = pick.ticket_identity(fetch_issue_details_row)
-    ok("fetch_issue_details shape (customFields beside issue, not inside it)",
+    # #69: the tracker's list tool returns custom fields keyed by the field NAME the board
+    # shows (atlas.fields.book_id), read with fix-group's one row reader.
+    list_issues_row = {"key": "W-3", "status": "Dev Todo", "customFields": {"Book id": "slice.widget-save"}}
+    key, sl, problem = pick.ticket_identity(list_issues_row)
+    ok("list_issues row shape (customFields keyed by field name)",
        (key, sl, problem) == ("W-3", "slice.widget-save", None))
 
-    fetch_issues_row = {"properties": {"identifier": "W-4", "cf": {pick.ATLAS_BOOK_ID_FIELD: {"v": ["slice.widget-delete"]}}}}
-    key, sl, problem = pick.ticket_identity(fetch_issues_row)
-    ok("fetch_issues row shape (properties.cf compact dict)", (key, sl, problem) == ("W-4", "slice.widget-delete", None))
-
-    key, sl, problem = pick.ticket_identity({"issue": {"identifier": "W-5"}, "customFields": []})
+    key, sl, problem = pick.ticket_identity({"key": "W-5", "customFields": {}})
     ok("planted: no Book id field set is reported, never guessed", key == "W-5" and sl is None and problem)
+
+    # Planted: the old row shapes (properties.cf by field id) are not read any more.
+    key, sl, problem = pick.ticket_identity(
+        {"properties": {"identifier": "W-4", "cf": {"field-book-id-test": {"v": ["slice.widget-delete"]}}}})
+    ok("planted: an old fetch_issues row is refused, not read by field id", sl is None and problem)
 
     # fix 7: a module ticket's Book id is `module.<name>` (fix-group's own book_id_of), not a
     # slice -- it must say so plainly, never get mangled into a fake `slice.module.<name>` id.
