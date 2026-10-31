@@ -103,7 +103,7 @@ Nothing in the app reads either column. `f.a-draft-writes-two-columns-the-record
 in `prd-work/findings.md` is the row for the developers.
 
 #### legal-request.legal-intake-update-draft.r.a-needed-by-date-of-zero-is-no-date · A needed-by date of zero means no date, not the epoch
-**When** a turn hands over a needed-by date of zero, **the system shall** read it as no date at all, **shall** leave the field on the draft exactly as it stands, and **shall** say so in the contract the caller is given, so that nobody sends a zero meaning the epoch.
+**When** a turn hands over a needed-by date of zero, **the system shall** read it as no date at all, **shall** leave the field on the draft exactly as it stands, and **shall** say so in the contract the caller is given, so that nobody sends a zero meaning the epoch. **This is met.** LB-94 gave the needed-by case a zero test of its own, so a zero is ignored and the date on the draft stands, and put what a zero means into the run's own `fields` description, which is the contract a caller is handed.
 
 ```rule
 id: legal-request.legal-intake-update-draft.r.a-needed-by-date-of-zero-is-no-date
@@ -128,18 +128,31 @@ all: legal-request.f.due is worked out from the matched routing rule's working d
 pass one in. The date a person asks for arrives instead as legal-request.f.needed-by, on this run, so
 this is where the answer now belongs — under a new id, because the old one named the retired run.
 
-**And here the code does the opposite of the ruling.** The reader this run uses for a date returns
+**This was a gap and it is closed, both halves of it.** The reader this run uses for a date returns
 any number straight back as it stands
 (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
-so a numeric zero is not a value it fails to read: it reads perfectly and stores the epoch as the
-date the person asked for. The rule above is therefore what must happen and not what
-runs. It does not overlap
+so a numeric zero was not a value it failed to read: it read perfectly and stored the epoch as the
+date the person asked for. LB-94 put a zero test in front of that reader on the needed-by case
+alone — the number zero and the string `0` are both taken as no date — so the run writes nothing
+and names nothing, and the date already on the draft stands. The reader itself was left as it is,
+because it reads the deal's expected close as well, where a zero is a different question. The
+second half of the ruling is met in the same change: the run's `fields` input now says a zero means
+no date and is ignored, so never send 0 meaning the epoch, and that description is the whole of the
+contract a caller is handed. Four runs against one draft showed it: the number `0` and the string
+`"0"` each changed nothing and rejected nothing and left the stored date alone, a real date changed
+the needed-by, and words that are not a date were rejected as before. The deployed run is version 6
+of saved version 5. It still does not overlap
 legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported,
-which hands back a date it cannot parse — a zero is not one of those, which is exactly why it gets
-through. `f.a-needed-by-of-zero-is-stored-as-the-first-moment-of-1970` in `prd-work/findings.md` is
-the row the developers work from, and the second half of the ruling, that the contract handed to a
-caller says what a zero means, is unwritten anywhere: the run's own input description does not
-mention it.
+which hands back a date it cannot parse — a zero is not one of those, which is exactly why it
+needed a test of its own. `f.a-needed-by-of-zero-is-stored-as-the-first-moment-of-1970` in
+`prd-work/findings.md` is closed.
+
+**The saved export in this repo predates the zero test.** It holds this run at version 2, so the
+quote above and every other quote this page makes of the run points at version 2 — the newest
+definition there is here. `epochOf` is word for word what it was, because LB-94 did not touch it, so
+the quotes still resolve; the zero test itself is in no file here to quote, which is why this
+paragraph names the ticket instead. `f.backend-folder-lags-the-deployed-update-draft` in
+`prd-work/findings.md` records that the folder needs a sync.
 
 #### legal-request.legal-intake-update-draft.r.where-each-fact-came-from-is-stored-beside-it · Every fact written carries a note of where it came from and when
 **When** a field of a draft is written, **the system shall** store beside it where that fact came from and the moment it was stored, taking the origin from what the caller said it was — a company register, the web, or the person themselves — and falling back to the form when the form made the call and to the person when it did not.
@@ -424,10 +437,12 @@ given:
   - Priya's draft holds no needed-by date, and the channel that feeds Clavia sends a zero when a person names no date
 when: a turn hands over a needed-by date of zero
 then:
-  - what must happen is that the draft is left with no needed-by date, and the caller's contract has told them a zero means that
-  - what happens is that the epoch is stored as the date Priya asked for, because a number is read back as it stands
-  - the value is not handed back in the rejected list either, because it parsed: it is a date the run believes in
-  - read back: the draft shown beside the chat on the next turn has no needed-by date, which today shows the epoch
+  - the zero is read as no date, so the draft is left with no needed-by date and nothing is written
+  - the needed-by date is not in the list of fields the turn changed, because the turn changed none
+  - it is not handed back in the rejected list either: a zero is not a value the run failed to read, it is one it is told to ignore
+  - the same holds for a zero sent as the word "0", which is the shape a channel is likelier to send
+  - the run's own contract has told the caller that a zero means no date, so nobody sends one meaning the epoch
+  - read back: the draft shown beside the chat on the next turn has no needed-by date
 proof: none
 ```
 
