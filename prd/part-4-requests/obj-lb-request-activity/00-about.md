@@ -379,7 +379,7 @@ with no clock, which two runs at once compute the same — is still unsafe and s
 creation and routing runs. But nothing calls either of them, so the collision can no longer be
 reached from the product. **It was not fixed; it was stranded.** And the new layer does not inherit it:
 there is no composed key to collide, because the store gives each row its own id and the adapter uses
-that (`fe:data/intakeRecords.ts:1340 "activity_key: row.id"`). So
+that (`fe:data/intakeRecords.ts:1336 "activity_key: row.id"`). So
 q.obj-lb-request-activity-key-shape has lost its subject along with
 q.obj-lb-request-activity-seq-collides and q.obj-lb-request-route-same-time — the three that had to be
 answered together are now all three about code the app does not run. None of them should be answered

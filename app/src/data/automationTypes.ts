@@ -49,8 +49,9 @@ export type LegalRequestType =
   | 'Privacy'
   | 'Signature'
 
-/** The seven legal statuses. Our UI collapses drafting/negotiation/signature to
- *  `progress` — see `LEGAL_TO_UI_STATUS`. [body] */
+/** The seven legal statuses Update Field accepts. The screens now offer these same seven, by
+ *  these same values — see `REQUEST_STATUS_LABEL`. The eighth stored value, `draft`, is not here
+ *  because this run refuses it. [body] */
 export type LegalStatus =
   | 'new'
   | 'drafting'

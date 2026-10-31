@@ -57,6 +57,7 @@ import {
   Due,
   Person,
   Source,
+  REQUEST_STATUSES,
   STATUS_STYLE,
   StatusButton,
   DueButton,
@@ -88,10 +89,8 @@ const FILTER_ORDER: { key: FilterKey; label: string }[] = [
   { key: 'due', label: 'Due' },
 ]
 const NO_FILTERS: Record<FilterKey, string[]> = { statuses: [], assignees: [], submitters: [], sources: [], due: [] }
-const STATUS_CHOICES = (['new', 'progress', 'waiting', 'done', 'cancelled'] as const).map((k) => ({
-  key: k,
-  label: REQUEST_STATUS_LABEL[k],
-}))
+/** The filter's status choices, from the one list the menu uses, so the two never drift. */
+const STATUS_CHOICES = REQUEST_STATUSES.map((k) => ({ key: k, label: REQUEST_STATUS_LABEL[k] }))
 
 /** What a filter set asks the server for. */
 const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFilters => ({
