@@ -3,7 +3,7 @@
 // `objects`, a builder account under `inaccessibleObjects`.
 import { describe, expect, it } from 'vitest'
 
-import { UNKNOWN_USER, userEmailsOf, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
+import { UNKNOWN_USER, lookupPages, userEmailsOf, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
 
 describe('userIdsToLookUp', () => {
   it('asks for each real id once, in a stable order', () => {
@@ -25,6 +25,23 @@ describe('userNamesOf', () => {
       },
     }
     expect([...userNamesOf(answer)]).toEqual([['116306', 'hk']])
+  })
+
+  it('reads a query answer, which lists the users rather than mapping them (seen live: the people a playbook is shared with)', () => {
+    const answer = {
+      response: {
+        hasMore: false,
+        objects: [
+          { id: '116396', name: 'hk2' },
+          { id: '116065', name: 'Clavia Requester Test', contactDetails: { email: 'clavia.requester@lumen.io' } },
+        ],
+      },
+    }
+    expect([...userNamesOf(answer)]).toEqual([
+      ['116396', 'hk2'],
+      ['116065', 'Clavia Requester Test'],
+    ])
+    expect([...userEmailsOf(answer)]).toEqual([['116065', 'clavia.requester@lumen.io']])
   })
 
   it('falls back to the username, then the email, of the same user', () => {
@@ -53,5 +70,13 @@ describe('userEmailsOf', () => {
     const answer = { response: { objects: { a: { name: 'sam', contactDetails: { email: ' s@x.io ' } }, b: { name: 'kim' } } } }
     expect([...userEmailsOf(answer)]).toEqual([['a', 's@x.io']])
     expect(userEmailsOf(undefined).size).toBe(0)
+  })
+})
+
+describe('lookupPages', () => {
+  it('asks for a long list of ids a page at a time', () => {
+    const ids = Array.from({ length: 205 }, (_, i) => String(i))
+    expect(lookupPages(ids).map((p) => p.length)).toEqual([100, 100, 5])
+    expect(lookupPages([])).toEqual([])
   })
 })

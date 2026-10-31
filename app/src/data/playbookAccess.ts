@@ -12,6 +12,7 @@
 // stopped. Making the platform enforce it is a change to the app's role, which is a
 // permissions decision left to a person (see the decision page on playbook sharing).
 
+import { appBase } from '@/lib/appBase'
 import type { PlaybookRow } from './playbooks'
 
 export type Audience = 'workspace' | 'restricted'
@@ -60,10 +61,17 @@ export function sharingOf(row: Access): 'Shared' | 'Private' {
   return 'Private'
 }
 
-/** Only the owner changes a playbook: edits, renames, publishes, deletes, opens its chat. */
+/**
+ * May this person edit the playbook and work on it in its chat? The enterprise chat's
+ * useCanEditArtifact: the owner, or anyone who can open the chat behind it. A playbook here
+ * keeps no id of its chat and no chat is shared with anyone yet, so today that is the owner;
+ * when chat access exists, it joins here, in this one place.
+ *
+ * Publish, Rename, Versions and Delete stay the owner's alone (`isOwner`), as there.
+ */
 export const canEdit = isOwner
 
-/** What anyone but the owner is told when they try to chat on a playbook. */
+/** What anyone who may not edit is told when they try to chat on a playbook. */
 export const OWNER_ONLY_CHAT = 'Only the owner of this artifact can start a chat on it. Clone it first.'
 
 /** The All / Yours / Shared with you tabs, by owner. */
@@ -76,10 +84,9 @@ export function ownerTab(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | und
 // The link name follows the enterprise chat's rules for an artifact's unique name word for
 // word (ArtifactsHelper there): the same characters, the same cap, the same default.
 
-/** The longest link name, as the enterprise chat allows it. */
+/** The longest link name, as the enterprise chat allows it. There is no shortest: the
+ *  enterprise chat has none, and nothing that writes or reads `unique_name` needs one. */
 export const LINK_NAME_MAX = 40
-/** The shortest link name, as it always was here (the old isLinkName). */
-export const LINK_NAME_MIN = 3
 const SUFFIX = 6
 const SEP = '-'
 
@@ -107,11 +114,8 @@ export function linkCandidate(name: string): string {
  * fits, a dash, and the last six characters of its key. With no title, just those six.
  */
 export function defaultLinkName(title: string, playbookKey: string): string {
-  // a key made from the title (a clone's is) is already unique: its last six characters
-  // would only repeat the title's end ("…-cloned-cloned")
-  const key = linkCandidate(normalizeLinkInput(playbookKey))
-  const slug = linkCandidate(normalizeLinkInput(title))
-  if (slug && key.length <= LINK_NAME_MAX && key.startsWith(slug)) return key
+  // always the title and the key's end, a clone's too ("…-cloned-cloned"), as
+  // ArtifactsHelper.getDefaultUniqueName has it.
   // committed form: a key ending in '_' or '-' must not leave a dash at the end of the link
   const tail = linkCandidate(normalizeLinkInput(playbookKey.slice(-SUFFIX)))
   const head = linkCandidate(normalizeLinkInput(title).slice(0, LINK_NAME_MAX - tail.length - SEP.length))
@@ -119,12 +123,11 @@ export function defaultLinkName(title: string, playbookKey: string): string {
 }
 
 /** Where a link name stands while it is typed: the line under the field says it. */
-export type LinkStatus = 'empty' | 'short' | 'checking' | 'taken' | 'available'
+export type LinkStatus = 'empty' | 'checking' | 'taken' | 'available'
 
 /** The line under the link field, and the reason on a Publish it holds back. */
 export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
   empty: 'Enter a name for the link',
-  short: `Use at least ${LINK_NAME_MIN} characters`,
   checking: 'Checking availability…',
   taken: 'This URL is already taken. Try another slug',
   available: 'This URL is available',
@@ -137,7 +140,6 @@ export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
 export function linkStatusOf(args: { name: string; settled: string; checking: boolean; available?: boolean }): LinkStatus {
   const candidate = linkCandidate(args.name)
   if (!candidate) return 'empty'
-  if (candidate.length < LINK_NAME_MIN) return 'short'
   if (linkCandidate(args.settled) !== candidate || args.checking) return 'checking'
   if (args.available === false) return 'taken'
   if (args.available === true) return 'available'
@@ -190,17 +192,56 @@ export function publishedWords(audience: Audience, people: number): string {
     : 'Only you can view this artifact. Everything else stays private.'
 }
 
+/** A playbook's own page, inside the app, by its key. */
+export const playbookPath = (playbookKey: string) => `/playbooks/${encodeURIComponent(playbookKey)}`
+
 /** The path the link opens, inside the app. */
 export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURIComponent(uniqueName)}/details`
 
-/** The whole link, as Copy Link puts it on the clipboard. */
-export const detailsUrl = (uniqueName: string) => `${location.origin}${detailsPath(uniqueName)}`
+/**
+ * What a playbook's link page shows: still reading; broken (no playbook holds the name, or
+ * the one that does is not published — the owner's own draft included); no access; or the
+ * playbook.
+ */
+export function linkPageState(args: {
+  ready: boolean
+  row: Access | undefined
+  me: string | undefined
+}): 'loading' | 'broken' | 'access' | 'shown' {
+  if (!args.ready) return 'loading'
+  if (!args.row || args.row.status !== 'live') return 'broken'
+  return canSee(args.row, args.me) ? 'shown' : 'access'
+}
+
+/**
+ * Where a row of the Playbooks list opens, as the enterprise chat's (ArtifactsManager): the
+ * owner's own playbook in its chat (its page, then Edit with chat), and anyone else's
+ * published one on its link page.
+ */
+export function rowOpensAt(
+  row: Access & Pick<PlaybookRow, 'playbook_key' | 'status' | 'unique_name'>,
+  me: string | undefined,
+): { path: string; edit: boolean } {
+  if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }
+  if (row.status === 'live' && row.unique_name) return { path: detailsPath(row.unique_name), edit: false }
+  return { path: playbookPath(row.playbook_key), edit: false }
+}
+
+/** A path inside the app, as a whole link: the origin, the app's mount path (the router's
+ *  basename, `@/lib/appBase`), the path. A link that leaves the mount path out lands outside the app. */
+export const appUrl = (path: string) => `${location.origin}${appBase()}${path}`
+
+/**
+ * The whole link, as Copy Link puts it on the clipboard: the enterprise chat's
+ * buildArtifactUrl — the domain, the tenant's base path, /playbooks/<name>/details.
+ */
+export const detailsUrl = (uniqueName: string) => appUrl(detailsPath(uniqueName))
 
 export const LINK_COPIED = 'Link copied.'
 export const CLIPBOARD_FAILED = 'Could not reach the clipboard.'
 
 /** A playbook's own page, by its key: where a row of it opens before it has a link. */
-export const playbookPageUrl = (playbookKey: string) => `${location.origin}/playbooks/${encodeURIComponent(playbookKey)}`
+export const playbookPageUrl = (playbookKey: string) => appUrl(playbookPath(playbookKey))
 
 /** A url on the clipboard, and what happened. */
 async function copyUrl(url: string, say: (words: string) => void): Promise<boolean> {
@@ -216,6 +257,15 @@ async function copyUrl(url: string, say: (words: string) => void): Promise<boole
 
 /** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
 export const copyPlaybookLink = (uniqueName: string, say: (words: string) => void) => copyUrl(detailsUrl(uniqueName), say)
+
+/**
+ * The link a row of the Playbooks list copies: the enterprise chat's Playbooks page adds
+ * `?isArtifactPreview=true` to it. The link page reads only the name, so it opens the same.
+ */
+export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`
+
+/** Copy Link on a row of the Playbooks list. */
+export const copyPlaybookListLink = (uniqueName: string, say: (words: string) => void) => copyUrl(listDetailsUrl(uniqueName), say)
 
 /** Copy link before the first publish: the playbook's own page (the enterprise chat copies its preview). */
 export const copyPlaybookPageLink = (playbookKey: string, say: (words: string) => void) => copyUrl(playbookPageUrl(playbookKey), say)

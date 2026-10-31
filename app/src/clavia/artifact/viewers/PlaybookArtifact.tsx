@@ -12,8 +12,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { canEdit, canSee, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isOwner, sharingOn, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -179,10 +180,12 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const { close, setExpanded, setVersion, openArtifact } = useArtifactStore.getState()
   const { change, newClause, reload, saveNow, clearSaveError, saving, saveError, row } = editor
   const me = useSignedInUser()
-  // Only the owner changes a playbook (the enterprise chat's rule for an artifact): anyone
-  // else it is shared with reads its versions, and may clone one.
-  // and on its link page nobody does: that page is the published version, for everyone
+  // Who edits it and works on it in its chat (the enterprise chat's useCanEditArtifact): the
+  // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions,
+  // and may clone one; and on its link page nobody edits: that page is the published version.
   const owner = !!row && canEdit(row, me.userId) && !open.published
+  // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
+  const mine = owner && !!row && isOwner(row, me.userId)
   const { clone, cloning } = useClonePlaybook()
   const { archive } = useArchivePlaybook()
   const refresh = useRefresh()
@@ -200,7 +203,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const current = open.vi ?? (owner ? last : (pb.published ?? last))
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
-  const full = open.fromList && expanded
+  // a page of its own (the link's details page) is drawn full, its name menu and all
+  const full = (open.fromList && expanded) || !!open.page
 
   // Opening a version. The versions come in with the playbook, so the one thing that can
   // fail is a snapshot that cannot be read.
@@ -228,7 +232,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
   const doClose = () => {
     close()
-    if (open.fromList) navigate('/playbooks')
+    // the link page's Back returns to the list that opened it; its Home to the start
+    if (open.page) navigate(open.fromList ? '/playbooks' : '/')
+    else if (open.fromList) navigate('/playbooks')
   }
   // the conversation it is edited in, with the playbook docked beside it — the
   // editor goes along, because the turn writes through this panel's save path
@@ -239,7 +245,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     navigate(route)
     openArtifact(playbookArtifact(pb.id), { route })
   }
-  // What the way in asked for: the Playbooks list's row click and its Edit with chat, and
+  // What the way in asked for: the Playbooks list's row click, and
   // the owner's own link page, open the owner's playbook in its chat
   const location = useLocation()
   const then = (location.state as { then?: 'edit' } | null)?.then
@@ -271,7 +277,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       if ((e.target as HTMLElement).closest?.('textarea, input, [contenteditable]')) return
       // an open menu or question takes its own Escape
       if (e.key !== 'Escape' || document.querySelector('.menu, [role="alertdialog"]')) return
-      if (publishing) return
+      if (publishing || open.page) return
       if (expanded && !open.fromList) setExpanded(false)
       else doClose()
     }
@@ -287,7 +293,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
    * Undo brings back what was typed.
    */
   const onDelete = () => {
-    if (!owner) return
+    if (!mine) return
     const { fromList, route } = open
     deleteWithUndo({
       key: pb.id,
@@ -317,11 +323,22 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
   }
 
+  const restoreToDrafts = async () => {
+    try {
+      await archive({ playbookKey: pb.id, action: 'unarchive' })
+      refresh(ENTITY.playbook)
+      reload()
+      toast('Back in drafts.')
+    } catch (failure) {
+      toast(failureMessage(failure, 'This playbook could not be changed.'))
+    }
+  }
+
   const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }
   // The enterprise chat's title menu (ArtifactTitleMenuRows): the owner gets Rename (not on an
   // older version), Versions (once there is one), Clone, then Delete below a rule; anyone
   // else Clone alone.
-  const titleMenu: MenuEntry[] = !owner
+  const titleMenu: MenuEntry[] = !mine
     ? [cloneItem]
     : [
         ...(latest ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : []),
@@ -346,6 +363,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             ]
           : []),
         cloneItem,
+        // an archived playbook's way back, now the list's row menu is Copy Link and Download
+        ...(row?.status === 'archived' ? [{ label: 'Restore to drafts', icon: 'retry', run: () => void restoreToDrafts() } as MenuEntry] : []),
         { rule: true },
         { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
       ]
@@ -353,17 +372,28 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // between; never on the link page, which is one version
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)
 
+  const lead = leadButton(open)
+
   return (
     <div className="deck-view" data-kind="playbook" data-banner={String(!!saveError)}>
       <header className="deck-top">
         <div className="deck-top-lead">
-          {open.fromList ? (
-            <button className="pbv-back" type="button" aria-label="Back to Playbooks" title="Back to Playbooks" onClick={doClose}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M10 3.5 5.5 8l4.5 4.5" />
-              </svg>
+          {/* Home or Back on the link page, Back to Playbooks over the list (`leadButton`) */}
+          {lead && (
+            <button className="pbv-back" type="button" aria-label={lead.label} title={lead.label} onClick={doClose}>
+              {lead.icon === 'home' ? (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 3.5 5.5 8l4.5 4.5" />
+                </svg>
+              )}
             </button>
-          ) : (
+          )}
+          {/* the artifact's mark beside its name, on the link page and beside a chat */}
+          {(open.page || !open.fromList) && (
             <span className="pbv-kind" aria-hidden="true">
               <PlaybookMark />
             </span>
@@ -422,8 +452,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               <span className="caret" aria-hidden="true" />
             </button>
           )}
-          {/* the owner's, and always "Publish", as the enterprise chat's header has it */}
-          {owner && (
+          {/* the owner's, and always "Publish", as the enterprise chat's header has it; gone
+              while the app's settings turn sharing off, as its CanvasPublishButton is */}
+          {mine && sharingOn() && (
             <button
               className="xp-btn xp-publish"
               type="button"
@@ -441,14 +472,16 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               Publish
             </button>
           )}
-          {!full && (
+          {!full && !open.page && (
             <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={toggleFull}>
               <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
             </button>
           )}
-          <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={doClose}>
-            <Ic d={CLOSE_D} />
-          </button>
+          {!open.page && (
+            <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={doClose}>
+              <Ic d={CLOSE_D} />
+            </button>
+          )}
         </div>
       </header>
 
@@ -471,7 +504,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       </div>
 
       {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current} onPick={pick} onClose={closePop} />}
-      {publishing && owner && row && (
+      {publishing && mine && row && (
         <PublishPlaybookDialog pb={pb} row={row} saveNow={saveNow} onPublished={reload} onClose={() => setPublishing(false)} />
       )}
       {pop?.kind === 'title' && <PopMenu anchor={pop.anchor} items={titleMenu} onClose={closePop} />}

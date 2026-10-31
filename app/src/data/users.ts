@@ -8,9 +8,12 @@
 // the enterprise chat's Playbooks page does, with the platform's USER lookup.
 //
 // NOT EVERY ID RESOLVES. The lookup answers for the users of this app; a builder account
-// that wrote a row from outside the app (a seed, a test run) comes back under
-// `inaccessibleObjects`, and so does `-1`, which is the platform itself. `userLabel` says
-// "Unknown user" for those rather than printing a number.
+// that wrote a row from outside the app (a seed, a test run) is not among them, and `-1` is
+// the platform itself. `userLabel` says "Unknown user" for those rather than printing a number.
+//
+// The ids are read with a query (`id IN …`), not by key: a by-key read answers only for the
+// signed-in user and puts every other user of the app under `inaccessibleObjects`, so the
+// people a playbook is shared with — and the owner of anyone else's row — came back nameless.
 
 import { useMemo } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -33,12 +36,23 @@ export function userIdsToLookUp(ids: readonly (string | undefined)[]): string[] 
   return [...out].sort()
 }
 
+/** The users in a lookup answer, by id: a by-key answer maps them, a query answer lists them. */
+function lookedUp(answer: unknown): [string, unknown][] {
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  if (!objects || typeof objects !== 'object') return []
+  if (Array.isArray(objects)) {
+    return objects.flatMap((row) => {
+      const id = (row as { id?: unknown } | undefined)?.id
+      return typeof id === 'string' || typeof id === 'number' ? [[String(id), row] as [string, unknown]] : []
+    })
+  }
+  return Object.entries(objects as Record<string, unknown>)
+}
+
 /** `/api/lookup`'s answer, as id → name. Ids it could not read are simply absent. */
 export function userNamesOf(answer: unknown): Map<string, string> {
   const names = new Map<string, string>()
-  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
-  if (!objects || typeof objects !== 'object') return names
-  for (const [id, row] of Object.entries(objects as Record<string, unknown>)) {
+  for (const [id, row] of lookedUp(answer)) {
     const user = row as { name?: unknown; username?: unknown; contactDetails?: { email?: unknown } } | undefined
     const name = [user?.name, user?.username, user?.contactDetails?.email]
       .map((v) => (typeof v === 'string' ? v.trim() : ''))
@@ -57,26 +71,52 @@ export function userLabel(names: ReadonlyMap<string, string>, id: string | undef
 /** `/api/lookup`'s answer, as id → email, for the users that have one. */
 export function userEmailsOf(answer: unknown): Map<string, string> {
   const emails = new Map<string, string>()
-  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
-  if (!objects || typeof objects !== 'object') return emails
-  for (const [id, row] of Object.entries(objects as Record<string, unknown>)) {
+  for (const [id, row] of lookedUp(answer)) {
     const email = (row as { contactDetails?: { email?: unknown } } | undefined)?.contactDetails?.email
     if (typeof email === 'string' && email.trim()) emails.set(id, email.trim())
   }
   return emails
 }
 
-async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string> }> {
+/** How many ids one lookup asks for: a long list is read a page at a time, so one refused
+ *  or capped page costs only its own names. */
+export const USER_LOOKUP_PAGE = 100
+
+/** The ids, a page of them at a time. */
+export function lookupPages(ids: readonly string[], size = USER_LOOKUP_PAGE): string[][] {
+  const pages: string[][] = []
+  for (let i = 0; i < ids.length; i += size) pages.push(ids.slice(i, i + size))
+  return pages
+}
+
+async function lookUpPage(ids: string[]): Promise<unknown> {
   const response = await fetch(`${API_BASE}/api/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: FETCH_CREDENTIALS,
-    body: JSON.stringify({ type: 'ByKeys', lookupType: 'USER', keys: ids }),
+    body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', filter: { field: 'id', op: 'IN', values: ids }, page: { limit: ids.length, offset: 0 } }),
   })
   if (!response.ok) throw new Error('Could not read the names of these users.')
-  const answer = await response.json()
-  return { names: userNamesOf(answer), emails: userEmailsOf(answer) }
+  return response.json()
 }
+
+async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string>; partial: boolean }> {
+  const answers = await Promise.allSettled(lookupPages(ids).map(lookUpPage))
+  const read = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
+  // every page refused: say so; a page or two refused costs only their names
+  if (!read.length) throw new Error('Could not read the names of these users.')
+  const names = new Map<string, string>()
+  const emails = new Map<string, string>()
+  for (const answer of read) {
+    for (const [id, name] of userNamesOf(answer)) names.set(id, name)
+    for (const [id, email] of userEmailsOf(answer)) emails.set(id, email)
+  }
+  return { names, emails, partial: read.length < answers.length }
+}
+
+/** A partial answer (a page refused) is stale at once and read again shortly, so the people on
+ *  that page are not 'Unknown user' for the whole five minutes. */
+const PARTIAL_RETRY_MS = 15_000
 
 const NO_ONE = new Map<string, string>()
 
@@ -88,7 +128,8 @@ export function useUserNames(ids: readonly (string | undefined)[]) {
     queryKey: ['platform-users', key],
     queryFn: () => lookUpUsers(wanted),
     enabled: wanted.length > 0,
-    staleTime: 5 * 60_000,
+    staleTime: (q) => (q.state.data?.partial ? 0 : 5 * 60_000),
+    refetchInterval: (q) => (q.state.data?.partial ? PARTIAL_RETRY_MS : false),
   })
   const names = data?.names ?? NO_ONE
   const emails = data?.emails ?? NO_ONE
@@ -122,7 +163,7 @@ export function usersOf(answer: unknown): PlatformUser[] {
 export const USER_SEARCH_PAGE = 20
 
 /**
- * The app's users whose name holds `query`, for the Publish dialog's "Add people", a page at
+ * The app's users that `query` finds, by name or email, for the Publish dialog's "Add people", a page at
  * a time: the list asks for the next page when it is scrolled to its end, as the enterprise
  * chat's picker does. The platform answers only for users of this app, which is who a
  * playbook can be shared with.
@@ -140,7 +181,9 @@ export function useUserSearch(query: string, enabled = true) {
         body: JSON.stringify({
           type: 'ByQuery',
           lookupType: 'USER',
-          ...(q ? { filter: { field: 'name', op: 'ICONTAINS', values: [q] } } : {}),
+          // the platform's own text search, name and email alike, as the enterprise chat's
+          // useUserSearch asks it (`query`), not a filter on the name alone
+          query: q,
           page: { limit: USER_SEARCH_PAGE, offset: pageParam },
         }),
       })

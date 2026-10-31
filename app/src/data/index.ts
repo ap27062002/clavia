@@ -96,6 +96,8 @@ export * from './playbookActions'
 export * from './playbooks'
 // Who may see and change a playbook, and its public link name.
 export * from './playbookAccess'
+// The app's settings for sharing: on or off, the first audience, the workspace group.
+export * from './sharingConfig'
 export * from './members'
 // Platform users by id: the names behind a row's ownerUserId and lastModifiedBy.
 export * from './users'
