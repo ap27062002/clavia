@@ -44,6 +44,23 @@ def fired(out, cid):
 
 
 T = "tasks.md"
+SMALL = "| none: one project, three tasks |"
+
+
+def reading(s, rid, counts):
+    """Write one evidence block, the line's record of a reading, into the slice's evidence/ folder."""
+    os.makedirs(os.path.join(s, "evidence"), exist_ok=True)
+    with open(os.path.join(s, "evidence", "plan-readings.md"), "a") as fh:
+        fh.write(f"```evidence\nid: {rid}\ncounts: {counts}\nkind: stored\ntool: run_query_plan\n"
+                 f"call: the archive read of project P1, on the test tenant's copy of the task table\n"
+                 f"seen:\n  - 630108\nat: 2026-02-02T10:00:00Z\n```\n\n")
+
+
+def drop_by_figure(counts, scale):
+    def plant(b, s):
+        edit(os.path.join(s, T), SMALL, f"| none: {scale} |")
+        reading(s, "ev.archive-read.1", counts)
+    return plant
 RECHECK = "| task:recheck-archive-keeps-project |"
 BUILD = "| backend | automation: Project CRUD |"
 def moved_first(s):
@@ -60,6 +77,16 @@ def moved_no_why(b, s):
 
 
 FAULTS = [
+    # #5: a figure that drops work must say what it counted, and count what decides the cost
+    ("a scale cell drops work on a bare figure, with no reading", "P19",
+     lambda b, s: edit(os.path.join(s, T), SMALL, "| none: only 568 rows match the archive read |")),
+    ("a scale cell cites a reading that counts what the read returned, not what it scanned", "P19",
+     drop_by_figure("rows the archive read returned", "only 568 rows come back (ev.archive-read.1)")),
+    ("an overhead is cited from a parent step's total, with its child's time inside it", "P19",
+     drop_by_figure("total time of the batch step, the count step inside it", "the batch step has 1455 ms of "
+                    "overhead (ev.archive-read.1)")),
+    ("a scale cell cites a reading no evidence file holds", "P19",
+     lambda b, s: edit(os.path.join(s, T), SMALL, "| none: the read scans 12 rows (ev.archive-read.9) |")),
     # (name, check that must fire, plant function)
     # e2e2.21: a data move task sat in a build brief (side backend), so S6 would send it before S7
     ("a data move task on side backend, not move", "P04", lambda b, s: as_move(s, side="backend")),
@@ -316,6 +343,26 @@ def main():
         fails.append("P15 must name the step a goes_to finding sends the slice to:\n" + out)
     else:
         print("ok: a goes_to finding sends the slice back to make-decisions")
+    # 18. #8: a review round's finding that rests on a figure cites the reading that settles it; the round
+    #     records its cost; an older round's renamed file still counts
+    ROUND1 = "tasks-review-round-1.md"
+    FIG = "- task:archive-cancels-every-reminder: the call fan-out is 16 to 56% of the budget"
+    for name, line, want_pass, drop_cost in [
+            ("a round-1 send-back on a bare figure", FIG, False, False),
+            ("a round-1 send-back whose figure cites its reading", FIG + " (ev.archive-read.1)", True, False),
+            ("a review round with no cost", None, False, True)]:
+        b, s = copy()
+        if line:
+            shutil.copy(os.path.join(s, "tasks-review.md"), os.path.join(s, ROUND1))
+            edit(os.path.join(s, ROUND1), "None: nothing to send back.", line)
+            reading(s, "ev.archive-read.1", "milliseconds of call fan-out, own time, on the pinned run of project P1")
+        if drop_cost:
+            edit(os.path.join(s, "tasks-review.md"), "cost: 1 reader run, 41000 tokens, 14 minutes\n", "")
+        code, out = run("check.py", b, s, "--final")
+        if (code == 0) != want_pass:
+            fails.append(f"P15 {name}: exit {code}, want {'pass' if want_pass else 'fail'}\n" + out)
+        else:
+            print(f"ok: P15 {'passes' if want_pass else 'refuses'} {name}")
     # 14. e2e2.22: a book decision that only shares a row with the slice brings none of its other rows
     b, s = copy()
     dp = os.path.join(b, "decisions", "dec.2026-01-15.reminder-once.md")
@@ -350,6 +397,18 @@ def main():
         fails.append("a resolving code quote, and a new helper and item that name their search, must pass:\n" + out)
     else:
         print("ok: a resolving code quote, and a new helper and item that name their search, pass")
+    # 17. #5 must pass: a figure cited with a reading of what the read scans, and an overhead from a step's own time
+    for counts, scale in [("task rows the archive read examines, from its query plan",
+                           "the read examines 12 task rows (ev.archive-read.1)"),
+                          ("own time of the batch step, the count step's time taken out",
+                           "the batch step's own overhead is 160 ms (ev.archive-read.1)")]:
+        b, s = copy()
+        drop_by_figure(counts, scale)(b, s)
+        code, out = run("check.py", b, s)
+        if code != 0:
+            fails.append(f"a figure with a reading that counts '{counts}' must pass:\n" + out)
+        else:
+            print(f"ok: a figure whose reading counts '{counts}' passes")
     # 11. every planted fault is caught
     for name, cid, plant in FAULTS:
         b, s = copy()

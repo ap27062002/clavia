@@ -56,6 +56,28 @@ BOOK = ["yes", "after-write-back", "no"]
 VAGUE = re.compile(r"\b(correctly|properly|as expected|works|handled|handles|appropriate(ly)?|right (email|one|"
                    r"value|thing)|should|fine|ok|successfully|gracefully|etc)\b", re.I)
 PROOF_ID = prove.PROOF_ID
+read_interval = prove.read_interval              # "every 25 ms for 3 s" -> (25, 3000); prove reads the same
+# a screen value that must hold still while it is read: two readings, at the start and the end, miss a move
+HOLDS = re.compile(r"\b(?:does not|doesn't|never|must not) (?:move|change|shift|jump|grow|shrink|reflow|flicker|"
+                   r"resize)s?\b|\b(?:holds|keeps) (?:one|its|the same) (?:size|height|width|place|position|order|"
+                   r"value)\b|\bsettles once\b|\bstays (?:at|the same|still|in place|put)\b|\bno (?:reflow|layout "
+                   r"shift|jump|flicker)\b", re.I)
+OVER_EVERY = re.compile(r"\b(?:every|each|all) readings?\b|\bmin(?:imum)?\b.*\bmax(?:imum)?\b|\bdistinct values?\b", re.I)
+# a count stated as a number: true only of data the setup made, or the number moves as others write
+COUNT = re.compile(r"\b(?:total|count(?: of)?|shows?|lists?|has|holds|returns?) (\d[\d,]*)\b|"
+                   r"\b(\d[\d,]*) (?:rows?|records?|items?|results?|entries|matches|hits)\b", re.I)
+# a claim against an earlier figure: two arms read at different times on data others write
+COMPARES = re.compile(r"\b(?:faster|slower|quicker)\b|\d+ ?% (?:less|more|faster|slower|lower|higher)\b|"
+                      r"\bthan (?:before|today|the old build)\b", re.I)
+SAME_WINDOW = re.compile(r"\balternat\w*\b.*\bspread\b|\bspread\b.*\balternat\w*\b", re.I)
+_STOP = {"The", "A", "An", "And", "Or", "If", "When", "Then", "Each", "Every", "No", "Its", "It", "On", "In"}
+
+
+def setup_names(setup):
+    """The names a setup makes: quoted words, ids like L2 or T1, and names like Ana."""
+    out = {m.strip() for m in re.findall(r'"([^"]+)"', setup or "")}
+    out |= {w for w in re.findall(r"\b[A-Z][A-Za-z]*\d*\b|\b[a-z]+_[a-z0-9_]+\b", setup or "") if w not in _STOP}
+    return {n for n in out if n}
 Q_ID = re.compile(r"(?<![\w.])q\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 DEC_ID = re.compile(r"^dec\.\d{4}-\d{2}-\d{2}\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 # the parts of an "expected" cell: "<oracle>: ...; fail if: ..."

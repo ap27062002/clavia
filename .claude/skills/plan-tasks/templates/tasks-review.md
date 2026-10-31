@@ -5,6 +5,7 @@ slice: slice.<thing>-<slug>
 reviewed_by: <agent name, never the planner>
 verdict: pass
 goes_to: none
+cost: <reader runs, tokens, minutes this round took>
 task_count: <the number of tasks you saw in tasks.md>
 range: <the range you saw, "a to b">
 judged: <the hash python3 <plugin>/scripts/judged.py <slice-dir>/tasks.md prints>
@@ -17,6 +18,8 @@ judged: <the hash python3 <plugin>/scripts/judged.py <slice-dir>/tasks.md prints
      Section 2: the rows you opened. At least 1 in 5 of the rows to cover, and at least 5. Every section 4 row
        whose reason is not a book row with status today. Every task that waits on a q. id.
      Section 3: one line per fault, with the task or row id and what to change. "None: <reason>" when pass.
+       A fault that rests on a number cites the reading you took, ev.<id>, in <slice>/evidence/ (check.py P15).
+     cost: what this round took, so a round that settles nothing shows it.
      Section 4: problems with the plan-tasks skill itself, not with this plan: a check that fired wrongly or
        missed a fault, a card that says two things, a count weigh.py got wrong. One line each, in the
        skills_todo.py shape (step, what, smallest fix). The main session files them. "None: <reason>" when none.

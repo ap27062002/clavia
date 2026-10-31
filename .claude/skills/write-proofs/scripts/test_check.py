@@ -158,6 +158,25 @@ plants = [
      lambda s: edit(os.path.join(s, PF), "| lesson.delete.r.removes-lesson | new | screen, stored |",
                     "| lesson.delete | new | screen, stored |")),
 ]
+UNUSED_SEEN = 'screen: back on the lesson list, it no longer shows "Spare"; '
+STORED_L7 = "stored: the lesson table has 0 rows with id L7"
+HELD_TWO = UNUSED_SEEN + "screen: the list height read at the start and at the end does not move; "
+HELD_GOOD = UNUSED_SEEN + "screen: the list height, read every 25 ms for 3 s, does not move: every reading is the same; "
+QUERY_GOOD = "stored: the lesson table has as many rows as the query 'lessons of course C1' gives at run time, less L7"
+COMPARE_GOOD = (UNUSED_SEEN + "screen: the list opens faster than before, with old and new builds read alternating in "
+                "one window and the spread of 10 runs of the old build given; ")
+plants += [
+    # #4: a value that must hold still, read only at the two ends of its window, misses a move that comes back
+    ("a screen value that must not move is read only at the start and the end", "P18",
+     lambda s: edit(os.path.join(s, PF), UNUSED_SEEN, HELD_TWO)),
+    ("a held value is read fewer than 3 times", "P18",
+     lambda s: edit(os.path.join(s, PF), UNUSED_SEEN, HELD_GOOD.replace("every 25 ms for 3 s", "every 2 s for 3 s"))),
+    # #6: a count copied once from data other people keep writing
+    ("a count of data the setup does not name is a literal number", "P19",
+     lambda s: edit(os.path.join(s, PF), STORED_L7, "stored: the lesson table has 41 rows")),
+    ("a before-and-after claim with no same-window arms and no spread", "P19",
+     lambda s: edit(os.path.join(s, PF), UNUSED_SEEN, UNUSED_SEEN + "screen: the list opens 50% faster than before; ")),
+]
 for name, want, plant in plants:
     root, s, b = fresh()
     plant(s)
@@ -166,6 +185,21 @@ for name, want, plant in plants:
     if code == 0:
         fails.append(name + " (lock)")
         print(f"FAIL  {name}: lock.py locked a slice that fails {want}")
+
+# the right form of each P18 and P19 fault is accepted, and locks
+for name, check_id, old, new in [
+        ("a held value read every 25 ms for 3 s, judged over every reading", "P18", UNUSED_SEEN, HELD_GOOD),
+        ("a count of shared data written as the query read at run time", "P19", STORED_L7, QUERY_GOOD),
+        ("a comparison read alternating in one window, with the spread", "P19", UNUSED_SEEN, COMPARE_GOOD)]:
+    root, s, b = fresh()
+    edit(os.path.join(s, PF), old, new)
+    got = failing(s, b, before="review")
+    code, out = run_lock(s, b, "--by", "proof-writer-1")
+    if check_id in got or code:
+        fails.append(name)
+        print(f"FAIL  {name}: refused ({got.get(check_id) or out[-300:]})")
+    else:
+        print(f"ok    {name}: accepted and locked")
 
 # ---------------------------------------------------------------- 3. lock faults
 HIST_OLD = 'still shows the line "Finished Decimals, 5 Jan 2026"'

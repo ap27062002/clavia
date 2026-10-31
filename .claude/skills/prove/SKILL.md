@@ -34,7 +34,8 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 - **Lock**: the hash of each proof row, written by `write-proofs` when it locks the file (`python3 <plugin>/skills/prove/scripts/lock.py <proofs.md>` prints the rows). A proof whose hash changed needs a row in "Changed after lock" with a reason and who decided.
 - **proofs.md columns**: at least `id | rule | kind | expected` (LINE.md). This skill also reads `oracle`, `setup` and `action` when they are there. Without `oracle`, `check.py` cannot ask for evidence of each oracle, so `write-proofs` should always write it.
 - **Old proof**: a proof in the book's `proofs.md` for a rule that one of the change's ripple rows reaches. It must still pass (pain point P14: a change breaks old things).
-- **Evidence**: one thing read back on the tenant, written as an `evidence` block: the tool, the call, and the exact text seen. The blocks of one proof in one round live in `<slice-dir>/evidence/r<round>-<proof slug>.md`. The result row's `evidence` cell is that path (LINE.md: a path inside the slice folder, or a link).
+- **Evidence**: one thing read back on the tenant, written as an `evidence` block: the tool, the call, and the exact text seen. This block is the line's one record of a reading: plan-tasks cites it for a figure too.
+- **Control**: the same probe run on a subject that breaks the claim, written as an `evidence` block with `control: <the reading's id>`. A reading counts only when its control saw something else. A blind probe and a probe that saw "nothing there" give the same reading, so without a control they cannot be told apart. The blocks of one proof in one round live in `<slice-dir>/evidence/r<round>-<proof slug>.md`. The result row's `evidence` cell is that path (LINE.md: a path inside the slice folder, or a link).
 
 ## Who runs it
 
@@ -90,6 +91,7 @@ python3 <plugin>/skills/prove/scripts/check.py <book-dir> <slice-dir>
 
 It prints `<CHECK-ID> <block|report> <count> <first 5 failing ids>`. Blocking checks: P01 shape (including the bug cell: `none` for a pass, `bug: bug.<slug>: <what>` for a fail, `not-run: <reason>` for a not-run), P02 lock check skipped or out of date, P03 a proof changed with no reason, P04 a proof (new or old) with no result, P05 a pass with no evidence of its oracle, P06 a fail with no rule id, bug note or evidence, P07 a not-run with no reason, P08 the prover also built, P09 ids that do not exist, P10 evidence read with a tool that cannot show its kind, P11 a rule reached with no proof not listed, P12 a pass the result checker's newest row for that proof disagrees with (an older round's disagree no longer counts). Report only: R01 fails, R02 not-runs, R03 rules with no proof, R04 fails the checker has not read, R05 old proofs run.
 Send each blocking line back to the prover, except P12: only the result checker clears P12, with a newer `agree` row after the prover's redo. Up to 3 rounds.
+P14 blocks a pass whose reading has no control block that saw something else, and an injected fault or navigation with no single `only:` target or no `after:` state. P05 also blocks a proof that reads a value `every <n> ms for <m> ms` when no evidence block holds m / n readings (at least 3).
 P13 blocks two rows of one proof in one round, and a row whose evidence file is from another round: a redo adds a row with `round` one higher and a new `r<round>-` file (in the second run a redo wrote over round 1's evidence). P05 also blocks evidence read before `release.md` `released_at`, or with no `at` time.
 
 ### Step 5. Second fresh agent
@@ -126,6 +128,7 @@ Report each as a number.
 | proofs in `proofs.md` with no result row | 0 |
 | old proofs found with no result row | 0 |
 | `pass` rows with no evidence file, or no evidence of the proof's own oracle | 0 |
+| readings a pass rests on with no control that saw something else (P14) | 0 |
 | `fail` rows with no rule id or no bug note | 0 |
 | `run_by` names that are also in `built_by` | 0 |
 | fails and not-runs the result checker re-read | 100% |
@@ -149,6 +152,7 @@ That is a different job with different checks, so it is its own skill. This skil
 ## Rules for every agent
 
 - A result needs evidence read on the tenant now, in this round. A build agent's report is not evidence. An old run is not evidence.
+- A probe is evidence only after it is shown to see: its control on a breaking subject saw something else.
 - Read each effect on its own surface. A call that answered `ok` proves the call returned. It does not prove a row was stored.
 - Write what you saw, exactly: the row's fields, the screen words, the reply's status. Do not write "looks right".
 - Make your own test data, with a unique name per run, and remove it after when the proof says so. Never depend on a row someone else made.

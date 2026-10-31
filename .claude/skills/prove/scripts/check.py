@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (KINDS, ORACLE_TOOLS, ORACLES, RESULT_HEADINGS, RESULT_KEYS, RESULTS, VERDICTS,  # noqa: E402
                     bug_cell_fault, chg_ids, last_checker, last_round, lock_check, md, old_proofs, parse, proof_hash, read_proofs,
-                    read_evidence, read_results, shape, split_list)
+                    ONE_VALUE, read_evidence, read_interval, read_results, shape, split_list)
 
 
 def when(v):
@@ -102,20 +102,35 @@ def run(book, slice_dir):
     # P05 a pass has evidence of each oracle the proof names, read in its own evidence file
     oracle_of = {pid: r.get("oracle", "") for pid, r in P["proofs"].items()}
     oracle_of.update({pid: d["oracle"] for pid, d in old.items()})
+    expected_of = {pid: r.get("expected", "") for pid, r in P["proofs"].items()}
     bad, ev_all = [], []
     for pid, r in last.items():
         blocks, missing = read_evidence(slice_dir, r["evidence"])
         ev_all += [(pid, b) for b in blocks if "_link" not in b]
         if r["result"].strip() != "pass":
             continue
+        # a control reads another subject (P14), so it is never evidence of this proof's own claim
         good = [b for b in blocks if "_link" in b or (b.get("proof", "").strip() == pid and b.get("seen", "").strip()
-                and b.get("tool", "").strip() and b.get("call", "").strip())]
+                and b.get("tool", "").strip() and b.get("call", "").strip() and not b.get("control", "").strip())]
         if missing or not good:
             bad.append(pid)
             continue
         kinds = {b.get("kind", "").strip() for b in good if "_link" not in b}
         if any(o not in kinds for o in split_list(oracle_of.get(pid, "")) if o in ORACLES):
             bad.append(f"{pid} oracle")
+        # a value read over time: as many readings as the proof's interval gives, never only the first and last
+        every = read_interval(expected_of.get(pid, ""))
+        if every:
+            need_n = max(3, int(every[1] // every[0]))
+            if not any(len(b.get("seen", "").splitlines()) >= need_n for b in good if "_link" not in b):
+                bad.append(f"{pid} the proof reads every {every[0]:g} ms for {every[1]:g} ms: no evidence block "
+                           f"has {need_n} seen lines")
+            elif ONE_VALUE.search(expected_of.get(pid, "")):
+                for b in good:
+                    vals = {ln.split(": ", 1)[-1].strip() for ln in b.get("seen", "").splitlines()}
+                    if "_link" not in b and len(vals) > 1:
+                        bad.append(f"{pid} {b.get('_file')}:{b.get('id', '')} must hold one value, and saw "
+                                   f"{len(vals)}: {', '.join(sorted(vals))}")
         # evidence read before the build was released proves the old build, not this one (e2e2.33)
         rel = released_at(slice_dir)
         for b in good:
@@ -205,6 +220,42 @@ def run(book, slice_dir):
                 bad.append(f"{key[0]} round {key[1]} evidence {p}: a redo writes a new r{key[1]}- file, "
                            "never over an older round's evidence")
     add("P13", "a redo raised the round and kept the older round's row and evidence", bad)
+
+    # P14 a reading counts only when its probe was shown to see. A silent probe and a probe that saw "nothing
+    # there" give the same reading, so each reading a pass rests on has a control: the same tool, read on a
+    # subject that breaks the claim, that saw something else. An injected fault or navigation names the one
+    # call or route it may touch (only) and the state it waits for (after).
+    bad = []
+    for pid, r in last.items():
+        if r["result"].strip() != "pass":
+            continue
+        blocks = [b for b in read_evidence(slice_dir, r["evidence"])[0] if "_link" not in b]
+        by_id = {b.get("id", "").strip(): b for b in blocks}
+        controlled = set()
+        for b in blocks:
+            e = f"{pid} {b.get('_file')}:{b.get('id', '')}"
+            of = by_id.get(b.get("control", "").strip())
+            if b.get("control", "").strip():
+                if not of or of.get("control", "").strip():
+                    bad.append(f"{e} control names no reading of this proof")
+                elif b.get("tool", "").strip() != of.get("tool", "").strip():
+                    bad.append(f"{e} control read with another tool than {of.get('id')}")
+                elif b.get("call", "").strip() == of.get("call", "").strip():
+                    bad.append(f"{e} control read the same subject as {of.get('id')}")
+                elif b.get("seen", "").strip() == of.get("seen", "").strip():
+                    bad.append(f"{e} control saw the same as {of.get('id')}: the probe cannot tell them apart")
+                else:
+                    controlled.add(of.get("id", "").strip())
+            if b.get("injects", "").strip():
+                only = b.get("only", "").strip()
+                if not only or "*" in only or only.lower() in ("all", "any", "every call", "every route"):
+                    bad.append(f"{e} injects a fault with no single target in only:")
+                if not b.get("after", "").strip():
+                    bad.append(f"{e} injects a fault with no after: state to wait for")
+        bad += [f"{pid} {b.get('_file')}:{b.get('id', '')} has no control reading" for b in blocks
+                if not b.get("control", "").strip() and b.get("id", "").strip() not in controlled]
+    add("P14", "every reading a pass rests on has a control that saw something else; an injected fault names its "
+        "one target and its wait", bad)
 
     # reports
     add("R01", "fails in the last round", [p for p, r in last.items() if r["result"].strip() == "fail"], False)

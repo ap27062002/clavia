@@ -27,7 +27,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from common import (BOOK, BOOK_HEADER, CHANGED_HEADER, CORE_VERBS, COVERS, DEC_ID, FAILS_TODAY, KINDS, LOCK_HEADER,  # noqa: E402
                     NO_PROOF_HEADER, OPEN_HEADER, OPEN_SECTION, ORACLES, PROOF_HEADER, PROOF_ID, SECTIONS, SEEN, VAGUE, WAITING_EXTRA,
-                    as_list, json_paths_of, lock_check, md, none_line, parse, parts, prove, q_ids, read,
+                    COMPARES, COUNT, HOLDS, OVER_EVERY, SAME_WINDOW, as_list, json_paths_of, lock_check, md, none_line, parse, parts, prove,
+                    q_ids, read, read_interval, setup_names,
                     read_cases, read_change, read_decision_dir, read_hard_parts, read_proofs, read_questions, shape)
 
 LOCK_CHECKS = ("P13", "P14")
@@ -417,6 +418,37 @@ def run(slice_dir, book, book_proofs=None, decisions_dir=None, lock_base=None, b
             p17.append(f"{pid}: tagged read-back, but expected has no screen: part from the place that shows it again")
     add("P17", "every proof of a write rule is tagged read-back and has a screen: part read after the person leaves "
         "the page or reopens the record", p17)
+
+    # ---- P18 a screen value that must hold still is read at every step of its window, not at its two ends
+    p18 = []
+    for pid, r in proofs.items():
+        for p in parts(r.get("expected")):
+            if not p.startswith("screen:") or not HOLDS.search(p):
+                continue
+            interval = read_interval(p)
+            if not interval:
+                p18.append(f"{pid}: '{p[:50]}' says a value holds still, with no 'every <n> ms for <m> ms'")
+            elif interval[1] / interval[0] < 3:
+                p18.append(f"{pid}: every {interval[0]:g} ms for {interval[1]:g} ms reads the value fewer than 3 times")
+            elif not OVER_EVERY.search(p):
+                p18.append(f"{pid}: '{p[:50]}' reads over time but judges no 'every reading', min and max, or "
+                           "distinct values")
+    add("P18", "a screen value that must not move names a read interval and is judged over every reading", p18)
+
+    # ---- P19 a number from data others write is a query read at run time, never a number copied once
+    p19 = []
+    for pid, r in proofs.items():
+        names = setup_names(r.get("setup"))
+        for p in parts(r.get("expected")):
+            for bit in re.split(r",\s*|\band\b|\bor\b", p):
+                if COUNT.search(bit) and not any(re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", bit) for n in names):
+                    p19.append(f"{pid}: '{bit.strip()[:50]}' counts data the setup does not name; count only the "
+                               "setup's records, or name the query read at run time")
+            if COMPARES.search(p) and not SAME_WINDOW.search(p):
+                p19.append(f"{pid}: '{p[:50]}' compares with an earlier figure; read both arms alternating in one "
+                           "window and give the spread of an unchanged run")
+    add("P19", "a count is of the setup's own records or is a query read at run time; a comparison reads both "
+        "arms alternating in one window, with the spread", p19)
 
     # ---- P16 the writer is not a builder
     p16 = []

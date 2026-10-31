@@ -35,10 +35,10 @@ One new thing: the **proof row**. The book's example block (Given, When, Then) h
 | `templates/proofs.md` | the slice file this skill writes |
 | `templates/proof-review.md` | the reviewer's file |
 | `templates/book-proofs.md` | the shape of `<book>/proofs.md`; `lock.py` makes the page from it |
-| `scripts/check.py` | checks P01 to P17 (blocking) and R01 to R05 (report) |
+| `scripts/check.py` | checks P01 to P19 (blocking) and R01 to R05 (report) |
 | `scripts/lock.py` | locks the proofs, writes the book rows, lets write-back change a proof with a reason |
 | `scripts/common.py` | reads the slice files; loads write-prd's reader and prove's hash |
-| `scripts/test_check.py` | a small fixture, 11 planted faults before the lock, 10 lock tests and 1 book test; must pass |
+| `scripts/test_check.py` | a small fixture, planted faults before the lock (each must also make the lock refuse), the right form of each P18 and P19 fault, lock tests and 1 book test; must pass |
 | `scripts/fixtures/` | a made-up courses app: a 4-thing book and one slice |
 | `scripts/fixtures/` | a made-up courses book and one slice (`slice.lesson-delete-safe`) that the tests use |
 
@@ -151,6 +151,8 @@ python3 <plugin>/skills/write-proofs/scripts/lock.py <slice> --book <book> --by 
 | P15 | yes | book: yes only when every row is in the book, and after-write-back only for rows not in the book (runs with `--before-review` and `--before-lock` too); after the lock, each book: yes proof has a book row whose source names the lock hash |
 | P16 | yes | the writer is not the reviewer, and is not named in `tasks.md` or `nebula-brief.md` |
 | P17 | yes | a proof of a write rule (an action whose verb is create, update, delete, archive, restore, move, copy or merge, or domain with `writes_fields`) is tagged `read-back` and has a `screen:` part; a `refusal` proof is not a write |
+| P18 | yes | a `screen:` part that says a value does not move, holds one size or settles once names `every <n> ms for <m> ms` (at least 3 readings) and judges every reading (`every reading is the same`, min and max, or distinct values); prove's P05 then needs that many readings and refuses a pass whose readings differ |
+| P19 | yes | a count in expected is of records the setup names, or is a query read at run time (never a number copied from data others write); a claim against an earlier figure ("faster", "30% less", "than before") says both arms are read alternating in one window, with the spread |
 | R01 | no | counts by covers and oracle |
 | R02 | no | added or changed rules with no proof that fails on today's code |
 | R03 | no | proofs checked only through an api reply |
@@ -186,6 +188,7 @@ Also give the person: the waiting proofs and the question each waits on, first.
 
 - The proof writer never reads the build plan, the brief to UnifyApps Headless, or the code diff.
 - An expected result comes from the book and the decisions, never from what today's code does.
+- A number in expected is read from what the setup made, or from a query at run time. Never copy a number from data others write.
 - Make links in a setup the way a user makes them. Write rows straight to the store only for old data, and say so.
 - Plain English. Short sentences. Exact names, numbers and words. No `|` inside a cell.
 

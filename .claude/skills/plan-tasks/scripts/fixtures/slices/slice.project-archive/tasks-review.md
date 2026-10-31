@@ -6,6 +6,7 @@ reviewed_by: size-checker-1
 verdict: pass
 task_count: 3
 range: 3 to 4
+cost: 1 reader run, 41000 tokens, 14 minutes
 judged: 4ef66251e61eebf2924eab2ed70f9d84eed744c9d12b22b28e1d7e29f59080e7
 ---
 
