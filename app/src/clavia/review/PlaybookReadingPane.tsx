@@ -9,6 +9,8 @@ import {
 } from '@/data'
 import { useState } from 'react'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import { NoteCountMark } from './ClauseNotes'
+import type { ClauseNotes } from './noteAudience'
 
 export type ApplyMode = 'tracked' | 'clean' | 'comment'
 
@@ -27,6 +29,7 @@ export default function PlaybookReadingPane({
   playbookKey,
   busy,
   canDecide,
+  notes,
   onApply,
   onGrade,
 }: {
@@ -36,6 +39,8 @@ export default function PlaybookReadingPane({
   busy: boolean
   /** false when no member is marked as the signed-in person — the automation needs one */
   canDecide: boolean
+  /** the notes on each clause, for the count on its row */
+  notes: ClauseNotes
   onApply: (clause: ReviewClauseRow, mode: ApplyMode) => void
   onGrade: (clause: ReviewClauseRow, status: Exclude<ClauseStatus, 'unscored'>) => void
 }) {
@@ -51,6 +56,10 @@ export default function PlaybookReadingPane({
           <div key={c.clause_key} className="rounded-lg border border-[var(--cv-line)] p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h4 className="text-sm font-medium text-[var(--cv-text)]">{c.topic || c.heading}</h4>
+              {/* How many notes sit on this clause, gold when one of them is for the other
+                  side — the one thing worth seeing from the list without opening it. */}
+              <NoteCountMark notes={notes[c.clause_key] ?? []} />
+              <span className="flex-1" />
               {playbookKey && (
                 <button
                   type="button"
