@@ -42,7 +42,7 @@ export default function PlaybookCreateScreen() {
           noModel
           className="pb-create-ask"
           ariaLabel="Describe the playbook"
-          placeholder="Describe what the playbook should cover, or add relevant files"
+          placeholder="Upload sample contracts and define what kind of playbook you want"
           copilot={{ agentId: CLAVIA_AGENT_ID }}
           onSend={(text, extra) => start(text, extra)}
         />

@@ -56,3 +56,10 @@ Then, with a screenshot of the enterprise chat's page: "add description too same
 also match the title create new playbook same as image". So the heading reads "Create a new
 *Playbook*" with the line "Define playbooks with baselines, fallbacks, and negotiation guidelines
 for contract reviews" under it.
+
+And: "also match the complete UI of title description and copilot input same as chargepoint".
+So the page takes the enterprise chat's sizes, read off its computed styles: glyph 70px, heading
+Spectral 36/44, line Spectral 17/20, a 640px box with radius 24 and a soft shadow, Geist 15/24
+text, the placeholder "Upload sample contracts and define what kind of playbook you want", a round
++ and a round dark send that shows only once there is something to send. Its Dictate (mic) button
+is not added: it is not among the four options asked for.
