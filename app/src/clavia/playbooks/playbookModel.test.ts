@@ -62,7 +62,8 @@ describe("a version's title and when it was taken, as the version menu shows the
   it('is titled by its own name, else the name its snapshot was taken under', () => {
     expect(toVersion({ ...base, name: 'Tighter caps' }, 'A', userName).name).toBe('Tighter caps')
     expect(toVersion({ ...base, snapshot: JSON.stringify({ name: 'Old name', clauses: [] }) }, 'A', userName).name).toBe('Old name')
-    expect(toVersion(base, 'A', userName).name).toBe('A')
+    expect(toVersion(base, 'A', userName).name).toBe('v2')
+    expect(toVersion({ ...base, snapshot: '{not json' }, 'A', userName).name).toBe('v2')
   })
 
   it('cannot be opened when its snapshot cannot be read', () => {

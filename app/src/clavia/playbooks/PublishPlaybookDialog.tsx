@@ -173,8 +173,6 @@ export default function PublishPlaybookDialog({
   const defaultName = defaultLinkName(pb.name, pb.id)
   const [view, setView] = useState<View>('main')
   const [name, setName] = useState(() => link ?? defaultName)
-  // the offered name counts as free; it is checked from the first edit on
-  const [nameDirty, setNameDirty] = useState(false)
   // the line under the field: shown after an edit, hidden on leaving the main view
   const [showStatus, setShowStatus] = useState(false)
   const [audience, setAudience] = useState<Audience>(storedAudience ?? 'restricted')
@@ -195,13 +193,14 @@ export default function PublishPlaybookDialog({
   const settledName = linkCandidate(settled)
   const { playbook: holder, loading: lookingUp, reread: rereadHolders } = usePlaybookByUniqueName(linkSet ? undefined : settledName || undefined)
   const { reread } = usePlaybook(pb.id)
-  const checked = nameDirty && !!settledName
+  // the offered name is looked up too: it is free only when no other playbook holds it
+  const checked = !!settledName
   const status: LinkStatus = (() => {
     const s = linkStatusOf({
       name,
       settled,
       checking: checked && lookingUp,
-      available: !nameDirty ? true : !checked || lookingUp ? undefined : !holder || holder.playbook_key === pb.id,
+      available: !checked || lookingUp ? undefined : !holder || holder.playbook_key === pb.id,
     })
     return s !== 'empty' && lost !== null && lost === linkCandidate(name) ? 'taken' : s
   })()
@@ -218,7 +217,6 @@ export default function PublishPlaybookDialog({
     const committed = linkCandidate(raw) || defaultName
     if (committed !== raw) {
       setName(committed)
-      setNameDirty(true)
       setShowStatus(true)
     }
     return committed
@@ -296,7 +294,14 @@ export default function PublishPlaybookDialog({
   }
 
   return (
-    <ClaviaDialog label={TITLE} className="sh-card sh-card-pub pbp" onClose={onClose} busy={busy}>
+    <ClaviaDialog
+      label={TITLE}
+      className="sh-card sh-card-pub pbp"
+      onClose={onClose}
+      busy={busy}
+      // Escape steps back a panel, as Back does; only on the main view does it close
+      onEscape={(close) => (view === 'restricted' ? setView('whoCanView') : view === 'whoCanView' ? setView('main') : close())}
+    >
       {(close) => {
         if (view === 'whoCanView') {
           return (
@@ -376,7 +381,6 @@ export default function PublishPlaybookDialog({
                   status={!(linkSet || busy) && showStatus ? status : undefined}
                   onChange={(typed) => {
                     setName(normalizeLinkInput(typed))
-                    setNameDirty(true)
                     setShowStatus(true)
                   }}
                   onCommit={() => commitName(name)}
@@ -517,7 +521,7 @@ function UrlField({
     if (await copyPlaybookLink(copyName, () => {})) setCopied(true)
     else toast(CLIPBOARD_FAILED)
   }
-  const bad = status === 'empty' || status === 'taken'
+  const bad = status === 'empty' || status === 'short' || status === 'taken'
   return (
     <div className="pbp-url-wrap">
       <div className="pbp-box pbp-url">

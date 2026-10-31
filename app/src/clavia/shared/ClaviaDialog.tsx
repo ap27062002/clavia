@@ -14,6 +14,7 @@ export default function ClaviaDialog({
   children,
   role = 'dialog',
   busy = false,
+  onEscape,
 }: {
   label: string
   className: string
@@ -23,6 +24,8 @@ export default function ClaviaDialog({
   role?: 'dialog' | 'alertdialog'
   /** while true, Escape and a click outside do not close it (a write is running) */
   busy?: boolean
+  /** what Escape does instead of closing — a panel stepping back to the one before, say */
+  onEscape?: (close: () => void) => void
 }) {
   const [closing, setClosing] = useState(false)
   const id = useId()
@@ -37,7 +40,8 @@ export default function ClaviaDialog({
       // while a menu opened from the dialog is up, Escape is the menu's; the dialog waits for the next one
       if (document.querySelector(`[data-own-escape="${CSS.escape(id)}"]`)) return
       e.stopPropagation()
-      close()
+      if (onEscape) onEscape(close)
+      else close()
     }
     addEventListener('keydown', key, true)
     return () => removeEventListener('keydown', key, true)

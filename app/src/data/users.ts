@@ -145,16 +145,21 @@ export function useUserSearch(query: string, enabled = true) {
         }),
       })
       if (!response.ok) throw new Error('Could not search for people.')
-      return usersOf(await response.json())
+      const answer = await response.json()
+      // the page is judged by the rows the platform sent, not by the people kept from them:
+      // a system user dropped by `usersOf` must not make a full page read as the last
+      const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+      const sent = Array.isArray(objects) ? objects.length : objects && typeof objects === 'object' ? Object.keys(objects).length : 0
+      return { users: usersOf(answer), sent }
     },
     // a full page may have more behind it; a short one is the end
-    getNextPageParam: (last, pages) => (last.length < USER_SEARCH_PAGE ? undefined : pages.length * USER_SEARCH_PAGE),
+    getNextPageParam: (last, pages) => (last.sent < USER_SEARCH_PAGE ? undefined : pages.length * USER_SEARCH_PAGE),
     enabled,
     staleTime: 60_000,
   })
   const users = useMemo(() => {
     const seen = new Set<string>()
-    return (data?.pages ?? []).flat().filter((u) => !seen.has(u.id) && !!seen.add(u.id))
+    return (data?.pages ?? []).flatMap((p) => p.users).filter((u) => !seen.has(u.id) && !!seen.add(u.id))
   }, [data])
   return {
     users,

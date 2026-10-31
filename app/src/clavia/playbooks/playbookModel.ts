@@ -198,12 +198,15 @@ export function toVersion(
   // the version's author is the user whose run wrote the row; the stored label is only
   // for rows written from outside the app, whose author this app cannot look up
   const by = userName(row.ownerUserId) || row.by_label?.trim() || UNKNOWN_USER
-  const snap = parseSnapshot(row, playbookName)
+  // read with no fallback name, so a snapshot's own title is told apart from today's name
+  const own = parseSnapshot(row, '')
+  const snap = own.name ? own : { ...own, name: playbookName }
   return {
     number: row.number,
     // the version's own title, as the enterprise chat's version menu names a row: the stored
-    // name, else the title its snapshot was taken under (the playbook's name as a last resort)
-    name: text(row.name) || snap.name,
+    // name, else the title its snapshot was taken under, else its number — never today's
+    // name, which would title every such version alike
+    name: text(row.name) || own.name || `v${row.number}`,
     when: row.created_at ? whenOf(row.created_at) : '',
     // the comparable instant, beside `when`'s wording: `hasUnpublishedChanges`
     // cannot read "Today, 16:40"

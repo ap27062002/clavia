@@ -5813,7 +5813,7 @@ body[data-bare] .br-pane { display: none; }
 .pbp-status { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 500; color: var(--text-faint); }
 .pbp-status svg { flex: none; width: 14px; height: 14px; }
 .pbp-status[data-tone="available"] { color: #1a7f4b; }
-.pbp-status[data-tone="taken"], .pbp-status[data-tone="empty"] { color: #c0392b; }
+.pbp-status[data-tone="taken"], .pbp-status[data-tone="empty"], .pbp-status[data-tone="short"] { color: #c0392b; }
 
 .pbp-scopes { display: flex; flex-direction: column; gap: 12px; }
 .pbp-scope { gap: 16px; padding: 10px 16px 10px 12px; min-height: 56px; }

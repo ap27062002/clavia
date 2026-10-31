@@ -116,7 +116,11 @@ describe('the link status', () => {
   it('is empty when nothing can be committed, and a dash at the end is never an error', () => {
     expect(at('', '', false, true)).toBe('empty')
     expect(at('-', '-', false, true)).toBe('empty')
-    expect(at('my-', 'my', false, true)).toBe('available')
+    expect(at('my-nda-', 'my-nda', false, true)).toBe('available')
+  })
+  it('is short under three characters, as a link name always had to be', () => {
+    expect(at('ab', 'ab', false, true)).toBe('short')
+    expect(at('abc', 'abc', false, true)).toBe('available')
   })
 })
 

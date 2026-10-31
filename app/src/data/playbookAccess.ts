@@ -78,6 +78,8 @@ export function ownerTab(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | und
 
 /** The longest link name, as the enterprise chat allows it. */
 export const LINK_NAME_MAX = 40
+/** The shortest link name, as it always was here (the old isLinkName). */
+export const LINK_NAME_MIN = 3
 const SUFFIX = 6
 const SEP = '-'
 
@@ -110,17 +112,19 @@ export function defaultLinkName(title: string, playbookKey: string): string {
   const key = linkCandidate(normalizeLinkInput(playbookKey))
   const slug = linkCandidate(normalizeLinkInput(title))
   if (slug && key.length <= LINK_NAME_MAX && key.startsWith(slug)) return key
-  const tail = normalizeLinkInput(playbookKey.slice(-SUFFIX))
+  // committed form: a key ending in '_' or '-' must not leave a dash at the end of the link
+  const tail = linkCandidate(normalizeLinkInput(playbookKey.slice(-SUFFIX)))
   const head = linkCandidate(normalizeLinkInput(title).slice(0, LINK_NAME_MAX - tail.length - SEP.length))
   return head ? `${head}${SEP}${tail}` : tail
 }
 
 /** Where a link name stands while it is typed: the line under the field says it. */
-export type LinkStatus = 'empty' | 'checking' | 'taken' | 'available'
+export type LinkStatus = 'empty' | 'short' | 'checking' | 'taken' | 'available'
 
 /** The line under the link field, and the reason on a Publish it holds back. */
 export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
   empty: 'Enter a name for the link',
+  short: `Use at least ${LINK_NAME_MIN} characters`,
   checking: 'Checking availability…',
   taken: 'This URL is already taken. Try another slug',
   available: 'This URL is available',
@@ -133,6 +137,7 @@ export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
 export function linkStatusOf(args: { name: string; settled: string; checking: boolean; available?: boolean }): LinkStatus {
   const candidate = linkCandidate(args.name)
   if (!candidate) return 'empty'
+  if (candidate.length < LINK_NAME_MIN) return 'short'
   if (linkCandidate(args.settled) !== candidate || args.checking) return 'checking'
   if (args.available === false) return 'taken'
   if (args.available === true) return 'available'
@@ -192,10 +197,13 @@ export const detailsUrl = (uniqueName: string) => `${location.origin}${detailsPa
 export const LINK_COPIED = 'Link copied.'
 export const CLIPBOARD_FAILED = 'Could not reach the clipboard.'
 
-/** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
-export async function copyPlaybookLink(uniqueName: string, say: (words: string) => void): Promise<boolean> {
+/** A playbook's own page, by its key: where a row of it opens before it has a link. */
+export const playbookPageUrl = (playbookKey: string) => `${location.origin}/playbooks/${encodeURIComponent(playbookKey)}`
+
+/** A url on the clipboard, and what happened. */
+async function copyUrl(url: string, say: (words: string) => void): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(detailsUrl(uniqueName))
+    await navigator.clipboard.writeText(url)
     say(LINK_COPIED)
     return true
   } catch {
@@ -203,3 +211,9 @@ export async function copyPlaybookLink(uniqueName: string, say: (words: string) 
     return false
   }
 }
+
+/** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
+export const copyPlaybookLink = (uniqueName: string, say: (words: string) => void) => copyUrl(detailsUrl(uniqueName), say)
+
+/** Copy link before the first publish: the playbook's own page (the enterprise chat copies its preview). */
+export const copyPlaybookPageLink = (playbookKey: string, say: (words: string) => void) => copyUrl(playbookPageUrl(playbookKey), say)

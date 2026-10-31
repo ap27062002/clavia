@@ -32,7 +32,6 @@ const PLACEHOLDER = 'Untitled playbook'
 
 // the enterprise chat's words (blocks.json CopilotCanvas.RenameArtifact, .Versions)
 export const RENAME_FAILED = "Couldn't rename this artifact. Try again."
-export const RENAME_OLDER_PLAYBOOK = 'A new version of this playbook just arrived. Open the latest version to rename it.'
 export const OPEN_VERSION_FAILED = "Couldn't open this version"
 
 /**
@@ -226,8 +225,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     clearSaveError()
     toast(RENAME_FAILED, { action: { label: 'Retry', onClick: () => void saveRename() } })
   }
+  // only the newest is renamed: the name field is drawn for it alone
   const rename = (v: string) => {
-    if (!latest) return void toast(RENAME_OLDER_PLAYBOOK)
     change((p) => void (p.name = v))
     void saveRename()
   }
@@ -299,9 +298,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     doClose()
   }
 
-  // Clone copies the version on screen, for anyone (the enterprise chat's getCloneVersion).
+  // Clone copies the version on screen for the owner (the enterprise chat's getCloneVersion).
   // The owner's newest is the playbook itself, which the duplicate automation copies from the
-  // stored clause rows, so what is still only in the editor is written first.
+  // stored clause rows, so what is still only in the editor is written first. Anyone else
+  // copies the published version, whichever one they are reading: the duplicate automation
+  // refuses them any other (lb-playbook-duplicate, "only the owner … an older version").
   const onClone = async () => {
     if (latest) {
       try {
@@ -310,7 +311,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
       }
     }
-    await clone({ playbookKey: pb.id, name: pb.name, fromVersion: latest ? undefined : versions[current]?.number })
+    const fromVersion = latest ? undefined : owner ? versions[current]?.number : (row?.published_version ?? undefined)
+    await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
   }
 
   const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }

@@ -135,6 +135,8 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const inflightRef = useRef(0)
   const runningRef = useRef(false)
   const againRef = useRef(false)
+  // the save that is running, for a flush that arrives during it to wait on
+  const runRef = useRef<Promise<void> | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const keyRef = useRef<string | undefined>(undefined)
   const seededRef = useRef('')
@@ -258,35 +260,42 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
       timerRef.current = null
     }
     if (!dirtyRef.current) return
+    // a save already running takes this change on its next pass (againRef); waiting for that
+    // run, not returning at once, is what lets a caller read the outcome (saveNow, the chat turn)
     if (runningRef.current) {
       againRef.current = true
-      return
+      return runRef.current ?? undefined
     }
     runningRef.current = true
     inflightRef.current += 1
     setSaving(true)
-    try {
-      do {
-        againRef.current = false
-        dirtyRef.current = false
-        await persistOnce()
-      } while (againRef.current)
-      noteSaveError(null)
-      // what moved under the draft while it was dirty now shows, merged with what was saved
-      if (movedRef.current && !dirtyRef.current) {
-        movedRef.current = false
-        seededRef.current = ''
-        refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+    const run = (async () => {
+      try {
+        do {
+          againRef.current = false
+          dirtyRef.current = false
+          await persistOnce()
+        } while (againRef.current)
+        noteSaveError(null)
+        // what moved under the draft while it was dirty now shows, merged with what was saved
+        if (movedRef.current && !dirtyRef.current) {
+          movedRef.current = false
+          seededRef.current = ''
+          refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+        }
+      } catch (failure) {
+        // the draft stays dirty, so the next edit tries again
+        dirtyRef.current = true
+        noteSaveError(failureMessage(failure, 'This change could not be saved.'))
+      } finally {
+        runningRef.current = false
+        runRef.current = null
+        inflightRef.current -= 1
+        setSaving(false)
       }
-    } catch (failure) {
-      // the draft stays dirty, so the next edit tries again
-      dirtyRef.current = true
-      noteSaveError(failureMessage(failure, 'This change could not be saved.'))
-    } finally {
-      runningRef.current = false
-      inflightRef.current -= 1
-      setSaving(false)
-    }
+    })()
+    runRef.current = run
+    return run
   }, [persistOnce, noteSaveError, refresh])
 
   const flushRef = useRef(flush)

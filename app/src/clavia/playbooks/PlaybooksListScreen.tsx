@@ -21,13 +21,14 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import {
-  CLIPBOARD_FAILED,
-  LINK_COPIED,
   canEdit,
   canSee,
   copyPlaybookLink,
+  copyPlaybookPageLink,
   sharingOf,
   useAllPlaybooks,
+  ENTITY,
+  failureMessage,
   useArchivePlaybook,
   usePlaybookClauseCounts,
   useRefresh,
@@ -198,17 +199,30 @@ export default function PlaybooksListScreen() {
     })
   // Copy link is always offered, as there: a published playbook's link page, and before that
   // the playbook's own page — where a row of it opens (the enterprise chat copies its preview)
-  const copyLink = (row: Row) => {
-    if (row.unique_name) return void copyPlaybookLink(row.unique_name, toast)
-    navigator.clipboard
-      .writeText(`${location.origin}/playbooks/${encodeURIComponent(row.playbook_key)}`)
-      .then(() => toast(LINK_COPIED), () => toast(CLIPBOARD_FAILED))
-  }
+  const copyLink = (row: Row) =>
+    void (row.unique_name ? copyPlaybookLink(row.unique_name, toast) : copyPlaybookPageLink(row.playbook_key, toast))
   // a row opens as the enterprise chat's does: your own in its chat, anyone else's on its page
   const openRow = (row: Row) =>
     canEdit(row, me.userId)
       ? navigate(`/playbooks/${row.playbook_key}`, { state: { then: 'edit' } })
       : navigate(`/playbooks/${row.playbook_key}`)
+
+  // An archived playbook's only way back to drafts (the parity pass dropped Archive from this
+  // menu, since Delete archives; nothing else offers the way back)
+  const [restoring, setRestoring] = useState(false)
+  const restoreToDrafts = async (row: Row) => {
+    if (restoring) return
+    setRestoring(true)
+    try {
+      await archive({ playbookKey: row.playbook_key, action: 'unarchive' })
+      refresh(ENTITY.playbook)
+      toast('Back in drafts.')
+    } catch (failure) {
+      toast(failureMessage(failure, 'This playbook could not be changed.'))
+    } finally {
+      setRestoring(false)
+    }
+  }
 
   const confirmDelete = useConfirmDeletePlaybook()
   const onDelete = (row: Row) =>
@@ -311,6 +325,9 @@ export default function PlaybooksListScreen() {
           { label: 'Edit with chat', icon: 'rename', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`, { state: { then: 'edit' } }) },
           link,
           cloneItem,
+          ...(row.status === 'archived'
+            ? [{ label: 'Restore to drafts', icon: 'retry' as const, onSelect: (r: Row) => void restoreToDrafts(r) }]
+            : []),
           { label: 'Delete', icon: 'trash', onSelect: (r) => confirmDelete.ask(r.name, () => onDelete(r)), danger: true, separator: true },
         ]
       }}
