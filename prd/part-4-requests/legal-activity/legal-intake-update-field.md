@@ -495,7 +495,13 @@ whether the item chosen would send the request back and asks first when it would
 goes on. The run itself still allows a backwards move without comment, because it holds no order for
 its statuses; that is the right division, since a warning is something a person sees and an
 automation called from the agent has nobody to warn. What the menu asks about is a move to New from
-any other status, and In progress from a rung past drafting.
+any other status, whatever the stage, and otherwise a status whose rung on **this request's own
+ladder** stands behind the rung it is on: Out for signature is rung 3 of the drafting ladder and
+rung 1 of the signing one, so the same move is a different question on each. Waiting and Cancelled
+stand for no rung and are never a move back, nor is the finished status, which is the last rung, nor
+a status whose stage this request's ladder has not got — Drafting or Negotiation on an advice ask.
+While the menu showed four words over the store's seven it could ask only one of these questions, In
+progress against rung 1, so a move from Out for signature back to Negotiation went unasked.
 
 #### legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status · A side waited on may only be stored on a request that is Waiting
 **If** a side to be waited on is named for a request that is not held up, and the same call does not hold it up either, **then the system shall** turn the call away and write nothing down, so that no request ever carries the name of somebody it is waiting for while nobody has so much as picked it up.
@@ -783,7 +789,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "set('followers', f); act('changed who follows this', 'field')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "the followers changed under you since the page was read"
-  - fe:data/intakeRecords.ts:821 "which nothing on screen writes any more."
+  - fe:data/intakeRecords.ts:835 "which nothing on screen writes any more."
 ```
 
 **The run still takes the field, and nothing in the app sends it.** Until LB-90 (PR #120) the Follow
@@ -821,7 +827,7 @@ sources:
 The handle it wrote was the signed-in person's own platform user handle, from the session, read
 through the same accessor the Following view used. That accessor, `followerId`, is still the
 signed-in person's platform user id, and the "mine" and Following views both compare against it
-(`fe:data/intakeRecords.ts:807 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
+(`fe:data/intakeRecords.ts:821 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
 
 ## 3. Examples
 

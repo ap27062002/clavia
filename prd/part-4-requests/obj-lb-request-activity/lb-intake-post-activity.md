@@ -523,7 +523,7 @@ sources:
 **Why this is removed: there is no order number on the new layer to collide.** `legal_activity` has
 no `seq` field at all. The row the screens read ends without one: the adapter gives a row its
 platform id as its key and composes nothing
-(`fe:data/intakeRecords.ts:1340 "activity_key: row.id"`). That the allocation itself is gone is not an
+(`fe:data/intakeRecords.ts:1336 "activity_key: row.id"`). That the allocation itself is gone is not an
 absence anyone has to infer — the automations that did it say so in their own deployment notes, in one
 sentence each, when they moved to `legal_activity`: the quote cited above on `LB | review.start`, and
 the same words on `LB | review.decide_clause`
