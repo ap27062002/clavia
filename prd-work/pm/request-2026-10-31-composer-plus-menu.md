@@ -38,3 +38,16 @@ Create items that add a chip and send nothing.
 So the menu holds Add photos & files, Upload folder, Add from SharePoint and Deep Research;
 Create Image, Skills, Connectors and Enhance prompt are not offered. And: "also open the
 popover at top" — it opens above +, as the enterprise chat's does.
+
+## SharePoint and the sent message (same day)
+
+"yes, go ahead with SharePoint and fix the attachment display", then "Match the exact behavior
+same as chargepoint". So Add from SharePoint follows the enterprise chat's useConnection,
+SharePointMenuItem and SharePointPickerModal: hidden without the connection-auth automation,
+"Connect SharePoint" without the person's own connection, greyed "SharePoint connection is
+misconfigured" for a domain that is not a SharePoint tenant, otherwise Microsoft's picker on that
+tenant. A sent message shows the files it carried above its bubble.
+
+On the look, with screenshots of both: "why this UI different from chargepoiut UI" and "still the
+Ui different after adding attachment". So the 15-day warning is a grey tab behind the box's top
+edge, an image is a bare tile with × on its corner, and a file is a compact card.

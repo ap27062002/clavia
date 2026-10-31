@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  isImageSent,
+  sentFilesOf,
   MAX_FILES,
   checkFiles,
   defaultToolsOf,
@@ -81,5 +83,29 @@ describe('which tools the menu offers', () => {
     expect(toolsOffered(undefined)).toEqual([])
     expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['deepResearch'])
     expect(toolsOffered({ deepResearch: false })).toEqual([])
+  })
+})
+
+describe('sentFilesOf', () => {
+  it('reads the files off a message’s Media blocks', () => {
+    expect(
+      sentFilesOf({
+        message: [
+          { blockType: 'Typography', data: { text: 'hi' } },
+          { blockType: 'Media', data: [{ name: 'a.png', url: 'https://u/a', mimeType: 'image/png', fileType: 'png' }, { name: 'b.pdf' }, { nope: 1 }] },
+        ],
+      }),
+    ).toEqual([{ name: 'a.png', url: 'https://u/a', mimeType: 'image/png', fileType: 'png' }, { name: 'b.pdf' }])
+    expect(sentFilesOf(undefined)).toEqual([])
+  })
+  it('prefers the attachments create-case stored on the message', () => {
+    expect(
+      sentFilesOf({ attachments: [{ name: 'n.txt', url: '/api/file/download/x', fileType: 'txt', mimeType: 'text/plain', size: '49' }], message: [] }),
+    ).toEqual([{ name: 'n.txt', url: '/api/file/download/x', fileType: 'txt', mimeType: 'text/plain' }])
+  })
+  it('tells an image from a file', () => {
+    expect(isImageSent({ name: 'x', mimeType: 'image/png' })).toBe(true)
+    expect(isImageSent({ name: 'shot.JPG' })).toBe(true)
+    expect(isImageSent({ name: 'nda.pdf' })).toBe(false)
   })
 })

@@ -2,7 +2,8 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
-import type { ComposerExtra } from '@/data/composerAttachments'
+import { isImageSent, type ComposerExtra } from '@/data/composerAttachments'
+import '@/clavia/chat/sent-files.css'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -188,6 +189,31 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
   )
 }
 
+/** The files a message carried, above its bubble: images as tiles, others as file cards. */
+function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
+  return (
+    <div className="msg-files">
+      {files.map((f, i) =>
+        isImageSent(f) && f.url ? (
+          <a key={i} className="msg-file is-img" href={f.url} target="_blank" rel="noreferrer" title={f.name}>
+            <img src={f.url} alt={f.name} />
+          </a>
+        ) : (
+          <a key={i} className="msg-file" href={f.url} target="_blank" rel="noreferrer" title={f.name}>
+            <span className="msg-file-ic" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z" /><path d="M14 3.5V8h4.5" /></svg>
+            </span>
+            <span className="msg-file-txt">
+              <span className="msg-file-name">{f.name}</span>
+              <span className="msg-file-sub">{(f.fileType || f.name.split('.').pop() || '').toUpperCase()}</span>
+            </span>
+          </a>
+        ),
+      )}
+    </div>
+  )
+}
+
 function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(m.text)
@@ -232,7 +258,8 @@ function UserTurn({ m, agent }: { m: UserMessage; agent?: AgentControls }) {
   return (
     <div className="msg msg-user">
       <div className="msg-col">
-        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : <div className="bubble">{m.text}</div>}
+        {m.files?.length ? <SentFiles files={m.files} /> : null}
+        {m.pairs ? <ClarificationPairs pairs={m.pairs} /> : m.text ? <div className="bubble">{m.text}</div> : null}
         <div className="msg-acts">
           <Act label="Copy" g="copy" onClick={() => copy(m.text)} />
           {agent ? (

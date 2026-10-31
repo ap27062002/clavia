@@ -20,37 +20,56 @@
 .cpa-pill:hover .sw .ic { opacity: 0; }
 .cpa-pill:hover .sw .off { opacity: 1; }
 
+/* The warning sits as a grey tab behind the box's top edge (AttachmentWarningBanner:
+   absolute, translate-y -100%, inset 16px, no bottom radius), not inside it. */
 .cpa-warn {
-  display: flex; align-items: center; gap: 8px; margin: 10px 14px 0; padding: 8px 10px;
-  border-radius: 10px; background: var(--tint); color: var(--text-soft); font-size: 12.5px; line-height: 1.4;
+  position: absolute; left: 16px; right: 16px; bottom: calc(100% - 1px); z-index: 0;
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 8px 14px;
+  border-radius: 14px 14px 0 0; background: #ECEAE6; color: var(--text); font-size: 12px; line-height: 1.45;
 }
 .cpa-warn span { flex: 1; min-width: 0; }
-.cpa-warn-x { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
-.cpa-warn-x:hover { background: var(--surface); color: var(--text); }
-.cpa-warn-x svg { width: 12px; height: 12px; }
+.cpa-warn b { font-weight: 500; }
+.cpa-warn-x { flex: none; width: 18px; height: 18px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text); cursor: pointer; }
+.cpa-warn-x svg { width: 14px; height: 14px; }
+.ask.has-warn { margin-top: 40px; }
 
-.cpa-list { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 0; scrollbar-width: thin; }
-.ask-mini .cpa-list, .ask-mini .cpa-warn { flex: 0 0 100%; order: -1; margin: 0; padding: 6px 4px 4px; }
+/* Attachments: an image is a bare 48px tile, a file a compact card; × on the corner. */
+.cpa-list { display: flex; gap: 8px; overflow-x: auto; padding: 14px 16px 0; scrollbar-width: thin; }
+.ask-mini .cpa-list { flex: 0 0 100%; order: -1; margin: 0; padding: 8px 4px 4px; }
 .cpa-item {
   position: relative; flex: none; display: flex; align-items: center; gap: 8px;
-  max-width: 220px; height: 52px; padding: 6px 30px 6px 6px;
+  max-width: 260px; height: 48px; padding: 4px 12px 4px 4px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
 }
+.cpa-item.is-img { width: 48px; padding: 0; overflow: visible; }
 .cpa-item.is-err { border-color: #E5B4AE; }
-.cpa-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
-.cpa-ic { width: 40px; height: 40px; border-radius: 8px; flex: none; display: grid; place-items: center; background: var(--tint); color: var(--text-soft); }
-.cpa-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cpa-thumb { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; }
+.cpa-ic { width: 38px; height: 38px; border-radius: 8px; flex: none; display: grid; place-items: center; background: var(--tint); color: var(--text-soft); }
+.cpa-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-right: 10px; }
 .cpa-name { font-size: 12.8px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cpa-sub { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; }
 .cpa-item.is-err .cpa-sub { color: #B4473A; }
-.cpa-item > .cpa-btn:last-child { position: absolute; top: 4px; right: 4px; }
 .cpa-btn { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
-.cpa-btn:hover { background: var(--tint); color: var(--text); }
-.cpa-btn svg { width: 13px; height: 13px; }
-.cpa-item > .cpa-spin { margin-left: auto; }
+.cpa-btn svg { width: 12px; height: 12px; }
+.cpa-x {
+  position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%;
+  background: #ECEAE6; color: var(--text); box-shadow: 0 0 0 2px var(--surface);
+}
+.cpa-x:hover { background: #E0DDD8; }
+.cpa-retry { margin-left: -6px; }
+.is-img .cpa-retry { position: absolute; inset: 0; margin: auto; background: rgba(255,255,255,.85); }
 .cpa-spin {
   width: 16px; height: 16px; flex: none; border-radius: 50%;
   border: 2px solid var(--line); border-top-color: var(--text-soft);
   animation: cpa-spin .8s linear infinite;
 }
+.is-img .cpa-spin { position: absolute; inset: 0; margin: auto; background: rgba(255,255,255,.7); }
 @keyframes cpa-spin { to { transform: rotate(360deg); } }
+
+/* Add from SharePoint: the row's spinner, and the picker modal (Modal lg-docs, 680 high). */
+.plusmenu.cpa-menu .sp-row-spin { width: 12px; height: 12px; margin-left: auto; }
+.sp-scrim { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(20,20,19,.4); }
+.sp-modal { position: relative; width: min(1080px, calc(100vw - 48px)); height: min(680px, calc(100vh - 48px)); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 60px -20px rgba(20,20,19,.35); }
+.sp-frame { width: 100%; height: 100%; border: 0; display: block; }
+.sp-loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--text-soft); font-size: 13px; }
+.sp-loader .cpa-spin { width: 24px; height: 24px; }

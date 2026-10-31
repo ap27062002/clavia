@@ -15,6 +15,9 @@ import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
 import { useComposerAttachments } from '@/clavia/chat/useComposerAttachments'
+import { useSharePoint } from '@/clavia/chat/useSharePoint'
+import { SharePointPicker } from '@/clavia/chat/SharePointPicker'
+import { SHAREPOINT_TEXT } from '@/data/sharePoint'
 import {
   ACCEPT,
   ATTACHMENT_WARNING,
@@ -47,6 +50,16 @@ const PI = {
   telescope: '<path d="M4.5 13.5l12-6.5 1.8 3.4-12 6.5z"/><path d="M16.5 7l2.2-1.2 1.8 3.4-2.2 1.2"/><path d="M10.5 13.8L8 20.5M11.5 13.3l2.5 7.2"/>',
 } as const
 const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
+
+/** Microsoft's four squares, as the enterprise chat's SvgMicrosoft. */
+const MsLogo = () => (
+  <svg className="ic ms" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2" y="2" width="9.5" height="9.5" fill="#F25022" />
+    <rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00" />
+    <rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF" />
+    <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900" />
+  </svg>
+)
 type IconKey = keyof typeof PI
 
 const Ic = ({ k, on }: { k: IconKey; on?: boolean }) => (
@@ -192,6 +205,8 @@ export default function Composer({
   const offered = toolsOffered(useAgentStandardTools(copilot?.agentId))
   const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
   const [warned, setWarned] = useState(false)
+  const sp = useSharePoint(cp && plusOpen)
+  const [spOpen, setSpOpen] = useState(false)
   const fileIn = useRef<HTMLInputElement>(null)
   const folderIn = useRef<HTMLInputElement>(null)
 
@@ -447,7 +462,7 @@ export default function Composer({
   const appCount = apps.filter((a) => a.on).length
 
   return (
-    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       <div className="modebar" hidden={!sorted.length}>
         {sorted.map((p) => (
           <span key={`${p.kind}:${p.label}`} className="modechip" title={`Remove ${p.label}`} onClick={() => removePill(p)}>
@@ -461,7 +476,11 @@ export default function Composer({
       </div>
       {cp && files.files.length > 0 && !warned && (
         <div className="cpa-warn" role="note">
-          <span>{ATTACHMENT_WARNING}</span>
+          <span>
+            {ATTACHMENT_WARNING.split('15 days')[0]}
+            <b>15 days</b>
+            {ATTACHMENT_WARNING.split('15 days')[1]}
+          </span>
           <button type="button" className="cpa-warn-x" aria-label="Dismiss" onClick={() => setWarned(true)}>
             <Off />
           </button>
@@ -471,28 +490,30 @@ export default function Composer({
         <div className="cpa-list" aria-label="Attachments">
           {files.files.map((f) => {
             const folder = files.notes[f.name]
+            const image = !!f.previewUrl && f.type.startsWith('image/')
+            const sub = f.status === 'uploading' ? `Uploading… ${Math.round(f.progress)}%` : f.status === 'error' ? 'Upload failed, please try again' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())
             return (
-              <span key={f.id} className={`cpa-item${f.status === 'error' ? ' is-err' : ''}`} title={folder?.skipped ?? f.error ?? f.name}>
-                {f.previewUrl && f.type.startsWith('image/') ? (
-                  <img className="cpa-thumb" src={f.previewUrl} alt="" />
+              <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={folder?.skipped ?? f.error ?? (image ? `${f.name} · ${sub}` : f.name)}>
+                {image ? (
+                  <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
                 ) : (
-                  <span className="cpa-ic">
-                    <Ic k={folder ? 'folderup' : 'doc'} />
-                  </span>
+                  <>
+                    <span className="cpa-ic">
+                      <Ic k={folder ? 'folderup' : 'doc'} />
+                    </span>
+                    <span className="cpa-txt">
+                      <span className="cpa-name">{f.name}</span>
+                      <span className="cpa-sub">{sub}</span>
+                    </span>
+                  </>
                 )}
-                <span className="cpa-txt">
-                  <span className="cpa-name">{f.name}</span>
-                  <span className="cpa-sub">
-                    {f.status === 'uploading' ? `Uploading… ${Math.round(f.progress)}%` : f.status === 'error' ? 'Upload failed, please try again' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())}
-                  </span>
-                </span>
                 {f.status === 'uploading' && <span className="cpa-spin" aria-hidden="true" />}
                 {f.status === 'error' && (
-                  <button type="button" className="cpa-btn" aria-label={`Retry ${f.name}`} onClick={() => files.retry(f.id)}>
+                  <button type="button" className="cpa-btn cpa-retry" aria-label={`Retry ${f.name}`} onClick={() => files.retry(f.id)}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5" /></svg>
                   </button>
                 )}
-                <button type="button" className="cpa-btn" aria-label={`Remove ${f.name}`} onClick={() => files.remove(f.id)}>
+                <button type="button" className="cpa-btn cpa-x" aria-label={`Remove ${f.name}`} onClick={() => files.remove(f.id)}>
                   <Off />
                 </button>
               </span>
@@ -591,6 +612,16 @@ export default function Composer({
               />
             </>
           )}
+          {cp && spOpen && sp.baseUrl && (
+            <SharePointPicker
+              baseUrl={sp.baseUrl}
+              maximumCount={files.slotsLeft}
+              attachedCount={files.files.length}
+              getAccessToken={sp.refetchToken}
+              onFiles={files.addFiles}
+              onClose={() => setSpOpen(false)}
+            />
+          )}
           <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()}>
             {cp ? (
               <>
@@ -608,6 +639,23 @@ export default function Composer({
                     folderIn.current?.click()
                   },
                 })}
+                {sp.row !== 'hidden' && (
+                  <button
+                    type="button"
+                    disabled={sp.row === 'loading' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
+                    onClick={() => {
+                      setPlusOpen(false)
+                      if (sp.row === 'connect') sp.connect()
+                      else if (sp.row === 'add') setSpOpen(true)
+                    }}
+                  >
+                    <MsLogo />
+                    <span className="lbl">
+                      <span className="nmm">{sp.row === 'connect' ? SHAREPOINT_TEXT.connect : sp.row === 'misconfigured' ? SHAREPOINT_TEXT.misconfigured : SHAREPOINT_TEXT.add}</span>
+                    </span>
+                    {sp.row === 'loading' && <span className="cpa-spin sp-row-spin" aria-hidden="true" />}
+                  </button>
+                )}
                 {offered.length > 0 && <div className="cpa-rule" />}
                 {offered.map((k) =>
                   row(TOOL_ICON[k], TOOL_LABEL[k].menu, <Tick />, {

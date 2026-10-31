@@ -203,3 +203,45 @@ export interface ComposerExtra {
   attachments?: MessageAttachment[]
   defaultTools?: NonNullable<ReturnType<typeof defaultToolsOf>>
 }
+
+// ─── on a sent message ────────────────────────────────────────────────────
+
+/** What a sent message shows of a file it carried. */
+export interface SentFile {
+  name: string
+  url?: string
+  mimeType?: string
+  fileType?: string
+}
+
+const isImageFile = (f: SentFile) =>
+  (f.mimeType ?? '').startsWith('image/') || /^(png|jpe?g|gif|webp|svg|heic|heif|tiff?)$/i.test(f.fileType ?? f.name.split('.').pop() ?? '')
+
+export const isImageSent = isImageFile
+
+const readFile = (d: unknown): SentFile | undefined => {
+  const f = d as Record<string, unknown> | null
+  if (!f || typeof f.name !== 'string') return undefined
+  return {
+    name: f.name,
+    ...(typeof f.url === 'string' ? { url: f.url } : {}),
+    ...(typeof f.mimeType === 'string' ? { mimeType: f.mimeType } : {}),
+    ...(typeof f.fileType === 'string' ? { fileType: f.fileType } : {}),
+  }
+}
+
+/**
+ * The files a person's message carried: the message's own `attachments` (what create-case
+ * stores), else its Media blocks (useGetBlockJson → generateMediaBlock,
+ * `{blockType: 'Media', data: FileType[]}`). Sent in the order they were attached.
+ */
+export function sentFilesOf(m: { attachments?: unknown; message?: unknown } | undefined): SentFile[] {
+  const own = Array.isArray(m?.attachments) ? m.attachments : []
+  const fromBlocks = Array.isArray(m?.message)
+    ? m.message.flatMap((b) => {
+        const block = b as { blockType?: unknown; data?: unknown } | null
+        return block?.blockType === 'Media' && Array.isArray(block.data) ? block.data : []
+      })
+    : []
+  return (own.length ? own : fromBlocks).map(readFile).filter((f): f is SentFile => !!f)
+}

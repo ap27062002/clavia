@@ -23,7 +23,7 @@
 // makes ours, and the chat moves onto it (/chat/pb-ses-<key>?case=…), which docks it beside
 // the conversation: the enterprise chat's canvas opening by itself on that reply. A create
 // chat reopened later goes straight to the playbook it made, never importing a second.
-import type { ComposerExtra } from '@/data/composerAttachments'
+import { sentFilesOf, type ComposerExtra } from '@/data/composerAttachments'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -122,7 +122,8 @@ export function toMessages(
       turnCost = Number((m.additional as { llmUsageDetails?: { cost?: unknown } } | undefined)?.llmUsageDetails?.cost) || 0
       const text = m.text ?? ''
       const pairs = isClarificationResponse(m) || m.isOptimistic ? parseClarificationText(text) : undefined
-      out.push({ role: 'user', text, ...(m.isOptimistic ? {} : { id: m.messageId }), ...(pairs ? { pairs } : {}) })
+      const files = sentFilesOf(m as { attachments?: unknown; message?: unknown })
+      out.push({ role: 'user', text, ...(m.isOptimistic ? {} : { id: m.messageId }), ...(pairs ? { pairs } : {}), ...(files.length ? { files } : {}) })
       steps = []
       lastFollowups = undefined
     } else if (m.isThought) {

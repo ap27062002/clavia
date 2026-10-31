@@ -4,7 +4,7 @@
 // - which of its tools the agent offers: the agent's standard-action records
 //   (e_action_ai_agent, isStandardAction) — useAgentStandardToolRecords;
 // - whether a platform automation is deployed on this tenant: Add from SharePoint shows only
-//   when CONNECTION_AUTH_MORE_DETAILS is (useConnection.ts).
+//   when the connection-auth automation is (useConnection.ts).
 import { useQuery } from '@tanstack/react-query'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
@@ -12,7 +12,7 @@ const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origi
 
 type LookupAnswer = { response?: { objects?: { properties?: Record<string, unknown> }[] } }
 
-async function lookup(body: unknown): Promise<Record<string, unknown>[]> {
+export async function lookup(body: unknown): Promise<Record<string, unknown>[]> {
   const response = await fetch(`${API_BASE}/api/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -26,7 +26,10 @@ async function lookup(body: unknown): Promise<Record<string, unknown>[]> {
 
 /** The platform automations the + menu depends on. */
 export const PLATFORM_AUTOMATION = {
-  sharePointAuth: 'CONNECTION_AUTH_MORE_DETAILS',
+  // the enterprise chat asks CONNECTION_AUTH_MORE_DETAILS for SharePoint; this tenant has
+  // only CONNECTION_AUTH_DETAILS, whose answer readAccessToken also reads, and the app's
+  // GET_CONNECTION_TOKEN data source calls that one
+  connectionAuth: 'CONNECTION_AUTH_DETAILS',
 } as const
 
 /** A platform automation deployed on this tenant, or null when there is none. */
