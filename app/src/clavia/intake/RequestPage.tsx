@@ -151,6 +151,7 @@ import {
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
+import EmailWithOutlook from './EmailWithOutlook'
 
 type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
 
@@ -1032,6 +1033,8 @@ export default function RequestPage() {
    */
   const [mentionPoint, setMentionPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
   const [ask, setAsk] = useState('')
+  // the Email with Outlook dialog (prd-work/pm/request-2026-10-31-email-with-outlook.md)
+  const [emailing, setEmailing] = useState(false)
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
     kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
@@ -2480,7 +2483,7 @@ export default function RequestPage() {
                   </span>
                   <span className="rqp-tool-t">Download</span>
                 </button>
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" title="Email with Outlook" onClick={() => toast.info('Sending from Outlook comes with the connector, in a later phase.')}>
+                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" title="Email with Outlook" onClick={() => setEmailing(true)}>
                   <img src={outlook} alt="" />
                   <span className="rqp-tool-t">Email with Outlook</span>
                 </button>
@@ -2642,6 +2645,21 @@ export default function RequestPage() {
         />
       )}
 
+      {emailing && doc && (
+        <EmailWithOutlook
+          r={r}
+          docs={docs}
+          docId={doc.id}
+          at={at}
+          from={{ name: people.me.name ?? '', email: people.me.email }}
+          cpName={cpName}
+          shortTitle={(d) => shortTitle(d, cpName)}
+          // NOT SENT. How the app reaches the person's Outlook, and whether it may, is the PM's
+          // to decide (a message to real people is a one-way door); nothing leaves the app yet.
+          onOpen={(m) => toast.info(`Outlook is not connected yet, so nothing was sent to ${m.to[0]?.name ?? 'anyone'}${m.to.length > 1 ? ` and ${m.to.length - 1} more` : ''}.`)}
+          onClose={() => setEmailing(false)}
+        />
+      )}
       {menu?.kind === 'ver' && doc && (
         <ListFrom
           anchor={menu.anchor}

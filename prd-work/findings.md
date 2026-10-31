@@ -353,3 +353,10 @@ users, Default Role may not. Every other document control, and the Word Comments
 Download, still reads `OBJ_lb_member`. The two can disagree for one person. Ask the PM whether every
 control moves to app roles.
 
+## From Email with Outlook (2026-10-31)
+
+| id | kind | what | evidence | what it blocks |
+|---|---|---|---|---|
+| f.outlook-connection-not-per-user | gap | **Nothing ties an Outlook connection to an app user.** orbit UAT has about 20 `microsoft_outlook` connections, each made by a different person, so "does this user have an active Outlook connection" has no answer today. | `list_connections` appName `microsoft_outlook`, 2026-10-31 | Open in Outlook doing anything. PM question 1 in `prd-work/pm/request-2026-10-31-email-with-outlook.md`. |
+| f.email-dialog-is-screens-only | doubt | **The Email with Outlook dialogs are built but send nothing.** Open in Outlook shows "Outlook is not connected yet, so nothing was sent". The summary and message are built from version notes, not by the agent, though the hint says "Drafted by Clavia". | `fe:clavia/intake/EmailWithOutlook.tsx` | The PM answers to questions 1–6 of the same request. |
+
