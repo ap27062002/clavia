@@ -1,9 +1,10 @@
 {
-  "status": "SUCCESS",
+  "total": 2,
+  "nextOffset": null,
   "rows": [
-    {"properties": {"identifier": "FIX-20", "title": "[slice.task-archive] archive with open comments",
-      "createdTime": 1000, "cf": {"e_fake_field_book_id": {"v": "slice.task-archive"}}}},
-    {"properties": {"identifier": "FIX-21", "title": "[slice.task-archive] tell watchers",
-      "createdTime": 2000, "cf": {"e_fake_field_book_id": {"v": "slice.task-archive"}}}}
+    {"key": "FIX-20", "title": "[slice.task-archive] archive with open comments", "status": "Awaiting Customer",
+     "createdAt": 1000, "customFields": {"Book id": "slice.task-archive"}},
+    {"key": "FIX-21", "title": "[slice.task-archive] tell watchers", "status": "Awaiting Customer",
+     "createdAt": 2000, "customFields": {"Book id": "slice.task-archive"}}
   ]
 }

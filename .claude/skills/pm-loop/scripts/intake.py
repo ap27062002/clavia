@@ -5,11 +5,10 @@ word (LINE.md rule 3).
 
     python3 intake.py --issues issues.json [--details ticket1.json ticket2.json ...] [--book <book>]
 
-`issues.json` is one `fetch_issues` read: scope "project", scopeId pm-loop's project id,
-`filters: statusKey IN [awaiting_customer]`, sorted oldest first. `--details` are
-`fetch_issue_details` reads, one per row -- `fetch_issues` rows carry no description
-(atlas-data-conventions, "Payload sizes": each full row already carries a lot; the description
-is read separately only for the rows pm-loop is about to show a question for).
+`issues.json` is one `list_issues` read: scope "project", scopeId pm-loop's project id, teamId
+the team, `filters: status IN [<atlas.statuses.awaiting-pm>]`, `fields: [customFields,
+createdAt]`, sorted by created, oldest first. A row holds the status name and custom fields by
+field name. `--details` are `fetch_issue_details` reads, one per row, for the description.
 
 `--book` (optional) also reads the book's own question pages. A rule keeps its `questions:` link
 after the question is answered, so a link alone never means the ticket waits. With `--book`,
@@ -57,11 +56,6 @@ def questions_named(text, rules, questions, as_list):
     return sorted(named)
 
 
-def row_identifier(row):
-    props = row.get("properties", row)
-    return props.get("identifier")
-
-
 def cmd_run(args):
     issues_data = common.read_json(args.issues)
     rows = issues_data.get("rows", issues_data if isinstance(issues_data, list) else [])
@@ -80,9 +74,8 @@ def cmd_run(args):
     has_question, no_question, no_book_id, nothing_owed = [], [], [], []
     carried = set()
     for row in rows:
-        props = row.get("properties", row)
-        identifier = props.get("identifier")
-        book_id = common.book_id_of_row(props)
+        identifier = row.get("key")
+        book_id = common.ticket_book_id(row)
         if not book_id:
             no_book_id.append(identifier)
             continue
@@ -90,9 +83,9 @@ def cmd_run(args):
         issue = details_by_id.get(identifier)
         entry = {
             "identifier": identifier,
-            "title": props.get("title"),
+            "title": row.get("title"),
             "book_id": book_id,
-            "created": props.get("createdTime"),
+            "created": row.get("createdAt"),
         }
         if issue is None:
             entry["note"] = "no --details read for this ticket; pass fetch_issue_details"
@@ -101,7 +94,7 @@ def cmd_run(args):
 
         text = common.tiptap_text(issue.get("description"))
         if book:
-            named = questions_named((props.get("title") or "") + "\n" + text, rules, questions, as_list)
+            named = questions_named((row.get("title") or "") + "\n" + text, rules, questions, as_list)
             carried.update(named)
             # A question the book has no block for is not answered: it counts as open.
             entry["book_questions"] = {qid: (questions.get(qid) or {}).get("status", "not in book")

@@ -33,12 +33,12 @@ book, never from the repo.
 
 | Input | From |
 |---|---|
-| the PM's tickets | Atlas, the project in `atlas.project_id`, the team in `atlas.team_id`; `fetch_issues` filtered to `statusKey IN [awaiting_customer]`, sorted oldest first |
+| the PM's tickets | Atlas, the project in `atlas.project_id`, the team in `atlas.team_id`; `list_issues` on the project (with `teamId`) filtered to `status IN [<atlas.statuses.awaiting-pm>]`, with `fields: [customFields, createdAt]`, sorted by created, oldest first. A row holds the status name and custom fields by field name |
 | each ticket's own text | `fetch_issue_details` -- the ticket's own description already carries its plain question, lettered options, and "(book's answer)" on the book's own pick (written there by `sync_atlas.py plan`, see "Known gap this skill fixes" below) |
 | the book's decisions | `<book>/decisions/dec.<date>.<slug>.md` -- whether a one-way door is already decided, and by whom |
 | the gap list | `<work>/gaps/gaps.json` (`scan-gaps`'s own file; read through `fix-group`'s own `common.py`, never copied) |
 | a slice's own work | `<work>/slices/<slice-id>/proofs.md`, `proof-results.md`, `review.md` |
-| the custom fields | The ids in `atlas.fields.*` (book_id, severity, area) and `atlas.statuses.*` (awaiting-pm, dev-todo, design-todo, done). A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule `fix-group`'s own ids follow |
+| the custom fields | The names in `atlas.fields.*` (book_id, dev_category), `atlas.options.dev_category` and `atlas.statuses.*` (awaiting-pm, dev-todo, design-todo, done), as the board shows them. A missing key stops the script and names the key. Re-read with `fetch_custom_fields` / `fetch_statuses` before trusting these past this one list, the same rule `fix-group` follows |
 
 ## Method
 
@@ -52,9 +52,8 @@ rich-text JSON; `read_ticket.py` turns it into plain text itself, so no step aft
 sees a TipTap dict, and nobody transcribes a ticket by hand before the first step can run.
 
 ### `/pm-loop` (intake, read-only)
-1. `fetch_issues` on the project, `statusKey IN [awaiting_customer]`, sorted oldest first.
-2. `fetch_issue_details` on each row (a `fetch_issues` row carries no description), then Stage 0
-   (`read_ticket.py`) for each one.
+1. `list_issues` on the project, as in "Reads" above, into `issues.json`.
+2. `fetch_issue_details` on each row, then Stage 0 (`read_ticket.py`) for each one.
 3. `python3 <plugin>/skills/pm-loop/scripts/intake.py --issues issues.json --details ticket1.json ticket2.json ... --book <book>`
    groups every ticket into `has_question` (its own text already carries a "PM question"
    section with lettered options) or `no_question` (it does not).
@@ -72,8 +71,8 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
    lettered options. For a ticket filed by hand, with the question stated only as prose, run
    `python3 <plugin>/skills/pm-loop/scripts/ask.py --ticket ticket.json --book <book> --out ticket.json` first:
    it drafts the two options from the ticket's own book rule id and writes them onto the
-   ticket's description, then update the Atlas description to match before running `show`
-   again. `ask.py` itself refuses, naming exactly what is missing, when the ticket already has
+   ticket's description and prints `update_issues_item`. Send that item with `update_issues`,
+   so the tracker's description matches, before running `show` again. `ask.py` itself refuses, naming exactly what is missing, when the ticket already has
    options (nothing to draft) or names no book rule id anywhere in its text (nothing to draft
    from -- a person adds the real id by hand).
    Pass `--book <book>` to `show`. A ticket holds one question per decision. `show` refuses a
@@ -106,14 +105,14 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
 4. Run the printed `sync_atlas.py decision` command for real (a confirmation prints none) -- it
    writes `<book>/decisions/dec.<date>.<slug>.md` with `decided_by: <pm name>`. Then make the two
    Atlas calls in `record`'s printed `atlas_write_order`, in that order, never reversed:
-   **move the Atlas status first**, in the same `update_issue` call as clearing the PM as
-   assignee and setting the Dev Category custom field to `record`'s printed
-   `dev_category_field_update` (the ticket was assigned to the PM and stamped "Product" while
-   it sat in their own Awaiting Customer queue, and both are stale the moment it moves to Dev
-   Todo or Design Todo); **post the comment last**. Posting the comment first bumps the
-   ticket's version, so a status move made afterwards with the version `fetch_issue_details`
-   read fails with a version conflict every time -- nothing follows the comment that
-   needs that version, so posting it last is always safe.
+   **send `record`'s printed `update_issues_item` first**, with `update_issues`. That one item
+   moves the status, clears the PM as assignee and sets Dev Category to `UI+BE`, all by name
+   (the ticket was assigned to the PM and stamped "Product" while it sat in their own Awaiting
+   Customer queue, and both are stale the moment it moves to Dev Todo or Design Todo);
+   **post the comment last**. Posting the comment first bumps the ticket's version, so a
+   status move made afterwards with the version read before it fails with a version
+   conflict -- nothing follows the comment that needs that version, so posting it last is
+   always safe.
 
 ### `session` (answer many questions, never wait)
 The PM answers one card at a time. A script saves each answer in about a second. A background
@@ -179,7 +178,8 @@ sends back a one-way door whose decision page is not decided by a person.
    for it.
 
 ### `review-done`
-1. `fetch_issues` on the status Done, sorted by updated.
+1. `list_issues` on the project (with `teamId`), `status IN [<atlas.statuses.done>]`, with
+   `fields: [customFields]`, sorted by updated, into `tickets.json`.
 2. `python3 <plugin>/skills/pm-loop/scripts/review_done.py --tickets tickets.json --work <work>` reads each slice's
    `proof-results.md` (the highest round per proof is the one that counts) and `review.md`.
    `acceptable`: every proof's last round is `pass`. `needs_fix`: a `fail` somewhere. A ticket

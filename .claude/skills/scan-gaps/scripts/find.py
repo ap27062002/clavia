@@ -21,8 +21,8 @@ import re
 import sys
 from collections import Counter
 
-from common import (SEVERITIES, UNPLACED, action_of, aliases, is_slice_id, kind_id, load_json, md, parse,
-                    quote_found, row, save_json, sections, thing_of, work_dir)
+from common import (SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, is_slice_id, kind_id, load_json, md,
+                    parse, quote_found, row, save_json, sections, settings, thing_of, work_dir)
 import join
 import seed
 
@@ -34,6 +34,12 @@ _DEFERRED_WORDS = ("applies after", "takes effect after", "until you", "not unti
                     "once you")
 _IMMEDIATE_WORDS = ("right away", "immediately", "takes effect immediately", "takes effect now",
                      "still the one", "as soon as you")
+
+
+# The severity of an effect a door test names (LINE.md rule 5): a promised send, a lost
+# record or a changed stored shape cannot be taken back; a personal-data effect is privacy.
+DOOR_SEVERITY = {"sends to real people": "one-way-door", "deletes data": "one-way-door",
+                 "stored data": "one-way-door", "law or privacy": "privacy"}
 
 
 def _timing_claim(text):
@@ -50,29 +56,39 @@ def _timing_claim(text):
     return None
 
 
-# Cross-cutting concerns: the ones a page is expected to settle, and whose SILENCE on one
-# member of a sibling group is a defect by default. Each is a concern any app has, named in
-# words any app uses -- never a word of one product's domain. The test is deliberately crude
-# (does the page mention it at all), because the finding both real instances shared was not
-# "these two pages answer it differently" but "one page answers it and the other has never
-# heard of it", and that is what a per-page grid can never see.
-#
-# Why these five and not every tail two siblings happen not to share: two create actions on
-# different things SHOULD have different rules (an invoice is due in 30 days; a customer needs
-# an email). Diffing rule-id tails reports every one of those as a gap and buries the real
-# ones. A concern is on this list only when a sibling's silence is a defect whatever the two
-# things are.
+# Cross-cutting concerns: ones whose SILENCE on one action of a verb is a defect when a
+# sibling action of the same verb settles it, whatever the two things are. Two creates on
+# different things SHOULD have different rules (an invoice is due in 30 days; a customer
+# needs an email), so the pass compares these named concerns, never rule-id tails.
+# Each concern has:
+#   words  -- words any app uses for it; one mention in the page or a shared rule settles it
+#   case   -- the other-cases row (write-prd's CASE_KINDS) that answers it, if one does
+#   text_or_send -- it only applies to an action that stores text or sends something
 SIBLING_CONCERNS = {
-    "rollback": ("roll back", "rolled back", "rollback", "rolls back", "half-written",
-                 "half written", "half-finished", "half finished", "half-created",
-                 "half created", "part way through the write", "leaves nothing behind"),
-    "duplicate": ("duplicate", "idempot", "sent twice", "pressed twice", "a repeat",
-                  "repeated create", "unique key", "already exists", "the same call twice"),
-    "scope": ("another workspace", "other workspace", "another tenant", "other tenant",
-              "another partition", "outside its workspace", "cross-workspace"),
-    "allowed-list": ("allowed list", "allow list", "allowlist", "allowed address",
-                     "allowed recipient"),
-    "injection": ("token", "escaped", "sanitis", "sanitiz", "script tag", "raw html"),
+    "rollback": {"case": "part-done", "words": (
+        "roll back", "rolled back", "rollback", "rolls back", "half-written", "half written",
+        "half-finished", "half finished", "half-created", "half created",
+        "part way through the write", "leaves nothing behind")},
+    "duplicate": {"case": "same-time", "words": (
+        "duplicate", "idempot", "sent twice", "pressed twice", "a repeat", "repeated create",
+        "unique key", "already exists", "the same call twice")},
+    "scope": {"words": (
+        "another workspace", "other workspace", "another tenant", "other tenant",
+        "another partition", "outside its workspace", "cross-workspace")},
+    "allowed-list": {"text_or_send": True, "words": (
+        "allowed list", "allow list", "allowlist", "allowed address", "allowed recipient")},
+    "injection": {"text_or_send": True, "words": (
+        "token", "escaped", "sanitis", "sanitiz", "script tag", "raw html")},
+    # #52: one writer of a list showed its new item at once, the others only after a reload
+    "shows-at-once": {"words": (
+        "in the list at once", "shows at once", "show at once", "appears at once", "appear at once",
+        "right away in the list", "without a reload", "with no reload", "no reload")},
+    # #52: one field-write action wrote nothing when nothing changed, the others wrote anyway
+    "no-change": {"words": (
+        "nothing changed", "nothing has changed", "unchanged", "writes nothing", "write nothing")},
+    # #52: one kind of item could cross between two areas, its siblings in the same areas could not
+    "crossing": {"words": (
+        " cross ", "crosses", "crossing", "move between", "moves between", "moved between")},
 }
 
 
@@ -80,6 +96,13 @@ SIBLING_CONCERNS = {
 # whether this field holds the content. Fields picked by the same mode field are the shapes of
 # one stored value, and every reader must handle every shape a writer makes (issue #32).
 _WHEN_MODE = re.compile(r"^\s*when\s+([a-z][\w-]*\.f\.[\w-]+)\s*(?:=|is)\s*`?([^`\s,;]+)", re.I)
+# Words a control's file uses for a state that blocks a second press while a write runs (#58).
+# A file with none of them has no guard; one with any is only maybe guarded, so it is left alone.
+BUSY_WORDS = ("disabled", "loading", "pending", "busy", "submitting", "saving", "inflight", "in_flight",
+              "in-flight")
+# Words a link row's "if target deleted" cell, or a rule that uses the link, says when it answers
+# what a reader does with an id whose target is gone (#79).
+GONE_WORDS = ("missing", "refuse", "not found", "no longer exist", "unknown id", "marked gone", "shown as gone")
 _CODE_EXTS = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
 _SKIP_DIRS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv"}
 
@@ -109,7 +132,7 @@ def field_uses(line, name):
     return found
 
 
-def code_files(alias_map, code_aliases):
+def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
     """(alias, path, lines) for every code file under the code roots."""
     for alias in sorted(code_aliases):
         base = alias_map.get(alias)
@@ -118,14 +141,14 @@ def code_files(alias_map, code_aliases):
         for root, dirs, files in os.walk(base):
             dirs[:] = sorted(d for d in dirs if d not in _SKIP_DIRS)
             for f in sorted(files):
-                if f.endswith(_CODE_EXTS):
+                if f.endswith(exts):
                     full = os.path.join(root, f)
                     with open(full, errors="ignore") as fh:
                         yield alias, os.path.relpath(full, base), fh.read().splitlines()
 
 
 class Finder:
-    def __init__(self, book, inv, as_built=None, alias_map=None):
+    def __init__(self, book, inv, as_built=None, alias_map=None, hazards=()):
         self.book = os.path.abspath(book)
         self.T = parse(book)
         self.A = parse(as_built) if as_built else None
@@ -135,6 +158,7 @@ class Finder:
         self.inv_autos = {a["id"]: a for a in inv.get("automations", [])}
         self.thing_tables = {t["id"]: t.get("table") for t in inv.get("things", [])}
         self.alias_map = alias_map or {}
+        self.hazards = hazards
         self.slices = self.read_slices()
         live = {k: v for k, v in self.T["actions"].items()
                 if self.T["pages"].get(v["rel"], {}).get("status") != "removed"}
@@ -228,9 +252,14 @@ class Finder:
         # the part that was cut at the old 300 characters (todo.13)
         return f"{title}: {sentence}"[:1000] if sentence else title
 
-    def guess_severity(self, kind, bid):
+    def guess_severity(self, kind, bid, promised=""):
+        """`promised` is what a screen tells a person happened. When the code does not do
+        it, the row takes the severity of that effect, never normal (#57)."""
         if kind == "privacy":
             return "privacy"
+        effect = [DOOR_SEVERITY[t] for t, _ in door_hits(promised) if t in DOOR_SEVERITY]
+        if effect:
+            return min(effect, key=SEVERITIES.index)
         if kind == "part-way-differs":
             return "part-way"
         # part-way only for a thing whose own page says people run through it
@@ -239,11 +268,16 @@ class Finder:
             return "part-way"
         return "normal"
 
-    def new(self, kind, bid, target_says, code_does, source="", d=None, rid=None):
+    def new(self, kind, bid, target_says, code_does, source="", rid=None, promised=""):
         self.add(row(kind, bid, self.part_of(bid), target_says, code_does, source=source,
-                     severity=self.guess_severity(kind, bid), slice_=self.slice_of(bid, kind), rid=rid))
+                     severity=self.guess_severity(kind, bid, promised), slice_=self.slice_of(bid, kind), rid=rid))
 
-    def new_or_fold(self, kind, bid, target_says, code_does, source="", cited_rule=None, rid=None):
+    def promised(self, r):
+        """What a screen-text row tells a person happens: its own words and the rule it cites."""
+        rule = self.T["rules"].get((r.get("rule") or "").strip())
+        return " ".join([r.get("text shown", "")] + ([self.rule_says(rule)] if rule else []))
+
+    def new_or_fold(self, kind, bid, target_says, code_does, source="", cited_rule=None, rid=None, promised=""):
         """Like new(), but when this row's own `rule` cell names a rule that already
         has its own candidate row, fold the evidence into that row instead of adding
         a second one: one code cause (the rule) should give one row, not one row per
@@ -254,7 +288,7 @@ class Finder:
             old = self.rows[cited_id]
             old["code_does"] = f"{old['code_does']}; also {kind} {bid}: {code_does}"
             return
-        self.new(kind, bid, target_says, code_does, source=source, rid=rid)
+        self.new(kind, bid, target_says, code_does, source=source, rid=rid, promised=promised)
 
     # ------------------------------------------------------------ the joins
 
@@ -266,22 +300,33 @@ class Finder:
             self.new("missing-action", aid, f"{self.action_says(aid)} Started from: {start}.",
                      f"the inventory has no action {aid}.{note}")
 
+    def code_starts(self, aid):
+        """What starts this action in the code: the inventory action's own starts, and the
+        screen controls that say they start it."""
+        refs = {s.get("ref") or s.get("kind") for s in (self.inv_actions.get(aid) or {}).get("started_from") or []}
+        refs |= {cid for cid, c in self.inv_controls.items() if aid in (c.get("actions") or [])}
+        return sorted(r for r in refs if r)
+
     def not_built_pages(self):
-        """A page's own `ours: no-code-yet` is the book's authoritative word that the
-        action has no code. `missing_actions()` above only emits a row when the id is
-        ALSO absent from `inv_actions` -- a derived guess, not the book's own stated
-        fact. If the inventory ever holds an entry under that exact id for something
-        else (a different action re-using the id, or a same-named screen control the
-        reader folded in as if it were an action), that absence check alone would call
-        the not-built page covered and emit nothing (#833). Reading the page's own
-        declared status directly, independent of what the inventory happens to hold
-        under that name, closes that gap."""
+        """`ours: no-code-yet` is a claim about the code, and it can be false (#16).
+        The code starts the action, or one of its rules is `today` (what the code does
+        now): the mark is wrong, and its rules were compared like any page's. An
+        inventory entry under the same id that nothing starts is not this action (#833)."""
         for aid, a in self.target_actions.items():
-            if "no-code-yet" in a.get("ours", "") and aid in self.inv_actions:
-                start = ", ".join(a["started_from"]) or "nothing named"
-                self.new("missing-action", aid, f"{self.action_says(aid)} Started from: {start}.",
-                         f"the book marks it no-code-yet, but the inventory has an entry named "
-                         f"{aid} -- that is a different thing, not this action's own code")
+            if "no-code-yet" not in a.get("ours", ""):
+                continue
+            starts = self.code_starts(aid)
+            today = sorted(rid for rid, d in self.T["rules"].items()
+                           if action_of(rid) == aid and d.get("status") == "today")
+            says = f"{self.action_says(aid)} The book marks it ours: no-code-yet."
+            if starts or today:
+                why = [f"the code starts it from {', '.join(starts)}"] if starts else []
+                why += [f"its rules {', '.join(today)} are today, which says the code does them now"] if today else []
+                self.new("marked-not-built", aid, says, "; ".join(why))
+            elif aid in self.inv_actions:
+                self.new("missing-action", aid, says,
+                         f"the inventory has an entry named {aid}, but nothing starts it, "
+                         f"so it is not this action's code")
 
     def catalogue_gaps(self):
         """A code catalogue entry (a filter, trigger or step kind the inventory lists)
@@ -547,7 +592,7 @@ class Finder:
                     self.new_or_fold("rule-differs", rid,
                                      f"screen text: \"{text_shown}\" claims when its own effect happens",
                                      "this row names no rule to check that timing claim against",
-                                     source=r.get("source", ""))
+                                     source=r.get("source", ""), promised=self.promised(r))
                     continue
                 rule = self.T["rules"].get(cited_rule)
                 if rule is not None:
@@ -556,14 +601,15 @@ class Finder:
                         self.new_or_fold("rule-differs", rid,
                                          f"screen text: \"{text_shown}\" (claims {claim})",
                                          f"the rule it cites says: {self.rule_says(rule)} (claims {rule_claim})",
-                                         source=r.get("source", ""), cited_rule=cited_rule)
+                                         source=r.get("source", ""), cited_rule=cited_rule,
+                                         promised=self.promised(r))
                         continue
             if (r.get("match") or "").strip().lower() != "no":
                 continue
             self.new_or_fold("rule-differs", rid,
                              f"screen text: \"{r.get('text shown', '')}\". Real effect: {r.get('what really happens', '')}",
                              "the screen's own text does not match what the action really does (match: no)",
-                             source=r.get("source", ""), cited_rule=r.get("rule"))
+                             source=r.get("source", ""), cited_rule=r.get("rule"), promised=self.promised(r))
 
     def screen_texts_built(self):
         """A screen builds its own copy of a message (a toast, an error, a tip; the reader lists
@@ -598,7 +644,7 @@ class Finder:
                 self.new_or_fold("rule-differs", rid, f"screen text: \"{r.get('text shown', '')}\"",
                                  f"the screen builds its own words, nearly the same: \"{close.get('text', '')}\" "
                                  f"({close.get('kind', 'text')})", source=close.get("source", ""),
-                                 cited_rule=r.get("rule"))
+                                 cited_rule=r.get("rule"), promised=self.promised(r))
 
     def page_text(self, aid):
         """The whole hand-written text of an action's page, lower case. `files` holds it
@@ -607,36 +653,55 @@ class Finder:
         rel = (self.target_actions.get(aid) or {}).get("rel")
         return (self.T["files"].get(rel) or "").lower() if rel else ""
 
+    def answer_text(self, aid):
+        """The text that may settle a concern for an action, lower case: its own page, and the
+        shared rules it follows -- its thing's own rules, and any other page's rule it names."""
+        text = self.page_text(aid)
+        thing = thing_of(aid)
+        shared = [d for rid, d in self.T["rules"].items()
+                  if (action_of(rid) is None and thing_of(rid) == thing)
+                  or (action_of(rid) != aid and rid in text)]
+        return " ".join([text] + [self.rule_says(d).lower() for d in shared])
+
+    def stores_text_or_sends(self, aid):
+        """True when the action writes a text field, or its page says it sends something."""
+        a = self.target_actions[aid]
+        types = [(self.T["fields"].get(f) or {}).get("type", "").lower() for f in a.get("writes_fields", [])]
+        if any("text" in t or "json" in t for t in types):
+            return True
+        return any(test == "sends to real people" for test, _ in door_hits(self.page_text(aid)))
+
     def sibling_concerns(self):
         """A concern settled on one action and never mentioned by its sibling of the same verb.
 
-        Two real misses in one day, on the same pair of create paths, were invisible to every
-        other pass here: the book's rules, ripple rows and part-way rows are all written PER
-        ACTION, so nothing ever put two actions of the same verb side by side. One create
-        rolled its row back when the second write failed and the other left it behind; one
-        narrowed its template read to the caller's workspace and the other did not. Each page
-        was self-consistent, and the difference only showed when a person held both at once.
+        The book's rules, ripple rows and part-way rows are written per action, so no other
+        pass puts two actions of one verb side by side. One create rolled back a half-finished
+        write and its sibling left it behind; each page was fine on its own.
 
-        Written generally: where a book deliberately holds parallel things with parallel
-        actions, a cross-cutting concern answered on one and silent on the other is a defect
-        by default, and only the page itself can say the silence was deliberate -- so a single
-        mention anywhere in the silent page's own text (a rule, an n/a ripple row, or a line
-        of prose saying why it does not apply) is enough to clear it.
+        A sibling is cleared when its page or a shared rule mentions the concern (one line of
+        prose saying why it does not apply is enough), when its other-cases table has the row
+        that answers the concern, or when the concern cannot apply to it (#74).
         """
         by_verb = {}
         for aid, a in self.target_actions.items():
             verb = (a.get("verb") or "").strip()
             if verb:
                 by_verb.setdefault(verb, []).append(aid)
+        cases = {}
+        for rid, r in self.T.get("cases", {}).items():
+            cases.setdefault(rid.split(".k.", 1)[0], set()).add((r.get("case") or "").strip())
         for verb, aids in sorted(by_verb.items()):
             if len(aids) < 2:
                 continue
-            text = {aid: self.page_text(aid) for aid in aids}
-            for concern, words in sorted(SIBLING_CONCERNS.items()):
-                says = sorted(aid for aid in aids if any(w in text[aid] for w in words))
+            text = {aid: self.answer_text(aid) for aid in aids}
+            for concern, c in sorted(SIBLING_CONCERNS.items()):
+                says = sorted(aid for aid in aids if any(w in text[aid] for w in c["words"]))
                 if not says:
                     continue
-                for aid in sorted(set(aids) - set(says)):
+                silent = [aid for aid in aids if aid not in says
+                          and c.get("case") not in cases.get(aid, set())
+                          and not (c.get("text_or_send") and not self.stores_text_or_sends(aid))]
+                for aid in sorted(silent):
                     named = ", ".join(says[:3]) + (" and others" if len(says) > 3 else "")
                     verbs = "settles" if len(says) == 1 else "settle"
                     self.new("sibling-differs", aid,
@@ -645,6 +710,85 @@ class Finder:
                              f"why it does not apply here -- so either it behaves differently from "
                              f"its sibling and nobody wrote that down, or the rule is missing",
                              rid=f"sibling-differs:{aid}.{concern}")
+
+    def hazard_lines(self):
+        """Each code line that holds the text of a known platform hazard (#59). The app's
+        settings name the hazards (`platform.hazards`), so a fact once written only in notes
+        is checked on every run. Saved automation files (.json) are read too: a formula layer
+        often lives there. Each row is unplaced, like a seeded finding; a confirmer places it."""
+        code_aliases = {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
+        files = list(code_files(self.alias_map, code_aliases, _CODE_EXTS + (".json",))) if self.hazards else []
+        for h in self.hazards:
+            says, code = (h.get("says") or "").strip(), (h.get("code") or "").strip()
+            if not code or '"' in code:
+                sys.exit(f"platform.hazards: {says!r} needs a 'code' text with no double quote in it")
+            for alias, path, lines in files:
+                for n, line in enumerate(lines, 1):
+                    if code in line:
+                        self.add(row("rule-differs", "", UNPLACED, f"known hazard (platform.hazards): {says}",
+                                     f"this line uses {code}, the code the hazard names",
+                                     source=f'{alias}:{path}:{n} "{code}"', hint="platform.hazards",
+                                     rid=f"seed:hazard-{seed.slug(says)}@{alias}:{path}:{n}"))
+
+    def ids_gone(self):
+        """An id kept inside a stored value (the inventory's json_id_paths) whose link row says
+        `keep` when the target is deleted, with no word on what a reader does with that id (#79).
+        A reader that matches the id as text then answers ok with zero matches, not a refusal."""
+        for p in self.inv.get("json_id_paths") or []:
+            if p.get("own_handle"):
+                continue
+            holder, path = p.get("holder", ""), p.get("path", "")
+            parts = [k for k in re.split(r"[.\[\]]+", path) if k]
+            key = parts[-1] if parts else path
+            targets = [t for t in (p.get("points_to") or "").split("|") if t and t != "unknown"]
+            for lid, link in sorted(self.T["links"].items()):
+                if thing_of(lid) != holder or link.get("to") not in targets or key not in link.get("stored at", ""):
+                    continue
+                cell = (link.get("if target deleted") or "").strip()
+                if cell.split(":")[0].strip().lower() != "keep":
+                    continue
+                uses = " ".join(self.rule_says(d) for d in self.T["rules"].values() if lid in str(d.get("uses", "")))
+                if any(w in f"{cell} {uses}".lower() for w in GONE_WORDS):
+                    continue
+                to = link.get("to")
+                self.new("rule-differs", lid,
+                         f"{holder} keeps {to} ids inside {path}, and keeps them when the {to} is deleted. "
+                         f"A reader refuses an id that no longer resolves, or marks it missing; never an empty success.",
+                         f"no row says what a reader of {path} does with the id of a deleted {to}. "
+                         f"A reader that matches ids as text answers ok with zero matches",
+                         source=p.get("source", ""), rid=f"rule-differs:{lid}.target-gone")
+
+    def second_press(self):
+        """A control that starts a write, in a file with no busy guard, so two presses send two
+        writes (#58). Every other pass compares book text with book text; this one reads the
+        control's own file. Skipped when every action it starts says input-while-busy is n/a."""
+        for cid, c in sorted(self.inv_controls.items()):
+            acts = sorted({a["id"] for a in self.inv_actions.values()
+                           if any(st.get("ref") == cid for st in a.get("started_from") or [])}
+                          | set(c.get("actions") or []))
+            acts = [a for a in acts if a in self.inv_actions]
+            if not any(self.inv_actions[a].get("writes") or self.inv_actions[a].get("writes_through_calls")
+                       for a in acts):
+                continue
+            busy_case = [self.T["cases"].get(f"{a}.k.input-while-busy", {}).get("rule, example or reason", "")
+                         for a in acts]
+            if all(v.strip().startswith("n/a") for v in busy_case):
+                continue
+            m = SRC.fullmatch((c.get("source") or "").strip())
+            base = self.alias_map.get(m.group(1)) if m else None
+            path = os.path.join(base, m.group(2)) if base else ""
+            if not os.path.isfile(path):
+                continue
+            with open(path, errors="ignore") as fh:
+                text = fh.read().lower()
+            if any(w in text for w in BUSY_WORDS):
+                continue
+            self.new("rule-differs", cid,
+                     f"a second press of \"{c.get('label', cid)}\" while its write runs is blocked, held or "
+                     f"refused (input-while-busy of {', '.join(acts)})",
+                     f"{m.group(1)}:{m.group(2)} has no busy state ({', '.join(BUSY_WORDS[:4])}, ...), "
+                     f"so two presses send two writes",
+                     source=c["source"], rid=f"rule-differs:{cid}.second-press")
 
     def stored_shapes(self):
         """A reader that handles one shape of a stored value, when a writer makes another.
@@ -711,6 +855,9 @@ class Finder:
         self.screen_texts_built()
         self.sibling_concerns()
         self.stored_shapes()
+        self.second_press()
+        self.ids_gone()
+        self.hazard_lines()
         if self.A:
             self.rules()
             self.table_rows("ripple", "ripple-differs")
@@ -760,6 +907,32 @@ def case_text(r):
     return " ".join(re.findall(r"[a-z0-9]+", v.lower()))
 
 
+def old_versions(inv, alias_map):
+    """One warning per inventory row that names a lower version of its file than one on disk
+    (#76). The inventory keeps the version a file had when the code reader ran; a newer file
+    saved since then means the gaps are judged against old code."""
+    out = []
+    for key, items in sorted(inv.items()):
+        for r in items if isinstance(items, list) else []:
+            m = SRC.fullmatch(str(r.get("source") or "").strip()) if isinstance(r, dict) else None
+            if not m or r.get("version") in (None, "") or not alias_map.get(m.group(1)):
+                continue
+            folder, name = os.path.split(os.path.join(alias_map[m.group(1)], m.group(2)))
+            v = str(r["version"])
+            if not v.isdigit():
+                continue
+            parts = re.match(rf"^(.*)(?<!\d){re.escape(v)}(?!\d)(.*)$", name)
+            if not parts or not os.path.isdir(folder):
+                continue
+            same = re.compile(rf"^{re.escape(parts.group(1))}(\d+){re.escape(parts.group(2))}$")
+            newer = max(((int(g.group(1)), f) for f in os.listdir(folder) for g in [same.match(f)] if g),
+                        default=(0, ""))
+            if newer[0] > int(v):
+                out.append(f"{key} {r.get('id')} names {name} (version {v}), but {newer[1]} is on disk: "
+                           f"run the code reader again before you trust these gaps")
+    return out
+
+
 def in_scope(r, prefixes):
     """A row is in scope when its book id, id or slice starts with a prefix.
     A seeded row has no book id yet: it is kept when its text names a prefix."""
@@ -794,7 +967,7 @@ def main():
     inv_dir = os.path.dirname(os.path.abspath(args.inventory))
     alias_map = aliases(inv, [book, as_built], inv_dir)
 
-    finder = Finder(book, inv, as_built, alias_map)
+    finder = Finder(book, inv, as_built, alias_map, settings.load().get("platform.hazards") or [])
     rows = finder.run()
     known_ids = {r["book_id"] for r in rows if r.get("book_id")} | finder.pointer_ids()
     seeded = seed.rows(args.seed, known_ids) if args.seed else []
@@ -832,6 +1005,8 @@ def main():
         # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped
         # 692 with no word)
         print(f"--only dropped {dropped_seeded} of {len(seeded)} seeded findings rows (they name no --only prefix)")
+    for w in old_versions(inv, alias_map):
+        print("warning:", w)
     for p in problems:
         print("problem:", p)
     sys.exit(1 if problems else 0)

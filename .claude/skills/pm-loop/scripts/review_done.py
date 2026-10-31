@@ -5,7 +5,8 @@ decides, never an agent's summary (the book rules "A script says done, never an 
 
     python3 review_done.py --tickets tickets.json --work <work>
 
-`tickets.json` is a `fetch_issues` read (statusKey IN [done], sorted by updated). A ticket with
+`tickets.json` is a `list_issues` read (status IN [<atlas.statuses.done>], fields customFields,
+sorted by updated). A row holds the status name and custom fields by field name. A ticket with
 no `review.md` in its slice folder at all is never shown as acceptable (SKILL.md "Stops") --
 it goes to `no_evidence`, not `acceptable`. A ticket whose last-round proofs are not all `pass`
 goes to `needs_fix`, with the failing proofs named.
@@ -50,12 +51,11 @@ def cmd_run(args):
 
     acceptable, needs_fix, no_evidence = [], [], []
     for row in rows:
-        props = row.get("properties", row)
-        identifier = props.get("identifier")
-        book_id = common.book_id_of_row(props)
+        identifier = row.get("key")
+        book_id = common.ticket_book_id(row)
         slice_id = book_id if book_id and book_id.startswith("slice.") else None
 
-        entry = {"identifier": identifier, "title": props.get("title"), "book_id": book_id}
+        entry = {"identifier": identifier, "title": row.get("title"), "book_id": book_id}
 
         if not slice_id:
             entry["reason"] = "no slice.<id> Book id on this ticket"

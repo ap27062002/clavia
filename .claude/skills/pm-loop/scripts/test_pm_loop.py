@@ -176,23 +176,23 @@ def test_answer_show_and_record():
         # #756: a ticket leaving Awaiting Customer must stop looking like the PM's own, both
         # as its assignee and as its Dev Category -- a version that only moves the status and
         # leaves the PM assigned with "Product" still set is the planted fault this catches.
-        check("record tells the agent to clear the PM as assignee on release",
-              data["clear_assignee"] is True)
-        check("record tells the agent to move the Dev Category off Product on release",
-              data["dev_category_field_update"]["fieldId"] == fix_group_common.ATLAS_DEV_CATEGORY_FIELD
-              and data["dev_category_field_update"]["optionIds"]
-              == [fix_group_common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]])
+        # #69: the write is one update_issues item, by name. A version that prints the old
+        # one-by-one update_issue shape (fieldId, optionIds) is the planted fault this catches.
+        check("record prints one update_issues item by name: status, no assignee, Dev Category UI+BE",
+              data["update_issues_item"] == {
+                  "issue": "FIX-1", "status": "Design Todo", "assignees": [],
+                  "customFields": [{"field": "Dev Category", "value": "UI+BE"}]})
 
         # #798: posting the comment before moving the status bumps the ticket's version, so a
         # status move made with the version read before the comment always conflicts on its
-        # first try. `atlas_write_order` must say update_issue (status) comes before
+        # first try. `atlas_write_order` must say update_issues (status) comes before
         # create_comment, explicitly -- a planted fault that drops this key, or reverses the
         # order inside it, must fail here.
         check("record names an explicit Atlas write order, not left to field position",
               "atlas_write_order" in data and len(data["atlas_write_order"]) == 2)
         order_text = " ".join(data["atlas_write_order"])
-        check("the Atlas write order puts update_issue (the status move) before create_comment",
-              order_text.find("update_issue") < order_text.find("create_comment"))
+        check("the Atlas write order puts update_issues (the status move) before create_comment",
+              -1 < order_text.find("update_issues") < order_text.find("create_comment"))
         check("the write order names this as the reason, so an agent cannot reverse it by accident",
               "version conflict" in order_text)
 
@@ -232,11 +232,10 @@ def test_answer_show_and_record():
               and "dec.test.widget-delete-good" in datac["decisions_taken_row"])
         check("a confirmation still writes the PM's own words to an answer file",
               os.path.isfile(datac["answer_file"]))
-        check("a confirmation also tells the agent to clear the PM as assignee on release",
-              datac["clear_assignee"] is True)
-        check("a confirmation also tells the agent to move the Dev Category off Product",
-              datac["dev_category_field_update"]["optionIds"]
-              == [fix_group_common.ATLAS_DEV_CATEGORY_OPTION["UI+BE"]])
+        check("a confirmation also clears the PM as assignee and moves Dev Category off Product",
+              datac["update_issues_item"]["assignees"] == []
+              and datac["update_issues_item"]["customFields"]
+              == [{"field": "Dev Category", "value": "UI+BE"}])
 
         # Planted fault: a Screen line may name a control and still say nothing visible changes.
         # A version that reads only "is the Screen line non-empty" sends a pure implementation
@@ -644,7 +643,7 @@ def test_one_question_one_decision():
             pick="A", about="widget.widget-history.r.staff-name",
             question="q.widget-history-staff-name", **common_args)))
         check("the first answer posts its comment but does not move the ticket yet",
-              first["move_to_status"] is None and first["clear_assignee"] is False
+              first["move_to_status"] is None and first["update_issues_item"] is None
               and first["still_open"] == ["widget.widget-history.r.contact-values"])
         check("the first answer's comment names the question it answers",
               "on `widget.widget-history.r.staff-name`" in first["comment_text"])
@@ -656,7 +655,8 @@ def test_one_question_one_decision():
               "--question q.widget-history-contact-values" in second["sync_atlas_decision_command"]
               and first["answer_file"] != second["answer_file"])
         check("once every question has its own pick, the ticket moves on",
-              second["move_to_status"] == "dev-todo" and second["clear_assignee"] is True
+              second["move_to_status"] == "dev-todo"
+              and second["update_issues_item"]["status"] == "Dev Todo"
               and second["still_open"] == [])
 
 
@@ -681,6 +681,12 @@ def test_ask():
         check("ask.py writes the amended ticket to --out", os.path.isfile(out_path))
         check("ask.py names which rule id it drafted the question from",
               data["drafted_from_rules"] == ["widget.widget-delete.r.in-use"])
+        # #69: the write is one update_issues item by name, carrying the amended text. A
+        # version that only names the old one-by-one update_issue tool fails here.
+        issue_written = json.load(open(out_path))["issue"]
+        check("ask.py prints the update_issues item that writes the amended description",
+              data["update_issues_item"] == {"issue": issue_written["identifier"],
+                                             "description": issue_written["description"]})
 
         issue_after, text_after = answer.load_ticket(out_path)
         drafted = pm_question.find_pm_question(text_after)

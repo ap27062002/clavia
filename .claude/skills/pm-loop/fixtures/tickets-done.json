@@ -1,25 +1,12 @@
 {
+  "total": 3,
+  "nextOffset": null,
   "rows": [
-    {
-      "properties": {
-        "identifier": "FIX-10",
-        "title": "[slice.widget-delete] widget delete",
-        "cf": {"e_fake_field_book_id": {"v": "slice.widget-delete"}}
-      }
-    },
-    {
-      "properties": {
-        "identifier": "FIX-11",
-        "title": "[slice.widget-clone] widget clone",
-        "cf": {"e_fake_field_book_id": {"v": "slice.widget-clone"}}
-      }
-    },
-    {
-      "properties": {
-        "identifier": "FIX-12",
-        "title": "[slice.widget-privacy] widget privacy",
-        "cf": {"e_fake_field_book_id": {"v": "slice.widget-privacy"}}
-      }
-    }
+    {"key": "FIX-10", "title": "[slice.widget-delete] widget delete", "status": "Done",
+     "customFields": {"Book id": "slice.widget-delete"}},
+    {"key": "FIX-11", "title": "[slice.widget-clone] widget clone", "status": "Done",
+     "customFields": {"Book id": "slice.widget-clone"}},
+    {"key": "FIX-12", "title": "[slice.widget-privacy] widget privacy", "status": "Done",
+     "customFields": {"Book id": "slice.widget-privacy"}}
   ]
 }
