@@ -1055,10 +1055,16 @@ export default function RequestPage() {
   // lawyer who submitted the request themselves has nobody to message, and the reference
   // gates on exactly that (proto:src/modules-work.js:2772 `r.submitter !== USER.name`).
   //
-  // Matched on the PLATFORM USER, not on the name: two people can share a name, and the
-  // request names its submitter by user id (dec.2026-10-31.intake-people-are-platform-users).
+  // Matched on the PLATFORM USER (dec.2026-10-31.intake-people-are-platform-users), with the
+  // name winning a contradiction, as LB-137 has it: seeded requests carry the id of whoever
+  // ran the seed (109625) beside the real requester's name, and that account did not ask them.
   const meId = followerId(people.me)
-  const mayMessage = !!submitter && !(!!meId && r.submitter_user_id?.trim() === meId)
+  const said = (n: string | undefined | null) => (n ?? '').trim().toLowerCase()
+  const submittedByMe =
+    !!meId &&
+    r.submitter_user_id?.trim() === meId &&
+    (!said(r.submitter_name) || said(r.submitter_name) === said(people.me.name))
+  const mayMessage = !!submitter && !submittedByMe
   // counterparty and deal are kept ON the legal request, not looked up
   const cp = r.counterparty_info
   const deal = r.deal_info

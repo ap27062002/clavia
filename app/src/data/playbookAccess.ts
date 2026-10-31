@@ -99,3 +99,13 @@ export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURICompon
 
 /** The whole link, as Copy Link puts it on the clipboard. */
 export const detailsUrl = (uniqueName: string) => `${location.origin}${detailsPath(uniqueName)}`
+
+/** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
+export async function copyPlaybookLink(uniqueName: string, say: (words: string) => void): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(detailsUrl(uniqueName))
+    say('Link copied.')
+  } catch {
+    say('Could not reach the clipboard.')
+  }
+}

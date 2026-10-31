@@ -22,13 +22,14 @@ import { toast } from 'sonner'
 
 import {
   cleanLinkName,
+  copyPlaybookLink,
   defaultLinkName,
-  detailsUrl,
   failureMessage,
   failureResult,
   isLinkName,
   toPayload,
   useArchivePlaybook,
+  usePlaybook,
   usePlaybookByUniqueName,
   usePublishPlaybook,
   useSignedInUser,
@@ -115,7 +116,9 @@ export default function PublishPlaybookDialog({
   // what is stored: a playbook published before anyone could choose reads as the workspace
   const storedAudience: Audience | undefined = row.audience ?? (live ? 'workspace' : undefined)
   const storedPeople = useMemo(() => (row.shared_with ?? []).filter((id) => id && id !== row.ownerUserId), [row.shared_with, row.ownerUserId])
-  const locked = !!row.unique_name
+  // Locked by the link the playbook had when the dialog opened. Only a publish from this dialog
+  // gives it one, and a refused publish takes it back, so the row's passing state is not read.
+  const [locked] = useState(() => !!row.unique_name)
 
   const [screen, setScreen] = useState<Screen>('main')
   const [audience, setAudience] = useState<Audience>(storedAudience ?? 'workspace')
@@ -133,10 +136,13 @@ export default function PublishPlaybookDialog({
     const t = setTimeout(() => setChecking(link), 350)
     return () => clearTimeout(t)
   }, [link])
-  const { playbook: holder, loading: lookingUp } = usePlaybookByUniqueName(locked ? undefined : checking)
+  const { playbook: holder, loading: lookingUp, reread: rereadHolders } = usePlaybookByUniqueName(locked ? undefined : checking)
+  const { reread } = usePlaybook(pb.id)
+  // a name another playbook took between the check and the write
+  const [lost, setLost] = useState<string | null>(null)
   const pending = !locked && (checking !== link || lookingUp)
   const valid = locked || isLinkName(link)
-  const taken = !locked && !pending && !!holder && holder.playbook_key !== pb.id
+  const taken = !locked && !pending && ((!!holder && holder.playbook_key !== pb.id) || lost === link)
   const linkState = locked
     ? null
     : !link
@@ -161,32 +167,36 @@ export default function PublishPlaybookDialog({
 
   const words = audienceWords(audience, workspace, people.length)
 
-  const copyLink = () => {
-    if (!row.unique_name && screen !== 'done') return
-    void navigator.clipboard?.writeText(detailsUrl(row.unique_name ?? link)).then(
-      () => toast('Link copied.'),
-      () => toast('Could not reach the clipboard.'),
-    )
-  }
+  const copyLink = (name: string | undefined) => name && void copyPlaybookLink(name, toast)
 
   const run = async () => {
     if (!canPublish) return
     setBusy(true)
     setProblem(null)
+    // what the row held before this publish, written back if the publish does not happen
+    let before: PlaybookRow | null = null
     try {
       // the automation snapshots the stored clause rows, so the draft is written first
       await flush()
       if (audienceChanged) {
-        // The update REPLACES the properties map: the whole row goes, with the name and the
-        // description as the editor holds them now, so a rename still in flight is not undone.
-        await updatePlaybook(row.id, {
-          ...toPayload(row),
-          name: pb.name,
-          description: pb.description,
+        // The update REPLACES the properties map, so it starts from the row as stored now —
+        // after the save just above, which stamped it — not the one this dialog opened with.
+        before = (await reread()) ?? row
+        await updatePlaybook(before.id, {
+          ...toPayload(before),
           audience,
           shared_with: audience === 'restricted' ? people : [],
-          unique_name: row.unique_name ?? link,
+          unique_name: before.unique_name ?? link,
         })
+        // Nothing on the store keeps a link name to one playbook, so it is checked again now
+        // that it is written: if another playbook holds it too, this one lets it go.
+        if (!before.unique_name) {
+          const holders = await rereadHolders()
+          if (holders.some((h) => h.playbook_key !== pb.id)) {
+            setLost(link)
+            throw new Error('This URL is already taken. Try another slug')
+          }
+        }
       }
       if (contentChanged) {
         const result = await publish({ playbookKey: pb.id })
@@ -195,6 +205,15 @@ export default function PublishPlaybookDialog({
       onPublished()
       setScreen('done')
     } catch (failure) {
+      // A publish that did not happen keeps no link and no audience: a link name written for
+      // it would lock the field and hold the name for a playbook that never went out.
+      if (before) {
+        try {
+          await updatePlaybook(before.id, toPayload(before))
+        } catch {
+          // the problem below is still the one to show
+        }
+      }
       // a refusal carries the clauses it refused, not just a sentence
       const problems = failureResult<PublishResult>(failure)?.problems ?? []
       setProblem({
@@ -239,7 +258,7 @@ export default function PublishPlaybookDialog({
                 </div>
               </div>
               <footer className="sh-foot">
-                <button className="btn sh-copy" type="button" onClick={() => void navigator.clipboard?.writeText(detailsUrl(row.unique_name ?? link)).then(() => toast('Link copied.'), () => toast('Could not reach the clipboard.'))}>
+                <button className="btn sh-copy" type="button" onClick={() => copyLink(row.unique_name ?? link)}>
                   {LINK_IC}
                   Copy link
                 </button>
@@ -435,9 +454,9 @@ export default function PublishPlaybookDialog({
               <button
                 className="btn sh-copy"
                 type="button"
-                disabled={!row.unique_name}
-                title={row.unique_name ? 'Copy link' : 'The link will be available once the playbook is published'}
-                onClick={copyLink}
+                disabled={!locked}
+                title={locked ? 'Copy link' : 'The link will be available once the playbook is published'}
+                onClick={() => copyLink(row.unique_name)}
               >
                 {LINK_IC}
                 Copy link

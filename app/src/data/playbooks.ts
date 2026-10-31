@@ -21,11 +21,11 @@
 // and every WRITE addresses the row by `row.id`, which is what the update and
 // delete bindings take as `recordId`. Never swap the two.
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { useCreateRecord, useData, useDeleteRecord, useUpdateRecord } from '@/lib/data'
 
-import { ENTITY, type LeafFilter } from './bindings'
+import { ENTITY, extractPage, type LeafFilter } from './bindings'
 
 export type PlaybookStatus = 'live' | 'draft' | 'archived'
 
@@ -192,12 +192,22 @@ export function usePlaybook(playbookKey: string | undefined) {
     () => (playbookKey ? [eq('properties.playbook_key', playbookKey)] : []),
     [playbookKey],
   )
-  const { data, loading, error } = useData<PlaybookRow[]>('playbook', 'storage', {
+  const { data, loading, error, refetch } = useData<PlaybookRow[]>('playbook', 'storage', {
     object: playbookKey ? ENTITY.playbook : '',
     where,
     limit: 1,
   })
-  return { playbook: data?.[0], loading, error }
+  /**
+   * The row as it is stored NOW, read again rather than taken from the last render. A write
+   * that replaces the whole properties map (every playbook update does) must start from this
+   * after anything else has written the row — the editor's save, an automation — or it puts
+   * the older values back.
+   */
+  const reread = useCallback(async (): Promise<PlaybookRow | undefined> => {
+    const result = await (refetch as unknown as () => Promise<{ data?: unknown }>)()
+    return result?.data ? extractPage<PlaybookRow>(result.data).records[0] : undefined
+  }, [refetch])
+  return { playbook: data?.[0], loading, error, reread }
 }
 
 /**
@@ -208,12 +218,21 @@ export function usePlaybook(playbookKey: string | undefined) {
 export function usePlaybookByUniqueName(uniqueName: string | undefined) {
   const name = (uniqueName ?? '').trim()
   const where = useMemo(() => (name ? [eq('properties.unique_name', name)] : []), [name])
-  const { data, loading, error } = useData<PlaybookRow[]>('playbook-by-link', 'storage', {
+  const { data, loading, error, refetch } = useData<PlaybookRow[]>('playbook-by-link', 'storage', {
     object: name ? ENTITY.playbook : '',
     where,
     limit: 2,
   })
-  return { playbook: data?.[0], loading: Boolean(name) && loading, error }
+  // Two rows can hold one name: nothing on the store stops it, so a link opens the live one
+  // when there is a choice, and Publish reads the holders again after it writes (`reread`).
+  const rows = data ?? []
+  const playbook = rows.find((r) => r.status === 'live') ?? rows[0]
+  /** Every row holding the name as it is stored now. */
+  const reread = useCallback(async (): Promise<PlaybookRow[]> => {
+    const result = await (refetch as unknown as () => Promise<{ data?: unknown }>)()
+    return result?.data ? extractPage<PlaybookRow>(result.data).records : []
+  }, [refetch])
+  return { playbook, loading: Boolean(name) && loading, error, reread }
 }
 
 /** A playbook's clauses, in reading order: section, then clause. */

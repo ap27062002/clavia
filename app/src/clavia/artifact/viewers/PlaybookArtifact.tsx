@@ -10,7 +10,7 @@ import {
   OWNER_ONLY_CHAT,
   canEdit,
   canSee,
-  detailsUrl,
+  copyPlaybookLink,
   failureMessage,
   useArchivePlaybook,
   useRefresh,
@@ -304,24 +304,23 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     }
   }
 
-  // Clone, from the owner: the playbook as it reads now; from anyone else: the version
-  // they were shown, never the owner's draft
-  const onClone = () =>
-    void clone({
-      playbookKey: pb.id,
-      name: pb.name,
-      fromVersion: owner ? undefined : versions[current]?.number,
-    })
-  const copyLink = () => {
-    if (!row?.unique_name) return
-    void navigator.clipboard?.writeText(detailsUrl(row.unique_name)).then(
-      () => toast('Link copied.'),
-      () => toast('Could not reach the clipboard.'),
-    )
+  // Clone, from the owner: the playbook as it reads now — the duplicate automation copies the
+  // stored clause rows, so what is still only in the editor is written first, as Publish and
+  // Restore do; from anyone else: the version they were shown, never the owner's draft
+  const onClone = async () => {
+    if (owner) {
+      try {
+        await flush()
+      } catch {
+        return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
+      }
+    }
+    await clone({ playbookKey: pb.id, name: pb.name, fromVersion: owner ? undefined : versions[current]?.number })
   }
+  const copyLink = () => row?.unique_name && void copyPlaybookLink(row.unique_name, toast)
 
   const titleMenu: MenuEntry[] = !owner
-    ? [{ label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', run: onClone }]
+    ? [{ label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', run: () => void onClone() }]
     : [
     { label: 'Rename', icon: 'rename', run: () => setRenaming(true) },
     // The reference's Versions cascade (artifacts.js titleMenu): oldest first, each a number
@@ -354,7 +353,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           ))
         ),
     },
-    { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', run: onClone },
+    { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', run: () => void onClone() },
     ...(row?.unique_name ? [{ label: 'Copy Link', icon: 'share', run: copyLink } as MenuEntry] : []),
     { rule: true },
     { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
@@ -453,7 +452,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             {pub.label}
           </button>
           ) : (
-            <button className="xp-btn" type="button" disabled={cloning} title="Make your own copy of this playbook" onClick={onClone}>
+            <button className="xp-btn" type="button" disabled={cloning} title="Make your own copy of this playbook" onClick={() => void onClone()}>
               {cloning ? 'Cloning…' : 'Clone'}
             </button>
           )}

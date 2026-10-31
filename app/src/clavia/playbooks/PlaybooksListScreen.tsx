@@ -22,7 +22,7 @@ import {
   OWNER_ONLY_CHAT,
   canEdit,
   canSee,
-  detailsUrl,
+  copyPlaybookLink,
   failureMessage,
   useAllPlaybooks,
   useArchivePlaybook,
@@ -194,12 +194,7 @@ export default function PlaybooksListScreen() {
       name: row.name,
       fromVersion: canEdit(row, me.userId) ? undefined : (row.published_version ?? undefined),
     })
-  const copyLink = (row: Row) =>
-    row.unique_name &&
-    void navigator.clipboard?.writeText(detailsUrl(row.unique_name)).then(
-      () => toast('Link copied.'),
-      () => toast('Could not reach the clipboard.'),
-    )
+  const copyLink = (row: Row) => row.unique_name && void copyPlaybookLink(row.unique_name, toast)
 
   const confirmDelete = useConfirmDeletePlaybook()
   const onDelete = (row: Row) =>
