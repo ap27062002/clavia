@@ -2,14 +2,12 @@
 //
 // Both of these have already produced real bugs that a type checker cannot see, because
 // both are about the SHAPE of text the platform stores and the automations also write:
-//
 //   * `request_details_json` was read as a bare `{type: [labels]}` map when the real column
 //     is `{details: {...}, options: [...]}`. The reader looked right and returned nothing.
 //   * `readChannels` was not matching the `ackText` key. It was masked because the default
 //     text happened to equal the stored text, so the screen looked correct — and a save
 //     would have added a SECOND key beside the live one, leaving the automations reading the
 //     old sentence while the screen showed the new.
-//
 // Both writers share one rule worth guarding above all: the intake automations write these
 // same columns, so a save that serialises only the fields this app reads DELETES whatever
 // else lives there — silently, on a successful write.
@@ -17,6 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   toIso,
+  statusEventWords,
   documentVersionsOf,
   stagePath,
   fromLegalStatus,
@@ -680,5 +679,20 @@ describe('toIso', () => {
   // dropped it, which is the easy mistake here.
   it('treats 0 as the epoch and not as absent', () => {
     expect(toIso(0)).toBe('1970-01-01T00:00:00.000Z')
+  })
+})
+
+describe('statusEventWords (LB-124)', () => {
+  it('says a move into work the way the badge does, in Update Field\'s own words', () => {
+    expect(statusEventWords('moved this to Drafting')).toBe('moved this to In progress')
+    expect(statusEventWords('moved this to Negotiation')).toBe('moved this to In progress')
+    expect(statusEventWords('moved this to Out for signature')).toBe('moved this to In progress')
+  })
+
+  it('leaves other statuses, stage names and any other wording alone', () => {
+    expect(statusEventWords('moved this to Waiting')).toBe('moved this to Waiting')
+    expect(statusEventWords('moved this to Signing')).toBe('moved this to Signing')
+    expect(statusEventWords('moved this to Review')).toBe('moved this to Review')
+    expect(statusEventWords('Drafting started')).toBe('Drafting started')
   })
 })

@@ -1328,6 +1328,19 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
   }
 }
 
+/**
+ * A status move as the badge says it (LB-124). Update Field writes a status move as
+ * "moved this to <its own label>", and the three labels for work under way — Drafting,
+ * Negotiation, Out for signature — are all "In progress" on the badge. A stage move is written
+ * the same way with the stage's name; only those three words are touched, and only as the
+ * whole line, so stage names (Review, Signing, Signed…) and any other text are left as written.
+ */
+const IN_PROGRESS_SAID = /^(moved this to )(Drafting|Negotiation|Out for signature)$/
+
+export function statusEventWords(what: string): string {
+  return what.replace(IN_PROGRESS_SAID, `$1${REQUEST_STATUS_LABEL.progress}`)
+}
+
 export function adaptActivity(
   row: LegalActivityRow,
   index: Pick<MemberIndex, 'members'>,
@@ -1344,7 +1357,7 @@ export function adaptActivity(
     who_user_id: row.who?.userId,
     who_email: row.who?.email,
     // what was done; for a reply or note, Add Note keeps the TEXT in `what`
-    what: said ? '' : (row.what ?? ''),
+    what: said ? '' : ev === 'status' ? statusEventWords(row.what ?? '') : (row.what ?? ''),
     kind: ACTIVITY_KIND_OF[ev] ?? 'event',
     ev,
     via: row.via,
