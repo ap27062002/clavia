@@ -3,7 +3,7 @@
 // `objects`, a builder account under `inaccessibleObjects`.
 import { describe, expect, it } from 'vitest'
 
-import { UNKNOWN_USER, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
+import { UNKNOWN_USER, userEmailsOf, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
 
 describe('userIdsToLookUp', () => {
   it('asks for each real id once, in a stable order', () => {
@@ -45,5 +45,13 @@ describe('userLabel', () => {
     expect(userLabel(names, '116306')).toBe('hk')
     expect(userLabel(names, '109625')).toBe(UNKNOWN_USER)
     expect(userLabel(names, undefined)).toBe(UNKNOWN_USER)
+  })
+})
+
+describe('userEmailsOf', () => {
+  it('reads the email of each user that has one, for the Who has access rows', () => {
+    const answer = { response: { objects: { a: { name: 'sam', contactDetails: { email: ' s@x.io ' } }, b: { name: 'kim' } } } }
+    expect([...userEmailsOf(answer)]).toEqual([['a', 's@x.io']])
+    expect(userEmailsOf(undefined).size).toBe(0)
   })
 })

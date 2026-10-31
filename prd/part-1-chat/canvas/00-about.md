@@ -52,7 +52,7 @@ see the Actions table below.
 `published` is set when a playbook is opened from its link, `/playbooks/<name>/details`
 (`fe:clavia/artifact/artifactStore.ts:17 "Opened from its link"`), and the playbook viewer then shows
 the published version read-only to everybody, the owner included
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:191 "const owner = !!row && canEdit(row, me.userId) && !open.published"`).
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:186 "const owner = !!row && canEdit(row, me.userId) && !open.published"`).
 Who may change a playbook is part-2-playbooks', so the frame only carries the flag.
 
 **`idxHidden` does have a consumer, and it is not in the canvas frame at all.** The reader of it is
@@ -70,7 +70,7 @@ canvas.r.the-width-and-the-hidden-clause-list-outlive-it.
 | canvas.s.closed | Closed | no canvas at all: the conversation has the whole of the main area, and the resize separator is there but takes no pointer | `open` is empty | canvas.close | canvas.open-playbook, canvas.open-request | no | fe:clavia/artifact/artifactStore.ts:42 "open: null" · fe:clavia/Shell.tsx:219 "data-artifact={artifact ? 'open' : 'closed'}" |
 | canvas.s.beside | Beside the conversation | the main area is split in two: the conversation on the left, the canvas on the right at its own width | `open` is set and `expanded` is false | canvas.open-request, canvas.open-playbook, canvas.set-expanded | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css:1444 "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)" · fe:clavia/Shell.tsx:219 "data-artifact={artifact ? 'open' : 'closed'}" |
 | canvas.s.full-screen | Full screen over the conversation | the canvas takes the whole main area and the conversation's column is given no width at all, so the conversation is not on screen | `open` is set and `expanded` is true | canvas.set-expanded, canvas.open-playbook | canvas.set-expanded, canvas.close | no | fe:clavia/clavia.css:1445 "grid-template-columns: 0 0 minmax(0, 1fr)" · fe:clavia/Shell.tsx:220 "data-expanded={String(!!artifact && expanded)}" |
-| canvas.s.older-version | Reading an older version | the owner's canvas is showing a version that is not the latest, which makes what it draws read-only and puts a banner over it offering the latest again or a restore. Anyone but the owner is always shown the published version read-only, with a View only banner, whatever this field says | `open.vi` is set | canvas.set-version | canvas.set-version, canvas.close | no | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:504 "data-readonly={String(!latest)}" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:208 "const latest = owner && current === versions.length - 1" |
+| canvas.s.older-version | Reading an older version | the canvas is showing a version that is not the owner's latest, which makes what it draws read-only and says nothing more: no banner, no way back but the version list, no restore. Anyone but the owner is always in this state: they open on the published version and may pick any other, all read-only | `open.vi` is set, or the person is not the owner | canvas.set-version | canvas.set-version, canvas.close | no | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:459 "data-readonly={String(!latest)}" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:203 "const latest = owner && current === last" |
 
 ## 4. Part-way states
 None: the canvas holds nobody part way through anything. It moves only when somebody acts on it or
@@ -180,7 +180,7 @@ the record. Which of the six the panel then reads is its own business: `canvas.f
 `canvas.f.from-list` and the link flag are read by the playbook viewer only.
 
 #### canvas.r.who-may · The frame opens for anyone, and the playbook viewer checks who is looking
-**The system shall** open the canvas frame for whoever asks, without checking who they are, because no handler on any way in resolves a person and the store takes no actor at all; **and when** a playbook is drawn in it, **the system shall** show the blocked page "You need access to this artifact" to a person the playbook is not shared with, and the published version, read-only, to anyone who may see it and is not its owner. A request draft is drawn for whoever has its id.
+**The system shall** open the canvas frame for whoever asks, without checking who they are, because no handler on any way in resolves a person and the store takes no actor at all; **and when** a playbook is drawn in it, **the system shall** show the blocked page "You need access to this artifact" to a person the playbook is not shared with, and, to anyone who may see it and is not its owner, the published version first and any other version they pick, every one read-only. A request draft is drawn for whoever has its id.
 
 ```rule
 id: canvas.r.who-may
@@ -197,8 +197,9 @@ sources:
   - fe:clavia/artifact/artifactStore.ts:32 "openArtifact: (artifact: ArtifactState, opts: { route: string;"
   - fe:clavia/screens/PlaybooksScreen.tsx:21 "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)"
   - fe:clavia/chat/ThreadScreen.tsx:59 "if (state) openArtifact(state, { route: pathname })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:541 "!canSee(row, me.userId)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:191 "const owner = !!row && canEdit(row, me.userId) && !open.published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:496 "!canSee(row, me.userId)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:186 "const owner = !!row && canEdit(row, me.userId) && !open.published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:201 "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
 ```
 
 The address `/playbooks/<id>` opens a canvas on mount, so the frame is reachable by typing an
