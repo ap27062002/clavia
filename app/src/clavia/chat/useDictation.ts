@@ -24,7 +24,9 @@ export function useDictation(onText: (phrase: string) => void) {
   const [listening, setListening] = useState(false)
   const rec = useRef<Recognition | null>(null)
   const sink = useRef(onText)
-  sink.current = onText
+  useEffect(() => {
+    sink.current = onText
+  }, [onText])
   const supported = typeof window !== 'undefined' && !!Ctor()
 
   const stop = useCallback(() => rec.current?.stop(), [])

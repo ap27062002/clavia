@@ -306,6 +306,16 @@ export default function Composer({
     else addPill({ kind: 'who', label: name, hint: HINTS.who, tint: AGENTS.find((a) => a.label === name)?.tint })
   }
 
+  // the hidden pickers, opened from the + menu
+  const pickFiles = () => {
+    setPlusOpen(false)
+    fileIn.current?.click()
+  }
+  const pickFolder = () => {
+    setPlusOpen(false)
+    folderIn.current?.click()
+  }
+
   const submit = () => {
     const t = text.trim()
     if (!t && !sorted.length && !(cp && files.files.length)) return
@@ -496,11 +506,14 @@ export default function Composer({
             const loading = f.status === 'uploading'
             // while it goes up the enterprise chat shows only a spinner where the picture or
             // icon will be, and the file's type under its name (Spacious/CompactMediaItem)
-            const sub = f.status === 'error' ? 'Upload failed, please try again' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())
+            const failed = f.status === 'error'
+            const sub = failed ? 'File upload failed' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())
             return (
-              <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${loading ? ' is-loading' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={folder?.skipped ?? f.error ?? f.name}>
+              <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${loading ? ' is-loading' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={failed ? 'Something went wrong while uploading this file. Try again.' : (folder?.skipped ?? f.name)}>
                 {image ? (
-                  loading || !f.previewUrl ? <span className="cpa-spin" aria-label="Uploading" /> : <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
+                  failed ? (
+                    <svg className="cpa-noimg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Upload failed"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
+                  ) : loading || !f.previewUrl ? <span className="cpa-spin" aria-label="Uploading" /> : <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
                 ) : (
                   <>
                     <span className="cpa-ic">
@@ -512,12 +525,8 @@ export default function Composer({
                     </span>
                   </>
                 )}
-                {f.status === 'error' && (
-                  <button type="button" className="cpa-btn cpa-retry" aria-label={`Retry ${f.name}`} onClick={() => files.retry(f.id)}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5" /></svg>
-                  </button>
-                )}
-                <button type="button" className="cpa-btn cpa-x" aria-label={`Remove ${f.name}`} onClick={() => files.remove(f.id)}>
+                {failed && <span className="cpa-bang" aria-hidden="true">!</span>}
+                <button type="button" className="cpa-btn cpa-x" aria-label={`Remove ${f.name}`} title="Remove item" onClick={() => files.remove(f.id)}>
                   <Off />
                 </button>
               </span>
@@ -631,17 +640,11 @@ export default function Composer({
               <>
                 {row('attach', 'Add photos & files', null, {
                   disabled: files.slotsLeft <= 0,
-                  onClick: () => {
-                    setPlusOpen(false)
-                    fileIn.current?.click()
-                  },
+                  onClick: pickFiles,
                 })}
                 {row('folderup', 'Upload folder', null, {
                   disabled: files.slotsLeft <= 0,
-                  onClick: () => {
-                    setPlusOpen(false)
-                    folderIn.current?.click()
-                  },
+                  onClick: pickFolder,
                 })}
                 {sp.row !== 'hidden' && (
                   <button
@@ -726,6 +729,8 @@ export default function Composer({
                 className="cpa-pill"
                 aria-label={`Remove ${TOOL_LABEL[k].menu}`}
                 title={TOOL_LABEL[k].menu}
+                // as ToolPill: removing a pill leaves the text box focused
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() =>
                   setTools((now) => {
                     const next = new Set(now)

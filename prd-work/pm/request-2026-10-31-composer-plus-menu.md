@@ -72,3 +72,12 @@ not shown in a browser that has none.
 And: "when adding attchmnet , the loading state is not same as chargepoint". So while a file goes
 up, a 20px spinner ring stands where its picture or icon will be (the enterprise chat's
 Spacious/CompactMediaItem with Loader xs), and a file card keeps its type under its name.
+
+A failed upload now looks as there: a red border, a red "!" badge on the corner that gives way
+to × on hover, the name in red with "File upload failed" under it, the reason in the tooltip,
+and no retry button (a failed picture shows a grey picture icon).
+
+Then: "yourself taste the complete behavior of all the drop down menu options. Check thoroughly
+for each and every case." Every row was tried. Two things were fixed: removing the Deep
+Research pill no longer takes focus off the text box (ToolPill prevents the mousedown), and
+Dictate no longer reads a ref while drawing.
