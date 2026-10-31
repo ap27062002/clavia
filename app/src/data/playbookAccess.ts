@@ -61,10 +61,20 @@ export function sharingOf(row: Access): 'Shared' | 'Private' {
   return 'Private'
 }
 
-/** Only the owner changes a playbook: edits, renames, publishes, deletes, opens its chat. */
-export const canEdit = isOwner
+/**
+ * May this person edit the playbook and work on it in its chat? The owner, or anyone who
+ * can open the chat behind it, as the enterprise chat's useCanEditArtifact has it (isOwner ||
+ * the chat record's lookup answers them). `chatOpens` is that second answer. A playbook here
+ * keeps no id of its chat, and no chat is shared with anyone yet, so nobody but the owner
+ * can open one: today it is the owner, and every caller passes nothing.
+ *
+ * Publish, Rename, Versions and Delete stay the owner's alone (`isOwner`), as there.
+ */
+export function canEdit(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | undefined, chatOpens = false): boolean {
+  return isOwner(row, me) || chatOpens
+}
 
-/** What anyone but the owner is told when they try to chat on a playbook. */
+/** What anyone who may not edit is told when they try to chat on a playbook. */
 export const OWNER_ONLY_CHAT = 'Only the owner of this artifact can start a chat on it. Clone it first.'
 
 /** The All / Yours / Shared with you tabs, by owner. */

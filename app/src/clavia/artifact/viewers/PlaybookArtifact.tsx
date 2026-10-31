@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { canEdit, canSee, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
+import { canEdit, canSee, isOwner, sharingOn, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
@@ -179,10 +179,12 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const { close, setExpanded, setVersion, openArtifact } = useArtifactStore.getState()
   const { change, newClause, reload, saveNow, clearSaveError, saving, saveError, row } = editor
   const me = useSignedInUser()
-  // Only the owner changes a playbook (the enterprise chat's rule for an artifact): anyone
-  // else it is shared with reads its versions, and may clone one.
-  // and on its link page nobody does: that page is the published version, for everyone
+  // Who edits it and works on it in its chat (the enterprise chat's useCanEditArtifact): the
+  // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions,
+  // and may clone one; and on its link page nobody edits: that page is the published version.
   const owner = !!row && canEdit(row, me.userId) && !open.published
+  // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
+  const mine = owner && !!row && isOwner(row, me.userId)
   const { clone, cloning } = useClonePlaybook()
   const { archive } = useArchivePlaybook()
   const refresh = useRefresh()
@@ -242,7 +244,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     navigate(route)
     openArtifact(playbookArtifact(pb.id), { route })
   }
-  // What the way in asked for: the Playbooks list's row click and its Edit with chat, and
+  // What the way in asked for: the Playbooks list's row click, and
   // the owner's own link page, open the owner's playbook in its chat
   const location = useLocation()
   const then = (location.state as { then?: 'edit' } | null)?.then
@@ -290,7 +292,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
    * Undo brings back what was typed.
    */
   const onDelete = () => {
-    if (!owner) return
+    if (!mine) return
     const { fromList, route } = open
     deleteWithUndo({
       key: pb.id,
@@ -324,7 +326,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // The enterprise chat's title menu (ArtifactTitleMenuRows): the owner gets Rename (not on an
   // older version), Versions (once there is one), Clone, then Delete below a rule; anyone
   // else Clone alone.
-  const titleMenu: MenuEntry[] = !owner
+  const titleMenu: MenuEntry[] = !mine
     ? [cloneItem]
     : [
         ...(latest ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : []),
@@ -446,8 +448,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               <span className="caret" aria-hidden="true" />
             </button>
           )}
-          {/* the owner's, and always "Publish", as the enterprise chat's header has it */}
-          {owner && (
+          {/* the owner's, and always "Publish", as the enterprise chat's header has it; gone
+              while the app's settings turn sharing off, as its CanvasPublishButton is */}
+          {mine && sharingOn() && (
             <button
               className="xp-btn xp-publish"
               type="button"
@@ -497,7 +500,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       </div>
 
       {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current} onPick={pick} onClose={closePop} />}
-      {publishing && owner && row && (
+      {publishing && mine && row && (
         <PublishPlaybookDialog pb={pb} row={row} saveNow={saveNow} onPublished={reload} onClose={() => setPublishing(false)} />
       )}
       {pop?.kind === 'title' && <PopMenu anchor={pop.anchor} items={titleMenu} onClose={closePop} />}

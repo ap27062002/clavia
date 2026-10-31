@@ -81,6 +81,8 @@ export interface ListTableProps<T> {
   bodyTabs?: ListBodyTab[]
   /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
   toolbar?: ReactNode
+  /** No tabs at all, the rows all shown (the Playbooks page while sharing is off). */
+  hideTabs?: boolean
   /** Beside the tabs, before the search: a second control that keeps the tabs (Playbooks'
    *  status filter next to its owner tabs). */
   controls?: ReactNode
@@ -224,6 +226,7 @@ export function ListTable<T>({
   allLabel = 'All',
   bodyTabs = [],
   toolbar,
+  hideTabs = false,
   controls,
   where,
   items,
@@ -299,7 +302,7 @@ export function ListTable<T>({
       <div className="pb-card">
         <div className={`pb-bar-list${toolbar ? ' has-drops' : ''}`}>
           {toolbar}
-          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar}>
+          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar || hideTabs}>
             {allTabs.map((t) => (
               <button
                 key={t.key}

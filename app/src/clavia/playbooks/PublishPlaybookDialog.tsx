@@ -27,6 +27,7 @@ import {
   LINK_STATUS_WORDS,
   audienceChanged,
   copyPlaybookLink,
+  defaultAudience,
   defaultLinkName,
   failureMessage,
   failureResult,
@@ -40,6 +41,7 @@ import {
   usePlaybook,
   usePlaybookByUniqueName,
   usePublishPlaybook,
+  workspaceOffered,
   useSignedInUser,
   useUpdatePlaybook,
   useUserNames,
@@ -73,8 +75,10 @@ const SCOPES: Record<Audience, { title: (workspace: string) => string; sub: stri
   workspace: { title: (workspace) => `Everyone at ${workspace}`, sub: 'Anyone signed in to your workspace' },
   restricted: { title: () => 'Restricted', sub: 'Only you and the people you choose' },
 }
-/** the default first, then the rest: Restricted, as the enterprise chat's default (ArtifactsHelper.getDefaultPublishScope) */
+/** Restricted first, then "Everyone at …" when the app's settings offer it (a workspace
+ *  group is set), as the enterprise chat's ArtifactsHelper.isScopeAvailable has it */
 const SCOPE_ORDER: Audience[] = ['restricted', 'workspace']
+const scopesOffered = () => SCOPE_ORDER.filter((scope) => scope !== 'workspace' || workspaceOffered())
 
 const svg = (d: ReactNode, viewBox = '0 0 24 24', width = 1.7) => (
   <svg viewBox={viewBox} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -181,7 +185,8 @@ export default function PublishPlaybookDialog({
   // the name offered counts as free until it is edited (the enterprise chat's isUniqueNameDirty);
   // one edit is enough, even back to the offered name
   const [nameEdited, setNameEdited] = useState(false)
-  const [audience, setAudience] = useState<Audience>(storedAudience ?? 'restricted')
+  // a first publish starts on the app's default audience (restricted unless it says otherwise)
+  const [audience, setAudience] = useState<Audience>(storedAudience ?? defaultAudience())
   const [people, setPeople] = useState<string[]>(storedPeople)
   // who could see it as last published, which Publish Changes compares the draft against
   const [baseline, setBaseline] = useState(() => ({ audience: storedAudience, people: storedPeople }))
@@ -318,7 +323,7 @@ export default function PublishPlaybookDialog({
               <PanelHeader onBack={() => setView('main')} onClose={close} autoFocusBack />
               <div className="sh-body pbp-body pbp-body--panel">
                 <div className="pbp-scopes" role="group" aria-label={WHO_CAN_VIEW}>
-                  {SCOPE_ORDER.map((scope) => (
+                  {scopesOffered().map((scope) => (
                     <button
                       key={scope}
                       className="pbp-box pbp-scope"
