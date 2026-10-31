@@ -420,8 +420,8 @@ sources:
 
 **This is built, and the way in was the last piece of it.** The automation takes a chat handle and
 submits the draft built in that chat, the draft itself is a stored request the assistant keeps up to
-date, and a screen mounts the real Intake agent
-(`fe:clavia/assistant/AssistantScreen.tsx:48 "const AGENT_ID = 'legal_intake_agent'"`). LB-99 pointed
+date, and a screen mounts the app's one agent, the one that answers in every Clavia chat
+(`fe:clavia/assistant/agent.ts:11 "export const CLAVIA_AGENT_ID = 'clavia_agent'"`). LB-99 pointed
 Submit with AI on the Intake list at that screen
 (`fe:clavia/intake/IntakeListScreen.tsx:301 "onPick={(k) => (k === 'ai' ? navigate('/assistant') : setForm(true))}"`),
 under dec.2026-10-29.submit-with-ai-opens-the-agent. It used to open a simulated conversation that
@@ -703,6 +703,7 @@ then:
   - the counter is raised to 1053 and the request is stored as RQ-1052
   - the three numbers above RQ-1049 are not handed out again, because the counter never went back down for them
   - no stored request was read to work the number out
+  - read back: the Intake list, opened next, shows the new request as RQ-1052
 proof: none
 ```
 
@@ -734,6 +735,7 @@ then:
   - the kind of work is read off the words as an NDA, and the paper as ours because a template was ticked and no file came in
   - the ladder is the drafting one, and the request is stored at its first rung with the opening status
   - nobody holds it yet, and the routing rules are what decide that next
+  - read back: the Intake list shows the new request as an NDA at the New status, with nobody in its Assigned to column until routing names one
 proof: none
 ```
 
@@ -751,6 +753,7 @@ then:
   - the Everything else rule decides: nobody holds it, a lawyer handles it, and it is due in its number of working days
   - the rule's own name is stored on the request, and the thread's second line says no routing rule fits it
   - the status is left at the opening one, as it would be had a rule named an owner: routing never moves it
+  - read back: the Intake list, opened next, shows the request as New and Unassigned, and the reopened request's Activity tab ends with the line saying no routing rule fits
 proof: none
 ```
 
@@ -767,6 +770,7 @@ then:
   - the count starts from Tuesday, because Friday evening is after the cutoff, the weekend is not worked and the Monday is a holiday
   - the date stored is Thursday at five in the afternoon of the workspace's own timezone
   - nothing on the request says where the date came from, because the run writes no due source
+  - read back: the Intake list shows the request due on that Thursday
 proof: none
 ```
 
@@ -798,6 +802,7 @@ then:
   - its Activity tab is empty, so nothing on it says it was ever submitted or who it was routed to
   - its document count reads one and no document was made, because the loop that makes them comes after the thread
   - the counter has been spent and the caller is told the run failed, with nothing undone
+  - read back: the Intake list shows RQ-1052, and its reopened page shows an empty Activity tab
 proof: none
 ```
 
@@ -813,6 +818,7 @@ then:
   - the first template's document and the uploaded file's document are both made, because the loop carries on past the failure
   - the request's document count reads three, and two documents exist
   - the same submission from the form instead stores a count of nought and then has three documents, because the form adds them itself after the request is made
+  - read back: the reopened request lists two documents on its Documents tab
 proof: none
 ```
 
@@ -828,6 +834,7 @@ then:
   - the first line is recorded as Ana and says she submitted the request with that file named in it
   - the second line, a second later, is recorded as Clavia, carries the sentence the conditions read and says Grace has it and how it is handled
   - neither line is marked for the person who asked, so neither shows on their own view of the request
+  - read back: the reopened request shows the two lines on its Activity tab, and the requester view of it shows neither
 proof: none
 ```
 
@@ -860,6 +867,7 @@ then:
   - the later of the two is stored as the due date, so the rule's two days are a floor and Ana's later date stands
   - the due source records Ana, so the missing-details check stops asking for a date she has already given
   - today none of this happens: no screen captures a date, nothing compares the two, and the due source is left empty
+  - read back: the Intake list shows the request due on the later of the two dates
 proof: none
 ```
 
@@ -876,6 +884,7 @@ then:
   - the number Ana is shown is that number, and opening it finds the request
   - after the reload the request is still there, on the Intake list like any other
   - today Submit with AI opens the simulated conversation instead, which stores nothing, so the number Ana is shown is made up in the browser
+  - read back: the Intake list, after the reload, shows the request under the number Ana was given
 proof: none
 ```
 
@@ -924,6 +933,7 @@ then:
   - the run says in its answer that the Large deals rule has a threshold it cannot read, and names the value
   - today it says nothing: the comparison is against a value that is not a number, so the condition simply does not fit
   - the request is routed by a later rule or by Everything else, and nobody is told the rule they rely on never fires
+  - read back: the reopened request shows the rule that did route it, a later one or Everything else, and nothing about Large deals
 proof: none
 ```
 
@@ -938,6 +948,7 @@ when: the request is routed
 then:
   - all sixty are read in order and the fifty-eighth decides
   - no rule is skipped because of where it sits in the list, since the whole list comes in with the settings row
+  - read back: the reopened request names the fifty-eighth rule as the one that routed it
 proof: none
 ```
 
@@ -982,6 +993,7 @@ when: the email is handed in
 then:
   - one request is made, holding all three asks in the words the person wrote
   - no second or third request is made, and nothing records siblings, because the column for them is written by nothing
+  - read back: the Intake list shows one new request for the email, not three
 proof: none
 ```
 

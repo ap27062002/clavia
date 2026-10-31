@@ -25,8 +25,8 @@ import {
   ENTITY,
   SOURCE_LABEL,
   failureMessage,
+  followerId,
   labelOf,
-  memberName,
   maySeeRequesterView,
   samePerson,
   stagePath,
@@ -37,7 +37,6 @@ import {
   useRequestDocuments,
   useSignedInUser,
   useDocumentVersions,
-  useMemberIndex,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -56,7 +55,6 @@ const when = (epoch?: number) =>
 export default function RequesterPortal() {
   const { requestId } = useParams()
   const navigate = useNavigate()
-  const index = useMemberIndex()
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
@@ -98,12 +96,16 @@ export default function RequesterPortal() {
   // they could not already look up. Telling anyone else would: "no such request" and "not
   // yours" are different answers, and that difference is exactly how somebody working
   // through guessed addresses learns which requests are real.
-  const legal = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+  //
+  // Until roles exist that is every signed-in user of the app
+  // (dec.2026-10-31.intake-people-are-platform-users): the request page, which shows strictly
+  // more than this one, is open to all of them.
+  const legal = !!followerId(me) || !!me.email?.trim()
 
   // The identity reads are waited on HERE rather than lower down, because the answer below
   // depends on who is asking — and refusing before they land would show a stranger's
   // message to the actual requester for a moment.
-  if (loading || me.loading || index.loading) {
+  if (loading || me.loading) {
     return (
       <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
         <main className="rqo-page">
@@ -140,16 +142,17 @@ export default function RequesterPortal() {
   //
   // Legal may always look — "Open requester view" on the request page is a lawyer checking
   // what the requester is being shown. Otherwise the submitter and the deal team get in.
+  // `legal` is every signed-in user for now; see its note above.
   //
   // This returns the SAME frame as the not-found branch above, deliberately: a refusal and a
   // request that is not there must read identically to anyone who may not see it, or the
   // pair of messages becomes a way to find out which requests are real.
-  if (!maySeeRequesterView({ userId: me.userId, email: me.email, role: index.current?.role }, r)) {
+  if (!maySeeRequesterView({ userId: me.userId, email: me.email, legal }, r)) {
     return refused
   }
 
-  const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
-  const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
+  const submitter = r.submitter_name ?? null
+  const assignee = r.assignee_name ?? null
   // the entries meant for the requester, as the automations marked them
   const said = (activityRows ?? []).filter((a) => a.portal === true)
   const isRequester = (a: (typeof said)[number]) =>
@@ -232,7 +235,7 @@ export default function RequesterPortal() {
             {lastFromLegal && (
               <div className="rqo-askq">
                 <span className="rqo-askq-who">
-                  {memberName(index, lastFromLegal.who) ?? lastFromLegal.who_label ?? 'Legal'} · {when(lastFromLegal.at)}
+                  {lastFromLegal.who_label ?? 'Legal'} · {when(lastFromLegal.at)}
                 </span>
                 <p>{lastFromLegal.message_body || lastFromLegal.what}</p>
               </div>
@@ -279,7 +282,7 @@ export default function RequesterPortal() {
                 <div key={a.id} className={`rqo-msg${mine ? ' is-you' : ' is-legal'}`}>
                   <div className="rqo-msg-h">
                     <span className="rqo-msg-who">
-                      {mine ? 'You' : (memberName(index, a.who) ?? a.who_label ?? 'Legal')}
+                      {mine ? 'You' : (a.who_label ?? 'Legal')}
                     </span>
                     <span className="rqo-msg-at">{when(a.at)}</span>
                   </div>

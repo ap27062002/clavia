@@ -2,14 +2,12 @@
 //
 // Both of these have already produced real bugs that a type checker cannot see, because
 // both are about the SHAPE of text the platform stores and the automations also write:
-//
 //   * `request_details_json` was read as a bare `{type: [labels]}` map when the real column
 //     is `{details: {...}, options: [...]}`. The reader looked right and returned nothing.
 //   * `readChannels` was not matching the `ackText` key. It was masked because the default
 //     text happened to equal the stored text, so the screen looked correct — and a save
 //     would have added a SECOND key beside the live one, leaving the automations reading the
 //     old sentence while the screen showed the new.
-//
 // Both writers share one rule worth guarding above all: the intake automations write these
 // same columns, so a save that serialises only the fields this app reads DELETES whatever
 // else lives there — silently, on a successful write.
@@ -17,6 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   toIso,
+  statusEventWords,
   documentVersionsOf,
   stagePath,
   fromLegalStatus,
@@ -39,8 +38,8 @@ import {
   writeChannels,
   writeRequestDetails,
   LEGAL_OPEN_STATUSES,
-  type MemberIndex,
-  memberFor,
+  adaptRequest,
+  personName,
   counterpartyEdit,
   counterpartyNameEdit,
   dealEdit,
@@ -326,20 +325,19 @@ describe('toggleFollower', () => {
 })
 
 describe('followerId', () => {
-  const index = (current?: { platform_user_id?: string }) =>
-    ({ byId: new Map(), byKey: new Map(), members: [], loading: false, error: undefined, current }) as unknown as MemberIndex
-
-  it('is the member row’s platform user id', () => {
-    expect(followerId(index({ platform_user_id: '106758' }))).toBe('106758')
+  it('is the signed-in user’s platform id', () => {
+    expect(followerId({ userId: '116306' })).toBe('116306')
+    expect(followerId({ userId: ' 116306 ' })).toBe('116306')
   })
 
-  // Absent is the common case — 20 of 24 member rows have no platform user id — and it must
-  // not become `''`, which an `IN` filter would compare against every row.
-  it('is undefined with no member row, no id, or a blank id', () => {
-    expect(followerId(index(undefined))).toBeUndefined()
-    expect(followerId(index({}))).toBeUndefined()
-    expect(followerId(index({ platform_user_id: '' }))).toBeUndefined()
-    expect(followerId(index({ platform_user_id: '   ' }))).toBeUndefined()
+  // It must never become `''` (or the platform's "nobody" ids), which an `IN` filter would
+  // compare against every row.
+  it('is undefined for a session that names nobody', () => {
+    expect(followerId({})).toBeUndefined()
+    expect(followerId({ userId: '' })).toBeUndefined()
+    expect(followerId({ userId: '   ' })).toBeUndefined()
+    expect(followerId({ userId: '0' })).toBeUndefined()
+    expect(followerId({ userId: '-1' })).toBeUndefined()
   })
 })
 
@@ -349,15 +347,14 @@ describe('maySeeRequesterView', () => {
   // gets in, so a false pass is an exposure and worth guarding tightly.
   const req = { submitter_user_id: '116065', submitter_email: 'clavia.requester@lumen.io' }
 
-  it('lets a lawyer or an admin see any request', () => {
-    expect(maySeeRequesterView({ userId: '999', role: 'lawyer' }, req)).toBe(true)
-    expect(maySeeRequesterView({ userId: '999', role: 'admin' }, req)).toBe(true)
-    // case is not the caller's problem
-    expect(maySeeRequesterView({ userId: '999', role: 'Admin' }, req)).toBe(true)
+  // There are no roles yet: the caller says `legal` for every signed-in user of the app
+  // (dec.2026-10-31.intake-people-are-platform-users). The guard still honours it.
+  it('lets someone who works requests for legal see any request', () => {
+    expect(maySeeRequesterView({ userId: '999', legal: true }, req)).toBe(true)
   })
 
   it('lets the submitter see their own request, by id', () => {
-    expect(maySeeRequesterView({ userId: '116065', role: 'requester' }, req)).toBe(true)
+    expect(maySeeRequesterView({ userId: '116065', legal: false }, req)).toBe(true)
   })
 
   // The reason this does not reuse `samePerson`: one human legitimately has two ids on this
@@ -365,7 +362,7 @@ describe('maySeeRequesterView', () => {
   it('lets the submitter in by email when their id is a different one', () => {
     expect(
       maySeeRequesterView(
-        { userId: '87133', email: 'Clavia.Requester@LUMEN.io', role: 'requester' },
+        { userId: '87133', email: 'Clavia.Requester@LUMEN.io', legal: false },
         req,
       ),
     ).toBe(true)
@@ -374,7 +371,7 @@ describe('maySeeRequesterView', () => {
   // THE HEADLINE. A stranger with the link is exactly what this guard exists to stop.
   it('refuses a requester who did not submit it', () => {
     expect(
-      maySeeRequesterView({ userId: '116052', email: 'clavia.uitest@lumen.io', role: 'requester' }, req),
+      maySeeRequesterView({ userId: '116052', email: 'clavia.uitest@lumen.io', legal: false }, req),
     ).toBe(false)
   })
 
@@ -386,12 +383,12 @@ describe('maySeeRequesterView', () => {
       ...req,
       deal_team: [{ user_id: '116052', email: 'clavia.uitest@lumen.io' }],
     }
-    expect(maySeeRequesterView({ userId: '116052', role: 'requester' }, withTeam)).toBe(true)
+    expect(maySeeRequesterView({ userId: '116052', legal: false }, withTeam)).toBe(true)
     expect(
-      maySeeRequesterView({ userId: '87133', email: 'Clavia.UITest@LUMEN.io', role: 'requester' }, withTeam),
+      maySeeRequesterView({ userId: '87133', email: 'Clavia.UITest@LUMEN.io', legal: false }, withTeam),
     ).toBe(true)
     // and the same person is still refused when they are NOT on the team
-    expect(maySeeRequesterView({ userId: '116052', role: 'requester' }, req)).toBe(false)
+    expect(maySeeRequesterView({ userId: '116052', legal: false }, req)).toBe(false)
   })
 
   it('does not let an empty or unidentifiable deal-team row admit anybody', () => {
@@ -402,12 +399,7 @@ describe('maySeeRequesterView', () => {
 
   it('refuses a session it cannot identify at all', () => {
     expect(maySeeRequesterView({}, req)).toBe(false)
-    expect(maySeeRequesterView({ userId: undefined, email: undefined, role: undefined }, req)).toBe(false)
-  })
-
-  it('refuses an unknown or blank role that matches nothing else', () => {
-    expect(maySeeRequesterView({ userId: '999', role: 'auditor' }, req)).toBe(false)
-    expect(maySeeRequesterView({ userId: '999', role: '' }, req)).toBe(false)
+    expect(maySeeRequesterView({ userId: undefined, email: undefined, legal: undefined }, req)).toBe(false)
   })
 
   // A request with no submitter recorded must not become readable by anyone who also has
@@ -489,12 +481,9 @@ describe('the Details edits', () => {
 })
 
 describe('documentVersionsOf', () => {
-  const index = { members: [] } as unknown as Pick<MemberIndex, 'members'>
-
   it('carries the text a version keeps when no editable doc holds it', () => {
     const [v] = documentVersionsOf(
       [{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1', text: 'Mutual NDA\n\n1.1 Terms' }] }],
-      index,
     )
     expect(v.content).toBe('Mutual NDA\n\n1.1 Terms')
   })
@@ -508,13 +497,12 @@ describe('documentVersionsOf', () => {
           versions: [{ n: 1, text: '# Mutual NDA\n\n## Purpose\n\n**Lumen Inc.** and *Acme*\n\n- public\n- known' }],
         },
       ],
-      index,
     )
     expect(v.content).toBe('Mutual NDA\n\nPurpose\n\nLumen Inc. and Acme\n\n• public\n• known')
   })
 
   it('leaves the text empty for a version whose text lives in its doc', () => {
-    const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }], index)
+    const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }])
     expect(v.content).toBeUndefined()
   })
 })
@@ -531,55 +519,46 @@ describe('stagePath (feat.intake-requester-view.scope.progress-tracker)', () => 
   })
 })
 
-// Who a stored person resolves to (LB-137).
+// Who a stored person is called (LB-137, dec.2026-10-31.intake-people-are-platform-users).
 //
-// The bug this guards is specific and was live: `legal_request.submitter.userId` holds the id
-// of whoever's session wrote the row, not the person who asked, so twenty seeded requests all
-// claimed the same submitter while naming twenty different people. An id normally beats a
-// name and still does — the override fires only on a contradiction both halves can be checked
-// against.
-describe('memberFor', () => {
-  const members = [
-    { id: 'sujal-aggarwal', full_name: 'Sujal Aggarwal', email: 'sujal@lumen.io', platform_user_id: '109625' },
-    { id: 'priya-shah', full_name: 'Priya Shah', email: 'priya.shah@lumen.io', platform_user_id: '' },
-    { id: 'vinay-khatri', full_name: 'Vinay Khatri', email: 'vinay@lumen.io', platform_user_id: '106758' },
-  ] as unknown as Parameters<typeof memberFor>[0]['members']
-  const index = { members }
+// The bug LB-137 guarded is still live data: `legal_request.submitter.userId` holds the id of
+// whoever's session wrote the row, so twenty seeded requests share one submitter id while
+// naming twenty different people. The NAME the row stored is therefore shown first, and the
+// app's user list only fills in when the row stored none.
+describe('personName', () => {
+  const people = { byId: new Map([['109625', { id: '109625', name: 'Sujal Aggarwal' }]]) }
 
-  it('prefers the NAME when the id resolves to somebody else', () => {
-    // the live shape: the seeder's id, the real person's name
-    const m = memberFor(index, { userId: '109625', name: 'Priya Shah', email: 'priya.shah@example.com' })
-    expect(m?.id).toBe('priya-shah')
+  it('shows the name the row stored, even when the id is somebody else', () => {
+    expect(personName(people, '109625', 'Priya Shah')).toBe('Priya Shah')
   })
 
-  it('still uses the id when the name agrees with it', () => {
-    const m = memberFor(index, { userId: '106758', name: 'Vinay Khatri' })
-    expect(m?.id).toBe('vinay-khatri')
+  it('names the user from the app when the row stored no name', () => {
+    expect(personName(people, '109625')).toBe('Sujal Aggarwal')
+    expect(personName(people, '109625', '  ')).toBe('Sujal Aggarwal')
   })
 
-  it('still uses the id when no name is stored at all', () => {
-    expect(memberFor(index, { userId: '109625' })?.id).toBe('sujal-aggarwal')
+  it('is null rather than a raw id when nobody knows the name', () => {
+    expect(personName(people, '999999')).toBeNull()
+    expect(personName(people, undefined)).toBeNull()
   })
+})
 
-  it('leaves the id standing when the name matches nobody', () => {
-    // an unrecognised name must never turn a resolved person into nobody
-    const m = memberFor(index, { userId: '109625', name: 'Someone Not In The Team' })
-    expect(m?.id).toBe('sujal-aggarwal')
-  })
-
-  it('falls through to email, then name, when the id matches nobody', () => {
-    expect(memberFor(index, { userId: '999999', email: 'priya.shah@lumen.io' })?.id).toBe('priya-shah')
-    expect(memberFor(index, { userId: '999999', name: 'Priya Shah' })?.id).toBe('priya-shah')
-  })
-
-  it('is undefined for nobody, rather than guessing', () => {
-    expect(memberFor(index, undefined)).toBeUndefined()
-    expect(memberFor(index, { userId: '999999', name: 'Nobody At All' })).toBeUndefined()
-  })
-
-  it('ignores an empty platform_user_id rather than matching it', () => {
-    // `priya-shah` carries '', and an id of '' must not match everybody who lacks one
-    expect(memberFor(index, { userId: '' })).toBeUndefined()
+describe('adaptRequest people', () => {
+  it('keeps people as platform users: ids and the names stored beside them', () => {
+    const r = adaptRequest({
+      id: 'e_1',
+      number: 'RQ-1',
+      submitter: { userId: '109625', name: 'Priya Shah', email: 'priya.shah@lumen.io' },
+      assignee: '106758',
+      assigneeName: 'Vinay Khatri',
+    })
+    expect(r.submitter_user_id).toBe('109625')
+    expect(r.submitter_name).toBe('Priya Shah')
+    expect(r.assignee_user_id).toBe('106758')
+    expect(r.assignee_name).toBe('Vinay Khatri')
+    // no member row id rides along any more
+    expect(r).not.toHaveProperty('submitter')
+    expect(r).not.toHaveProperty('assignee')
   })
 })
 
@@ -680,5 +659,20 @@ describe('toIso', () => {
   // dropped it, which is the easy mistake here.
   it('treats 0 as the epoch and not as absent', () => {
     expect(toIso(0)).toBe('1970-01-01T00:00:00.000Z')
+  })
+})
+
+describe('statusEventWords (LB-124)', () => {
+  it('says a move into work the way the badge does, in Update Field\'s own words', () => {
+    expect(statusEventWords('moved this to Drafting')).toBe('moved this to In progress')
+    expect(statusEventWords('moved this to Negotiation')).toBe('moved this to In progress')
+    expect(statusEventWords('moved this to Out for signature')).toBe('moved this to In progress')
+  })
+
+  it('leaves other statuses, stage names and any other wording alone', () => {
+    expect(statusEventWords('moved this to Waiting')).toBe('moved this to Waiting')
+    expect(statusEventWords('moved this to Signing')).toBe('moved this to Signing')
+    expect(statusEventWords('moved this to Review')).toBe('moved this to Review')
+    expect(statusEventWords('Drafting started')).toBe('Drafting started')
   })
 })

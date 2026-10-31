@@ -29,6 +29,9 @@ Enter or clicking away saves what is in it, Escape leaves the name as it was, an
 saves nothing. So the one control a reader would credit with this action is not the one that starts
 it. It is one of only two writes in the whole part that change a conversation — the
 other is chat-thread.remove — and it is the only one anybody can undo, by typing the old name back.
+The same box sits on a conversation the agent answers, and there it renames the platform case behind
+the conversation instead (`fe:clavia/chat/ThreadScreen.tsx:283 "if (chatCase) chatCase.rename(name)"`),
+which is not this record and not this action.
 
 ## 2. Rules
 
@@ -47,9 +50,9 @@ questions: []
 examples: [chat-thread.rename.x.the-menu-item-only-opens-the-box]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:281 "setDraft(thread.title)"
-  - fe:clavia/chat/ThreadScreen.tsx:282 "setEditing(true)"
-  - fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:324 "setDraft(title)"
+  - fe:clavia/chat/ThreadScreen.tsx:326 "setEditing(true)"
+  - fe:clavia/chat/ThreadScreen.tsx:284 "else rename(thread.id, name)"
 ```
 
 Both of the menu item's statements are pieces of state in the screen, and the one writer of a
@@ -72,13 +75,14 @@ questions: []
 examples: [chat-thread.rename.x.sets-the-name]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:281 "const name = draft.trim()"
+  - fe:clavia/chat/ThreadScreen.tsx:284 "else rename(thread.id, name)"
   - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
-  - fe:clavia/Shell.tsx:121 "{t.title}</span>"
+  - fe:clavia/Shell.tsx:189 "{t.title}</span>"
 ```
 
 #### chat-thread.rename.r.a-blank-name-is-not-saved · An empty box leaves the name alone
-**If** the box holds nothing, or nothing but blank space, when it is saved, **then the system shall** leave the conversation's name as it was and close the box, so no conversation can be left without a name.
+**If** the box holds nothing, or nothing but blank space, or the very name the conversation already has, when it is saved, **then the system shall** write nothing, leave the conversation's name as it was and close the box, so no conversation can be left without a name.
 
 ```rule
 id: chat-thread.rename.r.a-blank-name-is-not-saved
@@ -92,9 +96,9 @@ questions: []
 examples: [chat-thread.rename.x.a-blank-name-is-not-saved]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:244 "const commit = (save: boolean) => {"
-  - fe:clavia/chat/ThreadScreen.tsx:245 "if (save && draft.trim()) rename(thread.id, draft.trim())"
-  - fe:clavia/chat/ThreadScreen.tsx:246 "setEditing(false)"
+  - fe:clavia/chat/ThreadScreen.tsx:278 "const commit = (save: boolean) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:282 "if (save && name && name !== title) {"
+  - fe:clavia/chat/ThreadScreen.tsx:286 "setEditing(false)"
 ```
 
 Nothing is said when this happens: the box closes and the old name is back, which reads as though
@@ -116,8 +120,9 @@ questions: []
 examples: [chat-thread.rename.x.enter-or-clicking-away-saves]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:258 "if (e.key === 'Enter') commit(true)"
-  - fe:clavia/chat/ThreadScreen.tsx:261 "onBlur={() => commit(true)}"
+  - fe:clavia/chat/ThreadScreen.tsx:298 "if (e.key === 'Enter') commit(true)"
+  - fe:clavia/chat/ThreadScreen.tsx:301 "onBlur={() => commit(true)}"
+  - fe:clavia/chat/ThreadScreen.tsx:279 "if (closed.current) return"
 ```
 
 #### chat-thread.rename.r.escape-leaves-the-name-alone · Escape throws the typing away
@@ -135,8 +140,8 @@ questions: []
 examples: [chat-thread.rename.x.escape-leaves-the-name-alone]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:259 "if (e.key === 'Escape') commit(false)"
-  - fe:clavia/chat/ThreadScreen.tsx:244 "const commit = (save: boolean) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:299 "if (e.key === 'Escape') commit(false)"
+  - fe:clavia/chat/ThreadScreen.tsx:278 "const commit = (save: boolean) => {"
 ```
 
 #### chat-thread.rename.r.a-typed-name-is-not-cut · A name somebody types is kept whole
@@ -175,6 +180,7 @@ when: Ana opens the title menu, chooses Rename, and then presses the browser's b
 then:
   - the conversation is still called Acme cap
   - nothing was written at any point, because the only thing the menu item did was fill a box and focus it
+  - read back: the conversation's row in the rail's History still reads Acme cap
 proof: none
 ```
 
@@ -190,6 +196,7 @@ then:
   - the header reads Acme cap, without the spaces at either end
   - the row in History reads Acme cap too
   - nothing else about the conversation changed
+  - read back: Ana opens another screen and comes back to the conversation from its History row, and its header still reads Acme cap; after a reload it does not, because nothing is kept (chat-thread.r.nothing-is-stored)
 proof: none
 ```
 
@@ -232,6 +239,7 @@ when: Ana chooses Rename, types a whole new name and presses Escape
 then:
   - the conversation is still called Acme cap
   - what she typed is gone
+  - read back: the conversation's row in the rail's History still reads Acme cap
 proof: none
 ```
 
@@ -247,6 +255,7 @@ then:
   - the whole of that name is kept
   - the header shows as much of it as it has room for
   - a conversation beside it in the rail, named from its own first message, is still 38 characters
+  - read back: Ana reopens the conversation from History, and its header holds the whole name she typed
 proof: none
 ```
 

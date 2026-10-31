@@ -127,6 +127,75 @@ function Field({
   return tag === 'input' ? <input {...props} /> : <textarea rows={1} {...props} />
 }
 
+/** A section's stable React key. A section is only the name its clauses share, so a key by
+ *  name would remount the heading on every keystroke of a rename and lose the cursor; its
+ *  first clause outlives the rename. */
+const secKey = (g: { name: string; clauses: Clause[] }) => g.clauses[0]?.id ?? g.name
+
+/**
+ * A section name renamed as it is typed, like every other field on the sheet: each keystroke
+ * renames the section's clauses and the editor saves them shortly after typing stops. A name
+ * that cannot stand (empty, or another section's) is left unsaved while typing and put back
+ * on leaving; Escape puts back the name the field had when it was entered.
+ */
+function SectionName({
+  name,
+  rename,
+  className,
+  placeholder,
+  autoFocus,
+  onDone,
+}: {
+  name: string
+  /** false when the name was refused; `quiet` while typing, so a half-typed clash says nothing */
+  rename: (from: string, to: string, quiet?: boolean) => boolean
+  className: string
+  placeholder?: string
+  autoFocus?: boolean
+  onDone?: () => void
+}) {
+  const [text, setText] = useState(name)
+  const focused = useRef(false)
+  const was = useRef(name)
+  useEffect(() => {
+    if (!focused.current) setText(name)
+  }, [name])
+  return (
+    <input
+      className={className}
+      value={text}
+      placeholder={placeholder}
+      aria-label="Section name"
+      autoFocus={autoFocus}
+      onFocus={(e) => {
+        focused.current = true
+        was.current = name
+        if (autoFocus) e.currentTarget.select()
+      }}
+      onChange={(e) => {
+        setText(e.target.value)
+        rename(name, e.target.value, true)
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (e.key === 'Enter') e.currentTarget.blur()
+        if (e.key === 'Escape') {
+          if (name !== was.current) rename(name, was.current, true)
+          setText(was.current)
+          focused.current = false
+          e.currentTarget.blur()
+        }
+      }}
+      onBlur={() => {
+        if (focused.current && text.trim() && text.trim() !== name) rename(name, text)
+        focused.current = false
+        setText(name)
+        onDone?.()
+      }}
+    />
+  )
+}
+
 /**
  * The playbook sheet. It owns no data: `change` hands it a draft to mutate and
  * the editor hook writes the clauses that changed back to
@@ -340,17 +409,18 @@ export default function PlaybookView({
     })
   }
   /* a section's name lives on its clauses, so renaming it renames them all */
-  const renameSection = (from: string, to: string) => {
+  const renameSection = (from: string, to: string, quiet = false) => {
     const next = to.trim()
-    if (!next || next === from) return
+    if (!next || next === from) return !!next
     if (groups.some((g) => g.name === next)) {
-      toast('A section with that name already exists.')
-      return
+      if (!quiet) toast('A section with that name already exists.')
+      return false
     }
     change((p) => p.clauses.forEach((c) => c.section === from && (c.section = next)))
     const swap = (s: Set<string>) => (s.has(from) ? new Set([...s].filter((x) => x !== from).concat(next)) : s)
     setIdxFolded(swap)
     setSecFolded(swap)
+    return true
   }
 
   const allClFolded = src.clauses.length > 0 && src.clauses.every((c) => clFolded.has(c.id))
@@ -729,9 +799,9 @@ export default function PlaybookView({
           if (q && !visible.length) return null
           const open = !!q || !idxFolded.has(g.name)
           return (
-            <div key={g.name} className={`pbv-idx-group${drag?.sec === g.name ? ' is-slot' : ''}`} data-group={g.name}>
+            <div key={secKey(g)} className={`pbv-idx-group${drag?.sec === g.name ? ' is-slot' : ''}`} data-group={g.name}>
               <div
-                className={`pbv-idx-sec${renamingSec === g.name ? ' is-renaming' : ''}`}
+                className={`pbv-idx-sec${renamingSec === secKey(g) ? ' is-renaming' : ''}`}
                 data-sec={g.name}
                 data-open={String(open)}
                 aria-current={cur.sec === g.name}
@@ -761,33 +831,15 @@ export default function PlaybookView({
                   </span>
                 )}
                 <span className="pbv-idx-no pbv-idx-sec-no">{si + 1}.</span>
-                {renamingSec === g.name ? (
-                  <input
-                    className="pbv-idx-sec-in"
-                    defaultValue={g.name}
-                    aria-label="Section name"
-                    autoFocus
-                    onFocus={(e) => e.currentTarget.select()}
-                    onKeyDown={(e) => {
-                      e.stopPropagation()
-                      if (e.key === 'Enter') e.currentTarget.blur()
-                      if (e.key === 'Escape') {
-                        e.currentTarget.value = g.name
-                        e.currentTarget.blur()
-                      }
-                    }}
-                    onBlur={(e) => {
-                      renameSection(g.name, e.currentTarget.value)
-                      setRenamingSec(null)
-                    }}
-                  />
+                {renamingSec === secKey(g) ? (
+                  <SectionName name={g.name} rename={renameSection} className="pbv-idx-sec-in" autoFocus onDone={() => setRenamingSec(null)} />
                 ) : (
-                  <button className="pbv-idx-sec-t" type="button" onClick={() => goSec(g.name)} onDoubleClick={editable ? () => setRenamingSec(g.name) : undefined}>
+                  <button className="pbv-idx-sec-t" type="button" onClick={() => goSec(g.name)} onDoubleClick={editable ? () => setRenamingSec(secKey(g)) : undefined}>
                     <span className="pbv-idx-sec-name">{g.name}</span>
                   </button>
                 )}
                 {editable && (
-                  <button className="pbv-idx-ren" type="button" aria-label={`Rename ${g.name}`} title="Rename Section" onClick={() => setRenamingSec(g.name)}>
+                  <button className="pbv-idx-ren" type="button" aria-label={`Rename ${g.name}`} title="Rename Section" onClick={() => setRenamingSec(secKey(g))}>
                     {G.pencil}
                   </button>
                 )}
@@ -1058,7 +1110,7 @@ export default function PlaybookView({
             const slot = !!sdrag?.sec && sdrag.key === g.name
             return (
               <section
-                key={g.name}
+                key={secKey(g)}
                 className={`pbv-sec${folded ? ' is-folded' : ''}${slot ? ' is-slot' : ''}${movedSec === g.name ? ' is-moved' : ''}`}
                 data-sec={g.name}
               >
@@ -1071,17 +1123,7 @@ export default function PlaybookView({
                   )}
                   <span className="pbv-sec-n">{si + 1}.</span>
                   {editable ? (
-                    <input
-                      className="pbv-sec-t"
-                      defaultValue={g.name}
-                      placeholder="Untitled section"
-                      aria-label="Section name"
-                      onBlur={(e) => {
-                        if (e.currentTarget.value.trim() && e.currentTarget.value.trim() !== g.name) renameSection(g.name, e.currentTarget.value)
-                        else e.currentTarget.value = g.name
-                      }}
-                      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-                    />
+                    <SectionName name={g.name} rename={renameSection} className="pbv-sec-t" placeholder="Untitled section" />
                   ) : (
                     <h2 className="pbv-sec-t">{g.name}</h2>
                   )}

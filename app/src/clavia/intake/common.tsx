@@ -20,18 +20,22 @@ import {
   failureMessage,
   followerId,
   labelOf,
-  memberName,
   movesBack,
+  personName,
   toLegalStatus,
   toggleFollower,
   useRefresh,
+  useMemberIndex,
+  useRoutingRules,
   useUpdateRequestField,
   dueEdit,
   type DetailEdit,
-  type MemberIndex,
+  type People,
+  type PlatformUser,
   type RequestRow,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
+import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
 import { PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
@@ -186,7 +190,7 @@ const StatusIc = ({ k }: { k: RequestStatus }) => (
  * One move at a time (dec.2026-10-29.one-call-at-a-time-per-control): a second pick while the
  * first runs is dropped, from the status menu and from a list row's Mark as Completed alike.
  */
-export function useStatusMove(_index?: MemberIndex) {
+export function useStatusMove() {
   const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
   const { run, busy } = useOneAtATime()
@@ -228,15 +232,14 @@ export function useStatusMove(_index?: MemberIndex) {
  * the WHOLE list and replaces it, so sending just your own id would unfollow everyone else.
  * `toggleFollower` does that arithmetic and is unit-tested; this hook is the plumbing.
  *
- * The id written is `followerId(index)` — the same accessor the Following view filters on, so
- * the button and the view cannot disagree. See its note for why it is the MEMBER ROW's
- * platform user id and not the session's.
+ * The id written is `followerId(people.me)` — the signed-in user's platform id, the same
+ * accessor the Following view filters on, so the button and the view cannot disagree.
  */
-export function useFollow(index: MemberIndex) {
+export function useFollow(people: Pick<People, 'me'>) {
   const { updateField } = useUpdateRequestField()
   const refresh = useRefresh()
   const { run, busy } = useOneAtATime()
-  const me = followerId(index)
+  const me = followerId(people.me)
 
   const following = (r: RequestRow) => (me ? (r.followers ?? []).includes(me) : false)
 
@@ -247,9 +250,9 @@ export function useFollow(index: MemberIndex) {
     // rather than writing a list with an empty string in it.
     if (!me) {
       toast.error(
-        index.loading
+        people.me.loading
           ? 'Still working out who you are. Try again in a moment.'
-          : 'You have no member record with a platform user id, so following cannot be recorded for you. An administrator must add you to the team.',
+          : 'You are not signed in, so following cannot be recorded for you.',
       )
       return false
     }
@@ -283,8 +286,8 @@ export function useFollow(index: MemberIndex) {
 }
 
 /** Follow / Following, as a button. Absent entirely when the person cannot follow. */
-export function FollowButton({ r, index }: { r: RequestRow; index: MemberIndex }) {
-  const { toggle, following, isPending, canFollow } = useFollow(index)
+export function FollowButton({ r, people }: { r: RequestRow; people: Pick<People, 'me'> }) {
+  const { toggle, following, isPending, canFollow } = useFollow(people)
   // Nothing is offered to someone who has no id to record — a button that always refuses is
   // worse than no button. The Following view says the same thing in words.
   if (!canFollow) return null
@@ -538,16 +541,14 @@ export function useDatePicker(value: number | undefined, onPick: (ms: number) =>
 /** Where it stands, as a button that moves it and says so in Activity. */
 export function StatusButton({
   r,
-  index,
   className = '',
   chev,
 }: {
   r: RequestRow
-  index?: MemberIndex
   className?: string
   chev?: boolean
 }) {
-  const { move, isPending } = useStatusMove(index)
+  const { move, isPending } = useStatusMove()
   const { anchor, toggle, close } = useMenuAnchor()
   const st = statusOf(r)
   // Done is the end (legal-activity.legal-intake-update-field.r.done-is-the-end): the status
@@ -624,9 +625,8 @@ export function StatusButton({
 }
 
 /**
- * Give a request to someone in legal, through Update Field. A member with a platform user
- * is assigned by that user id; one with none yet (most of the seeded members) is assigned
- * by name only, which Update Field supports and stores as `assigneeName`.
+ * Give a request to someone, through Update Field: the platform user's id as `assignee` and
+ * their name as `assigneeName`, which Update Field stores beside it.
  */
 export function useAssign() {
   const { updateField } = useUpdateRequestField()
@@ -634,23 +634,18 @@ export function useAssign() {
   const { run, busy } = useOneAtATime()
 
   // one assignment at a time (dec.2026-10-29.one-call-at-a-time-per-control)
-  const assign = (r: RequestRow, member: MemberIndex['members'][number] | null) =>
-    run(() => assignOnce(r, member))
+  const assign = (r: RequestRow, user: PlatformUser | null) => run(() => assignOnce(r, user))
 
-  const assignOnce = async (r: RequestRow, member: MemberIndex['members'][number] | null) => {
+  const assignOnce = async (r: RequestRow, user: PlatformUser | null) => {
     try {
       await updateField({
         id: r.id,
         field: 'assignee',
-        value: member?.platform_user_id ?? '',
-        name: member ? (member.full_name ?? member.member_key) : undefined,
+        value: user?.id ?? '',
+        name: user?.name,
       })
       refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      toast.success(
-        member
-          ? `${r.request_key} is with ${member.full_name ?? member.member_key}`
-          : `${r.request_key} is unassigned`,
-      )
+      toast.success(user ? `${r.request_key} is with ${user.name}` : `${r.request_key} is unassigned`)
     } catch (failure) {
       toast.error(failureMessage(failure, `${r.request_key} could not be assigned.`))
     }
@@ -665,31 +660,23 @@ export function useAssign() {
  * Who owns the DEAL — not who owns the request (LB-135).
  *
  * Deliberately separate from `AssigneeButton`, which writes `assignee` through its own
- * automation op and offers only the legal side. A deal owner is normally the salesperson, so
- * this offers everybody rather than `side === 'legal'`, and it writes one key of the stored
- * `deal` through a merge.
- *
- * IT STORES A PLATFORM USER ID, not a member row id, so a member with no `platform_user_id`
- * cannot be a deal owner and is not offered. Offering one would write an empty string, which
- * is how this field stores "nobody".
+ * automation op. This writes one key of the stored `deal` through a merge: the platform
+ * user id of whoever owns it, from the app's users.
  */
 export function DealOwnerButton({
-  index,
+  people,
   userId,
   busy,
   onPick,
 }: {
   r: RequestRow
-  index: MemberIndex
+  people: People
   userId?: string
   busy?: boolean
   onPick: (userId: string, name: string) => void
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
-  // only people the field can actually hold
-  const people = index.members.filter((m) => !!m.platform_user_id?.trim())
-  const current = userId ? people.find((m) => m.platform_user_id?.trim() === userId) : undefined
-  const name = current ? (current.full_name ?? current.member_key) : (memberName(index, userId) ?? userId ?? null)
+  const name = personName(people, userId)
   return (
     <>
       <button
@@ -714,17 +701,9 @@ export function DealOwnerButton({
           onClose={close}
           label="Set the deal owner"
           head={name ? `${name} owns the deal` : 'The deal has no owner'}
-          sub={current?.title ?? undefined}
-          empty={index.loading ? 'Loading people…' : 'Nobody has a platform user id, so no deal owner can be recorded.'}
-          rows={people.map((m) => {
-            const n = m.full_name ?? m.member_key
-            const uid = m.platform_user_id!.trim()
-            return { key: uid, name: n, on: uid === userId, face: <Face name={n} className="pb-av mx-ap-av" /> }
-          })}
-          onPick={(uid) => {
-            const m = people.find((x) => x.platform_user_id?.trim() === uid)
-            onPick(uid, m ? (m.full_name ?? m.member_key) : uid)
-          }}
+          empty={people.loading ? 'Loading people…' : 'Nobody to choose from yet.'}
+          rows={people.users.map((u) => ({ key: u.id, name: u.name, on: u.id === userId, face: <Face name={u.name} className="pb-av mx-ap-av" /> }))}
+          onPick={(uid) => onPick(uid, people.byId.get(uid)?.name ?? uid)}
           // An empty string is how the field stores nobody — the key stays, which is what the
           // merge needs; dropping it would leave the old owner in place.
           remove={name ? { label: 'Clear the owner', run: () => onPick('', '') } : undefined}
@@ -735,14 +714,12 @@ export function DealOwnerButton({
 }
 
 /**
- * Who has it, and a picker of the people in legal to give it to. Never prints a raw id:
- * the name the request holds is shown when no member row matches it.
+ * Who has it, and a picker of the app's users to give it to. Never prints a raw id: the
+ * name the request stored is shown, then the user's own name.
  */
-export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex }) {
+export function AssigneeButton({ r, people }: { r: RequestRow; people: People }) {
   const { assign, isPending } = useAssign()
-  const name = memberName(index, r.assignee) ?? r.assignee_name ?? null
-  const member = r.assignee ? index.byId.get(r.assignee) : undefined
-  const legal = index.members.filter((m) => m.side === 'legal')
+  const name = personName(people, r.assignee_user_id, r.assignee_name)
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
@@ -762,23 +739,55 @@ export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex
           </svg>
         </span>
       </button>
-      {anchor && (
-        <PeopleMenu
-          anchor={anchor}
-          onClose={close}
-          label="Assign an attorney"
-          head={name ? `${name} has it` : 'Nobody has it yet'}
-          sub={member?.title ?? undefined}
-          empty={index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
-          rows={legal.map((m) => {
-            const n = m.full_name ?? m.member_key
-            return { key: m.id, name: n, on: m.id === r.assignee, face: <Face name={n} className="pb-av mx-ap-av" /> }
-          })}
-          onPick={(id) => void assign(r, legal.find((m) => m.id === id) ?? null)}
-          remove={name ? { label: 'Unassign', run: () => void assign(r, null) } : undefined}
-        />
-      )}
+      {anchor && <AssigneeMenu r={r} people={people} anchor={anchor} onClose={close} assign={assign} hasOne={!!name} />}
     </>
+  )
+}
+
+/**
+ * The prototype's assign picker (mxAssignPicker, LB-126): a search over the legal team, the
+ * signed-in person first and marked You, and — while nobody has it — the owner of the routing
+ * rule that matched it first, marked Suggested. Mounted only while open, so a list of fifty
+ * rows does not read the routing rules fifty times.
+ */
+function AssigneeMenu({
+  r,
+  people,
+  anchor,
+  onClose,
+  assign,
+  hasOne,
+}: {
+  r: RequestRow
+  people: People
+  anchor: HTMLElement
+  onClose: () => void
+  assign: ReturnType<typeof useAssign>['assign']
+  hasOne: boolean
+}) {
+  const { data: rules } = useRoutingRules()
+  // A routing rule still names a member row (dec.2026-10-31.intake-people-are-platform-users:
+  // the rules store member keys). The picker offers platform users, so the rule's member is
+  // read as that member's platform user; a member with no platform user suggests nobody.
+  const index = useMemberIndex()
+  const picker = people.users.map((u) => ({ id: u.id, name: u.name }))
+  const asUsers = (rules ?? []).map((x) => ({ ...x, assign_to: (x.assign_to && index.byId.get(x.assign_to)?.platform_user_id?.trim()) || undefined }))
+  const rows = assigneeRows(picker, {
+    assigneeId: r.assignee_user_id,
+    meId: followerId(people.me),
+    suggestion: ruleSuggestion({ assignee: r.assignee_user_id, rule_name: r.rule_name }, asUsers, picker),
+  })
+  return (
+    <PeopleMenu
+      anchor={anchor}
+      onClose={onClose}
+      label="Assign an attorney"
+      search="Assign to…"
+      empty={people.loading ? 'Loading people…' : 'Nobody to choose from yet.'}
+      rows={rows.map((p) => ({ key: p.id, name: p.name, on: p.on, you: p.you, why: p.why, after: p.after, face: <Face name={p.name} className="pb-av mx-ap-av" /> }))}
+      onPick={(id) => void assign(r, people.byId.get(id) ?? null)}
+      remove={hasOne ? { label: 'Remove assignee', run: () => void assign(r, null) } : undefined}
+    />
   )
 }
 

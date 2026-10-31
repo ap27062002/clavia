@@ -21,11 +21,11 @@
 // and every WRITE addresses the row by `row.id`, which is what the update and
 // delete bindings take as `recordId`. Never swap the two.
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { useCreateRecord, useData, useDeleteRecord, useUpdateRecord } from '@/lib/data'
 
-import { ENTITY, type LeafFilter } from './bindings'
+import { ENTITY, extractPage, type LeafFilter } from './bindings'
 
 export type PlaybookStatus = 'live' | 'draft' | 'archived'
 
@@ -38,7 +38,11 @@ export interface PlaybookRow {
   name?: string
   description?: string
   status?: PlaybookStatus
-  /** A member key (see `@/data/members`). */
+  /**
+   * NOT READ. It held a member key, and a new playbook no longer writes one: the owner is
+   * `ownerUserId`, the platform user who was signed in when the row was created. Kept on
+   * the type because old rows still carry a value.
+   */
   owner?: string
   version?: number
   /** The version number reviews use; empty when nothing is published. */
@@ -48,8 +52,22 @@ export interface PlaybookRow {
   applies_to?: string[]
   source_eb_playbook_id?: string
   source_eb_artifact_id?: string
+  /**
+   * Who may see it once it is published, as the owner set it in the Publish dialog. Empty
+   * until the first publish; a published row with none reads as `workspace` (see
+   * `@/data/playbookAccess`).
+   */
+  audience?: 'workspace' | 'restricted'
+  /** Platform user ids the owner chose when `audience` is `restricted`. */
+  shared_with?: string[]
+  /** The public link name, `/playbooks/<unique_name>/details`. Set at the first publish, then locked. */
+  unique_name?: string
   createdTime?: number
   modifiedTime?: number
+  /** The platform user who created the row — the playbook's owner. Stamped by the platform. */
+  ownerUserId?: string
+  /** The platform user who saved the row last. Stamped by the platform. */
+  lastModifiedBy?: string
 }
 
 export interface PlaybookClauseRow {
@@ -84,13 +102,16 @@ export interface PlaybookVersionRow {
   playbook: string
   number: number
   name?: string
-  /** A member key. */
+  /** NOT READ: a member key the automations still write. The author is `ownerUserId`. */
   by?: string
+  /** A name the automations stored. Read only when `ownerUserId` names nobody this app can see. */
   by_label?: string
   /** Epoch milliseconds. */
   created_at?: number
   /** The playbook as it read then, as JSON text. */
   snapshot?: string
+  /** The platform user whose run wrote this version — its author. Stamped by the platform. */
+  ownerUserId?: string
 }
 
 /**
@@ -171,12 +192,47 @@ export function usePlaybook(playbookKey: string | undefined) {
     () => (playbookKey ? [eq('properties.playbook_key', playbookKey)] : []),
     [playbookKey],
   )
-  const { data, loading, error } = useData<PlaybookRow[]>('playbook', 'storage', {
+  const { data, loading, error, refetch } = useData<PlaybookRow[]>('playbook', 'storage', {
     object: playbookKey ? ENTITY.playbook : '',
     where,
     limit: 1,
   })
-  return { playbook: data?.[0], loading, error }
+  /**
+   * The row as it is stored NOW, read again rather than taken from the last render. A write
+   * that replaces the whole properties map (every playbook update does) must start from this
+   * after anything else has written the row — the editor's save, an automation — or it puts
+   * the older values back.
+   */
+  const reread = useCallback(async (): Promise<PlaybookRow | undefined> => {
+    const result = await (refetch as unknown as () => Promise<{ data?: unknown }>)()
+    return result?.data ? extractPage<PlaybookRow>(result.data).records[0] : undefined
+  }, [refetch])
+  return { playbook: data?.[0], loading, error, reread }
+}
+
+/**
+ * The playbooks holding one link name — none, or the one the link opens. More than one is
+ * the store disagreeing with itself; the caller treats the first as the answer.
+ * `object: ''` leaves the query disabled with no name.
+ */
+export function usePlaybookByUniqueName(uniqueName: string | undefined) {
+  const name = (uniqueName ?? '').trim()
+  const where = useMemo(() => (name ? [eq('properties.unique_name', name)] : []), [name])
+  const { data, loading, error, refetch } = useData<PlaybookRow[]>('playbook-by-link', 'storage', {
+    object: name ? ENTITY.playbook : '',
+    where,
+    limit: 2,
+  })
+  // Two rows can hold one name: nothing on the store stops it, so a link opens the live one
+  // when there is a choice, and Publish reads the holders again after it writes (`reread`).
+  const rows = data ?? []
+  const playbook = rows.find((r) => r.status === 'live') ?? rows[0]
+  /** Every row holding the name as it is stored now. */
+  const reread = useCallback(async (): Promise<PlaybookRow[]> => {
+    const result = await (refetch as unknown as () => Promise<{ data?: unknown }>)()
+    return result?.data ? extractPage<PlaybookRow>(result.data).records : []
+  }, [refetch])
+  return { playbook, loading: Boolean(name) && loading, error, reread }
 }
 
 /** A playbook's clauses, in reading order: section, then clause. */

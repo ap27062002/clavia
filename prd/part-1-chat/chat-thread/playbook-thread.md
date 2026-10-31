@@ -124,6 +124,7 @@ then:
   - the same conversation opens, with her two changes and their replies still in it
   - the opening exchange has not been written a second time
   - History holds one conversation for the DPA playbook, not two
+  - read back: the rail's History shows a single row for the DPA playbook's conversation
 proof: none
 ```
 
@@ -154,6 +155,7 @@ then:
   - the reply counts its clauses and its sections and says nothing is published yet
   - the reply's one trace step says it read the playbook and gives the real number of clauses
   - nothing in the conversation marks either turn as written rather than said
+  - read back: the rail's History holds a row named for the DPA playbook; opening it draws the Clavia agent's conversation for the playbook, not these two turns, because since the playbook's chat became the agent's the address of a pb-ses- conversation is drawn by the agent (`fe:clavia/chat/ThreadScreen.tsx:369 "if (pbId)"`)
 proof: none
 ```
 

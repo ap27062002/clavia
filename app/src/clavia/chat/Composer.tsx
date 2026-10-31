@@ -124,6 +124,8 @@ export default function Composer({
   placeholder,
   ariaLabel,
   onSend,
+  generating = false,
+  onStop,
 }: {
   mini?: boolean
   /** One thing is answering here (a project's ask box), so there is no model to pick. */
@@ -133,8 +135,11 @@ export default function Composer({
   rows?: number
   placeholder: string
   ariaLabel: string
-  /** Return false to keep what was typed (the message was not taken). */
-  onSend: (text: string) => boolean | void
+  /** Return false, or a promise of false, to keep what was typed (the message was not taken). */
+  onSend: (text: string) => boolean | void | Promise<boolean | void>
+  /** an agent is answering: the send button becomes Stop */
+  generating?: boolean
+  onStop?: () => void
 }) {
   const [text, setText] = useState('')
   const [pills, setPills] = useState<Pill[]>([])
@@ -238,7 +243,13 @@ export default function Composer({
     const t = text.trim()
     if (!t && !sorted.length) return
     const m = sorted.length ? sorted.map((p) => p.label).join(' · ') : null
-    if (onSend(m ? `${m} — ${t}` : t) === false) return
+    const sent = onSend(m ? `${m} — ${t}` : t)
+    if (sent === false) return
+    // a send that fails after leaving puts the draft back, unless something new was typed
+    if (sent instanceof Promise)
+      void sent.then((ok) => {
+        if (ok === false) setText((now) => now || t)
+      })
     setText('')
     setPills([])
     setSrcs({ web: false, deep: false })
@@ -523,9 +534,17 @@ export default function Composer({
             ))}
           </div>
         </div>}
-        <button className="send" type="button" aria-label="Send" disabled={!canSend} onClick={submit}>
-          <SendArrow />
-        </button>
+        {generating && onStop ? (
+          <button className="send send-stop" type="button" aria-label="Stop" title="Stop" onClick={onStop}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="4.5" y="4.5" width="7" height="7" rx="1.5" fill="currentColor" />
+            </svg>
+          </button>
+        ) : (
+          <button className="send" type="button" aria-label="Send" disabled={!canSend} onClick={submit}>
+            <SendArrow />
+          </button>
+        )}
       </div>
       <div className="tokmenu opening" hidden={!tok}>
         {tok?.kind === 'skill' && <div className="hd">Skills</div>}

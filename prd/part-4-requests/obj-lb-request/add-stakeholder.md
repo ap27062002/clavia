@@ -71,7 +71,7 @@ sources:
 ```
 
 #### obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today · A stakeholder is written into a list the request itself keeps, from a control on the Deal Team tab
-**While** Intake reads and writes the request the app keeps today rather than this object, **the system shall** hold a request's deal team as a list on the request itself, each entry carrying the person's platform user id, the title they hold on this deal and the side they are on, and **shall** offer on the Deal Team tab an Add a stakeholder button that opens a searchable list of the members who carry a platform user id, adding the one picked in one click with the title and side copied from their own member row, and a ⋯ on every listed row whose Remove takes a deal-team member off, unassigns the person who has the request, and is shown but cannot be picked on the person who asked or on a row the store kept no id for — so a stakeholder can be put on a request and taken off it from the screen, and the tab shows them beside the owner and the person who asked, each of those two only when that field is set, and says that nobody is on the request when there is nobody at all. dec.2026-10-28.stakeholder-is-a-person-row chose a record of its own instead of this list; q.obj-lb-request-person-rows-are-arrays replaced that choice with the list on 2026-10-29.
+**While** Intake reads and writes the request the app keeps today rather than this object, **the system shall** hold a request's deal team as a list on the request itself, each entry carrying the person's platform user id, the title they hold on this deal and the side they are on, and **shall** offer on the Deal Team tab an Add a stakeholder button that opens a searchable list of the app's users who are not on the deal team already, adding the one picked in one click with no title and the business side, and a ⋯ on every listed row whose Remove takes a deal-team member off, unassigns the person who has the request, and is shown but cannot be picked on the person who asked or on a row the store kept no id for — so a stakeholder can be put on a request and taken off it from the screen, and the tab shows them beside the owner and the person who asked, each of those two only when that field is set, and says that nobody is on the request when there is nobody at all. dec.2026-10-28.stakeholder-is-a-person-row chose a record of its own instead of this list; q.obj-lb-request-person-rows-are-arrays replaced that choice with the list on 2026-10-29.
 
 ```rule
 id: obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today
@@ -86,15 +86,15 @@ examples: [obj-lb-request.add-stakeholder.x.the-tab-shows-two-people]
 proofs: []
 sources:
   - fe:clavia/intake/RequestPage.tsx:1688 "const teamNames: TeamRow[] = ["
-  - fe:clavia/intake/RequestPage.tsx:1689 "role: memberTitle(r.assignee) || 'Has this request'"
-  - fe:clavia/intake/RequestPage.tsx:1691 "role: memberTitle(r.submitter) || `Asked for it"
-  - fe:clavia/intake/RequestPage.tsx:2007 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx:1700 "role: 'Has this request'"
+  - fe:clavia/intake/RequestPage.tsx:1702 "role: `Asked for it"
+  - fe:clavia/intake/RequestPage.tsx:2007 "onPick={(id) => void changeTeam('add', id)}"
   - fe:clavia/intake/RequestPage.tsx:1749 "They asked for this request, so they stay on it."
   - fe:clavia/intake/RequestPage.tsx:1693 "...(r.deal_team ?? [])"
   - fe:clavia/intake/RequestPage.tsx:1698 "remove: p.user_id ? { userId: p.user_id } : null"
   - fe:clavia/intake/RequestPage.tsx:1978 "Nobody is on this request yet."
   - fe:clavia/intake/RequestPage.tsx:1988 "Add a stakeholder"
-  - fe:clavia/intake/RequestPage.tsx:702 "!!m.platform_user_id?.trim()"
+  - fe:clavia/intake/RequestPage.tsx:713 "return people.users.filter((u) => !already.has(u.id))"
   - fe:data/intakeActions.ts:646 "export function useChangeDealTeam()"
   - fe:data/callables.ts:296 "export const LEGAL_CHANGE_DEAL_TEAM = {"
 ```
@@ -113,10 +113,11 @@ side they are on, and what lets a row offer a Remove at all. The id **is** the h
 is deliberately given no button; the person who has the request and the person who asked for it are
 not deal-team rows, carry no id, and are changed with the assignee control rather than here.
 
-**The picker is narrow for the same reason.** It offers only member rows carrying a platform user id,
-because that is the only handle the automation accepts, and it leaves out anybody already on the
-team. When no member row has one it says so in words rather than showing an empty picker, which on
-this tenant is a real case: most member rows have no platform user id at all.
+**The picker offers the app's users.** Since dec.2026-10-31.intake-people-are-platform-users it
+offers every user of the app by platform user id, the handle the automation takes, and leaves out
+anybody already on the team. It sends no title and no side, because nothing of the app's own says
+what a user does, so the automation's default side, business, stands. When everybody is on the team
+already it says so in words rather than showing an empty picker.
 
 #### obj-lb-request.add-stakeholder.r.a-stakeholder-takes-part-and-does-not-own · A stakeholder takes part on the requester's side of the thread and sees nothing else
 **If** somebody is a stakeholder on a request and nothing else, **then the system shall** let them read and post on the rows marked for the requester's side as freely as the person who asked, **shall not** show them a comment or an internal note, and **shall not** treat them as the request's owner, so adding a stakeholder never moves the work, never changes who answers for it, and never widens what leaves legal.
@@ -165,12 +166,12 @@ states: []
 given:
   - RQ-1052 is owned by Priya and was submitted by Ana
   - Raj is on RQ-1052's deal team as an Account Executive on the business side, and the store kept his platform user id
-  - Mo has a member row with no platform user id
+  - Mo is a user of the app and is not on the deal team
 when: Priya opens the Deal Team tab today
 then:
-  - the tab lists Priya and Ana, worked out from the two fields the request already carries, and Raj under them with Account Executive · Business beside his name
+  - the tab lists Priya as "Has this request" and Ana as "Asked for it", worked out from the two fields the request already carries, and Raj under them with Account Executive · Business beside his name
   - Raj's row carries a Remove and the rows for Priya and Ana do not, because only Raj is a deal-team row with an id the automation can take
-  - the picker under the list leaves out both of them: Mo because he has no platform user id to be added by, and Raj because he is on the team already
+  - the picker under the list offers Mo and leaves out Raj, because Raj is on the team already
   - on an unrouted request, where nobody owns it and nobody is on the deal team, the same tab lists one person; with none of the three it says nobody is on the request yet
 proof: none
 ```
@@ -210,7 +211,7 @@ None: adding a stakeholder does not touch the status, so nobody's wait starts or
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-request.add-stakeholder.t.add | screen.request-page.add-stakeholder | Add a stakeholder, over a picker, a box asking what they do on this deal (its hint names an Account Executive), a side and Add | exactly that since LB-92: choosing somebody, giving a title and pressing Add puts them on the request's deal team with that title and side. The one thing the words do not say is who can be chosen — only members carrying a platform user id, which is the handle the automation takes — and when none of them has one the picker is replaced by a line saying so. What it writes is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
+| obj-lb-request.add-stakeholder.t.add | screen.request-page.add-stakeholder | Add a stakeholder, over a picker, a box asking what they do on this deal (its hint names an Account Executive), a side and Add | exactly that since LB-92: choosing somebody, giving a title and pressing Add puts them on the request's deal team with that title and side. The one thing the words do not say is who can be chosen — every user of the app not on the team already, by the platform user id the automation takes — and that today no title or side is asked for: the entry gets no title and the business side. What it writes is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
 | obj-lb-request.add-stakeholder.t.remove | screen.request-page.remove-stakeholder | Remove | exactly that: it takes that person off the request's deal team. It is offered only on a row the store kept a platform user id for, so a row without one shows no button rather than one that would fail, and the owner and the person who asked show none either because they are not deal-team rows at all. What it takes them off is the list the request itself keeps, not the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
 | obj-lb-request.add-stakeholder.t.tab | screen.request-page.tab-deal-team | Deal Team | the tab names a real team: beside the owner and the person who asked, worked out from two fields, it lists the deal team the request itself keeps, each with the title that person holds and the side they are on, and leaves out anybody already shown as owner or asker. It now holds the controls that put somebody on the team and take them off, so it is no longer a label over two derived names. The store it reads is a list on the request rather than the row per person dec.2026-10-28.stakeholder-is-a-person-row chose, which the PM replaced on 2026-10-29 in favour of the list | obj-lb-request.add-stakeholder.r.nowhere-to-write-it-today | yes |
 

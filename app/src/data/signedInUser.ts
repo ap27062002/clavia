@@ -39,6 +39,8 @@ export interface SignedInUser {
   userId?: string
   email?: string
   name?: string
+  /** the workspace's name — "Everyone at <workspace>" in the Publish dialog */
+  workspace?: string
   loading: boolean
   error: unknown
 }
@@ -95,6 +97,7 @@ export function useSignedInUser(): SignedInUser {
       userId: data?.user?.id,
       email: data?.user?.contactDetails?.email,
       name: data?.user?.name,
+      workspace: (data as { customer?: { name?: string } } | undefined)?.customer?.name,
       loading: isLoading,
       error,
     }),

@@ -36,7 +36,6 @@ import { ENTITY, type LeafFilter } from './bindings'
 import {
   adaptActivity,
   adaptRequest,
-  useMemberIndex,
   type LegalActivityRow,
   type LegalRequestRow,
   type RequestActivityRow,
@@ -319,7 +318,6 @@ export function useContract(contractKey: string | undefined) {
  * (`contract.legalRequestId`) — `useRequest` takes the number instead. Disabled with none.
  */
 export function useLinkedRequest(requestRowId: string | undefined) {
-  const index = useMemberIndex()
   const { data, loading, error } = useData<LegalRequestRow[]>('contract-linked-request', 'storage', {
     object: requestRowId ? ENTITY.legalRequest : '',
     where: [
@@ -332,8 +330,8 @@ export function useLinkedRequest(requestRowId: string | undefined) {
     limit: 1,
   })
   const request = useMemo<RequestRow | undefined>(
-    () => (data?.[0] ? adaptRequest(data[0], index) : undefined),
-    [data, index],
+    () => (data?.[0] ? adaptRequest(data[0]) : undefined),
+    [data],
   )
   return { request, loading, error }
 }
@@ -469,12 +467,11 @@ function useContractSeedActivity(contractKey: string | undefined) {
  * return (a legal_activity row on the contract AND its request) is shown once, by id.
  */
 export function useContractActivity(contractKey: string | undefined) {
-  const index = useMemberIndex()
   const legal = useContractLegalActivity(contractKey)
   const seed = useContractSeedActivity(contractKey)
   const activity = useMemo<RequestActivityRow[]>(
     () => [
-      ...(legal.data ?? []).map((r) => adaptActivity(r, index)),
+      ...(legal.data ?? []).map((r) => adaptActivity(r)),
       ...(seed.data ?? []).map((r) => ({
         id: r.id,
         activity_key: r.activity_key,
@@ -492,7 +489,7 @@ export function useContractActivity(contractKey: string | undefined) {
         portal: r.portal,
       })),
     ],
-    [legal.data, seed.data, index],
+    [legal.data, seed.data],
   )
   return { activity, loading: legal.loading || seed.loading, error: legal.error ?? seed.error }
 }
