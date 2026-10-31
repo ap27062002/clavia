@@ -49,9 +49,9 @@ questions: []
 examples: [canvas.open-request.x.a-request-conversation-opens-its-own-draft]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:318 "sits beside its conversation from the start"
-  - fe:clavia/chat/ThreadScreen.tsx:320 "threadId?.startsWith('rq-ses-') ? threadId.slice(7)"
-  - fe:clavia/chat/ThreadScreen.tsx:321 "if (draft) openRequest(draft, pathname)"
+  - fe:clavia/chat/ThreadScreen.tsx:356 "sits beside its conversation from the start"
+  - fe:clavia/chat/ThreadScreen.tsx:358 "threadId?.startsWith('rq-ses-') ? threadId.slice(7)"
+  - fe:clavia/chat/ThreadScreen.tsx:359 "if (draft) openArtifact(requestDraftArtifact(draft), { route: pathname })"
 ```
 
 **Which draft is opened is read out of the conversation's own id, by cutting the first seven
@@ -75,9 +75,13 @@ questions: []
 examples: [canvas.open-request.x.never-full-screen-and-never-from-a-list]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:47 "fromList: false }, expanded: false })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:755 "onClick={() => setExpanded(!expanded)}"
+  - fe:clavia/artifact/artifactStore.ts:47 "{ route, full = false, fromList = false, published = false }"
+  - fe:clavia/chat/ThreadScreen.tsx:359 "openArtifact(requestDraftArtifact(draft), { route: pathname })"
+  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}"
 ```
+
+Since the canvas has one open call for both kinds, this holds because no way of opening a request
+asks for full screen or a list, so the call's own defaults apply.
 
 The request panel does offer full screen once it is open — that is canvas.set-expanded — so this
 rule is about the opening and not about what can be done afterwards. On a window of 1000 pixels or
@@ -123,6 +127,7 @@ when: the conversation opens
 then:
   - D1 is in the canvas beside the conversation before Ana has typed anything
   - nothing Ana clicked opened it: the conversation's own id is what chose the draft
+  - read back: going to another page and pressing Back to `rq-ses-D1` puts D1 beside the conversation again, with nobody clicking
 proof: none
 ```
 
@@ -137,6 +142,7 @@ when: Ana moves to a request conversation `rq-ses-D1`
 then:
   - the canvas is beside the conversation, not over it
   - Close on it simply closes, rather than going back to the Playbooks list the playbook came from
+  - read back: the control on D1's header reads Full screen, not Exit full screen
 proof: none
 ```
 
@@ -151,6 +157,7 @@ when: its conversation opens and Ana reads the canvas before typing
 then:
   - the canvas says the request takes shape there, and that the details fill in as she talks
   - no field, no form and no Submit of any use is shown, because there is nothing in the draft to show
+  - read back: leaving the conversation and coming back to it before typing shows the same words in the canvas
 proof: none
 ```
 

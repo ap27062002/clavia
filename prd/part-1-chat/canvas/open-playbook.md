@@ -23,8 +23,8 @@ old_ids: []
 
 ## 1. What it does
 Puts a playbook in the canvas: beside a conversation when it is opened from a turn's card or the
-thread header's shortcut, or full screen over a list when it is opened from the Playbooks address or
-a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
+thread header's shortcut, or full screen over a list when it is opened from the Playbooks address,
+from the playbook's link or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
 from a list, and it always starts at the latest version. What the panel then draws is the live
 playbook editor, which is part-2-playbooks and not written.
 
@@ -45,12 +45,12 @@ questions: []
 examples: [canvas.open-playbook.x.ties-the-canvas-to-the-page-it-opened-on]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:46 "kind: 'playbook', id, vi: null, route"
-  - fe:clavia/chat/ThreadScreen.tsx:101 "if (pb) openPlaybook(pb, { route: pathname })"
+  - fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }"
+  - fe:clavia/chat/ThreadScreen.tsx:59 "if (state) openArtifact(state, { route: pathname })"
 ```
 
 #### canvas.open-playbook.r.always-starts-at-the-latest-version · Opening a playbook always starts at the latest version
-**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before.
+**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before. The owner then sees the latest; anyone else is shown the published version, whatever the field says.
 
 ```rule
 id: canvas.open-playbook.r.always-starts-at-the-latest-version
@@ -64,12 +64,12 @@ questions: []
 examples: [canvas.open-playbook.x.always-starts-at-the-latest-version]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:46 "kind: 'playbook', id, vi: null, route"
-  - fe:clavia/artifact/ArtifactPanel.tsx:372 "const current = open.vi ?? versions.length - 1"
+  - fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:207 "const current = owner ? (open.vi ?? versions.length - 1) : (pb.published ?? versions.length - 1)"
 ```
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
-**When** a playbook is opened from the Playbooks address or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — Edit with Chat is drawn in its place, as a separate control of its own.
+**When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted and is waiting out its Undo, **then the system shall** not open it and shall go to the Playbooks list instead.
 
 ```rule
 id: canvas.open-playbook.r.a-list-opens-it-full-screen
@@ -83,17 +83,21 @@ questions: []
 examples: [canvas.open-playbook.x.a-list-opens-it-full-screen]
 proofs: []
 sources:
-  - fe:clavia/screens/PlaybooksScreen.tsx:13 "openPlaybook(playbookId, { route: pathname, full: true, fromList: true })"
-  - fe:clavia/projects/ProjectPage.tsx:94 "openPlaybook(it.ref, { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
-  - fe:clavia/artifact/ArtifactPanel.tsx:374 "const full = open.fromList && expanded"
-  - fe:clavia/artifact/ArtifactPanel.tsx:380 "if (open.fromList) navigate('/playbooks')"
-  - fe:clavia/artifact/ArtifactPanel.tsx:582 "{!full && ("
-  - fe:clavia/artifact/ArtifactPanel.tsx:564 "{full && ("
+  - fe:clavia/screens/PlaybooksScreen.tsx:21 "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
+  - fe:clavia/screens/PlaybooksScreen.tsx:41 "full: true, fromList: true, published: true"
+  - fe:clavia/screens/PlaybooksScreen.tsx:23 "if (gone) return <Navigate"
+  - fe:clavia/projects/ProjectPage.tsx:95 "openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:209 "const full = open.fromList && expanded"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:215 "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:459 "{!full && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:399 "{full && owner && ("
 ```
 
 **The two controls swap, they do not change jobs.** The full-screen control is drawn only while the
-canvas is not both from a list and full screen (`:539`), and Edit with Chat only while it is
-(`:486`), so on a canvas opened from a list the first is absent and the second is present. Neither
+canvas is not both from a list and full screen (`:459`), and Edit with Chat only while it is and the
+person is the owner (`:399`), so on a canvas opened from a list the first is absent and, for the
+owner, the second is present. Anyone else sees neither: the link page and a playbook shared with
+them are read-only, and their way to a copy is Clone. Neither
 one shrinks the canvas: such a canvas can never be put beside anything at all, which is
 canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen, and the branch of
 the playbook's toggle that would have made the full-screen control open the conversation is
@@ -104,7 +108,7 @@ canvas for that same address in the same handler, so the open does not depend on
 address's own mount effect running. Both land in the same place.
 
 #### canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation · Edit with Chat moves the canvas from the list to the playbook's conversation
-**When** somebody chooses Edit with Chat on a playbook that was opened full screen from a list, **the system shall** navigate to that playbook's own conversation and open the playbook again for that conversation's address, so the canvas survives the move that would otherwise close it; and **if** the playbook has no conversation that can be made, **then the system shall** do nothing at all, leaving the person on the list with no message.
+**When** the owner chooses Edit with Chat on a playbook that was opened full screen from a list, **the system shall** navigate to that playbook's own conversation, making it if there is none yet, and open the playbook again for that conversation's address, so the canvas survives the move that would otherwise close it; and **if** the person is not the owner, **then the system shall** stay where it is and say that only the owner can start a chat on it, and to clone it first.
 
 ```rule
 id: canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation
@@ -118,18 +122,22 @@ questions: []
 examples: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:385 "const id = playbookThread(pb)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:386 "const route = `/chat/${id}`"
-  - fe:clavia/artifact/ArtifactPanel.tsx:388 "openPlaybook(pb.id, { route })"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:220 "if (!owner) return void toast(OWNER_ONLY_CHAT)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:221 "const id = playbookThread(pb)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:222 "const route = `/chat/${id}`"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:224 "openArtifact(playbookArtifact(pb.id), { route })"
+  - fe:data/playbookAccess.ts:54 "Only the owner of this artifact can start a chat on it. Clone it first."
 ```
 
 **This is the one way in that is two actions and not one.** The control makes or finds the
 conversation (chat-thread.playbook-thread) and then opens the canvas for it, and the second depends
 on the first having given it an address. The plan for this part had the first starting the second;
 it does not — the handler calls both in turn, and the maker of the conversation never touches the
-canvas, so the screens page's cell for this control names two actions rather than one. The silent
-nothing in the second half is the code's own: the maker returns nothing when the playbook is not in
-the store it reads, and the handler returns without a message.
+canvas, so the screens page's cell for this control names two actions rather than one. The maker
+always gives an address now: it returns the conversation it finds, or makes one
+(`fe:clavia/chat/chatStore.ts:289 "if (get().threads.some((t) => t.id === id)) return id"`). The
+refusal is reached only from the Playbooks list's row menu, because the header does not draw Edit
+with Chat for anyone but the owner.
 
 ## 3. Examples
 
@@ -146,6 +154,7 @@ then:
   - PB-1 opens beside C1, with `/chat/ses-nda` recorded as the page it belongs to
   - moving to C2 closes the canvas, because C2's address is not the one recorded
   - nothing is carried into C2, so C2 opens with no canvas even though it is the same playbook's chat
+  - read back: pressing Back to `/chat/ses-nda` shows C1 with no canvas beside it, because nothing kept the one that was open
 proof: none
 ```
 
@@ -162,6 +171,7 @@ then:
   - PB-2 opens at its own latest version
   - the read-only banner that version 3 of PB-1 put on the canvas is gone
   - nothing remembers that PB-1 was being read at version 3
+  - read back: the version tag on PB-2's header reads PB-2's newest version number
 proof: none
 ```
 
@@ -176,7 +186,8 @@ when: Priya opens playbook PB-1, so the address becomes `/playbooks/PB-1`
 then:
   - PB-1 fills the view, with the list behind it
   - the header shows a back arrow rather than the playbook mark, and Close goes back to the Playbooks list
-  - the full-screen control is not on the header at all, because the canvas is already full screen and came from a list
+  - the full-screen control is not on the header at all, because the canvas is already full screen and came from a list; Priya owns PB-1, so Edit with Chat is there instead
+  - read back: reloading `/playbooks/PB-1` opens PB-1 full screen over the list again
 proof: none
 ```
 
@@ -191,7 +202,8 @@ when: Priya chooses Edit with Chat
 then:
   - PB-1's own conversation opens, and PB-1 is in the canvas beside it rather than over it
   - the canvas is now tied to the conversation's address, so a move back to the list would close it
-  - had PB-1 not been in the store the conversation is made from, nothing at all would have happened and no message would have been shown
+  - had Priya not owned PB-1, she would have stayed on the list and been told that only the owner can start a chat on it, and to clone it first
+  - read back: the address is PB-1's conversation, `/chat/pb-ses-PB-1`, and reloading it puts PB-1 in the canvas beside that address again
 proof: none
 ```
 
@@ -214,14 +226,14 @@ versions and reviews put people part way through is part-2-playbooks', which is 
 | canvas.open-playbook.k.who-may | who-may | canvas.r.who-may |
 | canvas.open-playbook.k.time | time | n/a: the canvas opens at once and nothing about it is timed; the display pace the chat's turns play out at is a chat rule and reaches no canvas field |
 | canvas.open-playbook.k.changed-while-open | changed-while-open | n/a: the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so nothing another writer does to the playbook reaches the five values this action writes. **The playbook behind the panel is a different matter, and this is the one canvas page where another writer is real:** the panel hands the record to the live playbook editor, which writes every clause edit to the stored clause table. That editor is built for exactly this case — the draft is re-seeded from the records only while nothing is dirty and no write is in flight (`fe:clavia/playbooks/usePlaybookEditor.ts:16 "A refetch must never clobber what someone is typing"`), so another writer's change appears when the person has no unsaved edits and is held off while they have. Opening a second thing starts its editor fresh rather than carrying the first one's draft across, which is canvas.r.one-at-a-time |
-| canvas.open-playbook.k.input-while-busy | input-while-busy | n/a: the open writes one browser store and calls nothing, so there is no call of its own to be busy during. Pressing a second card while the panel's own read or save is in flight replaces the frame at once and is not refused: the panel is keyed on what is open (`fe:clavia/artifact/ArtifactPanel.tsx:733 "key={open.id} playbookKey={open.id}"`), so it starts again on the new handle, the old editor's pending save is flushed as it unmounts, and no answer meant for the old handle lands in the new panel |
+| canvas.open-playbook.k.input-while-busy | input-while-busy | n/a: the open writes one browser store and calls nothing, so there is no call of its own to be busy during. Pressing a second card while the panel's own read or save is in flight replaces the frame at once and is not refused: the panel is keyed on what is open (`fe:clavia/artifact/ArtifactViewer.tsx:10 "const key = getArtifactRemountKey(artifact)"`), so it starts again on the new handle, the old editor's pending save is flushed as it unmounts, and no answer meant for the old handle lands in the new panel |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | canvas.open-playbook.t.shortcut | screen.thread-screen.artifact-shortcut | Open \<the thing's name\> | the shortcut is the header's way to the last thing the conversation produced or pointed at, and it opens the canvas only when that thing is a playbook or a request; for a template or a contract the same control leaves the conversation instead, which the label does not say | canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | no |
 | canvas.open-playbook.t.gone | screen.bot-turn.artifact-card | This playbook no longer exists. | true, and it is the only thing the person is told: the canvas stays open with the handle in it, nothing closes it, and the card that led there still looks like a card to a playbook | canvas.r.the-frame-never-checks-what-it-points-at | yes |
-| canvas.open-playbook.t.back-to-playbooks | screen.canvas.edit-with-chat | Open the conversation and change this | true of what it does, and silent about the one case where it does nothing: a playbook that is not in the store the conversation is made from gives no conversation, and the control then changes nothing and says nothing | canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation | no |
+| canvas.open-playbook.t.back-to-playbooks | screen.canvas.edit-with-chat | Open the conversation and change this | true. The control is drawn for the owner only, and the one case that refuses — a person who is not the owner, reaching it from the list's row menu — says why | canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation | yes |
 
 ## 8. Open questions
 None of its own. The two that reach this page are asked on

@@ -46,13 +46,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [What a card under a reply leads to](part-1-chat/kinds-chat-artifact.md) | kind.chat-artifact | kinds | draft | 0 | 0 | 0 |
 | [Where a step, a result row or a citation says it went](part-1-chat/kinds-trace-source.md) | kind.trace-source | kinds | draft | 0 | 0 | 0 |
 | [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 11 | 1 | 3 |
-| [Close the canvas](part-1-chat/canvas/close.md) | canvas.close | action | draft | 4 | 0 | 0 |
+| [Close the canvas](part-1-chat/canvas/close.md) | canvas.close | action | draft | 5 | 0 | 0 |
 | [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 4 | 0 | 0 |
 | [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 3 | 0 | 0 |
-| [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 4 | 0 | 1 |
+| [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 6 | 0 | 0 |
-| [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 5 | 0 | 1 |
-| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 7 | 0 | 3 |
+| [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 8 | 0 | 3 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 17 | 0 | 2 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 3 | 0 | 0 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
@@ -99,7 +99,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 4 | 0 | 8 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 6 | 1 | 11 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 11 | 1 | 11 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 12 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |

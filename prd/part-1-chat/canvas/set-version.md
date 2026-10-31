@@ -23,9 +23,11 @@ old_ids: []
 
 ## 1. What it does
 Points the canvas at one version of the thing it is showing, or back at the latest. Three controls
-on the canvas do it — the version menu's pick, Back to latest in the banner an older version puts up,
-and a restore — and one thing that is not a control does it too: a turn in a playbook's own
-conversation puts the canvas back to the latest when it says it has made a new version.
+on the canvas do it — a version pick (the version menu beside a conversation, or the name menu's
+Versions on the full page), Back to latest in the banner an older version puts up, and a restore —
+and one thing that is not a control does it too: a turn in a playbook's own conversation puts the
+canvas back to the latest when it changes a clause. All three controls are the owner's: anyone else
+is shown the published version and has no version pick.
 
 Only a playbook has versions, so in practice this is a playbook canvas's action. What a version of a
 playbook is, and what restoring one does to its clauses, is part-2-playbooks and is not written.
@@ -33,7 +35,7 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 ## 2. Rules
 
 #### canvas.set-version.r.an-older-version-is-read-only-and-says-so · Reading a version that is not the latest makes the canvas read-only and puts a banner over it
-**When** somebody picks a version of the open thing from the version menu, **the system shall** record it as the version being read unless it is the last one in the list, in which case it shall record the latest instead; and **while** a version that is not the latest is being read, **the system shall** mark what the canvas draws read-only and show a banner naming that version, when it was made and who by, with a way back to the latest and a way to restore it.
+**When** the owner picks a version of the open playbook, from the version menu beside a conversation or from the name menu's Versions on the full page, **the system shall** record it as the version being read unless it is the last one in the list, in which case it shall record the latest instead; and **while** a version that is not the latest is being read, **the system shall** mark what the canvas draws read-only and show a banner naming that version, when it was made and who by, with a way back to the latest and a way to restore it.
 
 ```rule
 id: canvas.set-version.r.an-older-version-is-read-only-and-says-so
@@ -47,9 +49,10 @@ questions: []
 examples: [canvas.set-version.x.an-older-version-is-read-only-and-says-so]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:663 "onPick={(i) => setVersion(i === versions.length - 1 ? null : i)}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:653 "data-readonly={String(!latest)}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:640 "Viewing <b>v{versions[current]?.number"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:514 "onPick={(i) => setVersion(i === versions.length - 1 ? null : i)}"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:345 "setVersion(i === versions.length - 1 ? null : i)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:504 "data-readonly={String(!latest)}"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:491 "Viewing <b>v{versions[current]?.number"
 ```
 
 **The latest is written as "no version" rather than as the last position**, which is the one thing
@@ -72,8 +75,8 @@ questions: []
 examples: [canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:643 "onClick={() => setVersion(null)}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:477 "setVersion(null)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:494 "onClick={() => setVersion(null)}"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:291 "setVersion(null)"
 ```
 
 A restore clears it for a reason the canvas can see even though the restore is part-2's: the restore
@@ -84,8 +87,8 @@ says a restore that finishes without failing: Back to latest cannot fail, and a 
 next rule.
 
 A restore also does not always start. It is refused before it writes anything while another restore
-or delete is still running, and when the version being read carries no number at all
-(`fe:clavia/artifact/ArtifactPanel.tsx:455 "if (working || number == null) return"`). Neither
+is still running, and when the version being read carries no number at all
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:283 "if (working || number == null) return"`). Neither
 refusal touches the version the canvas is reading, and neither says anything on screen.
 
 #### canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen · A restore that fails leaves the canvas on the version it was reading, and says only that it failed
@@ -103,9 +106,9 @@ questions: []
 examples: [canvas.set-version.x.a-restore-that-fails-leaves-the-older-version-on-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:477 "setVersion(null)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:277 "} catch (failure) {"
-  - fe:clavia/artifact/ArtifactPanel.tsx:487 "This version could not be restored."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:291 "setVersion(null)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:300 "} catch (failure) {"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:301 "This version could not be restored."
 ```
 
 The order in the code is what makes this a rule rather than a detail: the canvas is put back to the
@@ -130,8 +133,14 @@ questions: []
 examples: [canvas.set-version.x.with-nothing-open-it-changes-nothing]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:50 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
+  - fe:clavia/artifact/artifactStore.ts:51 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
 ```
+
+No caller reaches this guard today. The playbook viewer is on the screen only while a playbook is
+open, and a turn in a playbook's conversation finds no editor to write through when the canvas is
+closed, so it says so and sets no version
+(`fe:clavia/chat/chatStore.ts:82 "if (!editor || !pb) return land({ text: PB_CLOSED }, 420)"`). The
+guard is kept because the store is the frame's, and it holds whoever calls it.
 
 #### canvas.set-version.r.only-a-playbook-canvas-ever-reads-a-version · A request canvas has no versions, and setting one on it is read by nothing
 **The system shall** keep the version being read on whatever is in the canvas without asking what kind it is, while only a playbook canvas reads the field — a request canvas has no version list, is drawn with its read-only mark off whatever the field says, and so can carry a version that nothing anywhere shows.
@@ -148,17 +157,17 @@ questions: []
 examples: [canvas.set-version.x.only-a-playbook-canvas-ever-reads-a-version]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:50 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
-  - fe:clavia/artifact/ArtifactPanel.tsx:740 "its name, Submit, full screen and close"
-  - fe:clavia/artifact/ArtifactPanel.tsx:734 "<RequestPanel draftId={open.id} />"
+  - fe:clavia/artifact/artifactStore.ts:51 "setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s))"
+  - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:7 "its name, Submit, full screen and close"
+  - fe:clavia/artifact/ArtifactViewer.tsx:15 "<RequestDraftArtifactLazy key={key} draftId={artifact.props.draftId} />"
 ```
 
 It does not arise today, because the only ways in are three controls on a playbook canvas and one
 turn in a playbook's own conversation. It is written because the field is declared on the canvas and
 not on the playbook half of it, so nothing in the shape itself keeps the two apart.
 
-#### canvas.set-version.r.the-chat-puts-it-back-to-the-latest · A turn in a playbook's conversation puts the canvas back to the latest, having changed another database
-**When** a turn in a playbook's own conversation works out a clause change, **the system shall** put the canvas back to reading the latest version — while the version it counted and the clause it changed were written to the prototype's seeded playbook store and not to the records the canvas beside it reads, so the canvas is moved to a latest that does not hold the change the turn has just claimed.
+#### canvas.set-version.r.the-chat-puts-it-back-to-the-latest · A turn in a playbook's conversation puts the canvas back to the latest, where its change is
+**When** a turn in a playbook's own conversation works out a clause change, **the system shall** write the change through the playbook editor open in the canvas beside it, mark the changed clause, and put the canvas back to reading the latest — so a person who was reading an older version sees the change on the screen, and the turn makes no version and says the change is saved and not yet published.
 
 ```rule
 id: canvas.set-version.r.the-chat-puts-it-back-to-the-latest
@@ -172,13 +181,17 @@ questions: [q.canvas-playbook-panel-and-the-chat-read-two-stores]
 examples: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)"
+  - fe:clavia/chat/chatStore.ts:93 "editor.change(spec.change)"
+  - fe:clavia/chat/chatStore.ts:94 "useArtifactStore.getState().setFlash(spec.clauseId)"
   - fe:clavia/chat/chatStore.ts:96 "useArtifactStore.getState().setVersion(null)"
   - fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause"
+  - fe:clavia/playbooks/playbookChat.ts:223 "Reviews keep using the published version until you press Publish."
   - pm:answers.md:65 "a change asked for in the chat is the change the panel shows"
 ```
 
-**This is the one start of this action that is not a control.** It was a `conflict` until the PM
+**This is the one start of this action that is not a control.** It writes no version: a version is
+a stored row only the publish automation makes, so the turn's change is unpublished work until
+somebody presses Publish. It was a `conflict` until the PM
 settled on 2026-10-29 that a conversation and the panel beside it must work on one set of records
 (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records), and the defect behind it closed on
 2026-10-30: LB-169 rewired the turn to write through the live playbook editor, so a change asked for
@@ -200,6 +213,7 @@ when: Priya picks version 3 from the version menu, and then picks version 5
 then:
   - on version 3 the canvas is read-only, with a banner naming v3, when it was made and who by, and offering Back to latest and Restore this version
   - on version 5 the banner is gone and the canvas is editable again, and nothing records that a version was chosen at all
+  - read back: the version tag on PB-1's header reads v3 while version 3 is on screen, and v5 after
 proof: none
 ```
 
@@ -214,6 +228,7 @@ when: Priya presses Back to latest, and on a second visit presses Restore this v
 then:
   - either way the canvas ends up reading the latest, editable, with no banner
   - after the restore the latest holds version 3's text, so what is on the screen looks the same but is no longer read-only
+  - read back: the version tag on PB-1's header reads v5, the latest, and opening the version menu again marks v5 as the one on screen
 proof: none
 ```
 
@@ -240,9 +255,10 @@ case: outside
 states: [canvas.s.closed]
 given:
   - Priya is in playbook PB-1's own conversation and has closed the canvas
-when: a turn in that conversation reports a new version
+when: Priya asks the conversation to change a clause
 then:
-  - no canvas opens
+  - the turn says the playbook is not open beside the chat yet, so there is nothing for it to change
+  - no canvas opens and no version is set
   - nothing on the screen changes except the turn's own words
 proof: none
 ```
@@ -259,6 +275,7 @@ then:
   - the value is recorded on the open canvas
   - nothing on the screen changes: the request panel has no version list and is drawn editable whatever the value is
   - opening a playbook afterwards puts the value back to the latest, so it never reaches a canvas that would read it
+  - read back: D1's header still shows no version tag, and its fields can still be typed into
 proof: none
 ```
 
@@ -269,11 +286,12 @@ case: same-time
 states: [canvas.s.older-version, canvas.s.beside]
 given:
   - playbook PB-1 is in the canvas beside its own conversation, read-only, showing version 3 of five
-when: Priya asks the conversation to tighten a clause, and the turn answers that version 6 was made
+when: Priya asks the conversation to tighten a clause
 then:
-  - the canvas goes back to reading the latest and is editable again
-  - the latest the panel reads is still version 5, because the version the turn counted was added to the prototype's seeded store
-  - so the canvas is showing version 5 while the turn beside it says version 6, and nothing on the screen explains the difference
+  - the canvas goes back to reading the latest and is editable again, with the changed clause marked
+  - the turn says the change is saved in the playbook and that reviews keep using the published version until Publish is pressed
+  - no version is made: the version tag still reads v5
+  - read back: closing PB-1 and opening it again from the Playbooks list shows the tightened clause, because it was written to the stored clause rows
 proof: none
 ```
 
@@ -296,7 +314,7 @@ part-2-playbooks', which is not written.
 | canvas.set-version.k.who-may | who-may | canvas.r.who-may |
 | canvas.set-version.k.time | time | n/a: the canvas changes version at once. The display pace a chat turn plays out at delays the turn, not this: by the time the turn calls it, the pause is over |
 | canvas.set-version.k.changed-while-open | changed-while-open | canvas.set-version.r.the-chat-puts-it-back-to-the-latest |
-| canvas.set-version.k.input-while-busy | input-while-busy | n/a: a restore is the one real call this part reaches, and the press that starts it is guarded both ways — the button reads Restoring… and is disabled while the call runs (`fe:clavia/artifact/ArtifactPanel.tsx:646 "disabled={working}"`), and the handler returns at once on a second press even if the button is reached another way (`fe:clavia/artifact/ArtifactPanel.tsx:443 "if (working \|\| number == null) return"`), with unsaved clause edits written first so the reload cannot seed them away (`fe:clavia/artifact/ArtifactPanel.tsx:265 "await flush()"`). **What is not guarded is the version picker beside it**, which this action's other two starts use: it is not disabled while a restore runs, so a person may move the canvas to a third version and have the returning call take it off them and put the canvas back to the latest — canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it is the write that does it, and nothing tells them it was theirs that was overruled |
+| canvas.set-version.k.input-while-busy | input-while-busy | n/a: a restore is the one real call this part reaches, and the press that starts it is guarded both ways — the button reads Restoring… and is disabled while the call runs (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:497 "disabled={working}"`), and the handler returns at once on a second press even if the button is reached another way (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:283 "if (working \|\| number == null) return"`), with unsaved clause edits written first so the reload cannot seed them away (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:289 "await flush()"`). **What is not guarded is the version picker beside it**, which this action's other two starts use: it is not disabled while a restore runs, so a person may move the canvas to a third version and have the returning call take it off them and put the canvas back to the latest — canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it is the write that does it, and nothing tells them it was theirs that was overruled |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -304,10 +322,10 @@ part-2-playbooks', which is not written.
 | canvas.set-version.t.banner | screen.canvas.version-pick | Viewing v\<number\> · \<when\> · \<who by\> | true, and the read-only mark it goes with reaches only what the canvas draws. Picking the newest version from the menu records nothing rather than recording its position, which nothing on screen says and nothing on screen needs to | canvas.set-version.r.an-older-version-is-read-only-and-says-so | yes |
 | canvas.set-version.t.back-to-latest | screen.canvas.back-to-latest | Back to latest | true | canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it | yes |
 | canvas.set-version.t.restore-failed | screen.playbook-artifact.restore-this-version | This version could not be restored. | true of the restore and silent about the canvas: the canvas is still reading the older version, still read-only, with the banner that names it still up. The message says what failed and not what the person is now looking at, and the control is also refused silently while another attempt is still running | canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen | no |
-| canvas.set-version.t.chat-says-a-new-version | screen.canvas.version-pick | the version tag on the header, which reads v\<number\> of the version being read | after a turn in a playbook's conversation claims a new version, the tag goes back to the latest the panel can read, which is the version before the one the turn named. The two numbers on one screen then disagree, and nothing says why | canvas.set-version.r.the-chat-puts-it-back-to-the-latest | no |
+| canvas.set-version.t.chat-says-a-new-version | screen.canvas.version-pick | the version tag on the header, which reads v\<number\> of the version being read | after a turn in a playbook's conversation changes a clause, the tag goes back to the latest, and the turn says the change is saved and not yet published rather than naming a new version. The tag and the turn agree, because the turn makes no version | canvas.set-version.r.the-chat-puts-it-back-to-the-latest | yes |
 
 ## 8. Open questions
 None of its own, and the one that reached this page is answered.
 q.canvas-playbook-panel-and-the-chat-read-two-stores was settled on 2026-10-29: the conversation and
-the panel work on the same records, and which store carries them is the data layer's part. The last
-rule on this page is kept as what happens until that lands.
+the panel work on the same records, and which store carries them is the data layer's part. LB-169
+landed it, and the last rule on this page now says what the code does.
