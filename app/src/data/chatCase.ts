@@ -112,8 +112,7 @@ export const HISTORY_PINNED_LIMIT = 2000
 
 /**
  * One read for the History page: its pinned list (one page) or a page of its Recents, in the
- * chosen order, narrowed by what was typed in its search box. Both cover every chat the person
- * may see with the agent (`includeAllChats`), as the enterprise chat's page asks.
+ * chosen order, narrowed by what was typed in its search box.
  */
 export function historyListParameters(input: { pinned: boolean; sort: HistorySort; search?: string; offset?: number }) {
   const sort = HISTORY_SORTS.find((s) => s.key === input.sort) ?? HISTORY_SORTS[0]
@@ -124,7 +123,9 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
     isArchived: false,
     isBookmarked: input.pinned,
     aiAgentId: CLAVIA_AGENT_ID,
-    includeAllChats: true,
+    // no `includeAllChats` (the enterprise chat's page sends it): until a second user has shown
+    // it lists only chats the reader owns or was granted, the page asks for the reader's own,
+    // as the rail does (chat-thread.r.only-the-starter-may-read-it)
     SortBy: sort.sortBy,
     ...(q ? { searchQuery: q } : {}),
   }
@@ -148,6 +149,8 @@ export interface ChatCase {
   /** the last message's time, when the list carries it (it does not today) */
   lastFanMessageTime?: number
   isBookMarked?: boolean
+  /** what the reader may do to this case, when the list says (the enterprise chat's `Case.userPermissions`) */
+  userPermissions?: string[]
   additional?: { runtimeContext?: Record<string, unknown> }
 }
 
@@ -297,7 +300,13 @@ export interface RailConversation {
   to: string
   pinned: boolean
   at?: number
+  /** the reader's rights on it, when the list carries them; left out, they are the owner's */
+  permissions?: string[]
 }
+
+/** May the reader do this to a conversation? ALL covers every right; no list means it is theirs. */
+export const mayDo = (row: Pick<RailConversation, 'permissions'>, right: 'EDIT' | 'DELETE') =>
+  !row.permissions || row.permissions.includes('ALL') || row.permissions.includes(right)
 
 /**
  * Which playbook each case is about, from the runtime context every message of a
@@ -335,6 +344,7 @@ export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinn
     to: caseRoute(c.caseId, keys[c.caseId]),
     pinned,
     at: caseAt(c),
+    ...(Array.isArray(c.userPermissions) ? { permissions: c.userPermissions } : {}),
   }))
 }
 
@@ -392,8 +402,9 @@ export function useHistoryCases(input: { pinned: boolean; sort: HistorySort; sea
     // the key carries the request, so a write's re-read (useChatCaseActions) finds it
     queryKey: [HISTORY_QUERY, first],
     initialPageParam: 0,
-    queryFn: async ({ pageParam, signal }) => {
-      const answer = await executeWorkflowNode(callAutomation(automationId, historyListParameters({ pinned, sort, search, offset: pageParam })), undefined, signal)
+    // `meta` is the provider's (apiDomain, the app's headers): a direct call does not inherit it
+    queryFn: async ({ pageParam, signal, meta }) => {
+      const answer = await executeWorkflowNode(callAutomation(automationId, historyListParameters({ pinned, sort, search, offset: pageParam })), { meta }, signal)
       return { cases: casesOf(answer), hasMore: hasMoreOf(answer) }
     },
     getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),

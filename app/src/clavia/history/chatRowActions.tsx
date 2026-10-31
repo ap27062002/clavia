@@ -10,7 +10,7 @@ import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
-import { useChatCaseActions, type RailConversation } from '@/data/chatCase'
+import { mayDo, useChatCaseActions, type RailConversation } from '@/data/chatCase'
 
 export const DELETE_CHAT_TITLE = 'Delete chat'
 export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'
@@ -27,7 +27,8 @@ export function useChatRowMenu({ withPin = false, onGone }: { withPin?: boolean;
   const busy = useRef(false)
 
   const act = async (work: () => Promise<void>, done: string, failed: string) => {
-    if (busy.current) return
+    // one change at a time; a second is said to wait, never dropped as if it had worked
+    if (busy.current) return void toast('Another change to a chat is still being saved. Try again in a moment.')
     busy.current = true
     try {
       await work()
@@ -47,9 +48,9 @@ export function useChatRowMenu({ withPin = false, onGone }: { withPin?: boolean;
             : { label: 'Pin', icon: 'pin' as const, run: () => void act(() => actions.pin(row.caseId), 'Chat pinned.', 'This chat could not be pinned.') },
         ]
       : []),
-    { label: 'Rename', icon: 'rename', run: () => setRenaming(row) },
-    { rule: true },
-    { label: 'Delete', icon: 'trash', danger: true, run: () => setDeleting(row) },
+    // as the enterprise chat's menu: Rename needs EDIT, Delete needs DELETE
+    ...(mayDo(row, 'EDIT') ? [{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }] : []),
+    ...(mayDo(row, 'DELETE') ? [{ rule: true as const }, { label: 'Delete', icon: 'trash' as const, danger: true, run: () => setDeleting(row) }] : []),
   ]
 
   const ui: ReactNode = (

@@ -1,7 +1,9 @@
 // Who may see one chat, and the writes that change it — the enterprise chat's "Share Chat"
 // dialog (`www` carbon `ShareEntityRecordModal/components/ShareRecordModal`), call for call.
 //
-// Book: prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
+// Book: chat-thread.r.only-the-starter-may-read-it. The choices (three roles, link access, who
+// may share) are in prd-work/pm/request-2026-10-31-chat-history-chargepoint-parity.md; the
+// decision page that carries them into the book is not written yet.
 // Roles: backend/docs/features/chat-sharing-roles.md.
 //
 // ── THE GRANTS ARE THE PLATFORM'S ──
@@ -35,6 +37,9 @@ export const CHAT_ROLES = [
 ] as const
 /** What a person or the link is given unless another role is picked — the enterprise chat's too. */
 export const DEFAULT_CHAT_ROLE = CHAT_ROLES[0].id
+/** What anyone with the link is given unless the owner picks more: read and comment, never the
+ *  delete and re-share an Admin holds. */
+export const DEFAULT_LINK_ROLE = CHAT_ROLES[2].id
 
 export const roleLabel = (roleId: string | undefined) => CHAT_ROLES.find((r) => r.id === roleId)?.label
 
@@ -80,11 +85,11 @@ export function roleMappingsOf(answer: unknown, caseId?: string): RoleMapping[] 
   )
 }
 
+/** One principal is its type and id together: a team, a space or the link may share an id with a person. */
+const samePrincipal = (a: RoleMapping, b: RoleMapping) => a.principalType === b.principalType && a.principalId === b.principalId
+
 const same = (a: RoleMapping | undefined, b: RoleMapping) =>
-  !!a &&
-  a.principalType === b.principalType &&
-  a.principalId === b.principalId &&
-  JSON.stringify(a.roleIds ?? []) === JSON.stringify(b.roleIds ?? [])
+  !!a && samePrincipal(a, b) && JSON.stringify(a.roleIds ?? []) === JSON.stringify(b.roleIds ?? [])
 
 const byType = (rows: { principalType?: PrincipalType; principalId?: string }[]) => {
   const out: Record<string, string[]> = {}
@@ -98,8 +103,8 @@ const byType = (rows: { principalType?: PrincipalType; principalId?: string }[])
  * surviving list; updated is every surviving mapping that differs from the current one.
  */
 export function shareRequest(caseId: string, current: RoleMapping[], write: ShareWrite) {
-  const updated = write.roleMappings.filter((m) => !same(current.find((c) => c.principalId === m.principalId), m))
-  const removed = current.filter((c) => !write.roleMappings.some((m) => m.principalId === c.principalId))
+  const updated = write.roleMappings.filter((m) => !same(current.find((c) => samePrincipal(c, m)), m))
+  const removed = current.filter((c) => !write.roleMappings.some((m) => samePrincipal(m, c)))
   return {
     entityType: SHARE_ENTITY,
     entityId: caseId,
@@ -126,7 +131,7 @@ export const linkMapping = (mappings: RoleMapping[]) => mappings.find((m) => m.p
 export const accessLevelOf = (mappings: RoleMapping[]): AccessLevel => (linkMapping(mappings) ? 'link' : 'restricted')
 
 /** Move the chat to a level. The levels exclude each other, so the other one is dropped. */
-export function buildLevelChange(mappings: RoleMapping[], level: AccessLevel, roleId: string = DEFAULT_CHAT_ROLE): ShareWrite {
+export function buildLevelChange(mappings: RoleMapping[], level: AccessLevel, roleId: string = DEFAULT_LINK_ROLE): ShareWrite {
   const rest = mappings.filter((m) => !isLevel(m))
   if (level === 'restricted') return { roleMappings: rest }
   const stored = mappings.filter((m) => m.principalType === 'g')
@@ -135,11 +140,11 @@ export function buildLevelChange(mappings: RoleMapping[], level: AccessLevel, ro
 }
 
 export const buildPersonRoleChange = (mappings: RoleMapping[], principalId: string, roleId: string): ShareWrite => ({
-  roleMappings: mappings.map((m) => (m.principalId === principalId ? { ...m, roleIds: [roleId] } : m)),
+  roleMappings: mappings.map((m) => (m.principalType === 'u' && m.principalId === principalId ? { ...m, roleIds: [roleId] } : m)),
 })
 
 export const buildPersonRemoval = (mappings: RoleMapping[], principalId: string): ShareWrite => ({
-  roleMappings: mappings.filter((m) => m.principalId !== principalId),
+  roleMappings: mappings.filter((m) => !(m.principalType === 'u' && m.principalId === principalId)),
 })
 
 export const buildInvite = (mappings: RoleMapping[], userIds: string[], roleId: string): ShareWrite => ({

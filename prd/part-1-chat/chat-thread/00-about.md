@@ -52,7 +52,7 @@ rail's line of text and the turns — and not one of them records where the conv
 fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]"). The rail used to mark the open one
 from the address in the browser; since 2026-10-31 it draws none of this store's conversations, and
 the row it marks is an agent conversation's, picked from the address
-(`fe:clavia/Shell.tsx:92 "here={openCase === c.caseId}"`). Pin, Mark as
+(`fe:clavia/Shell.tsx:95 "here={openCase === c.caseId}"`). Pin, Mark as
 unread and Archive look like states and are not: see
 chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold.
 
@@ -188,7 +188,7 @@ thing to build instead, which is letting any seat read any conversation.
 **Since 2026-10-31 the grant has a mechanism.** Share opens the enterprise chat's Share Chat
 dialog. It grants a person one of three roles on the chat, Admin, Contributor or Commenter, or opens
 it to anyone with the link, and it writes each grant through the platform
-(`fe:data/chatShare.ts:239 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
+(`fe:data/chatShare.ts:244 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
 Copying the enterprise chat this way is a decision the starter's rule above does not yet record:
 the roles, link access and who may share are written in
 `prd-work/pm/request-2026-10-31-chat-history-chargepoint-parity.md`, and the decision page that
@@ -278,7 +278,7 @@ questions: []
 examples: [chat-thread.x.history-puts-the-agents-conversations-first]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:221 "export function useRecentCases(limit = 20) {"
+  - fe:data/chatCase.ts:224 "export function useRecentCases(limit = 20) {"
 ```
 
 **This is not what the rail does now.** The History parity pass of 2026-10-31 made the fold one list:
@@ -302,14 +302,14 @@ questions: [q.chat-history-leaves-out-the-chat-store]
 examples: [chat-thread.x.history-lists-only-the-agents-conversations]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:189 "{!conversations.loading && conversations.recent.map(row)}"
-  - fe:clavia/Shell.tsx:187 "Your chats will appear here"
-  - fe:clavia/Shell.tsx:191 "{!conversations.loading && conversations.hasMore && ("
-  - fe:clavia/Shell.tsx:193 "View all"
-  - fe:clavia/Shell.tsx:156 "{conversations.pinned.map(row)}"
-  - fe:data/chatCase.ts:221 "export function useRecentCases(limit = 20) {"
-  - fe:data/chatCase.ts:365 "const settled = !pinned.isLoading && !recent.isLoading"
-  - fe:data/chatCase.ts:374 "loading: !settled || keysLoading,"
+  - fe:clavia/Shell.tsx:192 "{!conversations.loading && conversations.recent.map(row)}"
+  - fe:clavia/Shell.tsx:190 "Your chats will appear here"
+  - fe:clavia/Shell.tsx:205 "{!conversations.loading && conversations.hasMore && ("
+  - fe:clavia/Shell.tsx:207 "View all"
+  - fe:clavia/Shell.tsx:159 "{conversations.pinned.map(row)}"
+  - fe:data/chatCase.ts:224 "export function useRecentCases(limit = 20) {"
+  - fe:data/chatCase.ts:375 "const settled = !pinned.isLoading && !recent.isLoading"
+  - fe:data/chatCase.ts:384 "loading: !settled || keysLoading,"
 ```
 
 The PM asked for the order and for complete parity with the enterprise chat; she did not say that
@@ -335,8 +335,8 @@ questions: []
 examples: [chat-thread.x.a-history-row-opens-where-its-conversation-lives]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:327 "export const caseRoute = (caseId: string, playbookKey: string | undefined) =>"
-  - fe:data/chatCase.ts:328 "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)"
+  - fe:data/chatCase.ts:336 "export const caseRoute = (caseId: string, playbookKey: string | undefined) =>"
+  - fe:data/chatCase.ts:337 "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)"
   - fe:App.tsx:98 "/chat/c/:caseId"
   - fe:clavia/home/HomeScreen.tsx:20 "chatId={caseId}"
 ```
@@ -362,7 +362,7 @@ examples: [chat-thread.x.the-history-head-folds-the-list]
 proofs: []
 sources:
   - pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "even when clicking in empty space, the chat panel should expand collapse"
-  - fe:clavia/Shell.tsx:166 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}"
+  - fe:clavia/Shell.tsx:169 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}"
   - fe:clavia/clavia.css:5910 ".rail-section-head .sec-toggle { flex: 1; min-width: 0; text-align: left; }"
 ```
 
@@ -385,7 +385,7 @@ questions: []
 examples: [chat-thread.x.history-opens-expanded-every-load]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:69 "const [historyOpen, setHistoryOpen] = useState(true)"
+  - fe:clavia/Shell.tsx:70 "const [historyOpen, setHistoryOpen] = useState(true)"
 ```
 
 This reverses an earlier fix. The fold used to start shut and then stay the way the person left it,
@@ -411,7 +411,7 @@ proofs: []
 sources:
   - pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "clicking on see all, the history page should open just like chargepoint"
   - pm:answers.md:63 "a History screen is built"
-  - fe:clavia/Shell.tsx:170 "onClick={() => navigate('/history')}"
+  - fe:clavia/Shell.tsx:173 "onClick={() => navigate('/history')}"
   - fe:App.tsx:100 "element={<HistoryScreen />}"
 ```
 
@@ -434,14 +434,15 @@ sources:
   - fe:clavia/history/HistoryScreen.tsx:156 "Find all your chat history here"
   - fe:clavia/history/HistoryScreen.tsx:199 "{pinnedRows.rows.length > 0 && <HistoryTable label="
   - fe:clavia/history/HistoryScreen.tsx:202 "Recents"
-  - fe:data/chatCase.ts:127 "includeAllChats: true,"
+  - fe:data/chatCase.ts:126 "no `includeAllChats`"
   - fe:data/chatCase.ts:111 "export const HISTORY_PINNED_LIMIT = 2000"
 ```
 
-`includeAllChats` is what the enterprise chat's own History page sends. What it widens the list to is
-the platform's to say, and this book has not read it: if it reaches conversations somebody else
-started, the page lists what chat-thread.r.only-the-starter-may-read-it says only their starter may
-read (`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
+`includeAllChats` is what the enterprise chat's own History page sends. This page does not send it:
+what it widens the list to is the platform's to say, and this book has not read it. Until it is read,
+the page asks for the reader's own conversations, as the rail does, so it never lists what
+chat-thread.r.only-the-starter-may-read-it says only their starter may read
+(`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
 
 #### chat-thread.r.the-history-page-reads-thirty-at-a-time · Recents comes thirty at a time
 **While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, say `Loading more…` while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
@@ -459,7 +460,7 @@ examples: [chat-thread.x.the-history-page-reads-thirty-at-a-time]
 proofs: []
 sources:
   - fe:data/chatCase.ts:109 "export const HISTORY_PAGE = 30"
-  - fe:data/chatCase.ts:399 "getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),"
+  - fe:data/chatCase.ts:410 "getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),"
   - fe:clavia/history/HistoryScreen.tsx:142 "const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && loadMore(), { rootMargin: '200px' })"
   - fe:clavia/history/HistoryScreen.tsx:209 "Loading more…"
   - fe:clavia/history/HistoryScreen.tsx:198 "data-stale={pinned.searching || recent.searching || undefined}"
@@ -506,8 +507,8 @@ examples: [chat-thread.x.the-history-page-search]
 proofs: []
 sources:
   - fe:clavia/history/HistoryScreen.tsx:28 "const SEARCH_WAIT_MS = 300"
-  - fe:data/chatCase.ts:129 "...(q ? { searchQuery: q } : {}),"
-  - fe:data/chatCase.ts:134 "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)"
+  - fe:data/chatCase.ts:130 "...(q ? { searchQuery: q } : {}),"
+  - fe:data/chatCase.ts:135 "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)"
   - fe:clavia/history/HistoryScreen.tsx:195 "{search ? `No chats match “${search}”.` : 'Your chats will appear here'}"
 ```
 
@@ -528,8 +529,8 @@ proofs: []
 sources:
   - fe:clavia/history/chatAge.ts:8 "const UNITS: Record<string, string> = { xSeconds: 's', xMinutes: 'm', xHours: 'h', xDays: 'd', xWeeks: 'w', xMonths: 'mo', xYears: 'y' }"
   - fe:clavia/history/chatAge.ts:25 "return isJustNow(at, now) ? 'Just now' : `${chatAgeDistance(at, now)} ago`"
-  - fe:data/chatCase.ts:137 "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
-  - fe:data/chatCase.ts:148 "the last message's time, when the list carries it (it does not today)"
+  - fe:data/chatCase.ts:138 "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
+  - fe:data/chatCase.ts:149 "the last message's time, when the list carries it (it does not today)"
 ```
 
 **The age and the order are taken from two different times.** The list is sorted by each
@@ -578,12 +579,12 @@ questions: []
 examples: [chat-thread.x.a-row-menu-pins-renames-and-deletes]
 proofs: []
 sources:
-  - fe:clavia/history/chatRowActions.tsx:46 "? { label: 'Unpin', icon: 'pin' as const, run: () => void act(() => actions.unpin(row.caseId), 'Chat unpinned.', 'This chat could not be unpinned.') }"
-  - fe:clavia/history/chatRowActions.tsx:47 ": { label: 'Pin', icon: 'pin' as const, run: () => void act(() => actions.pin(row.caseId), 'Chat pinned.', 'This chat could not be pinned.') },"
-  - fe:clavia/history/chatRowActions.tsx:50 "{ label: 'Rename', icon: 'rename', run: () => setRenaming(row) },"
-  - fe:clavia/history/chatRowActions.tsx:52 "{ label: 'Delete', icon: 'trash', danger: true, run: () => setDeleting(row) },"
-  - fe:clavia/history/chatRowActions.tsx:30 "if (busy.current) return"
-  - fe:clavia/Shell.tsx:77 "const rowMenu = useChatRowMenu({ withPin: true, onGone: (caseId) => caseId === openCase && navigate('/') })"
+  - fe:clavia/history/chatRowActions.tsx:47 "? { label: 'Unpin', icon: 'pin' as const, run: () => void act(() => actions.unpin(row.caseId), 'Chat unpinned.', 'This chat could not be unpinned.') }"
+  - fe:clavia/history/chatRowActions.tsx:48 ": { label: 'Pin', icon: 'pin' as const, run: () => void act(() => actions.pin(row.caseId), 'Chat pinned.', 'This chat could not be pinned.') },"
+  - fe:clavia/history/chatRowActions.tsx:51 "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
+  - fe:clavia/history/chatRowActions.tsx:52 "{ label: 'Delete', icon: 'trash' as const, danger: true, run: () => setDeleting(row) }"
+  - fe:clavia/history/chatRowActions.tsx:31 "if (busy.current) return"
+  - fe:clavia/Shell.tsx:80 "const rowMenu = useChatRowMenu({ withPin: true, onGone: (caseId) => caseId === openCase && navigate('/') })"
 ```
 
 These write the platform case behind an agent conversation, not a record of this thing, which is why
@@ -610,8 +611,8 @@ proofs: []
 sources:
   - fe:clavia/history/chatRowActions.tsx:15 "export const DELETE_CHAT_TITLE = 'Delete chat'"
   - fe:clavia/history/chatRowActions.tsx:16 "export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'"
-  - fe:clavia/history/chatRowActions.tsx:74 "await actions.remove(deleting.caseId)"
-  - fe:clavia/history/chatRowActions.tsx:77 "'Chat deleted.',"
+  - fe:clavia/history/chatRowActions.tsx:75 "await actions.remove(deleting.caseId)"
+  - fe:clavia/history/chatRowActions.tsx:78 "'Chat deleted.',"
   - fe:data/chatCase.ts:74 "export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })"
 ```
 
@@ -636,10 +637,10 @@ questions: []
 examples: [chat-thread.x.the-lists-are-read-again]
 proofs: []
 sources:
-  - fe:data/chatCase.ts:225 "refetchOnWindowFocus: true"
-  - fe:clavia/assistant/ClaviaCopilot.tsx:37 "onGeneratingResponseChange={() => void reread()}"
-  - fe:clavia/Shell.tsx:84 "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
-  - fe:data/chatCase.ts:272 "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
+  - fe:data/chatCase.ts:228 "refetchOnWindowFocus: true"
+  - fe:clavia/assistant/ClaviaCopilot.tsx:38 "onGeneratingResponseChange={(generating) => !generating && void reread()}"
+  - fe:clavia/Shell.tsx:87 "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
+  - fe:data/chatCase.ts:275 "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
 ```
 
 #### chat-thread.r.meta-is-the-word-now-for-ever · The line that stood for a time never moves, and nothing draws it now

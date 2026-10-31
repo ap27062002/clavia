@@ -26,6 +26,8 @@ export default function RenameChatDialog({
 
   const save = async () => {
     if (!canSave) return
+    // the same name is no change: nothing is written
+    if (next === name.trim()) return onClose()
     setSaving(true)
     try {
       await onSave(next)

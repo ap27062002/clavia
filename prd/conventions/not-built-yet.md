@@ -148,7 +148,7 @@ knowingly.
   and it is being made by five pieces of state that live for as long as one box is on screen. What a
   tick should mean is q.chat-apps-toggles-connect-nothing.
 Share was the third control of this shape until 2026-10-31, when it became real: it now writes
-grants through the platform (fe:data/chatShare.ts:239 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
+grants through the platform (fe:data/chatShare.ts:244 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
 so it has left this list. What is still missing from it is on chat-thread.r.only-the-starter-may-read-it.
 
 #### conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three · A control with nothing bound to it tells a person nothing at all
@@ -166,8 +166,8 @@ questions: [q.chat-see-all-has-no-screen]
 examples: [conv.not-built-yet.x.a-control-with-no-handler-is-the-worst-of-the-three]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:170 "<button className="
-  - fe:clavia/Shell.tsx:171 "See All"
+  - fe:clavia/Shell.tsx:173 "<button className="
+  - fe:clavia/Shell.tsx:174 "See All"
 ```
 
 **No control in the master chat is this shape any more.** The one that was, screen.rail.history-see-all,
@@ -177,7 +177,7 @@ q.chat-see-all-has-no-screen was answered on 2026-10-29: a History screen is bui
 asked again on 2026-10-31 that See All open it
 (pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "clicking on see all, the history page should open just like chargepoint").
 Since the History parity pass of that day the button navigates to the History page
-(fe:clavia/Shell.tsx:170 "onClick={() => navigate('/history')}"), so the rule above no longer applies
+(fe:clavia/Shell.tsx:173 "onClick={() => navigate('/history')}"), so the rule above no longer applies
 to it; the two lines it quotes are the same button, now with its handler. The rule stays, as the
 convention for the next control that is drawn before anything is bound to it.
 

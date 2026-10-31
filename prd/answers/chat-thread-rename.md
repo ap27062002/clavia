@@ -34,7 +34,7 @@ only one anybody can undo, by typing the old name back.
 The same dialog opens from a conversation the agent answers, and from the ⋯ or ⋮ of a row in the
 rail's History and Pinned and on the History page; there it renames the platform case behind the
 conversation instead (`fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"`,
-`fe:clavia/history/chatRowActions.tsx:62 "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
+`fe:clavia/history/chatRowActions.tsx:63 "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
 which is not this record and not this action. Only the header of a conversation of the chat store
 reaches this action now: the rail no longer lists those conversations.
 

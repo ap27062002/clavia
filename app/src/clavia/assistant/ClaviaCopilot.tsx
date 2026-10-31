@@ -22,7 +22,7 @@ export default function ClaviaCopilot({
   chatSource?: string
 }) {
   // The copilot says when it starts and stops answering, not when it made a conversation.
-  // Both are when the lists can have changed: a first message creates one, and a reply moves
+  // When it stops the lists can have changed: a first message created one, and a reply moved
   // it to the top. The enterprise chat adds a new chat to its list and then reads it again.
   const reread = useRereadCaseLists()
   return (
@@ -34,7 +34,8 @@ export default function ClaviaCopilot({
         agentId={CLAVIA_AGENT_ID}
         chatId={chatId}
         {...CLAVIA_COPILOT}
-        onGeneratingResponseChange={() => void reread()}
+        // once per reply, when it ends: by then the conversation exists and has moved
+        onGeneratingResponseChange={(generating) => !generating && void reread()}
         placeholder={placeholder}
         runtimeContext={runtimeContext}
         chatSource={chatSource}

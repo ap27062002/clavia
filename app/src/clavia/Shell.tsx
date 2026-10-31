@@ -10,6 +10,7 @@ import { Face } from '@/clavia/shared/Face'
 import { useMemberIndex, useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
+import { useChatStore } from '@/clavia/chat/chatStore'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
@@ -71,6 +72,8 @@ export default function Shell() {
   const navigate = useNavigate()
   // the person's conversations with the agent, pinned ones in a section of their own
   const conversations = useAgentConversations()
+  // conversations kept only in this browser (/chat/:threadId), listed after the agent's
+  const threads = useChatStore((s) => s.threads)
   // the conversation on screen: a playbook's chat names it in `?case=`, the home chat in its path
   const homeChat = caseChatPath('')
   const openCase = new URLSearchParams(search).get('case') ?? (pathname.startsWith(homeChat) ? pathname.slice(homeChat.length) : null)
@@ -183,10 +186,21 @@ export default function Shell() {
             </header>
             {/* one list, newest last message first; the one open is marked like a nav item */}
             <div className="rail-group rail-fold" data-folded={!historyOpen} inert={!historyOpen}>
-              {!conversations.loading && !conversations.failed && conversations.recent.length === 0 && (
+              {!conversations.loading && !conversations.failed && conversations.recent.length === 0 && threads.length === 0 && (
                 <p className="rail-empty">Your chats will appear here</p>
               )}
               {!conversations.loading && conversations.recent.map(row)}
+              {threads.map((t) => (
+                <button
+                  key={t.id}
+                  className="rail-item"
+                  type="button"
+                  aria-current={String(pathname === `/chat/${t.id}`) as 'true' | 'false'}
+                  onClick={() => navigate(`/chat/${t.id}`)}
+                >
+                  <span className="rail-item-label">{t.title}</span>
+                </button>
+              ))}
               {/* the rail shows the newest 20; the History page has the rest */}
               {!conversations.loading && conversations.hasMore && (
                 <button className="rail-item rail-item-all" type="button" onClick={() => navigate('/history')}>

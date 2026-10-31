@@ -97,12 +97,20 @@ describe('the writes', () => {
       remove: { principals: { u: ['201'] } },
     })
   })
-  it('opens the chat to the link with the default role', () => {
+  it('opens the chat to the link as Commenter unless a role is picked, never Admin', () => {
     const write = buildLevelChange([hk2], 'link')
     expect(shareRequest(CASE, [hk2], write)).toEqual({
       entityType: 'service_hub_case',
       entityId: CASE,
-      add: { principals: { g: [''] }, roleIds: [ADMIN] },
+      add: { principals: { g: [''] }, roleIds: [COMMENT] },
+    })
+  })
+  it('tells a person from a team or space with the same id', () => {
+    const team = { principalType: 'ug', principalId: '201', roleIds: [ADMIN] }
+    expect(shareRequest(CASE, [hk2, team], buildPersonRemoval([hk2, team], '201'))).toEqual({
+      entityType: 'service_hub_case',
+      entityId: CASE,
+      remove: { principals: { u: ['201'] } },
     })
   })
   it('changes the link’s role in place, never adding a second link grant', () => {
@@ -123,7 +131,7 @@ describe('the writes', () => {
     expect(shareRequest(CASE, [hk2], { roleMappings: [hk2] })).toEqual({ entityType: 'service_hub_case', entityId: CASE })
   })
   it('shows the write before the answer', () => {
-    expect(applyWrite(buildLevelChange([hk2], 'link'))).toEqual([hk2, { principalId: '', principalType: 'g', roleIds: [ADMIN] }])
+    expect(applyWrite(buildLevelChange([hk2], 'link'))).toEqual([hk2, { principalId: '', principalType: 'g', roleIds: [COMMENT] }])
     expect(applyWrite(buildPersonRemoval([hk2, saumya], '201'))).toEqual([saumya])
   })
 })

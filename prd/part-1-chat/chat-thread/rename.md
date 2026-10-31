@@ -35,7 +35,7 @@ only one anybody can undo, by typing the old name back.
 The same dialog opens from a conversation the agent answers, and from the ⋯ or ⋮ of a row in the
 rail's History and Pinned and on the History page; there it renames the platform case behind the
 conversation instead (`fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"`,
-`fe:clavia/history/chatRowActions.tsx:62 "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
+`fe:clavia/history/chatRowActions.tsx:63 "onSave={(name) => act(() => actions.rename(renaming.caseId, name), 'Chat renamed.', 'This chat could not be renamed.')}"`),
 which is not this record and not this action. Only the header of a conversation of the chat store
 reaches this action now: the rail no longer lists those conversations.
 
@@ -59,9 +59,9 @@ sources:
   - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "I want complete parity"
   - pm:request-2026-10-31-chat-history-chargepoint-parity.md:18 "check beehaviour here if not done and then match completely"
   - fe:clavia/chat/ThreadScreen.tsx:299 "run: () => setRenaming(true),"
-  - fe:clavia/history/chatRowActions.tsx:50 "{ label: 'Rename', icon: 'rename', run: () => setRenaming(row) },"
+  - fe:clavia/history/chatRowActions.tsx:51 "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
   - fe:clavia/chat/RenameChatDialog.tsx:9 "export const RENAME_CHAT_TITLE = 'Rename Chat'"
-  - fe:clavia/chat/RenameChatDialog.tsx:55 "onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}"
+  - fe:clavia/chat/RenameChatDialog.tsx:57 "onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}"
 ```
 
 Rewritten on 2026-10-31. Before, the menu item turned the title into a box with the name selected;
@@ -87,8 +87,8 @@ examples: [chat-thread.rename.x.sets-the-name]
 proofs: []
 sources:
   - fe:clavia/chat/RenameChatDialog.tsx:24 "const next = value.trim()"
-  - fe:clavia/chat/RenameChatDialog.tsx:31 "await onSave(next)"
-  - fe:clavia/chat/RenameChatDialog.tsx:58 "if (e.key === 'Enter') void save()"
+  - fe:clavia/chat/RenameChatDialog.tsx:33 "await onSave(next)"
+  - fe:clavia/chat/RenameChatDialog.tsx:60 "if (e.key === 'Enter') void save()"
   - fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}"
   - fe:clavia/chat/chatStore.ts:308 "rename: (threadId, title) => set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t)) })),"
 ```
@@ -113,7 +113,7 @@ proofs: []
 sources:
   - fe:clavia/chat/RenameChatDialog.tsx:25 "const canSave = !!next && !saving"
   - fe:clavia/chat/RenameChatDialog.tsx:28 "if (!canSave) return"
-  - fe:clavia/chat/RenameChatDialog.tsx:65 "disabled={!canSave} onClick={() => void save()}"
+  - fe:clavia/chat/RenameChatDialog.tsx:67 "disabled={!canSave} onClick={() => void save()}"
 ```
 
 Before 2026-10-31 an empty box closed and said nothing, which read as though the empty name had been
@@ -134,7 +134,7 @@ questions: []
 examples: [chat-thread.rename.x.enter-or-clicking-away-saves]
 proofs: []
 sources:
-  - fe:clavia/chat/RenameChatDialog.tsx:58 "if (e.key === 'Enter') void save()"
+  - fe:clavia/chat/RenameChatDialog.tsx:60 "if (e.key === 'Enter') void save()"
 ```
 
 **This is not what the rename does now.** On 2026-10-31 the box gave way to the Rename Chat dialog,
@@ -159,8 +159,8 @@ proofs: []
 sources:
   - fe:clavia/shared/ClaviaDialog.tsx:44 "else close()"
   - fe:clavia/shared/ClaviaDialog.tsx:51 "onClick={(e) => e.target === e.currentTarget && close()}"
-  - fe:clavia/chat/RenameChatDialog.tsx:44 "<CloseX onClick={close} />"
-  - fe:clavia/chat/RenameChatDialog.tsx:62 "disabled={saving} onClick={close}"
+  - fe:clavia/chat/RenameChatDialog.tsx:46 "<CloseX onClick={close} />"
+  - fe:clavia/chat/RenameChatDialog.tsx:64 "disabled={saving} onClick={close}"
 ```
 
 #### chat-thread.rename.r.update-waits-for-the-save · While a name is being saved, the dialog waits
@@ -178,8 +178,8 @@ questions: []
 examples: [chat-thread.rename.x.update-waits-for-the-save]
 proofs: []
 sources:
-  - fe:clavia/chat/RenameChatDialog.tsx:29 "setSaving(true)"
-  - fe:clavia/chat/RenameChatDialog.tsx:34 "onClose()"
+  - fe:clavia/chat/RenameChatDialog.tsx:31 "setSaving(true)"
+  - fe:clavia/chat/RenameChatDialog.tsx:36 "onClose()"
   - fe:clavia/shared/ClaviaDialog.tsx:33 "if (busy) return"
   - fe:clavia/chat/caseControls.tsx:80 "rename: (name) => act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),"
 ```

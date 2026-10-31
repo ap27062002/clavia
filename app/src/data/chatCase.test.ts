@@ -119,7 +119,7 @@ describe('playbookKeysOf', () => {
 })
 
 describe('historyListParameters', () => {
-  const base = { copilotType: 'AI_AGENT', isArchived: false, aiAgentId: 'clavia_agent', includeAllChats: true }
+  const base = { copilotType: 'AI_AGENT', isArchived: false, aiAgentId: 'clavia_agent' }
 
   it('reads Recents 30 at a time, newest last message first by default', () => {
     expect(historyListParameters({ pinned: false, sort: 'recent' })).toEqual({

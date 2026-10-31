@@ -17,6 +17,7 @@ import {
   accessLevelOf,
   buildInvite,
   buildLevelChange,
+  DEFAULT_LINK_ROLE,
   buildPersonRemoval,
   buildPersonRoleChange,
   linkMapping,
@@ -605,7 +606,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
                 opts: GENERAL,
                 current: level,
                 onPick: (k) => {
-                  if (k !== level) send(buildLevelChange(mappings, k as AccessLevel, DEFAULT_CHAT_ROLE))
+                  if (k !== level) send(buildLevelChange(mappings, k as AccessLevel, DEFAULT_LINK_ROLE))
                 },
                 align: 'left',
               })
