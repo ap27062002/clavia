@@ -82,8 +82,10 @@ import {
   TEAM_LABEL,
   WAITING_ON_LABEL,
   failureMessage,
+  followerId,
   labelOf,
-  memberName,
+  personName,
+  samePerson,
   toIso,
   toLegalFile,
   typeEdit,
@@ -98,6 +100,7 @@ import {
   useDocumentVersions,
   useIntakeUpload,
   useMemberIndex,
+  usePeople,
   useRefresh,
   useRefreshSummary,
   useRequest,
@@ -119,8 +122,8 @@ import {
   DEAL_STAGE_LABEL,
   type CheckDetailsResult,
   type DocumentVersionRow,
-  type MemberIndex,
   type RequestActivityRow,
+  type RequestRow,
   type RequestDocumentRow,
 } from '@/data'
 import word from '@/clavia/icons/brand/word.svg'
@@ -185,6 +188,8 @@ const dayLabel = (epoch: number) => {
 interface Said {
   id: string
   who: string
+  /** who did it, as a platform user id — how "you" is told apart from a namesake */
+  whoId?: string
   isClavia: boolean
   isLegal: boolean
   /** what was done, in the automation's words */
@@ -208,15 +213,29 @@ const SAID_KINDS = ['reply', 'note']
 /** A version as the pane reads it, with the stored file's address when it has one. */
 type LiveVersion = DocVersion & { url?: string }
 
-function readActivity(rows: RequestActivityRow[], index: MemberIndex): Said[] {
+/**
+ * The thread, with names. A line is LEGAL'S unless the requester's side wrote it — the
+ * person who asked, or a business stakeholder on the deal team. There is no member record
+ * to say which side somebody is on (dec.2026-10-31.intake-people-are-platform-users), so the
+ * request itself says who its requester side is.
+ */
+function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Said[] {
+  const requesterSide = [
+    { userId: r?.submitter_user_id, email: r?.submitter_email },
+    ...(r?.deal_team ?? [])
+      .filter((p) => p.side !== 'legal')
+      .map((p) => ({ userId: p.user_id, email: p.email })),
+  ]
   return rows.map((row) => {
-    const member = row.who ? index.byId.get(row.who) : undefined
-    const who = member?.full_name ?? row.who_label ?? (row.who ? row.who : 'Clavia')
+    const who = row.who_label ?? 'Clavia'
+    const isClavia = /^clavia$/i.test(who)
+    const fromRequester = requesterSide.some((p) => samePerson({ userId: row.who_user_id, email: row.who_email }, p))
     return {
       id: row.id,
       who,
-      isClavia: /^clavia$/i.test(who),
-      isLegal: member?.side === 'legal' || /^clavia$/i.test(who),
+      whoId: row.who_user_id,
+      isClavia,
+      isLegal: isClavia || !fromRequester,
       what: row.what ?? '',
       body: row.message_body ?? undefined,
       kind: row.kind ?? 'event',
@@ -232,18 +251,14 @@ function readActivity(rows: RequestActivityRow[], index: MemberIndex): Said[] {
 }
 
 /** Live document rows and their versions, in the shape the document pane reads. */
-function readDocuments(
-  docs: RequestDocumentRow[],
-  versions: DocumentVersionRow[],
-  index: MemberIndex,
-): IntakeDocument[] {
+function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[]): IntakeDocument[] {
   return docs.map((d) => {
     const mine = versions
       .filter((v) => v.document === d.id)
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
     const asVersion = (v: DocumentVersionRow): LiveVersion => ({
       name: v.name ?? `Version ${v.number ?? 1}`,
-      by: (v.by ? index.byId.get(v.by)?.full_name : undefined) ?? v.by_label ?? 'Clavia',
+      by: v.by_label ?? 'Clavia',
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
       url: v.file_url,
@@ -297,7 +312,7 @@ function Event({
   ctx: { me?: string; first: string; here: string; go: (key: string) => void }
 }) {
   const said = SAID_KINDS.includes(e.kind)
-  const mine = !!ctx.me && e.who === ctx.me
+  const mine = !!ctx.me && e.whoId === ctx.me
   const name = e.isClavia ? 'Clavia' : mine ? 'You' : e.who
   const fromThem = said && !mine && !e.isLegal
   const mv = !said && /^moved this to (.+)$/.exec(e.what)
@@ -474,10 +489,12 @@ function DocRow({
 export default function RequestPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
+  const people = usePeople()
+  // the comments pane still names authors by member row (LB-162)
   const index = useMemberIndex()
   const refresh = useRefresh()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
-  const { move } = useStatusMove(index)
+  const { move } = useStatusMove()
 
   // A key is read in any case, as Atlas reads lb-176 as LB-176 (LB-176): /intake/rq-1138 opens
   // RQ-1138, and the address is put back in the form the app links to.
@@ -512,11 +529,10 @@ export default function RequestPage() {
   const upload = useIntakeUpload('intake-request-page-documents')
 
   // Add-a-stakeholder (LB-92). `Legal Intake | Change Deal Team` identifies a person by
-  // PLATFORM user id, so only a member row carrying one can be offered — see `teamCandidates`.
-  // Picked from the same mx-ap popover Clavia's prototype opens off its own "Add a
-  // stakeholder" pill (proto:src/modules-work.js:2349-2358) — `title`/`side` ride along
-  // from the member's own row, exactly as the prototype's pool carries them, rather than
-  // asking for them again on this screen.
+  // PLATFORM user id, and every user of the app has one — see `teamCandidates`. Picked from
+  // the same mx-ap popover Clavia's prototype opens off its own "Add a stakeholder" pill
+  // (proto:src/modules-work.js:2349-2358). No title or side is sent: nothing of the app's
+  // own says what a user does, so the automation's default (`business`) stands.
   const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
   const addTeam = useMenuAnchor()
   const { assign, isPending: assigning } = useAssign()
@@ -571,11 +587,10 @@ export default function RequestPage() {
   // `ours` — so those two are the real cases and the menu offers both rather than picking one.
   const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | null>(null)
   const newVersionInput = useRef<HTMLInputElement>(null)
-  // WHO SEES DELETE. Vinay chose lawyer-or-admin on 2026-10-30, which is the screens table's
-  // reading (prd/screens/part-4-requests.md:118) and WIDER than
-  // `q.obj-lb-request-delete-who-may`, still open and recommending a legal admin only. The
-  // question is the PM's to settle (dec.2026-10-27.pm-is-the-reference), so this may narrow.
-  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+  // WHO SEES DELETE. Any signed-in user until roles exist
+  // (dec.2026-10-31.intake-people-are-platform-users); `Legal Intake | Delete Request` checks
+  // the same. Vinay's lawyer-or-admin answer of 2026-10-30 comes back with roles.
+  const mayDelete = !!followerId(people.me)
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -685,10 +700,7 @@ export default function RequestPage() {
   /**
    * Who can be offered as a stakeholder.
    *
-   * ONLY members carrying a `platform_user_id`, because that id is what `Change Deal Team`
-   * takes — a member row without one cannot be added at all, so offering it would be
-   * offering a choice that always fails. On this tenant that leaves 4 of 24 rows, which is
-   * why the empty case says what is missing rather than just showing nothing.
+   * The app's users, by platform user id — the id `Change Deal Team` takes.
    *
    * Anyone already on the deal team is dropped: an `add` on someone already there is not
    * something this screen should be asking for.
@@ -698,10 +710,8 @@ export default function RequestPage() {
    */
   const teamCandidates = useMemo(() => {
     const already = new Set((r?.deal_team ?? []).flatMap((p) => (p.user_id ? [p.user_id] : [])))
-    return index.members.filter(
-      (m) => !!m.platform_user_id?.trim() && !already.has(m.platform_user_id.trim()),
-    )
-  }, [index.members, r?.deal_team])
+    return people.users.filter((u) => !already.has(u.id))
+  }, [people.users, r?.deal_team])
 
   // Re-route (LB-87). Nothing re-routed a request before this: LB-72 retired
   // `route_request` and the request's own menu offered nothing in its place.
@@ -960,10 +970,10 @@ export default function RequestPage() {
   })
 
   const docs = useMemo(
-    () => readDocuments(docRows ?? [], versionRows ?? [], index),
-    [docRows, versionRows, index],
+    () => readDocuments(docRows ?? [], versionRows ?? []),
+    [docRows, versionRows],
   )
-  const events = useMemo(() => readActivity(activityRows ?? [], index), [activityRows, index])
+  const events = useMemo(() => readActivity(activityRows ?? [], r), [activityRows, r])
 
   // WHICH DOCUMENT AND VERSION IS ON SCREEN, derived above the early returns below because
   // the comments pane's hooks need it and a hook cannot be called conditionally.
@@ -1035,8 +1045,8 @@ export default function RequestPage() {
   }
 
   const status = statusOf(r)
-  const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
-  const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
+  const submitter = personName(people, r.submitter_user_id, r.submitter_name)
+  const assignee = personName(people, r.assignee_user_id, r.assignee_name)
   const channel = channelByKey(r.source)
   // The requester's first name, said the one way the whole page says it — the composer's
   // switch, the Waiting pill and the thread all read it from here (`eventCtx.first`).
@@ -1045,11 +1055,16 @@ export default function RequestPage() {
   // lawyer who submitted the request themselves has nobody to message, and the reference
   // gates on exactly that (proto:src/modules-work.js:2772 `r.submitter !== USER.name`).
   //
-  // Matched on the MEMBER ROW, not on the name: `memberName` falls back to the raw reference
-  // when no member matches, and two members can share a full name.
-  const submitterRow = r.submitter ? (index.byId.get(r.submitter) ?? index.byKey.get(r.submitter)) : undefined
-  const mayMessage =
-    !!submitter && !(!!index.current && !!submitterRow && submitterRow.id === index.current.id)
+  // Matched on the PLATFORM USER (dec.2026-10-31.intake-people-are-platform-users), with the
+  // name winning a contradiction, as LB-137 has it: seeded requests carry the id of whoever
+  // ran the seed (109625) beside the real requester's name, and that account did not ask them.
+  const meId = followerId(people.me)
+  const said = (n: string | undefined | null) => (n ?? '').trim().toLowerCase()
+  const submittedByMe =
+    !!meId &&
+    r.submitter_user_id?.trim() === meId &&
+    (!said(r.submitter_name) || said(r.submitter_name) === said(people.me.name))
+  const mayMessage = !!submitter && !submittedByMe
   // counterparty and deal are kept ON the legal request, not looked up
   const cp = r.counterparty_info
   const deal = r.deal_info
@@ -1292,7 +1307,7 @@ export default function RequestPage() {
               carries the guards that come with it (Done is the end, a backwards move asks
               first). A second status control of this tab's own would be a second set of
               rules to keep in step. */}
-          {cell('Status', <StatusButton r={r} index={index} chev />)}
+          {cell('Status', <StatusButton r={r} chev />)}
           {/* NOT editable, deliberately. `legal_request.stage` is an INTEGER index into the
               request's `pipe`, while this screen and the book speak in named rungs and the
               ladders do not line up — the book models 9 names plus a separate index, and the
@@ -1356,9 +1371,8 @@ export default function RequestPage() {
             r.due_source && DUE_SOURCE_KNOWN.has(r.due_source) ? dueSourceSaid(r.due_source) : null,
           )}
           {/* EDITABLE, same reasoning: `AssigneeButton` is the control the list and the
-              header use, and it already knows that a member with no platform user id is
-              assigned by name. */}
-          {cell('Assignee', <AssigneeButton r={r} index={index} />)}
+              header use. */}
+          {cell('Assignee', <AssigneeButton r={r} people={people} />)}
           {cell('Handled by', labelOf(HANDLING_LABEL, r.handling) || null)}
           {cell(
             'Waiting on',
@@ -1536,13 +1550,12 @@ export default function RequestPage() {
                 {closePicker.picker}
               </span>,
             )}
-            {/* the deal's owner is a platform USER id; `memberName` resolves it when a member
-                row carries that id, and hands the raw value back when none does */}
+            {/* the deal's owner is a platform USER id, named from the app's users */}
             {cell(
               'Owner',
               <DealOwnerButton
                 r={r}
-                index={index}
+                people={people}
                 userId={deal.owner_user_id}
                 busy={editing}
                 onPick={(id, name) => void setField(r, dealOwnerEdit(id, name))}
@@ -1604,7 +1617,6 @@ export default function RequestPage() {
               when: d.versions[d.versions.length - 1]?.when ? pbWhen(d.versions[d.versions.length - 1]!.when) : undefined,
             })),
             activityRows ?? [],
-            { name: (ref?: string) => memberName(index, ref) },
             new Date(),
             // every document, not the three the Overview lists
             docs.length,
@@ -1615,7 +1627,7 @@ export default function RequestPage() {
   const gistLine = gistToShow(r.id, r, gist)
 
   const eventCtx = {
-    me: index.current?.full_name,
+    me: followerId(people.me),
     first,
     here: r.request_key,
     go: (key: string) => navigate(`/intake/${key}`),
@@ -1684,11 +1696,10 @@ export default function RequestPage() {
   //     (proto:src/modules-work.js:2369 "removed … as assignee")
   //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
   //     Remove is shown but not pickable, with the reason as its tooltip
-  const memberTitle = (ref?: string | null) => (ref ? (index.byId.get(ref) ?? index.byKey.get(ref))?.title : undefined)
   const teamNames: TeamRow[] = [
-    ...(assignee ? [{ name: assignee, role: memberTitle(r.assignee) || 'Has this request', remove: 'assignee' as const }] : []),
+    ...(assignee ? [{ name: assignee, role: 'Has this request', remove: 'assignee' as const }] : []),
     ...(submitter
-      ? [{ name: submitter, role: memberTitle(r.submitter) || `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}`, remove: null }]
+      ? [{ name: submitter, role: `Asked for it${r.team ? ` · ${labelOf(TEAM_LABEL, r.team)}` : ''}`, remove: null }]
       : []),
     ...(r.deal_team ?? [])
       .filter((p) => p.name !== assignee && p.name !== submitter)
@@ -1978,9 +1989,7 @@ export default function RequestPage() {
           {teamNames.length === 0 && <EmptyState size="box" icon="people" title="No one on the deal team" line="Nobody is on this request yet. Add the people working on it below." />}
         </div>
         {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
-            that opens the mx-ap people card, one click to add. Not a failure when nobody
-            qualifies — most member rows carry no platform user id, the id the automation
-            takes — so the pill still opens and says that instead of listing nobody. */}
+            that opens the mx-ap people card, one click to add. */}
         <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending || teamGate.busy} onClick={addTeam.toggle}>
           <span className="rqp-addsh-ic">
             <I d={PLUS} size={14} />
@@ -1993,19 +2002,9 @@ export default function RequestPage() {
             onClose={addTeam.close}
             label="Add a stakeholder"
             search="Find someone…"
-            empty={
-              index.loading
-                ? 'Loading the team…'
-                : 'Nobody else in the workspace has a platform user id, so there is nobody who can be added. An administrator sets that on a member record.'
-            }
-            rows={teamCandidates.map((m) => {
-              const n = m.full_name || m.email || m.member_key
-              return { key: m.platform_user_id!, name: n, sub: m.title, face: <Face name={n} className="pb-av mx-ap-av" /> }
-            })}
-            onPick={(id) => {
-              const m = teamCandidates.find((c) => c.platform_user_id === id)
-              void changeTeam('add', id, { title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business' })
-            }}
+            empty={people.loading ? 'Loading people…' : 'Everybody who uses the app is already on this request.'}
+            rows={teamCandidates.map((u) => ({ key: u.id, name: u.name, sub: u.email, face: <Face name={u.name} className="pb-av mx-ap-av" /> }))}
+            onPick={(id) => void changeTeam('add', id)}
           />
         )}
       </>
@@ -2042,7 +2041,7 @@ export default function RequestPage() {
                 Intake
               </button>
               <div className="br-top-r">
-                <StatusButton r={r} index={index} className="rqp-stage" chev />
+                <StatusButton r={r} className="rqp-stage" chev />
                 {/* No "Ask Clavia" button here on purpose. The dock's ask bar below already
                     reads "Ask about RQ-…", already collects the question, and is where a
                     person looks for it — so LB-81 repointed THAT at the real agent instead
@@ -2079,12 +2078,12 @@ export default function RequestPage() {
               )}
             </div>
             <div className="rqp-ctl">
-              <AssigneeButton r={r} index={index} />
+              <AssigneeButton r={r} people={people} />
               {/* Follow (LB-90). Beside the assignee because the two answer neighbouring
                   questions — who owns this, and who is watching it. Renders nothing at all
                   for a person with no platform user id to record, rather than a button that
                   could only ever refuse. */}
-              <FollowButton r={r} index={index} />
+              <FollowButton r={r} people={people} />
             </div>
             <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
               {TABS.map(([k, label]) => (

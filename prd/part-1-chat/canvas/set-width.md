@@ -43,9 +43,9 @@ questions: []
 examples: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:715 "main.style.setProperty('--artifact-w'"
-  - fe:clavia/artifact/ArtifactPanel.tsx:719 "setWidth(Math.max(380, Math.min(right - ev.clientX"
-  - fe:clavia/artifact/artifactStore.ts:51 "setWidth: (w) => set({ width: w })"
+  - fe:clavia/artifact/ArtifactPanel.tsx:30 "main.style.setProperty('--artifact-w'"
+  - fe:clavia/artifact/ArtifactPanel.tsx:34 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/artifactStore.ts:52 "setWidth: (w) => set({ width: w })"
 ```
 
 Keeping it only at the end is what makes the drag cheap: while it lasts, the layout's own width is
@@ -68,8 +68,8 @@ questions: []
 examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:714 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
-  - fe:clavia/artifact/ArtifactPanel.tsx:719 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx:34 "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
+  - fe:clavia/artifact/ArtifactPanel.tsx:34 "setWidth(Math.max(380, Math.min(right - ev.clientX"
 ```
 
 The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
@@ -93,9 +93,9 @@ questions: []
 examples: [canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:151 "data-artifact={artifact ? 'open' : 'closed'}"
-  - fe:clavia/clavia.css:1445 ".split { pointer-events: none; }"
-  - fe:clavia/artifact/ArtifactPanel.tsx:729 "tabIndex={0} onPointerDown={drag} />"
+  - fe:clavia/Shell.tsx:219 "data-artifact={artifact ? 'open' : 'closed'}"
+  - fe:clavia/clavia.css:1448 ".split { pointer-events: none; }"
+  - fe:clavia/artifact/ArtifactPanel.tsx:44 "tabIndex={0} onPointerDown={drag} />"
 ```
 
 **Two states and no more.** The second source is a substring of a rule written across two lines, one
@@ -119,8 +119,8 @@ questions: [q.canvas-the-resize-line-answers-no-key]
 examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx:729 "tabIndex={0} onPointerDown={drag}"
-  - fe:clavia/artifact/ArtifactPanel.tsx:707 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
+  - fe:clavia/artifact/ArtifactPanel.tsx:44 "tabIndex={0} onPointerDown={drag}"
+  - fe:clavia/artifact/ArtifactPanel.tsx:22 "const drag = (e: React.PointerEvent<HTMLDivElement>) => {"
   - pm:answers.md:70 "which is what a control announced as a separator is expected to answer"
 ```
 
@@ -160,6 +160,29 @@ canvas.r.escape-answers-nothing takes Escape away from the canvas, answered by t
 same day. Together they leave a person working without a pointer able to resize the canvas, which
 they could not before, and leave them closing it by the Close control, which they always could.
 
+#### canvas.set-width.r.each-tab-keeps-its-own-width · A drag in one tab leaves every other tab's width alone
+**When** the line is dragged in one tab of the app, **the system shall** keep the width that drag ends at in that tab only, so a second tab of the app keeps the width it had, and within one tab the last drag to end is the width kept.
+
+```rule
+id: canvas.set-width.r.each-tab-keeps-its-own-width
+ears: event
+uses: [canvas.f.width]
+cases: [same-time]
+states: [canvas.s.beside]
+status: today
+decision: none
+questions: []
+examples: [canvas.set-width.x.each-tab-keeps-its-own-width]
+proofs: []
+sources:
+  - fe:clavia/artifact/ArtifactPanel.tsx:34 "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/artifactStore.ts:52 "setWidth: (w) => set({ width: w })"
+  - fe:clavia/artifact/artifactStore.ts:41 "export const useArtifactStore = create<ArtifactStore>((set) => ({"
+```
+
+One pointer cannot run two drags at once in one tab, so the only two writers there can be are two
+tabs, and they never meet: the width lives in each tab's own memory and nothing shares it.
+
 ## 3. Examples
 
 ```example
@@ -173,7 +196,7 @@ when: Priya drags the line left and lets go with the pointer over the conversati
 then:
   - the line follows her pointer the whole way, with both sides redrawing as it moves
   - the width it ended at is kept, and PB-1 stays at it
-  - a canvas she opens in another conversation afterwards opens at that same width
+  - read back: a canvas she opens in another conversation afterwards opens at that same width
 proof: none
 ```
 
@@ -202,7 +225,8 @@ given:
 when: Priya presses where the line would be, and then opens a canvas, puts it full screen and tries again
 then:
   - neither press starts a drag and no width is written
-  - the width kept from an earlier drag is untouched, so putting the canvas back beside the conversation brings it back at that width
+  - the width kept from an earlier drag is untouched
+  - read back: putting the canvas back beside the conversation shows it at the width of that earlier drag
 proof: none
 ```
 
@@ -236,6 +260,21 @@ then:
 proof: none
 ```
 
+```example
+id: canvas.set-width.x.each-tab-keeps-its-own-width
+rules: [canvas.set-width.r.each-tab-keeps-its-own-width]
+case: same-time
+states: [canvas.s.beside]
+given:
+  - Priya has the app open in two tabs, each with a canvas beside a conversation at the layout's own 54%
+when: Priya drags the line narrower in the first tab and lets go
+then:
+  - the first tab keeps the narrower width
+  - the second tab is not told and its canvas does not move
+  - read back: switching to the second tab shows its canvas still at 54%
+proof: none
+```
+
 ## 4. Ripple
 None: how wide the canvas is drawn is a fact about the frame's own layout and about nothing else.
 The number it writes names no record, and no link row anywhere reads it, which is why `touches` on
@@ -248,7 +287,7 @@ wait.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| canvas.set-width.k.same-time | same-time | n/a: one pointer, one browser, one value. Nothing else writes the width, and nothing outside this browser can see it |
+| canvas.set-width.k.same-time | same-time | canvas.set-width.r.each-tab-keeps-its-own-width |
 | canvas.set-width.k.copy | copy | n/a: a canvas is never copied. The width is carried to the next canvas anyway, which is canvas.r.the-width-and-the-hidden-clause-list-outlive-it and is not a copy of anything |
 | canvas.set-width.k.outside | outside | canvas.set-width.x.the-width-is-kept-when-the-drag-ends |
 | canvas.set-width.k.who-may | who-may | canvas.set-width.r.the-keyboard-moves-the-line |

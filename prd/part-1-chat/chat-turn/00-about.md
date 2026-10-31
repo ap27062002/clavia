@@ -35,20 +35,20 @@ lists of this part: [kind.chat-artifact](../kinds-chat-artifact.md) and
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| chat-turn.f.role | whose turn | `role` | choice | yes | no | n/a: not an id | `user` for a person's bubble, `bot` for the assistant's reply. The list is closed by the declared type and has no third value; which fields a turn has depends on it, and the two shapes share only this field and the words | fe:clavia/chat/types.ts:62 "role: 'user'" · fe:clavia/chat/types.ts:68 "role: 'bot'" |
-| chat-turn.f.text | the words | `text` | text | yes | yes | n/a: not an id | on a person's turn, exactly what they sent, with any pills they had set joined onto the front of it (chat-thread.ask.r.pills-are-flattened-into-the-text). On the assistant's turn, the answer, in which blank lines make paragraphs, leading dashes make a list, doubled stars make bold and a bracketed number makes a citation. Marked personal because a person's own words sit in it as typed | fe:clavia/chat/types.ts:63 "text: string" · fe:clavia/chat/types.ts:70 "/** The answer. Blank lines make paragraphs, leading dashes a list, **bold**, [n] a cite. */" |
-| chat-turn.f.files | files sent with it | `files` | json | no | yes | n/a: keys are name, and a file name is not an id | the files a person attached to their message. Nothing writes it: the composer's Upload file shows a message and attaches nothing, and the View files item on the conversation says there are none. A file name is a value a person chose, so it is marked personal | fe:clavia/chat/types.ts:64 "files?: { name: string }[]" · fe:clavia/chat/Composer.tsx:453 "toast('File upload comes with the Vault, in a later phase.')" |
-| chat-turn.f.steps | the trace | `steps` | json | yes | no | n/a: keys are source, query, rows, count and running, and not one of them is an id | what the reply says it did before it answered, in order: each step names the system it went to from kind.trace-source, the words it looked for, the rows it says came back, and either a count of its own or the number of rows (chat-turn.r.a-step-counts-its-own-results). On the written planner's turns every one of those values is a sentence typed into the code | fe:clavia/chat/types.ts:69 "steps: TraceStep[]" · fe:clavia/chat/types.ts:37 "export interface TraceStep {" · fe:clavia/chat/planner.ts:26 "count: 'fallback' }," |
-| chat-turn.f.cites | citations | `cites` | json | no | no | n/a: keys are source, title and label, and not one of them is an id | the sources the answer's bracketed numbers point at, in order. A citation is a title and a system, not a pointer to any record, and it is matched to the answer by counting — see chat-turn.r.a-citation-is-counted-off-the-list | fe:clavia/chat/types.ts:72 "cites?: Cite[]" · fe:clavia/chat/types.ts:46 "export interface Cite {" |
-| chat-turn.f.artifact | the card | `artifact` | json | no | no | chat-turn.l.artifact-thread, chat-turn.l.artifact-playbook | at most one card under the answer, offering to open the thing the turn produced or pointed at: a kind from kind.chat-artifact, a name, a subtitle and an address. Two of the five kinds open beside the conversation and three leave it (chat-turn.r.three-card-kinds-leave-the-chat). Its address is the only place in a turn where an id of another record is kept, and it is kept inside a path | fe:clavia/chat/types.ts:73 "artifact?: ChatArtifact" · fe:clavia/chat/types.ts:54 "export interface ChatArtifact {" |
-| chat-turn.f.suggest | suggestions | `suggest` | list | no | no | n/a: not an id | the follow-up questions offered under the reply, each one a sentence written into the code. Pressing one sends it as the next message, and the whole set then goes for good, even if the answer is never read | fe:clavia/chat/types.ts:74 "suggest?: string[]" · fe:clavia/chat/ThreadScreen.tsx:197 "setSuggestUsed(true)" |
-| chat-turn.f.thinking | still running | `thinking` | bool | no | no | n/a: not an id | true from the moment the reply is put in the list until the last of its timers writes the answer. It is what the screen reads to open the trace, to grey the price out and to refuse a second message; it is written as the part-way state chat-turn.s.running below | fe:clavia/chat/types.ts:76 "thinking?: boolean" · fe:clavia/chat/chatStore.ts:214 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }" |
+| chat-turn.f.role | whose turn | `role` | choice | yes | no | n/a: not an id | `user` for a person's bubble, `bot` for the assistant's reply. The list is closed by the declared type and has no third value; which fields a turn has depends on it, and the two shapes share only this field and the words | fe:clavia/chat/types.ts:62 "role: 'user'" · fe:clavia/chat/types.ts:72 "role: 'bot'" |
+| chat-turn.f.text | the words | `text` | text | yes | yes | n/a: not an id | on a person's turn, exactly what they sent, with any pills they had set joined onto the front of it (chat-thread.ask.r.pills-are-flattened-into-the-text). On the assistant's turn, the answer, in which blank lines make paragraphs, leading dashes make a list, doubled stars make bold and a bracketed number makes a citation. Marked personal because a person's own words sit in it as typed | fe:clavia/chat/types.ts:63 "text: string" · fe:clavia/chat/types.ts:74 "/** The answer. Blank lines make paragraphs, leading dashes a list, **bold**, [n] a cite. */" |
+| chat-turn.f.files | files sent with it | `files` | json | no | yes | n/a: keys are name, and a file name is not an id | the files a person attached to their message. Nothing writes it: the composer's Upload file shows a message and attaches nothing, and the View files item on the conversation says there are none. A file name is a value a person chose, so it is marked personal | fe:clavia/chat/types.ts:64 "files?: { name: string }[]" · fe:clavia/chat/Composer.tsx:464 "toast('File upload comes with the Vault, in a later phase.')" |
+| chat-turn.f.steps | the trace | `steps` | json | yes | no | n/a: keys are source, query, rows, count and running, and not one of them is an id | what the reply says it did before it answered, in order: each step names the system it went to from kind.trace-source, the words it looked for, the rows it says came back, and either a count of its own or the number of rows (chat-turn.r.a-step-counts-its-own-results). On the written planner's turns every one of those values is a sentence typed into the code | fe:clavia/chat/types.ts:73 "steps: TraceStep[]" · fe:clavia/chat/types.ts:37 "export interface TraceStep {" · fe:clavia/chat/planner.ts:26 "count: 'fallback' }," |
+| chat-turn.f.cites | citations | `cites` | json | no | no | n/a: keys are source, title and label, and not one of them is an id | the sources the answer's bracketed numbers point at, in order. A citation is a title and a system, not a pointer to any record, and it is matched to the answer by counting — see chat-turn.r.a-citation-is-counted-off-the-list | fe:clavia/chat/types.ts:76 "cites?: Cite[]" · fe:clavia/chat/types.ts:46 "export interface Cite {" |
+| chat-turn.f.artifact | the card | `artifact` | json | no | no | chat-turn.l.artifact-thread, chat-turn.l.artifact-playbook | at most one card under the answer, offering to open the thing the turn produced or pointed at: a kind from kind.chat-artifact, a name, a subtitle and an address. Two of the five kinds open beside the conversation and three leave it (chat-turn.r.three-card-kinds-leave-the-chat). Its address is the only place in a turn where an id of another record is kept, and it is kept inside a path | fe:clavia/chat/types.ts:77 "artifact?: ChatArtifact" · fe:clavia/chat/types.ts:54 "export interface ChatArtifact {" |
+| chat-turn.f.suggest | suggestions | `suggest` | list | no | no | n/a: not an id | the follow-up questions offered under the reply, each one a sentence written into the code. Pressing one sends it as the next message, and the whole set then goes for good, even if the answer is never read | fe:clavia/chat/types.ts:78 "suggest?: string[]" · fe:clavia/chat/ThreadScreen.tsx:162 "setSuggestUsed(true)" |
+| chat-turn.f.thinking | still running | `thinking` | bool | no | no | n/a: not an id | true from the moment the reply is put in the list until the last of its timers writes the answer. It is what the screen reads to open the trace, to grey the price out and to refuse a second message; it is written as the part-way state chat-turn.s.running below | fe:clavia/chat/types.ts:80 "thinking?: boolean" · fe:clavia/chat/chatStore.ts:214 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }" |
 | chat-turn.f.cost | what the turn cost | nothing: worked out on read from the turn itself | number | no | no | n/a: not an id | the figure in dollars on the chip under the answer. It is not stored and not billed: it is arithmetic over how many rows the trace claims, how many steps were not reasoning and how many words the answer runs to, kept in a weak cache against the turn so the same turn gives the same figure. See chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts:13 "export function costOf(m: BotMessage) {" · fe:clavia/chat/cost.ts:11 "const cache = new WeakMap<BotMessage, number>()" |
 
 ## 3. States
 None: a turn holds no state of its own that it stays in. The one value that marks where it has got
 to is `thinking`, and a person sits waiting inside it, so it is written below as a part-way state
-rather than here (`fe:clavia/chat/types.ts:75 "/** True while the turn is still running. */"`).
+rather than here (`fe:clavia/chat/types.ts:79 "/** True while the turn is still running. */"`).
 Nothing else about a turn ever changes after its last timer lands: the reply is patched in place
 while it runs and is never touched again
 (`fe:clavia/chat/chatStore.ts:63 "const patchBot = (threadId: string, index: number, patch: (m: BotMessage) => BotMessage) =>"`).
@@ -56,7 +56,7 @@ while it runs and is never touched again
 ## 4. Part-way states
 | id | state | place stored as | how a person enters | how a person leaves | source |
 |---|---|---|---|---|---|
-| chat-turn.s.running | Still running | `thinking = true` on the reply | chat-thread.start and chat-thread.ask both put an empty reply in the list with this flag set before any step is drawn, so a person is inside it from the moment they press send | chat-thread.ask leaves it when the last of the turn's timers writes the answer and clears the flag; chat-thread.remove leaves it by taking the conversation away, and the timers still to come then land nowhere | fe:clavia/chat/chatStore.ts:214 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }" · fe:clavia/chat/chatStore.ts:209 "thinking: false," |
+| chat-turn.s.running | Still running | `thinking = true` on the reply | chat-thread.start and chat-thread.ask both put an empty reply in the list with this flag set before any step is drawn, so a person is inside it from the moment they press send | chat-thread.ask leaves it when the last of the turn's timers writes the answer and clears the flag; chat-thread.remove leaves it by taking the conversation away, and the timers still to come then land nowhere | fe:clavia/chat/chatStore.ts:214 "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }" · fe:clavia/chat/chatStore.ts:238 "thinking: false," |
 
 ## 5. Part-way things that reach it
 None: a turn's actions are its conversation's, so the reach row that brings chat-turn.s.running to
@@ -65,8 +65,8 @@ them lives on the conversation, as chat-thread.reach.running-turn.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| chat-turn.l.artifact-thread | chat-thread | `artifact.href`, everything after `/chat/` | one | nothing | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation shows a message and changes nothing | n/a: conversations are never merged; no action folds two into one | n/a: a turn is never copied; nothing reads one turn to write another | fe:clavia/chat/chatStore.ts:124 "href: `/chat/${threadId}`" · fe:clavia/chat/ThreadScreen.tsx:101 "const rq = a.kind === 'request' ? /^\/chat\/rq-ses-(.+)$/.exec(a.href)?.[1] : null" |
-| chat-turn.l.artifact-playbook | n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md | `artifact.href`, everything after `/playbooks/` | one | nothing | id only | n/a: no action in this book deletes a playbook. The code has one, in the Playbooks part, and that part is not written, so this book has nothing to answer with yet | n/a: archiving a playbook is a Playbooks action, and that part is not written, so this book has nothing to answer with yet | n/a: playbooks are never merged; no action folds two into one | n/a: a turn is never copied; nothing reads one turn to write another | fe:clavia/chat/chatStore.ts:300 "href: `/playbooks/${pb.id}` }," · fe:clavia/chat/ThreadScreen.tsx:100 "const pb = a.kind === 'playbook' ? /^\/playbooks\/(.+)$/.exec(a.href)?.[1] : null" |
+| chat-turn.l.artifact-thread | chat-thread | `artifact.href`, everything after `/chat/` | one | nothing | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one | n/a: a turn is never copied; nothing reads one turn to write another | fe:clavia/chat/chatStore.ts:124 "href: `/chat/${threadId}`" · fe:clavia/artifact/getArtifactState.ts:21 "const draftId = /^\/chat\/rq-ses-(.+)$/.exec(artifact.href)?.[1]" |
+| chat-turn.l.artifact-playbook | n/a: the playbook record `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page; its reason is in the Not written table on part-0-front/features.md | `artifact.href`, everything after `/playbooks/` | one | nothing | id only | n/a: no action in this book deletes a playbook. The code has one, in the Playbooks part, and that part is not written, so this book has nothing to answer with yet | n/a: archiving a playbook is a Playbooks action, and that part is not written, so this book has nothing to answer with yet | n/a: playbooks are never merged; no action folds two into one | n/a: a turn is never copied; nothing reads one turn to write another | fe:clavia/chat/chatStore.ts:300 "href: `/playbooks/${pb.id}` }," · fe:clavia/artifact/getArtifactState.ts:17 "const key = /^\/playbooks\/(.+)$/.exec(artifact.href)?.[1]" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -91,7 +91,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| chat-turn.c.card-opens-beside-the-chat | the card opens in the canvas instead of leaving | the card's kind is playbook and its address is a playbook page, or its kind is request and its address is an `rq-ses-` conversation in this app. Both the kind and the shape of the address have to agree; a card of either kind with any other address navigates away like the rest | fe:clavia/chat/ThreadScreen.tsx:100 "const pb = a.kind === 'playbook' ? /^\/playbooks\/(.+)$/.exec(a.href)?.[1] : null" · fe:clavia/chat/ThreadScreen.tsx:101 "if (pb) openPlaybook(pb, { route: pathname })" |
+| chat-turn.c.card-opens-beside-the-chat | the card opens in the canvas instead of leaving | the card's kind is playbook and its address is a playbook page, or its kind is request and its address is an `rq-ses-` conversation in this app. Both the kind and the shape of the address have to agree; a card of either kind with any other address navigates away like the rest | fe:clavia/artifact/getArtifactState.ts:17 "const key = /^\/playbooks\/(.+)$/.exec(artifact.href)?.[1]" · fe:clavia/artifact/getArtifactState.ts:21 "const draftId = /^\/chat\/rq-ses-(.+)$/.exec(artifact.href)?.[1]" · fe:clavia/chat/ThreadScreen.tsx:59 "if (state) openArtifact(state, { route: pathname })" |
 
 ## 9. Always-true rules
 
@@ -110,18 +110,18 @@ questions: [q.chat-move-to-project-says-two-things]
 examples: [chat-turn.x.a-turn-has-no-id]
 proofs: []
 sources:
-  - fe:clavia/chat/types.ts:79 "export type Message = UserMessage"
+  - fe:clavia/chat/types.ts:89 "export type Message = UserMessage"
   - fe:clavia/chat/chatStore.ts:63 "const patchBot = (threadId: string, index: number, patch: (m: BotMessage) => BotMessage) =>"
   - fe:clavia/chat/chatStore.ts:213 "const index = t.messages.length"
-  - fe:clavia/chat/ThreadScreen.tsx:410 "{thread.messages.map((m, i) => ("
+  - fe:clavia/chat/ThreadScreen.tsx:572 "{thread.messages.map((m, i) => ("
 ```
 
 **Three dead controls follow from this one absence, and they are not three separate gaps.** Retry on
 a reply offers to run that turn again; Edit on a bubble offers to change a sent message; Move to
 project on a reply offers to put that one turn somewhere. All three show a message and change
-nothing today (`fe:clavia/chat/ThreadScreen.tsx:175 "onClick={() => toast('Retry comes with a live model.')}"`,
-`fe:clavia/chat/ThreadScreen.tsx:225 "onClick={() => toast('Editing a sent message comes with a live model.')}"`,
-`fe:clavia/chat/ThreadScreen.tsx:182 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') },"`).
+nothing today (`fe:clavia/chat/ThreadScreen.tsx:139 "onClick={() => toast('Retry comes with a live model.')}"`,
+`fe:clavia/chat/ThreadScreen.tsx:243 "onClick={() => toast('Editing a sent message comes with a live model.')}"`,
+`fe:clavia/chat/ThreadScreen.tsx:148 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') },"`).
 Two of them are explained on screen by the absence of a model, and that explanation is only half
 true: a model would give the first two something to send, but there would still be nothing to send
 it about, because the turn being retried or edited cannot be named. The third has no model in it at
@@ -149,12 +149,12 @@ examples: [chat-turn.x.the-cost-is-worked-out-from-the-length-of-the-answer]
 proofs: []
 sources:
   - fe:clavia/chat/cost.ts:6 "const TIER = {"
-  - fe:clavia/chat/cost.ts:21 "const R = art || rows > 4 ? TIER.opus : TIER.sonnet"
-  - fe:clavia/chat/cost.ts:22 "const tin = 8000 + rows * 4200 + searches.length * 1500"
-  - fe:clavia/chat/cost.ts:23 "const tout = Math.round(words * 1.35) + art * 900"
-  - fe:clavia/chat/cost.ts:25 "usd += searches.length * 0.018 + rows * 0.011"
-  - fe:clavia/chat/cost.ts:26 "if (art) usd += 0.09"
-  - fe:clavia/chat/cost.ts:27 "if (!m.thinking) cache.set(m, usd)"
+  - fe:clavia/chat/cost.ts:22 "const R = art || rows > 4 ? TIER.opus : TIER.sonnet"
+  - fe:clavia/chat/cost.ts:23 "const tin = 8000 + rows * 4200 + searches.length * 1500"
+  - fe:clavia/chat/cost.ts:24 "const tout = Math.round(words * 1.35) + art * 900"
+  - fe:clavia/chat/cost.ts:26 "usd += searches.length * 0.018 + rows * 0.011"
+  - fe:clavia/chat/cost.ts:27 "if (art) usd += 0.09"
+  - fe:clavia/chat/cost.ts:28 "if (!m.thinking) cache.set(m, usd)"
 ```
 
 The arithmetic is worth setting out, because it is what makes the figure hard to defend. Tokens in
@@ -188,8 +188,8 @@ questions: [q.chat-three-card-kinds-leave-the-chat]
 examples: [chat-turn.x.three-card-kinds-leave-the-chat]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:104 "else navigate(a.href)"
-  - fe:clavia/artifact/ArtifactPanel.tsx:704 "if (o && pathname !== o.route) close()"
+  - fe:clavia/chat/ThreadScreen.tsx:60 "else navigate(a.href)"
+  - fe:clavia/artifact/ArtifactPanel.tsx:19 "if (o && pathname !== o.route) close()"
   - fe:clavia/chat/types.ts:55 "kind: 'playbook'"
 ```
 
@@ -215,9 +215,9 @@ questions: []
 examples: [chat-turn.x.a-citation-is-counted-off-the-list]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:54 "const c = cites?.[Number(m[2]) - 1]"
-  - fe:clavia/chat/ThreadScreen.tsx:55 "if (c)"
-  - fe:clavia/chat/ThreadScreen.tsx:50 "while ((m = re.exec(text)))"
+  - fe:clavia/chat/Markdown.tsx:34 "const c = cites?.[Number(m[7]) - 1]"
+  - fe:clavia/chat/Markdown.tsx:35 "if (c)"
+  - fe:clavia/chat/Markdown.tsx:16 "while ((m = re.exec(text)))"
 ```
 
 #### chat-turn.r.a-step-counts-its-own-results · A finished step shows its own count, or the number of rows when there is more than one
@@ -326,10 +326,10 @@ proof: none
 | create | n/a: a turn is never created on its own. Every write in this part writes a conversation's turn list, so what creates turns are the four conversation makers and chat-thread.ask, each on chat-thread | fe:clavia/chat/chatStore.ts:248 "const append = (threadId: string, m: Message) =>" |
 | update | n/a: a turn is never updated on its own either. While a reply runs it is patched in place, found by its position, and that patching is part of chat-thread.ask; once the answer lands nothing writes it again | fe:clavia/chat/chatStore.ts:63 "const patchBot = (threadId: string, index: number, patch: (m: BotMessage) => BotMessage) =>" |
 | delete | n/a: nothing deletes one turn. A turn goes only when its whole conversation goes, which is the cascade on chat-turn.l.artifact-thread | fe:clavia/chat/chatStore.ts:309 "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"  |
-| archive | n/a: no archive. An absence, so no running line can carry it: the declared shape of a turn has no field an archive could be written to, and every write to the list either adds a turn or patches a running one | fe:clavia/chat/types.ts:67 "export interface BotMessage {" · fe:clavia/chat/chatStore.ts:248 "const append = (threadId: string, m: Message) =>" |
-| restore | n/a: nothing to restore, for the same absence as the archive row: no code path takes one turn away, so there is none to put back | fe:clavia/chat/types.ts:67 "export interface BotMessage {" · fe:clavia/chat/chatStore.ts:248 "const append = (threadId: string, m: Message) =>" |
-| move | n/a: a turn cannot be moved, and is not to be. Move to project is offered on a reply's own menu today and shows a message, and that offer is withdrawn: the PM dropped it everywhere until the Projects part is written (q.chat-move-to-project-says-two-things). Even then a turn could not have been pointed at, under chat-turn.r.a-turn-has-no-id | fe:clavia/chat/ThreadScreen.tsx:182 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') }," |
-| copy | n/a: never copied as a record. Copy on a turn writes its words to the clipboard and makes nothing; no code reads one turn to write another | fe:clavia/chat/ThreadScreen.tsx:139 "const copy = (text: string) =>" |
+| archive | n/a: no archive. An absence, so no running line can carry it: the declared shape of a turn has no field an archive could be written to, and every write to the list either adds a turn or patches a running one | fe:clavia/chat/types.ts:71 "export interface BotMessage {" · fe:clavia/chat/chatStore.ts:248 "const append = (threadId: string, m: Message) =>" |
+| restore | n/a: nothing to restore, for the same absence as the archive row: no code path takes one turn away, so there is none to put back | fe:clavia/chat/types.ts:71 "export interface BotMessage {" · fe:clavia/chat/chatStore.ts:248 "const append = (threadId: string, m: Message) =>" |
+| move | n/a: a turn cannot be moved, and is not to be. Move to project is offered on a reply's own menu today and shows a message, and that offer is withdrawn: the PM dropped it everywhere until the Projects part is written (q.chat-move-to-project-says-two-things). Even then a turn could not have been pointed at, under chat-turn.r.a-turn-has-no-id | fe:clavia/chat/ThreadScreen.tsx:148 "{ label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') }," |
+| copy | n/a: never copied as a record. Copy on a turn writes its words to the clipboard and makes nothing; no code reads one turn to write another | fe:clavia/chat/ThreadScreen.tsx:95 "const copy = (text: string) =>" |
 | merge | n/a: never merged. Nothing anywhere folds two turns into one; a reply is patched until it is finished and then left alone | fe:clavia/chat/chatStore.ts:63 "const patchBot = (threadId: string, index: number, patch: (m: BotMessage) => BotMessage) =>" |
 
 ## 11. History rule

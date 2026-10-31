@@ -107,7 +107,6 @@ export function requestSummary(
   r: RequestRow,
   docs: SummaryDoc[],
   activity: RequestActivityRow[],
-  index: { name: (ref?: string) => string | null },
   now: Date,
   /**
    * How many documents the request has IN ALL. Passed separately because the caller hands in
@@ -122,7 +121,7 @@ export function requestSummary(
   const deal = r.deal_info?.name
   const intro = `${who}${r.team ? ` in ${r.team}` : ''} needs ${wants}${cp ? ` with ${cp}` : ''}${deal ? ` for the ${deal} deal` : ''}.`
 
-  const assignee = index.name(r.assignee) ?? r.assignee_name ?? null
+  const assignee = r.assignee_name ?? null
   const hasIt = assignee ? `${assignee} has it` : 'Nobody on legal has picked it up yet'
   const days = daysTo(r.due, now)
   const done = r.status === 'done'
@@ -167,7 +166,7 @@ export function requestSummary(
   if (said) {
     const words = said.message_body || said.what
     if (words) {
-      const name = index.name(said.who) ?? said.who_label ?? 'Someone'
+      const name = said.who_label ?? 'Someone'
       points.push({ lead: 'Last word', text: `${name.split(' ')[0]}: “${clip(words, 120)}”` })
     }
   }

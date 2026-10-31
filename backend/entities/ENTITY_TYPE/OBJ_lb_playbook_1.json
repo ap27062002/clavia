@@ -87,7 +87,8 @@
             "title": "Owner",
             "foreignKey": {
               "reference": "ENTITY_ID:OBJ_lb_member"
-            }
+            },
+            "help": "Not used. The owner is the platform ownerUserId: whoever was signed in when the playbook was created. Kept only because rows hold old values."
           },
           "version": {
             "type": "integer",
@@ -154,12 +155,34 @@
             "type": "string",
             "title": "Source EB artifact id",
             "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail"
+          },
+          "audience": {
+            "type": "string",
+            "title": "Visible to",
+            "enum": [
+              "workspace",
+              "restricted"
+            ],
+            "format": "single-select",
+            "help": "Who may see the playbook once it is published: everyone at the workspace, or only the owner and shared_with. Enforced by the app's screens, not the platform."
+          },
+          "shared_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared with",
+            "help": "Platform user ids who may see a restricted, published playbook."
+          },
+          "unique_name": {
+            "type": "string",
+            "title": "Link name",
+            "help": "The name in /playbooks/<name>/details. Set at the first publish and never changed."
           }
         },
         "required": [
           "playbook_key",
           "status",
-          "owner",
           "version"
         ]
       }
@@ -322,7 +345,8 @@
             "title": "Owner",
             "foreignKey": {
               "reference": "ENTITY_ID:OBJ_lb_member"
-            }
+            },
+            "help": "Not used. The owner is the platform ownerUserId: whoever was signed in when the playbook was created. Kept only because rows hold old values."
           },
           "version": {
             "type": "integer",
@@ -389,12 +413,34 @@
             "type": "string",
             "title": "Source EB artifact id",
             "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail"
+          },
+          "audience": {
+            "type": "string",
+            "title": "Visible to",
+            "enum": [
+              "workspace",
+              "restricted"
+            ],
+            "format": "single-select",
+            "help": "Who may see the playbook once it is published: everyone at the workspace, or only the owner and shared_with. Enforced by the app's screens, not the platform."
+          },
+          "shared_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared with",
+            "help": "Platform user ids who may see a restricted, published playbook."
+          },
+          "unique_name": {
+            "type": "string",
+            "title": "Link name",
+            "help": "The name in /playbooks/<name>/details. Set at the first publish and never changed."
           }
         },
         "required": [
           "playbook_key",
           "status",
-          "owner",
           "version"
         ]
       }

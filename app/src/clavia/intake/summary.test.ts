@@ -10,7 +10,6 @@ import type { RequestActivityRow, RequestRow } from '@/data'
 
 const NOW = new Date(2026, 9, 30, 14, 30) // 30 Oct 2026, mid-afternoon
 const day = (d: number, h = 9) => new Date(2026, 9, d, h).getTime()
-const index = { name: (ref?: string) => (ref === 'elena' ? 'Elena Petrova' : null) }
 
 // `type` is this app's CODE, not the legal object's label — `adaptRequest` maps it through
 // `fromLegalType`. The first version of this fixture passed 'NDA', which is what the row does
@@ -74,25 +73,25 @@ describe('requestSummary', () => {
   it('names the requester, their team, what they want and who it is with', () => {
     const s = requestSummary(
       req({ counterparty_info: { name: 'Acme Ltd' }, deal_info: { name: 'Acme renewal' } } as Partial<RequestRow>),
-      [], [], index, NOW,
+      [], [], NOW,
     )
     expect(s.intro).toBe('Priya Shah in Partnerships needs an NDA with Acme Ltd for the Acme renewal deal.')
   })
 
   it('leaves out what the request does not carry, rather than printing a gap', () => {
-    const s = requestSummary(req({ team: undefined, type: undefined }), [], [], index, NOW)
+    const s = requestSummary(req({ team: undefined, type: undefined }), [], [], NOW)
     expect(s.intro).toBe('Priya Shah needs help.')
     expect(s.intro).not.toContain('undefined')
     expect(s.intro).not.toContain(' in .')
   })
 
   it('says nobody has it when it is unassigned', () => {
-    const t = requestSummary(req(), [], [], index, NOW).points.find((p) => p.lead === 'Timing')
+    const t = requestSummary(req(), [], [], NOW).points.find((p) => p.lead === 'Timing')
     expect(t?.text).toContain('Nobody on legal has picked it up yet')
   })
 
   it('names the assignee when there is one', () => {
-    const t = requestSummary(req({ assignee: 'elena' }), [], [], index, NOW).points.find((p) => p.lead === 'Timing')
+    const t = requestSummary(req({ assignee_name: 'Elena Petrova', assignee_user_id: '106758' }), [], [], NOW).points.find((p) => p.lead === 'Timing')
     expect(t?.text).toContain('Elena Petrova has it')
   })
 
@@ -102,7 +101,7 @@ describe('requestSummary', () => {
       { title: 'New.docx', versions: 3, latestBy: 'Vinay', when: '17 Oct' },
       { title: 'Old.docx', versions: 1 },
     ]
-    const l = requestSummary(req(), docs, [], index, NOW).points.find((p) => p.lead === 'Latest')
+    const l = requestSummary(req(), docs, [], NOW).points.find((p) => p.lead === 'Latest')
     expect(l?.text).toBe('New v3, from Vinay 17 Oct. 2 documents in all.')
     expect(l?.text).not.toContain('.docx')
   })
@@ -111,30 +110,30 @@ describe('requestSummary', () => {
     // the Overview passes the three it lists; saying "3 documents in all" on a request with
     // five is the bug this argument exists to stop
     const docs: SummaryDoc[] = [{ title: 'A', versions: 1 }, { title: 'B', versions: 1 }, { title: 'C', versions: 1 }]
-    const l = requestSummary(req(), docs, [], index, NOW, 5).points.find((p) => p.lead === 'Latest')
+    const l = requestSummary(req(), docs, [], NOW, 5).points.find((p) => p.lead === 'Latest')
     expect(l?.text).toContain('5 documents in all')
   })
 
   it('names what is wanted from the TYPE CODE the row carries', () => {
     // the row holds `nda`, never `NDA` — keying on the label made every intro say "needs help"
-    expect(requestSummary(req({ type: 'nda' }), [], [], index, NOW).intro).toContain('needs an NDA')
-    expect(requestSummary(req({ type: 'contract_review' }), [], [], index, NOW).intro).toContain('needs a contract reviewed')
-    expect(requestSummary(req({ type: 'NDA' as never }), [], [], index, NOW).intro).toContain('needs help')
+    expect(requestSummary(req({ type: 'nda' }), [], [], NOW).intro).toContain('needs an NDA')
+    expect(requestSummary(req({ type: 'contract_review' }), [], [], NOW).intro).toContain('needs a contract reviewed')
+    expect(requestSummary(req({ type: 'NDA' as never }), [], [], NOW).intro).toContain('needs help')
   })
 
   it('says no document has come in, except on Advice where that is normal', () => {
-    expect(requestSummary(req(), [], [], index, NOW).points.some((p) => p.lead === 'Latest')).toBe(true)
-    expect(requestSummary(req({ type: 'advice' }), [], [], index, NOW).points.some((p) => p.lead === 'Latest')).toBe(false)
+    expect(requestSummary(req(), [], [], NOW).points.some((p) => p.lead === 'Latest')).toBe(true)
+    expect(requestSummary(req({ type: 'advice' }), [], [], NOW).points.some((p) => p.lead === 'Latest')).toBe(false)
   })
 
   it('leads an Advice request with its question', () => {
-    const s = requestSummary(req({ type: 'advice', detail: 'Can we share usage data with a reseller?' }), [], [], index, NOW)
+    const s = requestSummary(req({ type: 'advice', detail: 'Can we share usage data with a reseller?' }), [], [], NOW)
     expect(s.points[0].lead).toBe('Question')
   })
 
   it('lists what is still needed, in the settings\' own words', () => {
     // these are the workspace's labels, and the field says to render them as given
-    const n = requestSummary(req({ missing_details: ["What it's for", 'Mutual or one-way'] }), [], [], index, NOW)
+    const n = requestSummary(req({ missing_details: ["What it's for", 'Mutual or one-way'] }), [], [], NOW)
       .points.find((p) => p.lead === 'Needed')
     expect(n?.text).toBe("From Priya: What it's for and Mutual or one-way.")
     expect(n?.text).not.toContain("what it's for")
@@ -142,21 +141,21 @@ describe('requestSummary', () => {
 
   it('quotes the last thing a PERSON said, not a field change', () => {
     const activity = [
-      { kind: 'reply', what: 'early', message_body: 'early', who: 'elena' },
-      { kind: 'field', what: 'changed Due to 2026-11-04', who: 'elena' },
+      { kind: 'reply', what: 'early', message_body: 'early', who_label: 'Elena Petrova', who_user_id: '106758' },
+      { kind: 'field', what: 'changed Due to 2026-11-04', who_label: 'Elena Petrova', who_user_id: '106758' },
     ] as unknown as RequestActivityRow[]
-    const w = requestSummary(req(), [], activity, index, NOW).points.find((p) => p.lead === 'Last word')
+    const w = requestSummary(req(), [], activity, NOW).points.find((p) => p.lead === 'Last word')
     expect(w?.text).toBe('Elena: “early”')
     expect(w?.text).not.toContain('changed Due')
   })
 
   it('has no last word when nobody has said anything', () => {
     const activity = [{ kind: 'field', what: 'moved this to Drafting' }] as unknown as RequestActivityRow[]
-    expect(requestSummary(req(), [], activity, index, NOW).points.some((p) => p.lead === 'Last word')).toBe(false)
+    expect(requestSummary(req(), [], activity, NOW).points.some((p) => p.lead === 'Last word')).toBe(false)
   })
 
   it('always gives Timing, so the summary is never empty', () => {
-    const s = requestSummary(req({ due: undefined }), [], [], index, NOW)
+    const s = requestSummary(req({ due: undefined }), [], [], NOW)
     expect(s.points.length).toBeGreaterThan(0)
     expect(s.points.some((p) => p.lead === 'Timing')).toBe(true)
   })

@@ -198,7 +198,7 @@ on. What is left is two: the clock, then the row's own id
 `fe:data/intakeRecords.ts:1867 "{ field: 'id', order: 'DESC' }"`), which the reader names in its own
 words as `fe:data/intakeRecords.ts:1816 "A request's activity, oldest first on screen"`. Both keys
 read **descending** and the adapted list is then turned round
-(`fe:data/intakeRecords.ts:1873 "adaptActivity(r, index)).reverse()"`), so the two keys are the same
+(`fe:data/intakeRecords.ts:1851 "rows.map(adaptActivity).reverse()"`), so the two keys are the same
 two in the same order and the thread still reaches the screen oldest-first; the descent is how the
 newest page is taken, not a change of ordering. LB-97 made it so, for the reason the cap rule below
 carries.
@@ -236,7 +236,7 @@ sources:
   - pm:answers.md:31 "two entries landing in the same millisecond may read in the wrong order"
   - fe:data/intakeRecords.ts:1866 "{ field: 'properties.at', order: 'DESC' }"
   - fe:data/intakeRecords.ts:1867 "{ field: 'id', order: 'DESC' }"
-  - fe:data/intakeRecords.ts:1873 "adaptActivity(r, index)).reverse()"
+  - fe:data/intakeRecords.ts:1851 "rows.map(adaptActivity).reverse()"
   - fe:data/intakeRecords.ts:1816 "A request's activity, oldest first on screen"
 ```
 

@@ -1,0 +1,132 @@
+// Platform users by id — the names a screen shows for a row's `ownerUserId` and
+// `lastModifiedBy`.
+//
+// A playbook's owner is whoever was signed in when it was created, and its last editor is
+// whoever saved it last. The platform stamps both on every row (see `flattenRecord` in
+// `@/data/bindings`), so nothing of the app's own is stored for either and no member
+// record is involved. What the row holds is a user id; this turns it into a name, the way
+// the enterprise chat's Playbooks page does, with the platform's USER lookup.
+//
+// NOT EVERY ID RESOLVES. The lookup answers for the users of this app; a builder account
+// that wrote a row from outside the app (a seed, a test run) comes back under
+// `inaccessibleObjects`, and so does `-1`, which is the platform itself. `userLabel` says
+// "Unknown user" for those rather than printing a number.
+
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+
+const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
+const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
+
+/** Ids the platform uses to mean "nobody" — never worth a lookup. */
+const NOT_A_USER = new Set(['', '0', '-1'])
+
+export const UNKNOWN_USER = 'Unknown user'
+
+/** The ids worth asking for: real, distinct and in a stable order (it is the query key). */
+export function userIdsToLookUp(ids: readonly (string | undefined)[]): string[] {
+  const out = new Set<string>()
+  for (const id of ids) {
+    const v = (id ?? '').trim()
+    if (!NOT_A_USER.has(v)) out.add(v)
+  }
+  return [...out].sort()
+}
+
+/** `/api/lookup`'s answer, as id → name. Ids it could not read are simply absent. */
+export function userNamesOf(answer: unknown): Map<string, string> {
+  const names = new Map<string, string>()
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  if (!objects || typeof objects !== 'object') return names
+  for (const [id, row] of Object.entries(objects as Record<string, unknown>)) {
+    const user = row as { name?: unknown; username?: unknown; contactDetails?: { email?: unknown } } | undefined
+    const name = [user?.name, user?.username, user?.contactDetails?.email]
+      .map((v) => (typeof v === 'string' ? v.trim() : ''))
+      .find(Boolean)
+    if (name) names.set(id, name)
+  }
+  return names
+}
+
+/** The name for one id, or "Unknown user" when the platform would not say. */
+export function userLabel(names: ReadonlyMap<string, string>, id: string | undefined): string {
+  const v = (id ?? '').trim()
+  return names.get(v) ?? UNKNOWN_USER
+}
+
+async function lookUpUsers(ids: string[]): Promise<Map<string, string>> {
+  const response = await fetch(`${API_BASE}/api/lookup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: FETCH_CREDENTIALS,
+    body: JSON.stringify({ type: 'ByKeys', lookupType: 'USER', keys: ids }),
+  })
+  if (!response.ok) throw new Error('Could not read the names of these users.')
+  return userNamesOf(await response.json())
+}
+
+/** Names for these user ids, in one read. An empty map while it loads or when it fails. */
+export function useUserNames(ids: readonly (string | undefined)[]) {
+  const wanted = userIdsToLookUp(ids)
+  const key = wanted.join(',')
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['platform-users', key],
+    queryFn: () => lookUpUsers(wanted),
+    enabled: wanted.length > 0,
+    staleTime: 5 * 60_000,
+  })
+  const names = useMemo(() => data ?? new Map<string, string>(), [data])
+  return { names, loading: isLoading && wanted.length > 0, error }
+}
+
+/** A platform user as the people picker shows one. */
+export interface PlatformUser {
+  id: string
+  name: string
+  email?: string
+}
+
+/** `/api/lookup`'s answer to a search: the users it found, in its order. */
+export function usersOf(answer: unknown): PlatformUser[] {
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  const rows = Array.isArray(objects) ? objects : objects && typeof objects === 'object' ? Object.values(objects) : []
+  const out: PlatformUser[] = []
+  for (const row of rows) {
+    const u = row as { id?: unknown; name?: unknown; username?: unknown; contactDetails?: { email?: unknown } }
+    const id = typeof u?.id === 'string' || typeof u?.id === 'number' ? String(u.id) : ''
+    if (!id || NOT_A_USER.has(id)) continue
+    const email = typeof u.contactDetails?.email === 'string' ? u.contactDetails.email : undefined
+    const name = [u.name, u.username, email].map((v) => (typeof v === 'string' ? v.trim() : '')).find(Boolean)
+    out.push({ id, name: name || id, ...(email ? { email } : {}) })
+  }
+  return out
+}
+
+/**
+ * The app's users whose name holds `query`, for the Publish dialog's "Add people". The
+ * platform answers only for users of this app, which is who a playbook can be shared with.
+ */
+export function useUserSearch(query: string, enabled = true) {
+  const q = query.trim()
+  const { data, isFetching, error } = useQuery({
+    queryKey: ['platform-user-search', q],
+    queryFn: async () => {
+      const response = await fetch(`${API_BASE}/api/lookup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: FETCH_CREDENTIALS,
+        body: JSON.stringify({
+          type: 'ByQuery',
+          lookupType: 'USER',
+          ...(q ? { filter: { field: 'name', op: 'ICONTAINS', values: [q] } } : {}),
+          page: { limit: 20, offset: 0 },
+        }),
+      })
+      if (!response.ok) throw new Error('Could not search for people.')
+      return usersOf(await response.json())
+    },
+    enabled,
+    staleTime: 60_000,
+  })
+  return { users: data ?? [], searching: isFetching, error }
+}

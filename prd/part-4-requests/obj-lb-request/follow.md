@@ -81,7 +81,7 @@ sources:
 ```
 
 #### obj-lb-request.follow.r.one-mark-for-everybody-today · Following is a list of people kept on the request, and one button on the request page writes it
-**While** Intake reads the request the app writes today rather than this object, **the system shall** offer a Follow button on the request page, beside who owns it, which adds the signed-in person to a list of platform user ids kept on the request and takes them off it again when it is pressed a second time, and **shall** show each person only the requests their own id is in — so the mark is per person and not the single true-or-false this object declares. The button writes the whole list back each time, since the run that writes it replaces the list rather than adding to it, and is offered to nobody whose member row carries no platform user id, because there would be no value to write and none for the view to match. The list is still kept on the request and is not the row per person dec.2026-10-28.follower-is-a-person-row chose, and q.obj-lb-request-person-rows-are-arrays settled that: the PM took the code on 2026-10-29, so both that decision and dec.2026-10-28.stakeholder-is-a-person-row are replaced, and a hard delete takes the list with the request because it is a field of it.
+**While** Intake reads the request the app writes today rather than this object, **the system shall** offer a Follow button on the request page, beside who owns it, which adds the signed-in person to a list of platform user ids kept on the request and takes them off it again when it is pressed a second time, and **shall** show each person only the requests their own id is in — so the mark is per person and not the single true-or-false this object declares. The button writes the whole list back each time, since the run that writes it replaces the list rather than adding to it, and is offered to nobody whose session names no platform user, because there would be no value to write and none for the view to match. The list is still kept on the request and is not the row per person dec.2026-10-28.follower-is-a-person-row chose, and q.obj-lb-request-person-rows-are-arrays settled that: the PM took the code on 2026-10-29, so both that decision and dec.2026-10-28.stakeholder-is-a-person-row are replaced, and a hard delete takes the list with the request because it is a field of it.
 
 ```rule
 id: obj-lb-request.follow.r.one-mark-for-everybody-today
@@ -96,24 +96,22 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:811 "export function followerId(index: MemberIndex)"
-  - fe:data/intakeRecords.ts:826 "export function toggleFollower(followers"
-  - fe:data/intakeRecords.ts:1675 "property: 'properties.followers'"
-  - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:290 "if (!canFollow) return null"
-  - fe:clavia/intake/RequestPage.tsx:2087 "<FollowButton r={r} index={index} />"
+  - fe:data/intakeRecords.ts:812 "export function followerId(me: Pick<SignedInUser, 'userId'>)"
+  - fe:data/intakeRecords.ts:828 "export function toggleFollower(followers"
+  - fe:data/intakeRecords.ts:1664 "property: 'properties.followers'"
+  - fe:clavia/intake/common.tsx:267 "value: toggleFollower(r.followers, me),"
+  - fe:clavia/intake/common.tsx:293 "if (!canFollow) return null"
+  - fe:clavia/intake/RequestPage.tsx:2086 "<FollowButton r={r} people={people} />"
   - fe:clavia/intake/IntakeListScreen.tsx:71 "k: 'following', label: 'Following'"
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
 ```
 
-**One accessor, so the button and the view cannot disagree.** The id written is the `platform_user_id`
-on the signed-in person's **member row**, and the same function hands it to the Following view's
-filter, which is why a follow can never be recorded under a value the view does not search for. It
-has to be the member row's value and not the session's: the two differ, because a session that
-matches a member row by email carries whatever id that session has rather than the one the row
-stores. Somebody who resolves to no member row, or to one with no platform user id, is offered no
-button at all — a button that could only refuse is worse than none — and the Following view says the
-same thing in words.
+**One accessor, so the button and the view cannot disagree.** The id written is the signed-in
+person's own platform user id, from the session, and the same function hands it to the Following
+view's filter, which is why a follow can never be recorded under a value the view does not search
+for. Since dec.2026-10-31.intake-people-are-platform-users no member row is read for it. A session
+that names nobody is offered no button at all — a button that could only refuse is worse than
+none — and the Following view says the same thing in words.
 
 **The write is a read-modify-write, and it has to be.** `Legal Intake \| Update Field` takes
 `followers` as the whole list and replaces it, so the button sends the list it wants to end up with;
@@ -159,7 +157,7 @@ case: who-may
 states: []
 given:
   - RQ-1052's list of followers holds Tom's platform user id and nobody else's
-  - Mia's member row carries no platform user id
+  - Mia's session names no platform user
 when: Tom, Priya and Mia each open RQ-1052 and then their own Following view
 then:
   - Tom's button reads Following and Priya's reads Follow, and pressing Priya's adds her id beside Tom's rather than replacing it
@@ -190,7 +188,7 @@ None: following does not touch the status, so nobody's wait starts or ends becau
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-request.follow.t.row-item | screen.intake-list.row-follow | Follow | was a target on the row menu, which holds Open and one status item and nothing else, and is a target no longer: the PM settled on 2026-10-30 that no Follow control of its own is to be built, so this item is withdrawn rather than owed. Following from the request page shipped under LB-90 — obj-lb-request.follow.t.button — and is the thing that ruling has to be reconciled with, on the live record | obj-lb-request.follow.r.marks-it-followed | no |
-| obj-lb-request.follow.t.button | screen.request-page.follow | Follow, and Following once it is on | exactly that: the button reads the list on the request, says which way it stands for the person looking at it, and writes the list back with their id added or taken away. It is absent, not refusing, for somebody whose member row carries no platform user id. What it writes is the list the request itself keeps, not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.follow.r.one-mark-for-everybody-today | yes |
+| obj-lb-request.follow.t.button | screen.request-page.follow | Follow, and Following once it is on | exactly that: the button reads the list on the request, says which way it stands for the person looking at it, and writes the list back with their id added or taken away. It is absent, not refusing, for somebody whose session names no platform user. What it writes is the list the request itself keeps, not the row per person dec.2026-10-28.follower-is-a-person-row chose, which the PM replaced on 2026-10-29 | obj-lb-request.follow.r.one-mark-for-everybody-today | yes |
 | obj-lb-request.follow.t.empty-view | screen.intake-list.view-following | Following, and when it is empty, You are not following any request | true now of a person who follows nothing, which is what the sentence says. It is also what somebody with no platform user id sees whatever they do, and for them it reads as a choice they have made rather than a record they cannot be part of; the Follow button is simply absent for them, which is the only thing that says so. dec.2026-10-28.follower-is-a-person-row is the shape that was to fill this view, and the PM replaced it on 2026-10-29 with the list the request itself keeps | obj-lb-request.follow.r.one-mark-for-everybody-today | no |
 
 ## 8. Open questions

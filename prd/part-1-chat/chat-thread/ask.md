@@ -88,7 +88,7 @@ sources:
 **The test is a string, in three places, and nobody chose it as a design.** Each of the two prefix
 tests is one line in the helper beside the flow it belongs to, and the request conversation's
 prefix is tested a third time, on its own, by the screen that puts the request in the canvas
-(`fe:clavia/chat/ThreadScreen.tsx:320 "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
+(`fe:clavia/chat/ThreadScreen.tsx:358 "const draft = threadId?.startsWith('rq-ses-') ? threadId.slice(7) : null"`).
 Two of those three cut seven characters off the front by a written number rather than by the length
 of the prefix, so a prefix could not be renamed without finding all three. Both the prefix and the
 number of characters are the kind of thing a reader would expect to find declared once, and they
@@ -138,7 +138,7 @@ examples: [chat-thread.ask.x.a-project-or-template-conversation-has-no-flow]
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:222 "const turn = planTurn(prompt)"
-  - fe:clavia/projects/ProjectPage.tsx:45 "id: `proj-ses-${p.id}-${c.id}`,"
+  - fe:clavia/projects/ProjectPage.tsx:46 "id: `proj-ses-${p.id}-${c.id}`,"
   - fe:clavia/templates/TemplatePage.tsx:265 "id: `tpl-ses-${pbUid('draft')}`,"
 ```
 
@@ -243,9 +243,9 @@ questions: []
 examples: [chat-thread.ask.x.one-typed-message-at-a-time]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:351 "const busy = thread.messages.some((m)"
-  - fe:clavia/chat/ThreadScreen.tsx:427 "toast('Clavia is still answering — send that once it lands.')"
-  - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
+  - fe:clavia/chat/ThreadScreen.tsx:398 "const busy = thread.messages.some((m)"
+  - fe:clavia/chat/ThreadScreen.tsx:599 "toast('Clavia is still answering — send that once it lands.')"
+  - fe:clavia/chat/Composer.tsx:247 "if (sent === false) return"
 ```
 
 #### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
@@ -263,9 +263,9 @@ questions: []
 examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:330 "const onAsk = (t: string) => {"
-  - fe:clavia/chat/ThreadScreen.tsx:333 "if (thread) ask(thread.id, t)"
-  - fe:clavia/chat/ThreadScreen.tsx:188 "{m.suggest?.length && !suggestUsed ? ("
+  - fe:clavia/chat/ThreadScreen.tsx:385 "const onAsk = (t: string) => {"
+  - fe:clavia/chat/ThreadScreen.tsx:388 "if (thread) ask(thread.id, t)"
+  - fe:clavia/chat/ThreadScreen.tsx:153 "{m.suggest?.length && !suggestUsed ? ("
 ```
 
 Suggestions are not cleared from older replies when a newer turn starts: each reply keeps its own
@@ -316,9 +316,9 @@ questions: []
 examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:240 "const m = sorted.length ? sorted.map((p) => p.label).join"
-  - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
-  - fe:clavia/chat/Composer.tsx:243 "setPills([])"
+  - fe:clavia/chat/Composer.tsx:245 "const m = sorted.length ? sorted.map((p) => p.label).join"
+  - fe:clavia/chat/Composer.tsx:246 "const sent = onSend(m ? `${m} — ${t}` : t)"
+  - fe:clavia/chat/Composer.tsx:254 "setPills([])"
   - fe:clavia/chat/Composer.tsx:113 "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
 ```
 
@@ -327,8 +327,8 @@ source such as the web — and none of the five is a thing or even a field of on
 line is composed they are all thrown away. The two source pills are no exception: ticking Web search
 or Deep research puts `Web search` or `Deep research` into that same line of labels and does nothing
 else at all, and both ticks are cleared with the pills once the message has gone
-(`fe:clavia/chat/Composer.tsx:158 "(['web', 'deep'] as const).filter((k) => srcs[k])"`,
-`fe:clavia/chat/Composer.tsx:244 "setSrcs({ web: false, deep: false })"`). What is left of a choice of agent or skill is its name in
+(`fe:clavia/chat/Composer.tsx:163 "(['web', 'deep'] as const).filter((k) => srcs[k])"`,
+`fe:clavia/chat/Composer.tsx:255 "setSrcs({ web: false, deep: false })"`). What is left of a choice of agent or skill is its name in
 the first few words of what the person is recorded as having said. The names a pill can carry are
 written lists in the box itself: six skills, seven agents and the seeded projects.
 
@@ -347,9 +347,9 @@ questions: []
 examples: [chat-thread.ask.x.pills-with-an-empty-box-still-send]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:239 "if (!t && !sorted.length) return"
-  - fe:clavia/chat/Composer.tsx:241 "if (onSend(m ? `${m} — ${t}` : t) === false) return"
-  - fe:clavia/chat/Composer.tsx:162 "const canSend = !!text.trim() || sorted.length > 0"
+  - fe:clavia/chat/Composer.tsx:244 "if (!t && !sorted.length) return"
+  - fe:clavia/chat/Composer.tsx:246 "const sent = onSend(m ? `${m} — ${t}` : t)"
+  - fe:clavia/chat/Composer.tsx:167 "const canSend = !!text.trim() || sorted.length > 0"
 ```
 
 So a person who picks an agent from the plus menu and presses send without typing has asked
@@ -371,20 +371,20 @@ questions: [q.chat-model-picker-does-nothing]
 examples: [chat-thread.ask.x.the-model-choice-never-reaches-the-turn]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:146 "const [model, setModel] = useState('auto')"
-  - fe:clavia/chat/Composer.tsx:499 "{MODELS.find((m) => m.id === model)!.n}"
-  - fe:clavia/chat/Composer.tsx:237 "const submit = () => {"
+  - fe:clavia/chat/Composer.tsx:151 "const [model, setModel] = useState('auto')"
+  - fe:clavia/chat/Composer.tsx:510 "{MODELS.find((m) => m.id === model)!.n}"
+  - fe:clavia/chat/Composer.tsx:242 "const submit = () => {"
 ```
 
 Some boxes offer no model at all. The menu is drawn only when the box was not asked to leave it
 out, and a project's own ask box is asked to leave it out, on the grounds that one thing is
-answering there (`fe:clavia/chat/Composer.tsx:486 "{!noModel && <div"`,
-`fe:clavia/chat/Composer.tsx:129 "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
+answering there (`fe:clavia/chat/Composer.tsx:497 "{!noModel && <div"`,
+`fe:clavia/chat/Composer.tsx:131 "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
 What answers a project's conversation is the written planner either way, so the box that hides the
 picker is the honest one.
 
 The choice dies with the box, which is thrown away and built again whenever a different conversation
-is opened (`fe:clavia/chat/ThreadScreen.tsx:357 "key={thread.id}"`), so it does not even last
+is opened (`fe:clavia/chat/ThreadScreen.tsx:512 "key={thread.id}"`), so it does not even last
 across conversations. Meanwhile the chip under every reply prices that reply at one of two written
 tiers (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and one of the two carries
 the name of a model this picker offers — which turns an inert control into a misleading one, for the
@@ -405,10 +405,10 @@ questions: [q.chat-apps-toggles-connect-nothing]
 examples: [chat-thread.ask.x.the-apps-menu-connects-nothing]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:142 "const [apps, setApps] = useState(APPS)"
-  - fe:clavia/chat/Composer.tsx:327 "onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}"
-  - fe:clavia/chat/Composer.tsx:374 "const appCount = apps.filter((a) => a.on).length"
-  - fe:clavia/chat/Composer.tsx:465 "{appCount ? `${appCount} connected` : ''}"
+  - fe:clavia/chat/Composer.tsx:147 "const [apps, setApps] = useState(APPS)"
+  - fe:clavia/chat/Composer.tsx:338 "onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}"
+  - fe:clavia/chat/Composer.tsx:385 "const appCount = apps.filter((a) => a.on).length"
+  - fe:clavia/chat/Composer.tsx:476 "{appCount ? `${appCount} connected` : ''}"
 ```
 
 The word on screen is the problem rather than the tick. *Connected* is a claim about the workspace,
@@ -431,9 +431,9 @@ questions: []
 examples: [chat-thread.ask.x.a-create-pill-only-changes-the-words]
 proofs: []
 sources:
-  - fe:clavia/chat/Composer.tsx:479 "addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })"
+  - fe:clavia/chat/Composer.tsx:490 "addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })"
   - fe:clavia/chat/Composer.tsx:96 "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
-  - fe:clavia/chat/Composer.tsx:393 "placeholder={hinted?.hint ?? placeholder}"
+  - fe:clavia/chat/Composer.tsx:404 "placeholder={hinted?.hint ?? placeholder}"
 ```
 
 #### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation
@@ -451,8 +451,8 @@ questions: []
 examples: [chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead]
 proofs: []
 sources:
-  - fe:clavia/chat/ThreadScreen.tsx:331 "const open = /^open (rq-\d+)$/i.exec(t.trim())"
-  - fe:clavia/chat/ThreadScreen.tsx:332 "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
+  - fe:clavia/chat/ThreadScreen.tsx:386 "const open = /^open (rq-\d+)$/i.exec(t.trim())"
+  - fe:clavia/chat/ThreadScreen.tsx:387 "if (open) return navigate(`/intake/${open[1]!.toUpperCase()}`)"
   - fe:clavia/chat/chatStore.ts:145 "Submitted. **${id}** is with legal now"
 ```
 
@@ -494,6 +494,7 @@ then:
   - her message is the fifth turn
   - an empty reply is the sixth, marked as running, with its trace open
   - the conversation scrolls to the bottom
+  - read back: once the reply lands, Ana opens another screen and comes back through History, and the conversation holds six turns, the fifth being her message
 proof: none
 ```
 
@@ -510,6 +511,7 @@ then:
   - the second is answered by the intake flow, which reads the words into the draft and asks for the next thing
   - the third is answered by the written planner, which matches the word audit and gives its written DPA answer
   - the same words got three different answers, and the only thing that differed was the handle
+  - read back: each conversation opened again from History holds the words as its newest turn of Ana's, with the reply its own flow gave under it
 proof: none
 ```
 
@@ -525,6 +527,7 @@ then:
   - the answer comes from the written planner, which matched none of its plans and used the fallback
   - the reply says nothing in the playbooks or vaults answers that directly
   - nothing of the Northwind project was read, and the project's own documents were never looked at
+  - read back: the Northwind project's page shows the same documents it showed before she asked
 proof: none
 ```
 
@@ -540,6 +543,7 @@ then:
   - the first gets the drafted-reply answer, because it names writing back and names the cap
   - the second gets the four-changes answer, because it names Acme but not writing back
   - neither question was read: each matched a pattern, and the pattern decided the whole reply
+  - read back: the conversation opened again from History holds both replies, each under the question it matched
 proof: none
 ```
 
@@ -555,6 +559,7 @@ then:
   - the trace shows a step that searched iManage, with its logo, and lists three documents and their dates
   - the reply names a notice deadline of 16 October 2026
   - no request left the browser, so none of it came from iManage, and being offline changed nothing
+  - read back: the conversation opened again from History shows the same iManage step and the same three documents
 proof: none
 ```
 
@@ -570,6 +575,7 @@ then:
   - the reply says nothing in the playbooks or vaults answers that directly, and names the SaaS playbook
   - it asks her to name the contract or the counterparty
   - the trace above it still claims a search of the company's paper and a search of the web
+  - read back: the conversation opened again from History holds that fallback reply under her question
 proof: none
 ```
 
@@ -601,6 +607,7 @@ then:
   - it is taken, added as the next turn, and a second reply starts under it
   - two replies are now running in the same conversation, drawing into two different positions
   - the box would have refused the same words, and the suggestion did not
+  - read back: once both replies land, the conversation opened again from History holds the suggestion as a turn of its own, with a finished reply under each message
 proof: none
 ```
 
@@ -616,6 +623,7 @@ then:
   - the first step appears after about a second and a half and sits there as if it were working
   - each step takes about four and a half seconds in all, and the answer lands about fifteen and a half seconds after she pressed send
   - nothing was waiting on anything: every one of those waits was only a wait before the next line was drawn
+  - read back: the conversation opened again from History shows the finished answer at once, with every step already drawn and no wait
 proof: none
 ```
 
@@ -631,6 +639,7 @@ then:
   - her turn reads as the two pill names, then a dash, then the words she typed
   - nothing anywhere records that one of them was a skill and the other an agent
   - the box is emptied of both pills, and the next message carries neither
+  - read back: the conversation opened again from History shows her turn as that one line of text, with no pill on it
 proof: none
 ```
 
@@ -677,6 +686,7 @@ then:
   - the reply is the same written one she would have got on any other choice
   - nothing on the turn says which model answered
   - the button in the other conversation reads Auto again, because the choice went with the box
+  - read back: back on the first conversation from History, the reply under her message is the written one, and nothing on it names Qwen 3
 proof: none
 ```
 
@@ -693,6 +703,7 @@ then:
   - her message and its reply are the same as they would have been with SharePoint ticked
   - the menu in the other conversation reads 4 connected again
   - nothing in Settings changed, and no system was ever connected or disconnected
+  - read back: Settings lists the same connections it listed before she touched the menu
 proof: none
 ```
 
@@ -708,6 +719,7 @@ then:
   - the box had asked her what the document was about and who reads it
   - her turn reads as the words Create document, then a dash, then what she typed
   - no document exists anywhere afterwards, and the reply is whichever written plan her words matched
+  - read back: Ana opens the conversation again from History, and her turn still reads Create document, a dash, and what she typed
 proof: none
 ```
 
@@ -737,6 +749,7 @@ then:
   - the conversation is called by the draft's title in the header and in the rail
   - Roger did not rename it and was not told it had been renamed
   - a name he had typed himself earlier would have been written over in the same way
+  - read back: the conversation's row in the rail's History reads the draft's own title
 proof: none
 ```
 

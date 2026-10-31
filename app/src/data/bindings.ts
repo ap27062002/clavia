@@ -201,7 +201,11 @@ export type FetchPage<T> = { records: T[]; total: number; hasMore: boolean; curs
  *     must not shadow it.
  *   * `createdTime`/`modifiedTime` go BEFORE it. They are row metadata, so a schema
  *     field that happens to share the name is the one the app means.
- * The rest of the row's metadata (`entityType`, `version`, `deleted`, `ownerUserId`, …)
+ *   * `ownerUserId` and `lastModifiedBy` go before it too, as strings. They are the
+ *     platform's own answer to "who made this row" and "who changed it last", stamped from
+ *     the signed-in user on every write, so a screen that names a person reads them rather
+ *     than a stored field of its own (a playbook's owner and its last editor).
+ * The rest of the row's metadata (`entityType`, `version`, `deleted`, …)
  * is dropped: it is storage bookkeeping, not app data, and merging it invites a
  * collision with a real field for no gain.
  *
@@ -215,6 +219,8 @@ function flattenRecord<T>(row: unknown): T {
     properties?: unknown
     createdTime?: unknown
     modifiedTime?: unknown
+    ownerUserId?: unknown
+    lastModifiedBy?: unknown
   }
   const properties = source.properties
   if (!properties || typeof properties !== 'object' || Array.isArray(properties)) {
@@ -223,14 +229,17 @@ function flattenRecord<T>(row: unknown): T {
   const meta: Record<string, unknown> = {}
   if (source.createdTime !== undefined) meta.createdTime = source.createdTime
   if (source.modifiedTime !== undefined) meta.modifiedTime = source.modifiedTime
+  if (source.ownerUserId != null) meta.ownerUserId = String(source.ownerUserId)
+  if (source.lastModifiedBy != null) meta.lastModifiedBy = String(source.lastModifiedBy)
   return { ...meta, ...(properties as Record<string, unknown>), id: source.id } as T
 }
 
 /**
  * A record you read, turned into a payload you can save. USE IT ON EVERY WRITE.
  *
- * `flattenRecord` adds `id`, `createdTime` and `modifiedTime` to every record so the
- * app can show when a row was made or last changed. None of the three is a field of
+ * `flattenRecord` adds `id`, `createdTime`, `modifiedTime`, `ownerUserId` and
+ * `lastModifiedBy` to every record so the app can show when a row was made or last
+ * changed, and by whom. None of the five is a field of
  * the object, and an update sends the WHOLE record — so they have to come back off.
  * Leave them on and the write is rejected outright: `additionalProperties: false`.
  *
@@ -247,6 +256,8 @@ export function toPayload<T extends object>(record: T): Record<string, unknown> 
     id: _id,
     createdTime: _createdTime,
     modifiedTime: _modifiedTime,
+    ownerUserId: _ownerUserId,
+    lastModifiedBy: _lastModifiedBy,
     ...fields
   } = record as Record<string, unknown>
   return fields

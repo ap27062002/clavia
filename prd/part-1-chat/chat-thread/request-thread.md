@@ -19,12 +19,12 @@ old_ids: []
 
 **This is not what Submit with AI does now.** Since LB-99, the Submit with AI control opens the
 real Clavia Intake agent at `/assistant`
-(`fe:clavia/intake/IntakeListScreen.tsx:301 "k === 'ai' ? navigate('/assistant')"`), under
+(`fe:clavia/intake/IntakeListScreen.tsx:333 "k === 'ai' ? navigate('/assistant')"`), under
 [dec.2026-10-29.submit-with-ai-opens-the-agent](../../decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md).
 The maker this page describes is still in the code, whole and uncalled
 (`fe:clavia/chat/chatStore.ts:264 "requestThread: () => {"`) — no screen, hook or store reaches it
 anywhere in the frontend source, and the comment above the old control says why it was left
-(`fe:clavia/intake/IntakeListScreen.tsx:296 "It used to open a /chat thread whose request turn was a simulation"`).
+(`fe:clavia/intake/IntakeListScreen.tsx:328 "It used to open a /chat thread whose request turn was a simulation"`).
 This page is kept at `status: removed` as the record of what the simulated flow did, because a page
 that leaves the book outright marks its change note half-applied for ever; the fuller working notes
 are in `prd-work/notes/unreached-submit-with-ai-thread.md`, to be picked up the day a caller lands.

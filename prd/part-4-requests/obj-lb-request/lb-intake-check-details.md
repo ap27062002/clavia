@@ -299,7 +299,7 @@ None: this run records what legal is waiting for in words, and never writes whic
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| obj-lb-request.lb-intake-check-details.k.same-time | same-time | n/a: the run reads and writes one list on one request, and two runs in a row leave the same list |
+| obj-lb-request.lb-intake-check-details.k.same-time | same-time | obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing |
 | obj-lb-request.lb-intake-check-details.k.copy | copy | n/a: a request is never copied, so a checklist result is never copied either |
 | obj-lb-request.lb-intake-check-details.k.outside | outside | obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose |
 | obj-lb-request.lb-intake-check-details.k.who-may | who-may | obj-lb-request.lb-intake-check-details.r.is-gated-like-the-others |

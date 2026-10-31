@@ -10,6 +10,7 @@ import PopMenu from '@/clavia/chat/PopMenu'
 import { titleFor } from '@/clavia/chat/planner'
 import type { Thread } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { pbUid, pbWhen, usePlaybookStore } from '@/clavia/data/playbookStore'
 import { useProjectStore } from '@/clavia/data/projectStore'
 import type { Project, ProjectChat } from '@/clavia/data/projects'
@@ -69,7 +70,7 @@ export default function ProjectPage() {
   // contracts are read live (LB-40); the project itself, its vaults and playbooks are still the prototype's
   const { contracts } = useContracts()
   const seed = useChatStore((s) => s.seed)
-  const openPlaybook = useArtifactStore((s) => s.openPlaybook)
+  const openArtifact = useArtifactStore((s) => s.openArtifact)
   const navigate = useNavigate()
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const [picking, setPicking] = useState<'vaults' | 'playbooks' | 'requests' | null>(null)
@@ -91,7 +92,7 @@ export default function ProjectPage() {
     if (it.type === 'vault') return navigate(`/vault/${it.ref}`)
     if (it.type === 'request') return navigate(`/requests/${it.ref}`)
     navigate(`/playbooks/${it.ref}`)
-    openPlaybook(it.ref, { route: `/playbooks/${it.ref}`, full: true, fromList: true })
+    openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })
   }
   /* a chat lives in the project; the others are only pointed at, and stay where they are */
   const removeItem = (it: Item) => {

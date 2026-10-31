@@ -9,16 +9,16 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 12. Actions: 28. Rules: 292 (decided 76, removed 77, today 137, unknown 2). Ripple rows: 44. Part-way rows: 12. Questions: 126.
+Things: 12. Actions: 28. Rules: 301 (decided 76, removed 77, today 146, unknown 2). Ripple rows: 44. Part-way rows: 12. Questions: 126.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 10 |
-| part-1-chat | 89 | 1 | 12 |
+| part-1-chat | 93 | 1 | 12 |
 | part-3-templates | 0 | 0 | 2 |
-| part-4-requests | 174 | 1 | 94 |
+| part-4-requests | 179 | 1 | 94 |
 | part-9-settings | 21 | 0 | 6 |
 | conventions | 8 | 0 | 2 |
 
@@ -29,13 +29,13 @@ Things: 12. Actions: 28. Rules: 292 (decided 76, removed 77, today 137, unknown 
 | part-0-front/features.md | 0 | 0 | 8 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
-| part-1-chat/canvas/close.md | 4 | 0 | 0 |
+| part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-request.md | 3 | 0 | 0 |
-| part-1-chat/canvas/set-expanded.md | 4 | 0 | 1 |
+| part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 6 | 0 | 0 |
-| part-1-chat/canvas/set-width.md | 5 | 0 | 1 |
-| part-1-chat/chat-thread/00-about.md | 7 | 0 | 3 |
+| part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
+| part-1-chat/chat-thread/00-about.md | 8 | 0 | 3 |
 | part-1-chat/chat-thread/ask.md | 17 | 0 | 2 |
 | part-1-chat/chat-thread/playbook-thread.md | 3 | 0 | 0 |
 | part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |
@@ -52,7 +52,7 @@ Things: 12. Actions: 28. Rules: 292 (decided 76, removed 77, today 137, unknown 
 | part-4-requests/legal-activity/legal-intake-update-field.md | 25 | 0 | 5 |
 | part-4-requests/legal-comment/00-about.md | 6 | 0 | 7 |
 | part-4-requests/legal-document/00-about.md | 4 | 0 | 8 |
-| part-4-requests/legal-request/00-about.md | 6 | 1 | 11 |
+| part-4-requests/legal-request/00-about.md | 11 | 1 | 11 |
 | part-4-requests/legal-request/delete.md | 3 | 0 | 1 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 12 | 0 | 2 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
