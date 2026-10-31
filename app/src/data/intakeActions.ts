@@ -71,6 +71,7 @@ import {
   LEGAL_UPDATE_FIELD,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
+import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
 
 /** The response of a call, or `{}` — the automation's output IS `envelope.response`. */
 const responseOf = <T>(envelope: unknown): T =>
@@ -484,6 +485,10 @@ export function useAddLegalDocument() {
       whose: 'ours' | 'theirs' | 'clavia'
       name?: string
     }) => {
+      // LB-192: only a Word .docx is added, as a document or as a version. The screens refuse
+      // before uploading; this stops any other caller of the hook before the call, with the
+      // same words the server refuses with.
+      if (input.file && !isDocx(input.file.name)) throw new Error(docxRefusal([input.file.name ?? 'This file']))
       // The automation's own parameters, typed, then spread — `__internals__` is added
       // below and so is deliberately not part of this type.
       const params: AddDocumentParams = {
@@ -537,7 +542,8 @@ export function useIntakeUpload(referenceId: string) {
   return useUppy({
     referenceId,
     accessScope: INTAKE_FILE_SCOPE,
-    allowedFileTypes: ['.docx', '.doc', '.pdf', '.rtf', '.txt', '.odt'],
+    // only Word .docx is added (LB-192); the screens refuse the rest first with docxRefusal's words
+    allowedFileTypes: DOCX_FILE_TYPES,
     maxFileSize: 25 * 1024 * 1024,
   })
 }

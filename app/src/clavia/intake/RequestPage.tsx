@@ -127,6 +127,7 @@ import {
   type RequestRow,
   type RequestDocumentRow,
 } from '@/data'
+import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 
@@ -845,9 +846,13 @@ export default function RequestPage() {
     newVersionFor.current = null
     if (!r || !target || !picked.length) return
     const { d, whose } = target
+    // LB-192: a new version is a Word .docx too; anything else is named and never uploaded
+    const { ok: docx, message: refusedDocx } = splitDocx(picked)
+    if (refusedDocx) toast.error(refusedDocx)
+    if (!docx.length) return
     let results
     try {
-      results = await upload.addFiles(picked)
+      results = await upload.addFiles(docx)
     } catch (failure) {
       toast.error(failureMessage(failure, 'That file could not be uploaded.'))
       return
@@ -1197,9 +1202,13 @@ export default function RequestPage() {
    */
   const addTheirPaper = async (picked: File[]) => {
     if (!picked.length) return
+    // LB-192: only Word .docx files are added; the rest are named and never uploaded
+    const { ok: docx, message: refusedDocx } = splitDocx(picked)
+    if (refusedDocx) toast.error(refusedDocx)
+    if (!docx.length) return
     let results
     try {
-      results = await upload.addFiles(picked)
+      results = await upload.addFiles(docx)
     } catch (failure) {
       toast.error(failureMessage(failure, 'These files could not be uploaded.'))
       return
@@ -1965,7 +1974,7 @@ export default function RequestPage() {
             type="file"
             hidden
             multiple
-            accept=".docx,.doc,.pdf,.rtf,.txt,.odt"
+            accept={DOCX_ACCEPT}
             disabled={upload.isUploading || addingDoc}
             onChange={(e) => {
               const picked = [...(e.target.files ?? [])]
@@ -2462,7 +2471,7 @@ export default function RequestPage() {
         ref={newVersionInput}
         type="file"
         hidden
-        accept=".docx,.doc,.pdf,.rtf,.txt,.odt"
+        accept={DOCX_ACCEPT}
         onChange={(e) => {
           const picked = [...(e.target.files ?? [])]
           e.target.value = ''
