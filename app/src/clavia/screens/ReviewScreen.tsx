@@ -26,7 +26,16 @@ import {
   type ReviewClauseRow,
   type ReviewCounts,
 } from '@/data'
-import ContractPane from '@/clavia/review/ContractPane'
+import ContractPane, { type NoteBoard } from '@/clavia/review/ContractPane'
+import {
+  AUDIENCE_LABEL,
+  addNote,
+  editNote,
+  removeNote,
+  restoreNote,
+  type ClauseNotes,
+  type NoteAudience,
+} from '@/clavia/review/noteAudience'
 import PlaybookReadingPane, { type ApplyMode } from '@/clavia/review/PlaybookReadingPane'
 import AskTab from '@/clavia/review/AskTab'
 import { Button } from '@/components/ui/button'
@@ -99,9 +108,23 @@ function Review({ contract }: { contract: ContractRow }) {
   const { completeReview, isPending: completing } = useCompleteReview()
 
   const [tab, setTab] = useState<'playbook' | 'ask'>('playbook')
-  // A comment is shown in the margin on this screen only: no field keeps it, and
-  // decide_clause writes its note to the activity row (an open PM question).
-  const [marginNotes, setMarginNotes] = useState<Record<string, string>>({})
+  /**
+   * The notes in the margin, and who each one is for (LB-163).
+   *
+   * STILL THIS SCREEN ONLY, and now for a second reason. The WORDS do reach the backend —
+   * `decide_clause` appends them to the `legal_activity` row it writes — but that row carries
+   * no clause key, so nothing can read a note back onto the clause it was written on. The
+   * AUDIENCE reaches nothing at all: `legal_comment`'s sixteen columns have no field of the
+   * kind, and its `add` op builds a fixed sixteen-key map, so a caller cannot pass one in
+   * either. `legal_activity.internal` is not the same flag — it means the REQUESTER may read
+   * the line, which is a different "them" from the counterparty. See
+   * legal-comment.conflict.nothing-marks-a-comment-internal and
+   * q.legal-comment-what-for-them-does. The composer says so on screen rather than letting a
+   * badge imply the choice was kept.
+   */
+  const [notes, setNotes] = useState<ClauseNotes>({})
+  const [composing, setComposing] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const reread = () => refresh(ENTITY.contract, ENTITY.contractReviewClause, ENTITY.legalActivity)
 
@@ -126,19 +149,80 @@ function Review({ contract }: { contract: ContractRow }) {
     }
   }
 
+  /**
+   * "With a comment" now OPENS THE COMPOSER instead of saving the playbook's wording
+   * straight off.
+   *
+   * It used to paint `clauseComment(clause)` into the margin and send it in the same click,
+   * so the note nobody typed was the only note there could be. The wording is still offered —
+   * as a chip in the box, one click away — but what gets saved is what a person chose to say,
+   * and they choose who it is for before they say it.
+   */
   const applyClause = (clause: ReviewClauseRow, mode: ApplyMode) => {
     const topic = clause.topic || clause.heading
-    const note = mode === 'comment' ? clauseComment(clause) : undefined
-    if (note) setMarginNotes((m) => ({ ...m, [clause.clause_key]: note }))
+    if (mode === 'comment') {
+      setComposing(clause.clause_key)
+      setEditingId(null)
+      return
+    }
     void decide(
       [clause],
-      { decision: mode, note },
-      mode === 'tracked'
-        ? `Applied as a tracked change: ${topic}`
-        : mode === 'clean'
-          ? `Applied as a clean redraft: ${topic}`
-          : `Added a margin note on ${topic}`,
+      { decision: mode },
+      mode === 'tracked' ? `Applied as a tracked change: ${topic}` : `Applied as a clean redraft: ${topic}`,
     )
+  }
+
+  /** Save a typed note on a clause, and record the words through `decide_clause`. */
+  const saveNote = (clauseKey: string, text: string, audience: NoteAudience) => {
+    const clause = clauses.find((c) => c.clause_key === clauseKey)
+    setNotes((m) => addNote(m, clauseKey, { text, audience, by: 'You' }))
+    setComposing(null)
+    // No clause means nothing to decide against, and `decide_clause` refuses an empty list.
+    // The note still shows; it just records nothing, which is the honest outcome.
+    if (!clause) return
+    // The toast says which half landed, the way the share dialog's does
+    // (`ShareChat.tsx:395 "Added here. Sharing is not live yet, so nobody was sent anything."`).
+    // Naming the audience without saying it was not kept is the same false confirmation the
+    // badge on the saved note was making.
+    void decide(
+      [clause],
+      { decision: 'comment', note: text },
+      `Note added on ${clause.topic || clause.heading}. “${AUDIENCE_LABEL[audience]}” is not saved yet, so only the words are recorded.`,
+    )
+  }
+
+  const editNoteOn = (clauseKey: string, id: string, text: string, audience: NoteAudience) => {
+    setNotes((m) => editNote(m, clauseKey, id, { text, audience }))
+    setEditingId(null)
+  }
+
+  /**
+   * Delete, with an Undo that puts it back where it was.
+   *
+   * The removal is worked out HERE and not inside the updater: an updater must be pure, and
+   * React calls it twice in development, which would raise two toasts for one delete.
+   */
+  const deleteNote = (clauseKey: string, id: string) => {
+    const { notes: next, undo } = removeNote(notes, clauseKey, id)
+    if (!undo) return
+    setNotes(next)
+    setEditingId(null)
+    toast('Note deleted', {
+      action: { label: 'Undo', onClick: () => setNotes((back) => restoreNote(back, clauseKey, undo)) },
+    })
+  }
+
+  const board: NoteBoard = {
+    notes,
+    composing,
+    editingId,
+    suggestionFor: clauseComment,
+    onCompose: saveNote,
+    onComposeCancel: () => setComposing(null),
+    onEdit: setEditingId,
+    onEditCancel: () => setEditingId(null),
+    onEditSave: editNoteOn,
+    onDelete: deleteNote,
   }
 
   const gradeClause = (clause: ReviewClauseRow, status: Exclude<ClauseStatus, 'unscored'>) =>
@@ -210,7 +294,7 @@ function Review({ contract }: { contract: ContractRow }) {
           {text.loading && !text.version && clausesLoading ? (
             <Note>Loading the contract…</Note>
           ) : (
-            <ContractPane title={title} version={text.version} clauses={clauses} marginNotes={marginNotes} />
+            <ContractPane title={title} version={text.version} clauses={clauses} board={board} />
           )}
         </div>
 
@@ -269,6 +353,7 @@ function Review({ contract }: { contract: ContractRow }) {
                     playbookKey={playbookKey}
                     busy={busy}
                     canDecide={canDecide}
+                    notes={notes}
                     onApply={applyClause}
                     onGrade={gradeClause}
                   />

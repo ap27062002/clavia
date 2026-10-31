@@ -1,5 +1,7 @@
 import { Fragment, useMemo, type ReactNode } from 'react'
 import type { ClauseSegment, ContractVersionRow, ReviewClauseRow } from '@/data'
+import { ClauseNoteComposer, ClauseNotesColumn } from './ClauseNotes'
+import type { ClauseNotes, NoteAudience } from './noteAudience'
 
 // The contract as Review reads it (LB-40). Two sources, in this order:
 //
@@ -96,21 +98,76 @@ function Segments({ segments }: { segments: ClauseSegment[] }) {
   )
 }
 
+/**
+ * Everything the margin needs: the notes themselves, which clause is being written on, which
+ * note is being edited, and the four things a person can do to one (LB-163).
+ *
+ * ONE PROP OBJECT rather than nine loose ones, because all of it is the same concern and the
+ * pane passes every piece straight through to `ClauseNotesColumn`.
+ */
+export interface NoteBoard {
+  notes: ClauseNotes
+  /** the clause whose composer is open, or null */
+  composing: string | null
+  /** the note being edited in place, or null */
+  editingId: string | null
+  /** the playbook's wording for a clause, offered in the composer as a chip */
+  suggestionFor: (clause: ReviewClauseRow) => string
+  onCompose: (clauseKey: string, text: string, audience: NoteAudience) => void
+  onComposeCancel: () => void
+  onEdit: (id: string) => void
+  onEditCancel: () => void
+  onEditSave: (clauseKey: string, id: string, text: string, audience: NoteAudience) => void
+  onDelete: (clauseKey: string, id: string) => void
+}
+
 export default function ContractPane({
   title,
   version,
   clauses,
-  marginNotes,
+  board,
 }: {
   title: string
   /** the version whose text to show; none falls back to the clauses */
   version?: ContractVersionRow
   clauses: ReviewClauseRow[]
-  /** clause_key → the note a person added on it */
-  marginNotes: Record<string, string>
+  /** the notes in the margin and what can be done to them */
+  board: NoteBoard
 }) {
   const byN = useMemo(() => [...clauses].sort((a, b) => a.n - b.n), [clauses])
-  const noted = byN.filter((c) => marginNotes[c.clause_key])
+  const noted = byN.filter((c) => (board.notes[c.clause_key] ?? []).length || board.composing === c.clause_key)
+
+  /**
+   * One clause's margin: its notes, with the composer as the last thing in the column when it
+   * is open on that clause. The composer sits INSIDE the column so it lines up with the notes
+   * above it and needs no measuring — the column is a flex stack and the box is just one more
+   * item in it.
+   */
+  const margin = (c: ReviewClauseRow, stacked: boolean) => {
+    const notes = board.notes[c.clause_key] ?? []
+    const composing = board.composing === c.clause_key
+    if (!notes.length && !composing) return null
+    return (
+      <ClauseNotesColumn
+        notes={notes}
+        editingId={board.editingId}
+        onEdit={board.onEdit}
+        onEditCancel={board.onEditCancel}
+        onEditSave={(id, text, audience) => board.onEditSave(c.clause_key, id, text, audience)}
+        onDelete={(id) => board.onDelete(c.clause_key, id)}
+        stacked={stacked}
+        footer={
+          composing ? (
+            <ClauseNoteComposer
+              suggestion={board.suggestionFor(c)}
+              onSave={(text, audience) => board.onCompose(c.clause_key, text, audience)}
+              onCancel={board.onComposeCancel}
+            />
+          ) : null
+        }
+      />
+    )
+  }
 
   return (
     <div className="cv-serif mx-auto max-w-xl px-8 py-8 text-[14.5px] leading-7 text-[var(--cv-text)]">
@@ -125,11 +182,16 @@ export default function ContractPane({
 
       {version?.content ? (
         <>
+          {/* The document's own text is one block, so a clause has no paragraph here to sit
+              beside: the notes are stacked above it, each under the clause it is about. */}
           {noted.length > 0 && (
-            <div className="mb-6 flex flex-col gap-1">
+            <div className="mb-6 flex flex-col gap-3">
               {noted.map((c) => (
-                <div key={c.clause_key} className="rounded-md border border-[var(--cv-gold)]/40 bg-[var(--cv-gold)]/10 px-2 py-1 font-sans text-xs">
-                  <b>Margin note on {c.heading}:</b> {marginNotes[c.clause_key]}
+                <div key={c.clause_key}>
+                  <p className="mb-1 font-sans text-[11px] font-semibold tracking-wide text-[var(--cv-text-soft)] uppercase">
+                    {c.heading}
+                  </p>
+                  {margin(c, true)}
                 </div>
               ))}
             </div>
@@ -155,11 +217,7 @@ export default function ContractPane({
               ) : (
                 <p className="font-sans text-sm text-[var(--cv-text-soft)] italic">Not in this contract.</p>
               )}
-              {marginNotes[c.clause_key] && (
-                <div className="mt-1 rounded-md border border-[var(--cv-gold)]/40 bg-[var(--cv-gold)]/10 px-2 py-1 font-sans text-xs text-[var(--cv-text)]">
-                  <b>Margin note:</b> {marginNotes[c.clause_key]}
-                </div>
-              )}
+              {margin(c, false)}
             </div>
           )
         })
