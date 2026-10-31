@@ -5,43 +5,29 @@
 // here and are not added to `ENTITY`.
 //
 // The two automations (analyse and refine) go through `useCallable`, each through a data source on
-// the app's global page (made on orbit on 2026-10-30). If a binding's id is ever empty, the call
-// never reaches the network: it throws `NotSetUpError`, which the pane shows as a plain message.
+// the app's global page. If a binding's id is ever empty, the call never reaches the network: it
+// throws `NotSetUpError`, which the pane shows as a plain message.
 
 import { useCallback, useMemo } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
-import { useCreateRecord, useData } from '@/lib/data'
+import { useData } from '@/lib/data'
 
-import { FETCH_ONE, type LeafFilter } from './bindings'
+import { FETCH, FETCH_ONE, type LeafFilter, andFilter, extractRecord, extractRecords, gte, pageInput } from './bindings'
 import { type AutomationOutcome, useCallable } from './callable'
+import { WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK } from './callables'
 
 /** Published playbooks are artifacts of this object. */
 const ARTIFACT_OBJECT = 'e_artifact_detail'
 /** The playbook records the artifacts point at. */
 const PLAYBOOK_OBJECT = 'e_playbook'
-/** The one row the analysis reads the open document from. */
-const DOCUMENT_OBJECT = 'chargepoint_document_text'
+/** One review row per playbook, written by "Playbook | Analyse document". */
+const REVIEW_OBJECT = 'ms_addin_contract_review'
 
-// "Chargepoint | Legal Use Case | Sending Agreement for Analysis" — the automation the old
-// add-in's playbook block ran. Data source "Word add-in | Analyse document".
-export const ANALYSE_PLAYBOOK_DOCUMENT = {
-  id: 'e_6ae4e0ef417713780eed649c',
-  context: { appName: 'callables', resourceName: 'callables_call_automation', resourceVersion: 3186 },
-  automationId: '6a6748003e134e549715ae8c',
-  storedInputs: {
-    automationId: '6a6748003e134e549715ae8c',
-    version: '-1',
-    runtimeConnections: {},
-    parameters: {
-      documentText: '{{documentText}}',
-      trackedChanges: '{{trackedChanges}}',
-      artifactsId: '{{artifactsId}}',
-    },
-    synchronous: true,
-  },
-  overridable: ['documentText', 'trackedChanges', 'artifactsId'],
-} as const
+// "Playbook | Analyse document": reads the playbook from e_playbook, judges the document against
+// it, and writes the review into one `ms_addin_contract_review` row, answering `{ recordId }`.
+// Data source "Word add-in | Analyse document (playbook)", in `./callables`.
+export const ANALYSE_PLAYBOOK_DOCUMENT = WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK
 
 // "Chargepoint || Refine With AI" — Edit with AI. Data source "Word add-in | Refine clause".
 export const REFINE_PLAYBOOK_CLAUSE = {
@@ -65,23 +51,6 @@ export const REFINE_PLAYBOOK_CLAUSE = {
   overridable: ['id', 'clauseId', 'provisionName', 'clauseText', 'updatedClauseText', 'userQuery'],
 } as const
 
-// Writes the open document's two fields onto the row, with the object's checks off, as the old
-// add-in's playbook block did (`getSaveDocumentRequest`, www ContractReview/session/network.ts).
-// The object's schema gives `trackedChanges` items no fields at all, on QA and on orbit, so a
-// checked write of a real tracked change ({ kind, author, date, text }) is refused.
-// Data source "Word add-in | Save document", made on orbit on 2026-10-31.
-export const SAVE_DOCUMENT = {
-  id: 'e_6ae539ee417713780ef28e7d',
-  context: { appName: 'storage_by_unifyapps', resourceName: 'storage_by_unifyapps_update_record_fields_by_id' },
-  storedInputs: {
-    object_type: 'chargepoint_document_text',
-    skipSchemaValidation: true,
-    recordId: '{{recordId}}',
-    updateFields: '{{updateFields}}',
-  },
-  overridable: ['recordId', 'updateFields'],
-} as const
-
 /** Thrown, with no network call, when an automation's data source is not on this workspace yet. */
 export class NotSetUpError extends Error {}
 
@@ -93,44 +62,12 @@ export const isRefineSetUp = Boolean(REFINE_PLAYBOOK_CLAUSE.id)
 
 // ─── What the analysis answers ──────────────────────────────────────────────
 
-export interface AnalysisPosition {
-  label?: string
-  updatedClauseText?: string
-  diffHtml?: string
-}
+type AnalyseReply = AutomationOutcome & { recordId?: unknown }
 
-/** One clause of the analysis reply. Every field may be missing: a model writes them. */
-export interface AnalysisIssue {
-  provision?: string
-  clauseText?: string
-  updatedClauseText?: string
-  rationale?: string
-  /** accept, counter, reject or not_available. */
-  recommendation?: string
-  classification?: 'baseline' | 'fallback' | 'redline' | 'missing' | (string & {})
-  positions?: AnalysisPosition[]
-}
-
-type AnalyseReply = AutomationOutcome & { issue?: unknown; playbookName?: unknown }
-
-/** The clauses in an analysis reply. */
-export function selectIssues(reply: unknown): AnalysisIssue[] {
-  const issues = (reply as { issue?: unknown } | null)?.issue
-  return Array.isArray(issues) ? (issues as AnalysisIssue[]) : []
-}
-
-/**
- * True when the analysis answered with a playbook name instead of a review. It does that when it
- * reads no playbook id, so no clause will follow.
- */
-export function selectAskedForPlaybook(reply: unknown): boolean {
-  return typeof (reply as { playbookName?: unknown } | null)?.playbookName === 'string'
-}
-
-/** The playbook the analysis recommends for the saved document, when called with none. */
-export function selectRecommendedName(reply: unknown): string | undefined {
-  const name = (reply as { playbookName?: unknown } | null)?.playbookName
-  return typeof name === 'string' && name.trim() ? name.trim() : undefined
+/** The review row the analysis wrote, or nothing: it answers "" when any step failed. */
+export function selectRecordId(reply: unknown): string | undefined {
+  const id = (reply as { recordId?: unknown } | null)?.recordId
+  return typeof id === 'string' && id.trim() ? id.trim() : undefined
 }
 
 export interface RefinedWording {
@@ -185,104 +122,102 @@ export function useWordPlaybookLibrary(playbookIdsOf: (artifacts: FlatRecord[]) 
   }
 }
 
-// ─── The open document, saved where the analysis reads it ───────────────────
+// ─── The review rows ────────────────────────────────────────────────────────
 
-export interface OpenDocument {
-  documentText: string
-  trackedChanges: unknown[]
+/** Which run's row to look for, when the analysis's answer was lost on the way back. */
+export interface ReviewLookup {
+  /** The e_playbook record id the run was given. */
+  playbookId: string
+  /** The signed-in user: the row is theirs, or they changed it last. */
+  userId: string
+  /** When the run started, in epoch ms: an older row is an earlier run's. */
+  since: number
 }
 
-// the SINGLE read answers the row bare under `response`, or nothing at all
-function readSingleRow(envelope: unknown): FlatRecord | undefined {
-  const row = (envelope as { response?: unknown } | null)?.response
-  if (!row || typeof row !== 'object' || Array.isArray(row)) return undefined
-  const { id, properties } = row as { id?: unknown; properties?: unknown }
-  if (typeof id !== 'string' || !id) return undefined
-  const fields = properties && typeof properties === 'object' ? (properties as Record<string, unknown>) : {}
-  return { ...fields, id }
-}
-
-/**
- * Writes the open document into the one row the analysis reads, creating the row if there is none.
- * It must land before the analysis runs.
- */
-export function useSaveDocument() {
-  const { mutateAsync } = useExecuteWorkflowNodeMutation()
-  const create = useCreateRecord<FlatRecord>(DOCUMENT_OBJECT)
-
-  return useCallback(
-    async (document: OpenDocument) => {
-      const envelope = await mutateAsync({
-        data: {
-          id: FETCH_ONE.id,
-          context: FETCH_ONE.context,
-          inputs: { ...FETCH_ONE.storedInputs, object_type: DOCUMENT_OBJECT, triggerInputCondition: {} },
-        },
-      })
-      // a new row starts with the text only: the checked create would refuse the tracked changes
-      const recordId = readSingleRow(envelope)?.id ?? (await create({ documentText: document.documentText }))?.id
-      if (!recordId) throw new Error('The document could not be saved for the analysis.')
-      await mutateAsync({
-        data: {
-          id: SAVE_DOCUMENT.id,
-          context: SAVE_DOCUMENT.context,
-          inputs: {
-            ...SAVE_DOCUMENT.storedInputs,
-            recordId,
-            updateFields: [
-              { fieldName: 'properties.documentText', actionType: 'SET', setValue: document.documentText },
-              { fieldName: 'properties.trackedChanges', actionType: 'SET', setValue: document.trackedChanges },
-            ],
-          },
-        },
-      })
-    },
-    [mutateAsync, create],
-  )
+// The storage filter names a row's own stamps by short names, not as `useData` reads them back:
+// `oUId` is ownerUserId, `lMBy` lastModifiedBy and `mTm` modifiedTime (each checked against
+// orbit on 2026-11-01: the long names filter nothing, and say nothing either).
+export function reviewLookupFilter({ playbookId, userId, since }: ReviewLookup) {
+  const by = (property: string): LeafFilter => ({ property, filter: { operator: 'EQUAL', value: userId } })
+  return {
+    operator: 'AND',
+    filters: [
+      { property: 'properties_sourceArtifactId', filter: { operator: 'EQUAL', value: playbookId } },
+      gte('mTm', since),
+      // the automation keeps one row per playbook and refreshes it in place, so a row another
+      // reader made first is still this run's when this reader changed it last
+      { operator: 'OR', filters: [by('oUId'), by('lMBy')] },
+    ],
+  }
 }
 
 // ─── The two automations ────────────────────────────────────────────────────
 
-type AnalyseInput = { documentText: string; trackedChanges: unknown[]; artifactsId: string }
+type AnalyseInput = { documentText: string; playbookId: string }
 
 /**
- * Runs the playbook analysis on the open document. `analyse` scores it against one playbook;
- * `recommend` asks which playbook fits it best. Both save the document first.
+ * The playbook analysis, in its three steps. `analyse` runs it on the document and answers the id
+ * of the row it wrote; `readReview` reads that row; `findReview` looks for the row a run wrote
+ * when its answer never came back (see `runPlaybook`). Each read answers the record flat, as
+ * `useData` does, or nothing.
  */
 export function useAnalysePlaybook() {
-  const { call } = useCallable<AnalyseReply, Partial<AnalyseInput>>(
+  const { call } = useCallable<AnalyseReply, AnalyseInput>(
     ANALYSE_PLAYBOOK_DOCUMENT,
     'The playbook analysis did not run.',
   )
-  const saveDocument = useSaveDocument()
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
 
   const analyse = useCallback(
-    async (document: OpenDocument, artifactId: string): Promise<AnalysisIssue[]> => {
+    async (documentText: string, playbookId: string): Promise<string> => {
       if (!ANALYSE_PLAYBOOK_DOCUMENT.id) throw new NotSetUpError(ANALYSIS_NOT_SET_UP)
-      await saveDocument(document)
-      const reply = await call({
-        documentText: document.documentText,
-        trackedChanges: document.trackedChanges,
-        artifactsId: artifactId,
+      const recordId = selectRecordId(await call({ documentText, playbookId }))
+      if (!recordId) throw new Error('The analysis could not review this document against the playbook. Try again.')
+      return recordId
+    },
+    [call],
+  )
+
+  const readReview = useCallback(
+    async (recordId: string): Promise<FlatRecord | undefined> => {
+      const envelope = await mutateAsync({
+        data: {
+          id: FETCH_ONE.id,
+          context: FETCH_ONE.context,
+          inputs: {
+            ...FETCH_ONE.storedInputs,
+            object_type: REVIEW_OBJECT,
+            triggerInputCondition: andFilter([{ property: 'id', filter: { operator: 'EQUAL', value: recordId } }]),
+          },
+        },
       })
-      if (selectAskedForPlaybook(reply)) {
-        throw new Error('The analysis did not receive the playbook. Run it again.')
-      }
-      return selectIssues(reply)
+      return extractRecord<FlatRecord>(envelope)
     },
-    [call, saveDocument],
+    [mutateAsync],
   )
 
-  const recommend = useCallback(
-    async (document: OpenDocument): Promise<string | undefined> => {
-      if (!ANALYSE_PLAYBOOK_DOCUMENT.id) throw new NotSetUpError(ANALYSIS_NOT_SET_UP)
-      await saveDocument(document)
-      return selectRecommendedName(await call({}))
+  const findReview = useCallback(
+    async (lookup: ReviewLookup): Promise<FlatRecord | undefined> => {
+      const envelope = await mutateAsync({
+        data: {
+          id: FETCH.id,
+          context: FETCH.context,
+          inputs: {
+            ...FETCH.storedInputs,
+            object_type: REVIEW_OBJECT,
+            triggerInputCondition: reviewLookupFilter(lookup),
+            sortBy: [{ field: 'mTm', order: 'DESC' }],
+            page: pageInput(1),
+            searchField: {},
+          },
+        },
+      })
+      return extractRecords<FlatRecord>(envelope)[0]
     },
-    [call, saveDocument],
+    [mutateAsync],
   )
 
-  return { analyse, recommend }
+  return { analyse, readReview, findReview }
 }
 
 export interface RefineInput {
