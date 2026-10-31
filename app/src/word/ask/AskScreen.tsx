@@ -10,7 +10,7 @@
 // reply actions, the selection reference, model picker, skills) is in ./copilotSettings.ts. They
 // need the SDK from unify-apps/www#34336; the 0.7.0 SDK has none of those props.
 
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import {
   CopilotChat,
@@ -27,6 +27,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { ClaviaQuill } from '@/clavia/Quill'
 import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
 import { watchWordSelection } from '@/word/office'
+import { useWordBridge } from '@/word/useWordBridge'
+import AskClauseCards from './clauseCard/AskClauseCards'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordComposerActions, wordCopilotAddOns } from './copilotSettings'
 import wordSystemPrompt from './wordSystemPrompt.txt?raw'
@@ -72,6 +74,9 @@ export default function AskScreen() {
   // read once: the copilot takes `chatId` only when it mounts
   const [startChatId] = useState(readSavedChatId)
   const [hasChat, setHasChat] = useState(Boolean(startChatId))
+  // A new chat's real id, from onCaseCreated, for the clause cards. Held here, beside the
+  // copilot rather than in its props, so setting it re-renders the cards and not the copilot.
+  const [createdChatId, setCreatedChatId] = useState<string>()
 
   // The Word prompt goes with a NEW chat only, as on the old page. A chat that already
   // exists has it from its first message.
@@ -106,17 +111,44 @@ export default function AskScreen() {
       // a new chat's id arrives here: the copilot's own `chatId` stays "new" after the first
       // message, so without this a reload or a tab switch lost the chat. Only saved, not put in
       // state: a prop change now would rebuild the copilot in the middle of its reply.
-      onCaseCreated={({ caseId }) => saveChatId(caseId)}
+      onCaseCreated={({ caseId }) => {
+        saveChatId(caseId)
+        setCreatedChatId(caseId)
+      }}
       className="word-copilot flex h-full min-h-0 flex-col"
     >
-      <AskLayout hadChat={Boolean(startChatId)} onChatChange={setHasChat} />
+      <AskLayout
+        agentId={settings.agentId}
+        createdChatId={createdChatId}
+        hadChat={Boolean(startChatId)}
+        onChatChange={setHasChat}
+        onNewChat={() => setCreatedChatId(undefined)}
+      />
     </WordCopilotProvider>
   )
 }
 
-function AskLayout({ hadChat, onChatChange }: { hadChat: boolean; onChatChange: (hasChat: boolean) => void }) {
+function AskLayout({
+  agentId,
+  createdChatId,
+  hadChat,
+  onChatChange,
+  onNewChat,
+}: {
+  agentId: string
+  /** The id onCaseCreated gave a chat started here, which the copilot itself keeps calling "new". */
+  createdChatId: string | undefined
+  hadChat: boolean
+  onChatChange: (hasChat: boolean) => void
+  onNewChat: () => void
+}) {
   const { chatId: rawChatId, isGenerating } = useCopilotStatus()
   const chatId = realChatId(rawChatId)
+  // the conversation the clause cards are read from: the copilot's own id when it reports one (a
+  // restored or a switched-to chat), else the id of the chat that was started here
+  const cardChatId = chatId ?? createdChatId
+  const chatRoot = useRef<HTMLDivElement>(null)
+  const word = useWordBridge()
   const { newChat } = useCopilotActions()
   const [historyOpen, setHistoryOpen] = useState(false)
   // Whether the chat has anything in it, for the greeting. Not `chatId` alone: the copilot keeps
@@ -138,6 +170,7 @@ function AskLayout({ hadChat, onChatChange }: { hadChat: boolean; onChatChange: 
   const startNewChat = () => {
     newChat()
     saveChatId(undefined)
+    onNewChat()
     setStarted(false)
     setHistoryOpen(false)
   }
@@ -159,10 +192,18 @@ function AskLayout({ hadChat, onChatChange }: { hadChat: boolean; onChatChange: 
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1" ref={chatRoot}>
         <CopilotChat />
         {started ? null : <WordGreeting />}
       </div>
+      {/* Ask Clavia's clause cards, which the copilot leaves an empty row for (see the file) */}
+      <AskClauseCards
+        agentId={agentId}
+        canWrite={word.available}
+        caseId={cardChatId}
+        isGenerating={isGenerating}
+        root={chatRoot}
+      />
 
       {/* the old page's history drawer (b_3gxVl): the whole pane, from the right */}
       <div className="word-history" data-open={historyOpen} aria-hidden={!historyOpen} inert={!historyOpen}>

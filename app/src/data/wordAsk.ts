@@ -9,21 +9,25 @@
 import { useMemo } from 'react'
 
 import { useData } from '@/lib/data'
-import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 
 const GLOBAL_CONFIG = 'enterprise_search_global_config'
 const MODEL_OBJECT = 'ai_agent_llm_model'
 
 /**
- * The agent that answers in the Word pane: the app's own, `clavia_agent`, the one every Clavia
- * chat uses (LB-197). Its word-add-in skill carries the Word behaviour, and its document-review
- * and clause-guidance skills are the ones ChargePoint's "Ask Clavia" agent uses. The Word tools
- * are not the agent's: the word.js bundle hands them to whichever agent the copilot talks to.
+ * The agent that answers in the Word pane: "Ask Clavia", the Word legal agent the ChargePoint
+ * add-in uses. It was moved to orbit and is now owned by Sujal. It runs on Vertex Sonnet 4.6, and
+ * fetches playbooks itself through its "Ask Clavia | Get playbook by name" tool. After its verdict
+ * on a clause it posts the Doc Suggestions card, which the pane draws (src/word/ask/clauseCard).
+ * The Word tools are not the agent's: the word.js bundle hands them to whichever agent the copilot
+ * talks to.
  *
- * It replaced `legal_brain_word_agent`, a copy of QA's `enterprise_search_agent` with no
- * instructions, tools or skills: the ChargePoint add-in's fallback agent, not its Ask Clavia.
+ * ITS INSTRUCTIONS ARE STILL CHARGEPOINT-SPECIFIC. They were written for the ChargePoint add-in
+ * and have not been changed for Legal Brain. Changing them is the agent owner's decision, not
+ * this file's.
+ *
+ * It replaced the app's own `clavia_agent` (LB-197), the agent every other Clavia chat uses.
  */
-const WORD_AGENT_ID = CLAVIA_AGENT_ID
+const WORD_AGENT_ID = 'e_6ad3251c4557fe49f9837b64'
 
 /** What the empty chat and the composer say, word for word as the ChargePoint add-in has them. */
 export const WORD_ASK_TEXT = {
