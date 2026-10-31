@@ -268,8 +268,13 @@ const generatingIn = (a: ConversationAdditional | undefined) =>
 /** How many messages one history page holds. */
 const PAGE = 50
 
-/** Read one conversation's latest page: its messages and the runtime context it runs under. */
-export function useReadConversation() {
+/**
+ * Read one conversation's latest page: its messages and the runtime context it runs under.
+ *
+ * `agentId` is the agent the conversation is with. It defaults to the Clavia agent, whose chats
+ * the intake screens read; the Word pane's Ask tab talks to another agent and passes its own.
+ */
+export function useReadConversation(agentId: string = CLAVIA_AGENT_ID) {
   const { config } = useCopilotConfig(CopilotConfigType.AIAgent)
   const { mutateAsync } = useExecuteWorkflowNodeMutation()
   return useCallback(
@@ -282,7 +287,7 @@ export function useReadConversation() {
           inputs: {
             automationId,
             synchronous: true,
-            parameters: { copilotType: config.type, caseId, limit: PAGE, until, aiAgentId: CLAVIA_AGENT_ID },
+            parameters: { copilotType: config.type, caseId, limit: PAGE, until, aiAgentId: agentId },
           },
         },
       })) as ConversationEnvelope | undefined
@@ -293,7 +298,7 @@ export function useReadConversation() {
         generating: generatingIn(envelope?.response?.additional ?? envelope?.additional),
       }
     },
-    [config, mutateAsync],
+    [agentId, config, mutateAsync],
   )
 }
 

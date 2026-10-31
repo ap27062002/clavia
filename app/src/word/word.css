@@ -279,3 +279,23 @@
   --copilot-table-header-border-color: #edebe8;
   --copilot-table-row-border-color: #edebe8;
 }
+
+/* Ask Clavia's clause cards (src/word/ask/clauseCard). They are portalled into the copilot's
+   thread, where the SDK's own stylesheet defines utilities with the app's names: its
+   `.bg-primary` is the copilot's white surface, and it wins over the app's, so the card's Apply
+   button drew white on white (seen live, 2026-11-01). The app's filled button is put back here,
+   by the button's own variant attribute (not data-slot, which a menu trigger renames), for the
+   card slots only. */
+.word-pane .word-ask-card-slot button[data-variant='default'],
+.word-pane .word-ask-card-fallback button[data-variant='default'] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.word-pane .word-ask-card-slot button[data-variant='default']:hover:not(:disabled),
+.word-pane .word-ask-card-fallback button[data-variant='default']:hover:not(:disabled) {
+  background-color: color-mix(in oklch, var(--primary) 80%, transparent);
+}
+/* the fallback list sits above the composer, inset like the thread */
+.word-pane .word-ask-card-fallback {
+  padding: 0 16px 8px;
+}
