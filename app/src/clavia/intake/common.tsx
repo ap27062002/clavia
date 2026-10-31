@@ -23,7 +23,6 @@ import {
   movesBack,
   personName,
   toLegalStatus,
-  toggleFollower,
   useRefresh,
   useMemberIndex,
   useRoutingRules,
@@ -220,96 +219,6 @@ export function useStatusMove() {
     })) ?? false
 
   return { move, isPending: busy }
-}
-
-/**
- * Follow and unfollow a request (LB-90). `legal_request.followers` was read and used as the
- * Following view's server-side filter, and nothing wrote it — there was no control anywhere.
- *
- * A READ-MODIFY-WRITE, and it has to be: `Legal Intake | Update Field` takes `followers` as
- * the WHOLE list and replaces it, so sending just your own id would unfollow everyone else.
- * `toggleFollower` does that arithmetic and is unit-tested; this hook is the plumbing.
- *
- * The id written is `followerId(people.me)` — the signed-in user's platform id, the same
- * accessor the Following view filters on, so the button and the view cannot disagree.
- */
-export function useFollow(people: Pick<People, 'me'>) {
-  const { updateField } = useUpdateRequestField()
-  const refresh = useRefresh()
-  const { run, busy } = useOneAtATime()
-  const me = followerId(people.me)
-
-  const following = (r: RequestRow) => (me ? (r.followers ?? []).includes(me) : false)
-
-  const toggle = async (r: RequestRow) => (await run(() => toggleOnce(r))) ?? false
-
-  const toggleOnce = async (r: RequestRow) => {
-    // Without an id there is nothing to write and nothing the view could match, so say that
-    // rather than writing a list with an empty string in it.
-    if (!me) {
-      toast.error(
-        people.me.loading
-          ? 'Still working out who you are. Try again in a moment.'
-          : 'You are not signed in, so following cannot be recorded for you.',
-      )
-      return false
-    }
-    const was = following(r)
-    try {
-      // LB-127: `expected` is the list this screen built from. If anybody followed or unfollowed
-      // since it was read, Update Field refuses rather than writing a list that drops them
-      // (dec.2026-10-29.a-stale-write-is-refused); the re-read below then shows the real list.
-      await updateField({
-        id: r.id,
-        field: 'followers',
-        value: toggleFollower(r.followers, me),
-        expected: r.followers ?? [],
-      })
-      refresh(ENTITY.legalRequest, ENTITY.legalActivity)
-      toast.success(was ? `No longer following ${r.request_key}` : `Following ${r.request_key}`)
-      return true
-    } catch (failure) {
-      refresh(ENTITY.legalRequest)
-      toast.error(
-        failureMessage(
-          failure,
-          was ? `${r.request_key} could not be unfollowed.` : `${r.request_key} could not be followed.`,
-        ),
-      )
-      return false
-    }
-  }
-
-  return { toggle, following, isPending: busy, canFollow: !!me }
-}
-
-/** Follow / Following, as a button. Absent entirely when the person cannot follow. */
-export function FollowButton({ r, people }: { r: RequestRow; people: Pick<People, 'me'> }) {
-  const { toggle, following, isPending, canFollow } = useFollow(people)
-  // Nothing is offered to someone who has no id to record — a button that always refuses is
-  // worse than no button. The Following view says the same thing in words.
-  if (!canFollow) return null
-  const on = following(r)
-  return (
-    <button
-      className="rqp-sg-ok"
-      type="button"
-      disabled={isPending}
-      aria-pressed={on}
-      // WHAT IT WILL DO, NOT WHAT IS TRUE. "Following" was a state label on a control whose
-      // only purpose is to be pressed, so the one thing it did not say was that pressing it
-      // stops. The state is not lost: a button reading "Unfollow" can only mean you are
-      // following, and `aria-pressed` carries it for a screen reader either way.
-      title={
-        on
-          ? 'You are following this request: it appears in your Following view on Intake. Press to stop.'
-          : 'Keep this request in your Following view on Intake. It does not send you anything.'
-      }
-      onClick={() => void toggle(r)}
-    >
-      {on ? 'Unfollow' : 'Follow'}
-    </button>
-  )
 }
 
 /**

@@ -329,8 +329,6 @@ export interface RequestRow {
   template_ids?: string[]
   /** the playbook a review of this request runs against */
   playbook_id?: string
-  /** platform USER ids */
-  followers?: string[]
   /**
    * The stakeholders on this request, as `legal_request.dealTeam` stores them.
    *
@@ -800,12 +798,9 @@ export function personName(people: Pick<People, 'byId'>, userId: string | undefi
 }
 
 /**
- * The value that identifies the signed-in person IN `legal_request.followers`: their
- * platform user id, the same id `Update Field` stamps on everything they do.
- *
- * ONE accessor, used by both the Following view's filter and the Follow control, because
- * the two must not drift: if a follow were written under a different value from the one the
- * view filters on, the button would report "Following" and the view would stay empty.
+ * The signed-in person's platform user id: the same id `Update Field` stamps on everything
+ * they do, and what `assignee` and `dealTeam[].userId` hold. So it is what the "mine" and
+ * "following" views compare against.
  *
  * `undefined` only when the session names nobody.
  */
@@ -815,21 +810,24 @@ export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined
 }
 
 /**
- * `followers` with one id added or taken away. Pure, and the whole of the follow decision.
+ * The Following view's filter: the requests where the signed-in user is on the deal team
+ * and is not the one it is assigned to (LB-90).
  *
- * A READ-MODIFY-WRITE, because `Legal Intake | Update Field` takes `followers` as the WHOLE
- * list and replaces it (`{ field: 'followers'; value: string[] }`). So the caller must send
- * the list it wants to end up with, and a caller that sent only its own id would silently
- * unfollow everybody else.
+ * FOLLOWING IS BEING A STAKEHOLDER. The PM ruled there is no Follow control and no follower
+ * list of its own: "Add a stakeholder is the Follow control, and the Following view is the
+ * requests where you are on the deal team and are not the owner" (pm:answers.md:89,
+ * `legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both`). So this reads
+ * `legal_request.dealTeam`, which `Legal Intake | Change Deal Team` writes, and never
+ * `followers`, which nothing on screen writes any more.
  *
- * Duplicates are dropped rather than preserved: the list is a set in meaning, the filter is
- * an `IN`, and a row that accumulated the same id twice would be a quiet mess to unpick.
+ * `NOT_EQUAL` keeps an unassigned request, whose `assignee` is absent. An empty id matches
+ * no row rather than every row: the view narrows to nothing instead of widening to everyone.
  */
-export function toggleFollower(followers: readonly string[] | undefined, id: string): string[] {
-  const kept = (followers ?? []).map((f) => f?.trim()).filter((f): f is string => !!f)
-  const without = kept.filter((f) => f !== id)
-  // already there -> this is an unfollow; dedupe on the way out either way
-  return without.length < kept.length ? [...new Set(without)] : [...new Set([...kept, id])]
+export function followingWhere(myId: string): LeafFilter[] {
+  return [
+    { property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: [myId] } },
+    ...(myId ? [{ property: 'properties.assignee', filter: { operator: 'NOT_EQUAL' as const, value: myId } }] : []),
+  ]
 }
 
 // ─── Our vocabulary ⇄ the legal objects', declared once, both ways ───────────
@@ -1307,7 +1305,6 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
     contact: row.contact,
     template_ids: row.templateIds,
     playbook_id: row.playbookId,
-    followers: row.followers,
     // Every field the store holds, kept as the store holds it — see `deal_team`'s note.
     // A row with neither a name nor a user id is nothing a screen can draw or act on, so it
     // is dropped; a row with only a user id is kept, since it can still be removed.
@@ -1634,7 +1631,7 @@ export interface RequestFilters {
  * The filter leaves one view and its narrowing come to.
  *
  * People are filtered by PLATFORM USER ID — `assignee`, `submitter.userId` and
- * `followers` all hold one — and "mine" and "following" are the signed-in user's own id.
+ * `dealTeam[].userId` all hold one — and "mine" and "following" are the signed-in user's own id.
  * A session that names nobody narrows those two views to nothing rather than widening them
  * to everyone's.
  */
@@ -1660,9 +1657,8 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
     where.push({ property: 'properties.assignee', filter: { operator: 'EQUAL', value: myId } })
   }
   if (filters.view === 'following') {
-    // The SAME accessor the Follow control writes with — see `followerId`. `''` matches no
-    // row rather than every row.
-    where.push({ property: 'properties.followers', filter: { operator: 'IN', value: [myId] } })
+    // on the deal team and not the owner — see `followingWhere`
+    where.push(...followingWhere(myId))
   }
   if (filters.types?.length) {
     where.push({

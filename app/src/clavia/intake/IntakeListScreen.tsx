@@ -62,7 +62,6 @@ import {
   DueButton,
   channelByKey,
   isOpen,
-  useFollow,
   useStatusMove,
 } from '@/clavia/intake/common'
 
@@ -186,7 +185,6 @@ export default function IntakeListScreen() {
   const { data, loading, error, hasMore, total } = useRequestsPage({ filters, page, query })
   const rows = data ?? []
   const { move } = useStatusMove()
-  const follow = useFollow(people)
 
   // DELETE FROM A ROW (screen.intake-list.row-delete, dec.2026-10-28.delete-is-a-hard-delete).
   // The pending ROW is the dialog's state, not a boolean: the menu that opened it is gone by
@@ -481,17 +479,8 @@ export default function IntakeListScreen() {
         footer={pager}
         rowMenu={(r) => [
           { label: 'Open', icon: 'files', onSelect: () => navigate(`/intake/${r.request_key}`) },
-          // FOLLOW (screen.intake-list.row-follow): the request page's own toggle, so the row and
-          // the page write the same followers list. Not offered to someone with no id to record.
-          ...(follow.canFollow
-            ? [
-                {
-                  label: follow.following(r) ? 'Unfollow' : 'Follow',
-                  icon: 'look' as const,
-                  onSelect: () => void follow.toggle(r),
-                },
-              ]
-            : []),
+          // NO FOLLOW (LB-90). Following is being a stakeholder, so Add a stakeholder on the
+          // request's Deal Team tab is the Follow control (pm:answers.md:89).
           // NO REOPEN. A request that is finished stays finished: product answered
           // `q.obj-lb-request-reopen-a-done-request` with "no: Done is the end, and Reopen
           // is taken off the row menu". A closed row's menu offers only Open.
