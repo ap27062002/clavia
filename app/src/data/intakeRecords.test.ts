@@ -15,7 +15,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   toIso,
-  statusEventWords,
+  adaptActivity,
+  REQUEST_STATUS_LABEL,
   documentVersionsOf,
   stagePath,
   fromLegalStatus,
@@ -37,7 +38,7 @@ import {
   toLegalStatus,
   writeChannels,
   writeRequestDetails,
-  LEGAL_OPEN_STATUSES,
+  OPEN_STATUSES,
   adaptRequest,
   personName,
   counterpartyEdit,
@@ -225,18 +226,51 @@ describe('writeChannels', () => {
   })
 })
 
-describe('the status vocabulary bridge', () => {
-  // Legal stores seven statuses; our UI shows four. The two maps are how the merged intake
-  // keeps one vocabulary from leaking into the other.
-  it('collapses the three working statuses onto progress', () => {
-    expect(fromLegalStatus('drafting')).toBe('progress')
-    expect(fromLegalStatus('negotiation')).toBe('progress')
-    expect(fromLegalStatus('signature')).toBe('progress')
+describe('the status vocabulary', () => {
+  // The screens speak the stored vocabulary: one word per stored value, no collapsing. These
+  // used to be four words over seven stored values, with drafting, negotiation and signature all
+  // showing as an invented `progress` the store has never held.
+  it('offers the book\'s seven, in the order the status menu draws them', () => {
+    // legal-request.s.new, .drafting, .negotiation, .waiting, .signature, .done, .cancelled
+    expect(Object.keys(REQUEST_STATUS_LABEL)).toEqual([
+      'new',
+      'drafting',
+      'negotiation',
+      'waiting',
+      'signature',
+      'done',
+      'cancelled',
+      'draft',
+    ])
+    expect(Object.values(REQUEST_STATUS_LABEL).slice(0, 7)).toEqual([
+      'New',
+      'Drafting',
+      'Negotiation',
+      'Waiting',
+      'Out for signature',
+      'Signed',
+      'Cancelled',
+    ])
   })
 
-  it('passes the statuses that mean the same thing straight through', () => {
-    for (const status of ['new', 'waiting', 'done', 'cancelled']) {
+  // legal-request.s.done: "The store calls it Signed". It read "Done" while the UI had one word
+  // for three working statuses and needed a word for the end of all of them.
+  it('calls the finished status Signed, as the store does', () => {
+    expect(REQUEST_STATUS_LABEL.done).toBe('Signed')
+  })
+
+  // The three waiting-side values (legal-request.s.waiting-on-*) are a different field,
+  // `waitingOn`. They are not statuses and the menu never offers them.
+  it('keeps the waiting sides out of the statuses', () => {
+    for (const side of ['waiting-on-requester', 'waiting-on-counterparty', 'waiting-on-legal', 'requester', 'counterparty', 'legal']) {
+      expect(REQUEST_STATUS_LABEL).not.toHaveProperty(side)
+    }
+  })
+
+  it('reads and writes a status unchanged, there being nothing to bridge', () => {
+    for (const status of ['new', 'drafting', 'negotiation', 'waiting', 'signature', 'done', 'cancelled', 'draft']) {
       expect(fromLegalStatus(status)).toBe(status)
+      expect(toLegalStatus(status)).toBe(status)
     }
   })
 
@@ -244,23 +278,27 @@ describe('the status vocabulary bridge', () => {
     expect(fromLegalStatus(undefined)).toBeUndefined()
   })
 
-  it('sends progress back as drafting, the status a request enters', () => {
-    expect(toLegalStatus('progress')).toBe('drafting')
+  // A value this build has never heard of is carried through, not turned into something else:
+  // the store may grow past this map, and hiding that hides the fact.
+  it('carries a status it does not know straight through', () => {
+    expect(fromLegalStatus('mediation')).toBe('mediation')
+    expect(toLegalStatus('mediation')).toBe('mediation')
   })
 
-  it('lists every legal status a UI status covers, for the list filter', () => {
-    expect(legalStatusesFor('progress').sort()).toEqual(['drafting', 'negotiation', 'signature'])
+  it('covers one stored status per menu choice, for the list filter', () => {
+    expect(legalStatusesFor('signature')).toEqual(['signature'])
     expect(legalStatusesFor('done')).toEqual(['done'])
   })
 
   // The list's "Open" tab filters on this server-side. If a working status were missing
   // here, a request in it would vanish from Open while still being live.
-  it('counts every working status as open', () => {
-    for (const status of ['drafting', 'negotiation', 'signature']) {
-      expect(LEGAL_OPEN_STATUSES).toContain(status)
+  it('counts every working status as open, and neither end nor a draft', () => {
+    for (const status of ['new', 'drafting', 'negotiation', 'waiting', 'signature']) {
+      expect(OPEN_STATUSES).toContain(status)
     }
-    expect(LEGAL_OPEN_STATUSES).not.toContain('done')
-    expect(LEGAL_OPEN_STATUSES).not.toContain('cancelled')
+    expect(OPEN_STATUSES).not.toContain('done')
+    expect(OPEN_STATUSES).not.toContain('cancelled')
+    expect(OPEN_STATUSES).not.toContain('draft')
   })
 })
 
@@ -394,13 +432,29 @@ describe('movesBack (legal-activity.legal-intake-update-field.r.a-move-backwards
     expect(movesBack({ legal_status: 'waiting', stage_index: 0 }, 'new')).toBe(true)
     expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'new')).toBe(false)
   })
-  it('In progress is back only from a later rung than Drafting', () => {
-    expect(movesBack({ legal_status: 'negotiation', stage_index: 2 }, 'progress')).toBe(true)
-    expect(movesBack({ legal_status: 'waiting', stage_index: 3 }, 'progress')).toBe(true)
-    expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'progress')).toBe(false)
-    expect(movesBack({ legal_status: 'waiting', stage_index: 1 }, 'progress')).toBe(false)
+  it('Drafting is back only from a later rung than Drafting', () => {
+    expect(movesBack({ legal_status: 'negotiation', stage_index: 2 }, 'drafting')).toBe(true)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 3 }, 'drafting')).toBe(true)
+    expect(movesBack({ legal_status: 'new', stage_index: 0 }, 'drafting')).toBe(false)
+    expect(movesBack({ legal_status: 'waiting', stage_index: 1 }, 'drafting')).toBe(false)
   })
-  it('Waiting, Done and Cancelled are never back', () => {
+  // The statuses now have a rung each, so a move the collapsed `progress` could not tell apart
+  // is told apart: Negotiation is rung 2 and Out for signature rung 3 of the drafting ladder.
+  it('Negotiation is back from Signing but not from Drafting', () => {
+    expect(movesBack({ legal_status: 'signature', stage_index: 3 }, 'negotiation')).toBe(true)
+    expect(movesBack({ legal_status: 'drafting', stage_index: 1 }, 'negotiation')).toBe(false)
+  })
+  it('Out for signature is back only from the last rung', () => {
+    expect(movesBack({ legal_status: 'done', stage_index: 4 }, 'signature')).toBe(true)
+    expect(movesBack({ legal_status: 'negotiation', stage_index: 2 }, 'signature')).toBe(false)
+  })
+  // The rung is read off the request's OWN ladder (stagePath), not a fixed one: Signing is rung 3
+  // of the drafting ladder and rung 1 of the signing one.
+  it('reads the rung off the ladder the request is on', () => {
+    expect(movesBack({ legal_status: 'done', stage_index: 2, pipeline: 'sign' }, 'signature')).toBe(true)
+    expect(movesBack({ legal_status: 'done', stage_index: 2, pipeline: 'advice' }, 'signature')).toBe(false)
+  })
+  it('Waiting, Signed and Cancelled are never back', () => {
     for (const to of ['waiting', 'done', 'cancelled']) {
       expect(movesBack({ legal_status: 'signature', stage_index: 3 }, to)).toBe(false)
     }
@@ -639,17 +693,28 @@ describe('toIso', () => {
   })
 })
 
-describe('statusEventWords (LB-124)', () => {
-  it('says a move into work the way the badge does, in Update Field\'s own words', () => {
-    expect(statusEventWords('moved this to Drafting')).toBe('moved this to In progress')
-    expect(statusEventWords('moved this to Negotiation')).toBe('moved this to In progress')
-    expect(statusEventWords('moved this to Out for signature')).toBe('moved this to In progress')
+describe('a status move on the thread, word for word', () => {
+  // LB-124 used to REWRITE this text: Update Field writes "moved this to <its own label>", and
+  // the three working statuses all showed as "In progress" on the badge, so the thread was made
+  // to agree with the badge. With the badge saying the stored label, the stored line is already
+  // right, and rewriting it would now put words on the thread that nobody wrote.
+  const line = (what: string) =>
+    adaptActivity({ id: 'a1', requestId: 'r1', ev: 'status', what, at: 0 }).what
+
+  it('keeps every status move as Update Field wrote it', () => {
+    for (const label of ['Drafting', 'Negotiation', 'Out for signature', 'Waiting', 'Signed', 'Cancelled', 'New']) {
+      expect(line(`moved this to ${label}`)).toBe(`moved this to ${label}`)
+    }
   })
 
-  it('leaves other statuses, stage names and any other wording alone', () => {
-    expect(statusEventWords('moved this to Waiting')).toBe('moved this to Waiting')
-    expect(statusEventWords('moved this to Signing')).toBe('moved this to Signing')
-    expect(statusEventWords('moved this to Review')).toBe('moved this to Review')
-    expect(statusEventWords('Drafting started')).toBe('Drafting started')
+  it('keeps a stage move and any other wording as written', () => {
+    expect(line('moved this to Signing')).toBe('moved this to Signing')
+    expect(line('moved this to Review')).toBe('moved this to Review')
+    expect(line('Drafting started')).toBe('Drafting started')
+  })
+
+  it('still keeps a reply\'s text out of `what`, where Add Note puts it', () => {
+    expect(adaptActivity({ id: 'a2', ev: 'reply', what: 'said something', at: 0 }).what).toBe('')
+    expect(adaptActivity({ id: 'a3', ev: 'note', what: 'an internal note', at: 0 }).what).toBe('')
   })
 })

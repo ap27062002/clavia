@@ -1332,10 +1332,10 @@ export default function RequestPage() {
           {cell('Status', <StatusButton r={r} chev />)}
           {/* NOT editable, deliberately. `legal_request.stage` is an INTEGER index into the
               request's `pipe`, while this screen and the book speak in named rungs and the
-              ladders do not line up — the book models 9 names plus a separate index, and the
-              status alphabet is 4 in the book against 8 in the store. A picker would mean
-              guessing which rung an index is, and a wrong guess writes a real request into
-              the wrong stage. LB-88 settles the model first. */}
+              ladders do not line up — the book models 9 names plus a separate index. The status
+              no longer adds to that gap: the screens speak the store's own eight values. But a
+              picker would still mean guessing which rung an index is, and a wrong guess writes a
+              real request into the wrong stage. LB-88 settles the model first. */}
           {cell('Stage', labelOf(REQUEST_STAGE_LABEL, r.stage) || null)}
           {cell(
             'Priority',
