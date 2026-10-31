@@ -1,7 +1,7 @@
 // The requester's view of a request (the reference's intake-portal.js): what
 // the person who asked sees when they follow the link in legal's
 // acknowledgement — where it stands, who has it, what legal is waiting on them
-// for, the documents shared with them, and the messages between them. No
+// for, every document on the request, and the messages between them. No
 // internal notes, no playbook. Address: /intake/<id>/requester
 //
 // TWO QUESTIONS THIS SCREEN NOW ANSWERS, where it used to answer neither (LB-85).
@@ -12,10 +12,11 @@
 //     and nobody else. A refusal reads identically to a request that is not there, so the
 //     two cannot be told apart by someone guessing addresses. See `maySeeRequesterView`.
 //   * WHAT REACHES THE BROWSER. Every activity row the automations write says whether it is
-//     `internal`, and every document says whether it is `shared`. Those are still the facts
-//     that decide, but they are now applied in the READ: an internal note is not fetched and
-//     hidden, it is never sent. The client-side filters below are kept as a second line of
-//     defence, not as the boundary.
+//     `internal`, and that fact is applied in the READ: an internal note is not fetched and
+//     hidden, it is never sent. The client-side filter below is kept as a second line of
+//     defence, not as the boundary. Documents carry no such fact any more: everyone on a
+//     request sees every document on it (legal-document.r.everyone-on-the-request-sees-every-document,
+//     pm:answers.md:81 "nobody marks a document shared"), so all of them are read.
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -59,15 +60,16 @@ export default function RequesterPortal() {
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
-  // BOTH READS ARE NARROWED AT THE SERVER (LB-85). The `true` arguments are the point of
-  // this screen's half of that ticket: an internal note and an unshared document are no
-  // longer fetched at all, rather than fetched and hidden.
+  // THE ACTIVITY READ IS NARROWED AT THE SERVER (LB-85): the `true` argument means an
+  // internal note is not fetched at all, rather than fetched and hidden. `said` below keeps
+  // `a.portal === true` as a second line of defence, not as the boundary.
   const { data: activityRows } = useRequestActivity(r?.id, 1, true)
-  const { data: allDocRows } = useRequestDocuments(r?.id, true)
-  // Kept as a SECOND line of defence, not as the boundary. The server clause above is what
-  // enforces this now; this filter is what keeps a regression in that clause from becoming
-  // an exposure rather than a glitch. Same below for `said` and `a.portal === true`.
-  const docRows = useMemo(() => (allDocRows ?? []).filter((d) => d.shared === true), [allDocRows])
+  // THE DOCUMENT READ IS NOT NARROWED, on purpose. Nobody marks a document shared — the PM
+  // took sharing out (pm:answers.md:81 "everyone on a request sees every document on it"),
+  // so `legal_document.shared` is a column nothing sets, and filtering on it showed the
+  // requester no documents at all. Reaching this screen is the whole protection.
+  const { data: allDocRows } = useRequestDocuments(r?.id)
+  const docRows = useMemo(() => allDocRows ?? [], [allDocRows])
   const me = useSignedInUser()
   const { data: versionRows } = useDocumentVersions(docRows)
   const { addNote, isPending: posting } = useAddRequestNote()
@@ -148,7 +150,7 @@ export default function RequesterPortal() {
 
   const submitter = memberName(index, r.submitter) ?? r.submitter_name ?? null
   const assignee = memberName(index, r.assignee) ?? r.assignee_name ?? null
-  // what legal shared with them, as the automations marked it
+  // the entries meant for the requester, as the automations marked them
   const said = (activityRows ?? []).filter((a) => a.portal === true)
   const isRequester = (a: (typeof said)[number]) =>
     samePerson(
