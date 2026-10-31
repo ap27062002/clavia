@@ -522,7 +522,10 @@
 }
 /* the Playbooks list's Shared / Private chip, beside the name */
 /* who can see it: a lock or people, after when it was updated, as the Playbooks page there */
-.pb-access { flex: none; margin-left: 8px; display: inline-grid; place-items: center; color: var(--text-faint); }
+.pb-access {
+  flex: none; margin-left: 8px;
+  display: inline-grid; place-items: center; color: var(--text-faint);
+}
 .pb-access .ic { width: 14px; height: 14px; }
 .pb-td-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pb-td-by { color: var(--text-faint); }
@@ -5846,8 +5849,6 @@ button.pbp-scope:hover { background: var(--tint); }
 .pbp-banner-t { font-size: 14px; font-weight: 600; color: var(--text-soft); }
 .pbp-banner-s { font-size: 12px; line-height: 1.5; color: var(--text-faint); }
 .pbp-notice { margin: 0; font-size: 14px; line-height: 1.5; color: #c0392b; }
-/* Publish while it runs: the enterprise chat's loading Button. The request page's ring, in the button's own colour */
-.pbp-spin { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rqb-spin .8s linear infinite; }
 
 /* Restricted: the people field, its list, and who has access */
 .pbp-people { position: relative; }
@@ -5875,9 +5876,6 @@ button.pbp-scope:hover { background: var(--tint); }
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 20px 40px -22px rgba(70,66,58,.4);
 }
-/* the card clips to its rounded corners; while the people list is open it floats over the
-   card's edge instead of being cut off by it (the enterprise chat's list is a popper) */
-.sh-card-pub:has(.pbp-list) { overflow: visible; }
 .pbp-list-empty { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--text-faint); }
 .pbp-opt {
   appearance: none; display: flex; align-items: center; gap: 12px; width: 100%;
@@ -6369,3 +6367,8 @@ button.pbp-scope:hover { background: var(--tint); }
 .pb-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
 .pb-page > .deck-view { flex: 1; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
 .pb-page > .pb-blocked, .pb-page > .pbv-gone { margin: auto; }
+/* Publish while it runs: the enterprise chat's loading Button. The request page's ring, in the button's own colour */
+.pbp-spin { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rqb-spin .8s linear infinite; }
+/* the card clips to its rounded corners; while the people list is open it floats over the
+   card's edge instead of being cut off by it (the enterprise chat's list is a popper) */
+.sh-card-pub:has(.pbp-list) { overflow: visible; }
