@@ -7,8 +7,9 @@ import { POSITION_FILL } from './ClauseMark'
 
 /**
  * How the document scored, as one bar. Each part filters the list to its position; pressing it
- * again shows all. While a run is going and nothing is scored yet, a faint empty bar holds the
- * space so nothing jumps when the first verdict lands.
+ * again shows all. While a run is going and nothing is scored yet, a faint bar holds the space
+ * with a zero for each position at its end, as the ChargePoint add-in shows it (LB-198), so
+ * nothing jumps when the first verdict lands.
  */
 export default function RiskBar({
   counts,
@@ -26,9 +27,17 @@ export default function RiskBar({
   if (segments.length === 0) {
     if (!isRunning) return null
     return (
-      <div aria-hidden className="flex h-6 gap-0.5 overflow-hidden rounded-lg p-0.5 ring-1 ring-[var(--cv-line)]">
+      <div
+        aria-label="No clauses scored yet"
+        className="flex h-6 items-center justify-end gap-1 overflow-hidden rounded-lg bg-[var(--cv-bg-sunk)] p-0.5 ring-1 ring-[var(--cv-line)]"
+      >
         {COUNTED_POSITIONS.map((position) => (
-          <span key={position} className={cn('flex-1 animate-pulse rounded-md opacity-20', POSITION_FILL[position])} />
+          <span
+            key={position}
+            className={cn('flex h-full min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white', POSITION_FILL[position])}
+          >
+            0
+          </span>
         ))}
       </div>
     )

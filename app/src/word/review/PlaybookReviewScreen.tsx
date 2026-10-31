@@ -245,7 +245,7 @@ function ReviewBody({
         />
       )}
 
-      {isRunning ? <RunStatusBar total={clauses.length} /> : null}
+      {isRunning ? <RunStatusBar done={clauses.length - others.unscored} total={clauses.length} /> : null}
     </>
   )
 }
