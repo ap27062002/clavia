@@ -60,6 +60,8 @@ function publishedNumberOf(pb: Playbook) {
   return pb.published != null ? (pb.versions ?? [])[pb.published]?.number : undefined
 }
 
+const PLACEHOLDER = 'Untitled playbook'
+
 /** The name, renamed where it is written and saved as it is typed, like the sheet's own fields;
  *  Escape puts back the name it had when the field was entered. */
 function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename: (v: string) => void; autoFocus?: boolean; onDone?: () => void }) {
@@ -68,7 +70,7 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
   // the text is set here, never rendered as children: it is renamed on every keystroke, and
   // React writing the name back into the span it is typed in would move the cursor
   // a playbook with no name yet reads as its placeholder, as on the sheet
-  const shown = pb.name || 'Untitled playbook'
+  const shown = pb.name || PLACEHOLDER
   useLayoutEffect(() => {
     if (el.current && document.activeElement !== el.current) el.current.textContent = shown
   }, [shown])
@@ -84,8 +86,11 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
   const typed = () => (el.current?.textContent ?? '').replace(/\s+/g, ' ').trim()
   const settle = (keep: boolean) => {
     const next = typed()
-    // leaving the placeholder as it was is not naming the playbook "Untitled playbook"
-    const name = keep && next && next !== shown ? next : was.current
+    // leaving the placeholder of a playbook with no name as it was is not naming it
+    // "Untitled playbook". Compare with the name it had on entry, never with `shown`: each
+    // keystroke has already renamed it, so `shown` is the typed text by now
+    const untouched = !was.current && next === PLACEHOLDER
+    const name = keep && next && !untouched ? next : was.current
     if (name !== pb.name) onRename(name)
     if (el.current) el.current.textContent = name || shown
     onDone?.()
@@ -378,7 +383,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         <div className="deck-top-l">
           <div className="deck-title">
             {!owner && !full ? (
-              <span className="deck-title-name">{pb.name || 'Untitled playbook'}</span>
+              <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
             ) : full && !renaming ? (
               <button
                 className="deck-title-btn"
@@ -389,7 +394,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
                   setPop({ kind: 'title', anchor: e.currentTarget })
                 }}
               >
-                <span className="deck-title-name">{pb.name || 'Untitled playbook'}</span>
+                <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
                 <span className="caret" aria-hidden="true" />
               </button>
             ) : (
