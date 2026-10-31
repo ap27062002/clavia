@@ -14,7 +14,7 @@ import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
 import DetailPage from '@/clavia/shared/DetailPage'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
 import { OwnerCell, Tile, extOf } from '@/clavia/shared/cells'
-import { CURRENT_USER } from '@/clavia/shared/Face'
+import { useSignedInName } from '@/data/signedInName'
 import { SOURCE } from '@/clavia/vault/VaultListScreen'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
@@ -203,6 +203,7 @@ export default function VaultPage() {
   const update = useVaultStore((s) => s.update)
   const restoreFile = useVaultStore((s) => s.restoreFile)
   const ask = useAsk()
+  const me = useSignedInName()
   const [look, setLook] = useState<VaultFile | null>(null)
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const picker = useRef<HTMLInputElement>(null)
@@ -212,7 +213,7 @@ export default function VaultPage() {
 
   /* new files arrive at the top, are read, and then say how long they are */
   const addFiles = (names: string[]) => {
-    const fresh: VaultFile[] = names.map((name) => ({ id: pbUid('f'), name, kind: kindOf(name), size: 'Reading…', by: CURRENT_USER, added: new Date().toISOString(), summary: '', facts: null }))
+    const fresh: VaultFile[] = names.map((name) => ({ id: pbUid('f'), name, kind: kindOf(name), size: 'Reading…', by: me, added: new Date().toISOString(), summary: '', facts: null }))
     update(v.id, (x) => x.files.unshift(...fresh))
     fresh.forEach((f, i) =>
       setTimeout(() => {

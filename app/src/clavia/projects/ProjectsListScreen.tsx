@@ -7,7 +7,7 @@ import { useProjectStore } from '@/clavia/data/projectStore'
 import { pbUid } from '@/clavia/data/playbookStore'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { ModuleStatus, NameCell, OwnerCell, fmtDay } from '@/clavia/shared/cells'
-import { CURRENT_USER } from '@/clavia/shared/Face'
+import { useSignedInName } from '@/data/signedInName'
 import { StatusGlyph, type StatusMark } from '@/clavia/icons'
 import { WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 
@@ -70,10 +70,11 @@ export default function ProjectsListScreen() {
   const add = useProjectStore((s) => s.add)
   const remove = useProjectStore((s) => s.remove)
   const navigate = useNavigate()
+  const me = useSignedInName()
   // a new project is a page with its name waiting to be typed, not a form
   const create = () => {
     const id = pbUid('proj')
-    add({ id, name: '', kind: 'Matter', status: 'active', lead: CURRENT_USER, updated: new Date().toISOString(), description: '', vaults: [], playbooks: [], requests: [], chats: [] })
+    add({ id, name: '', kind: 'Matter', status: 'active', lead: me, updated: new Date().toISOString(), description: '', vaults: [], playbooks: [], requests: [], chats: [] })
     navigate(`/projects/${id}`)
   }
   return (

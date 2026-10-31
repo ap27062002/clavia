@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import type { Vault, VaultSource } from '@/clavia/data/vaults'
 import { useVaultStore } from '@/clavia/data/vaultStore'
 import { pbUid } from '@/clavia/data/playbookStore'
-import { CURRENT_USER } from '@/clavia/shared/Face'
+import { useSignedInName } from '@/data/signedInName'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { NameCell, OwnerCell, fmtDay } from '@/clavia/shared/cells'
 import { ClipGlyph } from '@/clavia/icons'
@@ -50,10 +50,11 @@ export default function VaultListScreen() {
   const add = useVaultStore((s) => s.add)
   const remove = useVaultStore((s) => s.remove)
   const navigate = useNavigate()
+  const me = useSignedInName()
   // a new vault is a page with its name waiting to be typed, not a form
   const create = () => {
     const id = pbUid('vault')
-    add({ id, name: '', source: 'upload', owner: CURRENT_USER, updated: new Date().toISOString(), description: '', files: [] })
+    add({ id, name: '', source: 'upload', owner: me, updated: new Date().toISOString(), description: '', files: [] })
     navigate(`/vault/${id}`)
   }
   return (
