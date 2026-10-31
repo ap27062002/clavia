@@ -1,0 +1,54 @@
+// The text a .docx body carries, character for character, as docx-preview draws it (LB-140).
+//
+// The preview must show the document exactly, so what it drew is checked against the file
+// itself rather than trusted. This reads `word/document.xml` the way docx-preview does:
+//   - every <w:t> run's text, spaces kept as written;
+//   - <w:tab/> as the em space (U+2003) docx-preview draws for a tab;
+//   - <w:sym w:char="…"/> as that character;
+//   - footnote and endnote references as their running number (1, 2, …);
+//   - <w:delText> (deleted tracked text) and field instructions (<w:instrText>) left out,
+//     because neither is drawn.
+// Line and page breaks draw no text, so they add nothing here either.
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+
+function decode(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e: string) => {
+    if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? `&${e};`
+    const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)
+    return Number.isFinite(code) ? String.fromCodePoint(code) : `&${e};`
+  })
+}
+
+const TOKEN =
+  /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>|<w:tab\/>|<w:tab\s[^>]*\/>|<w:sym\s([^>]*)\/>|<w:(footnote|endnote)Reference\s[^>]*\/>/g
+
+/** The body text of a document.xml, as docx-preview draws it. */
+export function docxBodyText(documentXml: string): string {
+  const body = documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? ''
+  let out = ''
+  let footnotes = 0
+  let endnotes = 0
+  for (const m of body.matchAll(TOKEN)) {
+    const [tag, text, symAttrs, noteKind] = m
+    if (text !== undefined) out += decode(text)
+    else if (tag.startsWith('<w:tab')) out += ' '
+    else if (symAttrs !== undefined) {
+      const hex = symAttrs.match(/w:char="([0-9a-f]+)"/i)?.[1]
+      if (hex) out += String.fromCharCode(parseInt(hex, 16))
+    } else if (noteKind === 'footnote') out += String(++footnotes)
+    else if (noteKind === 'endnote') out += String(++endnotes)
+  }
+  return out
+}
+
+export type TextCheck = { same: true } | { same: false; at: number; expected: string; drawn: string }
+
+/** Where the drawn text first parts from the file's, with a little context either side. */
+export function compareDocxText(expected: string, drawn: string): TextCheck {
+  if (expected === drawn) return { same: true }
+  let i = 0
+  while (i < expected.length && i < drawn.length && expected[i] === drawn[i]) i++
+  const from = Math.max(0, i - 20)
+  return { same: false, at: i, expected: expected.slice(from, i + 30), drawn: drawn.slice(from, i + 30) }
+}

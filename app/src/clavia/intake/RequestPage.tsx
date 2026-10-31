@@ -36,6 +36,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import EmptyState from '@/clavia/shared/EmptyState'
+import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
@@ -46,6 +47,7 @@ import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake
 import {
   CommentsPane,
   SelectionButton,
+  pageText,
   useSelectionComment,
   type CommentDraft,
 } from '@/clavia/intake/CommentsPane'
@@ -983,13 +985,24 @@ export default function RequestPage() {
   const ver: LiveVersion | null = doc ? (doc.versions[at] ?? null) : null
 
   const comments = useMemo(() => commentRows ?? [], [commentRows])
-  // The version's rendered text, which is what a quote is searched in — the same `blocks` the
-  // paragraphs below are drawn from, so the pane's ordering and the page agree by construction.
-  const verText = useMemo(() => (ver?.blocks ?? []).map((b) => b.v).join(''), [ver])
+  // A .docx version is drawn from the ORIGINAL FILE (LB-140), never from text taken out of it:
+  // the preview has to be the document, to the space. Its stored text is only the fallback when
+  // the file cannot be fetched or drawn.
+  const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') ? ver.url : undefined
+  const [docx, setDocx] = useState<{ url: string; state: DocxState } | null>(null)
+  const docxState = docxUrl && docx?.url === docxUrl ? docx.state : docxUrl ? 'loading' : undefined
+  const showDocx = !!docxUrl && docxState !== 'failed'
+  // The version's rendered text, which is what a quote is searched in. Read back from the page
+  // itself after it is drawn, so it matches what the reader sees whichever way it was drawn.
+  const [verText, setVerText] = useState('')
+  useLayoutEffect(() => {
+    const t = pageRef.current ? pageText(pageRef.current) : ''
+    setVerText((prev) => (prev === t ? prev : t))
+  })
   // A VERSION WITH NO TEXT TAKES COMMENTS, BUT NOT ANCHORED ONES. One document on this tenant
   // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
   // the selection gesture is not armed rather than armed and silently doing nothing.
-  const anchorable = !!ver?.blocks?.length
+  const anchorable = showDocx ? docxState === 'drawn' : !!ver?.blocks?.length
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
@@ -2183,6 +2196,11 @@ export default function RequestPage() {
                     </button>
                   </div>
                 )}
+                {showDocx && docxUrl ? (
+                  <div className="rqp-docx" ref={pageRef}>
+                    <DocxPreview url={docxUrl} onState={(state) => setDocx({ url: docxUrl, state })} />
+                  </div>
+                ) : (
                 <div className="doc-page rqp-page" ref={pageRef}>
                   {/* stored text, rendered AS TEXT: a document's content is tenant data */}
                   {(ver.blocks ?? []).map((b, i) => (
@@ -2199,6 +2217,7 @@ export default function RequestPage() {
                     </p>
                   )}
                 </div>
+                )}
               </div>
               {cmtPane && (
                 <CommentsPane
