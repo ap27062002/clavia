@@ -24,16 +24,39 @@ export function useMenuAnchor() {
   }
 }
 
+/**
+ * A point to hang a popover off instead of the whole anchor — the caret, in practice (LB-162).
+ *
+ * The anchor element is still passed and still does everything else it did: it owns
+ * `aria-expanded`, and a press inside it is not an outside press. Only WHERE the card is placed
+ * comes from here. A caret is zero-width, so `left` serves as both edges.
+ */
+export interface PopoverPoint {
+  left: number
+  top: number
+  bottom: number
+}
+
 /* Place a popover under its anchor (above when there is no room), and close it
    on an outside press or Escape. `alignRight` lines its right edge up with the
-   anchor's, as pbWaysMenu does; otherwise its left edge, as mxAssignPicker does. */
-function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolean) {
+   anchor's, as pbWaysMenu does; otherwise its left edge, as mxAssignPicker does.
+   `at` puts it under a point inside the anchor rather than under the whole of it. */
+function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolean, at?: PopoverPoint) {
   const el = useRef<HTMLDivElement>(null)
+  // Read apart so the effect re-runs as the point MOVES. A caret moves on every keystroke, and an
+  // object identity in the dependency list would either re-run on every render or never.
+  const atLeft = at?.left
+  const atTop = at?.top
+  const atBottom = at?.bottom
 
   useLayoutEffect(() => {
     const m = el.current
     if (!m) return
-    const a = anchor.getBoundingClientRect()
+    // The same four numbers either way, so everything below — the flip, the clamp — is shared.
+    const a =
+      atLeft === undefined || atTop === undefined || atBottom === undefined
+        ? anchor.getBoundingClientRect()
+        : { left: atLeft, right: atLeft, top: atTop, bottom: atBottom }
     const below = innerHeight - a.bottom > m.offsetHeight + 16
     m.style.top = `${below ? a.bottom + 6 : Math.max(12, a.top - m.offsetHeight - 6)}px`
     const left = alignRight ? a.right - m.offsetWidth : a.left - 4
@@ -41,7 +64,7 @@ function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolea
     m.classList.add('opening')
     anchor.setAttribute('aria-expanded', 'true')
     return () => anchor.setAttribute('aria-expanded', 'false')
-  }, [anchor, alignRight])
+  }, [anchor, alignRight, atLeft, atTop, atBottom])
 
   useEffect(() => {
     const out = (e: MouseEvent) => {
@@ -163,6 +186,7 @@ export interface PersonRow {
  */
 export function PeopleMenu({
   anchor,
+  at,
   head,
   sub,
   search,
@@ -174,6 +198,8 @@ export function PeopleMenu({
   label,
 }: {
   anchor: HTMLElement
+  /** Open under this point inside the anchor — the caret — instead of under the whole control. */
+  at?: PopoverPoint
   head?: string
   sub?: string
   /** Placeholder for the search box; set this to get mxPersonPicker's searchable shape. */
@@ -185,7 +211,7 @@ export function PeopleMenu({
   onClose: () => void
   label: string
 }) {
-  const el = usePopover(anchor, onClose, false)
+  const el = usePopover(anchor, onClose, false, at)
   const [query, setQuery] = useState('')
   const q = query.trim().toLowerCase()
   const shown = !search || !q ? rows : rows.filter((p) => `${p.name} ${p.sub ?? ''}`.toLowerCase().includes(q))

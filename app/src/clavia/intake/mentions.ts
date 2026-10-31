@@ -56,6 +56,18 @@ export function scanMention(value: string, caret: number): MentionScan | null {
 }
 
 /**
+ * Where the token ends — the offset the caret is logically at while the list is open.
+ *
+ * NOT the same as the box's `selectionStart`, and that is the point. When the at sign is put in
+ * by the button rather than typed, the value changes under a controlled component and the DOM
+ * caret lands at the end of the whole text for a frame or two before React puts it back. Placing
+ * the list on the DOM caret would make it jump. The token says where the caret means to be.
+ */
+export function mentionCaret(scan: MentionScan): number {
+  return scan.from + 1 + scan.query.length
+}
+
+/**
  * The value and caret after picking somebody, with `@Name ` written over the token.
  *
  * The trailing space is deliberate: it closes the token, so the list does not reopen on the name

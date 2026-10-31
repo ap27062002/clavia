@@ -403,8 +403,8 @@ proofs: []
 sources:
   - pm:answers.md:69 "the box offers the legal team and the deal team to pick from"
   - pm:answers.md:69 "the name is stored, and the person named is told"
-  - fe:clavia/intake/mentions.ts:77 "export function mentionRows"
-  - fe:clavia/intake/RequestPage.tsx:1157 "kind: sayKind, text, mentions"
+  - fe:clavia/intake/mentions.ts:89 "export function mentionRows"
+  - fe:clavia/intake/RequestPage.tsx:1158 "kind: sayKind, text, mentions"
   - proto:src/modules-work.js:2712 "Mention someone"
 ```
 
@@ -697,7 +697,7 @@ and is answered on the request's own pages.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:1163 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:1164 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | The requester sees this in their own view of the request. | true of a reply, which is the one kind marked for the requester | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | no |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |

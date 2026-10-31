@@ -729,12 +729,12 @@ sources:
   - pm:answers.md:69 "the name is stored, and the person named is told"
   - proto:src/modules-work.js:2712 "Mention someone"
   - proto:src/modules-work.js:2709 "const tag = (anchor, typed) => menu(anchor, people()"
-  - fe:clavia/intake/mentions.ts:77 "export function mentionRows"
+  - fe:clavia/intake/mentions.ts:89 "export function mentionRows"
 ```
 
 **This control is of the superseded layer; what got built, got built on the live one.** Since LB-96
 the live note composer does offer people and does store the name
-(`fe:clavia/intake/mentions.ts:77 "export function mentionRows"`), under
+(`fe:clavia/intake/mentions.ts:89 "export function mentionRows"`), under
 legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them, which is
 this rule's successor and where the detail now lives. The prototype's own comment box was the only
 working version of it before that, offering the names and storing them but telling nobody

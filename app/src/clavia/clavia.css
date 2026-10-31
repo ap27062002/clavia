@@ -6321,3 +6321,43 @@ button.pbp-scope:hover { background: var(--tint); }
 .rqp-cpanel .rqp-cp-none-box { margin: 6px 2px; }
 /* the card of what is open beside the chat (the enterprise chat highlights its active thumbnail) */
 .artifact.is-active { border-color: var(--text-faint); background: var(--surface); }
+
+/* ══ LB-162 / LB-96: comments fold the request away, and the @ picker ═══════════════════
+   ONE BLOCK, APPENDED, ON PURPOSE. The review screen is being changed on another branch and
+   `clavia.css` is long enough that two appends in different places conflict for no reason.
+   Everything this PR adds to the sheet is between these two rules and nothing above is
+   touched — the book cites this file by LINE NUMBER, so inserting anywhere else would move
+   every citation below the insert (see the `--jv-blue` note at the head of the LB-162 block).
+
+   There is no new picker styling here, and that is the point: the people list is the app's
+   own `PeopleMenu` (`.mx-ap`) and a named colleague in a posted comment is the app's own
+   `.rqx-at`, both already in this sheet. Only WHERE the list opens changed, and that is
+   arithmetic in `caretPoint.ts`, not CSS. */
+
+/* ── the request column, folded away while the comments are up ─────────────── */
+
+/* The reference collapses the request to nothing rather than squeezing three panes
+   (proto `fitCmts`, src/modules-work.js:3419, which sets `0px minmax(0, 1fr)` and hides the
+   splitter). A `0fr` track is the same move in the shape this sheet already uses one line
+   above for `is-doc-hidden`, and it inherits that rule's 340ms grid-template-columns
+   transition, so the fold is animated without a second keyframe. */
+.rqp.is-cmt-focus { grid-template-columns: 0fr minmax(0, 1fr); }
+/* `min-width: 0` is what actually lets the track reach zero: a grid item's default
+   `min-width: auto` floors the track at the content's min-content width, so without this the
+   column stops at the width of the longest unbreakable word in the request. `.rqp-right`
+   carries the same pair for the same reason when the document folds. */
+.rqp.is-cmt-focus .rqp-left { min-width: 0; overflow: hidden; border-right: 0; }
+
+@container (max-width: 960px) {
+  /* Down here the document pane is `display: none` and the grid is one column, so there is
+     nothing to make room for — and collapsing the request would leave an empty page. */
+  .rqp.is-cmt-focus { grid-template-columns: minmax(0, 1fr); }
+  .rqp.is-cmt-focus .rqp-left { overflow: visible; }
+}
+
+/* ── the @ picker, over a composer ─────────────────────────────────────────── */
+
+/* NOTHING IS ADDED FOR THE PICKER. `.mx-ap` is already `position: fixed; z-index: 170`
+   (clavia.css:4824), which is exactly what a list placed in viewport coordinates over the
+   comments pane needs, so moving it to the caret asked nothing of this sheet. This note is
+   here so the next reader does not go looking for the rule that is not missing. */
