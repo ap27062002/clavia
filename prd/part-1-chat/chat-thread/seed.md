@@ -100,7 +100,7 @@ examples: [chat-thread.seed.x.a-template-draft-is-a-new-conversation-every-time]
 proofs: []
 sources:
   - fe:clavia/templates/TemplatePage.tsx:265 "id: `tpl-ses-${pbUid('draft')}`,"
-  - fe:clavia/data/playbookStore.ts:12 "export const pbUid = (pre: string) => `${pre}-${Math.random().toString(36).slice(2, 7)}`"
+  - fe:clavia/data/pbFormat.ts:5 "export const pbUid = (pre: string) => `${pre}-${Math.random().toString(36).slice(2, 7)}`"
 ```
 
 Two drafts of the same template are two different pieces of work, so a conversation each is the
