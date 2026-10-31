@@ -82,9 +82,24 @@ DOOR_WORDS = {
     "law or privacy": [
         r"\bpersonal\b", r"\bprivacy\b", r"\bPII\b", r"\bcontact data\b", r"\bconsent\b",
     ],
+    # A new limit says how much or how often people may act, so it is a permission too: a cap, a quota, a
+    # threshold or an approval step stops people doing what they could do before. An agent once added an
+    # approval limit no person asked for, and no test data was big enough to show it.
     "permissions": [
         r"\bpermissions?\b", r"\b(?:write|approve|delete|edit|read) rights?\b", r"\bwho may\b", r"\broles?\b",
         r"\basset\.(?:write|approve|read|delete)\b",
+        # Each pattern says a limit is set, not that the word "limit" appears: "max width" and a fix that
+        # removes a read limit of 500 are not new limits on people.
+        r"\b(?-i:adds?|adding|sets?|setting|puts?|introduc\w+|enforc\w+|lowers?|tightens?|new)\s+(?:a |an |the )?"
+        r"(?:\w+ )?(?:limits?|caps?|quotas?|thresholds?|maximum|max)\b",
+        r"\b(?:capped|limited|caps? \w+|limits? \w+) (?:at|to) (?:\d+|one|two|three|five|ten)",
+        r"\b(?:at most|no more than|up to|only) \d+ (?:\w+ )?(?:per|a|an|each) (?:second|minute|hour|day|week|month)\b",
+        r"\b\d+ (?:\w+ ){0,2}(?:per|a|an|each) (?:second|minute|hour|day|week|month)\b",
+        r"\b(?:holds?|allows?|takes?|accepts?|keeps?) (?:only )?(?:at most|no more than|up to) \d+",
+        r"\b(?:refus\w+|reject\w*|block\w*|stops?|fails?) (?:\w+ ){0,6}(?:more|over|above|fewer|less) than \d+",
+        r"\bthrottl\w*", r"\brate[- ]limit\w*",
+        r"\b(?:needs?|requires?|requiring|waits? for)\s+(?:an? |the |\w+ )?(?:\w+ )?(?:approvals?|sign-?offs?)\b",
+        r"\bmust be (?:approved|signed off)\b", r"\bapproval (?:steps?|limits?|flows?|rules?|gates?)\b",
     ],
 }
 _DOOR_RE = {k: [re.compile(p, re.I) for p in v] for k, v in DOOR_WORDS.items()}
@@ -154,7 +169,7 @@ Q_ID = re.compile(r"^q\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 HP_ID = re.compile(r"^hp\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 PERSON = re.compile(r"^person:\s*\S")
 # keys this skill adds to the book's decision block (the book's own keys come from write-prd)
-MY_DEC_KEYS = ["slice", "cases", "reference", "reference_option", "door_tests"]
+MY_DEC_KEYS = ["slice", "cases", "reference", "reference_option", "door_tests", "decided_by"]
 Q_KEYS = ["id", "slice", "cases", "ask", "options", "recommended", "default_if_no_answer", "reference",
           "reference_option", "door", "door_tests", "blocks", "who", "batch", "status", "answer"]
 CASES_ROW_KEYS = ["id", "answer", "question", "door"]
