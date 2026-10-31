@@ -10,7 +10,7 @@ status: draft
 # Legal request types
 
 ## 1. What the list is
-The closed list of kinds of work a legal request can be. The value is stored on a request in `type`, and a template names the same seven values in `requestType`, so the type filters the template picker. The store declares these values as the field's pick list, and `Legal Intake | Update Field` refuses any other. Unlike the retired list, kind.obj-lb-request-type, the stored value is the label itself: `NDA`, not `nda` — which is what the frontend says where it sends them (`fe:data/intakeActions.ts:173 "is the LABEL the legal object stores"`).
+The closed list of kinds of work a legal request can be. The value is stored on a request in `type`, and a template names the same seven values in `requestType`, so the type filters the template picker. The store declares these values as the field's pick list, and `Legal Intake | Update Field` refuses any other. Unlike the retired list, kind.obj-lb-request-type, the stored value is the label itself: `NDA`, not `nda` — which is what the frontend says where it sends them (`fe:data/intakeActions.ts:175 "is the LABEL the legal object stores"`).
 
 Three things read it. The create automation derives the request's path from the type and from whose paper it is, which is what picks the ladder its stage number is read against. A template says which type it is for. The routing rules may test it as a condition.
 

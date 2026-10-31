@@ -50,6 +50,7 @@ import type {
   LegalCreateRequestInput,
   LegalDocumentAddInput,
   LegalDeleteRequestResult,
+  LegalRefreshSummaryResult,
   LegalDocumentChangeInput,
   LegalDocumentChangeResult,
   LegalUpdateFieldName,
@@ -64,6 +65,7 @@ import {
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_DELETE_REQUEST,
+  LEGAL_REFRESH_SUMMARY,
   LEGAL_DOCUMENT_CHANGE,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
@@ -912,6 +914,46 @@ export function useDeleteRequest() {
   )
 
   return { deleteRequest, isPending, error, reset }
+}
+
+// ─── Legal Intake | Refresh Summary ──────────────────────────────────────────
+
+/**
+ * Rewrite the request's one-line gist, if it needs it (LB-174).
+ *
+ * CALLED UNCONDITIONALLY, ONCE A VISIT. The automation decides whether the gist is stale and
+ * answers `reason: 'fresh'` without touching a model when it is not, so asking costs a
+ * storage read. The alternative — deciding staleness in the app — means writing its rule a
+ * second time ("newer than the last submit, status, assign, version, reply or note") and
+ * watching the two drift. One definition, held where the work happens.
+ *
+ * NEVER THROWS ON A REFUSAL, unlike every other wrapper here. `busy`, `fresh`, `failed` and
+ * `not_found` are all ordinary answers carrying the stored line, and the caller's job in each
+ * case is the same: show what came back and stop waiting. A throw would turn "somebody else
+ * is writing it" into an error on a page that is working perfectly.
+ */
+export function useRefreshSummary() {
+  const { mutateAsync, isPending, error, reset } = useExecuteWorkflowNodeMutation()
+
+  const refreshSummary = useCallback(
+    async (input: { id: string }): Promise<LegalRefreshSummaryResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_REFRESH_SUMMARY.context,
+          id: LEGAL_REFRESH_SUMMARY.id,
+          inputs: {
+            ...LEGAL_REFRESH_SUMMARY.storedInputs,
+            parameters: { __internals__: internals(), ...only({ id: input.id }) },
+          },
+          options: {},
+        },
+      })
+      return responseOf<LegalRefreshSummaryResult>(envelope)
+    },
+    [mutateAsync],
+  )
+
+  return { refreshSummary, isPending, error, reset }
 }
 
 /**

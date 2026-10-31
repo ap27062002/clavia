@@ -16,6 +16,7 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  toIso,
   documentVersionsOf,
   stagePath,
   fromLegalStatus,
@@ -643,5 +644,41 @@ describe('counterparty and deal edits', () => {
     expect(Object.keys(DEAL_STAGE_LABEL)).toEqual([
       'Discovery', 'Pilot', 'Proposal', 'Negotiation', 'Closing', 'Renewal', 'Closed won', 'Closed lost',
     ])
+  })
+})
+
+/*
+ * `toIso` is what stands between a bad timestamp and a white screen.
+ *
+ * The Overview's gist attribution (LB-174) renders `pbWhen(toIso(gist_at))` during a draw.
+ * `gist_at` is DECLARED a number, but it is read straight off a stored row that automations
+ * also write, and the declared type is only a claim about that column. `new Date(x)` on a
+ * string or a null throws a RangeError out of `toISOString()`, and a throw inside a render
+ * takes the whole request page down — over a line of small print. So the contract is: give
+ * back '' for anything that is not a finite number, and let the caller show nothing.
+ */
+describe('toIso', () => {
+  it('turns an epoch stamp into an ISO string', () => {
+    expect(toIso(1_700_000_000_000)).toBe('2023-11-14T22:13:20.000Z')
+  })
+
+  it('answers empty for nothing at all', () => {
+    expect(toIso(undefined)).toBe('')
+    expect(toIso(null)).toBe('')
+  })
+
+  // THE WHITE-SCREEN CASES. Each of these reaches `new Date()` happily and only blows up at
+  // `toISOString()`, which is why a type check never catches them.
+  it('answers empty rather than throwing on a stamp that is not a finite number', () => {
+    for (const bad of ['1700000000000', '', 'nonsense', NaN, Infinity, -Infinity]) {
+      expect(() => toIso(bad as unknown as number)).not.toThrow()
+      expect(toIso(bad as unknown as number)).toBe('')
+    }
+  })
+
+  // 0 IS A REAL STAMP, not a missing one: it is the epoch. A `!epoch` guard would have
+  // dropped it, which is the easy mistake here.
+  it('treats 0 as the epoch and not as absent', () => {
+    expect(toIso(0)).toBe('1970-01-01T00:00:00.000Z')
   })
 })

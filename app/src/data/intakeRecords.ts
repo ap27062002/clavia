@@ -125,6 +125,10 @@ export interface LegalRequestRow {
   removed?: boolean
   triaged?: boolean
   dueSource?: string
+  /** the one line Clavia wrote about where the request stands */
+  gist?: string
+  /** epoch ms the gist was written */
+  gistAt?: number
   contractId?: string
 }
 
@@ -343,6 +347,10 @@ export interface RequestRow {
    */
   deal_team?: { user_id?: string; email?: string; name: string; title?: string; side?: string }[]
   removed?: boolean
+  /** `gist` — the ONE part of the summary a model wrote. Everything else is built from the
+   *  request by `requestSummary`, which is why only this line is marked as Clavia's. */
+  gist?: string
+  gist_at?: number
   ai_summary_intro?: string
   ai_summary_points?: { lead?: string; text?: string }[]
   thread_ref?: Record<string, unknown>
@@ -1277,6 +1285,8 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
     rule_name: row.ruleName,
     triaged: row.triaged,
     missing_details: row.missing,
+    gist: row.gist?.trim() || undefined,
+    gist_at: row.gistAt,
     ready: row.ready,
     counterparty_info:
       cpName || cp

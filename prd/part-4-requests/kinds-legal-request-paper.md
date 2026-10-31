@@ -10,7 +10,7 @@ status: draft
 # Whose paper a legal request is on
 
 ## 1. What the list is
-The closed list of whose template the work starts from. The value is stored on a request in `paper`, and their paper sends a request down the review path. Its two values come from the pick list of `paper` in `legal_request_1.json`, read by hand since the inventory lists no `paper` values. The object titles the field Paper; the screens call it Starts from, and label the two values Our paper and Their paper (`fe:data/intakeRecords.ts:624 "ours: 'Our paper',"`).
+The closed list of whose template the work starts from. The value is stored on a request in `paper`, and their paper sends a request down the review path. Its two values come from the pick list of `paper` in `legal_request_1.json`, read by hand since the inventory lists no `paper` values. The object titles the field Paper; the screens call it Starts from, and label the two values Our paper and Their paper (`fe:data/intakeRecords.ts:632 "ours: 'Our paper',"`).
 
 It matters for more than wording. Together with the type it decides the path the request walks, so a contract review on the other side's paper is put on the review path and the same work on our template on the draft one. The create automation also guesses the value when it is not given: files attached mean their paper, a template picked means ours, and a review or privacy request with neither is taken to be theirs (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "if (!(paper in ['ours','theirs'])) paper = !files.isEmpty() ? 'theirs' : (!templateIds.isEmpty() ? 'ours' : (type in ['Contract review','Privacy'] ? 'theirs' : 'ours'))"`). Each attached file is then filed against the side this value names.
 
