@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 12. Actions: 28. Rules: 301 (decided 76, removed 77, today 146, unknown 2). Ripple rows: 44. Part-way rows: 12. Questions: 126.
+Things: 12. Actions: 29. Rules: 306 (decided 77, removed 79, today 148, unknown 2). Ripple rows: 46. Part-way rows: 12. Questions: 129.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 12. Actions: 28. Rules: 301 (decided 76, removed 77, today 146, unknown 
 | part-0-front | 0 | 0 | 10 |
 | part-1-chat | 93 | 1 | 12 |
 | part-3-templates | 0 | 0 | 2 |
-| part-4-requests | 179 | 1 | 94 |
+| part-4-requests | 184 | 1 | 97 |
 | part-9-settings | 21 | 0 | 6 |
 | conventions | 8 | 0 | 2 |
 
@@ -51,7 +51,8 @@ Things: 12. Actions: 28. Rules: 301 (decided 76, removed 77, today 146, unknown 
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 25 | 0 | 5 |
 | part-4-requests/legal-comment/00-about.md | 6 | 0 | 7 |
-| part-4-requests/legal-document/00-about.md | 4 | 0 | 8 |
+| part-4-requests/legal-document/00-about.md | 6 | 0 | 8 |
+| part-4-requests/legal-document/add.md | 3 | 0 | 3 |
 | part-4-requests/legal-request/00-about.md | 11 | 1 | 11 |
 | part-4-requests/legal-request/delete.md | 3 | 0 | 1 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 12 | 0 | 2 |
@@ -81,7 +82,6 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 | e-artifact-detail | the platform's stored canvas record, for a document editor and a playbook viewer | not-written: it is the other chat surface's canvas, read by an Intake automation as well as by the playbook import, so it is neither import-only nor only Playbooks'. The master chat's own canvas stores nothing | part-0-front/features.md |
 | e-playbook | the playbook shape an import reads | not-written: an import-only shape in Playbooks, outside this run | part-0-front/features.md |
 | legal-comment.legal-intake-change-comment | start a comment thread on words in a document, or reply to, resolve, reopen, edit or delete one | not-written: in scope, and unreachable for want of a caller — which here leaves a whole store dark. Re-read against the merged code on 2026-10-30 and still true: `6add009cf14ba609d4f88640` appears in no file of `app/src` and in nothing under `prototype/`, and `legal_comment` is named once in the app, as a string in its table of object names (fe:data/bindings.ts:37 "legalComment: 'legal_comment'"), and queried nowhere. This single automation owns all eight operations on a comment thread, start, reply, edit, status, resolve, reopen, assign and delete; the app names `legal_comment` once in its table of object names and queries it nowhere; and the automation's id is in no callable. So sixteen columns, a status ladder, replies, mentions, an assignee and four authority refusals have nothing that can open them. That is a different reason from the seven legal-document rows above, whose pages are owed under a decision about what documents the book now covers: this one is in the run and has no door, and K13 refuses a page for an action nothing starts. Its reading is held in `prd-work/notes/uncalled-legal-automations.md` and goes in unchanged on the day a caller lands — which is what happened to the deal-team automation beside it, now [legal-activity/legal-intake-change-deal-team.md](../part-4-requests/legal-activity/legal-intake-change-deal-team.md). `f.the-whole-comment-store-has-no-caller` in `prd-work/findings.md` is the gap, and [legal-comment/00-about.md](../part-4-requests/legal-comment/00-about.md) is what the gap is measured against | part-0-front/features.md |
-| legal-document.add | make a request's first draft from a template, bring an uploaded file in as a document, or put a new version on one | not-written: the page is owed. Documents came back into scope on 2026-10-30 under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), and writing the seven document pages is a pass of its own that has not been run; this row stands in for the page until it is. This is the one door into the feature and nothing gets through it: the request form calls it once per chosen template and once per uploaded file, each its own call, and every call fails before any write, because its own call to `Legal Document \| Doc API` answers 404 today. The six rows below it are reachable only through a document this action never makes | part-0-front/features.md |
 | legal-document.approval | the approvals on one version: ask, approve, ask for changes, remind, reassign, cancel, withdraw, and being replaced by a newer version | not-written: the page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). No screen in the app asks for an approval or answers one, and the activity lines this action writes — who was asked, who answered — would be the book's only record of a decision nobody can currently make | part-0-front/features.md |
 | legal-document.change | rename a document or one of its versions, delete a document, or restore a deleted one | not-written: the page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), and nothing reaches this action from any screen. Its delete sets a flag the readers stop showing and its restore turns the same flag off, so the one erasure story this book has written — a person pressing Delete, and nothing else — does not reach a document at all | part-0-front/features.md |
 | legal-document.compare | a read-only redline between any two versions, kept as its own document or as a new version with its PDF | not-written: the page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). The automation is deployed and unreachable: the compare dialog on the request page is wired to nothing, so the comparison row it would write — the second value on [kinds-legal-document-kind.md](../part-4-requests/kinds-legal-document-kind.md) — is a shape in the store that nothing in the app can produce | part-0-front/features.md |

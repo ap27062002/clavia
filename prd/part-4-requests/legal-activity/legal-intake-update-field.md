@@ -5,14 +5,14 @@ thing: legal-activity
 verb: domain
 title: Change one field of a request
 who_may: [actor.lawyer, actor.legal-admin, actor.requester]
-started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.follow, screen.request-page.remove-stakeholder, screen.request-page.status-option-cancelled, screen.request-page.more-message]
+started_from: [screen.intake-list.status-option, screen.intake-list.row-mark-completed, screen.intake-list.assignee-option, screen.request-page.assignee-option, screen.request-page.more-mark-completed, screen.request-page.remove-stakeholder, screen.request-page.status-option-cancelled, screen.request-page.more-message]
 started_by: []
 touches: [legal-activity.l.request, legal-activity.l.who, legal-request.l.assignee, legal-request.l.followers, legal-request.l.main-document]
 writes_fields: [legal-request.f.title, legal-request.f.status, legal-request.f.stage, legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.delegated-to, legal-request.f.urgent, legal-request.f.due, legal-request.f.followers, legal-request.f.waiting-on, legal-request.f.paper, legal-request.f.proposed-in, legal-request.f.governing-law, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.type, legal-request.f.main-document-id, legal-request.f.fields, legal-request.f.obligations, legal-request.f.removed, legal-request.f.last-activity-at, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
 writes_history: [kind.legal-activity-ev.field, kind.legal-activity-ev.status, kind.legal-activity-ev.assign, kind.legal-activity-ev.event]
 edits_kinds: []
 status: draft
-old_ids: [legal-activity.legal-intake-update-field.r.one-named-field-and-a-line, legal-activity.legal-intake-update-field.r.any-status-may-follow-any-other, legal-activity.legal-intake-update-field.r.the-stage-and-the-status-keep-each-other-in-step, legal-activity.legal-intake-update-field.r.done-is-refused-while-documents-are-unsigned-unless-forced, legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared, legal-activity.legal-intake-update-field.r.asks-nobody-who-they-are-and-refuses-nobody, legal-activity.legal-intake-update-field.r.clavia-moves-the-status-when-it-starts-work, legal-activity.legal-intake-update-field.r.the-owner-moves-the-status-by-hand, legal-activity.legal-intake-update-field.r.a-move-whose-starting-status-changed-is-refused, legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-and-the-last-rung-is-final, legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first, legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status, legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-lines, legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one, legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it, legal-activity.legal-intake-update-field.r.the-removed-flag-is-not-a-delete]
+old_ids: [legal-activity.legal-intake-update-field.r.one-named-field-and-a-line, legal-activity.legal-intake-update-field.r.any-status-may-follow-any-other, legal-activity.legal-intake-update-field.r.the-stage-and-the-status-keep-each-other-in-step, legal-activity.legal-intake-update-field.r.done-is-refused-while-documents-are-unsigned-unless-forced, legal-activity.legal-intake-update-field.r.waiting-sets-the-requester-and-only-the-requester-is-cleared, legal-activity.legal-intake-update-field.r.asks-nobody-who-they-are-and-refuses-nobody, legal-activity.legal-intake-update-field.r.clavia-moves-the-status-when-it-starts-work, legal-activity.legal-intake-update-field.r.the-owner-moves-the-status-by-hand, legal-activity.legal-intake-update-field.r.a-move-whose-starting-status-changed-is-refused, legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-and-the-last-rung-is-final, legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first, legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status, legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-lines, legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one, legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it, legal-activity.legal-intake-update-field.r.the-removed-flag-is-not-a-delete, legal-activity.legal-intake-update-field.r.a-move-into-done-masks-the-free-text-and-should-not, legal-activity.legal-intake-update-field.x.done-masks-the-words]
 ---
 
 # Change one field of a request
@@ -50,9 +50,10 @@ automation declares twenty field names in its own input description
 and the wrapper the screens call now declares all twenty
 (`fe:data/intakeActions.ts:266 "export type LegalField ="`). When this page was first written the
 wrapper declared eleven of the twenty and an Intake control reached exactly two, the status and the
-owner. LB-125 changed that: the Details fields were made editable, and a control now reaches eight —
-the status, the owner, who follows, the kind of work, whose paper it starts from, the due date,
-whether it is urgent, and the side waited on
+owner. LB-125 changed that: the Details fields were made editable, and a control now reaches seven —
+the status, the owner, the kind of work, whose paper it starts from, the due date, whether it is
+urgent, and the side waited on. Who follows was an eighth until LB-90 (PR #120) took the Follow
+controls out, because following is being on the deal team and Change Deal Team writes that
 (`fe:clavia/intake/common.tsx:325 "export function useEditField()"`,
 `fe:data/intakeRecords.ts:1102 "export type DetailEdit = {"`). Twelve of the twenty still reach no
 screen, among them the title, the governing law, the obligations, the main document and the deleted
@@ -65,7 +66,9 @@ by legal-intake-settings.legal-intake-create-request and by nothing afterwards.
 Three pages of this book keep their own ids for the work this automation does, because the action a
 person performs is not the same thing as the automation behind it: obj-lb-request.assign,
 obj-lb-request.follow and obj-lb-request.delete. This page is the field-by-field account and the home
-of the status and stage rules; those three say what the control means.
+of the status and stage rules; those three say what the control means. obj-lb-request.follow is
+removed: no Follow control exists any more, and following is
+legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both.
 
 ## 2. Rules
 
@@ -427,7 +430,7 @@ sources:
 caller may send `expected`, the status, rung or follower list it saw, and a stored value that is no
 longer that is refused with words naming what it has become
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the status moved under you: it is now "`);
-the status menu and the Follow button both send it
+the status menu sends it, and so did the Follow button until LB-90 took it out
 (`fe:clavia/intake/common.tsx:205 "expected: r.legal_status,"`). And whether or not a caller sends it,
 the run reads the request again just before the write and refuses when the status, the rung, the side
 waited on or the followers moved in between
@@ -692,11 +695,11 @@ it. It is recorded as a `today` rule rather than taken out because the automatio
 field, so a caller reaching the automation directly can still hide a request — and because the two
 event lines it writes, deleted and restored, are kinds of thread line this book has to account for.
 
-#### legal-activity.legal-intake-update-field.r.a-move-into-done-masks-the-free-text-and-should-not · A move into Done masks the request's free text, and nothing should be masked at all
+#### legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing · A move into Done masks nothing
 **The system shall** mask nothing: no field of a request and no word of its thread shall be overwritten, blanked or replaced at any point, because who may reach a request is the whole of the protection and masking is not part of it.
 
 ```rule
-id: legal-activity.legal-intake-update-field.r.a-move-into-done-masks-the-free-text-and-should-not
+id: legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing
 ears: ubiquitous
 uses: [legal-request.f.status, legal-request.f.detail, legal-request.f.purpose]
 cases: []
@@ -704,30 +707,31 @@ states: [legal-request.s.done]
 status: decided
 decision: dec.2026-10-29.nothing-is-masked-access-is-the-protection
 questions: []
-examples: [legal-activity.legal-intake-update-field.x.done-masks-the-words]
+examples: [legal-activity.legal-intake-update-field.x.done-keeps-the-words]
 proofs: []
 sources:
   - pm:answers.md:36 "nothing is masked at all: masking is the wrong tool and it is dropped"
   - pm:answers.md:36 "Who may reach a request is the protection"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:914 "LB-95: this call moved the request into Done?"
-  - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:946 "Mask the request's free text now it is done (a failure keeps the Done move)"
+  - fe:data/intakeActions.ts:273 "so a move into Done reports nothing about masking and the screen says nothing"
 ```
 
-**The code does the opposite, and it was built after the answer that takes it away.** The run marks a
-call that moves a request into Done from any other status
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "becameDone = true"`), and on
-such a call it hands the request to `Legal Intake | Mask at completion`, which is deployed. The move
-is kept whether or not the masking works, and the screen is told when it failed so it can say so
-(`fe:clavia/intake/common.tsx:210 "if (result.maskError) toast.warning(result.maskError)"`). So LB-95
-built a masking step for an earlier decision — dec.2026-10-29.kept-for-ever-and-only-free-text-masked
-— which the PM reversed the same day in favour of making the access rules real instead.
+**This was a gap and it is closed.** LB-95 first built a masking step for an earlier decision,
+dec.2026-10-29.kept-for-ever-and-only-free-text-masked, which the PM reversed the same day in favour of
+making the access rules real. The run handed a request that had just moved into Done to
+`Legal Intake | Mask at completion`, and the screen warned when the masking failed. LB-95 then took it
+out again (PR #121): the deployed `Legal Intake | Update Field` is version 7 and `Legal Intake | Signing`
+version 3, neither calls `Mask at completion`, and the app no longer reads a masked count or a masking
+error, so a move into Done reports nothing about masking. The count of masked requests on UAT is 0, so
+no request lost its words while the step ran there.
 
-**What makes this worse than an ordinary gap is that it cannot be undone.** Masking overwrites the
-words in place; there is no copy kept anywhere and no thread line records what they were. Every
-request already moved into Done since LB-95 shipped has had its free text — what the person who asked
-typed in their own words — replaced, and **no route exists to get any of it back**. So closing this
-gap stops the loss and does not repair it. `f.the-done-move-masks-free-text-the-pm-reversed` in
-`prd-work/findings.md` is the row, and it is the most costly one on this page.
+**The backend folder on main is older than what runs.** It still holds Update Field version 4, whose
+definition marks a call that moved a request into Done
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:914 "LB-95: this call moved the request into Done?"`)
+and calls the mask
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:946 "Mask the request's free text now it is done (a failure keeps the Done move)"`).
+Those two steps are not in the deployed version. The rest of this page still quotes version 4, the
+newest definition on main; `f.backend-folder-lags-the-deployed-update-field` in
+`prd-work/findings.md` records that the folder needs a sync.
 
 #### legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name · A request is given to a user, to a name, or to nobody
 **When** the assignee is changed, **the system shall** store the user's handle and their name, or a name alone for a legal-team member the tenant has no user for yet, or clear both when nobody is given, and **shall** stop Clavia working the request alone once a person has it.
@@ -758,7 +762,7 @@ name it is handed beside it. The line it writes says who took it on when the cal
 being given it, and who it was assigned to otherwise.
 
 #### legal-activity.legal-intake-update-field.r.followers-is-the-whole-list · The follower list is replaced whole
-**When** the followers are changed, **the system shall** store the list it is given in place of the one stored, so a screen sends the whole list with one person added or taken away; **and if** the caller also sends the list it saw and the stored list is no longer that, **then it shall** refuse and store nothing, so nobody who followed meanwhile is dropped.
+**When** a caller changes the followers, **the system shall** store the list it is given in place of the one stored, so a caller sends the whole list with one person added or taken away; **and if** the caller also sends the list it saw and the stored list is no longer that, **then it shall** refuse and store nothing, so nobody on the list meanwhile is dropped. No screen sends this field any more.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.followers-is-the-whole-list
@@ -774,17 +778,22 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "set('followers', f); act('changed who follows this', 'field')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "the followers changed under you since the page was read"
-  - fe:clavia/intake/common.tsx:264 "value: toggleFollower(r.followers, me),"
-  - fe:clavia/intake/common.tsx:265 "expected: r.followers ?? [],"
+  - fe:data/intakeRecords.ts:821 "which nothing on screen writes any more."
 ```
 
+**The run still takes the field, and nothing in the app sends it.** Until LB-90 (PR #120) the Follow
+button sent the whole list with the list it saw. LB-90 took the button out and pointed the Following
+view at the deal team, so `followers` is stored on every request and written and read by no screen;
+only a caller reaching the automation directly can still change it. Taking the field out of the run is
+the developers' half of legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both.
+
 Replacing the list whole is what makes the stale-write refusal matter here rather than being a
-nicety: without it, a list built from a page read a minute ago would silently drop whoever followed
+nicety: without it, a list built from a read a minute old would silently drop whoever was added
 since. The comparison is made on the two lists as sets, so the order a screen sends them in does not
 make a write look stale.
 
-#### legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list · Following puts the person on the request's own list
-**When** somebody follows a request, **the system shall** add their platform user handle to the request's own list of followers, so the request shows in their Following view and nobody else's, and **when** they stop following, take it off again.
+#### legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list · Following puts the person on the request's own list (removed)
+**When** somebody followed a request, **the system shall** have added their platform user handle to the request's own list of followers, and taken it off again when they stopped.
 
 ```rule
 id: legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list
@@ -792,21 +801,22 @@ ears: event
 uses: [legal-request.f.followers]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-29.people-are-lists-on-the-request
 questions: []
-examples: [legal-activity.legal-intake-update-field.x.follow-adds-tom]
+examples: [legal-activity.legal-intake-update-field.x.there-is-no-follow-to-press]
 proofs: []
 sources:
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"
+  - pm:answers.md:89 "no Follow control is to be built"
 ```
 
-The handle written is the signed-in person's own platform user handle, from the session, and it is
-the same accessor the Following view narrows on
-(`fe:clavia/intake/common.tsx:236 "accessor the Following view filters on, so the button and the view cannot disagree"`),
-so the button and the view cannot disagree about whether somebody is following. A session that names
-nobody is told so rather than written as an empty string. Since
-dec.2026-10-31.intake-people-are-platform-users no member row is read for it.
+**Removed.** The PM settled on 2026-10-30 that following is being on the deal team and that no Follow control is to be built, and LB-90 (PR #120) took the Follow controls out, so nothing follows a request this way any more. What following means now is legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both.
+
+The handle it wrote was the signed-in person's own platform user handle, from the session, read
+through the same accessor the Following view used. That accessor, `followerId`, is still the
+signed-in person's platform user id, and the "mine" and Following views both compare against it
+(`fe:data/intakeRecords.ts:807 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
 
 ## 3. Examples
 
@@ -1159,19 +1169,33 @@ proof: none
 ```
 
 ```example
-id: legal-activity.legal-intake-update-field.x.done-masks-the-words
-rules: [legal-activity.legal-intake-update-field.r.a-move-into-done-masks-the-free-text-and-should-not]
+id: legal-activity.legal-intake-update-field.x.done-keeps-the-words
+rules: [legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing]
 case: "n/a: an always-true rule, not a case"
 states: [legal-request.s.done]
 given:
   - RQ-1052's ask reads "Northwind want our standard mutual NDA before the board meeting on the 12th"
 when: a lawyer marks it completed
 then:
-  - what must happen is that those words stay exactly as the person wrote them, for ever, and that reaching the request is what keeps them private
-  - what happens is that the move to Done is written and the words are overwritten in place by a second automation
-  - the move stands even when the masking fails, and the screen says so when it does
-  - nothing anywhere holds the original words, so no later change of mind can bring them back
-  - read back: the reopened request shows the person's words on its Overview exactly as they were written, which today it does not
+  - the move to Done is written and those words stay exactly as the person wrote them
+  - nothing is masked, so the screen has no masking to report and says nothing about it
+  - reaching the request is what keeps the words private
+  - read back: the request shows the person's words on its Overview exactly as they were written
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-update-field.x.there-is-no-follow-to-press
+rules: [legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list]
+case: n/a: a removed rule, kept for its history
+states: []
+given:
+  - Tom in Sales wants to keep an eye on RQ-1052, which Grace owns
+when: Tom opens RQ-1052 and looks for a Follow button, and then for a Follow item on the row menu
+then:
+  - there is neither, and nothing writes his id to the request's followers list
+  - Grace adds Tom as a stakeholder on the Deal Team tab, and that is what following is
+  - read back: Tom's Following view on the Intake list lists RQ-1052
 proof: none
 ```
 
@@ -1196,18 +1220,17 @@ proof: none
 
 ```example
 id: legal-activity.legal-intake-update-field.x.follow-adds-tom
-rules: [legal-activity.legal-intake-update-field.r.followers-is-the-whole-list, legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list]
+rules: [legal-activity.legal-intake-update-field.r.followers-is-the-whole-list]
 case: same-time
 states: []
 given:
-  - RQ-1052 is followed by Priya, and Tom has the request page open
-when: Tom presses Follow, and then Mia follows it from her own page a moment before Tom's second press
+  - RQ-1052's followers list holds Priya's id, and two callers reach the automation directly
+when: the first sends the list Priya and Tom with the list it saw, Priya, and the second then sends Priya and Mia with the same list it saw
 then:
-  - the stored list becomes Priya and Tom, and RQ-1052 shows in both their Following views and nobody else's
-  - Tom's screen sends the whole list it built, not just himself
-  - his second press is refused, because the list it was built from no longer matches the stored one, so Mia is not dropped
-  - his screen reads the request again and shows the real list
-  - read back: Tom's Following view on the Intake list, opened next, lists RQ-1052, and so do Priya's and Mia's
+  - the stored list becomes Priya and Tom
+  - the second call is refused, because the list it saw no longer matches the stored one, so Tom is not dropped
+  - no screen makes either call, and the Following view does not read this list, so nobody's view changes
+  - read back: the request's stored followers list holds Priya and Tom
 proof: none
 ```
 
@@ -1218,7 +1241,7 @@ proof: none
 | legal-activity.legal-intake-update-field~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each line rather than pointed at, as a handle and a display name taken from the platform, so a line reads the same for ever afterwards however the platform user behind it changes | legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:627 "{{ __USER__.outputs.name }}" |
 | legal-activity.legal-intake-update-field~legal-request.l.assignee | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it, and reads no record to check either; where it is given a name and no handle it stores the name alone | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "set('assignee', uid); set('assigneeName', aname)" |
 | legal-activity.legal-intake-update-field~legal-request.l.main-document | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "case 'mainDocumentId': set('mainDocumentId', str(value)); break" |
-| legal-activity.legal-intake-update-field~legal-request.l.followers | legal-request.l.followers | keep | the users on the list are not changed; only the list is, and a list sent with the list the caller saw is refused when the stored one changed | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list | today | see legal-activity.legal-intake-update-field.r.followers-is-the-whole-list |
+| legal-activity.legal-intake-update-field~legal-request.l.followers | legal-request.l.followers | keep | the users on the list are not changed; only the list is, and a list sent with the list the caller saw is refused when the stored one changed. No screen sends the field since LB-90 | legal-activity.legal-intake-update-field.r.followers-is-the-whole-list | today | see legal-activity.legal-intake-update-field.r.followers-is-the-whole-list |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -1246,7 +1269,7 @@ proof: none
 | legal-activity.legal-intake-update-field.t.row-reopen | screen.intake-list.row-reopen | Reopen | nothing: the item is off the menu since LB-100, so there is no text to match and no move to make. Had it stayed, the run would refuse it anyway | legal-activity.legal-intake-update-field.r.done-is-the-end | yes |
 | legal-activity.legal-intake-update-field.t.row-mark-completed | screen.intake-list.row-mark-completed | Mark as Completed | the request is stored as done, which the screens show as Done; while fewer of its documents are signed than are out to be signed the run refuses, and the screen offers no way to pass the force the refusal asks for. The thread records answered, sent or signed depending on the request's ladder, and never the word completed | legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused | no |
 | legal-activity.legal-intake-update-field.t.status-option-cancelled | screen.request-page.status-option-cancelled | Cancelled | nothing yet: the option has no code. When it is built the run already refuses it on a finished request, so the screen does not have to be the guard | legal-activity.legal-intake-update-field.r.cancelled-from-open-only | yes |
-| legal-activity.legal-intake-update-field.t.follow | screen.request-page.follow | Follow, and Unfollow once it is on | the signed-in person's platform user handle is added to or taken off the request's own follower list, the shape dec.2026-10-29.people-are-lists-on-the-request settled, and the request appears in or leaves their Following view | legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list | yes |
+| legal-activity.legal-intake-update-field.t.follow | screen.request-page.follow | Follow, and Unfollow once it is on | nothing: the button is gone since LB-90 (PR #120), so there is no text to match and no list to write. Following is being on the deal team, and Add a stakeholder is the Follow control | legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both | yes |
 
 ## 8. Open questions
 

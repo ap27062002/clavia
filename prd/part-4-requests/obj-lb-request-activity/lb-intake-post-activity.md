@@ -433,8 +433,10 @@ id, obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every
 narrowed on the request alone, so every row of a request — comments and internal notes with it — was
 fetched into the browser of whoever opened that view and merely not drawn. The words were in the
 page's memory and in the network tab. The read now carries a second clause, and an unmarked row is
-never sent. The documents read moved the same way, from a browser filter on `shared` to a clause the
-server applies (`fe:clavia/intake/RequesterPortal.tsx:66 "useRequestDocuments(r?.id, true)"`).
+never sent. The documents read went the other way: for a while it too carried a clause, on `shared`,
+and once the PM dropped sharing (`pm:answers.md:81 "everyone on a request sees every document on it"`)
+LB-85 took the clause and the browser filter out together, so every document on the request is read
+(`fe:clavia/intake/RequesterPortal.tsx:69 "const { data: allDocRows } = useRequestDocuments(r?.id)"`).
 
 **The clause asks for the mark to be exactly false, and that is deliberate rather than careless.** It
 matches how the row the screens read is built, where the requester's mark *is* the stored mark being
@@ -462,7 +464,7 @@ legal-request.r.a-read-asks-who-is-reading, and it waits on two one-way question
 **The filter in the browser was kept on purpose, and a reader should not take it for a leftover.** It
 is no longer what holds the line; it is what keeps a mistake in the clause above from becoming an
 exposure instead of a glitch, and the screen says so where it stands
-(`fe:clavia/intake/RequesterPortal.tsx:67 "Kept as a SECOND line of defence, not as the boundary"`).
+(`fe:clavia/intake/RequesterPortal.tsx:62 "as a second line of defence, not as the boundary."`).
 
 q.obj-lb-request-activity-portal-is-the-only-boundary stays on this rule because the code has taken
 its recommended option — the read asks the server for marked rows only — without anybody choosing it

@@ -98,7 +98,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 6 | 0 | 7 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 4 | 0 | 8 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 8 |
+| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 11 | 1 | 11 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 12 | 0 | 2 |
@@ -153,6 +154,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Submit with AI opens the Clavia Intake agent, which submits through Create Request and shows the stored number](decisions/dec.2026-10-29.submit-with-ai-opens-the-agent.md) | dec.2026-10-29.submit-with-ai-opens-the-agent | decision | agreed | 0 | 0 | 0 |
 | [A thread is ordered by time then by row id, and two entries in one millisecond may read in the wrong order](decisions/dec.2026-10-29.thread-order-is-time-then-row-id.md) | dec.2026-10-29.thread-order-is-time-then-row-id | decision | agreed | 0 | 0 | 0 |
 | [Delete hides a request and can be undone, overriding the hard delete until the PM rules again](decisions/dec.2026-10-30.delete-is-reversible-for-now.md) | dec.2026-10-30.delete-is-reversible-for-now | decision | agreed | 0 | 0 | 0 |
+| [A request takes only Word .docx documents, as a new document and as a new version](decisions/dec.2026-10-30.documents-are-docx-only.md) | dec.2026-10-30.documents-are-docx-only | decision | agreed | 0 | 0 | 0 |
 | [DocuSign is the default signing service, and nothing can be sent until it is connected](decisions/dec.2026-10-30.docusign-is-the-default-signing-service.md) | dec.2026-10-30.docusign-is-the-default-signing-service | decision | agreed | 0 | 0 | 0 |
 | [A request's documents come back into scope, and the decision that put them out is replaced](decisions/dec.2026-10-30.intake-documents-back-in.md) | dec.2026-10-30.intake-documents-back-in | decision | agreed | 0 | 0 | 0 |
 | [Approvals are phase 2, and Part 1 ships with approvals, routing and signing rules all switched off](decisions/dec.2026-10-30.part-1-ships-with-the-rules-switched-off.md) | dec.2026-10-30.part-1-ships-with-the-rules-switched-off | decision | agreed | 0 | 0 | 0 |
