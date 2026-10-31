@@ -23,13 +23,13 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 One automation, `Legal Intake | Update Field`, changes any one named field of a request and writes
 the activity line that says what changed
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:221 "Legal Intake | Update Field"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:168 "Legal Intake | Update Field"`).
 Given a request's id, a field name and a value, it fetches the request, reads the team, works out who
 is calling and whether they may act on that request, refuses them if not, decides what to set and
 what to say about it, reads the request again just before it writes and refuses a change the request
 has moved out from under, writes the one, writes the other, fetches the request once more and hands
 it back. The file's own deployment state puts it at version 4
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:25 "workflowVersion"`), so that is
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:25 "workflowVersion"`), so that is
 the definition quoted throughout. Three things in it arrived after this page was first written and
 are marked at each rule they touch: the authority gate, the stale-write refusal of LB-88 and LB-127
 (chg.2026-10-29.update-field-guards), and the status and stage guards that make Done an end and a
@@ -45,7 +45,7 @@ request's own columns is on
 
 **It narrowed five actions into one, and the doors it left shut have since been opened.** The
 automation declares twenty field names in its own input description
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:269 "removed (true deletes the request, false undoes it)"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:216 "removed (true deletes the request, false undoes it)"`),
 and the wrapper the screens call now declares all twenty
 (`fe:data/intakeActions.ts:266 "export type LegalField ="`). When this page was first written the
 wrapper declared eleven of the twenty and an Intake control reached exactly two, the status and the
@@ -119,10 +119,10 @@ legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both.
 - Status: today; open: q.legal-activity-update-field-half-done.
 - Example legal-activity.legal-intake-update-field.x.the-line-is-lost: Given RQ-1052 is at Negotiation and Roger moves it to the signing status. When the change is written and the step that writes the activity line then fails. Then RQ-1052 is out for signature, and its last-activity moment has moved; its thread says nothing about the move, so nothing anywhere records that Roger made it or when; no part of this can be put right later, because a thread line is written once and the moment it would have carried is gone; read back: the reopened RQ-1052 shows the signing status in its header and nothing about the move on its Activity tab.
 
-#### legal-activity.legal-intake-update-field.r.only-a-member-may-change · Only a member of the team may change a field, and a requester only on their own request
-**If** the signed-in person has no member row in the workspace, or is a requester who did not submit the request, or holds any role but admin, lawyer or requester, **then the system shall** refuse and write nothing at all; **otherwise** it **shall** go on, and put that person's handle and name on every line it writes.
+#### legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change a field, until roles exist
+**If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise** it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
 - Status: today.
-- Example legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request: Given RQ-1052 was submitted by Roger, and Mia's member row says requester; Ben is signed in and has no member row in the workspace at all. When Mia changes RQ-1052's due date, and then Ben does. Then Mia is refused, in words saying she is a requester who did not submit it, and nothing is written; Ben is refused too, and told an administrator must add him to the team and set his platform user id; Roger would have been accepted on his own request, and any lawyer or legal admin on anybody's; neither refusal writes a line or moves the last-activity moment, because both come before the change is worked out.
+- Example legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request: Given RQ-1052 was submitted by Roger; Mia is signed in and is not on RQ-1052 at all; Ben has no member row in the workspace, and is signed in too. When Mia changes RQ-1052's due date, then Ben does, and then a caller with no sign-in tries. Then Mia's change is made, and the field line names her as the one who made it; Ben's change is made too, because no member row is read and no role is checked; the caller with no sign-in is refused in words saying they are not signed in, and nothing is written; the refusal writes no line and does not move the last-activity moment, because it comes before the change is worked out.
 
 #### legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
 **When** work starts on a request the rules gave to Clavia, **the system shall** have Clavia carry the status forward of its own accord and with no click behind it, so that the top of the page and the thread beneath it never tell a reader two different things about whether anybody has begun. Where the work went to a lawyer, legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand is the rule that applies.
@@ -281,7 +281,7 @@ History types it writes, and the triggers that listen to them:
 - **part-done**: [legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps](../part-4-requests/legal-activity/legal-intake-update-field.md) · The change and its line are two separate writes, in that order (today; open: q.legal-activity-update-field-half-done).
 - **same-time**: [legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it](../part-4-requests/legal-activity/legal-intake-update-field.md) · A move decided against a status that has since changed is refused (decided).
 - **time**: [legal-activity.legal-intake-update-field.x.done-stays-done](../part-4-requests/legal-activity/legal-intake-update-field.md). Given RQ-1052 is finished. When anybody asks for any other status on it, or for any rung. Then every ask is refused by name and nothing is written; there is nothing on a screen to press: the Reopen item is off the row menu, and the status button of a finished request does not open its menu; nothing stale is left behind either way, because this record has no finish-time column for a reopening to contradict; read back: the reopened request still shows its finished status, and its Activity tab gains no line.
-- **who-may**: [legal-activity.legal-intake-update-field.r.only-a-member-may-change](../part-4-requests/legal-activity/legal-intake-update-field.md) · Only a member of the team may change a field, and a requester only on their own request (today).
+- **who-may**: [legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change](../part-4-requests/legal-activity/legal-intake-update-field.md) · Any signed-in user may change a field, until roles exist (today).
 
 ## 8. Where the screen says something else
 

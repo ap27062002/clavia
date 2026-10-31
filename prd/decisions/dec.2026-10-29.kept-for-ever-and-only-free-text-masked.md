@@ -16,10 +16,10 @@ status: agreed
 >
 > **The code went the other way for a while, and then came back.** `LB-95` shipped masking after the
 > reversal: the run that changes one field of a request called `Legal Intake | Mask at completion` when
-> the call was the one that moved the request into Done
-> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:914 "LB-95: this call moved the request into Done?",
-> in version 4, which is still the file on main). LB-95 then took the call out (PR #121): the deployed
-> Update Field (version 7) and Signing (version 3) mask nothing, and the app reads no masked count. That
+> the call was the one that moved the request into Done, up to version 5. LB-95 then took the call out
+> (PR #121), so neither run that can finish a request masks anything now
+> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:22 "LB-95: a move into Done no longer calls Mask at completion (nothing is masked)."),
+> the app reads no masked count, and since 2026-10-31 those are the files on main. That
 > never revived this half of the page: the PM reversed masking on 2026-10-29, on their own ground and not in
 > answer to any code, and the code now does what the decision says.
 
