@@ -1023,6 +1023,20 @@ export interface Asker {
 }
 
 /**
+ * Whether this person is offered Delete on a request, on its row and on its page (LB-84).
+ *
+ * A LEGAL ADMIN ONLY. The PM answered `q.obj-lb-request-delete-who-may` with
+ * pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all". The shipped gate
+ * also admitted a lawyer, on a developer's reading of 2026-10-30 that the answer overrides.
+ *
+ * This decides what the SCREEN offers, not the boundary: the delete automation refuses
+ * independently, so the point is never to show a control that could only refuse.
+ */
+export function mayDeleteRequest(role: string | undefined): boolean {
+  return lc(role) === 'admin'
+}
+
+/**
  * Whether this person may see a request's REQUESTER VIEW (LB-85).
  *
  * The view shows one request's replies and shared documents at `/intake/<RQ-…>/requester`,

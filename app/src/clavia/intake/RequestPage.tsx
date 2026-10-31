@@ -117,6 +117,7 @@ import {
   expectedCloseEdit,
   proposedInEdit,
   DEAL_STAGE_LABEL,
+  mayDeleteRequest,
   type CheckDetailsResult,
   type DocumentVersionRow,
   type MemberIndex,
@@ -571,11 +572,10 @@ export default function RequestPage() {
   // `ours` — so those two are the real cases and the menu offers both rather than picking one.
   const newVersionFor = useRef<{ d: IntakeDocument; whose: 'ours' | 'theirs' } | null>(null)
   const newVersionInput = useRef<HTMLInputElement>(null)
-  // WHO SEES DELETE. Vinay chose lawyer-or-admin on 2026-10-30, which is the screens table's
-  // reading (prd/screens/part-4-requests.md:118) and WIDER than
-  // `q.obj-lb-request-delete-who-may`, still open and recommending a legal admin only. The
-  // question is the PM's to settle (dec.2026-10-27.pm-is-the-reference), so this may narrow.
-  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
+  // WHO SEES DELETE. A legal admin only: the PM answered `q.obj-lb-request-delete-who-may`
+  // with pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all", which
+  // overrides the lawyer-or-admin gate shipped on 2026-10-30. See `mayDeleteRequest`.
+  const mayDelete = mayDeleteRequest(index.current?.role)
 
   // Check again (LB-86). `checked` holds the LAST run's reply, kept only so the labels it
   // could not test can be shown — the stored row does not keep them.
@@ -2412,11 +2412,9 @@ export default function RequestPage() {
             // Kept, after the reference's items: the reference has no re-route, and this is how
             // a request is routed again (LB-87).
             { label: 'Run the Routing Rules Again', icon: 'retry', run: () => void reroute() },
-            // DELETE (legal-request.delete.t.menu-item). Offered only to a lawyer or a legal
-            // admin — `q.obj-lb-request-delete-who-may` is still open and recommends admins
-            // only, so this is the WIDER of the two readings and may have to narrow; the
-            // automation refuses independently, so the gate here is about not showing a
-            // control that would only refuse, never the boundary itself.
+            // DELETE (legal-request.delete.t.menu-item). Offered only to a legal admin
+            // (pm:answers.md:49); the automation refuses independently, so the gate here is
+            // about not showing a control that would only refuse, never the boundary itself.
             //
             // Below a rule and marked `danger`, so it does not sit flush against Copy Link.
             // It opens the dialog; it never deletes. `t.no-warning` requires the warning to
