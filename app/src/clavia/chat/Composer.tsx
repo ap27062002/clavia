@@ -6,9 +6,10 @@
 //
 // Given `copilot` (an agent answers here), the + menu is the enterprise chat's instead
 // (request-2026-10-31-composer-plus-menu): Add photos & files and Upload folder, which go
-// up at once and ride on the message; Deep Research and Create Image, which stay on as pills
-// beside + until taken off; and Enhance prompt, which rewrites what was typed. Each row shows
-// as there: only when the agent offers it, or the tenant has the automation behind it.
+// up at once and ride on the message; Deep Research, which stays on as a pill beside + until
+// taken off; and Add from SharePoint. Each row shows as there: only when the
+// agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
+// (Harshal Kotti, 2026-10-31).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
@@ -23,7 +24,7 @@ import {
   type ComposerExtra,
   type ComposerTool,
 } from '@/data/composerAttachments'
-import { useAgentStandardTools, useEnhancePrompt } from '@/data/composerPlatform'
+import { useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
@@ -44,10 +45,8 @@ const PI = {
   attach: '<path d="M17.5 11.5l-6.4 6.4a4.3 4.3 0 0 1-6.1-6.1l7.1-7.1a2.9 2.9 0 0 1 4.1 4.1l-7.1 7.1a1.4 1.4 0 0 1-2-2l6.4-6.4"/>',
   folderup: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/><path d="M12 17.5v-6M9.5 14l2.5-2.5 2.5 2.5"/>',
   telescope: '<path d="M4.5 13.5l12-6.5 1.8 3.4-12 6.5z"/><path d="M16.5 7l2.2-1.2 1.8 3.4-2.2 1.2"/><path d="M10.5 13.8L8 20.5M11.5 13.3l2.5 7.2"/>',
-  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-9 8.5"/>',
-  stars: '<path d="M10 4c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6z"/><path d="M18 3.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3z"/>',
 } as const
-const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope', createImage: 'image' }
+const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
 type IconKey = keyof typeof PI
 
 const Ic = ({ k, on }: { k: IconKey; on?: boolean }) => (
@@ -192,9 +191,6 @@ export default function Composer({
   const files = useComposerAttachments()
   const offered = toolsOffered(useAgentStandardTools(copilot?.agentId))
   const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
-  const { available: canEnhance, enhance } = useEnhancePrompt(copilot?.agentId)
-  const [enhancing, setEnhancing] = useState(false)
-  const enhanceRun = useRef(0)
   const [warned, setWarned] = useState(false)
   const fileIn = useRef<HTMLInputElement>(null)
   const folderIn = useRef<HTMLInputElement>(null)
@@ -251,13 +247,14 @@ export default function Composer({
     void m.offsetWidth
     const r = plusBtn.current.getBoundingClientRect()
     const h = m.offsetHeight
-    if (innerHeight - r.bottom < h + 20) m.classList.add('up')
+    // the enterprise chat's menu always opens above +; ours below unless the window runs out
+    if (cp || innerHeight - r.bottom < h + 20) m.classList.add('up')
     const want = m.classList.contains('up') ? r.top - 8 - h : r.bottom + 8
     const fit = Math.max(12, Math.min(want, innerHeight - 12 - h))
     m.style.bottom = 'auto'
     m.style.top = `${Math.round(fit - plusWrap.current.getBoundingClientRect().top)}px`
     m.classList.add('opening')
-  }, [plusOpen])
+  }, [plusOpen, cp])
 
   useLayoutEffect(() => {
     const m = mdlMenu.current
@@ -299,9 +296,6 @@ export default function Composer({
       toast(files.held === 'uploading' ? 'Wait for the files to finish uploading.' : 'Remove or retry the files that failed to upload.')
       return
     }
-    // a send drops a rewrite still on its way (discardPendingEnhancement)
-    enhanceRun.current += 1
-    setEnhancing(false)
     const extra: ComposerExtra | undefined = cp
       ? {
           ...(files.attachments.length ? { attachments: files.attachments } : {}),
@@ -550,11 +544,6 @@ export default function Composer({
       />
       <div className="askbar">
         <span className="plus" ref={plusWrap}>
-          {cp && enhancing ? (
-            <span className="iconbtn cpa-enhancing" role="status" aria-label="Enhancing prompt" title="Enhancing prompt">
-              <span className="cpa-spin" aria-hidden="true" />
-            </span>
-          ) : (
           <button
             ref={plusBtn}
             className={`iconbtn${plusOpen ? ' on' : ''}`}
@@ -573,7 +562,6 @@ export default function Composer({
               <path d="M12 5v14M5 12h14" />
             </svg>
           </button>
-          )}
           {cp && (
             <>
               <input
@@ -636,29 +624,6 @@ export default function Composer({
                       })
                     },
                   }),
-                )}
-                {canEnhance && (
-                  <>
-                    <div className="cpa-rule" />
-                    {row('stars', 'Enhance prompt', null, {
-                      disabled: !text.trim(),
-                      onClick: () => {
-                        const typed = text.trim()
-                        if (!typed) return
-                        setPlusOpen(false)
-                        const run = ++enhanceRun.current
-                        setEnhancing(true)
-                        enhance(typed).then(
-                          (better) => {
-                            if (run !== enhanceRun.current) return
-                            setText(better)
-                            focusEnd()
-                          },
-                          () => run === enhanceRun.current && toast.error("Couldn't enhance the prompt"),
-                        ).finally(() => run === enhanceRun.current && setEnhancing(false))
-                      },
-                    })}
-                  </>
                 )}
               </>
             ) : (

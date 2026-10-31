@@ -11,7 +11,6 @@ import {
   toolsOffered,
   uploadName,
 } from './composerAttachments'
-import { enhancedOf } from './composerPlatform'
 
 const MB = 1024 * 1024
 const f = (name: string, size = 10, type = 'application/pdf') => ({ name, size, type })
@@ -78,18 +77,9 @@ describe('sending', () => {
 })
 
 describe('which tools the menu offers', () => {
-  it('offers Deep Research unless the agent turns it off, Create Image only once it turns it on', () => {
+  it('offers Deep Research unless the agent turns it off, and nothing else', () => {
     expect(toolsOffered(undefined)).toEqual([])
-    expect(toolsOffered({ webSearch: true })).toEqual(['deepResearch'])
-    expect(toolsOffered({ deepResearch: false, generateImageTool: true })).toEqual(['createImage'])
-  })
-})
-
-describe('Enhance prompt', () => {
-  it('reads the rewrite off the answer, or nothing when it failed', () => {
-    expect(enhancedOf({ success: true, enhancedMessage: 'Better' })).toBe('Better')
-    expect(enhancedOf({ response: { success: true, enhancedMessage: 'Better' } })).toBe('Better')
-    expect(enhancedOf({ success: false, enhancedMessage: 'x' })).toBeUndefined()
-    expect(enhancedOf({ success: true, enhancedMessage: '  ' })).toBeUndefined()
+    expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['deepResearch'])
+    expect(toolsOffered({ deepResearch: false })).toEqual([])
   })
 })

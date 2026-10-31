@@ -53,5 +53,4 @@
   border: 2px solid var(--line); border-top-color: var(--text-soft);
   animation: cpa-spin .8s linear infinite;
 }
-.cpa-enhancing { display: inline-grid; place-items: center; cursor: default; }
 @keyframes cpa-spin { to { transform: rotate(360deg); } }

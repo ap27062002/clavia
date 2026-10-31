@@ -9,8 +9,8 @@
 // - A FOLDER: every top-level folder picked becomes one `<folder>.zip` of the files in it that
 //   are of an accepted type; the system files are dropped without a word, the others are
 //   named as skipped; a folder left empty or over 50 MB is dropped.
-// - TOOLS: Deep Research and Create Image stay on until taken off, and travel with the
-//   message as `defaultTools`, the enterprise chat's create-case parameter.
+// - TOOLS: Deep Research stays on until taken off, and travels with the message as
+//   `defaultTools`, the enterprise chat's create-case parameter.
 //
 // Pure, so every rule is asserted in ./composerAttachments.test.ts.
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
@@ -164,23 +164,21 @@ export function skippedNote(names: readonly string[]): string | undefined {
 
 // ─── tools ────────────────────────────────────────────────────────────────
 
-export type ComposerTool = 'deepResearch' | 'createImage'
+export type ComposerTool = 'deepResearch'
 
 export const TOOL_LABEL: Record<ComposerTool, { menu: string; pill: string }> = {
   deepResearch: { menu: 'Deep Research', pill: 'Research' },
-  createImage: { menu: 'Create Image', pill: 'Image' },
 }
 
 /**
  * Which tools the menu offers for an agent, by its standard-action records (name → enabled),
- * as toolDefinitions.ts decides: Deep Research stays on unless a record turns it off, Create
- * Image only once a record turns it on.
+ * as toolDefinitions.ts decides: Deep Research stays on unless a record turns it off. Its
+ * other tools (Create Image and the rest) are not wanted here.
  */
 export function toolsOffered(records: Readonly<Record<string, boolean>> | undefined): ComposerTool[] {
   if (!records) return []
   const out: ComposerTool[] = []
   if (records.deepResearch !== false) out.push('deepResearch')
-  if (records.generateImageTool === true) out.push('createImage')
   return out
 }
 
@@ -196,7 +194,7 @@ export function defaultToolsOf(on: ReadonlySet<ComposerTool>) {
     deepResearch: on.has('deepResearch'),
     documentVision: false,
     enableKnowledge: false,
-    generateImageTool: on.has('createImage'),
+    generateImageTool: false,
   }
 }
 
