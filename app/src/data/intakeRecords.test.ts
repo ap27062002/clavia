@@ -27,7 +27,6 @@ import {
   readRequestDetails,
   dueEdit,
   followerId,
-  mayDeleteRequest,
   maySeeRequesterView,
   requestTypeCode,
   requestTypeLabel,
@@ -341,22 +340,6 @@ describe('followerId', () => {
     expect(followerId(index({}))).toBeUndefined()
     expect(followerId(index({ platform_user_id: '' }))).toBeUndefined()
     expect(followerId(index({ platform_user_id: '   ' }))).toBeUndefined()
-  })
-})
-
-describe('mayDeleteRequest', () => {
-  // pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"
-  it('offers Delete to a legal admin', () => {
-    expect(mayDeleteRequest('admin')).toBe(true)
-    expect(mayDeleteRequest(' Admin ')).toBe(true)
-  })
-
-  // The shipped gate admitted a lawyer as well; the PM's answer does not.
-  it('offers it to nobody else, a lawyer included', () => {
-    expect(mayDeleteRequest('lawyer')).toBe(false)
-    expect(mayDeleteRequest('member')).toBe(false)
-    expect(mayDeleteRequest('')).toBe(false)
-    expect(mayDeleteRequest(undefined)).toBe(false)
   })
 })
 

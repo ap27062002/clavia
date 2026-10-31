@@ -26,7 +26,6 @@ import {
   useSoftDeleteRequest,
   useRefresh,
   failureMessage,
-  mayDeleteRequest,
   ENTITY,
   type DueWindow,
   type RequestFilters,
@@ -196,8 +195,9 @@ export default function IntakeListScreen() {
   const deleteGate = useOneAtATime()
   const refresh = useRefresh()
   const [confirmRow, setConfirmRow] = useState<RequestRow | null>(null)
-  // A legal admin only (pm:answers.md:49) — see `mayDeleteRequest`.
-  const mayDelete = mayDeleteRequest(index.current?.role)
+  // Lawyer or admin, Vinay's answer of 2026-10-30. Wider than the still-open
+  // `q.obj-lb-request-delete-who-may`, which recommends admins only — see RequestPage.
+  const mayDelete = index.current?.role === 'admin' || index.current?.role === 'lawyer'
 
   const removeRow = (row: RequestRow) =>
     deleteGate.run(async () => {
