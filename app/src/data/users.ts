@@ -78,7 +78,18 @@ export function userEmailsOf(answer: unknown): Map<string, string> {
   return emails
 }
 
-async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string> }> {
+/** How many ids one lookup asks for: a long list is read a page at a time, so one refused
+ *  or capped page costs only its own names. */
+export const USER_LOOKUP_PAGE = 100
+
+/** The ids, a page of them at a time. */
+export function lookupPages(ids: readonly string[], size = USER_LOOKUP_PAGE): string[][] {
+  const pages: string[][] = []
+  for (let i = 0; i < ids.length; i += size) pages.push(ids.slice(i, i + size))
+  return pages
+}
+
+async function lookUpPage(ids: string[]): Promise<unknown> {
   const response = await fetch(`${API_BASE}/api/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -86,8 +97,21 @@ async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>;
     body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', filter: { field: 'id', op: 'IN', values: ids }, page: { limit: ids.length, offset: 0 } }),
   })
   if (!response.ok) throw new Error('Could not read the names of these users.')
-  const answer = await response.json()
-  return { names: userNamesOf(answer), emails: userEmailsOf(answer) }
+  return response.json()
+}
+
+async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string> }> {
+  const answers = await Promise.allSettled(lookupPages(ids).map(lookUpPage))
+  const read = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
+  // every page refused: say so; a page or two refused costs only their names
+  if (!read.length) throw new Error('Could not read the names of these users.')
+  const names = new Map<string, string>()
+  const emails = new Map<string, string>()
+  for (const answer of read) {
+    for (const [id, name] of userNamesOf(answer)) names.set(id, name)
+    for (const [id, email] of userEmailsOf(answer)) emails.set(id, email)
+  }
+  return { names, emails }
 }
 
 const NO_ONE = new Map<string, string>()

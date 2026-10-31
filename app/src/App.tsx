@@ -20,6 +20,7 @@ import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
 import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
 import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
+import { appBase } from '@/lib/appBase'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import WordPane from '@/word/WordPane'
@@ -49,8 +50,7 @@ const AskAboutRequest = lazy(() => import('@/clavia/assistant/AskAboutRequest'))
 // fake Word go away with it.
 const WordDevPage = import.meta.env.DEV ? lazy(() => import('@/word/dev/WordDevPage')) : null
 
-const APP_BASE = import.meta.env.BASE_URL
-const basename = (APP_BASE.startsWith('/') ? APP_BASE.replace(/\/+$/, '') : '') || undefined
+const basename = appBase() || undefined
 
 // I18nProvider wraps the router, not main.tsx: main.tsx is engine-owned. It stays mounted
 // whether or not this app is translated, because it owns <html lang/dir> (what makes the

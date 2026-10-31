@@ -4,35 +4,37 @@
 // holding Clone), and the published version under it, read-only for everyone who may see
 // it, its owner too (the details page's redirect of a user with EDIT into the chat is
 // switched off there, `disabled: true`). A link nobody holds is broken; one this person may
-// not see says so.
+// not see says so (`linkPageState`).
 import { useEffect } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
-import { canSee, usePlaybookByUniqueName, useSignedInUser } from '@/data'
+import { linkPageState, usePlaybookByUniqueName, useSignedInUser } from '@/data'
 
 export default function PlaybookDetailsPage() {
   const { name } = useParams()
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const open = useArtifactStore((s) => s.open)
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const me = useSignedInUser()
   const { playbook: row, loading } = usePlaybookByUniqueName(name)
-  const ready = !loading && !me.loading
-  // a playbook that is not published has no link page, the owner's own draft included
-  const shown = ready && !!row && row.status === 'live' && canSee(row, me.userId)
-  const key = row?.playbook_key
+  const state = linkPageState({ ready: !loading && !me.loading, row, me: me.userId })
+  const key = state === 'shown' ? row?.playbook_key : undefined
   useEffect(() => {
-    if (shown && key) openArtifact(playbookArtifact(key), { route: pathname, full: true, published: true, page: true })
-  }, [shown, key, pathname, openArtifact])
+    if (key) openArtifact(playbookArtifact(key), { route: pathname, full: true, published: true, page: true })
+  }, [key, pathname, openArtifact])
 
-  let body
-  if (!ready) body = <div className="pbv-gone">Opening the playbook…</div>
-  else if (!row || row.status !== 'live') body = <ArtifactBlocked kind="broken" onBack={() => navigate('/playbooks')} />
-  else if (!canSee(row, me.userId)) body = <ArtifactBlocked kind="access" onBack={() => navigate('/playbooks')} />
-  else body = open?.page && open.route === pathname ? <ArtifactViewer artifact={open.artifact} /> : null
-  return <div className="cv-app pb-page">{body}</div>
+  return (
+    <div className="cv-app pb-page">
+      {state === 'loading' ? (
+        <div className="pbv-gone">Opening the playbook…</div>
+      ) : state !== 'shown' ? (
+        <ArtifactBlocked kind={state} />
+      ) : open?.page && open.route === pathname ? (
+        <ArtifactViewer artifact={open.artifact} />
+      ) : null}
+    </div>
+  )
 }

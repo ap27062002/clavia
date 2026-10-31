@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   NOTHING_TO_PUBLISH,
-  appBase,
   audienceChanged,
   audienceOf,
   canEdit,
@@ -10,6 +9,8 @@ import {
   defaultLinkName,
   detailsPath,
   detailsUrl,
+  linkPageState,
+  rowOpensAt,
   isOwner,
   linkCandidate,
   linkStatusOf,
@@ -20,6 +21,7 @@ import {
   sharingOf,
 } from './playbookAccess'
 import { usersOf } from './users'
+import { appBase } from '@/lib/appBase'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 
 const ME = '116306'
@@ -184,5 +186,36 @@ describe('the link keeps the path the app is mounted under', () => {
     vi.stubGlobal('location', { origin: 'https://clavia.example' })
     expect(detailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
     vi.unstubAllGlobals()
+  })
+})
+
+describe("a playbook's link page", () => {
+  const live = { ownerUserId: 'o', status: 'live' as const, audience: 'restricted' as const, shared_with: ['v'] }
+  it('waits while the playbook or the person is still being read', () => {
+    expect(linkPageState({ ready: false, row: live, me: 'v' })).toBe('loading')
+  })
+  it('is broken when no playbook holds the name, or the one that does is not published (the owner included)', () => {
+    expect(linkPageState({ ready: true, row: undefined, me: 'v' })).toBe('broken')
+    expect(linkPageState({ ready: true, row: { ...live, status: 'draft' }, me: 'o' })).toBe('broken')
+  })
+  it('says so to someone it is not shared with', () => {
+    expect(linkPageState({ ready: true, row: live, me: 'x' })).toBe('access')
+  })
+  it('shows the playbook to its owner and to the people it is shared with', () => {
+    expect(linkPageState({ ready: true, row: live, me: 'o' })).toBe('shown')
+    expect(linkPageState({ ready: true, row: live, me: 'v' })).toBe('shown')
+  })
+})
+
+describe('where a Playbooks row opens', () => {
+  const row = { playbook_key: 'pb-1', ownerUserId: 'o', status: 'live' as const, audience: 'workspace' as const, unique_name: 'nda-abc123' }
+  it("opens the owner's own in its chat", () => {
+    expect(rowOpensAt(row, 'o')).toEqual({ path: '/playbooks/pb-1', edit: true })
+  })
+  it("opens anyone else's published one on its link page", () => {
+    expect(rowOpensAt(row, 'v')).toEqual({ path: '/playbooks/nda-abc123/details', edit: false })
+  })
+  it('opens one with no link yet on its own page', () => {
+    expect(rowOpensAt({ ...row, unique_name: undefined }, 'v')).toEqual({ path: '/playbooks/pb-1', edit: false })
   })
 })

@@ -3,7 +3,7 @@
 // `objects`, a builder account under `inaccessibleObjects`.
 import { describe, expect, it } from 'vitest'
 
-import { UNKNOWN_USER, userEmailsOf, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
+import { UNKNOWN_USER, lookupPages, userEmailsOf, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
 
 describe('userIdsToLookUp', () => {
   it('asks for each real id once, in a stable order', () => {
@@ -70,5 +70,13 @@ describe('userEmailsOf', () => {
     const answer = { response: { objects: { a: { name: 'sam', contactDetails: { email: ' s@x.io ' } }, b: { name: 'kim' } } } }
     expect([...userEmailsOf(answer)]).toEqual([['a', 's@x.io']])
     expect(userEmailsOf(undefined).size).toBe(0)
+  })
+})
+
+describe('lookupPages', () => {
+  it('asks for a long list of ids a page at a time', () => {
+    const ids = Array.from({ length: 205 }, (_, i) => String(i))
+    expect(lookupPages(ids).map((p) => p.length)).toEqual([100, 100, 5])
+    expect(lookupPages([])).toEqual([])
   })
 })

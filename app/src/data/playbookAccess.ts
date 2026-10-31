@@ -12,6 +12,7 @@
 // stopped. Making the platform enforce it is a change to the app's role, which is a
 // permissions decision left to a person (see the decision page on playbook sharing).
 
+import { appBase } from '@/lib/appBase'
 import type { PlaybookRow } from './playbooks'
 
 export type Audience = 'workspace' | 'restricted'
@@ -194,15 +195,36 @@ export function publishedWords(audience: Audience, people: number): string {
 export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURIComponent(uniqueName)}/details`
 
 /**
- * Where the app is mounted, in front of every path it routes: '' at its own domain, else
- * the path the platform hosts it under ('/c/<appId>'). The same value App.tsx gives the
- * router as its basename. A link that leaves it out lands outside the app.
+ * What a playbook's link page shows: still reading; broken (no playbook holds the name, or
+ * the one that does is not published — the owner's own draft included); no access; or the
+ * playbook.
  */
-export function appBase(base: string = import.meta.env.BASE_URL): string {
-  return base.startsWith('/') ? base.replace(/\/+$/, '') : ''
+export function linkPageState(args: {
+  ready: boolean
+  row: Access | undefined
+  me: string | undefined
+}): 'loading' | 'broken' | 'access' | 'shown' {
+  if (!args.ready) return 'loading'
+  if (!args.row || args.row.status !== 'live') return 'broken'
+  return canSee(args.row, args.me) ? 'shown' : 'access'
 }
 
-/** A path inside the app, as a whole link: the origin, the app's mount path, the path. */
+/**
+ * Where a row of the Playbooks list opens, as the enterprise chat's (ArtifactsManager): the
+ * owner's own playbook in its chat (its page, then Edit with chat), and anyone else's
+ * published one on its link page.
+ */
+export function rowOpensAt(
+  row: Access & Pick<PlaybookRow, 'playbook_key' | 'status' | 'unique_name'>,
+  me: string | undefined,
+): { path: string; edit: boolean } {
+  if (canEdit(row, me)) return { path: `/playbooks/${row.playbook_key}`, edit: true }
+  if (row.status === 'live' && row.unique_name) return { path: detailsPath(row.unique_name), edit: false }
+  return { path: `/playbooks/${row.playbook_key}`, edit: false }
+}
+
+/** A path inside the app, as a whole link: the origin, the app's mount path (the router's
+ *  basename, `@/lib/appBase`), the path. A link that leaves the mount path out lands outside the app. */
 export const appUrl = (path: string) => `${location.origin}${appBase()}${path}`
 
 /**
