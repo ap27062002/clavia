@@ -20,7 +20,7 @@ Made by `build.py`. Do not edit by hand.
 | chat-thread.ask | domain | feat.chat-ask, feat.chat-flows | screen.bot-turn.suggestion, screen.composer.enter, screen.composer.send, screen.request-artifact.submit | screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit | none | none | part-1-chat/chat-thread/ask.md |
 | chat-thread.playbook-thread | create | feat.chat-flows | screen.canvas.edit-with-chat | screen.canvas.edit-with-chat | none | none | part-1-chat/chat-thread/playbook-thread.md |
 | chat-thread.remove | delete | feat.chat-threads | screen.title.delete | screen.title.delete | none | none | part-1-chat/chat-thread/remove.md |
-| chat-thread.rename | update | feat.chat-threads | screen.thread-rename.commit, screen.title.rename | screen.thread-rename.commit | none | none | part-1-chat/chat-thread/rename.md |
+| chat-thread.rename | update | feat.chat-threads | screen.rename-chat.enter, screen.rename-chat.update, screen.title.rename | screen.rename-chat.update, screen.rename-chat.enter | none | none | part-1-chat/chat-thread/rename.md |
 | chat-thread.request-thread | create | none | none | screen.intake-list.new-with-ai | none | none | part-1-chat/chat-thread/request-thread.md |
 | chat-thread.seed | create | none | screen.project-page.chat, screen.template-page.create-draft | screen.project-page.chat, screen.template-page.create-draft | none | none | part-1-chat/chat-thread/seed.md |
 | chat-thread.start | create | feat.chat-ask, feat.chat-flows | screen.home-screen.send, screen.vault-file.ask-clavia, screen.vault-page.ask-clavia | screen.vault-page.ask-clavia, screen.vault-file.ask-clavia | none | none | part-1-chat/chat-thread/start.md |

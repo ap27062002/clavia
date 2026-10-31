@@ -1,0 +1,27 @@
+{
+  "id": "6ae5d9499bb47a32e2e92166",
+  "name": "Contributor",
+  "applicationId": "app-7d0745e1e831",
+  "entityTypeEnablement": "ALL",
+  "connectorsEnablement": "ALL",
+  "entityPermissions": {
+    "service_hub_case": [
+      "CREATE",
+      "EDIT",
+      "VIEW",
+      "COMMENT"
+    ],
+    "ai_routine": [
+      "EXECUTE",
+      "VIEW"
+    ],
+    "e_space": [
+      "VIEW"
+    ],
+    "e_routine_run": [
+      "CREATE",
+      "EDIT",
+      "VIEW"
+    ]
+  }
+}

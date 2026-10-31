@@ -2,18 +2,18 @@
 // navItem) + styles.css (the rail): a dark rail that collapses to 56px without
 // moving its icons, the primary nav, History, and the signed-in person at the
 // foot. The DOM and class names follow the reference so clavia.css applies.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { NavIcon, type NavIconName } from '@/clavia/icons'
+import { MoreDots, NavIcon, type NavIconName } from '@/clavia/icons'
 import { Face } from '@/clavia/shared/Face'
-import { useChatStore } from '@/clavia/chat/chatStore'
 import { useMemberIndex, useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
+import { useChatStore } from '@/clavia/chat/chatStore'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import { pbThreadId } from '@/clavia/playbooks/playbookChat'
-import { useAgentConversations, type RailConversation } from '@/data/chatCase'
+import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
+import { useChatRowMenu } from '@/clavia/history/chatRowActions'
 
 interface NavItem {
   to: string
@@ -35,64 +35,68 @@ const NAV: NavItem[] = [
   { to: '/projects', label: 'Projects', icon: 'projects' },
 ]
 
-/** When a conversation last moved, as the rail's other rows say it: a time today, a date before. */
-const railWhen = (at: number | undefined) => {
-  if (!at) return ''
-  const d = new Date(at)
-  return d.toDateString() === new Date().toDateString()
-    ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-}
-
-/** A conversation with the agent: it opens on its playbook's chat, on this conversation. */
-function ConversationRow({ c, here }: { c: RailConversation; here: boolean }) {
+/**
+ * One conversation, as the enterprise chat's sidebar row draws it (ChatRow): its name and, on
+ * hover, the ⋯ for its menu. That row shows a status dot where this one is blank: the case
+ * list carries no unread or running state to draw it from.
+ */
+function ConversationRow({ c, here, menuOpen, onMenu }: { c: RailConversation; here: boolean; menuOpen: boolean; onMenu: (anchor: HTMLElement) => void }) {
   const navigate = useNavigate()
   return (
-    <button
-      className="rail-item"
-      type="button"
-      aria-current={String(here) as 'true' | 'false'}
-      title={c.title}
-      onClick={() => navigate(`/chat/${pbThreadId(c.playbookKey)}?case=${c.caseId}`)}
-    >
-      <span className="rail-item-label">{c.title}</span>
-      <span className="rail-item-meta">{railWhen(c.at)}</span>
-    </button>
+    <div className="rail-row" data-menu={menuOpen || undefined}>
+      <button className="rail-item" type="button" aria-current={String(here) as 'true' | 'false'} title={c.title} onClick={() => navigate(c.to)}>
+        <span className="rail-item-label">{c.title}</span>
+      </button>
+      <button
+        className="icon-btn icon-btn-sm rail-row-more"
+        type="button"
+        aria-label={`More options for ${c.title}`}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        onClick={(e) => onMenu(e.currentTarget)}
+      >
+        <MoreDots />
+      </button>
+    </div>
   )
-}
-
-// History starts folded, as in the prototype, and then stays the way the person left it.
-// Without this it folded again on every load and their conversations looked gone.
-const HISTORY_OPEN_KEY = 'clavia.rail.historyOpen'
-const readHistoryOpen = () => {
-  try {
-    return localStorage.getItem(HISTORY_OPEN_KEY) === 'true'
-  } catch {
-    return false
-  }
 }
 
 const isCurrent = (to: string, path: string) => (to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`))
 
 export default function Shell() {
   const [collapsed, setCollapsed] = useState(false)
-  const [historyOpen, setHistoryOpenState] = useState(readHistoryOpen)
-  const setHistoryOpen = (next: (open: boolean) => boolean) =>
-    setHistoryOpenState((open) => {
-      const value = next(open)
-      try {
-        localStorage.setItem(HISTORY_OPEN_KEY, String(value))
-      } catch {
-        // storage may be off; the fold still works for this visit
-      }
-      return value
-    })
+  // History opens expanded on every load and is not remembered, as the enterprise chat's
+  // sections are (CollapsibleSection: "UI-only and not saved: every section opens expanded")
+  const [historyOpen, setHistoryOpen] = useState(true)
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
-  const threads = useChatStore((s) => s.threads)
-  // the person's real conversations with the agent, pinned ones in a section of their own
+  // the person's conversations with the agent, pinned ones in a section of their own
   const conversations = useAgentConversations()
-  const openCase = new URLSearchParams(search).get('case')
+  // conversations kept only in this browser (/chat/:threadId), listed after the agent's
+  const threads = useChatStore((s) => s.threads)
+  // the conversation on screen: a playbook's chat names it in `?case=`, the home chat in its path
+  const homeChat = caseChatPath('')
+  const openCase = new URLSearchParams(search).get('case') ?? (pathname.startsWith(homeChat) ? pathname.slice(homeChat.length) : null)
+  const rowMenu = useChatRowMenu({ withPin: true, onGone: (caseId) => caseId === openCase && navigate('/') })
+  // A conversation opened that the lists do not have yet is one just started: read them again
+  // so it is listed, at the top. Once per conversation, so a read that still lacks it stops.
+  const reread = useRereadCaseLists()
+  const rereadFor = useRef<string | null>(null)
+  const listed = !!openCase && [...conversations.pinned, ...conversations.recent].some((c) => c.caseId === openCase)
+  useEffect(() => {
+    if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return
+    rereadFor.current = openCase
+    void reread()
+  }, [openCase, listed, conversations.loading, reread])
+  const row = (c: RailConversation) => (
+    <ConversationRow
+      key={c.caseId}
+      c={c}
+      here={openCase === c.caseId}
+      menuOpen={rowMenu.openFor === c.caseId}
+      onMenu={(anchor) => rowMenu.toggle(c, anchor)}
+    />
+  )
   const artifact = useArtifactStore((s) => s.open)
   const expanded = useArtifactStore((s) => s.expanded)
   const artifactW = useArtifactStore((s) => s.width)
@@ -152,36 +156,40 @@ export default function Shell() {
                 <span>Pinned</span>
               </header>
               <div className="rail-group">
-                {conversations.pinned.map((c) => (
-                  <ConversationRow key={c.caseId} c={c} here={openCase === c.caseId} />
-                ))}
+                {conversations.pinned.map(row)}
               </div>
             </section>
           )}
 
           <section className="rail-section rail-section-history">
+            {/* the whole header row folds and unfolds the list, its empty space included, as
+                the enterprise chat's CollapsibleSection does: the title is a button that fills
+                the row, the chevron a second mouse target, See All its own button */}
             <header className="rail-section-head">
               <button className="sec-toggle" type="button" aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}>
                 History
               </button>
               <span className="rail-section-tools">
-                <button className="link-btn" type="button">
+                <button className="link-btn" type="button" onClick={() => navigate('/history')}>
                   See All
                 </button>
+                {/* a mouse target only: the title button is the one keyboard and screen readers use */}
                 <button
                   className="icon-btn icon-btn-sm chev"
                   type="button"
+                  aria-hidden="true"
+                  tabIndex={-1}
                   aria-expanded={historyOpen}
-                  aria-label={historyOpen ? 'Collapse history' : 'Expand history'}
                   onClick={() => setHistoryOpen((o) => !o)}
                 />
               </span>
             </header>
-            {/* conversations, newest first; the one open is marked like a nav item */}
-            <div className="rail-group rail-fold" data-folded={!historyOpen}>
-              {conversations.recent.map((c) => (
-                <ConversationRow key={c.caseId} c={c} here={openCase === c.caseId} />
-              ))}
+            {/* one list, newest last message first; the one open is marked like a nav item */}
+            <div className="rail-group rail-fold" data-folded={!historyOpen} inert={!historyOpen}>
+              {!conversations.loading && !conversations.failed && conversations.recent.length === 0 && threads.length === 0 && (
+                <p className="rail-empty">Your chats will appear here</p>
+              )}
+              {!conversations.loading && conversations.recent.map(row)}
               {threads.map((t) => (
                 <button
                   key={t.id}
@@ -191,9 +199,14 @@ export default function Shell() {
                   onClick={() => navigate(`/chat/${t.id}`)}
                 >
                   <span className="rail-item-label">{t.title}</span>
-                  <span className="rail-item-meta">{t.meta}</span>
                 </button>
               ))}
+              {/* the rail shows the newest 20; the History page has the rest */}
+              {!conversations.loading && conversations.hasMore && (
+                <button className="rail-item rail-item-all" type="button" onClick={() => navigate('/history')}>
+                  <span className="rail-item-label">View all</span>
+                </button>
+              )}
             </div>
           </section>
         </div>
@@ -217,6 +230,7 @@ export default function Shell() {
           </span>
         </button>
       </nav>
+      {rowMenu.ui}
 
       <main
         className="main"

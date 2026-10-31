@@ -1,0 +1,22 @@
+{
+  "id": "6ae5d94a9bb47a32e2e92167",
+  "name": "Commenter",
+  "applicationId": "app-7d0745e1e831",
+  "entityTypeEnablement": "ALL",
+  "connectorsEnablement": "ALL",
+  "entityPermissions": {
+    "service_hub_case": [
+      "VIEW",
+      "COMMENT"
+    ],
+    "ai_routine": [
+      "VIEW"
+    ],
+    "e_space": [
+      "VIEW"
+    ],
+    "e_routine_run": [
+      "VIEW"
+    ]
+  }
+}

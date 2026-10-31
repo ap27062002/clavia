@@ -6,6 +6,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, typ
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
+import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { costBand, costOf, threadCost, usd } from '@/clavia/chat/cost'
 import Composer from '@/clavia/chat/Composer'
 import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
@@ -273,85 +274,59 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
   const rename = useChatStore((s) => s.rename)
   const remove = useChatStore((s) => s.remove)
   const navigate = useNavigate()
-  const [editing, setEditing] = useState(false)
+  const [renaming, setRenaming] = useState(false)
   // a conversation the agent answers is named by its case, and renamed there
   const title = chatCase?.title ?? thread.title
-  const [draft, setDraft] = useState(title)
-  // Enter or Escape closes the box, and the blur that follows must not act a second time
-  const closed = useRef(false)
-
-  if (editing) {
-    const commit = (save: boolean) => {
-      if (closed.current) return
-      closed.current = true
-      const name = draft.trim()
-      if (save && name && name !== title) {
-        if (chatCase) chatCase.rename(name)
-        else rename(thread.id, name)
-      }
-      setEditing(false)
-    }
-    return (
-      <input
-        className="thread-rename"
-        type="text"
-        aria-label="Conversation name"
-        autoFocus
-        value={draft}
-        onFocus={(e) => e.currentTarget.select()}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') commit(true)
-          if (e.key === 'Escape') commit(false)
-        }}
-        onBlur={() => commit(true)}
-      />
-    )
-  }
 
   return (
-    <button
-      className="thread-title"
-      type="button"
-      aria-haspopup="menu"
-      onClick={(e) => {
-        e.stopPropagation()
-        openMenu(e.currentTarget, [
-          chatCase
-            ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
-            : // a chat with no messages is not saved anywhere yet: there is nothing to pin
-              { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
-          { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
-          {
-            label: 'Rename',
-            icon: 'rename',
-            keyHint: 'R',
-            run: () => {
-              setDraft(title)
-              closed.current = false
-              setEditing(true)
+    <>
+      <button
+        className="thread-title"
+        type="button"
+        aria-haspopup="menu"
+        onClick={(e) => {
+          e.stopPropagation()
+          openMenu(e.currentTarget, [
+            chatCase
+              ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
+              : // a chat with no messages is not saved anywhere yet: there is nothing to pin
+                { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
+            { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
+            {
+              label: 'Rename',
+              icon: 'rename',
+              keyHint: 'R',
+              run: () => setRenaming(true),
             },
-          },
-          { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
-          { rule: true },
-          {
-            label: 'Delete',
-            icon: 'trash',
-            keyHint: 'D',
-            danger: true,
-            run: () => {
-              if (chatCase) return chatCase.askDelete()
-              remove(thread.id)
-              navigate('/')
-              toast('Conversation deleted.')
+            { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
+            { rule: true },
+            {
+              label: 'Delete',
+              icon: 'trash',
+              keyHint: 'D',
+              danger: true,
+              run: () => {
+                if (chatCase) return chatCase.askDelete()
+                remove(thread.id)
+                navigate('/')
+                toast('Conversation deleted.')
+              },
             },
-          },
-        ])
-      }}
-    >
-      <span className="thread-title-text">{title}</span>
-      <span className="caret" aria-hidden="true" />
-    </button>
+          ])
+        }}
+      >
+        <span className="thread-title-text">{title}</span>
+        <span className="caret" aria-hidden="true" />
+      </button>
+      {renaming && (
+        <RenameChatDialog
+          name={title}
+          onClose={() => setRenaming(false)}
+          // the one Rename Chat dialog; a chat of this store is renamed at once
+          onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}
+        />
+      )}
+    </>
   )
 }
 
@@ -529,7 +504,8 @@ export function ThreadView({
           </button>
         </div>
         <div className="thread-share">
-          <ShareButton key={thread.id} threadId={thread.id} name={thread.title} />
+          {/* a chat is shared once it is a platform case; before that there is nothing to grant */}
+          {chatCase ? <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} /> : null}
         </div>
         <div className="thread-actions">
           <div className="thread-arts">

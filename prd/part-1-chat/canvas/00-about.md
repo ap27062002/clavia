@@ -133,7 +133,7 @@ examples: [canvas.x.one-at-a-time]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts:42 "open: null"
-  - fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }"
+  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
   - fe:clavia/artifact/ArtifactViewer.tsx:10 "const key = getArtifactRemountKey(artifact)"
 ```
 
@@ -152,7 +152,7 @@ questions: []
 examples: [canvas.x.the-frame-never-checks-what-it-points-at]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }"
+  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:553 "This playbook no longer exists."
   - fe:clavia/intake/RequestArtifact.tsx:44 "This request draft is gone."
 ```
@@ -630,7 +630,7 @@ proof: none
 | archive | n/a: a canvas has no archive and no archived state; it is open or it is not | fe:clavia/artifact/artifactStore.ts:42 "open: null" |
 | restore | n/a: nothing to restore. Nothing records that a canvas was open, so a closed one cannot be put back — see canvas.r.nothing-stores-it | fe:clavia/artifact/artifactStore.ts:41 "create<ArtifactStore>((set) => ({" |
 | move | n/a: a canvas cannot move to another page. It is tied to one address, and a move to another address closes it instead | fe:clavia/artifact/ArtifactPanel.tsx:19 "pathname !== o.route" |
-| copy | n/a: a canvas is never copied; there is only ever one, and opening a second thing replaces the first | fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }" |
+| copy | n/a: a canvas is never copied; there is only ever one, and opening a second thing replaces the first | fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published" |
 | merge | n/a: canvases are never merged; nothing anywhere folds two into one | fe:clavia/artifact/artifactStore.ts:42 "open: null" |
 | open a playbook | canvas.open-playbook | fe:clavia/artifact/getArtifactState.ts:6 "export const playbookArtifact = (playbookKey: string)" |
 | open a request | canvas.open-request | fe:clavia/artifact/getArtifactState.ts:8 "export const requestDraftArtifact = (draftId: string)" |

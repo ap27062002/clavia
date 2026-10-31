@@ -12,13 +12,16 @@ import { useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 
 export interface CaseControls {
+  /** the platform case itself: what Share grants access to */
+  caseId: string
   /** the conversation's own name, once the case has been read */
   title?: string
   /** what the conversation has cost so far, as the platform counts it */
   cost?: number
   pinned: boolean
   togglePin: () => void
-  rename: (name: string) => void
+  /** resolves once the name is written, or the failure has been said */
+  rename: (name: string) => Promise<unknown>
   archive: () => void
   /** asks first: a deleted conversation does not come back */
   askDelete: () => void
@@ -65,6 +68,7 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
     }).catch(() => {})
 
   return {
+    caseId,
     title: record?.subject,
     cost: record?.cost,
     pinned,
@@ -76,7 +80,7 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
         pinned ? 'This chat could not be unpinned.' : 'This chat could not be pinned.',
       ).finally(() => setPinnedNow(undefined))
     },
-    rename: (name) => void act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),
+    rename: (name) => act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),
     archive: () =>
       void act(
         async () => {

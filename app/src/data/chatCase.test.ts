@@ -7,7 +7,12 @@ import {
   callAutomation,
   caseRecordOf,
   caseListParameters,
+  caseRoute,
   casesOf,
+  hasMoreOf,
+  historyListParameters,
+  railRowsOf,
+  unmark,
   deleteParameters,
   pinParameters,
   playbookKeysOf,
@@ -60,13 +65,14 @@ describe('caseListParameters', () => {
     })
   })
 
-  it('leaves pinned and archived conversations out of the rest', () => {
+  it('leaves pinned and archived conversations out of the rest, newest last message first', () => {
     expect(caseListParameters({ pinned: false })).toEqual({
       copilotType: 'AI_AGENT',
       page: { offset: 0, limit: 20 },
       isArchived: false,
       isBookmarked: false,
       aiAgentId: 'clavia_agent',
+      SortBy: { field: 'properties_lastFanMessageTime', order: 'DESC' },
       excludePinSpace: true,
       excludePinAgent: true,
     })
@@ -109,5 +115,94 @@ describe('playbookKeysOf', () => {
       ],
     }
     expect(playbookKeysOf(found)).toEqual({ e_1: 'playbook-abc', e_4: 'new' })
+  })
+})
+
+describe('historyListParameters', () => {
+  const base = { copilotType: 'AI_AGENT', isArchived: false, aiAgentId: 'clavia_agent' }
+
+  it('reads Recents 30 at a time, newest last message first by default', () => {
+    expect(historyListParameters({ pinned: false, sort: 'recent' })).toEqual({
+      ...base,
+      page: { offset: 0, limit: 30 },
+      isBookmarked: false,
+      SortBy: { field: 'properties_lastFanMessageTime', order: 'DESC' },
+    })
+  })
+
+  it('reads the next page from where the last one ended', () => {
+    expect(historyListParameters({ pinned: false, sort: 'recent', offset: 30 }).page).toEqual({ offset: 30, limit: 30 })
+  })
+
+  it('reads the pinned list in one page', () => {
+    expect(historyListParameters({ pinned: true, sort: 'recent', offset: 30 })).toEqual({
+      ...base,
+      page: { offset: 0, limit: 2000 },
+      isBookmarked: true,
+      SortBy: { field: 'properties_lastFanMessageTime', order: 'DESC' },
+    })
+  })
+
+  it.each([
+    ['recent', { field: 'properties_lastFanMessageTime', order: 'DESC' }],
+    ['oldest', { field: 'properties_lastFanMessageTime', order: 'ASC' }],
+    ['az', { field: 'properties_subject', order: 'ASC' }],
+    ['za', { field: 'properties_subject', order: 'DESC' }],
+  ] as const)('sends the %s sort as %o', (sort, sortBy) => {
+    expect(historyListParameters({ pinned: false, sort }).SortBy).toEqual(sortBy)
+    expect(historyListParameters({ pinned: true, sort }).SortBy).toEqual(sortBy)
+  })
+
+  it('sends what was typed as searchQuery, trimmed, and nothing for an empty box', () => {
+    expect(historyListParameters({ pinned: false, sort: 'recent', search: '  NDA ' })).toMatchObject({ searchQuery: 'NDA' })
+    expect(historyListParameters({ pinned: false, sort: 'recent', search: '   ' })).not.toHaveProperty('searchQuery')
+    expect(historyListParameters({ pinned: false, sort: 'recent' })).not.toHaveProperty('searchQuery')
+  })
+})
+
+describe('hasMoreOf', () => {
+  it('is true only when the list says it has more', () => {
+    expect(hasMoreOf({ response: { hasMore: true } })).toBe(true)
+    expect(hasMoreOf({ response: { hasMore: false } })).toBe(false)
+    expect(hasMoreOf(undefined)).toBe(false)
+  })
+})
+
+describe('caseRoute', () => {
+  it('opens a playbook conversation beside its playbook, and any other in the home chat', () => {
+    expect(caseRoute('e_1', 'playbook-abc')).toBe('/chat/pb-ses-playbook-abc?case=e_1')
+    expect(caseRoute('e_2', 'new')).toBe('/chat/pb-ses-new?case=e_2')
+    expect(caseRoute('e_3', undefined)).toBe('/chat/c/e_3')
+  })
+})
+
+describe('railRowsOf', () => {
+  it('keeps every conversation, in the order the list sent, with a playbook or not', () => {
+    const cases = [
+      { caseId: 'e_new', summary: 'Newest', modifiedTime: 300, createdTime: 100 },
+      { caseId: 'e_pb', summary: 'About a playbook', modifiedTime: 200 },
+      { caseId: 'e_old', createdTime: 50 },
+    ]
+    expect(railRowsOf(cases, { e_pb: 'playbook-abc' }, false)).toEqual([
+      { caseId: 'e_new', title: 'Newest', to: '/chat/c/e_new', pinned: false, at: 300 },
+      { caseId: 'e_pb', title: 'About a playbook', to: '/chat/pb-ses-playbook-abc?case=e_pb', pinned: false, at: 200 },
+      { caseId: 'e_old', title: 'Untitled', to: '/chat/c/e_old', pinned: false, at: 50 },
+    ])
+  })
+
+  it('names a row by its summary only, never its first message, and drops search marks', () => {
+    expect(railRowsOf([{ caseId: 'e_1', content: 'first message' }], {}, true)[0]).toMatchObject({ title: 'Untitled', pinned: true })
+    expect(railRowsOf([{ caseId: 'e_1', summary: 'Mutual **NDA** review' }], {}, false)[0]!.title).toBe('Mutual NDA review')
+  })
+
+  it('dates a row by its last message when the list carries one', () => {
+    expect(railRowsOf([{ caseId: 'e_1', lastFanMessageTime: 900, modifiedTime: 500 }], {}, false)[0]!.at).toBe(900)
+  })
+})
+
+describe('unmark', () => {
+  it('drops the marks a search puts around matched words', () => {
+    expect(unmark('create **nda** payload')).toBe('create nda payload')
+    expect(unmark(undefined)).toBeUndefined()
   })
 })

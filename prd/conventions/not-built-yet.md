@@ -33,7 +33,8 @@ different ways:
    because the feedback is a false confirmation rather than an admission.
 3. **A control with no handler at all.** The control is pressed and nothing happens: no message, no
    change, no page. The person cannot tell a broken build from a thing that was never wired, and
-   will press it again. This is the worst of the three, and there is exactly one of it in the chat.
+   will press it again. This is the worst of the three. There was exactly one of it in the chat,
+   See All, until 2026-10-31, when it was bound to the History page; there is none now.
 
 4. **An element reserved for something unbuilt**, which is **not** a control at all: it draws
    nothing and takes no press. It gets no control row, because a row on a screens index is a promise
@@ -121,10 +122,9 @@ sources:
   - fe:clavia/chat/Composer.tsx:524 "setModel(m.id)"
   - fe:clavia/chat/Composer.tsx:242 "const submit = () => {"
   - fe:clavia/chat/Composer.tsx:338 "onClick={() => setApps((xs) => xs.map"
-  - fe:clavia/chat/ShareChat.tsx:524 "Sharing is not live yet: these choices stay in this browser and give nobody access."
 ```
 
-Three controls of the master chat are this shape. The first two confirm a choice in words that make a
+Two controls of the master chat are this shape. The first two confirm a choice in words that make a
 claim about the workspace rather than about the box. **Both went to the developers on 2026-10-29**, so this
 rule is the record of what they do and not of what they should do: whether the model picker stays,
 carries the choice onto the record, or comes out is theirs
@@ -147,18 +147,9 @@ knowingly.
   (chat-thread.ask.r.the-apps-menu-connects-nothing). **Connected is a claim about the workspace**,
   and it is being made by five pieces of state that live for as long as one box is on screen. What a
   tick should mean is q.chat-apps-toggles-connect-nothing.
-- **screen.thread-screen.share.** Since 2026-10-31 Share opens a share dialog: people with access and
-  their roles, general access, a note to the people added, and the link. The button then wears the
-  answer, a lock, a building or a globe, with `Shared · <who>` as its tooltip
-  (fe:clavia/chat/ShareChat.tsx:548 "title={saved?.published ? `Shared · ${scopeSummary(saved)}` : 'Only the people here can view this chat'}").
-  Nothing outside the dialog reads any of it: the choices are kept in this browser for as long as the
-  page is open and grant nobody access. Unlike the other two, **the dialog says so in its own words**,
-  under its choices (fe:clavia/chat/ShareChat.tsx:524 "Sharing is not live yet: these choices stay in this browser and give nobody access."),
-  and adding a person says nobody was sent anything
-  (fe:clavia/chat/ShareChat.tsx:395 "Added here. Sharing is not live yet, so nobody was sent anything."). So it
-  is this shape with the admission of the first shape attached. What it must become is
-  chat-thread.r.only-the-starter-may-read-it: sharing is the grant the starter makes, and it is still
-  not built.
+Share was the third control of this shape until 2026-10-31, when it became real: it now writes
+grants through the platform (fe:data/chatShare.ts:244 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"),
+so it has left this list. What is still missing from it is on chat-thread.r.only-the-starter-may-read-it.
 
 #### conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three · A control with nothing bound to it tells a person nothing at all
 **When** a person presses a control that has no handler bound to it, **the system shall** be understood to have left them unable to tell a control that is not built from one that is broken — so the book shall never write such a control as working, shall say on its row that nothing is bound to it, and shall carry a question naming what it should do.
@@ -175,21 +166,20 @@ questions: [q.chat-see-all-has-no-screen]
 examples: [conv.not-built-yet.x.a-control-with-no-handler-is-the-worst-of-the-three]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:164 "<button className="
-  - fe:clavia/Shell.tsx:165 "See All"
+  - fe:clavia/Shell.tsx:173 "<button className="
+  - fe:clavia/Shell.tsx:174 "See All"
 ```
 
-One control in the master chat is this shape: screen.rail.history-see-all. Its two lines carry a
-class, a type and its words, and no handler of any kind — not a navigation, not a message. It is
-drawn beside a fold that since 2026-10-31 holds the person's recent conversations with the agent as
-well as the written ones, so there is now a tail it could open on, and still nothing it opens.
-
-Unlike the reserved slot, **this one has a settled answer**: q.chat-see-all-has-no-screen is answered
-below, and a History screen is to be built
-(pm:answers.md:63 "a History screen is built, and its design is the developers' call"). So the
-control stops being an open product question and becomes an owed screen, and the rule above stops
-applying to it the moment that screen exists. It is the only one of the four shapes in this chapter
-whose instance has somewhere definite to go.
+**No control in the master chat is this shape any more.** The one that was, screen.rail.history-see-all,
+had a class, a type and its words, and no handler of any kind — not a navigation, not a message.
+q.chat-see-all-has-no-screen was answered on 2026-10-29: a History screen is built
+(pm:answers.md:63 "a History screen is built, and its design is the developers' call"), and the PM
+asked again on 2026-10-31 that See All open it
+(pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "clicking on see all, the history page should open just like chargepoint").
+Since the History parity pass of that day the button navigates to the History page
+(fe:clavia/Shell.tsx:173 "onClick={() => navigate('/history')}"), so the rule above no longer applies
+to it; the two lines it quotes are the same button, now with its handler. The rule stays, as the
+convention for the next control that is drawn before anything is bound to it.
 
 #### conv.not-built-yet.r.a-reserved-element-draws-nothing-and-gets-no-row · An element held back for something unbuilt draws nothing, and is not a control
 **While** a screen reserves an element for something that is not built, **the system shall** draw nothing in it whatever — no words, no placeholder, no outline — and **shall not** make it answer a press; and because there is then nothing a person can find or act on, such an element is named in the book's prose with its line and is given **no control row**, since a row on a screens index is a promise that a person can find the thing it names.
@@ -285,6 +275,7 @@ rules: [conv.not-built-yet.r.a-control-with-no-handler-is-the-worst-of-the-three
 case: "n/a: a convention that holds on every screen, not a case"
 states: []
 given:
+  - this is See All as it was until 2026-10-31, the last control of this shape; it now opens the History page
   - Priya has the rail's History fold open, with the five written conversations in it
 when: she presses See All
 then:
@@ -295,9 +286,9 @@ proof: none
 
 ## 4. Open questions
 
-Two controls of the master chat have nothing behind them and no other page to be asked from: one has
-no handler at all, and one is not a control but an empty slot reserved for something that never
-arrived. Both are asked here, because what each should become is a question about a thing that is
+Two controls of the master chat had nothing behind them and no other page to be asked from: one had
+no handler at all, until it was bound to the History page on 2026-10-31, and one is not a control but
+an empty slot reserved for something that never arrived. Both are asked here, because what each should become is a question about a thing that is
 not built rather than about any action that exists.
 
 ```question
@@ -310,7 +301,7 @@ default_if_no_answer: nothing: the button is removed, and the rail's fold is the
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: a History screen of its own is built, and its design is the developers' call (pm:answers.md:63 "a History screen is built, and its design is the developers' call"). So the recommendation is taken on the substance — See All opens a screen rather than being removed — and what that screen holds is left open on purpose. The book owes no further answer here; what it owes is a part for the screen, which nobody has written.
+answer: a History screen of its own is built, and its design is the developers' call (pm:answers.md:63 "a History screen is built, and its design is the developers' call"). So the recommendation is taken on the substance — See All opens a screen rather than being removed — and what that screen holds is left open on purpose. The book owes no further answer here. Since 2026-10-31 the screen is built and has its rows, as screen.history-screen on screens/part-1-chat.md, and its rules on chat-thread/00-about.md.
 ```
 
 Why that recommendation. The fold shows every conversation there is today only because there are

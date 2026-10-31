@@ -15,15 +15,18 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "Ask Clavia" on screen.vault-file.ask-clavia (other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx:64 "Ask Clavia"); "Ask Clavia" on screen.vault-page.ask-clavia (other part: part-6-vault. The header of one vault's page).
 - **Where the code starts it:** `screen.vault-page.ask-clavia`, `screen.vault-file.ask-clavia`.
-- **Its own rules:** 5 (5 today).
+- **Its own rules:** 6 (6 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
 A first message is sent and a conversation comes into being around it: the message becomes its first
-turn, the conversation goes to the top of History, the browser moves to it, and the assistant's turn
-begins. **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
+turn, the conversation goes to the front of the store's list, the browser moves to it, and the
+assistant's turn begins. Since 2026-10-31 the rail's History does not list it
+(chat-thread.r.history-lists-only-the-agents-conversations), and asking a vault the same thing again
+goes back to it instead of starting another
+(chat-thread.start.r.the-same-vault-question-reopens-its-conversation). **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
 Ask Clavia on one file in it, and both compose the message themselves rather than taking what somebody
 typed. The home screen's box did it until then; New Chat is now the Clavia agent through the
 platform's own copilot (`fe:clavia/home/HomeScreen.tsx:1 "New Chat: the Clavia agent, through the platform's own copilot."`),
@@ -38,9 +41,9 @@ no flow prefix, so every conversation it makes is answered by the written planne
 ## 2. Rules it follows
 
 #### chat-thread.start.r.puts-the-message-first-and-then-runs · The message becomes the first turn, and the turn begins at once
-**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the top of History with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
+**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the front of the store's list with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
 - Status: today.
-- Example chat-thread.start.x.puts-the-message-first-and-then-runs: Given Ana is on the Acme Corp vault, with the five seeds in History. When Ana presses Ask Clavia in the vault's header. Then a new conversation is the first row of History; its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed; read back: Ana goes back to the vault and returns through the new History row, and the conversation is there with her turn and its reply.
+- Example chat-thread.start.x.puts-the-message-first-and-then-runs: Given Ana is on the Acme Corp vault, and has not asked it anything this visit. When Ana presses Ask Clavia in the vault's header. Then a new conversation is made, and the rail's History does not list it; its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed; read back: Ana goes back to the vault and presses Ask Clavia again, and the same conversation opens with her turn and its reply.
 
 #### chat-thread.start.r.the-handle-counts-up-and-starts-again · The handle is a number that starts again every time the app loads
 **When** a conversation is started this way, **the system shall** name it `live-` and the next number from a counter that begins at zero each time the app is loaded, so the first conversation of every visit is `live-1` and the address of a conversation from an earlier visit names a different one.
@@ -50,17 +53,22 @@ no flow prefix, so every conversation it makes is answered by the written planne
 #### chat-thread.start.r.title-is-cut-at-38 · The name is the message, shortened on a word
 **When** a conversation is started from a message, **the system shall** name it from that message with runs of blank space collapsed to one and its first letter put into upper case whatever its length, and **shall**, when the message runs past 38 characters, keep the first 38, cut back to the last space in them if there is one, and add an ellipsis.
 - Status: today.
-- Example chat-thread.start.x.title-is-cut-at-38: Given Ana can see two vaults, Acme Corp and HR. When Ana presses Ask Clavia on the Acme Corp vault, and then on the HR vault. Then the first conversation is named "Summarise what is in the Acme Corp…", because its message runs past 38 characters; the part-word that the cut landed in the middle of is not shown, because there was a space to cut back to; the second is named "Summarise what is in the HR vault.", whole, because its message is 34 characters; read back: the rail's History shows both rows under those two names.
+- Example chat-thread.start.x.title-is-cut-at-38: Given Ana can see two vaults, Acme Corp and HR. When Ana presses Ask Clavia on the Acme Corp vault, and then on the HR vault. Then the first conversation is named "Summarise what is in the Acme Corp…", because its message runs past 38 characters; the part-word that the cut landed in the middle of is not shown, because there was a space to cut back to; the second is named "Summarise what is in the HR vault.", whole, because its message is 34 characters; read back: each conversation's header shows its name, when it is opened again by pressing the same Ask Clavia.
 
 #### chat-thread.start.r.a-request-page-ask-leaves-this-surface · An ask from a request page starts nothing here: it leaves for the agent's own screen
 **When** somebody types a question in a request page's own box and presses Enter, **the system shall** start no conversation on this surface and **shall** move the browser to the request's own ask screen, putting the request's handle in the address and the words they typed in the address as well, so nothing of the question reaches this part — and **shall not** send the request's title anywhere, because the title is in no part of what it hands on.
 - Status: today.
-- Example chat-thread.start.x.a-request-page-ask-leaves-this-surface: Given Roger is reading request REQ-149, titled Review Acme's redline of our MSA; Roger has two conversations in History from earlier in the visit. When Roger types "what is still open?" in the page's ask box and presses Enter. Then no conversation is made: History still holds the same two rows, and nothing on this surface has his question; the browser is on REQ-149's own ask screen, whose address holds REQ-149 and the words he typed; the request's title is in none of it, so the one thing the page knew that the address cannot carry is dropped; nothing is written on REQ-149, and its timeline does not record that he asked.
+- Example chat-thread.start.x.a-request-page-ask-leaves-this-surface: Given Roger is reading request REQ-149, titled Review Acme's redline of our MSA; Roger asked a vault two things earlier in the visit, so the store holds two conversations. When Roger types "what is still open?" in the page's ask box and presses Enter. Then no conversation is made: the store still holds the same two, and nothing on this surface has his question; the browser is on REQ-149's own ask screen, whose address holds REQ-149 and the words he typed; the request's title is in none of it, so the one thing the page knew that the address cannot carry is dropped; nothing is written on REQ-149, and its timeline does not record that he asked.
 
 #### chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed · Ask Clavia on a vault sends a question the app wrote
 **When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** send a question composed from that vault's or that file's name, which is the whole of the first turn, because neither control gives anybody anywhere to type.
 - Status: today.
-- Example chat-thread.start.x.a-vault-ask-sends-a-sentence-nobody-typed: Given Ana is looking at the Acme Corp vault, which holds a file named `Acme redline – MSA v3.docx`. When Ana presses Ask Clavia on the vault, and then on that one file. Then the first conversation opens with a message asking for a summary of what is in the Acme Corp vault; the second opens with a message asking what that file says and what to watch for; neither message is anything Ana typed, and neither reads the file; read back: both conversations are rows of the rail's History, and opening each shows its composed message as its first turn.
+- Example chat-thread.start.x.a-vault-ask-sends-a-sentence-nobody-typed: Given Ana is looking at the Acme Corp vault, which holds a file named `Acme redline – MSA v3.docx`. When Ana presses Ask Clavia on the vault, and then on that one file. Then the first conversation opens with a message asking for a summary of what is in the Acme Corp vault; the second opens with a message asking what that file says and what to watch for; neither message is anything Ana typed, and neither reads the file; read back: pressing each Ask Clavia again opens its conversation, with its composed message as its first turn.
+
+#### chat-thread.start.r.the-same-vault-question-reopens-its-conversation · Asking a vault the same thing again goes back to the first conversation
+**When** somebody presses Ask Clavia on a vault or a file whose composed question already opens a conversation of this visit, **the system shall** open that conversation and start no new one.
+- Status: today.
+- Example chat-thread.start.x.the-same-vault-question-reopens-its-conversation: Given Ana pressed Ask Clavia on the Acme Corp vault an hour ago, renamed that conversation Acme summary, and went on to other work. When she comes back to the vault and presses Ask Clavia again. Then the browser opens the Acme summary conversation, with its turns as she left them; no new conversation is made, and no new reply starts; read back: the address bar holds the same handle as the first time.
 
 ## 3. What happens to linked things
 
@@ -83,7 +91,7 @@ None: no history rule names this action.
 
 - **copy**: n/a, a conversation is never copied, so there is nothing to carry over.
 - **input-while-busy**: n/a, the start writes the new conversation into the browser store and navigates in the same tick, so it has no call of its own to be busy during. The reply that then runs inside the new conversation is chat-thread.ask's, and what a second message meets while it runs is that action's input-while-busy row.
-- **outside**: [chat-thread.start.x.puts-the-message-first-and-then-runs](../part-1-chat/chat-thread/start.md). Given Ana is on the Acme Corp vault, with the five seeds in History. When Ana presses Ask Clavia in the vault's header. Then a new conversation is the first row of History; its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed; read back: Ana goes back to the vault and returns through the new History row, and the conversation is there with her turn and its reply.
+- **outside**: [chat-thread.start.x.puts-the-message-first-and-then-runs](../part-1-chat/chat-thread/start.md). Given Ana is on the Acme Corp vault, and has not asked it anything this visit. When Ana presses Ask Clavia in the vault's header. Then a new conversation is made, and the rail's History does not list it; its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed; read back: Ana goes back to the vault and presses Ask Clavia again, and the same conversation opens with her turn and its reply.
 - **same-time**: [chat-thread.start.r.the-handle-counts-up-and-starts-again](../part-1-chat/chat-thread/start.md) · The handle is a number that starts again every time the app loads (today; open: q.chat-is-not-stored).
 - **time**: n/a, the conversation exists the moment the message is sent; what takes time afterwards is the reply, which is chat-thread.ask.r.the-pace-is-a-display-decision.
 - **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).

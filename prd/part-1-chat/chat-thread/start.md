@@ -7,7 +7,7 @@ title: Start a conversation from a message
 who_may: [actor.lawyer, actor.requester]
 started_from: [screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
 not_started_from:
-  - screen.home-screen.send: it started this action until 2026-10-31. New Chat is now the Clavia agent through the platform's own copilot, which draws its own ask box and hands what is typed to the agent, so the greeting starts no conversation of the chat store (`fe:clavia/home/HomeScreen.tsx:12 "<ClaviaCopilot placeholder="`)
+  - screen.home-screen.send: it started this action until 2026-10-31. New Chat is now the Clavia agent through the platform's own copilot, which draws its own ask box and hands what is typed to the agent, so the greeting starts no conversation of the chat store (`fe:clavia/home/HomeScreen.tsx:18 "<ClaviaCopilot"`)
   - screen.composer.send: the ask box is no longer drawn on the greeting, so the one place it is drawn in this part, under a conversation, sends to chat-thread.ask
   - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:1230 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
 started_by: []
@@ -27,8 +27,11 @@ old_ids: [chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of
 
 ## 1. What it does
 A first message is sent and a conversation comes into being around it: the message becomes its first
-turn, the conversation goes to the top of History, the browser moves to it, and the assistant's turn
-begins. **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
+turn, the conversation goes to the front of the store's list, the browser moves to it, and the
+assistant's turn begins. Since 2026-10-31 the rail's History does not list it
+(chat-thread.r.history-lists-only-the-agents-conversations), and asking a vault the same thing again
+goes back to it instead of starting another
+(chat-thread.start.r.the-same-vault-question-reopens-its-conversation). **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
 Ask Clavia on one file in it, and both compose the message themselves rather than taking what somebody
 typed. The home screen's box did it until then; New Chat is now the Clavia agent through the
 platform's own copilot (`fe:clavia/home/HomeScreen.tsx:1 "New Chat: the Clavia agent, through the platform's own copilot."`),
@@ -41,7 +44,7 @@ no flow prefix, so every conversation it makes is answered by the written planne
 ## 2. Rules
 
 #### chat-thread.start.r.puts-the-message-first-and-then-runs · The message becomes the first turn, and the turn begins at once
-**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the top of History with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
+**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the front of the store's list with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
 
 ```rule
 id: chat-thread.start.r.puts-the-message-first-and-then-runs
@@ -57,7 +60,7 @@ proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:253 "start: (text) => {"
   - fe:clavia/chat/chatStore.ts:257 "run(id, text)"
-  - fe:clavia/vault/VaultPage.tsx:28 "navigate(`/chat/${start(f ?"
+  - fe:clavia/vault/VaultPage.tsx:33 "navigate(`/chat/${asked ? asked.id : start(question)}`)"
 ```
 
 #### chat-thread.start.r.the-handle-counts-up-and-starts-again · The handle is a number that starts again every time the app loads
@@ -170,7 +173,7 @@ questions: []
 examples: [chat-thread.start.x.a-vault-ask-sends-a-sentence-nobody-typed]
 proofs: []
 sources:
-  - fe:clavia/vault/VaultPage.tsx:28 "return (v: Vault, f?: VaultFile) => navigate(`/chat/${start(f ? `What does ${f.name} say, and what should I watch for?` : `Summarise what is in the ${v.name} vault.`)}`)"
+  - fe:clavia/vault/VaultPage.tsx:29 "const question = f ? `What does ${f.name} say, and what should I watch for?` : `Summarise what is in the ${v.name} vault.`"
   - fe:clavia/vault/VaultPage.tsx:293 "onClick={() => ask(v)}>"
   - fe:clavia/vault/VaultPage.tsx:327 "{ label: 'Ask Clavia', onSelect: (f) => ask(v, f) },"
 ```
@@ -178,6 +181,32 @@ sources:
 Both sentences then go to the written planner like any other message, so the vault's name decides
 nothing: neither of the two matches any plan unless the name happens to carry one of the planner's
 words, and the file's own contents are never read.
+
+#### chat-thread.start.r.the-same-vault-question-reopens-its-conversation · Asking a vault the same thing again goes back to the first conversation
+**When** somebody presses Ask Clavia on a vault or a file whose composed question already opens a conversation of this visit, **the system shall** open that conversation and start no new one.
+
+```rule
+id: chat-thread.start.r.the-same-vault-question-reopens-its-conversation
+ears: event
+uses: [chat-thread.f.id, chat-thread.f.messages]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.start.x.the-same-vault-question-reopens-its-conversation]
+proofs: []
+sources:
+  - fe:clavia/vault/VaultPage.tsx:32 "const asked = useChatStore.getState().threads.find((t) => t.id.startsWith('live-') && t.messages[0]?.role === 'user' && t.messages[0].text === question)"
+  - fe:clavia/vault/VaultPage.tsx:33 "navigate(`/chat/${asked ? asked.id : start(question)}`)"
+```
+
+Added on 2026-10-31 with the History parity pass, because the rail stopped listing this store's
+conversations and this ask was left with no other way back into one it made. The match is on the
+first message's exact words, so a conversation counts as the same only while the vault's or the
+file's name is unchanged, and a conversation renamed since still matches. Nothing outlives a reload:
+after one, the store is the five written conversations again and the ask starts a new one. The PM
+did not ask for this; it is the code's call (`f.vault-ask-reopens-by-question`).
 
 ## 3. Examples
 
@@ -187,14 +216,14 @@ rules: [chat-thread.start.r.puts-the-message-first-and-then-runs]
 case: outside
 states: []
 given:
-  - Ana is on the Acme Corp vault, with the five seeds in History
+  - Ana is on the Acme Corp vault, and has not asked it anything this visit
 when: Ana presses Ask Clavia in the vault's header
 then:
-  - a new conversation is the first row of History
+  - a new conversation is made, and the rail's History does not list it
   - its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault
   - the browser is on that conversation and its reply has already started
   - nothing left the browser, and no record anywhere outside the page changed
-  - read back: Ana goes back to the vault and returns through the new History row, and the conversation is there with her turn and its reply
+  - read back: Ana goes back to the vault and presses Ask Clavia again, and the same conversation opens with her turn and its reply
 proof: none
 ```
 
@@ -227,7 +256,7 @@ then:
   - the first conversation is named "Summarise what is in the Acme Corp…", because its message runs past 38 characters
   - the part-word that the cut landed in the middle of is not shown, because there was a space to cut back to
   - the second is named "Summarise what is in the HR vault.", whole, because its message is 34 characters
-  - read back: the rail's History shows both rows under those two names
+  - read back: each conversation's header shows its name, when it is opened again by pressing the same Ask Clavia
 proof: none
 ```
 
@@ -238,10 +267,10 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Roger is reading request REQ-149, titled Review Acme's redline of our MSA
-  - Roger has two conversations in History from earlier in the visit
+  - Roger asked a vault two things earlier in the visit, so the store holds two conversations
 when: Roger types "what is still open?" in the page's ask box and presses Enter
 then:
-  - no conversation is made: History still holds the same two rows, and nothing on this surface has his question
+  - no conversation is made: the store still holds the same two, and nothing on this surface has his question
   - the browser is on REQ-149's own ask screen, whose address holds REQ-149 and the words he typed
   - the request's title is in none of it, so the one thing the page knew that the address cannot carry is dropped
   - nothing is written on REQ-149, and its timeline does not record that he asked
@@ -260,7 +289,22 @@ then:
   - the first conversation opens with a message asking for a summary of what is in the Acme Corp vault
   - the second opens with a message asking what that file says and what to watch for
   - neither message is anything Ana typed, and neither reads the file
-  - read back: both conversations are rows of the rail's History, and opening each shows its composed message as its first turn
+  - read back: pressing each Ask Clavia again opens its conversation, with its composed message as its first turn
+proof: none
+```
+
+```example
+id: chat-thread.start.x.the-same-vault-question-reopens-its-conversation
+rules: [chat-thread.start.r.the-same-vault-question-reopens-its-conversation]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana pressed Ask Clavia on the Acme Corp vault an hour ago, renamed that conversation Acme summary, and went on to other work
+when: she comes back to the vault and presses Ask Clavia again
+then:
+  - the browser opens the Acme summary conversation, with its turns as she left them
+  - no new conversation is made, and no new reply starts
+  - read back: the address bar holds the same handle as the first time
 proof: none
 ```
 
