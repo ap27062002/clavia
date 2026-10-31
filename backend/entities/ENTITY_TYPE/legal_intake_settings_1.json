@@ -3,15 +3,15 @@
   "key": "ENTITY_TYPE:legal_intake_settings",
   "entityType": "ENTITY_TYPE",
   "id": "legal_intake_settings",
-  "version": 0,
-  "cachedAt": "2026-10-28T12:13:21.594Z",
+  "version": 1,
+  "cachedAt": "2026-10-30T20:52:29.963Z",
   "source": "build",
   "ref": {
     "kind": "object",
     "id": "legal_intake_settings"
   },
   "entity": {
-    "columnCounts": 22,
+    "columnCounts": 23,
     "createdTime": 1793182180554,
     "deleted": false,
     "description": "The one settings record: acknowledgement, what Clavia does with an ask, working days, signing.",
@@ -42,7 +42,8 @@
           "channels",
           "company",
           "portalBaseUrl",
-          "design"
+          "design",
+          "summaryModelId"
         ]
       },
       "schema": {
@@ -210,6 +211,11 @@
             "type": "object",
             "title": "Settings window",
             "additionalProperties": true
+          },
+          "summaryModelId": {
+            "type": "string",
+            "title": "Summary model",
+            "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant."
           }
         },
         "required": []
@@ -217,7 +223,7 @@
     },
     "lastModifiedBy": 86073,
     "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793182180554,
+    "lastPlatformUpdateOn": 1793392446597,
     "lcName": "legal | intake settings",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -260,7 +266,8 @@
         "channels",
         "company",
         "portalBaseUrl",
-        "design"
+        "design",
+        "summaryModelId"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -312,7 +319,7 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793182180554,
+    "modifiedTime": 1793392446597,
     "name": "Legal | Intake settings",
     "ownerUserId": 86073,
     "packaged": false,
@@ -485,6 +492,11 @@
             "type": "object",
             "title": "Settings window",
             "additionalProperties": true
+          },
+          "summaryModelId": {
+            "type": "string",
+            "title": "Summary model",
+            "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant."
           }
         },
         "required": []
@@ -495,7 +507,7 @@
       "legal",
       "intake"
     ],
-    "version": 0,
+    "version": 1,
     "entityType": "ENTITY_TYPE"
   }
 }
