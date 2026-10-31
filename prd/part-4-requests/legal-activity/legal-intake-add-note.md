@@ -58,12 +58,12 @@ gone. What the gate tests and what the PM asked for are not the same thing yet, 
 that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
-**The app reaches five of the automation's eight inputs.** The callable declares all eight
+**The app reaches six of the automation's eight inputs.** The callable declares all eight
 (`fe:data/callables.ts:405 "overridable"`), and the wrapper the two screens call declares the
-request, the kind, the words, who a reply is to and the channel it goes out on
-(`fe:data/intakeActions.ts:408 "const params: LegalAddNoteInput = {"`). A mention, a document
-reference and a file are therefore stored by nothing a person can press, which
-legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
+request, the kind, the words, who a reply is to, the channel it goes out on and — since LB-96 — the
+people the note names (`fe:data/intakeActions.ts:408 "const params: LegalAddNoteInput = {"`). It was
+five until then. A document reference and a file are still stored by nothing a person can press,
+which legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
 
 ## 2. Rules
 
@@ -299,13 +299,13 @@ seven is now whatever word the caller sent, which legal-activity.f.via records. 
 ever sent by a screen: both boxes pass the request, the kind and the words only, so every line a
 person writes today leaves both empty.
 
-#### legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen · Three of the automation's inputs are stored by nothing a person can press
-**While** the wrapper the two boxes call passes the request, the kind, the words, who a reply is to and its channel, **the system shall** leave the people a line names, the document version it is about and the files it carries unwritten by any screen, so three fields the run knows how to fill are filled only by a caller that does not exist.
+#### legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen · Two of the automation's inputs are stored by nothing a person can press
+**While** the wrapper the two boxes call passes the request, the kind, the words, who a reply is to, its channel and the people the note names, **the system shall** leave the document version a line is about and the files it carries unwritten by any screen, so two fields the run knows how to fill are filled only by a caller that does not exist.
 
 ```rule
 id: legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen
 ears: state
-uses: [legal-activity.f.mentions, legal-activity.f.ref, legal-activity.f.attachments]
+uses: [legal-activity.f.ref, legal-activity.f.attachments]
 cases: []
 states: []
 status: today
@@ -319,11 +319,19 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_1.json:517 "mentions: asList(p.mentions).collect { asMap(it) }"
 ```
 
+**The mention is no longer one of them.** It was until LB-96, which widened the wrapper and put an at
+sign in the note composer, so the people a line names are now filled by something a person can press
+and are read back on the posted line — see
+legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them. The title
+and the rule above counted three before that and count two now. The document reference and the files
+are still reachable by nothing: `ref` and `attachments` are declared on the callable and on the
+automation and are passed by no screen.
+
 The run keeps a mention only when it carries an id or a name, keeps a document reference only when a
 document id came with it, and keeps a file only when it has a name — so each is dropped quietly
-rather than refused when half-filled. Nothing in the app fills any of them, and nothing in the app
-reads the mentions back either (legal-activity.f.mentions). What a mention should hold is
-q.legal-activity-mentions-shape on the thing page, and what its document id names is
+rather than refused when half-filled. What a mention holds is settled by
+dec.2026-10-31.a-mention-is-an-id-and-a-name, and the store does not declare that shape yet
+(legal-activity.conflict.mentions-is-a-list-of-people); what a document id names is
 q.legal-activity-ref-docid-target.
 
 #### legal-activity.legal-intake-add-note.r.nothing-leaves-the-app · A reply is written down, not delivered
@@ -395,15 +403,33 @@ proofs: []
 sources:
   - pm:answers.md:69 "the box offers the legal team and the deal team to pick from"
   - pm:answers.md:69 "the name is stored, and the person named is told"
+  - fe:clavia/intake/mentions.ts:77 "export function mentionRows"
+  - fe:clavia/intake/RequestPage.tsx:1157 "kind: sayKind, text, mentions"
+  - proto:src/modules-work.js:2712 "Mention someone"
 ```
 
 A successor to obj-lb-request-activity.lb-intake-post-activity.r.mentions, which keeps the same
-`pm:` row on the retired page. The new layer is nearer to it than the old one was and still short of
-it in both directions: the automation does have a field for a mention and does keep one, but the
-field is in a shape the record does not declare
-(legal-activity.conflict.mentions-is-a-list-of-people), no box offers anybody to choose from, and
-nothing tells the person named. **Telling somebody is an effect outside the app**, and it would be
-the only one this action has.
+`pm:` row on the retired page. **Two of its three halves are built since LB-96, and the third is
+not.**
+
+- **The box offers people to pick from.** The note composer has the reference's own at sign button
+  in the composer row, and opens the same list on a typed `@`. Who it offers is not "the legal team
+  and the deal team" as the `pm:` row has it, but the app's platform users minus yourself, because
+  dec.2026-10-31.intake-people-are-platform-users settled that intake's people are platform users
+  and that pickers use the platform's own user search. It is the same list, and the same people
+  card, that Assign and Add a stakeholder offer.
+- **The name is stored in the words, and shown.** The picked name goes into the sentence as text,
+  which is the reference's way and what the `pm:` row asks for, and the id and name go to the
+  automation beside it. A posted line draws a stored name apart from the words it sits in. A person
+  picked and then edited out of the sentence is not stored, so the words and the field agree.
+- **Nothing tells the person named.** No notification exists in the app or in any `Legal Intake`
+  automation. **Telling somebody is an effect outside the app**, and it would be the only one this
+  action has; it is owed, and belongs with LB-42.
+
+What is still short of the record rather than of the reference: the field is kept in a shape the
+record does not declare, and a mention written today is silently stringified by the store because of
+it (legal-activity.conflict.mentions-is-a-list-of-people). The shape itself is settled by
+dec.2026-10-31.a-mention-is-an-id-and-a-name.
 
 #### legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back · A line somebody wrote is never undone by a failed stamp
 **If** the line is written and the stamp of the request's last-active moment then fails, **then the system shall** keep the line and try the stamp again, and **shall not** take a line somebody wrote out of the story because a timestamp did not land.
@@ -623,7 +649,7 @@ when: Ana types an at sign, picks Ben from the list the box offers, finishes "ca
 then:
   - Ben's name is kept on the line as a person it names, not only inside the words
   - Ben is told that Ana named him on RQ-1052
-  - today the box offers no list, so Ana types the name herself, the field for it stays empty, and Ben is told nothing
+  - two of the three happen since LB-96: the box offers the people to pick from, and the name Ana picked is kept on the line; nobody is told, because nothing in the app or in any Legal Intake run sends anything yet
   - read back: Ben, opening RQ-1052 next, finds the line naming him on its Activity tab
 proof: none
 ```
@@ -671,11 +697,11 @@ and is answered on the request's own pages.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:1075 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written rather than off the picker the box was set to: the screen asks the answer whether the new line is held inside legal and says one sentence or the other (fe:clavia/intake/RequestPage.tsx:1163 "result.activity?.internal === false") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | The requester sees this in their own view of the request. | true of a reply, which is the one kind marked for the requester | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | Only people in legal see this. The requester is never shown a note. | true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | no |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:171 "toast.success(`Sent to ") | the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
+| legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:176 "toast.success(`Sent to ") | the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | Or reply to the <channel>; it lands here too. | nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 
 ## 8. Open questions
