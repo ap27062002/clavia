@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6addd56ffabd1f57db884308",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6addd56ffabd1f57db884308",
-  "version": 2,
-  "cachedAt": "2026-10-29T17:18:48.287Z",
+  "version": 3,
+  "cachedAt": "2026-10-31T10:11:01.415Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793182473883,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793293809489,
+      "deployedAt": 1793433404514,
       "deployedBy": 109625,
-      "deployedDefinitionId": "6ae37df0272f45409e9354f9",
-      "deploymentNotes": "LB-95: Signing v2 calls Mask at completion when signing completes the request.",
+      "deployedDefinitionId": "6ae59f3b2d67f044dbf7e270",
+      "deploymentNotes": "LB-95: removes the call to Legal Intake | Mask at completion when a signing moves a request into Done (pm:answers.md:36 \"nothing is masked at all\"). Nothing else changes. [nebula task t_c7d8777a6960]",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 2
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "Send for signature, sign or record a signature, record a decline, void, remind, resend, change a signer: each send an envelope of documents at the version sent and its signers level by level; keeps the documents' locks, the request's signed count and status, the Activity lines and the signed copies.",
     "edges": [
@@ -108,50 +108,6 @@
       },
       {
         "fromNodeId": "n_bqqfu",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_y58p6",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_y58p6",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_lv8h4",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_lv8h4",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3515p",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_lv8h4",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_66qa1",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_3515p",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_52y43",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_52y43",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pgnwx",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pgnwx",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_66qa1",
@@ -301,29 +257,6 @@
         "fromNodeId": "n_9fg8u",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_60f76",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_60f76",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_a9u28",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_60f76",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_stop",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_a9u28",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_stop",
         "type": "next"
       }
@@ -331,9 +264,9 @@
     "id": "6addd56ffabd1f57db884308",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793293809490,
+    "lastPlatformUpdateOn": 1793433404515,
     "lcName": "legal intake | signing",
-    "modifiedTime": 1793293809490,
+    "modifiedTime": 1793433404515,
     "name": "Legal Intake | Signing",
     "nodes": [
       {
@@ -901,233 +834,6 @@
       },
       {
         "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceName": "variable_by_unifyapps_create_variables",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ds71x@_rr-1@y",
-        "id": "n_y58p6",
-        "index": 11,
-        "inputSchema": {
-          "type": "SCHEMA_AND_LAYOUT",
-          "dynamic": false,
-          "layout": {},
-          "schema": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "maskFailed": {
-                "type": "string",
-                "default": "no",
-                "title": "Mask Failed"
-              },
-              "maskError": {
-                "type": "string",
-                "default": "",
-                "title": "Mask Error"
-              }
-            },
-            "required": [
-              "maskFailed",
-              "maskError"
-            ]
-          }
-        },
-        "inputs": {
-          "maskError": "=\"\"",
-          "maskFailed": "no"
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "outputSchema": {
-          "type": "SCHEMA",
-          "dynamic": false,
-          "schema": {
-            "additionalProperties": false,
-            "type": "object",
-            "properties": {
-              "maskFailed": {
-                "type": "string",
-                "default": "no",
-                "title": "Mask Failed"
-              },
-              "maskError": {
-                "type": "string",
-                "default": "",
-                "title": "Mask Error"
-              }
-            },
-            "required": [
-              "maskFailed",
-              "maskError"
-            ]
-          }
-        },
-        "skip": false,
-        "subTitle": "LB-95: whether the mask step failed, and why (stays \"no\" when there was no move into Done)",
-        "title": "Create variables",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "if_else",
-          "resourceName": "if_else_condition",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ds71x@_rr-1@y",
-        "id": "n_lv8h4",
-        "index": 12,
-        "inputs": {
-          "filters": [
-            {
-              "property": "{{ n_plan.outputs.result.becameDone }}",
-              "filter": {
-                "operator": "EQUAL",
-                "value": "true"
-              }
-            }
-          ],
-          "operator": "AND"
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "LB-95: this call moved the request into Done?",
-        "title": "Condition",
-        "type": "IF_ELSE"
-      },
-      {
-        "context": {
-          "appName": "callables",
-          "resourceName": "callables_call_automation",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_lv8h4@n_ds71x@_rr-1@y@y",
-        "id": "n_3515p",
-        "index": 13,
-        "inputs": {
-          "automationId": "6ae378a375c9f421854882ed",
-          "runtimeConnections": {},
-          "synchronous": true,
-          "version": "-1",
-          "parameters": {
-            "requestId": "{{ n_start.outputs.requestId }}"
-          },
-          "executeOnSameVM": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "CONTINUE"
-        },
-        "skip": false,
-        "subTitle": "Mask the request's free text now it is done (a failure keeps the signing)",
-        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
-        "type": "CALL_WORKFLOW"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_lv8h4@n_ds71x@_rr-1@y@y",
-        "id": "n_52y43",
-        "index": 14,
-        "inputs": {
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "failed": {
-                "type": "string"
-              },
-              "maskError": {
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "answer": {
-                "additionalProperties": true,
-                "type": "object"
-              }
-            },
-            "type": "object"
-          },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nMap a = asMap(binding.hasVariable('answer') ? binding.getVariable('answer') : null)\nboolean ok = a.ok == true || str(a.ok) == 'true'\nif (ok) return [failed: 'no', maskError: '']\nString why = str(a.error) ?: 'the mask step did not answer'\nreturn [failed: 'yes', maskError: 'The request is done, but its free text could not be masked: ' + why]",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "answer": "{{ n_3515p.outputs }}"
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "LB-95: read the mask step's answer: failed or ok:false becomes a maskError",
-        "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "variable_by_unifyapps",
-          "resourceName": "variable_by_unifyapps_update_variables",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_lv8h4@n_ds71x@_rr-1@y@y",
-        "id": "n_pgnwx",
-        "index": 15,
-        "inputs": {
-          "variables": [
-            {
-              "source": "{{ n_y58p6.outputs.maskFailed }}",
-              "value": "{{ n_52y43.outputs.result.failed }}"
-            },
-            {
-              "source": "{{ n_y58p6.outputs.maskError }}",
-              "value": "{{ n_52y43.outputs.result.maskError }}"
-            }
-          ]
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "LB-95: keep the mask outcome for the answer",
-        "title": "Update variables",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
@@ -1137,7 +843,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ds71x@_rr-1@y",
         "id": "n_66qa1",
-        "index": 16,
+        "index": 11,
         "inputs": {
           "filters": [
             {
@@ -1172,7 +878,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_66qa1@n_ds71x@_rr-1@y@y",
         "id": "n_eachC",
-        "index": 17,
+        "index": 12,
         "inputs": {
           "repeatMode": "SINGLE",
           "listSource": "{{ n_plan.outputs.result.copies }}",
@@ -1200,7 +906,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cdoc",
-        "index": 18,
+        "index": 13,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1249,7 +955,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cpick",
-        "index": 19,
+        "index": 14,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1315,7 +1021,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_v9a38",
-        "index": 20,
+        "index": 15,
         "inputs": {
           "filters": [
             {
@@ -1350,7 +1056,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_v9a38@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_cread",
-        "index": 21,
+        "index": 16,
         "inputs": {
           "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
           "runtimeConnections": {},
@@ -1385,7 +1091,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_v9a38@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_chtml",
-        "index": 22,
+        "index": 17,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1445,7 +1151,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_v9a38@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_cpdf",
-        "index": 23,
+        "index": 18,
         "inputs": {
           "fileName": "{{ n_cpick.outputs.result.title }}.pdf",
           "usePlaywright": false,
@@ -1474,7 +1180,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cfile",
-        "index": 24,
+        "index": 19,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1532,7 +1238,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_crec",
-        "index": 25,
+        "index": 20,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1639,7 +1345,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cnbpa",
-        "index": 26,
+        "index": 21,
         "inputs": {
           "filters": [
             {
@@ -1674,7 +1380,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_cnbpa@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@y",
         "id": "n_cupd",
-        "index": 27,
+        "index": 22,
         "inputs": {
           "recordId": "{{ n_crec.outputs.result.documentId }}",
           "writeThroughSessionVariables": false,
@@ -1715,7 +1421,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_cnbpa@n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l@n",
         "id": "n_cnew",
-        "index": 28,
+        "index": 23,
         "inputs": {
           "useRawPayload": true,
           "rawPayload": "{{ n_crec.outputs.result.create }}",
@@ -1748,7 +1454,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cact",
-        "index": 29,
+        "index": 24,
         "inputs": {
           "useRawPayload": false,
           "object_type": "legal_activity",
@@ -1782,7 +1488,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eachC@n_66qa1@n_ds71x@_rr-1@y@y@l",
         "id": "n_cid",
-        "index": 30,
+        "index": 25,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1836,7 +1542,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ds71x@_rr-1@y",
         "id": "n_9fg8u",
-        "index": 31,
+        "index": 26,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -1857,72 +1563,6 @@
       },
       {
         "context": {
-          "appName": "if_else",
-          "resourceName": "if_else_condition",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_ds71x@_rr-1@y",
-        "id": "n_60f76",
-        "index": 32,
-        "inputs": {
-          "filters": [
-            {
-              "property": "{{ n_y58p6.outputs.maskFailed }}",
-              "filter": {
-                "operator": "EQUAL",
-                "value": "yes"
-              }
-            }
-          ],
-          "operator": "AND"
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "LB-95: the mask step failed or answered ok:false?",
-        "title": "Condition",
-        "type": "IF_ELSE"
-      },
-      {
-        "context": {
-          "appName": "callables",
-          "resourceName": "callables_return_to_automation",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_60f76@n_ds71x@_rr-1@y@y",
-        "id": "n_a9u28",
-        "index": 33,
-        "inputs": {
-          "result": {
-            "envelopeId": "{{ n_plan.outputs.result.envelopeId }}",
-            "error": "=\"\"",
-            "ok": true,
-            "request": "{{ n_9fg8u.outputs.properties }}",
-            "maskError": "{{ n_y58p6.outputs.maskError }}",
-            "masked": "{{ n_3515p.outputs.masked }}"
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Callable: signed and done, with the mask failure named",
-        "title": "Respond to automation",
-        "type": "STOP"
-      },
-      {
-        "context": {
           "appName": "callables",
           "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
@@ -1933,7 +1573,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ds71x@_rr-1@y",
         "id": "n_stop",
-        "index": 34,
+        "index": 27,
         "inputs": {
           "result": {
             "envelopeId": "{{ n_plan.outputs.result.envelopeId }}",
@@ -1964,7 +1604,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ds71x@_rr-1@n",
         "id": "n_stopE",
-        "index": 35,
+        "index": 28,
         "inputs": {
           "result": {
             "error": "{{ n_plan.outputs.result.error }}",
@@ -1996,7 +1636,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 2,
+    "version": 3,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

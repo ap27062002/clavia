@@ -16,22 +16,16 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `LB \| review.start` | 6ae1a21ce88be842a131aa2f | 1 | no |
 | automation | `LB \| review.decide_clause` | 6ae1a26a0b29da15b9799184 | 1 | no |
 | automation | `LB \| review.complete` | 6ae1a2b0ee6a624e0e15f782 | 2 | no |
-| automation | `LB \| intake.post_activity` | 6ae1a2d3ee6a624e0e15fa3d | 1 | no |
-| automation | `LB \| intake.change_status` | 6ae1a2dedd4a2e2af4580aec | 1 | no |
-| automation | `LB \| intake.check_details` | 6ae1a3c8e88be842a131fa90 | 1 | no |
 | automation | `LB \| playbook.import_from_eb` | 6ae1a3d90b29da15b98ab40e | 0 | no |
-| automation | `LB \| intake.route_request` | 6ae1a3f1dd4a2e2af4583dcf | 1 | no |
-| automation | `LB \| intake.create_request` | 6ae1a4eee88be842a1321ac6 | 3 | no |
-| automation | `LB \| intake.resolve_actor` | 6ae1ad46c683b83e43c3378f | 0 | no |
 | automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 0 | no |
-| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 2 | no |
+| automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 3 | no |
 | automation | `Legal Intake \| List Requests` | 6adca4087922217b4163b707 | 0 | no |
-| automation |  | 6adca4097922217b4163b717 |  | yes |
-| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 1 | no |
+| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 4 | no |
+| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 2 | no |
 | automation | `Legal Intake \| Change Deal Team` | 6add009bf14ba609d4f885d9 | 0 | no |
 | automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 1 | no |
 | automation | `Legal Intake \| Change Comment` | 6add009cf14ba609d4f88640 | 0 | no |
-| automation |  | 6addd56ffabd1f57db884308 |  | yes |
+| automation | `Legal Intake \| Signing` | 6addd56ffabd1f57db884308 | 2 | no |
 | automation | `Legal Intake \| Settings` | 6adde3a9fabd1f57db8a6177 | 0 | no |
 | automation | `Legal Intake \| List Templates` | 6add09274c0e205463f33859 | 0 | no |
 | automation | `Legal Intake \| Before Turn` | 6adcef0b3eb44e40e00be9a4 | 0 | no |
@@ -39,15 +33,25 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `Legal Document \| Doc API` | 6adf4d01dc9159704c386e3d | 0 | no |
 | automation | `Legal Document \| Save Version` | 6adf4d0a923f9d23880fb640 | 0 | no |
 | automation | `Legal Document \| Change` | 6add049ef14ba609d4f9200e | 0 | no |
-| automation | `Legal Document \| Add` | 6add049cf14ba609d4f92000 | 0 | no |
+| automation | `Legal Document \| Add` | 6add049cf14ba609d4f92000 | 6 | no |
 | automation | `Legal Document \| Compare` | 6add049d4c0e205463f2d4de | 0 | no |
 | automation | `Legal Document \| Export` | 6add049f4c0e205463f2d4f5 | 0 | no |
 | automation | `Legal Document \| Approval` | 6addd575fabd1f57db8843f2 | 0 | no |
 | automation | `Legal Intake \| Create Request (gated)` | 6ae307518ca2527ac1dab5bb | 6 | no |
 | automation | `Legal Intake \| Check Details` | 6ae30f909f98372f255c3544 | 1 | no |
 | automation | `Legal Intake \| Route Request` | 6ae3110f56c6807dc1e6dbdf | 0 | no |
-| automation |  | 6ae34f098ca2527ac107ac01 |  | yes |
-| automation |  | 6ae378a375c9f421854882ed |  | yes |
+| automation | `Legal Intake \| QA test records (test only)` | 6ae34f098ca2527ac107ac01 | 3 | no |
+| automation | `Legal Intake \| Mask at completion` | 6ae378a375c9f421854882ed | 1 | no |
+| automation |  | 6ae43df83687116aedfd403d |  | yes |
+| automation | `Legal Intake \| Refresh Summary` | 6ae500e33687116aedcd57db | 2 | no |
+| automation | `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | 6a6748003e134e549715ae8c | 7 | no |
+| automation | `Chargepoint \|\| Refine With AI` | 6ab4da6257877b064e8fe265 | 3 | no |
+| automation | `LB \| intake.post_activity` | 6ae1a2d3ee6a624e0e15fa3d | 2 | no |
+| automation | `LB \| intake.change_status` | 6ae1a2dedd4a2e2af4580aec | 2 | no |
+| automation | `LB \| intake.check_details` | 6ae1a3c8e88be842a131fa90 | 2 | no |
+| automation | `LB \| intake.route_request` | 6ae1a3f1dd4a2e2af4583dcf | 2 | no |
+| automation | `LB \| intake.create_request` | 6ae1a4eee88be842a1321ac6 | 4 | no |
+| automation | `LB \| intake.resolve_actor` | 6ae1ad46c683b83e43c3378f | 1 | no |
 | object | `LB Member` | OBJ_lb_member | 2 | no |
 | object | `LB Counterparty` | OBJ_lb_counterparty | 1 | no |
 | object | `LB Workspace` | OBJ_lb_workspace | 1 | no |
@@ -56,19 +60,21 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | object | `LB Deal` | OBJ_lb_deal | 1 | no |
 | object | `LB Playbook` | OBJ_lb_playbook | 1 | no |
 | object | `LB Playbook Clause` | OBJ_lb_playbook_clause | 2 | no |
-| object | `LB Request` | OBJ_lb_request | 2 | no |
 | object | `LB Playbook Version` | OBJ_lb_playbook_version | 1 | no |
 | object | `LB Contract` | OBJ_lb_contract | 3 | no |
 | object | `LB Request Document` | OBJ_lb_request_document | 1 | no |
 | object | `LB Contract Review Clause` | OBJ_lb_contract_review_clause | 1 | no |
 | object | `LB Request Activity` | OBJ_lb_request_activity | 1 | no |
 | object | `LB Document Version` | OBJ_lb_document_version | 1 | no |
-| object | `Legal \| Request` | legal_request | 1 | no |
-| object | `Legal \| Intake settings` | legal_intake_settings | 0 | no |
+| object | `Legal \| Request` | legal_request | 2 | no |
+| object | `Legal \| Intake settings` | legal_intake_settings | 1 | no |
 | object | `Legal \| Activity` | legal_activity | 1 | no |
 | object | `Legal \| Document` | legal_document | 4 | no |
 | object | `Legal \| Comment` | legal_comment | 0 | no |
 | object | `Legal \| Template` | legal_template | 0 | no |
+| object | `Chargepoint \| Document Text` | chargepoint_document_text | 3 | no |
+| object | `LB Request` | OBJ_lb_request | 2 | no |
+| ai-agent |  | legal_brain_word_agent |  | yes |
 
 ## Wiring
 
@@ -160,25 +166,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| review.complete` | `node Write the first pass on the contract` | object `LB Contract` | storage write |  |
 | automation `LB \| review.complete` | `node Find the legal request on this contract` | object `Legal \| Request` | storage read |  |
 | automation `LB \| review.complete` | `node Log the activity` | object `Legal \| Activity` | storage write |  |
-| automation `LB \| intake.post_activity` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `full_name`, `may_act`, `member_key`, `message`, `success` |
-| automation `LB \| intake.post_activity` | `node Read the request` | object `LB Request` | storage read |  |
-| automation `LB \| intake.post_activity` | `node Read the highest activity seq on this request` | object `LB Request Activity` | storage read |  |
-| automation `LB \| intake.post_activity` | `node Write the activity` | object `LB Request Activity` | storage write |  |
-| automation `LB \| intake.post_activity` | `node Stamp the request as updated` | object `LB Request` | storage write |  |
-| automation `LB \| intake.change_status` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `full_name`, `may_act`, `member_key`, `message`, `success` |
-| automation `LB \| intake.change_status` | `node Read the request` | object `LB Request` | storage read |  |
-| automation `LB \| intake.change_status` | `node Read the highest activity seq on this request` | object `LB Request Activity` | storage read |  |
-| automation `LB \| intake.change_status` | `node Apply the status, stage and stage index` | object `LB Request` | storage write |  |
-| automation `LB \| intake.change_status` | `node Set waiting on` | object `LB Request` | storage write |  |
-| automation `LB \| intake.change_status` | `node Clear waiting on` | object `LB Request` | storage write |  |
-| automation `LB \| intake.change_status` | `node Stamp completed at` | object `LB Request` | storage write |  |
-| automation `LB \| intake.change_status` | `node Clear completed at` | object `LB Request` | storage write |  |
-| automation `LB \| intake.change_status` | `node Log the status activity` | object `LB Request Activity` | storage write |  |
-| automation `LB \| intake.check_details` | `node Read the request` | object `LB Request` | storage read |  |
-| automation `LB \| intake.check_details` | `node Read the workspace settings` | object `LB Workspace` | storage read |  |
-| automation `LB \| intake.check_details` | `node Read the documents already on the request` | object `LB Request Document` | storage read |  |
-| automation `LB \| intake.check_details` | `node Read the linked deal` | object `LB Deal` | storage read |  |
-| automation `LB \| intake.check_details` | `node Store the missing details on the request` | object `LB Request` | storage write |  |
 | automation `LB \| playbook.import_from_eb` | `node Read the Enterprise Brain artifacts` | object `e_artifact_detail` | storage read |  |
 | automation `LB \| playbook.import_from_eb` | `node Read the Enterprise Brain playbook records` | object `e_playbook` | storage read |  |
 | automation `LB \| playbook.import_from_eb` | `node Read the Clavia playbooks` | object `LB Playbook` | storage read |  |
@@ -189,32 +176,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| playbook.import_from_eb` | `node Write the clause rows` | object `LB Playbook Clause` | storage write |  |
 | automation `LB \| playbook.import_from_eb` | `node Delete one clause row` | object `LB Playbook Clause` | storage write |  |
 | automation `LB \| playbook.import_from_eb` | `node Write the version snapshots` | object `LB Playbook Version` | storage write |  |
-| automation `LB \| intake.route_request` | `node Read the request` | object `LB Request` | storage read |  |
-| automation `LB \| intake.route_request` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `may_act`, `member_key`, `message`, `success` |
-| automation `LB \| intake.route_request` | `node Read the rules that are switched on, in rule order` | object `LB Routing Rule` | storage read |  |
-| automation `LB \| intake.route_request` | `node Read the team, to name the owner in plain words` | object `LB Member` | storage read |  |
-| automation `LB \| intake.route_request` | `node Read the last activity entry, for the next sequence number` | object `LB Request Activity` | storage read |  |
-| automation `LB \| intake.route_request` | `node Read the linked deal, for its value` | object `LB Deal` | storage read |  |
-| automation `LB \| intake.route_request` | `node Write the owner, handling and due date` | object `LB Request` | storage write |  |
-| automation `LB \| intake.route_request` | `node Write the owner and handling, keeping the due date` | object `LB Request` | storage write |  |
-| automation `LB \| intake.route_request` | `node Mark it triaged but unassigned, for a lawyer to pick up` | object `LB Request` | storage write |  |
-| automation `LB \| intake.route_request` | `node Add the assign entry` | object `LB Request Activity` | storage write |  |
-| automation `LB \| intake.create_request` | `node Resolve who is filing this request from the signed-in user` | automation `LB \| intake.resolve_actor` | call node | `may_act`, `member_key`, `message`, `role`, `success` |
-| automation `LB \| intake.create_request` | `node Only RQ- keys: other rows (TEST- fixtures) sort above them and would hide the real highest.` | object `LB Request` | storage read |  |
-| automation `LB \| intake.create_request` | `node Create the request` | object `LB Request` | storage write |  |
-| automation `LB \| intake.create_request` | `node Re-read the highest RQ- keys in use` | object `LB Request` | storage read |  |
-| automation `LB \| intake.create_request` | `node Create the request after a key collision` | object `LB Request` | storage write |  |
-| automation `LB \| intake.create_request` | `node Read the request back, for its record id` | object `LB Request` | storage read |  |
-| automation `LB \| intake.create_request` | `node Store whose paper it is` | object `LB Request` | storage write |  |
-| automation `LB \| intake.create_request` | `node Store the team it came from` | object `LB Request` | storage write |  |
-| automation `LB \| intake.create_request` | `node Store where the request came from` | object `LB Request` | storage write |  |
-| automation `LB \| intake.create_request` | `node Store the document` | object `LB Request Document` | storage write |  |
-| automation `LB \| intake.create_request` | `node Store its first version` | object `LB Document Version` | storage write |  |
-| automation `LB \| intake.create_request` | `node Add the submitted entry` | object `LB Request Activity` | storage write |  |
-| automation `LB \| intake.create_request` | `node Check the details` | automation `LB \| intake.check_details` | call node | `message`, `missing_details`, `success` |
-| automation `LB \| intake.create_request` | `node Route the request` | automation `LB \| intake.route_request` | call node | `assignee`, `due`, `due_source`, `handling`, `matched`, `message`, `needs_contract`, `rule_key`, `success` |
-| automation `LB \| intake.resolve_actor` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
-| automation `LB \| intake.resolve_actor` | `node Read the request being acted on` | object `LB Request` | storage read |  |
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage read |  |
@@ -234,6 +195,8 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Document` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Activity` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Read the workspace time zone for the summary's days and dates` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Get Request` | `node Newest meaningful activity, so the summary's last word and gist staleness never miss a row cut off by the page` | object `Legal \| Activity` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
@@ -241,6 +204,13 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Read the request again just before the write` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Update Field` | `node Mask the request's free text now it is done (a failure keeps the Done move)` | automation `Legal Intake \| Mask at completion` | call node | `*` |
+| automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
@@ -262,6 +232,19 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage read |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Comment` | storage write |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Mask the request's free text now it is done (a failure keeps the signing)` | automation `Legal Intake \| Mask at completion` | call node | `*`, `masked` |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Signing` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Settings` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| Settings` | `node Storage` | object `Legal \| Intake settings` | storage write |  |
 | automation `Legal Intake \| List Templates` | `node Storage` | object `Legal \| Template` | storage read |  |
@@ -359,10 +342,94 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Route Request` | `node Read the rules that are switched on, in rule order, at most two hundred of them` | object `LB Routing Rule` | storage read |  |
 | automation `Legal Intake \| Route Request` | `node Write the owner, handling, rule and due date, and mark it triaged` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Route Request` | `node Add the assign entry to the activity thread` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Create the QA draft request` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Find the QA requests with this title prefix` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Delete its activity rows` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Delete its document rows` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Delete the request itself` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Read the request the line is for` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| QA test records (test only)` | `node Create the QA activity line` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Mask at completion` | `node Read the request` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Mask at completion` | `node Mask only the detail field of the request` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Mask at completion` | `node Fetch one page of the request's activity lines` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Mask at completion` | `node Mask only the free-text fields of this line` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Refresh Summary` | `node Read the request` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Refresh Summary` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Refresh Summary` | `node Read the settings, for the summary model` | object `Legal \| Intake settings` | storage read |  |
+| automation `Legal Intake \| Refresh Summary` | `node Read the latest meaningful activity` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Refresh Summary` | `node Claim the job: only when nobody holds it, or the holder started over 60 s ago` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Refresh Summary` | `node Read the documents` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Refresh Summary` | `node Read the comments` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| Refresh Summary` | `node Ask the summary model for the line` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Legal Intake \| Refresh Summary` | `node Release the claim after a failed model call` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Refresh Summary` | `node Release the claim after an empty answer` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Refresh Summary` | `node Store the gist, only while this run still holds the claim; no activity row, no other field` | object `Legal \| Request` | storage write |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Storage by UnifyApps` | object `Chargepoint \| Document Text` | storage read |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Storage` | object `e_artifact_detail` | storage read |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Storage` | object `e_playbook` | storage read |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Storage by UnifyApps` | object `e_playbook` | storage read |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Storage by UnifyApps` | object `e_playbook` | storage read |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node |  |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \|\| Refine With AI` | `node Storage` | object `e_playbook` | storage read |  |
+| automation `Chargepoint \|\| Refine With AI` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Chargepoint \|\| Refine With AI` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `LB \| intake.post_activity` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `full_name`, `may_act`, `member_key`, `message`, `success` |
+| automation `LB \| intake.post_activity` | `node Read the request` | object `LB Request` | storage read |  |
+| automation `LB \| intake.post_activity` | `node Read the highest activity seq on this request` | object `LB Request Activity` | storage read |  |
+| automation `LB \| intake.post_activity` | `node Write the activity` | object `LB Request Activity` | storage write |  |
+| automation `LB \| intake.post_activity` | `node Stamp the request as updated` | object `LB Request` | storage write |  |
+| automation `LB \| intake.change_status` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `full_name`, `may_act`, `member_key`, `message`, `success` |
+| automation `LB \| intake.change_status` | `node Read the request` | object `LB Request` | storage read |  |
+| automation `LB \| intake.change_status` | `node Read the highest activity seq on this request` | object `LB Request Activity` | storage read |  |
+| automation `LB \| intake.change_status` | `node Apply the status, stage and stage index` | object `LB Request` | storage write |  |
+| automation `LB \| intake.change_status` | `node Set waiting on` | object `LB Request` | storage write |  |
+| automation `LB \| intake.change_status` | `node Clear waiting on` | object `LB Request` | storage write |  |
+| automation `LB \| intake.change_status` | `node Stamp completed at` | object `LB Request` | storage write |  |
+| automation `LB \| intake.change_status` | `node Clear completed at` | object `LB Request` | storage write |  |
+| automation `LB \| intake.change_status` | `node Log the status activity` | object `LB Request Activity` | storage write |  |
+| automation `LB \| intake.check_details` | `node Read the request` | object `LB Request` | storage read |  |
+| automation `LB \| intake.check_details` | `node Read the workspace settings` | object `LB Workspace` | storage read |  |
+| automation `LB \| intake.check_details` | `node Read the documents already on the request` | object `LB Request Document` | storage read |  |
+| automation `LB \| intake.check_details` | `node Read the linked deal` | object `LB Deal` | storage read |  |
+| automation `LB \| intake.check_details` | `node Store the missing details on the request` | object `LB Request` | storage write |  |
+| automation `LB \| intake.route_request` | `node Read the request` | object `LB Request` | storage read |  |
+| automation `LB \| intake.route_request` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `may_act`, `member_key`, `message`, `success` |
+| automation `LB \| intake.route_request` | `node Read the rules that are switched on, in rule order` | object `LB Routing Rule` | storage read |  |
+| automation `LB \| intake.route_request` | `node Read the team, to name the owner in plain words` | object `LB Member` | storage read |  |
+| automation `LB \| intake.route_request` | `node Read the last activity entry, for the next sequence number` | object `LB Request Activity` | storage read |  |
+| automation `LB \| intake.route_request` | `node Read the linked deal, for its value` | object `LB Deal` | storage read |  |
+| automation `LB \| intake.route_request` | `node Write the owner, handling and due date` | object `LB Request` | storage write |  |
+| automation `LB \| intake.route_request` | `node Write the owner and handling, keeping the due date` | object `LB Request` | storage write |  |
+| automation `LB \| intake.route_request` | `node Mark it triaged but unassigned, for a lawyer to pick up` | object `LB Request` | storage write |  |
+| automation `LB \| intake.route_request` | `node Add the assign entry` | object `LB Request Activity` | storage write |  |
+| automation `LB \| intake.create_request` | `node Resolve who is filing this request from the signed-in user` | automation `LB \| intake.resolve_actor` | call node | `may_act`, `member_key`, `message`, `role`, `success` |
+| automation `LB \| intake.create_request` | `node Only RQ- keys: other rows (TEST- fixtures) sort above them and would hide the real highest.` | object `LB Request` | storage read |  |
+| automation `LB \| intake.create_request` | `node Create the request` | object `LB Request` | storage write |  |
+| automation `LB \| intake.create_request` | `node Re-read the highest RQ- keys in use` | object `LB Request` | storage read |  |
+| automation `LB \| intake.create_request` | `node Create the request after a key collision` | object `LB Request` | storage write |  |
+| automation `LB \| intake.create_request` | `node Read the request back, for its record id` | object `LB Request` | storage read |  |
+| automation `LB \| intake.create_request` | `node Store whose paper it is` | object `LB Request` | storage write |  |
+| automation `LB \| intake.create_request` | `node Store the team it came from` | object `LB Request` | storage write |  |
+| automation `LB \| intake.create_request` | `node Store where the request came from` | object `LB Request` | storage write |  |
+| automation `LB \| intake.create_request` | `node Store the document` | object `LB Request Document` | storage write |  |
+| automation `LB \| intake.create_request` | `node Store its first version` | object `LB Document Version` | storage write |  |
+| automation `LB \| intake.create_request` | `node Add the submitted entry` | object `LB Request Activity` | storage write |  |
+| automation `LB \| intake.create_request` | `node Check the details` | automation `LB \| intake.check_details` | call node | `message`, `missing_details`, `success` |
+| automation `LB \| intake.create_request` | `node Route the request` | automation `LB \| intake.route_request` | call node | `assignee`, `due`, `due_source`, `handling`, `matched`, `message`, `needs_contract`, `rule_key`, `success` |
+| automation `LB \| intake.resolve_actor` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `LB \| intake.resolve_actor` | `node Read the request being acted on` | object `LB Request` | storage read |  |
 
 ## Not checked
 
-- automation `6adca4097922217b4163b717` (6adca4097922217b4163b717): entity-write
-- automation `6addd56ffabd1f57db884308` (6addd56ffabd1f57db884308): entity-write
-- automation `6ae34f098ca2527ac107ac01` (6ae34f098ca2527ac107ac01): entity-write
-- automation `6ae378a375c9f421854882ed` (6ae378a375c9f421854882ed): entity-not-cached
+- automation `6ae43df83687116aedfd403d` (6ae43df83687116aedfd403d): entity-not-cached
+- ai-agent `legal_brain_word_agent` (legal_brain_word_agent): entity-not-cached
