@@ -5,7 +5,8 @@
 // one so clavia.css lays it out identically.
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import PopMenu, { type GlyphKey, type MenuEntry } from '@/clavia/chat/PopMenu'
+import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
+import { rowMenuEntries } from '@/clavia/shared/rowMenuEntries'
 import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/EmptyState'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
@@ -31,9 +32,15 @@ export interface ListMenuItem<T> {
   label: string
   /** The line glyph before the label, as the reference's row menus draw one. */
   icon?: GlyphKey
-  onSelect: (row: T) => void
+  /** A `false` back means it did not happen, and `done` is not said. */
+  onSelect: (row: T) => void | Promise<unknown>
   danger?: boolean
   separator?: boolean
+  /**
+   * Said in the item's place once it ran, with a tick, the menu left open: the enterprise
+   * chat's Playbooks page turns Copy Link into Copied. The menu's next opening starts afresh.
+   */
+  done?: string
 }
 
 /** A tab that shows something other than the table (a vault's Review). */
@@ -67,9 +74,16 @@ export interface ListTableProps<T> {
   emptyIcon?: EmptyGlyph
   /** What fills an empty list, as a button in the empty state (New Playbook, New Request). */
   emptyAction?: EmptyAction
+  /**
+   * What a search that finds nothing says, in a page's own words (the Playbooks page's "No
+   * match found"), with a button that clears the search. Left out, the shared wording.
+   */
+  noMatch?: { title: string; line: string; clear: string }
   bodyTabs?: ListBodyTab[]
   /** Replaces the tabs with other controls (Intake's view and filter dropdowns). */
   toolbar?: ReactNode
+  /** No tabs at all, the rows all shown (the Playbooks page while sharing is off). */
+  hideTabs?: boolean
   /** Beside the tabs, before the search: a second control that keeps the tabs (Playbooks'
    *  status filter next to its owner tabs). */
   controls?: ReactNode
@@ -213,6 +227,7 @@ export function ListTable<T>({
   allLabel = 'All',
   bodyTabs = [],
   toolbar,
+  hideTabs = false,
   controls,
   where,
   items,
@@ -230,6 +245,7 @@ export function ListTable<T>({
   emptyTitle,
   emptyIcon,
   emptyAction,
+  noMatch,
   loading = false,
   errorLabel,
   onQuery,
@@ -244,7 +260,8 @@ export function ListTable<T>({
   const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
   const [ownTab, setOwnTab] = useState('all')
   // controlled when the page passes a tab, so its read and the underline agree
-  const tab = tabProp ?? ownTab
+  // with the tabs hidden, every row is shown: no tab the person cannot see narrows them
+  const tab = hideTabs ? 'all' : (tabProp ?? ownTab)
   const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
@@ -287,7 +304,7 @@ export function ListTable<T>({
       <div className="pb-card">
         <div className={`pb-bar-list${toolbar ? ' has-drops' : ''}`}>
           {toolbar}
-          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar}>
+          <div className="pb-tabs" role="tablist" ref={tabsRef} hidden={!!toolbar || hideTabs}>
             {allTabs.map((t) => (
               <button
                 key={t.key}
@@ -415,7 +432,26 @@ export function ListTable<T>({
           rows.length === 0 &&
           emptyLabel !== '' &&
           (query ? (
-            <EmptyState size="page" icon="search" title={`Nothing matches “${query}”`} line="Try another word, or clear the search." className="mx-alt" />
+            noMatch ? (
+              <EmptyState
+                size="page"
+                icon="search"
+                title={noMatch.title}
+                line={noMatch.line}
+                actions={[
+                  {
+                    label: noMatch.clear,
+                    onClick: () => {
+                      setQuery('')
+                      onQuery?.('')
+                    },
+                  },
+                ]}
+                className="mx-alt"
+              />
+            ) : (
+              <EmptyState size="page" icon="search" title={`Nothing matches “${query}”`} line="Try another word, or clear the search." className="mx-alt" />
+            )
           ) : (
             <EmptyState size="page" icon={emptyIcon} title={emptyTitle} line={emptyLabel} actions={emptyAction ? [emptyAction] : undefined} className="mx-alt" />
           ))
@@ -428,10 +464,13 @@ export function ListTable<T>({
 /* A row's ⋯: the prototype's menu() under the dots, its items as the list gave them. */
 function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  const entries: MenuEntry[] = items.flatMap((m): MenuEntry[] => [
-    ...(m.separator ? [{ rule: true as const }] : []),
-    { label: m.label, icon: m.icon, danger: m.danger, run: () => m.onSelect(row) },
-  ])
+  // the item that ran and now says its `done`
+  const [ran, setRan] = useState<string | null>(null)
+  const entries = rowMenuEntries(items, row, ran, setRan)
+  const closeMenu = () => {
+    setAnchor(null)
+    setRan(null)
+  }
   return (
     <>
       <button
@@ -442,12 +481,13 @@ function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
         aria-expanded={!!anchor}
         onClick={(e) => {
           const el = e.currentTarget
+          setRan(null)
           setAnchor((a) => (a ? null : el))
         }}
       >
         <MoreDots />
       </button>
-      {anchor && <PopMenu anchor={anchor} items={entries} onClose={() => setAnchor(null)} />}
+      {anchor && <PopMenu anchor={anchor} items={entries} onClose={closeMenu} />}
     </>
   )
 }

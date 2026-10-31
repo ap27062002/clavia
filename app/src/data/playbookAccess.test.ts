@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   NOTHING_TO_PUBLISH,
@@ -8,6 +8,10 @@ import {
   canSee,
   defaultLinkName,
   detailsPath,
+  detailsUrl,
+  listDetailsUrl,
+  linkPageState,
+  rowOpensAt,
   isOwner,
   linkCandidate,
   linkStatusOf,
@@ -18,6 +22,7 @@ import {
   sharingOf,
 } from './playbookAccess'
 import { usersOf } from './users'
+import { appBase } from '@/lib/appBase'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 
 const ME = '116306'
@@ -30,6 +35,9 @@ describe('who owns a playbook', () => {
     expect(isOwner({ ownerUserId: undefined }, ME)).toBe(false)
     expect(isOwner({ ownerUserId: ME }, undefined)).toBe(false)
     expect(canEdit({ ownerUserId: ME }, ME)).toBe(true)
+  })
+  it('lets the owner edit, and nobody else while no chat is shared', () => {
+    expect(canEdit({ ownerUserId: OTHER }, ME)).toBe(false)
   })
   it('puts it under Yours or Shared with you', () => {
     expect(ownerTab({ ownerUserId: ME }, ME)).toBe('yours')
@@ -82,8 +90,10 @@ describe('the link name', () => {
     expect(long.endsWith('-def123')).toBe(true)
     expect(long.split('-').slice(0, -1).join('-').length).toBeLessThanOrEqual(33)
   })
+  it('is the title and the end of the key for a clone too, whose key is made from its title', () => {
+    expect(defaultLinkName('Test playbook by Sujal (Cloned)', 'test-playbook-by-sujal-cloned')).toBe('test-playbook-by-sujal-cloned-cloned')
+  })
   it('is just the end of the key when the title gives nothing', () => {
-    expect(defaultLinkName('Test playbook by Sujal (Cloned)', 'test-playbook-by-sujal-cloned')).toBe('test-playbook-by-sujal-cloned')
     expect(defaultLinkName('', 'pb-xy12zz')).toBe('xy12zz')
     expect(defaultLinkName('!!!', 'pb-xy12zz')).toBe('xy12zz')
   })
@@ -118,9 +128,8 @@ describe('the link status', () => {
     expect(at('-', '-', false, true)).toBe('empty')
     expect(at('my-nda-', 'my-nda', false, true)).toBe('available')
   })
-  it('is short under three characters, as a link name always had to be', () => {
-    expect(at('ab', 'ab', false, true)).toBe('short')
-    expect(at('abc', 'abc', false, true)).toBe('available')
+  it('has no shortest length, as the enterprise chat has none', () => {
+    expect(at('a', 'a', false, true)).toBe('available')
   })
 })
 
@@ -169,5 +178,56 @@ describe('a clone', () => {
   it('is named "<name> (Cloned)"', () => {
     expect(clonedName('NDA')).toBe('NDA (Cloned)')
     expect(clonedName('  ')).toBe('Untitled playbook (Cloned)')
+  })
+})
+
+describe('the link keeps the path the app is mounted under', () => {
+  it('reads the mount path the build bakes in, as the router does', () => {
+    expect(appBase('/c/6a1b2c/')).toBe('/c/6a1b2c')
+    expect(appBase('/')).toBe('')
+    expect(appBase('./')).toBe('')
+  })
+  it('puts it between the origin and /playbooks/<name>/details', () => {
+    vi.stubGlobal('location', { origin: 'https://clavia.example' })
+    expect(detailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
+    vi.unstubAllGlobals()
+  })
+  it("adds ?isArtifactPreview=true on a list row's link, as the Playbooks page copies it", () => {
+    vi.stubGlobal('location', { origin: 'https://clavia.example' })
+    expect(listDetailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details?isArtifactPreview=true`)
+    vi.unstubAllGlobals()
+  })
+})
+
+describe("a playbook's link page", () => {
+  const live = { ownerUserId: 'o', status: 'live' as const, audience: 'restricted' as const, shared_with: ['v'] }
+  it('waits while the playbook or the person is still being read', () => {
+    expect(linkPageState({ ready: false, row: live, me: 'v' })).toBe('loading')
+  })
+  it('is broken when no playbook holds the name, or the one that does is not published (the owner included)', () => {
+    expect(linkPageState({ ready: true, row: undefined, me: 'v' })).toBe('broken')
+    expect(linkPageState({ ready: true, row: { ...live, status: 'draft' }, me: 'o' })).toBe('broken')
+  })
+  it('says so to someone it is not shared with', () => {
+    expect(linkPageState({ ready: true, row: live, me: 'x' })).toBe('access')
+  })
+  it('shows the playbook to its owner and to the people it is shared with', () => {
+    expect(linkPageState({ ready: true, row: live, me: 'o' })).toBe('shown')
+    expect(linkPageState({ ready: true, row: live, me: 'v' })).toBe('shown')
+  })
+})
+
+describe('where a Playbooks row opens', () => {
+  const row = { playbook_key: 'pb-1', ownerUserId: 'o', status: 'live' as const, audience: 'workspace' as const, unique_name: 'nda-abc123' }
+  it("opens the owner's own in its chat", () => {
+    expect(rowOpensAt(row, 'o')).toEqual({ path: '/playbooks/pb-1', edit: true })
+  })
+  it("opens anyone else's published one on its link page", () => {
+    expect(rowOpensAt(row, 'v')).toEqual({ path: '/playbooks/nda-abc123/details', edit: false })
+  })
+  it('opens one with no link yet on its own page', () => {
+    expect(rowOpensAt({ ...row, unique_name: undefined }, 'v')).toEqual({ path: '/playbooks/pb-1', edit: false })
+    // the same encoded path the copied page link carries
+    expect(rowOpensAt({ ...row, playbook_key: 'a/b?c' }, 'o').path).toBe('/playbooks/a%2Fb%3Fc')
   })
 })

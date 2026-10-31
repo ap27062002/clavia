@@ -19,6 +19,8 @@ import VaultPage from '@/clavia/vault/VaultPage'
 import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
 import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
+import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
+import { appBase } from '@/lib/appBase'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import WordPane from '@/word/WordPane'
@@ -48,8 +50,7 @@ const AskAboutRequest = lazy(() => import('@/clavia/assistant/AskAboutRequest'))
 // fake Word go away with it.
 const WordDevPage = import.meta.env.DEV ? lazy(() => import('@/word/dev/WordDevPage')) : null
 
-const APP_BASE = import.meta.env.BASE_URL
-const basename = (APP_BASE.startsWith('/') ? APP_BASE.replace(/\/+$/, '') : '') || undefined
+const basename = appBase() || undefined
 
 // I18nProvider wraps the router, not main.tsx: main.tsx is engine-owned. It stays mounted
 // whether or not this app is translated, because it owns <html lang/dir> (what makes the
@@ -66,6 +67,9 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           {/* the requester's own view of a request: no rail, nothing internal */}
           <Route path="/intake/:requestId/requester" element={<RequesterPortal />} />
+          {/* A playbook's link: the enterprise chat's Artifact Details page, a page of its own
+              with no rail, as the link opens there. Ranks above <Shell>'s /playbooks/*. */}
+          <Route path="/playbooks/:name/details" element={<PlaybookDetailsPage />} />
           {/* The Clavia Intake agent's CANVAS TARGET: `Legal Intake | Update Draft` pushes
               `{ type: 'iframe', src: '/assistant/draft/<legal_request row id>' }`, so this
               renders inside the copilot's canvas, beside the thread. Outside <Shell> for

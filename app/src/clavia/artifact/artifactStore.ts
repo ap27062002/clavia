@@ -17,6 +17,9 @@ export interface OpenArtifact {
   /** Opened from its link (/playbooks/<name>/details): the published version, read-only
    *  for everyone, the owner included, as the enterprise chat's details page is. */
   published?: boolean
+  /** Drawn as a page of its own, outside the app's frame (the link's details page): no rail,
+   *  no close or full-screen buttons; Home is the way out. */
+  page?: boolean
 }
 
 interface ArtifactStore {
@@ -29,7 +32,7 @@ interface ArtifactStore {
   /** Hides the clause list on every playbook, as the reference's PB.idxHidden. */
   idxHidden: boolean
   /** Beside the view, or full screen over it; `fromList` makes the way out the list it came from. */
-  openArtifact: (artifact: ArtifactState, opts: { route: string; full?: boolean; fromList?: boolean; published?: boolean }) => void
+  openArtifact: (artifact: ArtifactState, opts: { route: string; full?: boolean; fromList?: boolean; published?: boolean; page?: boolean }) => void
   close: () => void
   setExpanded: (on: boolean) => void
   setVersion: (vi: number | null) => void
@@ -44,8 +47,8 @@ export const useArtifactStore = create<ArtifactStore>((set) => ({
   width: null,
   flash: null,
   idxHidden: false,
-  openArtifact: (artifact, { route, full = false, fromList = false, published = false }) =>
-    set({ open: { artifact, vi: null, route, fromList, published }, expanded: full }),
+  openArtifact: (artifact, { route, full = false, fromList = false, published = false, page = false }) =>
+    set({ open: { artifact, vi: null, route, fromList, published, page }, expanded: full }),
   close: () => set({ open: null, expanded: false }),
   setExpanded: (on) => set({ expanded: on }),
   setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s)),

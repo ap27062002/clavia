@@ -1,7 +1,8 @@
-// A playbook's chat (/chat/pb-ses-<key>) opens only for the playbook's owner, as the
-// enterprise chat allows a chat on an artifact only to whoever owns it. Anyone else — who
-// reached it by a link or a typed address — is told so and offered a clone, which is theirs
-// to chat on: the agent never writes into a playbook its owner did not give it.
+// A playbook's chat (/chat/pb-ses-<key>) opens for whoever may edit it (`canEdit`): its
+// owner, or anyone who can open the chat behind it, as the enterprise chat's
+// useCanEditArtifact has it. No chat is shared yet, so today that is the owner. Anyone else —
+// who reached it by a link or a typed address — is told so and offered a clone, which is
+// theirs to chat on: the agent never writes into a playbook its owner did not give it.
 import type { ReactNode } from 'react'
 
 import { canEdit, canSee, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
