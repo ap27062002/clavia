@@ -316,8 +316,8 @@ export function useUpdateRequestField() {
       value: unknown
       name?: string
       force?: boolean
-      /** What the screen saw before this change (the stored status key, stage index or follower
-       *  list). Sent, the automation refuses when the stored value moved meanwhile, instead of
+      /** What the screen saw before this change (the stored status key or stage index).
+       *  Sent, the automation refuses when the stored value moved meanwhile, instead of
        *  writing over it (LB-88 r.refuses-when-the-status-moved-under-it, LB-127). */
       expected?: unknown
     }) => {
@@ -628,7 +628,8 @@ export interface ChangeDealTeamResult {
 }
 
 /**
- * Add or remove a stakeholder on a request (LB-92).
+ * Add or remove a stakeholder on a request (LB-92). This is also the Follow control: following
+ * is being on the deal team (LB-90, pm:answers.md:89), and the Following view reads this list.
  *
  * INCREMENTAL, unlike `followers`. This automation takes one person and an `op`, so there is
  * no read-modify-write and no way for a caller to wipe the rest of the team — the opposite

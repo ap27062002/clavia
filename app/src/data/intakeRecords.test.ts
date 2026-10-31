@@ -26,12 +26,11 @@ import {
   readRequestDetailOptions,
   readRequestDetails,
   dueEdit,
-  followerId,
   maySeeRequesterView,
   requestTypeCode,
   requestTypeLabel,
   movesBack,
-  toggleFollower,
+  followingWhere,
   typeEdit,
   urgentEdit,
   waitingOnEdit,
@@ -283,63 +282,45 @@ describe('the request type bridge', () => {
   })
 })
 
-describe('toggleFollower', () => {
-  // `Legal Intake | Update Field` takes `followers` as the WHOLE list and replaces it, so
-  // this function's output IS what gets stored. Everything below is about not destroying
-  // other people's follows on the way.
-  it('adds an id that is not there', () => {
-    expect(toggleFollower(['106758'], '109625')).toEqual(['106758', '109625'])
+describe('followingWhere', () => {
+  // Following IS being a stakeholder (pm:answers.md:89): on the deal team, and not the owner.
+  const tom = { platform_user_id: '109625', full_name: 'Tom Reyes', member_key: 'tom-reyes' }
+
+  it('reads the deal team, never the followers list', () => {
+    const where = followingWhere(tom)
+    expect(where).toContainEqual({ property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: ['109625'] } })
+    expect(where.some((w) => w.property === 'properties.followers')).toBe(false)
   })
 
-  it('removes an id that is there', () => {
-    expect(toggleFollower(['106758', '109625'], '106758')).toEqual(['109625'])
+  // Grace adds Tom; Grace does not see it in HER Following view, since it is assigned to her.
+  it('leaves out a request the member owns, by id and by name', () => {
+    expect(followingWhere(tom)).toEqual([
+      { property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: ['109625'] } },
+      { property: 'properties.assignee', filter: { operator: 'NOT_EQUAL', value: '109625' } },
+      { property: 'properties.assigneeName', filter: { operator: 'NOT_EQUAL', value: 'Tom Reyes' } },
+    ])
   })
 
-  it('adds to an absent or empty list', () => {
-    expect(toggleFollower(undefined, '106758')).toEqual(['106758'])
-    expect(toggleFollower([], '106758')).toEqual(['106758'])
+  it('compares the member key when the member has no full name, as the assignee filter does', () => {
+    const where = followingWhere({ platform_user_id: '109625', member_key: 'liam.oconnor' })
+    expect(where).toContainEqual({ property: 'properties.assigneeName', filter: { operator: 'NOT_EQUAL', value: 'liam.oconnor' } })
   })
 
-  // THE ONE THAT MATTERS. A caller that sent only its own id would unfollow everybody else,
-  // silently, on a successful write.
-  it('keeps every other follower on both an add and a remove', () => {
-    const others = ['111', '222', '333']
-    expect(toggleFollower(others, '444')).toEqual(['111', '222', '333', '444'])
-    expect(toggleFollower([...others, '444'], '444')).toEqual(others)
+  it('trims the stored id', () => {
+    expect(followingWhere({ ...tom, platform_user_id: ' 109625 ' })[0]).toEqual({
+      property: 'properties.dealTeam.userId',
+      filter: { operator: 'IN', value: ['109625'] },
+    })
   })
 
-  it('unfollowing the only follower leaves an empty list, not undefined', () => {
-    expect(toggleFollower(['106758'], '106758')).toEqual([])
-  })
-
-  // A row that accumulated the same id twice would be a quiet mess: the view's filter is an
-  // `IN`, so it would still match, and the duplicate would only show up as an unfollow that
-  // appears not to work.
-  it('drops duplicates rather than carrying them', () => {
-    expect(toggleFollower(['106758', '106758'], '109625')).toEqual(['106758', '109625'])
-    expect(toggleFollower(['106758', '106758'], '106758')).toEqual([])
-  })
-
-  it('drops blank and whitespace entries the row may already carry', () => {
-    expect(toggleFollower(['', '  ', '106758'], '109625')).toEqual(['106758', '109625'])
-  })
-})
-
-describe('followerId', () => {
-  const index = (current?: { platform_user_id?: string }) =>
-    ({ byId: new Map(), byKey: new Map(), members: [], loading: false, error: undefined, current }) as unknown as MemberIndex
-
-  it('is the member row’s platform user id', () => {
-    expect(followerId(index({ platform_user_id: '106758' }))).toBe('106758')
-  })
-
-  // Absent is the common case — 20 of 24 member rows have no platform user id — and it must
-  // not become `''`, which an `IN` filter would compare against every row.
-  it('is undefined with no member row, no id, or a blank id', () => {
-    expect(followerId(index(undefined))).toBeUndefined()
-    expect(followerId(index({}))).toBeUndefined()
-    expect(followerId(index({ platform_user_id: '' }))).toBeUndefined()
-    expect(followerId(index({ platform_user_id: '   ' }))).toBeUndefined()
+  // Absent is the common case — 20 of 24 member rows have no platform user id. Such a person
+  // is on no deal team, so the view must narrow to NOTHING, never widen to everyone.
+  it('matches no row for somebody with no member row or no platform user id', () => {
+    for (const me of [undefined, { member_key: 'x' }, { member_key: 'x', platform_user_id: '   ' }]) {
+      const where = followingWhere(me)
+      expect(where[0]).toEqual({ property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: [''] } })
+      expect(where.some((w) => w.property === 'properties.assignee')).toBe(false)
+    }
   })
 })
 

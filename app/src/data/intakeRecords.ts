@@ -331,8 +331,6 @@ export interface RequestRow {
   template_ids?: string[]
   /** the playbook a review of this request runs against */
   playbook_id?: string
-  /** platform USER ids */
-  followers?: string[]
   /**
    * The stakeholders on this request, as `legal_request.dealTeam` stores them.
    *
@@ -791,43 +789,38 @@ export function useMemberIndex(): MemberIndex {
 }
 
 /**
- * The value that identifies the signed-in person IN `legal_request.followers`.
+ * The Following view's filter: the requests where the signed-in member is on the deal team
+ * and is not the one it is assigned to (LB-90).
  *
- * ONE accessor, used by both the Following view's filter and the Follow control, because
- * the two must not drift: if a follow were written under a different value from the one the
- * view filters on, the button would report "Following" and the view would stay empty, and
- * nothing would look broken.
+ * FOLLOWING IS BEING A STAKEHOLDER. The PM ruled there is no Follow control and no follower
+ * list of its own: "Add a stakeholder is the Follow control, and the Following view is the
+ * requests where you are on the deal team and are not the owner" (pm:answers.md:89,
+ * `legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both`). So this reads
+ * `legal_request.dealTeam`, which `Legal Intake | Change Deal Team` writes, and never
+ * `followers`, which nothing on screen writes any more.
  *
- * `followers` holds **platform user ids**, and the value taken is the one on the MEMBER ROW,
- * not the one on the session. Those differ: `resolveSignedInMember` matches on
- * `platform_user_id` first but falls back to the email, so a session can resolve to a member
- * row whose stored id is not the id that session carries (an automation-editor run resolves
- * `vinay-khatri` by email while carrying `87133`, where the row stores `106758`). The row's
- * value is the one the filter compares, so the row's value is what gets written.
+ * `dealTeam[].userId` holds **platform user ids** (the automation's contract), and the value
+ * compared is the one on the MEMBER ROW, not the session's: the Deal Team picker adds people
+ * by their row's `platform_user_id`, and a session can resolve to a row by email while
+ * carrying a different id (`resolveSignedInMember`).
  *
- * `undefined` when the person resolves to no member row, or to one with no platform user id
- * — they cannot follow anything, and cannot be shown as following anything either.
+ * NOT THE OWNER is tested on both of the fields the automations write together, `assignee`
+ * (the platform user id) and `assigneeName` (what the "mine" view matches), so a row with
+ * only one of the two still leaves its owner out. `NOT_EQUAL` keeps an unassigned request,
+ * whose fields are absent.
+ *
+ * A member with no platform user id is on no deal team, and `''` matches no row rather than
+ * every row — the view narrows to nothing instead of widening to everyone.
  */
-export function followerId(index: MemberIndex): string | undefined {
-  return index.current?.platform_user_id?.trim() || undefined
-}
-
-/**
- * `followers` with one id added or taken away. Pure, and the whole of the follow decision.
- *
- * A READ-MODIFY-WRITE, because `Legal Intake | Update Field` takes `followers` as the WHOLE
- * list and replaces it (`{ field: 'followers'; value: string[] }`). So the caller must send
- * the list it wants to end up with, and a caller that sent only its own id would silently
- * unfollow everybody else.
- *
- * Duplicates are dropped rather than preserved: the list is a set in meaning, the filter is
- * an `IN`, and a row that accumulated the same id twice would be a quiet mess to unpick.
- */
-export function toggleFollower(followers: readonly string[] | undefined, id: string): string[] {
-  const kept = (followers ?? []).map((f) => f?.trim()).filter((f): f is string => !!f)
-  const without = kept.filter((f) => f !== id)
-  // already there -> this is an unfollow; dedupe on the way out either way
-  return without.length < kept.length ? [...new Set(without)] : [...new Set([...kept, id])]
+export function followingWhere(me: Pick<IntakeMember, 'platform_user_id' | 'full_name' | 'member_key'> | undefined): LeafFilter[] {
+  const id = me?.platform_user_id?.trim() ?? ''
+  // a member with no full name is written under their member key, as the assignee filter reads it
+  const name = me?.full_name ?? me?.member_key
+  return [
+    { property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: [id] } },
+    ...(id ? [{ property: 'properties.assignee', filter: { operator: 'NOT_EQUAL' as const, value: id } }] : []),
+    ...(name ? [{ property: 'properties.assigneeName', filter: { operator: 'NOT_EQUAL' as const, value: name } }] : []),
+  ]
 }
 
 /** A member's name from a row id or a member key, falling back to the raw value. */
@@ -1313,7 +1306,8 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
     contact: row.contact,
     template_ids: row.templateIds,
     playbook_id: row.playbookId,
-    followers: row.followers,
+    // `followers` is NOT carried (LB-90): following is being on the deal team below, and the
+    // stored list is left in place, unread.
     // Every field the store holds, kept as the store holds it — see `deal_team`'s note.
     // A row with neither a name nor a user id is nothing a screen can draw or act on, so it
     // is dropped; a row with only a user id is kept, since it can still be removed.
@@ -1669,12 +1663,8 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
     })
   }
   if (filters.view === 'following') {
-    // The SAME accessor the Follow control writes with — see `followerId`. A member with no
-    // platform user id follows nothing, and `''` matches no row rather than every row.
-    where.push({
-      property: 'properties.followers',
-      filter: { operator: 'IN', value: [me?.platform_user_id?.trim() || ''] },
-    })
+    // on the deal team and not the owner — see `followingWhere`
+    where.push(...followingWhere(me))
   }
   if (filters.types?.length) {
     where.push({
