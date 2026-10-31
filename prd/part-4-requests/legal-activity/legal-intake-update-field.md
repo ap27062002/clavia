@@ -48,13 +48,13 @@ request's own columns is on
 automation declares twenty field names in its own input description
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:269 "removed (true deletes the request, false undoes it)"`),
 and the wrapper the screens call now declares all twenty
-(`fe:data/intakeActions.ts:264 "export type LegalField ="`). When this page was first written the
+(`fe:data/intakeActions.ts:266 "export type LegalField ="`). When this page was first written the
 wrapper declared eleven of the twenty and an Intake control reached exactly two, the status and the
 owner. LB-125 changed that: the Details fields were made editable, and a control now reaches eight —
 the status, the owner, who follows, the kind of work, whose paper it starts from, the due date,
 whether it is urgent, and the side waited on
 (`fe:clavia/intake/common.tsx:325 "export function useEditField()"`,
-`fe:data/intakeRecords.ts:1094 "export type DetailEdit = {"`). Twelve of the twenty still reach no
+`fe:data/intakeRecords.ts:1102 "export type DetailEdit = {"`). Twelve of the twenty still reach no
 screen, among them the title, the governing law, the obligations, the main document and the deleted
 flag; the deleted flag is reached by nothing on purpose, which is
 legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps. Two columns a reader may look
@@ -87,7 +87,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:269 "removed (true deletes the request, false undoes it)"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "default: errors << 'field ' + field + ' cannot be changed here'"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "List TYPES = ['NDA','Contract review','Drafting','Advice','Termination','Privacy','Signature']"
-  - fe:data/intakeActions.ts:264 "export type LegalField ="
+  - fe:data/intakeActions.ts:266 "export type LegalField ="
 ```
 
 **One of the twenty is missing in a way that matters: the ladder.** The run can set the kind of work
@@ -214,7 +214,7 @@ The mapping is not one to one in either direction. Three different rungs — dra
 researching — all map to the same status, and a status with no rung on the request's own ladder leaves
 the stage where it was. A rung number is also taken only as a number: a numeric string is read as
 minus one and refused, which the wrapper's own comment says costs a five hundred
-(`fe:data/intakeActions.ts:291 "value as int : -1"`).
+(`fe:data/intakeActions.ts:293 "value as int : -1"`).
 
 **The side waited on used to be two surprises and is now neither.** This page carried a rule of its
 own saying that a move into Waiting overwrote whatever side was named with the requester, and that a
@@ -490,7 +490,7 @@ sources:
 **The warning is built, and it is the screen's rather than the run's.** The status menu works out
 whether the item chosen would send the request back and asks first when it would
 (`fe:clavia/intake/common.tsx:560 "if (movesBack(r, k)) setBack(k)"`,
-`fe:data/intakeRecords.ts:874 "export function movesBack("`), so nothing is written until the person
+`fe:data/intakeRecords.ts:882 "export function movesBack("`), so nothing is written until the person
 goes on. The run itself still allows a backwards move without comment, because it holds no order for
 its statuses; that is the right division, since a warning is something a person sees and an
 automation called from the agent has nobody to warn. What the menu asks about is a move to New from
@@ -671,7 +671,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "a soft delete the list stops showing; false is the toast's Undo"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "act(rm ? 'deleted this request' : 'restored this request', 'event')"
-  - fe:data/intakeActions.ts:862 "Deliberately NOT `updateField({ field: 'removed' })`"
+  - fe:data/intakeActions.ts:864 "Deliberately NOT `updateField({ field: 'removed' })`"
 ```
 
 **This page used to say the flag was Delete and that the code was the gap, and both halves have
@@ -748,7 +748,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_4.json:620 "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx:631 "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx:1674 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - fe:clavia/intake/RequestPage.tsx:1739 "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
 ```
 
 Most of the seeded team has no platform user yet, so the name-only form is the common one rather than

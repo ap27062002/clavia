@@ -456,3 +456,21 @@ export const LEGAL_CHANGE_COMMENT = {
   overridable: ["op", "commentId", "documentId", "version", "blockId", "clause", "quote", "text", "mentions", "assignTo", "replyId", "status"],
 } as const
 // <<< callable 6add009cf14ba609d4f88640
+
+// >>> callable 6ae500e33687116aedcd57db
+export const LEGAL_REFRESH_SUMMARY = {
+  id: "e_6ae566e6417713780ef52057",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3194},
+  automationId: "6ae500e33687116aedcd57db",
+  storedInputs: {
+  "automationId": "6ae500e33687116aedcd57db",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6ae500e33687116aedcd57db

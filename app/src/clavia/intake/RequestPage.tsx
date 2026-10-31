@@ -39,7 +39,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
-import { requestSummary } from './summary'
+import { gistToShow, requestSummary } from './summary'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
@@ -99,6 +99,7 @@ import {
   useIntakeUpload,
   useMemberIndex,
   useRefresh,
+  useRefreshSummary,
   useRequest,
   useRequestActivity,
   useRequestComments,
@@ -580,6 +581,48 @@ export default function RequestPage() {
   // could not test can be shown — the stored row does not keep them.
   const { checkDetails, isPending: checking } = useCheckDetails()
   const [checked, setChecked] = useState<CheckDetailsResult | null>(null)
+
+  /*
+   * THE GIST: the one part of the Overview summary a model writes (LB-174).
+   *
+   * Everything else in the box is composed on every draw by `requestSummary`. This line is
+   * not: `Legal Intake | Refresh Summary` writes it onto the request, and it is read back
+   * from storage like any other field.
+   *
+   * CALLED UNCONDITIONALLY, ONCE PER REQUEST, rather than deciding here whether the line is
+   * stale. The automation already holds that rule — empty, or older than the newest
+   * MEANINGFUL activity (a submit, a status move, an assignment, a new version, a person's
+   * reply or note) — and answers `fresh` without spending a model call when there is nothing
+   * to redo. Repeating that rule on this side would create a second definition of stale, free
+   * to drift from the one that actually decides, so the cheap call is the honest one.
+   *
+   * KEYED BY REQUEST ID RATHER THAN CLEARED, because `/intake/:requestId` keeps this component
+   * instance when only the param moves. Storing the id the line came from means a reply that
+   * arrives after the reader has moved on cannot show up under a different request, and no
+   * reset effect is needed whose ordering against this one would have to be reasoned about.
+   */
+  const { refreshSummary } = useRefreshSummary()
+  const [gist, setGist] = useState<{ id: string; text: string; at?: number } | null>(null)
+  // which request has been asked, so a re-render does not ask again
+  const gistAsked = useRef<string | null>(null)
+
+  useEffect(() => {
+    const id = r?.id
+    if (!id || gistAsked.current === id) return
+    gistAsked.current = id
+    // NOT cancelled on cleanup: under StrictMode the effect runs twice, and a cleanup that
+    // dropped the first reply would leave the second run short-circuited by the ref above,
+    // so the line would never arrive in development. A late reply is already harmless
+    // because it carries the id it was asked for.
+    void refreshSummary({ id })
+      .then((res) => {
+        if (res.gist) setGist({ id, text: res.gist, at: res.gistAt ?? undefined })
+      })
+      // A REFUSAL IS NOT AN ERROR HERE. `busy`, `fresh`, `failed` and `not_found` all carry
+      // the stored line, and the stored line is what the row already has — so there is
+      // nothing to show the reader and nothing for them to do about it.
+      .catch(() => {})
+  }, [r?.id, refreshSummary])
 
   // THROWN AWAY WHEN THE REQUEST CHANGES. `/intake/:requestId` keeps the SAME component
   // instance when only the param moves, so without this a check run on one request leaves
@@ -1567,6 +1610,10 @@ export default function RequestPage() {
             docs.length,
           )
 
+  // This visit's answer if it came back for THIS request, else the line already on the row.
+  // The id check and the fallback are both in `gistToShow`, where they are tested.
+  const gistLine = gistToShow(r.id, r, gist)
+
   const eventCtx = {
     me: index.current?.full_name,
     first,
@@ -1817,6 +1864,24 @@ export default function RequestPage() {
                     </li>
                   ))}
                 </ul>
+                {/* THE ONE MODEL-WRITTEN LINE, and the only part of this box that is told
+                    apart from the rest. The points above are composed from fields the reader
+                    can go and check; this is a judgement, so it is attributed and dated and
+                    the reader can weigh it accordingly. Absent until it arrives — there is no
+                    "Updating…" state, because the box is already fully readable without it
+                    and a spinner on a line nobody asked for only draws the eye to a wait. */}
+                {gistLine && (
+                  <p className="rqp-ai-gist">
+                    <b>Where it stands</b> {gistLine.text}
+                    {/* `gistAt` is stored as epoch ms and `pbWhen` reads an ISO string. The
+                        conversion goes through `toIso` rather than `new Date(at)` inline
+                        because `toIso` answers '' for anything that is not a finite number:
+                        a stamp that arrives as a string or a null then shows no attribution
+                        instead of throwing a RangeError out of the render and taking the
+                        whole page down over a line of small print. */}
+                    {toIso(gistLine.at) && <span className="rqp-ai-by"> · Clavia, {pbWhen(toIso(gistLine.at))}</span>}
+                  </p>
+                )}
               </div>
             </div>
           </section>

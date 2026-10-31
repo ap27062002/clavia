@@ -248,6 +248,33 @@ export type LegalUpdateFieldInput = UpdateFieldBase &
     | { field: 'removed'; value: boolean }
   )
 
+/* ─────────────────── Legal Intake | Refresh Summary ───────────────────
+ * 6ae500e33687116aedcd57db · requires `id`
+ *
+ * Writes the request page's one-line gist — "Where it stands" — with a model, and stores it
+ * on the request as `gist` / `gistAt`.
+ *
+ * IT DECIDES FOR ITSELF WHETHER THE GIST IS STALE, which is why the app does not. Its rule is
+ * "empty, or older than the newest MEANINGFUL activity: submit, status, assign, new version,
+ * a person's reply or note". That is not `lastActivityAt`, which moves on any field edit —
+ * changing a due date would otherwise buy a model call. Duplicating that rule in the client
+ * would be a second definition of stale, free to drift from the one that actually governs.
+ *
+ * It claims the job on `gistRefreshingSince` for 60 seconds, so two people opening the same
+ * request do not both pay for a model call; the second is answered `busy` with the stored
+ * line. It writes no activity row — a summary being rewritten is not a thing that happened
+ * to the request.
+ */
+
+export interface LegalRefreshSummaryResult {
+  /** the line to show, which is the STORED one on every reason except null */
+  gist?: string | null
+  gistAt?: number | null
+  updated?: boolean
+  /** null when written just now; otherwise why not */
+  reason?: 'busy' | 'fresh' | 'failed' | 'not_found' | null
+}
+
 /* ──────────────────── Legal Intake | Delete Request ────────────────────
  * 6ae43df83687116aedfd403d · requires `id`
  *

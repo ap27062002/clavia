@@ -10,7 +10,7 @@ status: draft
 # Who a legal request waits on
 
 ## 1. What the list is
-The closed list of sides a request can be held up on: the person who asked, the other company, or legal. The value is stored on a request in `waitingOn`; each value is also a part-way state on the request's own page. The store declares the three values as the field's pick list. The retired record had two, requester and legal; counterparty is new. The values were read from `legal_request_1.json` by hand: the inventory has no `waitingOn` list. The screens label them in lower case, as words inside a sentence (`fe:data/intakeRecords.ts:652 "requester: 'the requester',"`).
+The closed list of sides a request can be held up on: the person who asked, the other company, or legal. The value is stored on a request in `waitingOn`; each value is also a part-way state on the request's own page. The store declares the three values as the field's pick list. The retired record had two, requester and legal; counterparty is new. The values were read from `legal_request_1.json` by hand: the inventory has no `waitingOn` list. The screens label them in lower case, as words inside a sentence (`fe:data/intakeRecords.ts:660 "requester: 'the requester',"`).
 
 It names a **side, never a person**. Because a side is not a person, a waiting request adds no name to anything, and nothing on this page reaches the keep-and-erase rules.
 
