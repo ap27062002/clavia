@@ -95,7 +95,6 @@ export interface PlaybookSummary {
   id: string
   name: string
   description?: string
-  isRecommended?: boolean
   /** Already run this session. */
   isReviewed?: boolean
   positionCounts?: PositionCounts

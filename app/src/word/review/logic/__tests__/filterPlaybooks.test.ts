@@ -7,7 +7,6 @@ const PLAYBOOKS: PlaybookSummary[] = [
     id: '1',
     name: 'SaaS subscription agreement Playbook',
     ruleCount: 12,
-    isRecommended: true,
   },
   { id: '2', name: 'Mutual NDA Playbook', ruleCount: 5 },
   {

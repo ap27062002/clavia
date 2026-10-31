@@ -1,7 +1,7 @@
 /**
  * The line at the foot of the pane while a run is going, as the ChargePoint add-in words it
- * (LB-198): "Gathering edits" with the dots, and how many of the playbook's clauses have a
- * verdict so far.
+ * (LB-198): "Gathering edits" with the dots, and about how many of the playbook's clauses are
+ * done. The analysis reports no progress, so `done` is an estimate (`estimateDone`).
  */
 export default function RunStatusBar({ done, total }: { done: number; total: number }) {
   return (

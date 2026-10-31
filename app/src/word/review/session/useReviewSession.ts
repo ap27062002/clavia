@@ -1,23 +1,17 @@
-import { skipToken, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
 import { failureMessage } from '@/data/callable'
-import {
-  type OpenDocument,
-  isAnalysisSetUp,
-  useAnalysePlaybook,
-  useRefinePlaybookClause,
-  useWordPlaybookLibrary,
-} from '@/data/wordPlaybooks'
+import { useSignedInUser } from '@/data/signedInUser'
+import { useAnalysePlaybook, useRefinePlaybookClause, useWordPlaybookLibrary } from '@/data/wordPlaybooks'
 import type { PlaybookBridge } from '@/word/bridge/types'
 import type { ClauseRecords } from '@/word/engine/types'
 import { useWordBridge } from '@/word/useWordBridge'
 
 import { toLibraryRows, toPlaybookSummary } from '../logic/libraryRows'
-import { recallRecommendation, rememberRecommendation, toDocumentKey } from '../logic/recommendationMemory'
 import { getReview } from '../logic/reviewBag'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { chooseOption, rewordOption, selectedOption } from '../logic/reviewClauses'
+import { toReviewClauses } from '../logic/reviewRecord'
 import { findPlaybookClause, playbookClauses } from '../logic/storedPlaybook'
 import { type PlaybookRow, playbookIdsOf, toPlaybookRows } from '../logic/toPlaybookRows'
 import { runPlaybook } from './run'
@@ -39,15 +33,14 @@ const NO_RECORDS: ClauseRecords = {}
 const NO_IDS: ReadonlySet<string> = new Set<string>()
 const NO_ROWS: PlaybookRow[] = []
 
-/** The open document as plain text, with its tracked changes. */
-export async function readDocument(bridge: PlaybookBridge): Promise<OpenDocument> {
-  const [document, tracked] = await Promise.all([bridge.documentText(), bridge.trackedChanges()])
+/** The open document as plain text. */
+export async function readDocumentText(bridge: PlaybookBridge): Promise<string> {
+  const document = await bridge.documentText()
   const documentText = (document.data as { text?: unknown } | null)?.text
   if (!document.ok || typeof documentText !== 'string') {
     throw new Error('Could not read the document from Word. Make sure a document is open and try again.')
   }
-  const changes = (tracked.data as { changes?: unknown } | null)?.changes
-  return { documentText, trackedChanges: Array.isArray(changes) ? changes : [] }
+  return documentText
 }
 
 function useSession(key: string) {
@@ -59,41 +52,6 @@ function useSession(key: string) {
     () => getSession(key),
     () => EMPTY_SESSION,
   )
-}
-
-/**
- * The playbook the analysis picks for the open document. Re-read when the pane comes back into
- * focus, since the reader may have opened another contract. Remembered per contract, so a
- * reopened pane shows it at once. A failure only means no recommendation.
- */
-function useRecommendedPlaybook(bridge: PlaybookBridge, recommend: (document: OpenDocument) => Promise<string | undefined>) {
-  const canAsk = bridge.available && isAnalysisSetUp
-  const { data: document, isError } = useQuery({
-    queryKey: ['word-playbook', 'open-document'],
-    queryFn: () => readDocument(bridge),
-    enabled: canAsk,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    retry: false,
-  })
-  const current = isError ? undefined : document
-  const documentKey = current ? toDocumentKey(current.documentText) : undefined
-  const recommendation = useQuery({
-    queryKey: ['word-playbook', 'recommended', documentKey],
-    queryFn:
-      canAsk && current
-        ? async () => {
-            const remembered = recallRecommendation(current.documentText)
-            if (remembered) return remembered
-            const name = await recommend(current)
-            if (name) rememberRecommendation(current.documentText, name)
-            return name ?? null
-          }
-        : skipToken,
-    staleTime: Infinity,
-    retry: false,
-  })
-  return recommendation.data ?? undefined
 }
 
 /** What Edit with AI answered. */
@@ -109,9 +67,9 @@ export interface RefineResult {
 export function useReviewSession(sessionKey: string) {
   const bridge = useWordBridge()
   const library = useWordPlaybookLibrary(playbookIdsOf)
-  const { analyse, recommend } = useAnalysePlaybook()
+  const { analyse, readReview, findReview } = useAnalysePlaybook()
   const refine = useRefinePlaybookClause()
-  const recommendedName = useRecommendedPlaybook(bridge, recommend)
+  const { userId } = useSignedInUser()
   const session = useSession(sessionKey)
   const { playbookId, reviews, runCount, watched } = session
 
@@ -132,11 +90,26 @@ export function useReviewSession(sessionKey: string) {
     }),
   })
 
+  // The analysis takes the playbook RECORD id (`row.id`, e_playbook), not the artifact's.
   const beginRun = (row: PlaybookRow) => {
+    const startedAt = Date.now()
     void runPlaybook(
       sessionKey,
-      { playbookId: row.id, artifactId: row.artifactId, expectedCount: playbookClauses(row).length },
-      async () => analyse(await readDocument(bridge), row.artifactId),
+      { playbookId: row.id, startedAt },
+      {
+        analyse: async () => {
+          const recordId = await analyse(await readDocumentText(bridge), row.id)
+          const record = await readReview(recordId)
+          if (!record) throw new Error('The review was written but could not be read. Run the playbook again.')
+          return toReviewClauses(record)
+        },
+        // with no signed-in user there is no row to tell apart, so the run waits out its time
+        findWritten: async () => {
+          if (!userId) return undefined
+          const record = await findReview({ playbookId: row.id, userId, since: startedAt })
+          return record ? toReviewClauses(record) : undefined
+        },
+      },
       (error) => failureMessage(error, 'The playbook analysis did not finish. Try again.'),
     )
   }
@@ -193,8 +166,8 @@ export function useReviewSession(sessionKey: string) {
   })
 
   const playbooks = useMemo(
-    () => toLibraryRows(rows, { recommendedName, reviews }).map(toPlaybookSummary),
-    [rows, recommendedName, reviews],
+    () => toLibraryRows(rows, reviews).map(toPlaybookSummary),
+    [rows, reviews],
   )
   const isRunning = Boolean(playbookId && watched?.playbookId === playbookId)
   const review = useMemo(() => getReview({ clauses, chosenRow, playbookId }), [clauses, chosenRow, playbookId])
@@ -213,6 +186,8 @@ export function useReviewSession(sessionKey: string) {
     /** Changes with each run, so the pane's per-review state starts fresh. */
     reviewKey: `${playbookId ?? ''}:${String(runCount)}`,
     isRunning,
+    /** When the run on screen started, for the progress estimate. */
+    runStartedAt: isRunning ? watched?.startedAt : undefined,
     runFailure,
     /** Runs need Word: outside it there is no document to read. */
     onRunPlaybook: canWrite ? runPlaybookById : undefined,
