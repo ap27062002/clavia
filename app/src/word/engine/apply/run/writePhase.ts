@@ -1,0 +1,149 @@
+/// <reference types="office-js" />
+import { textHash } from '../outcome/trace';
+import type { ApplyResult } from '../types';
+import { errorMessage, errorWithCode } from '../word/errors';
+import { probeAfterFailure, readBackMatches } from '../word/verify';
+import { pointRange } from '../word/wordRanges';
+import { fixFonts, type Queued, queueWrites } from '../word/writePlan';
+import { commentIfWanted } from './acceptPhase';
+import { paragraphAt, type WordEdits } from './editPlan';
+import type { LocatedClause } from './locatePhase';
+import type { ClauseEdits } from './planPhase';
+import type { RunContext } from './runContext';
+import { restoreUserTrackMode } from './trackMode';
+
+interface WriteArgs {
+  located: LocatedClause;
+  edits: ClauseEdits;
+  word: WordEdits;
+}
+
+// [C-03b] three outcomes, three messages: re-read the clause and find out what landed
+async function afterRejectedWrite(
+  run: RunContext,
+  { located, edits }: WriteArgs,
+  error: unknown,
+): Promise<ApplyResult> {
+  try {
+    await restoreUserTrackMode(run);
+  } catch {
+    // keep the original error
+  }
+  const message = errorWithCode(error);
+  const landed = run.canReview
+    ? await probeAfterFailure(run.context, located.region, {
+        before: located.span.before,
+        expectedAfter: edits.expectedAfter,
+      })
+    : null;
+  run.state.trace.add('afterFail', landed === null ? 'unknown' : String(landed));
+  const paragraphIndex = located.span.region[0].index;
+  if (landed === true) {
+    return {
+      status: 'applied',
+      afterWrite: true,
+      paragraphIndex,
+      srcHash: textHash(run.inputs.originalText),
+      tracked: run.mode.track,
+      reason: `Word reported an error but the clause now reads as proposed: ${message}`,
+    };
+  }
+  if (landed === false) {
+    return {
+      status: 'error',
+      paragraphIndex,
+      reason: `Word rejected the edit and nothing was written: ${message}`,
+    };
+  }
+  const reason =
+    landed === null
+      ? `Word rejected the edit and we could not confirm what was written: ${message}`
+      : `Word rejected the edit: ${message}`;
+  return { status: 'unsafe', afterWrite: true, paragraphIndex, reason };
+}
+
+async function commit(run: RunContext, args: WriteArgs): Promise<Queued | ApplyResult> {
+  const writeMode = run.mode.track ? 'TrackAll' : 'Off';
+  run.context.document.changeTrackingMode = writeMode;
+  await run.context.sync();
+  try {
+    const queued = queueWrites(
+      { ...args.word.target, lastInDoc: args.located.lastInDoc },
+      args.word.finalPlan,
+    );
+    // [C-03] insertText only QUEUES: nothing counts as written until this sync returns
+    await run.context.sync();
+    let fonts = 0;
+    try {
+      fonts = await fixFonts(run.context, queued.fontJobs, writeMode);
+    } catch {
+      // font fix-up skipped: formatting never fails an apply
+    }
+    run.state.trace.add('fonts', fonts);
+    await restoreUserTrackMode(run);
+    return queued;
+  } catch (error) {
+    return afterRejectedWrite(run, args, error);
+  }
+}
+
+/** STEPS 11-12: write right to left, add the comment, read the clause back. */
+export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<ApplyResult> {
+  const { located, word, edits } = args;
+  const { spanS, spanE } = located.span;
+  // the comment's place, taken BEFORE writing so it is a real position Word keeps up to date
+  const anchor = run.mode.wantComment
+    ? pointRange(word.target, paragraphAt(located, spanS), spanS, 'start').expandTo(
+        pointRange(word.target, paragraphAt(located, spanE), spanE, 'end'),
+      )
+    : null;
+  const queued = await commit(run, args);
+  if (!('lastNew' in queued)) return queued;
+  const lastPara = located.region.length - 1;
+  const last = queued.lastNew.get(lastPara) ?? located.region[lastPara];
+  await commentIfWanted(run, located, { anchor, last });
+  const base = {
+    afterWrite: true,
+    paragraphIndex: located.span.region[0].index,
+    srcHash: textHash(run.inputs.originalText),
+    tracked: run.mode.track,
+  };
+  // a paragraph removed WITHOUT tracking is simply gone: nothing left to read back
+  if (!run.mode.track && word.finalPlan.some((piece) => piece.kind === 'deletePara')) {
+    return {
+      ...base,
+      status: 'applied',
+      reason: 'clause paragraph removed without tracking; nothing to read back',
+    };
+  }
+  if (!run.canReview) {
+    return {
+      ...base,
+      status: 'applied',
+      reason: 'Word cannot re-read clean text on this platform (WordApi 1.4 missing).',
+    };
+  }
+  try {
+    const matches = await readBackMatches(
+      run.context,
+      located.region[0],
+      last,
+      edits.expectedAfter,
+    );
+    run.state.trace.add('verify', matches ? 'match' : 'MISMATCH');
+    if (!matches) {
+      return {
+        ...base,
+        status: 'verification-failed',
+        reason: 'Document text after apply differs from the proposal.',
+      };
+    }
+    return { ...base, afterWrite: undefined, status: 'verified' };
+  } catch (error) {
+    return {
+      ...base,
+      status: 'applied',
+      reason: `Could not re-read the clause: ${errorMessage(error)}`,
+    };
+  }
+}

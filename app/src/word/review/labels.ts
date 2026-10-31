@@ -1,0 +1,50 @@
+// The words and fixed lists the pane uses. The app has one language, so the words are plain strings.
+
+import type { ApplyMode, ClausePosition, CountedPosition } from './types'
+
+/** The risk bar's positions, worst first. */
+export const COUNTED_POSITIONS: CountedPosition[] = ['unacceptable', 'fallback', 'preferred']
+
+/** Where a document landed, in one or two words. */
+export const POSITION_LABEL: Record<ClausePosition, string> = {
+  unacceptable: 'Unacceptable',
+  fallback: 'Fallback',
+  preferred: 'Preferred',
+  missing: 'Missing',
+  none: 'Not covered',
+  unscored: 'Not reviewed',
+}
+
+/** The playbook field a proposed wording comes from. */
+export const POSITION_FIELD_LABEL: Record<CountedPosition, string> = {
+  preferred: 'Starting position',
+  fallback: 'Fallback',
+  unacceptable: 'Not acceptable',
+}
+
+/** The same chip, when the wording adds a clause the document does not have. */
+export const POSITION_INSERT_LABEL: Record<CountedPosition, string> = {
+  preferred: 'Insert preferred wording',
+  fallback: 'Insert fallback wording',
+  unacceptable: 'Insert not acceptable wording',
+}
+
+/** The Apply menu, in order. */
+export const APPLY_MODES: ApplyMode[] = ['tracked', 'untracked', 'comment']
+
+export const APPLY_MODE_LABEL: Record<ApplyMode, string> = {
+  tracked: 'Apply as tracked change',
+  untracked: 'Apply without tracking',
+  comment: 'Apply with comment',
+}
+
+export const DEFAULT_APPLY_MODE: ApplyMode = 'tracked'
+
+/**
+ * The narrowest a risk bar segment may be, as a percent of the bar, so its number stays readable.
+ */
+export const MIN_SEGMENT_WIDTH_PCT = 10.5
+
+/** The section headings under the scored list. */
+export const MISSING_SECTION_LABEL = 'Missing from the document'
+export const UNCOVERED_SECTION_LABEL = 'Not in the playbook'

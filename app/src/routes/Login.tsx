@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { isWordPane, signInWithDialog } from "@/word/office";
 
 // Login route — a template translation of the UnifyApps "login" interface page.
 //
@@ -38,6 +39,20 @@ function resolveReturnTo(): string {
   const returnTo = new URLSearchParams(window.location.search).get("returnTo");
   if (returnTo) return returnTo;
   return import.meta.env.BASE_URL;
+}
+
+// The Word sign-in dialog opens this page as /login?idp=<provider>&returnTo=<base>word/signed-in.
+function wordDialogIdp(): string | null {
+  return new URLSearchParams(window.location.search).get("idp");
+}
+
+function wordDialogUrl(identityProviderId: string): string {
+  const base = import.meta.env.BASE_URL;
+  const params = new URLSearchParams({
+    idp: identityProviderId,
+    returnTo: `${base}word/signed-in`,
+  });
+  return `${window.location.origin}${base}login?${params}`;
 }
 
 const isSso = (idp: IdentityProvider) =>
@@ -117,9 +132,21 @@ export default function Login() {
   // path resolves against the auth service and drops the user on <app>/auth/ instead of the app.
   const login = useIdentityProviderLogin();
   const returnTo = React.useMemo(resolveReturnTo, []);
+  const [dialogError, setDialogError] = React.useState<string>();
 
   const submitLogin = React.useCallback(
     (flow: Parameters<typeof login.mutate>[0]) => {
+      // In the Word pane an identity provider will not load inside Word's frame, so SSO runs
+      // in an Office dialog that comes back to /word/signed-in (src/word/office.ts).
+      if (flow.type === "sso" && isWordPane() && !wordDialogIdp()) {
+        setDialogError(undefined);
+        signInWithDialog(wordDialogUrl(flow.identityProviderId))
+          .then((signedIn) => {
+            if (signedIn) window.location.replace(returnTo);
+          })
+          .catch((error: Error) => setDialogError(error.message));
+        return;
+      }
       login.mutate(flow, {
         // replace, not href: the login page must not stay in history, or Back after signing in
         // lands the user on it again. Matches what every matrix login page's onSuccess script does.
@@ -133,7 +160,16 @@ export default function Login() {
 
   const errorMessage = isError
     ? "Sorry, we could not fetch the login details."
-    : (login.error as { message?: string } | null)?.message;
+    : ((login.error as { message?: string } | null)?.message ?? dialogError);
+
+  // Inside the Word sign-in dialog: start the provider the pane asked for, once.
+  const startedDialogLogin = React.useRef(false);
+  React.useEffect(() => {
+    const idp = wordDialogIdp();
+    if (!idp || startedDialogLogin.current || !ssoIdps.some((p: IdentityProvider) => p.id === idp)) return;
+    startedDialogLogin.current = true;
+    submitLogin({ type: "sso", identityProviderId: idp, returnTo });
+  }, [ssoIdps, submitLogin, returnTo]);
 
   if (isLoading) {
     return (

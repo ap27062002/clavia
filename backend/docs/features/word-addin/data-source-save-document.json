@@ -1,0 +1,54 @@
+{
+  "createdTime": 1793407470246,
+  "deleted": false,
+  "deploymentState": {
+    "deployedAt": 1793407470319,
+    "deployedBy": 60340,
+    "entityVersion": 0,
+    "version": 1
+  },
+  "entityType": "e_data_source",
+  "id": "e_6ae539ee417713780ef28e7d",
+  "lastModifiedBy": 60340,
+  "lastPlatformUpdateBy": 60340,
+  "lastPlatformUpdateOn": 1793407470324,
+  "modifiedTime": 1793407470324,
+  "ownerUserId": 60340,
+  "properties": {
+    "metadata": {
+      "isManuallyRenamed": true
+    },
+    "dpOn": [],
+    "advancedOptions": {
+      "refetchOnWindowFocus": true,
+      "timing": {
+        "runQueryOnPageLoad": false,
+        "runQueryPeriodically": false
+      },
+      "runBehaviour": "automatic"
+    },
+    "inputs": {
+      "recordId": "{{recordId}}",
+      "skipSchemaValidation": true,
+      "object_type": "chargepoint_document_text",
+      "updateFields": "{{updateFields}}"
+    },
+    "name": "Word add-in | Save document",
+    "context": {
+      "appName": "storage_by_unifyapps",
+      "resourceName": "storage_by_unifyapps_update_record_fields_by_id"
+    },
+    "type": "APPLICATION",
+    "dP": [
+      {
+        "p": "inputs.recordId"
+      },
+      {
+        "p": "inputs.updateFields"
+      }
+    ],
+    "interfacePageId": "e_global_app-7d0745e1e831"
+  },
+  "standard": false,
+  "version": 0
+}

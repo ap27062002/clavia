@@ -1,0 +1,242 @@
+/* The Word pane's look, taken from the old add-in's theme (ua-enterprise-chat-theme, read off
+   its live page on 2026-10-30): a warm off-white page and near-black text. The copilot paints
+   with `bg-inherit`, so it picks the background up from here. */
+.word-pane {
+  --word-pane-bg: #fbfaf9;
+  --word-pane-text: rgb(32 31 30);
+  background-color: var(--word-pane-bg);
+  color: var(--word-pane-text);
+}
+
+/* The empty chat's welcome, sized as the old page drew it: a 70px icon, the title in the
+   serif `display-xs` (24/32), the subtitle under it, 8px apart. */
+.word-pane .word-greeting {
+  /* fills the copilot's empty-state box (which lines content up along the bottom) and centres
+     itself in it, as the old page's h-full / w-full stack did. The extra bottom padding puts the
+     centre where the old page had it (10px higher than the SDK's own box centres it). */
+  width: 100%;
+  height: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 12px 32px;
+  text-align: center;
+}
+.word-pane .word-greeting-icon {
+  width: 70px;
+  height: 70px;
+}
+.word-pane .word-greeting-title {
+  font-family: Spectral, serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+  color: var(--word-pane-text);
+}
+.word-pane .word-greeting-subtitle {
+  font-family: Spectral, serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgb(0 0 0 / 0.6);
+}
+
+/* The Ask header, as the old page drew it (b_7iSHB): 40px tall, the chat title on the left
+   (Geist 14/20, medium, secondary text), History then New Chat on the right, 4px apart. */
+.word-pane .word-ask-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 12px 10px 12px 16px;
+}
+.word-pane .word-ask-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: Geist, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgb(74 71 69);
+}
+.word-pane .word-ask-header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The platform's soft icon button: transparent, 6px corners, a 16px icon; 24px in the header,
+   28px in the history drawer. */
+.word-pane .word-soft-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: rgb(137 132 125);
+  background: transparent;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.word-pane .word-soft-button[data-size='md'] {
+  width: 28px;
+  height: 28px;
+  color: rgb(106 102 98);
+}
+.word-pane .word-soft-button:hover {
+  background-color: rgb(32 31 30 / 0.06);
+  color: rgb(32 31 30);
+}
+.word-pane .word-soft-button:focus-visible {
+  outline: 2px solid rgb(32 31 30 / 0.3);
+  outline-offset: 1px;
+}
+.word-pane .word-soft-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The history drawer (b_3gxVl → b_qxgR4): covers the whole pane, slides in from the right. */
+.word-pane .word-history {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background-color: #efebe5;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 220ms;
+}
+.word-pane .word-history[data-open='true'] {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-pane .word-history,
+  .word-pane .word-history[data-open='true'] {
+    transition: none;
+  }
+}
+/* its top bar (b_R8aBb): 53px, the clock and "Chat History" (Geist 16/24 semi-bold), then the
+   New Chat and Close buttons 2px apart, pulled 6px out as the old -m-sm did */
+.word-pane .word-history-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 53px;
+  min-height: 53px;
+  padding: 8px 12px 8px 16px;
+  background-color: #fbfaf9;
+}
+.word-pane .word-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Geist, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: rgb(32 31 30);
+}
+.word-pane .word-history-heading-icon {
+  width: 20px;
+  height: 20px;
+}
+.word-pane .word-history-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -6px;
+}
+.word-pane .word-history-list {
+  min-height: 0;
+  flex: 1;
+  background-color: #fbfaf9;
+}
+
+/* The old add-in's theme, "UA | Enterprise Chat Theme" (ua-enterprise-chat-theme), read from
+   its theme record on qa.unifyapps.com on 2026-10-31: the brand (dark green) and gray (warm)
+   palettes the copilot's own tokens are built from. Set on every token root inside the copilot
+   (the SDK opens a second one around the composer), so every colour in it follows the theme. */
+.word-pane .word-copilot.ua-variables,
+.word-pane .word-copilot .ua-variables {
+  --brand-bg-layer-border: #EDEBE8;
+  --brand-bg-layer-filled: #F2F0EE;
+  --carousel-card-gradient-tint: #F5F1E9;
+  --main-page-content-bg: #FBFAF9;
+  --palette-alpha-brand-05: #112d060d;
+  --palette-alpha-brand-10: #112d061a;
+  --palette-alpha-brand-100: #112d06;
+  --palette-alpha-brand-20: #112d0633;
+  --palette-alpha-brand-30: #112d064d;
+  --palette-alpha-brand-40: #112d0666;
+  --palette-alpha-brand-50: #112d0680;
+  --palette-alpha-brand-60: #112d0699;
+  --palette-alpha-brand-70: #112d06b3;
+  --palette-alpha-brand-80: #112d06cc;
+  --palette-alpha-brand-90: #112d06e6;
+  --palette-brand-100: #c2cbc4;
+  --palette-brand-200: #87938a;
+  --palette-brand-25: #f3f6f4;
+  --palette-brand-300: #5e6e62;
+  --palette-brand-400: #364a3b;
+  --palette-brand-50: #e9efe8;
+  --palette-brand-500: #112d06;
+  --palette-brand-600: #0c2011;
+  --palette-brand-600-seed: #0c2011;
+  --palette-brand-700: #09190d;
+  --palette-brand-800: #07130a;
+  --palette-brand-900: #050d07;
+  --palette-brand-950: #030804;
+  --palette-gray-100: #f2f0ee;
+  --palette-gray-200: #edebe8;
+  --palette-gray-25: #fefdfb;
+  --palette-gray-300: #dbd6d1;
+  --palette-gray-400: #b4ada7;
+  --palette-gray-50: #f7f5f3;
+  --palette-gray-500: #8f8a85;
+  --palette-gray-600: #6a6662;
+  --palette-gray-600-seed: #6a6662;
+  --palette-gray-700: #4a4745;
+  --palette-gray-800: #2f2e2d;
+  --palette-gray-900: #201f1e;
+  --palette-gray-950: #151414;
+}
+
+/* The composer's panel, padded as the old page's (b_odkYT: pt-md, pb-lg = 8px / 12px); the SDK
+   builds it as sdkCopilotInputPanel with 0 / 16. */
+.word-pane [data-block-id='sdkCopilotInputPanel'] {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+/* The copilot values the old page's theme sets on top of the palettes (read off its live copilot
+   on 2026-10-31): the brand-tinted user bubble, pills and inline citations, white code blocks
+   and the warm table borders. Everything else already matched once the palettes above were set.
+   The chat area sets these again on its own root (.copilot-variables), so that root is named too. */
+.word-pane .word-copilot.ua-variables,
+.word-pane .word-copilot .ua-variables,
+.word-pane .word-copilot .copilot-variables {
+  --copilot-user-message-bg: #112d060d;
+  --copilot-code-bg: #fff;
+  --copilot-inline-citation-bg: #112d060d;
+  --copilot-inline-citation-bg-hover: #112d061a;
+  --copilot-inline-citation-text: #4a4745;
+  --copilot-pill-bg: #112d060d;
+  --copilot-pill-bg-hover: #112d061a;
+  --copilot-pill-hover-bg: #112d0633;
+  --copilot-pill-text: #4a4745;
+  --copilot-table-header-border-color: #edebe8;
+  --copilot-table-row-border-color: #edebe8;
+}

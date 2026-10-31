@@ -1,0 +1,63 @@
+{
+  "createdTime": 1793384687163,
+  "deleted": false,
+  "deploymentState": {
+    "deployedAt": 1793384687499,
+    "deployedBy": 60340,
+    "entityVersion": 0,
+    "version": 1
+  },
+  "entityType": "e_data_source",
+  "id": "e_6ae4e0ef417713780eed649c",
+  "lastModifiedBy": 60340,
+  "lastPlatformUpdateBy": 60340,
+  "lastPlatformUpdateOn": 1793384687502,
+  "modifiedTime": 1793384687502,
+  "ownerUserId": 60340,
+  "properties": {
+    "metadata": {
+      "isManuallyRenamed": true
+    },
+    "dpOn": [],
+    "advancedOptions": {
+      "refetchOnWindowFocus": true,
+      "timing": {
+        "runQueryOnPageLoad": false,
+        "runQueryPeriodically": false
+      },
+      "runBehaviour": "automatic"
+    },
+    "inputs": {
+      "automationId": "6a6748003e134e549715ae8c",
+      "runtimeConnections": {},
+      "version": "-1",
+      "parameters": {
+        "documentText": "{{documentText}}",
+        "trackedChanges": "{{trackedChanges}}",
+        "artifactsId": "{{artifactsId}}"
+      },
+      "synchronous": true
+    },
+    "name": "Word add-in | Analyse document",
+    "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 3186
+    },
+    "type": "APPLICATION",
+    "dP": [
+      {
+        "p": "inputs.parameters.documentText"
+      },
+      {
+        "p": "inputs.parameters.trackedChanges"
+      },
+      {
+        "p": "inputs.parameters.artifactsId"
+      }
+    ],
+    "interfacePageId": "e_global_app-7d0745e1e831"
+  },
+  "standard": false,
+  "version": 0
+}

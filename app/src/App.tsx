@@ -21,6 +21,8 @@ import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
+import WordPane from '@/word/WordPane'
+import SignedInPage from '@/word/SignedInPage'
 import '@/clavia/theme.css'
 import '@/clavia/clavia.css'
 
@@ -41,6 +43,10 @@ const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
 // the saving above for every screen. Behind `lazy` the two share one extra chunk, loaded
 // only by whoever opens a chat.
 const AskAboutRequest = lazy(() => import('@/clavia/assistant/AskAboutRequest'))
+// The Word test page (src/word/dev): the Word pane beside a fake Word document, for trying the
+// pane in a plain browser tab. Dev server only: in a build DEV is false, so the import and the
+// fake Word go away with it.
+const WordDevPage = import.meta.env.DEV ? lazy(() => import('@/word/dev/WordDevPage')) : null
 
 const APP_BASE = import.meta.env.BASE_URL
 const basename = (APP_BASE.startsWith('/') ? APP_BASE.replace(/\/+$/, '') : '') || undefined
@@ -68,6 +74,22 @@ export default function App() {
               lazy: the screen is one component and a read, and the `/assistant` route
               above states what makes lazy worth it there. */}
           <Route path="/assistant/draft/:requestId" element={<DraftCanvas />} />
+          {/* The Word add-in (src/word/README.md). Outside <Shell>: Word shows these pages in
+              its task pane, and nothing there may link to the rest of the app. One route for
+              the pane, so switching its tabs never remounts it; WordPane sends any /word url
+              it does not know back to /word instead of out to "/". */}
+          <Route path="/word/signed-in" element={<SignedInPage />} />
+          {WordDevPage && (
+            <Route
+              path="/word/dev"
+              element={
+                <Suspense fallback={null}>
+                  <WordDevPage />
+                </Suspense>
+              }
+            />
+          )}
+          <Route path="/word/*" element={<WordPane />} />
           <Route element={<Shell />}>
             <Route index element={<HomeScreen />} />
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
