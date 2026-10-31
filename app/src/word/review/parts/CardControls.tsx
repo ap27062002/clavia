@@ -141,9 +141,14 @@ function RedlineText({ span }: { span: RedlineSpan }) {
 
 /** The proposed wording, with removed text struck through and added text underlined. */
 export function Redline({ suggestion }: { suggestion: ClauseSuggestion }) {
+  return <RedlineSpans spans={redlineForDisplay(suggestion.redline, suggestion.redlineJoin)} />
+}
+
+/** The same drawing for spans from anywhere else, e.g. the Ask tab's clause card. */
+export function RedlineSpans({ spans }: { spans: RedlineSpan[] }) {
   return (
     <p className="text-[13px] leading-[1.6] break-words text-[var(--cv-text-soft)]">
-      {redlineForDisplay(suggestion.redline, suggestion.redlineJoin).map((span, index) => (
+      {spans.map((span, index) => (
         <RedlineText key={`${String(index)}-${span.text}`} span={span} />
       ))}
     </p>
