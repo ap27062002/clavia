@@ -50,16 +50,16 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:496 "LB-192: a request takes only Word .docx files, as a new document and as a new version"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:496 "boolean badName = !name.toLowerCase().endsWith('.docx')"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:496 "Only Word .docx files can be added."
+  - fe:data/docxOnly.ts:14 "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
+  - fe:data/docxOnly.ts:35 "export function splitDocx<T extends { name: string }>(picked: T[])"
+  - fe:clavia/intake/RequestPage.tsx:1977 "accept={DOCX_ACCEPT}"
 ```
 
-**The server half is built; the screen half is not on main yet.** `Legal Document | Add` refuses a
-file that is not a .docx as its first step and writes nothing, so the chat agent and a call made
-without the screen are refused today. The pickers on main still offer six formats
-(.docx, .doc, .pdf, .rtf, .txt and .odt), so a .pdf picked on the Documents tab is uploaded to
-storage first and only then refused by the server, and the screen shows the server's words under
-"could not be added". Refusing on the screen before the upload is LB-192's app change, which is an
-open pull request (#122) and not on main; until it lands the "before it uploads" half of this rule
-is a code gap.
+**Both halves are built.** `Legal Document | Add` refuses a file that is not a .docx as its first
+step and writes nothing, so the chat agent and a call made without the screen are refused too. On the
+screen (LB-192), every picker that adds a document or a version offers .docx only, and a file that is
+not a .docx is named with the server's own words and never uploaded; when several are picked, the
+.docx files are added and the rest are named in one message.
 
 The refusal is the run's first step, so it wins over every other refusal below: a .pdf sent for a deleted document is refused as a .pdf. A template's draft carries no file, so the check has nothing to test there. A document already stored in another format is not touched (legal-document.r.a-stored-document-in-another-format-stays-as-it-is).
 
@@ -172,8 +172,8 @@ None: adding a document puts nobody into a wait and takes nobody out of one.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload Their Markup and Upload Our Revision say <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. The file was already uploaded to storage before the refusal, because on main the picker still offers six formats; refusing before the upload is LB-192's app change, an open pull request (#122) | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
-| legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Drop or upload Word or PDF | not true: a PDF, or a .doc, is uploaded and then refused when Submit Request adds it, so the request is made without it and the file is named among those that could not be added. The hint promises a format the server refuses; LB-192's app change (#122) rewrites it | legal-document.add.r.refuses-a-file-that-is-not-a-docx | no |
+| legal-document.add.t.only-docx | screen.request-page.upload-document | <name> could not be added to RQ-…, and under it Only Word .docx files can be added. <name> was not added. Upload Their Markup and Upload Our Revision say <name> could not be added, with the same words under it | true of the request: Legal Document \| Add refused the file and wrote nothing, and the words under the message are the server's own. On the screen the file is refused before it is uploaded, with the same words, so nothing reaches storage | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
+| legal-document.add.t.their-paper-hint | screen.request-form.upload-their-paper | Their paper, and under it Upload a Word .docx | true: the picker offers .docx only, and a file that is not a .docx is named and never uploaded (fe:clavia/intake/RequestForm.tsx:271 "<span>Upload a Word .docx</span>") | legal-document.add.r.refuses-a-file-that-is-not-a-docx | yes |
 
 ## 8. Open questions
 

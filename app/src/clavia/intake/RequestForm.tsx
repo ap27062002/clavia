@@ -23,6 +23,7 @@ import {
   useRefresh,
   type UploadedFile,
 } from '@/data'
+import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
@@ -267,7 +268,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                     <span className="mx-rqf-tile-ic is-up">{UP}</span>
                     <span className="mx-rqf-tile-t">
                       <b>Their paper</b>
-                      <span>Drop or upload Word or PDF</span>
+                      <span>Upload a Word .docx</span>
                     </span>
                     <span className="mx-rqf-tile-go">{PLUS}</span>
                   </button>
@@ -277,10 +278,13 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                   type="file"
                   hidden
                   multiple
-                  accept=".docx,.doc,.pdf,.rtf,.txt"
+                  accept={DOCX_ACCEPT}
                   onChange={(e) => {
-                    const picked = [...(e.target.files ?? [])]
+                    const all = [...(e.target.files ?? [])]
                     e.target.value = ''
+                    // LB-192: only Word .docx files are added; the rest are named and never uploaded
+                    const { ok: picked, message: refusedDocx } = splitDocx(all)
+                    if (refusedDocx) toast.error(refusedDocx)
                     if (!picked.length) return
                     // uploads start now; only the ones that finished are listed
                     void upload

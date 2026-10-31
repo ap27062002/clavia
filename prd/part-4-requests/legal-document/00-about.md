@@ -102,7 +102,7 @@ None: a condition is a test several rules share, and the six rules below share n
 
 ## 9. Always-true rules
 
-The first four rules here are the PM's answers of 2026-10-30 to four one-way doors on this record. When they were written not one of them was what the code does; since LB-85 the first one is, because the requester's page reads every document on the request, and the other three still each name the gap beneath them, kept as a row in `prd-work/findings.md`. The last two are the owner's answer of the same day on which files a document may be (LB-192, [dec.2026-10-30.documents-are-docx-only](../../decisions/dec.2026-10-30.documents-are-docx-only.md)), a two-way door; the server does them today, and the screen half is LB-192's open app change.
+The first four rules here are the PM's answers of 2026-10-30 to four one-way doors on this record. When they were written not one of them was what the code does; since LB-85 the first one is, because the requester's page reads every document on the request, and the other three still each name the gap beneath them, kept as a row in `prd-work/findings.md`. The last two are the owner's answer of the same day on which files a document may be (LB-192, [dec.2026-10-30.documents-are-docx-only](../../decisions/dec.2026-10-30.documents-are-docx-only.md)), a two-way door; the server and the screen both do them today.
 
 #### legal-document.r.everyone-on-the-request-sees-every-document · Everyone on a request sees every document on it, draft or not
 **The system shall** show every document on a request to everyone who is on that request, with no document ever marked or held back, so reaching the request is the whole of what decides who reads a draft.
