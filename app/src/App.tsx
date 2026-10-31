@@ -11,6 +11,7 @@ import RequestsScreen from '@/clavia/screens/RequestsScreen'
 import ReviewScreen from '@/clavia/screens/ReviewScreen'
 import SettingsScreen from '@/clavia/screens/SettingsScreen'
 import HomeScreen from '@/clavia/home/HomeScreen'
+import HistoryScreen from '@/clavia/history/HistoryScreen'
 import ThreadScreen from '@/clavia/chat/ThreadScreen'
 import VaultListScreen from '@/clavia/vault/VaultListScreen'
 import ProjectsListScreen from '@/clavia/projects/ProjectsListScreen'
@@ -96,7 +97,11 @@ export default function App() {
           <Route path="/word/*" element={<WordPane />} />
           <Route element={<Shell />}>
             <Route index element={<HomeScreen />} />
+            {/* one conversation with the agent that is about no playbook, in the home chat:
+                where History opens it (rail and page). A playbook's opens beside it instead. */}
+            <Route path="/chat/c/:caseId" element={<HomeScreen />} />
             <Route path="/chat/:threadId" element={<ThreadScreen />} />
+            <Route path="/history" element={<HistoryScreen />} />
             {/* Submit with AI: the real Clavia Intake agent, through the platform's own
                 copilot block. Intake's "Submit with AI" opens this route since LB-99
                 (dec.2026-10-29.submit-with-ai-opens-the-agent); /chat stays for the other

@@ -3,7 +3,17 @@
 // `objects`, a builder account under `inaccessibleObjects`.
 import { describe, expect, it } from 'vitest'
 
-import { UNKNOWN_USER, lookupPages, userEmailsOf, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
+import {
+  PEOPLE_PICKER_PAGE,
+  UNKNOWN_USER,
+  lookupPages,
+  peoplePickerRequest,
+  pickerPageOf,
+  userEmailsOf,
+  userIdsToLookUp,
+  userLabel,
+  userNamesOf,
+} from '@/data/users'
 
 describe('userIdsToLookUp', () => {
   it('asks for each real id once, in a stable order', () => {
@@ -80,3 +90,63 @@ describe('lookupPages', () => {
     expect(lookupPages([])).toEqual([])
   })
 })
+
+// The share dialog's "Invite people" list asks exactly what the enterprise chat's Share Chat
+// asks (captured off ChargePoint's wire, 2026-10-31), and reads its answer the same way.
+
+describe('peoplePickerRequest', () => {
+  it('opens with no words: everyone but the person looking, 30 a page, with the total', () => {
+    expect(peoplePickerRequest({ query: '', excludeIds: ['110241'], offset: 0 })).toEqual({
+      type: 'ByQuery',
+      lookupType: 'USER',
+      query: '',
+      name: 'users',
+      includeTotalHits: true,
+      options: {},
+      filter: { op: 'NOT_IN', field: 'id', values: ['110241'] },
+      page: { limit: 30, offset: 0 },
+    })
+  })
+
+  it('sends what was typed as the platform search, and pages by 30', () => {
+    const r = peoplePickerRequest({ query: ' vir ', excludeIds: ['1'], offset: PEOPLE_PICKER_PAGE })
+    expect(r.query).toBe('vir')
+    expect(r.page).toEqual({ limit: 30, offset: 30 })
+  })
+
+  it('leaves the filter off when there is nobody to leave out', () => {
+    expect(peoplePickerRequest({ query: '', excludeIds: ['', '-1'], offset: 0 })).not.toHaveProperty('filter')
+  })
+})
+
+describe('pickerPageOf', () => {
+  it('lists each person with the email under the name, else the username', () => {
+    const answer = {
+      name: 'users',
+      response: {
+        hasMore: false,
+        totalHits: 2,
+        objects: [
+          { id: '116231', name: 'Virginia Fournier', username: 'virginia fournier' },
+          { id: '9', name: 'Shailendra', username: 'shailendra', contactDetails: { email: 's@x.com' } },
+          { id: '-1', name: 'platform' },
+        ],
+      },
+    }
+    expect(pickerPageOf(answer)).toEqual({
+      people: [
+        { id: '116231', name: 'Virginia Fournier', subtitle: 'virginia fournier' },
+        { id: '9', name: 'Shailendra', subtitle: 's@x.com' },
+      ],
+      hasMore: false,
+      sent: 3,
+    })
+  })
+
+  it('reads an empty answer as no one', () => {
+    expect(pickerPageOf({ response: { hasMore: false, objects: [], totalHits: 0 } }).people).toEqual([])
+    expect(pickerPageOf(undefined).people).toEqual([])
+  })
+})
+
+

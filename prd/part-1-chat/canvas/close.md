@@ -112,7 +112,7 @@ proofs: []
 sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:243 "Escape leaves full screen, then closes"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:246 "closest?.('textarea, input, [contenteditable]')"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:249 "if (publishing) return"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:280 "if (publishing || open.page) return"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:250 "if (expanded && !open.fromList) setExpanded(false)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:251 "else doClose()"
   - pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"

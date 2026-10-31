@@ -52,14 +52,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 0 | 0 |
 | [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
-| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 8 | 0 | 3 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 22 | 0 | 5 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 17 | 0 | 2 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 3 | 0 | 0 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
-| [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 6 | 0 | 0 |
+| [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |
 | [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 0 | 0 |
-| [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 5 | 0 | 0 |
+| [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 6 | 0 | 0 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 2 |
 | [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
 

@@ -98,8 +98,8 @@ questions: [q.canvas-a-list-canvas-can-never-leave-full-screen]
 examples: [canvas.set-expanded.x.a-playbook-opened-from-a-list-can-never-leave-full-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:209 "const full = open.fromList && expanded"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:459 "{!full && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:207 "const full = (open.fromList && expanded)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:475 "{!full && !open.page && ("
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:239 "if (open.fromList) return editWithChat()"
   - fe:clavia/screens/PlaybooksScreen.tsx:21 "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
 ```

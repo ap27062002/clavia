@@ -18,7 +18,10 @@ old_ids: []
 One conversation in the master chat — the surface the PM says every AI flow begins in, including
 Submit with AI (`pm:request-2026-10-29-chat.md:15 "even submit with ai starts with that chat"`). It
 carries a handle, a name, a line of text the rail shows where a time would go, and the turns in
-order. A person renames one and deletes one; the rail's History lists them all, newest at the top.
+order. A person renames one and deletes one. Until 2026-10-31 the rail's History listed them all,
+newest at the top; since the History parity pass it lists none of them, only the person's
+conversations with the Clavia agent (chat-thread.r.history-lists-only-the-agents-conversations), so a
+conversation of this store is reached again only by its address or by the control that made it.
 
 **Nothing writes one down.** The whole list lives in one store in the browser with no middleware
 under it, and its starting value is the five written seeds, so every conversation a person starts is
@@ -37,8 +40,8 @@ that makes a conversation composes its own.
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Six shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `ses-<slug>` for the five seeds; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook worked on in chat; `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/chatStore.ts:254 "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts:41 "threadId.startsWith('rq-ses-')" |
-| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header and the rail show for it. A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {" |
-| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail prints beside the name. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. Only the five seeds carry anything else, and those are typed into the seed file. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/chatStore.ts:256 "meta: 'now'" · fe:clavia/chat/sessions.ts:11 "meta: '12m'" |
+| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header shows for it (the rail showed them too until 2026-10-31, when it stopped listing this store's conversations). A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/planner.ts:233 "export function titleFor(text: string) {" |
+| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. Only the five seeds carry anything else, and those are typed into the seed file. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/chatStore.ts:256 "meta: 'now'" · fe:clavia/chat/sessions.ts:11 "meta: '12m'" |
 | chat-thread.f.messages | turns | `messages` | json | yes | yes | n/a: keys are role, text, files, steps, cites, artifact, suggest and thinking, and not one of them is an id | the turns of the conversation in the order they happened, each one a person's bubble or the assistant's reply. The shape of a turn, and everything hanging off it, is chat-turn. It is marked personal because a person's own words are in it, word for word as typed | fe:clavia/chat/types.ts:96 "messages: Message[]" · fe:clavia/chat/types.ts:89 "export type Message = UserMessage" |
 | chat-thread.f.cost | what the chat has cost | nothing: added up on read from the turns | number | no | no | n/a: not an id | the running total the header's dial shows, added up over the finished assistant turns of this conversation and compared against a budget of five dollars written into the code. It is stored nowhere and is worked out again on every draw. How each turn's share of it is arrived at, and why the figure is worth doubting, is chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts:32 "export const threadCost = (t: Thread) =>" · fe:clavia/chat/cost.ts:36 "export const costBand = (n: number)" |
 
@@ -46,9 +49,10 @@ that makes a conversation composes its own.
 None: a conversation holds no state. `interface Thread` declares four fields — a handle, a name, the
 rail's line of text and the turns — and not one of them records where the conversation has got to
 (fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/types.ts:93 "title: string" ·
-fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]"). The rail marks the open one from the
-address in the browser rather than from anything in the record
-(`fe:clavia/Shell.tsx:186 "aria-current={String(pathname ==="`). Pin, Mark as
+fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]"). The rail used to mark the open one
+from the address in the browser; since 2026-10-31 it draws none of this store's conversations, and
+the row it marks is an agent conversation's, picked from the address
+(`fe:clavia/Shell.tsx:95 "here={openCase === c.caseId}"`). Pin, Mark as
 unread and Archive look like states and are not: see
 chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold.
 
@@ -181,17 +185,16 @@ team is not a route in. That rules out the arrangement the code has today, where
 whatever is in the reader's own page (chat-thread.r.who-may), and it also rules out the easiest
 thing to build instead, which is letting any seat read any conversation.
 
-**The grant has no mechanism, and the control that would carry it grants nothing.** Since
-2026-10-31 Share opens a share dialog with people, roles, general access and a link, and the dialog
-says under its choices that none of them is live
-(`fe:clavia/chat/ShareChat.tsx:524 "Sharing is not live yet: these choices stay in this browser and give nobody access."`):
-what is picked is kept in this browser for as long as the page is open, and nobody is given access or
-sent anything (conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen). The header's
-presence element is still empty (q.chat-presence-is-empty). So today this rule is met by
-accident rather than by design — nobody can reach anybody else's conversation because nothing is
-kept and nothing is shared — and the moment chat-thread.r.a-conversation-is-kept is built, Share
-becomes the only thing standing between one person's conversation and everybody else's. It has to be
-built with the store, not after it.
+**Since 2026-10-31 the grant has a mechanism.** Share opens the enterprise chat's Share Chat
+dialog. It grants a person one of three roles on the chat, Admin, Contributor or Commenter, or opens
+it to anyone with the link, and it writes each grant through the platform
+(`fe:data/chatShare.ts:244 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
+Copying the enterprise chat this way is a decision the starter's rule above does not yet record:
+the roles, link access and who may share are written in
+`prd-work/pm/request-2026-10-31-chat-history-chargepoint-parity.md`, and the decision page that
+carries them into this rule is still to be written. Until it is, what a Commenter may do in the
+chat (read only, as the enterprise chat allows; no composer) is not enforced on screen, and the
+header's presence element is still empty (q.chat-presence-is-empty).
 
 #### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
 **The system shall** let a person pin a conversation, mark one as unread and archive one, and **shall** keep all three on the record so each survives a reload — leaving how each is stored, and how pinning and archiving change the order and the contents of the rail, to whoever builds it.
@@ -228,8 +231,8 @@ answers, Pin and Archive already work, on the platform case behind it, and Mark 
 control that works, and the duplication is the developers' to resolve along with the storage — the
 book does not say whether Pin keeps two homes.
 
-#### chat-thread.r.newest-first · A new conversation goes to the top
-**When** a conversation is added to the list, **the system shall** put it in front of every other one, so History reads newest first and the one just started is the first row under it.
+#### chat-thread.r.newest-first · The conversation with the newest message comes first
+**When** the rail's History, or the History page in its Most Recent order, lists the person's conversations, **the system shall** put the one whose last message is newest at the top and the rest after it in the same order, so a conversation just written to is the first row of both.
 
 ```rule
 id: chat-thread.r.newest-first
@@ -237,19 +240,31 @@ ears: event
 uses: [chat-thread.f.id]
 cases: []
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [chat-thread.x.newest-first]
 proofs: []
 sources:
-  - fe:clavia/chat/chatStore.ts:256 "threads: [{ id, title: titleFor(text), meta: 'now', messages: [{ role: 'user', text }] }, ...s.threads]"
-  - fe:clavia/chat/chatStore.ts:280 "threads: [thread, ...s.threads]"
-  - fe:clavia/Shell.tsx:181 "{threads.map((t) => ("
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "should be latest before"
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "I want complete parity"
+  - fe:data/chatCase.ts:81 "export const BY_LAST_MESSAGE = { field: 'properties_lastFanMessageTime', order: 'DESC' } as const"
+  - fe:data/chatCase.ts:95 "SortBy: BY_LAST_MESSAGE, excludePinSpace: true, excludePinAgent: true"
+  - fe:data/chatCase.ts:101 "{ key: 'recent', label: 'Most Recent', sortBy: BY_LAST_MESSAGE },"
 ```
 
-#### chat-thread.r.history-puts-the-agents-conversations-first · History lists the agent's conversations first, and they arrive after this store's
-**The system shall** draw the rail's History fold with the person's recent conversations with the Clavia agent at its head — at most twenty read from the platform, none of them pinned or archived, less any whose case belongs to no playbook — and the conversations of this store under them, and **shall** draw this store's rows at once and the agent's rows only once the platform has answered both lists and the read of their cases, all of them together.
+**Rewritten on 2026-10-31 under the PM's own words.** Until then this rule said that this store puts a
+new conversation in front of the others and that the rail drew them in that order. The store still
+does the first (`fe:clavia/chat/chatStore.ts:280 "set((s) => ({ threads: [thread, ...s.threads] }))"`),
+but nothing draws this store's list any more (chat-thread.r.history-lists-only-the-agents-conversations),
+and the PM asked for the newest first in the list the rail does draw. The order is asked of the
+platform's case list, by the time of each case's last message, and the platform does the sorting.
+The Pinned section is not under this rule: the rail asks for it by each case's created time
+(`fe:data/chatCase.ts:95 "SortBy: { field: 'cTm', order: 'DESC' }"`), which the code calls the
+newest pin and which is in fact the oldest conversation's birth, and the PM said nothing about it.
+
+#### chat-thread.r.history-puts-the-agents-conversations-first · History used to list the agent's conversations first, above this store's
+**The system shall** draw the rail's History fold with the person's recent conversations with the Clavia agent at its head — at most twenty read from the platform, none of them pinned or archived, less any whose case belongs to no playbook — and the conversations of this store under them. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.r.history-puts-the-agents-conversations-first
@@ -257,27 +272,379 @@ ears: ubiquitous
 uses: [chat-thread.f.id, chat-thread.f.title]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [chat-thread.x.history-puts-the-agents-conversations-first]
 proofs: []
 sources:
-  - fe:clavia/Shell.tsx:178 "{conversations.recent.map((c) => ("
-  - fe:clavia/Shell.tsx:181 "{threads.map((t) => ("
-  - fe:data/chatCase.ts:166 "export function useRecentCases(limit = 20) {"
-  - fe:data/chatCase.ts:249 "const settled = !pinned.isLoading && !recent.isLoading"
-  - fe:data/chatCase.ts:263 "if (!playbookKey) return []"
+  - fe:data/chatCase.ts:224 "export function useRecentCases(limit = 20) {"
 ```
 
-The agent's conversations are not records of this thing: they are the platform's cases, and their
-rows open the playbook's conversation drawn by the agent. They are written here because they share
-the one fold with this store's conversations and decide where this store's rows land. A
-conversation started from New Chat is the agent's too, and has no row anywhere in the rail, because
-its case belongs to no playbook.
+**This is not what the rail does now.** The History parity pass of 2026-10-31 made the fold one list:
+the agent's conversations alone, whatever they are about, with this store's rows and the five written
+ones taken out and a conversation from New Chat put in. That is
+chat-thread.r.history-lists-only-the-agents-conversations, under a new id, because the old one names
+an order between two lists that no longer meet.
 
-#### chat-thread.r.meta-is-the-word-now-for-ever · The rail's time never moves
-**The system shall** print beside each conversation in the rail a piece of text that was written when the conversation was made and is never written again — the word `now` for every conversation the app itself makes — so the rail cannot tell a conversation held a minute ago from one held an hour ago.
+#### chat-thread.r.history-lists-only-the-agents-conversations · History is one list, of the person's conversations with the agent
+**The system shall** draw the rail's History as one list of the person's conversations with the Clavia agent — the twenty with the newest last message, read from the platform, none of them pinned or archived, whatever playbook they are about or none — with the pinned ones in a Pinned section of their own above it when there are any, and **shall** list none of this store's conversations, neither the five written ones nor any started this visit. It **shall** draw no row until both lists and the read of their cases have answered; then `Your chats will appear here` when the list is empty, nothing at all when the read failed, and a `View all` row under the twenty when the platform has more, which opens the History page.
+
+```rule
+id: chat-thread.r.history-lists-only-the-agents-conversations
+ears: ubiquitous
+uses: [chat-thread.f.id, chat-thread.f.title]
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.chat-history-leaves-out-the-chat-store]
+examples: [chat-thread.x.history-lists-only-the-agents-conversations]
+proofs: []
+sources:
+  - fe:clavia/Shell.tsx:192 "{!conversations.loading && conversations.recent.map(row)}"
+  - fe:clavia/Shell.tsx:190 "Your chats will appear here"
+  - fe:clavia/Shell.tsx:205 "{!conversations.loading && conversations.hasMore && ("
+  - fe:clavia/Shell.tsx:207 "View all"
+  - fe:clavia/Shell.tsx:159 "{conversations.pinned.map(row)}"
+  - fe:data/chatCase.ts:224 "export function useRecentCases(limit = 20) {"
+  - fe:data/chatCase.ts:375 "const settled = !pinned.isLoading && !recent.isLoading"
+  - fe:data/chatCase.ts:384 "loading: !settled || keysLoading,"
+```
+
+The PM asked for the order and for complete parity with the enterprise chat; she did not say that
+this store's conversations leave the rail. That is the code's call, made to match the enterprise
+chat, and it leaves three ways a conversation of this store is reached again: by its address, by
+asking the same thing on a vault again (chat-thread.start.r.the-same-vault-question-reopens-its-conversation),
+or from the screen that made it (a project's chat list, a playbook's Edit with chat). A draft's
+conversation from a template's Create Draft has no way back at all once it is left. Asked as
+q.chat-history-leaves-out-the-chat-store, and recorded as `f.chat-history-hides-the-chat-store`.
+
+#### chat-thread.r.a-history-row-opens-where-its-conversation-lives · A row opens its conversation beside its playbook, or in the home chat
+**When** somebody clicks a row of the rail's History or Pinned, or of the History page, **the system shall** open that conversation where it lives: a conversation about a playbook beside that playbook, on that conversation (`/chat/pb-ses-<playbook>?case=<case>`), and any other — one started from New Chat, say — in the home chat, the agent's copilot resumed on it (`/chat/c/<case>`).
+
+```rule
+id: chat-thread.r.a-history-row-opens-where-its-conversation-lives
+ears: event
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.a-history-row-opens-where-its-conversation-lives]
+proofs: []
+sources:
+  - fe:data/chatCase.ts:336 "export const caseRoute = (caseId: string, playbookKey: string | undefined) =>"
+  - fe:data/chatCase.ts:337 "playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)"
+  - fe:App.tsx:98 "/chat/c/:caseId"
+  - fe:clavia/home/HomeScreen.tsx:20 "chatId={caseId}"
+```
+
+Which playbook a case is about is read from the runtime context its messages carry, in a second read
+after the list, so a row is drawn only once that read has answered: a row drawn before it would open
+on the home chat and then move. The rail marks the row whose conversation is open, from the `?case=`
+of a playbook's address or the path of the home chat's.
+
+#### chat-thread.r.the-history-head-folds-the-list · A click anywhere on the History header folds the list
+**When** somebody clicks the rail's History header row anywhere but See All — the word History, the empty space beside it, or the chevron — **the system shall** fold the list shut, or open it again if it was shut.
+
+```rule
+id: chat-thread.r.the-history-head-folds-the-list
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.the-history-head-folds-the-list]
+proofs: []
+sources:
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "even when clicking in empty space, the chat panel should expand collapse"
+  - fe:clavia/Shell.tsx:169 "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}"
+  - fe:clavia/clavia.css:5910 ".rail-section-head .sec-toggle { flex: 1; min-width: 0; text-align: left; }"
+```
+
+The word History is a button that fills the row, so the empty space is the same button; the chevron
+is a second target for the mouse only, hidden from the keyboard and from screen readers, which reach
+the fold through the word.
+
+#### chat-thread.r.history-opens-expanded-every-load · The History list is open on every load
+**The system shall** draw the rail's History list open every time the app loads, and **shall not** remember a fold the person made the last time.
+
+```rule
+id: chat-thread.r.history-opens-expanded-every-load
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.history-opens-expanded-every-load]
+proofs: []
+sources:
+  - fe:clavia/Shell.tsx:70 "const [historyOpen, setHistoryOpen] = useState(true)"
+```
+
+This reverses an earlier fix. The fold used to start shut and then stay the way the person left it,
+kept in the browser, because a fold that shut again on every load made the conversations look gone.
+The enterprise chat opens every section expanded and saves nothing, and the code now does the same.
+The PM asked for the header to fold the list, not for how it starts, so this is the code's call
+(`f.chat-history-fold-is-not-remembered`).
+
+#### chat-thread.r.see-all-opens-the-history-page · See All opens the History page
+**When** somebody presses See All beside History in the rail, **the system shall** open the History page.
+
+```rule
+id: chat-thread.r.see-all-opens-the-history-page
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.see-all-opens-the-history-page]
+proofs: []
+sources:
+  - pm:request-2026-10-31-chat-history-chargepoint-parity.md:15 "clicking on see all, the history page should open just like chargepoint"
+  - pm:answers.md:63 "a History screen is built"
+  - fe:clavia/Shell.tsx:173 "onClick={() => navigate('/history')}"
+  - fe:App.tsx:100 "element={<HistoryScreen />}"
+```
+
+#### chat-thread.r.the-history-page-lists-every-conversation · The History page lists every conversation, pinned ones first
+**When** somebody opens the History page, **the system shall** show the heading History, the line `Find all your chat history here`, a search box and a sort button, then a Pinned table when the person has pinned any conversation and a Recents table of the rest, each with the columns CHAT and TIME & DATE, and **shall** list in them every conversation the person may see with the Clavia agent, not archived, in the chosen order; a row opens its conversation as the rail's row does, and on hover its age gives way to a ⋮ that opens Rename and Delete.
+
+```rule
+id: chat-thread.r.the-history-page-lists-every-conversation
+ears: event
+uses: [chat-thread.f.id, chat-thread.f.title]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.the-history-page-lists-every-conversation]
+proofs: []
+sources:
+  - fe:clavia/history/HistoryScreen.tsx:155 "History</h1>"
+  - fe:clavia/history/HistoryScreen.tsx:156 "Find all your chat history here"
+  - fe:clavia/history/HistoryScreen.tsx:199 "{pinnedRows.rows.length > 0 && <HistoryTable label="
+  - fe:clavia/history/HistoryScreen.tsx:202 "Recents"
+  - fe:data/chatCase.ts:126 "no `includeAllChats`"
+  - fe:data/chatCase.ts:111 "export const HISTORY_PINNED_LIMIT = 2000"
+```
+
+`includeAllChats` is what the enterprise chat's own History page sends. This page does not send it:
+what it widens the list to is the platform's to say, and this book has not read it. Until it is read,
+the page asks for the reader's own conversations, as the rail does, so it never lists what
+chat-thread.r.only-the-starter-may-read-it says only their starter may read
+(`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
+
+#### chat-thread.r.the-history-page-reads-thirty-at-a-time · Recents comes thirty at a time
+**While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, say `Loading more…` while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
+
+```rule
+id: chat-thread.r.the-history-page-reads-thirty-at-a-time
+ears: state
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.the-history-page-reads-thirty-at-a-time]
+proofs: []
+sources:
+  - fe:data/chatCase.ts:109 "export const HISTORY_PAGE = 30"
+  - fe:data/chatCase.ts:410 "getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),"
+  - fe:clavia/history/HistoryScreen.tsx:142 "const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && loadMore(), { rootMargin: '200px' })"
+  - fe:clavia/history/HistoryScreen.tsx:209 "Loading more…"
+  - fe:clavia/history/HistoryScreen.tsx:198 "data-stale={pinned.searching || recent.searching || undefined}"
+```
+
+#### chat-thread.r.the-history-page-sorts-four-ways · The History page sorts four ways, and starts on Most Recent
+**When** somebody picks an order from the History page's sort menu, **the system shall** list both tables again in that order — Most Recent (newest last message first), Oldest First (oldest last message first), A to Z or Z to A (by the conversation's name) — tick the one chosen and show its name on the button; the page **shall** start on Most Recent every time it opens and remember no choice.
+
+```rule
+id: chat-thread.r.the-history-page-sorts-four-ways
+ears: event
+uses: [chat-thread.f.title]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.the-history-page-sorts-four-ways]
+proofs: []
+sources:
+  - fe:data/chatCase.ts:102 "{ key: 'oldest', label: 'Oldest First', sortBy: { field: 'properties_lastFanMessageTime', order: 'ASC' } },"
+  - fe:data/chatCase.ts:103 "{ key: 'az', label: 'A to Z', sortBy: { field: 'properties_subject', order: 'ASC' } },"
+  - fe:data/chatCase.ts:104 "{ key: 'za', label: 'Z to A', sortBy: { field: 'properties_subject', order: 'DESC' } },"
+  - fe:clavia/history/HistoryScreen.tsx:125 "const [sort, setSort] = useState<HistorySort>('recent')"
+  - fe:clavia/history/HistoryScreen.tsx:183 "items={HISTORY_SORTS.map((s) => ({ label: s.label, tick: s.key === sort, run: () => setSort(s.key) }))}"
+```
+
+Most Recent is chat-thread.r.newest-first, which the PM decided. The other three, and that the Pinned
+table follows the same order on this page while the rail's Pinned section does not, are the code's.
+
+#### chat-thread.r.the-history-page-search · The search box narrows both tables to what matches
+**When** somebody types in the History page's search box, **the system shall** wait until the typing has stopped for 300 milliseconds, then ask for both tables again narrowed by what was typed, blank space at each end dropped, and show under each matching row's name the words of the message that matched, with the platform's `**` marks taken out; when nothing matches it **shall** say `No chats match “<what was typed>”.`, and an emptied box **shall** bring back the whole list in the chosen order.
+
+```rule
+id: chat-thread.r.the-history-page-search
+ears: event
+uses: [chat-thread.f.title]
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.the-history-page-search]
+proofs: []
+sources:
+  - fe:clavia/history/HistoryScreen.tsx:28 "const SEARCH_WAIT_MS = 300"
+  - fe:data/chatCase.ts:130 "...(q ? { searchQuery: q } : {}),"
+  - fe:data/chatCase.ts:135 "export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)"
+  - fe:clavia/history/HistoryScreen.tsx:195 "{search ? `No chats match “${search}”.` : 'Your chats will appear here'}"
+```
+
+#### chat-thread.r.a-chats-age-is-said-short · A row's age is short: Just now, then 5m ago, 2h ago, 3d ago
+**The system shall** show in the History page's TIME & DATE column how long ago the conversation last moved: `Just now` under a whole minute, and after that the distance in whole units with one letter or two and `ago` — `21m ago`, `2h ago`, `3d ago`, `2mo ago`, `1y ago` — and nothing when the list gives no time. The rail's rows show no time at all.
+
+```rule
+id: chat-thread.r.a-chats-age-is-said-short
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.a-chats-age-is-said-short]
+proofs: []
+sources:
+  - fe:clavia/history/chatAge.ts:8 "const UNITS: Record<string, string> = { xSeconds: 's', xMinutes: 'm', xHours: 'h', xDays: 'd', xWeeks: 'w', xMonths: 'mo', xYears: 'y' }"
+  - fe:clavia/history/chatAge.ts:25 "return isJustNow(at, now) ? 'Just now' : `${chatAgeDistance(at, now)} ago`"
+  - fe:data/chatCase.ts:138 "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
+  - fe:data/chatCase.ts:149 "the last message's time, when the list carries it (it does not today)"
+```
+
+**The age and the order are taken from two different times.** The list is sorted by each
+conversation's last message, but the list does not carry that time today, so the age is worked out
+from the case's last change, or its creation. A rename or a pin is a change, so a conversation
+renamed this minute reads `Just now` in a list that still puts it where its last message was
+(`f.chat-age-is-not-the-sort-time`). Until 2026-10-31 the rail printed a time today or a date
+before beside each agent row; it prints nothing now.
+
+#### chat-thread.r.the-history-page-says-what-it-is-waiting-for · The History page says why it shows no rows
+**While** the History page has no rows to show, **the system shall** say why, in one line: `Loading your chats…` until both lists, and which playbook each row is about, have been read; `Chat history is not available in this workspace.` when the workspace has no case list to read; `Your chats could not be loaded. Try again in a moment.` when both reads failed; and `Your chats will appear here` when the person has no conversation, or the search line of chat-thread.r.the-history-page-search when a search matched none.
+
+```rule
+id: chat-thread.r.the-history-page-says-what-it-is-waiting-for
+ears: state
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.the-history-page-says-what-it-is-waiting-for]
+proofs: []
+sources:
+  - fe:clavia/history/HistoryScreen.tsx:189 "Loading your chats…"
+  - fe:clavia/history/HistoryScreen.tsx:191 "Chat history is not available in this workspace."
+  - fe:clavia/history/HistoryScreen.tsx:193 "Your chats could not be loaded. Try again in a moment."
+  - fe:clavia/history/HistoryScreen.tsx:149 "const failed = pinned.failed && recent.failed"
+```
+
+Only both reads failing is said. When one of the two fails and the other answers, the page shows the
+one that answered and says nothing about the other.
+
+#### chat-thread.r.a-row-menu-pins-renames-and-deletes · A listed conversation's menu pins, renames and deletes it
+**When** somebody opens the menu of a listed conversation — the ⋯ that shows on hover on a rail row, or the ⋮ on a History page row — **the system shall** offer Pin, or Unpin on a pinned one, on the rail only; then Rename; then, under a rule, Delete. Pin and Unpin **shall** write the conversation's case at once and say `Chat pinned.` or `Chat unpinned.`; Rename **shall** open the Rename Chat dialog; Delete **shall** ask first. While one write from these menus is running, another **shall** do nothing.
+
+```rule
+id: chat-thread.r.a-row-menu-pins-renames-and-deletes
+ears: event
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.a-row-menu-pins-renames-and-deletes]
+proofs: []
+sources:
+  - fe:clavia/history/chatRowActions.tsx:47 "? { label: 'Unpin', icon: 'pin' as const, run: () => void act(() => actions.unpin(row.caseId), 'Chat unpinned.', 'This chat could not be unpinned.') }"
+  - fe:clavia/history/chatRowActions.tsx:48 ": { label: 'Pin', icon: 'pin' as const, run: () => void act(() => actions.pin(row.caseId), 'Chat pinned.', 'This chat could not be pinned.') },"
+  - fe:clavia/history/chatRowActions.tsx:51 "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
+  - fe:clavia/history/chatRowActions.tsx:52 "{ label: 'Delete', icon: 'trash' as const, danger: true, run: () => setDeleting(row) }"
+  - fe:clavia/history/chatRowActions.tsx:31 "if (busy.current) return"
+  - fe:clavia/Shell.tsx:80 "const rowMenu = useChatRowMenu({ withPin: true, onGone: (caseId) => caseId === openCase && navigate('/') })"
+```
+
+These write the platform case behind an agent conversation, not a record of this thing, which is why
+no action page of this book carries them. The enterprise chat's menu also has Mark as read or unread
+and the project items; this one leaves them out, as nothing here is behind them. The History page's
+menu leaves Pin out, to match the enterprise chat's page. A second write refused while one runs says
+nothing, so a second press looks lost. A rename from a row is the same dialog as the header's, and
+renames the case (chat-thread.rename.r.the-menu-item-only-opens-the-box).
+
+#### chat-thread.r.deleting-a-listed-chat-is-for-ever · Delete chat erases the conversation and its messages for good
+**When** somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.` — **the system shall** delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; Cancel, Escape or a click outside the question **shall** delete nothing.
+
+```rule
+id: chat-thread.r.deleting-a-listed-chat-is-for-ever
+ears: event
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: [q.chat-history-delete-is-permanent]
+examples: [chat-thread.x.deleting-a-listed-chat-is-for-ever]
+proofs: []
+sources:
+  - fe:clavia/history/chatRowActions.tsx:15 "export const DELETE_CHAT_TITLE = 'Delete chat'"
+  - fe:clavia/history/chatRowActions.tsx:16 "export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'"
+  - fe:clavia/history/chatRowActions.tsx:75 "await actions.remove(deleting.caseId)"
+  - fe:clavia/history/chatRowActions.tsx:78 "'Chat deleted.',"
+  - fe:data/chatCase.ts:74 "export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })"
+```
+
+The PM did not say a chat's delete is for good; the enterprise chat's is, and the code copies it.
+Deleting data is a one-way door, so it is asked as q.chat-history-delete-is-permanent. The two
+delete decisions in this book, dec.2026-10-28.delete-is-a-hard-delete and
+dec.2026-10-30.delete-is-reversible-for-now, are about a request, not a chat, and neither reaches
+this.
+
+#### chat-thread.r.the-lists-are-read-again · The lists are read again when a conversation may have moved
+**When** the browser window comes back into focus, the agent starts or stops answering, a conversation is opened that the rail's lists do not hold yet, or a pin, rename or delete has been written, **the system shall** read the rail's lists and the History page's again, so a conversation just started or just written to takes its place at the top; for a conversation opened and not listed it **shall** do this once, so a read that still lacks it does not repeat.
+
+```rule
+id: chat-thread.r.the-lists-are-read-again
+ears: event
+uses: []
+cases: []
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.x.the-lists-are-read-again]
+proofs: []
+sources:
+  - fe:data/chatCase.ts:228 "refetchOnWindowFocus: true"
+  - fe:clavia/assistant/ClaviaCopilot.tsx:38 "onGeneratingResponseChange={(generating) => !generating && void reread()}"
+  - fe:clavia/Shell.tsx:87 "if (!openCase || listed || conversations.loading || rereadFor.current === openCase) return"
+  - fe:data/chatCase.ts:275 "queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),"
+```
+
+#### chat-thread.r.meta-is-the-word-now-for-ever · The line that stood for a time never moves, and nothing draws it now
+**The system shall** write into each conversation, when it is made, a piece of text that stands where a time would go and is never written again — the word `now` for every conversation the app itself makes — and since 2026-10-31 **shall** draw it nowhere, because the rail no longer lists this store's conversations.
 
 ```rule
 id: chat-thread.r.meta-is-the-word-now-for-ever
@@ -296,6 +663,10 @@ sources:
   - fe:clavia/projects/ProjectPage.tsx:48 "meta: 'now',"
   - fe:clavia/templates/TemplatePage.tsx:267 "meta: 'now',"
 ```
+
+Until 2026-10-31 the rail printed it beside each of this store's rows, so the rail could not tell a
+conversation held a minute ago from one held an hour ago. The rail no longer lists them, and nothing
+else reads the field.
 
 It is filed for the developers as `f.chat-thread-meta-is-a-literal` rather than asked as a product
 question, because no option is in doubt: a list ordered by recency needs the moment, and the field
@@ -404,11 +775,11 @@ rules: [chat-thread.r.newest-first]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - History lists the five seeds, with the Acme one at the top
-when: Ana asks something new from the home screen
+  - Ana has three conversations with the agent, Brightline, Kestrel and Acme, last written to in that order, so Acme's last message is the newest
+when: she asks one more thing in the Brightline conversation and opens the rail
 then:
-  - the new conversation is the first row of History
-  - the Acme seed is the second
+  - Brightline is the first row of History, then Acme, then Kestrel
+  - the History page, on Most Recent, lists its Recents in the same order
 proof: none
 ```
 
@@ -418,6 +789,7 @@ rules: [chat-thread.r.history-puts-the-agents-conversations-first]
 case: n/a: an always-true rule, not a case
 states: []
 given:
+  - this is the behaviour before 2026-10-31, kept with its removed rule
   - Ana has pinned one conversation about the DPA playbook, has two more about the SaaS playbook, and has asked one question from New Chat
   - History also holds the five written conversations of this store
 when: Ana loads the app and opens the History fold
@@ -429,17 +801,217 @@ proof: none
 ```
 
 ```example
+id: chat-thread.x.history-lists-only-the-agents-conversations
+rules: [chat-thread.r.history-lists-only-the-agents-conversations]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana has pinned one conversation about the DPA playbook, has two more about the SaaS playbook, and has asked one question from New Chat
+  - this visit she also pressed Ask Clavia on the Acme Corp vault
+when: Ana loads the app
+then:
+  - for a moment History shows no row and no line
+  - then the DPA conversation is under Pinned, and History lists the New Chat question and the two SaaS conversations, newest message first
+  - neither the vault's conversation nor any of the five written conversations has a row
+  - there is no View all row, because she has fewer than twenty
+proof: none
+```
+
+```example
+id: chat-thread.x.a-history-row-opens-where-its-conversation-lives
+rules: [chat-thread.r.a-history-row-opens-where-its-conversation-lives]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - History lists a conversation about the SaaS playbook and one Ana started from New Chat
+when: she clicks the SaaS row, and then the New Chat row
+then:
+  - the first opens beside the SaaS playbook, on that conversation, and its row is marked as the open one
+  - the second opens in the home chat at /chat/c/ and its case, with its earlier turns, and its row is marked instead
+proof: none
+```
+
+```example
+id: chat-thread.x.the-history-head-folds-the-list
+rules: [chat-thread.r.the-history-head-folds-the-list]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - the rail's History list is open
+when: Ana clicks the empty space between the word History and See All, and then clicks the chevron
+then:
+  - the first click folds the list shut
+  - the second opens it again
+  - neither opens the History page
+proof: none
+```
+
+```example
+id: chat-thread.x.history-opens-expanded-every-load
+rules: [chat-thread.r.history-opens-expanded-every-load]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana folded the rail's History list shut yesterday
+when: she opens the app today
+then:
+  - the History list is open
+proof: none
+```
+
+```example
+id: chat-thread.x.see-all-opens-the-history-page
+rules: [chat-thread.r.see-all-opens-the-history-page]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana is in a conversation
+when: she presses See All beside History
+then:
+  - the History page opens, with the heading History, its search box and its lists
+proof: none
+```
+
+```example
+id: chat-thread.x.the-history-page-lists-every-conversation
+rules: [chat-thread.r.the-history-page-lists-every-conversation]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has pinned two conversations and has forty others with the agent
+when: she opens the History page
+then:
+  - a Pinned table lists the two, and a Recents table under it lists the first thirty of the forty
+  - each row shows the conversation's name and how long ago it last moved
+  - over a row, the age gives way to a ⋮ with Rename and Delete; clicking the row itself opens the conversation
+proof: none
+```
+
+```example
+id: chat-thread.x.the-history-page-reads-thirty-at-a-time
+rules: [chat-thread.r.the-history-page-reads-thirty-at-a-time]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has seventy conversations with the agent, none pinned
+when: she opens the History page and scrolls to the foot of Recents, twice
+then:
+  - Recents shows thirty, then sixty, then seventy, with Loading more… under the list while each next part is read
+  - after the seventieth nothing more is read
+proof: none
+```
+
+```example
+id: chat-thread.x.the-history-page-sorts-four-ways
+rules: [chat-thread.r.the-history-page-sorts-four-ways]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - the History page is open on Most Recent, with conversations named Acme cap, Brightline and Kestrel
+when: Ana opens the sort menu and picks A to Z, then leaves the page and opens it again
+then:
+  - the list reads Acme cap, Brightline, Kestrel, and the button reads A to Z
+  - on the second visit the button reads Most Recent again
+proof: none
+```
+
+```example
+id: chat-thread.x.the-history-page-search
+rules: [chat-thread.r.the-history-page-search]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - the History page lists twelve conversations, and in one of them Ana once wrote about the Acme liability cap
+when: Ana types liability cap, waits, then types zzz instead, then empties the box
+then:
+  - after liability cap, one row is left, with the words of her message under its name
+  - after zzz, the page says No chats match “zzz”.
+  - with the box empty, all twelve are back in the chosen order
+proof: none
+```
+
+```example
+id: chat-thread.x.a-chats-age-is-said-short
+rules: [chat-thread.r.a-chats-age-is-said-short]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - three conversations last moved twenty seconds ago, twenty-one minutes ago and two hours ago
+when: Ana opens the History page
+then:
+  - the three rows read Just now, 21m ago and 2h ago
+  - the same three rows in the rail show only their names
+proof: none
+```
+
+```example
+id: chat-thread.x.the-history-page-says-what-it-is-waiting-for
+rules: [chat-thread.r.the-history-page-says-what-it-is-waiting-for]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has never had a conversation with the agent
+when: she opens the History page
+then:
+  - it reads Loading your chats… for a moment
+  - then Your chats will appear here, with no table at all
+proof: none
+```
+
+```example
+id: chat-thread.x.a-row-menu-pins-renames-and-deletes
+rules: [chat-thread.r.a-row-menu-pins-renames-and-deletes]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - History in the rail lists Brightline, which is not pinned
+when: Ana points at the row, opens its ⋯ and picks Pin
+then:
+  - the menu offered Pin, Rename and, under a rule, Delete
+  - Chat pinned. is said, and Brightline moves to the Pinned section above History
+  - on the History page the same row's ⋮ offers Rename and Delete only
+proof: none
+```
+
+```example
+id: chat-thread.x.deleting-a-listed-chat-is-for-ever
+rules: [chat-thread.r.deleting-a-listed-chat-is-for-ever]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has the Kestrel conversation open in the home chat, and its row is in the rail
+when: she picks Delete from the row's menu, and presses Delete on the question
+then:
+  - the question was titled Delete chat and said the chat and its messages go for good
+  - Chat deleted. is said, the row is gone from the rail and from the History page, and the screen moves to New Chat
+  - the Kestrel conversation cannot be opened again from anywhere
+proof: none
+```
+
+```example
+id: chat-thread.x.the-lists-are-read-again
+rules: [chat-thread.r.the-lists-are-read-again]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana is on New Chat, and History lists Brightline at the top
+when: she asks a first question and the agent answers it
+then:
+  - the new conversation appears at the top of History once the platform lists it, above Brightline, without a reload
+proof: none
+```
+
+```example
 id: chat-thread.x.meta-is-the-word-now-for-ever
 rules: [chat-thread.r.meta-is-the-word-now-for-ever]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Ana started a conversation about Brightline at nine in the morning
-when: she opens the rail at five in the afternoon, without reloading
+  - Ana started a conversation from the Acme Corp vault at nine in the morning
+when: she looks for a time on it at five in the afternoon, without reloading
 then:
-  - the Brightline row still reads now
-  - the seeded Northwind row still reads 2h, which is the text its seed was written with
-  - no row in the rail has moved its text since the page loaded
+  - its line still holds the word now, as it did when it was made
+  - nothing on screen shows that line: the rail has no row for the conversation, and the header shows only its name
 proof: none
 ```
 
@@ -461,10 +1033,10 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | chat-thread.start | fe:clavia/vault/VaultPage.tsx:28 "navigate(`/chat/${start(f ?" |
+| create | chat-thread.start | fe:clavia/vault/VaultPage.tsx:33 "navigate(`/chat/${asked ? asked.id : start(question)}`)" |
 | create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx:264 "const id = seed({" |
 | create | chat-thread.playbook-thread | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:221 "const id = playbookThread(pb)" |
-| update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx:284 "else rename(thread.id, name)" |
+| update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx:326 "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}" |
 | delete | chat-thread.remove | fe:clavia/chat/ThreadScreen.tsx:332 "label: 'Delete'," |
 | archive | n/a: no archive action on this thing exists in the code. In a conversation of the chat store, Archive sits in the More menu drawn off with a reason and cannot be picked, and the record declares no field it could be written to; the Archive that works is on the platform case behind a conversation the agent answers, which is not this record. It is nonetheless **required**: chat-thread.r.pin-unread-and-archive-are-real settles that archiving is to work, with the store and the second list left to the developers, so this row is an absence in the code and not a decision that archiving is out | fe:clavia/chat/ThreadScreen.tsx:558 "{ label: 'Archive', icon: 'archive', disabled: true" · fe:clavia/chat/types.ts:92 "id: string" · fe:clavia/chat/types.ts:93 "title: string" · fe:clavia/chat/types.ts:95 "meta: string" · fe:clavia/chat/types.ts:96 "messages: Message[]" |
 | restore | n/a: nothing to restore, because nothing is taken away but a delete, and a delete drops the conversation from the list outright | fe:clavia/chat/chatStore.ts:309 "threads: s.threads.filter((t) => t.id !== threadId)" |
@@ -628,3 +1200,36 @@ second list and a way back to it; both are features rather than fields, and both
 to live, because a conversation is kept (chat-thread.r.a-conversation-is-kept). An unread mark also
 needs to know who is reading, which the ownership answer now supplies
 (chat-thread.r.only-the-starter-may-read-it).
+
+```question
+id: q.chat-history-leaves-out-the-chat-store
+blocks: [chat-thread.r.history-lists-only-the-agents-conversations]
+ask: Since 2026-10-31 the rail's History lists only the person's conversations with the Clavia agent, as the enterprise chat's does. The conversations this app still keeps in the browser — one from Ask Clavia on a vault, a project's chats, a template's Create Draft — are no longer listed anywhere. A vault's comes back if the same question is asked again, a project's from the project page, but a template's draft conversation has no way back once it is left. Should History list them?
+options: [no: History lists only the agent's conversations, and each surface that still starts a conversation in the browser moves to the agent, so everything lands in one list; yes: History lists the browser's conversations too, under the agent's, as it did before; no, and until those surfaces move, each one gets its own way back, as the vault's ask has]
+recommended: no: History lists only the agent's conversations, and each surface that still starts a conversation in the browser moves to the agent, so everything lands in one list
+default_if_no_answer: no, and until those surfaces move, each one gets its own way back, as the vault's ask has
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+Why that recommendation. The enterprise chat, which the request wants matched in full, keeps in History
+holds only its stored conversations, and a conversation kept in the browser is gone at the next
+reload anyway (chat-thread.r.nothing-is-stored), so listing it promises a way back that lasts only
+until then.
+
+```question
+id: q.chat-history-delete-is-permanent
+blocks: [chat-thread.r.deleting-a-listed-chat-is-for-ever]
+ask: Delete on a conversation's row in the rail or on the History page asks once — "This will permanently delete this chat and its messages. This can't be undone." — and then deletes the conversation and its messages on the platform for good, as the enterprise chat does. Nothing keeps a copy and nothing can bring it back. Is that what a chat's delete should do in Legal Brain?
+options: [yes: a confirmed delete erases the conversation and its messages for good, as the enterprise chat does; no: Delete archives the conversation, and only an admin can erase one for good; no: Delete hides the conversation with an undo for a short time, and erases it after that]
+recommended: yes: a confirmed delete erases the conversation and its messages for good, as the enterprise chat does
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+A deleted conversation cannot be got back, which is why this is a person's call. What a lawyer types
+to the agent can be the firm's record of advice, so whether it may be erased by its writer alone is
+a question of law and of the firm's own keeping rules as much as of the screen.

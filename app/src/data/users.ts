@@ -214,3 +214,94 @@ export function useUserSearch(query: string, enabled = true) {
     },
   }
 }
+
+// ── THE SHARE DIALOG'S PEOPLE PICKER ──
+//
+// The enterprise chat's "Invite people" field, as its Share Chat dialog sends it (seen live on
+// ChargePoint, 2026-10-31, and `www` carbon `UsersSelectWidget/hooks/useUserAndGroups.ts`): the
+// platform's own search (`query`), everyone but the person looking (`NOT_IN` their id), 30 a
+// page, with the total. It opens on a click with no words typed, so the first page is the
+// app's people in the platform's order. Teams are not offered: the chat's dialog is users-only.
+
+/** How many people one page of the share picker brings — the enterprise chat's 30. */
+export const PEOPLE_PICKER_PAGE = 30
+
+/** One page of the share picker's search, exactly as the enterprise chat asks for it. */
+export function peoplePickerRequest(input: { query: string; excludeIds: readonly string[]; offset: number }) {
+  const excluded = input.excludeIds.filter((id) => id && !NOT_A_USER.has(id))
+  return {
+    type: 'ByQuery',
+    lookupType: 'USER',
+    query: input.query.trim(),
+    name: 'users',
+    includeTotalHits: true,
+    options: {},
+    ...(excluded.length ? { filter: { op: 'NOT_IN', field: 'id', values: excluded } } : {}),
+    page: { limit: PEOPLE_PICKER_PAGE, offset: input.offset },
+  }
+}
+
+/** A person as the share picker lists one: the name, and under it their email, else their username. */
+export interface PickerPerson {
+  id: string
+  name: string
+  subtitle?: string
+}
+
+/** One page of the picker's answer: its people in order, whether more wait, and how many sent. */
+export function pickerPageOf(answer: unknown): { people: PickerPerson[]; hasMore: boolean; sent: number } {
+  const response = (answer as { response?: { objects?: unknown; hasMore?: unknown } } | undefined)?.response
+  const objects = response?.objects
+  const rows = Array.isArray(objects) ? objects : objects && typeof objects === 'object' ? Object.values(objects) : []
+  const people: PickerPerson[] = []
+  for (const row of rows) {
+    const u = row as { id?: unknown; name?: unknown; username?: unknown; contactDetails?: { email?: unknown } }
+    const id = typeof u?.id === 'string' || typeof u?.id === 'number' ? String(u.id) : ''
+    if (!id || NOT_A_USER.has(id)) continue
+    const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+    // the chat's `getUserSubtitle`: the email when there is one, else the username
+    const subtitle = str(u.contactDetails?.email) || str(u.username) || undefined
+    people.push({ id, name: str(u.name) || subtitle || id, ...(subtitle ? { subtitle } : {}) })
+  }
+  return { people, hasMore: response?.hasMore === true, sent: rows.length }
+}
+
+/**
+ * The share picker's list for `query`, a page at a time; the next page is asked for when the
+ * list is scrolled to its end. `enabled` is the list being open — nothing is fetched before.
+ */
+export function usePeoplePicker(query: string, excludeIds: readonly string[], enabled: boolean) {
+  const q = query.trim()
+  const exclude = [...excludeIds].sort()
+  const { data, isFetching, isPending, error, fetchNextPage, hasNextPage } = useInfiniteQuery({
+    queryKey: ['platform-people-picker', q, exclude.join(',')],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const response = await fetch(`${API_BASE}/api/lookup?ByQuery=USER`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: FETCH_CREDENTIALS,
+        body: JSON.stringify(peoplePickerRequest({ query: q, excludeIds: exclude, offset: pageParam })),
+      })
+      if (!response.ok) throw new Error('Could not search for people.')
+      return pickerPageOf(await response.json())
+    },
+    getNextPageParam: (last, pages) =>
+      last.hasMore || last.sent >= PEOPLE_PICKER_PAGE ? pages.length * PEOPLE_PICKER_PAGE : undefined,
+    enabled,
+    staleTime: 60_000,
+  })
+  const people = useMemo(() => {
+    const seen = new Set<string>()
+    return (data?.pages ?? []).flatMap((p) => p.people).filter((u) => !seen.has(u.id) && !!seen.add(u.id))
+  }, [data])
+  return {
+    people,
+    // the first page of a new query, before anything has come back
+    loading: enabled && isPending,
+    error,
+    fetchNextPage: () => {
+      if (hasNextPage && !isFetching) void fetchNextPage()
+    },
+  }
+}

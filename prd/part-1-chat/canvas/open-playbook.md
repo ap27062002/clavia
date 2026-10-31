@@ -45,7 +45,7 @@ questions: []
 examples: [canvas.open-playbook.x.ties-the-canvas-to-the-page-it-opened-on]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }"
+  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
   - fe:clavia/chat/ThreadScreen.tsx:59 "if (state) openArtifact(state, { route: pathname })"
 ```
 
@@ -64,7 +64,7 @@ questions: []
 examples: [canvas.open-playbook.x.always-starts-at-the-latest-version]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:48 "set({ open: { artifact, vi: null, route, fromList, published }"
+  - fe:clavia/artifact/artifactStore.ts:51 "set({ open: { artifact, vi: null, route, fromList, published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:201 "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
 ```
 
@@ -84,12 +84,12 @@ examples: [canvas.open-playbook.x.a-list-opens-it-full-screen]
 proofs: []
 sources:
   - fe:clavia/screens/PlaybooksScreen.tsx:21 "openArtifact(playbookArtifact(playbookId), { route: pathname, full: true, fromList: true })"
-  - fe:clavia/screens/PlaybooksScreen.tsx:41 "full: true, fromList: true, published: true"
+  - fe:clavia/screens/PlaybooksScreen.tsx:19 "full: true, fromList: true"
   - fe:clavia/screens/PlaybooksScreen.tsx:23 "if (gone) return <Navigate"
   - fe:clavia/projects/ProjectPage.tsx:95 "openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:204 "const full = open.fromList && expanded"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:207 "const full = (open.fromList && expanded)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:237 "if (open.fromList) navigate('/playbooks')"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:440 "{!full && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:475 "{!full && !open.page && ("
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:391 "{full && owner && !renaming && ("
 ```
 
@@ -126,7 +126,7 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:243 "const id = playbookThread(pb)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:244 "const route = `/chat/${id}`"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx:246 "openArtifact(playbookArtifact(pb.id), { route })"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx:309 "if (!canEdit(row, me.userId)) return [link, cloneItem]"
+  - fe:data/playbookAccess.ts:225 "if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }"
   - fe:clavia/playbooks/PlaybookChatGate.tsx:22 "{OWNER_ONLY_CHAT}"
   - fe:data/playbookAccess.ts:67 "Only the owner of this artifact can start a chat on it. Clone it first."
 ```

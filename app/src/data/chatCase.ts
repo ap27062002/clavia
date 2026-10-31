@@ -21,9 +21,10 @@
 // The AI_AGENT copilot config (`useCopilotConfig`) does not carry any of them, which is why
 // they are looked up here and not read off that config.
 import { useCallback, useMemo } from 'react'
-import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { getFindEntitiesByIdsQueryKey, useFindEntitiesByIds } from '@unifyapps/app-builder-sdk/hooks/object'
 import {
+  executeWorkflowNode,
   getExecuteWorkflowNodeQueryKey,
   throwIfAutomationFailed,
   useExecuteWorkflowNode,
@@ -73,8 +74,16 @@ export const archiveParameters = (caseId: string) =>
 export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })
 
 /**
- * The person's conversations with the agent, newest change first. `pinned` asks for the
- * pinned ones only, and the rest leave them out, as the enterprise chat's two sidebar lists do.
+ * The order a list of conversations comes back in. Newest last message first is what the
+ * enterprise chat's History page sends for "Most Recent", and the rail asks for the same, so
+ * a conversation just written to is at the top of both. `cTm` is the case's created time.
+ */
+export const BY_LAST_MESSAGE = { field: 'properties_lastFanMessageTime', order: 'DESC' } as const
+
+/**
+ * The person's conversations with the agent. `pinned` asks for the pinned ones only, newest
+ * pin first, and the rest leave them out, newest last message first, as the enterprise
+ * chat's two sidebar lists do.
  */
 export function caseListParameters(input: { pinned: boolean; limit?: number; aiAgentId?: string }) {
   return {
@@ -83,9 +92,50 @@ export function caseListParameters(input: { pinned: boolean; limit?: number; aiA
     isArchived: false,
     isBookmarked: input.pinned,
     aiAgentId: input.aiAgentId ?? CLAVIA_AGENT_ID,
-    ...(input.pinned ? { SortBy: { field: 'cTm', order: 'DESC' } } : { excludePinSpace: true, excludePinAgent: true }),
+    ...(input.pinned ? { SortBy: { field: 'cTm', order: 'DESC' } } : { SortBy: BY_LAST_MESSAGE, excludePinSpace: true, excludePinAgent: true }),
   }
 }
+
+/** The History page's sort menu, in its order, with the `SortBy` each one sends. */
+export const HISTORY_SORTS = [
+  { key: 'recent', label: 'Most Recent', sortBy: BY_LAST_MESSAGE },
+  { key: 'oldest', label: 'Oldest First', sortBy: { field: 'properties_lastFanMessageTime', order: 'ASC' } },
+  { key: 'az', label: 'A to Z', sortBy: { field: 'properties_subject', order: 'ASC' } },
+  { key: 'za', label: 'Z to A', sortBy: { field: 'properties_subject', order: 'DESC' } },
+] as const
+export type HistorySort = (typeof HISTORY_SORTS)[number]['key']
+
+/** How many of the person's other conversations one page of the History page reads. */
+export const HISTORY_PAGE = 30
+/** Pins are few, so the History page reads them in one page, as the enterprise chat does. */
+export const HISTORY_PINNED_LIMIT = 2000
+
+/**
+ * One read for the History page: its pinned list (one page) or a page of its Recents, in the
+ * chosen order, narrowed by what was typed in its search box.
+ */
+export function historyListParameters(input: { pinned: boolean; sort: HistorySort; search?: string; offset?: number }) {
+  const sort = HISTORY_SORTS.find((s) => s.key === input.sort) ?? HISTORY_SORTS[0]
+  const q = input.search?.trim()
+  return {
+    copilotType: 'AI_AGENT',
+    page: input.pinned ? { offset: 0, limit: HISTORY_PINNED_LIMIT } : { offset: input.offset ?? 0, limit: HISTORY_PAGE },
+    isArchived: false,
+    isBookmarked: input.pinned,
+    aiAgentId: CLAVIA_AGENT_ID,
+    // no `includeAllChats` (the enterprise chat's page sends it): until a second user has shown
+    // it lists only chats the reader owns or was granted, the page asks for the reader's own,
+    // as the rail does (chat-thread.r.only-the-starter-may-read-it)
+    SortBy: sort.sortBy,
+    ...(q ? { searchQuery: q } : {}),
+  }
+}
+
+/** A searched list marks the words that matched as `**word**`; the rows show the plain words. */
+export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '') : s)
+
+/** When a conversation last moved: its last message when the list says, else its last change. */
+export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime
 
 /** One row of the case list. */
 export interface ChatCase {
@@ -96,7 +146,11 @@ export interface ChatCase {
   cost?: number
   createdTime?: number
   modifiedTime?: number
+  /** the last message's time, when the list carries it (it does not today) */
+  lastFanMessageTime?: number
   isBookMarked?: boolean
+  /** what the reader may do to this case, when the list says (the enterprise chat's `Case.userPermissions`) */
+  userPermissions?: string[]
   additional?: { runtimeContext?: Record<string, unknown> }
 }
 
@@ -105,6 +159,9 @@ export function casesOf(envelope: unknown): ChatCase[] {
   const cases = (envelope as { response?: { cases?: unknown } } | undefined)?.response?.cases
   return Array.isArray(cases) ? (cases.filter((c) => typeof (c as ChatCase)?.caseId === 'string') as ChatCase[]) : []
 }
+
+/** Whether the list has more rows than this page: the rail then offers "View all". */
+export const hasMoreOf = (envelope: unknown) => (envelope as { response?: { hasMore?: unknown } } | undefined)?.response?.hasMore === true
 
 /** The ids of every platform automation above, read once for the session. */
 export function useCaseAutomations() {
@@ -157,7 +214,8 @@ export function usePinnedCases() {
   const { byType } = useCaseAutomations()
   const automationId = byType[CASE_AUTOMATION.list] ?? ''
   const request = useMemo(() => callAutomation(automationId, caseListParameters({ pinned: true })), [automationId])
-  const { data, isLoading, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!automationId } })
+  // read again when the window comes back into focus, as the enterprise chat's sidebar does
+  const { data, isLoading, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!automationId, refetchOnWindowFocus: true } })
   const cases = useMemo(() => casesOf(data), [data])
   return { cases, isLoading: isLoading || !automationId, refetch }
 }
@@ -167,9 +225,32 @@ export function useRecentCases(limit = 20) {
   const { byType } = useCaseAutomations()
   const automationId = byType[CASE_AUTOMATION.list] ?? ''
   const request = useMemo(() => callAutomation(automationId, caseListParameters({ pinned: false, limit })), [automationId, limit])
-  const { data, isLoading } = useExecuteWorkflowNode(request, { query: { enabled: !!automationId } })
+  const { data, isLoading, isError } = useExecuteWorkflowNode(request, { query: { enabled: !!automationId, refetchOnWindowFocus: true } })
   const cases = useMemo(() => casesOf(data), [data])
-  return { cases, isLoading: isLoading || !automationId }
+  return { cases, hasMore: hasMoreOf(data), isLoading: isLoading || !automationId, isError }
+}
+
+/** Whether a cached query is one of the case-list reads (the rail's two, the History page's). */
+const isCaseListQuery = (key: readonly unknown[], listAutomationId: string | undefined) => {
+  if (key[0] !== getExecuteWorkflowNodeQueryKey()[0] && key[0] !== HISTORY_QUERY) return false
+  return (key[1] as { inputs?: { automationId?: string } } | undefined)?.inputs?.automationId === listAutomationId
+}
+
+/** The History page's own paged reads live under this key, with the request beside it. */
+export const HISTORY_QUERY = 'clavia-history'
+
+/**
+ * Reads every list of conversations again: the rail's and the History page's. A new
+ * conversation is listed once the platform has it, so this runs when one is started.
+ */
+export function useRereadCaseLists() {
+  const { byType } = useCaseAutomations()
+  const queryClient = useQueryClient()
+  const list = byType[CASE_AUTOMATION.list]
+  return useCallback(
+    () => queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),
+    [list, queryClient],
+  )
 }
 
 /**
@@ -191,10 +272,7 @@ export function useChatCaseActions() {
       // agree with what was just written
       const list = byType[CASE_AUTOMATION.list]
       await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: [getExecuteWorkflowNodeQueryKey()[0]],
-          predicate: (q) => (q.queryKey[1] as { inputs?: { automationId?: string } } | undefined)?.inputs?.automationId === list,
-        }),
+        queryClient.invalidateQueries({ predicate: (q) => isCaseListQuery(q.queryKey, list) }),
         queryClient.invalidateQueries({ queryKey: [getFindEntitiesByIdsQueryKey(CASE_OBJECT)[0]] }),
       ])
     },
@@ -214,21 +292,26 @@ export function useChatCaseActions() {
   )
 }
 
-/** One conversation in the rail, with the screen it opens on. */
+/** One conversation in the rail or on the History page, with the screen it opens on. */
 export interface RailConversation {
   caseId: string
   title: string
-  /** the playbook the conversation is about: it opens beside it */
-  playbookKey: string
+  /** where it opens: its playbook's chat for a playbook's conversation, else the home chat */
+  to: string
   pinned: boolean
   at?: number
+  /** the reader's rights on it, when the list carries them; left out, they are the owner's */
+  permissions?: string[]
 }
+
+/** May the reader do this to a conversation? ALL covers every right; no list means it is theirs. */
+export const mayDo = (row: Pick<RailConversation, 'permissions'>, right: 'EDIT' | 'DELETE') =>
+  !row.permissions || row.permissions.includes('ALL') || row.permissions.includes(right)
 
 /**
  * Which playbook each case is about, from the runtime context every message of a
  * playbook's conversation carries; Build with AI's chat, which names none, as 'new'. A case
- * about anything else has no screen of its own here yet, so it is left out rather than opened
- * on the wrong one.
+ * about anything else is not in the map, and opens in the home chat.
  */
 export function playbookKeysOf(found: unknown): Record<string, string> {
   const out: Record<string, string> = {}
@@ -243,34 +326,107 @@ export function playbookKeysOf(found: unknown): Record<string, string> {
   return out
 }
 
-/** The person's conversations with the agent for the rail: pinned first, then the latest. */
+/** The home chat's address for one conversation. */
+export const caseChatPath = (caseId: string) => `/chat/c/${caseId}`
+
+/**
+ * Where a conversation opens: a playbook's beside its playbook, on that conversation
+ * (`/chat/pb-ses-<key>?case=…`), any other in the home chat (`/chat/c/<caseId>`).
+ */
+export const caseRoute = (caseId: string, playbookKey: string | undefined) =>
+  playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)
+
+/** One list's rows, in the order the list came: title, when, and where each opens. */
+export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinned: boolean): RailConversation[] {
+  return cases.map((c) => ({
+    caseId: c.caseId,
+    title: unmark(c.summary)?.trim() || 'Untitled',
+    to: caseRoute(c.caseId, keys[c.caseId]),
+    pinned,
+    at: caseAt(c),
+    ...(Array.isArray(c.userPermissions) ? { permissions: c.userPermissions } : {}),
+  }))
+}
+
+/** The playbook each of these cases is about, read once the ids settle. */
+export function usePlaybookKeys(caseIds: string[], ready = true) {
+  // sorted, so the same cases are the same query
+  const ids = useMemo(() => [...new Set(caseIds)].sort(), [caseIds])
+  const { data, isLoading } = useFindEntitiesByIds(
+    CASE_OBJECT,
+    { ids },
+    { query: { enabled: ready && ids.length > 0, placeholderData: keepPreviousData } },
+  )
+  const keys = useMemo(() => playbookKeysOf(data), [data])
+  return { keys, isLoading: ids.length > 0 && isLoading }
+}
+
+/**
+ * The person's conversations with the agent for the rail: pinned in a list of their own,
+ * then every other one, newest last message first.
+ */
 export function useAgentConversations() {
   const pinned = usePinnedCases()
   const recent = useRecentCases()
-  // Read once both lists are in, sorted so the same cases are the same query. Reading after
-  // each list landed changed the ids twice on every load, and each new query started empty,
-  // so every row vanished and came back twice. A later change (a pin, a new conversation)
-  // keeps showing the rows it had until the new read lands.
+  // Read once both lists are in. Reading after each list landed changed the ids twice on
+  // every load, and each new query started empty, so every row vanished and came back
+  // twice. A later change (a pin, a new conversation) keeps the rows it had until the new
+  // read lands.
   const settled = !pinned.isLoading && !recent.isLoading
-  const ids = useMemo(
-    () => [...new Set([...pinned.cases, ...recent.cases].map((c) => c.caseId))].sort(),
-    [pinned.cases, recent.cases],
+  const ids = useMemo(() => [...pinned.cases, ...recent.cases].map((c) => c.caseId), [pinned.cases, recent.cases])
+  const { keys, isLoading: keysLoading } = usePlaybookKeys(ids, settled)
+  return useMemo(
+    () => ({
+      pinned: railRowsOf(pinned.cases, keys, true),
+      recent: railRowsOf(recent.cases, keys, false),
+      hasMore: recent.hasMore,
+      // nothing to show yet: not "no chats"
+      loading: !settled || keysLoading,
+      failed: recent.isError,
+    }),
+    [keys, pinned.cases, recent.cases, recent.hasMore, settled, keysLoading, recent.isError],
   )
-  const { data } = useFindEntitiesByIds(
-    CASE_OBJECT,
-    { ids },
-    { query: { enabled: settled && ids.length > 0, placeholderData: keepPreviousData } },
-  )
-  const keys = useMemo(() => playbookKeysOf(data), [data])
-  return useMemo(() => {
-    const row = (c: ChatCase, isPinned: boolean): RailConversation[] => {
-      const playbookKey = keys[c.caseId]
-      if (!playbookKey) return []
-      return [{ caseId: c.caseId, title: c.summary || c.content || 'Untitled chat', playbookKey, pinned: isPinned, at: c.modifiedTime ?? c.createdTime }]
-    }
-    return {
-      pinned: pinned.cases.flatMap((c) => row(c, true)),
-      recent: recent.cases.flatMap((c) => row(c, false)),
-    }
-  }, [keys, pinned.cases, recent.cases])
+}
+
+/**
+ * One of the History page's lists, a page at a time: its pinned list in one page, or its
+ * Recents 30 at a time, the next page read when the person scrolls near the end. A new sort
+ * or search is a new list, read from its first page.
+ */
+export function useHistoryCases(input: { pinned: boolean; sort: HistorySort; search: string }) {
+  const { byType, isLoading: configLoading } = useCaseAutomations()
+  const automationId = byType[CASE_AUTOMATION.list] ?? ''
+  const { pinned, sort, search } = input
+  const first = useMemo(() => callAutomation(automationId, historyListParameters({ pinned, sort, search })), [automationId, pinned, sort, search])
+  const { data, isPending, isFetching, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    // the key carries the request, so a write's re-read (useChatCaseActions) finds it
+    queryKey: [HISTORY_QUERY, first],
+    initialPageParam: 0,
+    // `meta` is the provider's (apiDomain, the app's headers): a direct call does not inherit it
+    queryFn: async ({ pageParam, signal, meta }) => {
+      const answer = await executeWorkflowNode(callAutomation(automationId, historyListParameters({ pinned, sort, search, offset: pageParam })), { meta }, signal)
+      return { cases: casesOf(answer), hasMore: hasMoreOf(answer) }
+    },
+    getNextPageParam: (last, pages) => (pinned || !last.hasMore ? undefined : pages.length * HISTORY_PAGE),
+    enabled: !!automationId,
+    refetchOnWindowFocus: true,
+    // a new search keeps the rows on screen until its answer lands
+    placeholderData: keepPreviousData,
+  })
+  const cases = useMemo(() => {
+    const seen = new Set<string>()
+    return (data?.pages ?? []).flatMap((p) => p.cases).filter((c) => !seen.has(c.caseId) && !!seen.add(c.caseId))
+  }, [data])
+  return {
+    cases,
+    loading: configLoading || (!!automationId && isPending),
+    // the workspace has no case list to read: nothing to show, and not "no chats"
+    unavailable: !configLoading && !automationId,
+    searching: isFetching && !isFetchingNextPage,
+    failed: isError,
+    loadMore: () => {
+      if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
+    },
+    loadingMore: isFetchingNextPage,
+  }
 }

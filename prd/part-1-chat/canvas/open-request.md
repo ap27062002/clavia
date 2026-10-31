@@ -75,7 +75,7 @@ questions: []
 examples: [canvas.open-request.x.never-full-screen-and-never-from-a-list]
 proofs: []
 sources:
-  - fe:clavia/artifact/artifactStore.ts:47 "{ route, full = false, fromList = false, published = false }"
+  - fe:clavia/artifact/artifactStore.ts:50 "{ route, full = false, fromList = false, published = false"
   - fe:clavia/chat/ThreadScreen.tsx:359 "openArtifact(requestDraftArtifact(draft), { route: pathname })"
   - fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}"
 ```
