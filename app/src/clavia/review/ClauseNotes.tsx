@@ -23,6 +23,8 @@ import {
   chipLabelFor,
   composerKey,
   hasShared,
+  NOT_SAVED_MARK,
+  NOT_SAVED_NOTICE,
   placeholderFor,
   type ClauseNote,
   type NoteAudience,
@@ -89,6 +91,10 @@ export function AudienceToggle({
             }}
             className={[
               'inline-flex items-center gap-1 rounded-md whitespace-nowrap transition-colors',
+              // Both radios are reachable by Tab and showed NOTHING on focus. The ring is the
+              // comments pane's, from PR #132 (`clavia.css:6040 .rqp-cp-seg:focus-visible`),
+              // which is the same control in the other surface.
+              'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]',
               small ? 'h-[22px] px-2 text-[11px]' : 'h-6 px-2.5 text-xs',
               on
                 ? 'bg-[var(--cv-surface)] text-[var(--cv-text)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
@@ -105,17 +111,27 @@ export function AudienceToggle({
   )
 }
 
-/** The lock-or-arrow badge on a saved note. Gold for them, muted for your team. */
-export function AudienceBadge({ audience }: { audience: NoteAudience }) {
+/**
+ * The lock-or-arrow badge on a saved note. Gold for them, muted for your team.
+ *
+ * `unsaved` IS THE OTHER HALF OF THE ADMISSION, and the composer's line cannot carry it: by
+ * the time the note is in the margin the composer is gone, and a badge reading "For them" on
+ * a saved note is exactly the false confirmation conv.not-built-yet warns about — a person
+ * would read it as recorded, and it is not. The audience word stays, because it is still how
+ * you tell your own notes apart on screen and what the gold connector is drawn from; what is
+ * added is that it was not kept.
+ */
+export function AudienceBadge({ audience, unsaved }: { audience: NoteAudience; unsaved?: boolean }) {
   return (
     <span
-      title={AUDIENCE_HINT[audience]}
+      title={unsaved ? `${AUDIENCE_HINT[audience]}. Not saved: this is gone on reload.` : AUDIENCE_HINT[audience]}
       className={`inline-flex items-center gap-[3px] text-[11px] ${
         audience === 'theirs' ? 'text-[var(--cv-gold)]' : 'text-[var(--cv-text-soft)]'
       }`}
     >
       {MARK[audience]}
       <span>{AUDIENCE_LABEL[audience]}</span>
+      {unsaved && <span className="text-[var(--cv-text-faint)] italic">{NOT_SAVED_MARK}</span>}
     </span>
   )
 }
@@ -195,18 +211,32 @@ export function ClauseNoteComposer({
             setText(offer)
             box.current?.focus()
           }}
-          className="mb-1 max-w-full truncate rounded-full border border-[var(--cv-line)] bg-[var(--cv-tint)] px-2 py-[3px] text-[11px] text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)]"
+          className="mb-1 max-w-full truncate rounded-full border border-[var(--cv-line)] bg-[var(--cv-tint)] px-2 py-[3px] text-[11px] text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
         >
           {chipLabelFor(audience)}
         </button>
       )}
-      <div className="mt-1 flex items-center justify-between gap-2">
+      {/* THE ADMISSION, and it sits HERE on purpose: immediately above Save, where the eye is
+          at the moment the choice is committed, rather than trailing under the box in fine
+          print. This composer is the SECOND shape on conv.not-built-yet — a control whose
+          choice looks as though it landed — which that page calls worse than a stub, because
+          the feedback is a false confirmation rather than an admission. The remedy it models
+          is the share dialog's own line (`ShareChat.tsx:524 "Sharing is not live yet: these
+          choices stay in this browser and give nobody access."`), so the wording, the size
+          and the colour follow `.sh-note` (12.8px, --text-soft) instead of the 10.5px faint
+          this used to be. "Yet" is kept because
+          conv.not-built-yet.r.a-stub-says-what-it-waits-for asks the message to name what it
+          is waiting for, and the second sentence names it. */}
+      <p className="mt-2 mb-1.5 border-l-2 border-[var(--cv-gold)] bg-[var(--cv-tint)] py-1 pr-2 pl-2 text-[12.8px] leading-[1.5] text-[var(--cv-text-soft)]">
+        {NOT_SAVED_NOTICE}
+      </p>
+      <div className="flex items-center justify-between gap-2">
         <AudienceToggle value={audience} onChange={setAudience} disabled={busy} />
         <div className="flex flex-none items-center gap-1">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md px-2 py-1 text-xs text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)]"
+            className="rounded-md px-2 py-1 text-xs text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
           >
             Cancel
           </button>
@@ -214,17 +244,12 @@ export function ClauseNoteComposer({
             type="button"
             disabled={!ready}
             onClick={save}
-            className="rounded-md bg-[var(--cv-rail-bg)] px-2.5 py-1 text-xs text-[var(--cv-rail-text)] transition-opacity disabled:bg-[var(--cv-tint)] disabled:text-[var(--cv-text-faint)]"
+            className="rounded-md bg-[var(--cv-rail-bg)] px-2.5 py-1 text-xs text-[var(--cv-rail-text)] transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cv-line-strong)] disabled:bg-[var(--cv-tint)] disabled:text-[var(--cv-text-faint)]"
           >
             {saveLabel}
           </button>
         </div>
       </div>
-      {/* What is kept, said plainly. The words reach the contract's history through
-          decide_clause; the audience reaches nothing, because no column holds it. */}
-      <p className="mt-1.5 text-[10.5px] leading-snug text-[var(--cv-text-faint)]">
-        Who it is for is not saved yet — the words are recorded on the contract’s history.
-      </p>
     </div>
   )
 }
@@ -264,7 +289,7 @@ export function ClauseNoteCard({
     <div className={`group rounded-lg border px-2 py-1.5 font-sans ${skin}`}>
       <div className="flex items-center gap-1.5">
         <b className="text-xs font-semibold text-[var(--cv-text)]">{note.by}</b>
-        <AudienceBadge audience={note.audience} />
+        <AudienceBadge audience={note.audience} unsaved />
         <span className="flex-1" />
         <span className="flex flex-none items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <button
@@ -272,7 +297,7 @@ export function ClauseNoteCard({
             title="Edit"
             aria-label="Edit note"
             onClick={onEdit}
-            className="rounded p-0.5 text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)]"
+            className="rounded p-0.5 text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
           >
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -284,7 +309,7 @@ export function ClauseNoteCard({
             title="Delete"
             aria-label="Delete note"
             onClick={onDelete}
-            className="rounded p-0.5 text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)]"
+            className="rounded p-0.5 text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
           >
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
@@ -348,14 +373,14 @@ function NoteEditor({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-2 py-0.5 text-[11px] text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)]"
+          className="rounded-md px-2 py-0.5 text-[11px] text-[var(--cv-text-soft)] transition-colors hover:text-[var(--cv-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={save}
-          className="rounded-md bg-[var(--cv-rail-bg)] px-2 py-0.5 text-[11px] text-[var(--cv-rail-text)]"
+          className="rounded-md bg-[var(--cv-rail-bg)] px-2 py-0.5 text-[11px] text-[var(--cv-rail-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
         >
           Save
         </button>

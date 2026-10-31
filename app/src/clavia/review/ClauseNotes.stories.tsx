@@ -75,9 +75,11 @@ export const Toggle: StoryObj = {
             <AudienceToggle value="internal" onChange={() => {}} disabled />
           </div>
           <div className="flex items-center gap-4">
-            <p className="text-xs text-[var(--cv-text-soft)]">The badges:</p>
-            <AudienceBadge audience="internal" />
-            <AudienceBadge audience="theirs" />
+            {/* `unsaved` is how they really appear on a saved note: the audience word on its
+                own would read as recorded, and nothing records it. */}
+            <p className="text-xs text-[var(--cv-text-soft)]">The badges, as a saved note wears them:</p>
+            <AudienceBadge audience="internal" unsaved />
+            <AudienceBadge audience="theirs" unsaved />
           </div>
           <div className="flex items-center gap-4">
             <p className="text-xs text-[var(--cv-text-soft)]">The row bubble:</p>

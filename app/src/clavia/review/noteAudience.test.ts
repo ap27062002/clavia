@@ -17,6 +17,8 @@ import {
   newNoteId,
   noteCount,
   noteCountLabel,
+  NOT_SAVED_MARK,
+  NOT_SAVED_NOTICE,
   placeholderFor,
   removeNote,
   resetNoteIds,
@@ -51,6 +53,26 @@ describe('the two audiences', () => {
     expect(AUDIENCE_HINT.theirs).toBe('Meant for the other side')
     expect(AUDIENCE_HINT.theirs).not.toMatch(/word/i)
     expect(AUDIENCE_HINT.internal).toBe('Only your team sees this')
+  })
+})
+
+describe('the not-saved admission', () => {
+  // conv.not-built-yet puts this composer in the SECOND shape — a control whose choice looks
+  // as though it landed — and calls that worse than a stub. These two strings are the whole
+  // of what stops it being that, so they are pinned here: a quiet reword back to fine print,
+  // or dropping the clause that names what it waits for, should fail a test and not a review.
+  it('says the choice is not kept, and what it is waiting for', () => {
+    expect(NOT_SAVED_NOTICE).toContain('not saved yet')
+    expect(NOT_SAVED_NOTICE).toContain('gone on reload')
+    // conv.not-built-yet.r.a-stub-says-what-it-waits-for asks it to name the thing it waits
+    // for, which is what makes "yet" a thing the product owes rather than a vague promise
+    expect(NOT_SAVED_NOTICE).toMatch(/waiting on a field/)
+    // and it must not leave a reader thinking the words were lost too — those are recorded
+    expect(NOT_SAVED_NOTICE).toMatch(/words are kept/)
+  })
+
+  it('marks a saved note as unsaved, so its badge is not a false confirmation', () => {
+    expect(NOT_SAVED_MARK).toBe('· not saved')
   })
 })
 

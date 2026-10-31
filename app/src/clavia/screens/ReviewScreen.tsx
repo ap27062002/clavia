@@ -180,10 +180,14 @@ function Review({ contract }: { contract: ContractRow }) {
     // No clause means nothing to decide against, and `decide_clause` refuses an empty list.
     // The note still shows; it just records nothing, which is the honest outcome.
     if (!clause) return
+    // The toast says which half landed, the way the share dialog's does
+    // (`ShareChat.tsx:395 "Added here. Sharing is not live yet, so nobody was sent anything."`).
+    // Naming the audience without saying it was not kept is the same false confirmation the
+    // badge on the saved note was making.
     void decide(
       [clause],
       { decision: 'comment', note: text },
-      `${AUDIENCE_LABEL[audience]} note added on ${clause.topic || clause.heading}`,
+      `Note added on ${clause.topic || clause.heading}. “${AUDIENCE_LABEL[audience]}” is not saved yet, so only the words are recorded.`,
     )
   }
 

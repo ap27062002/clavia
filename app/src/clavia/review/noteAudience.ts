@@ -54,6 +54,32 @@ export const AUDIENCE_HINT: Record<NoteAudience, string> = {
   theirs: 'Meant for the other side',
 }
 
+/**
+ * What the composer admits, above the Save control.
+ *
+ * THIS SENTENCE IS THE WHOLE OF WHAT KEEPS THE TOGGLE HONEST. `conv.not-built-yet` sorts
+ * unbuilt controls into shapes and puts this composer in the second one — a control whose
+ * choice looks as though it landed — which it calls worse than a stub, because the feedback
+ * is a false confirmation rather than an admission. The share dialog is the same shape, and
+ * the book holds it up as the one that handles it properly, by saying so in its own words
+ * (`ShareChat.tsx:524 "Sharing is not live yet: these choices stay in this browser and give
+ * nobody access."`). This follows it.
+ *
+ * "YET" IS DELIBERATE, and only defensible because of the second sentence. The thing is
+ * blocked, not impossible: `legal_comment` needs a field and `Change Comment` needs to carry
+ * it. conv.not-built-yet.r.a-stub-says-what-it-waits-for asks the message to NAME what it
+ * waits for, so it does, and "yet" then promises nothing that is not owed.
+ *
+ * It lives here rather than in the component so a test can hold it to all of that.
+ */
+export const NOT_SAVED_NOTICE =
+  'Who sees this is not saved yet: the choice stays in this browser and is gone on reload. ' +
+  'It is waiting on a field for the audience on the comment record. ' +
+  'Your words are kept — they go to the contract’s history.'
+
+/** What a saved note's badge adds, so the audience word alone does not read as recorded. */
+export const NOT_SAVED_MARK = '· not saved'
+
 /** The composer's placeholder, which changes with the audience. */
 export const placeholderFor = (audience: NoteAudience): string =>
   audience === 'internal' ? 'Note for your team…' : 'Comment for the other side…'
