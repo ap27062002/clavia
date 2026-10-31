@@ -68,3 +68,7 @@ Then, with a screenshot of the enterprise chat's box: "why this send button miss
 complete UI same as chargepoint". So the dark round send is always shown, and Dictate (mic) sits
 beside it; it types what is said into the box with the browser's own speech recognition, and is
 not shown in a browser that has none.
+
+And: "when adding attchmnet , the loading state is not same as chargepoint". So while a file goes
+up, a 20px spinner ring stands where its picture or icon will be (the enterprise chat's
+Spacious/CompactMediaItem with Loader xs), and a file card keeps its type under its name.

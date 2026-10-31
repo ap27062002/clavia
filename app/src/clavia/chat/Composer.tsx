@@ -492,16 +492,19 @@ export default function Composer({
         <div className="cpa-list" aria-label="Attachments">
           {files.files.map((f) => {
             const folder = files.notes[f.name]
-            const image = !!f.previewUrl && f.type.startsWith('image/')
-            const sub = f.status === 'uploading' ? `Uploading… ${Math.round(f.progress)}%` : f.status === 'error' ? 'Upload failed, please try again' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())
+            const image = f.type.startsWith('image/')
+            const loading = f.status === 'uploading'
+            // while it goes up the enterprise chat shows only a spinner where the picture or
+            // icon will be, and the file's type under its name (Spacious/CompactMediaItem)
+            const sub = f.status === 'error' ? 'Upload failed, please try again' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())
             return (
-              <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={folder?.skipped ?? f.error ?? (image ? `${f.name} · ${sub}` : f.name)}>
+              <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${loading ? ' is-loading' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={folder?.skipped ?? f.error ?? f.name}>
                 {image ? (
-                  <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
+                  loading || !f.previewUrl ? <span className="cpa-spin" aria-label="Uploading" /> : <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
                 ) : (
                   <>
                     <span className="cpa-ic">
-                      <Ic k={folder ? 'folderup' : 'doc'} />
+                      {loading ? <span className="cpa-spin" aria-label="Uploading" /> : <Ic k={folder ? 'folderup' : 'doc'} />}
                     </span>
                     <span className="cpa-txt">
                       <span className="cpa-name">{f.name}</span>
@@ -509,7 +512,6 @@ export default function Composer({
                     </span>
                   </>
                 )}
-                {f.status === 'uploading' && <span className="cpa-spin" aria-hidden="true" />}
                 {f.status === 'error' && (
                   <button type="button" className="cpa-btn cpa-retry" aria-label={`Retry ${f.name}`} onClick={() => files.retry(f.id)}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5" /></svg>
