@@ -26,6 +26,9 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
 3. **Make the setup with your own test data.** Give every record a name with this run in it (for example `Lead Router p1-1018`). Never use a record a person made. Never count rows in a shared table. Make each record by calling the writer the app uses for it (an automation or the app's own call), never by setting a stored field directly. If no writer writes a field the setup needs, stop and say so: that is a finding about the build, not a setup to fake.
 4. **Run `api` and `run` proofs yourself.** A `workflow_test` run executes the saved draft on the test tenant. It may write. Only run writes the proof's setup or action names. If a run would send to a real person, stop: that proof is `not-run` until the person says yes.
 5. **Read every effect back on its own surface.** A run that answered `COMPLETED` proves the run returned. For a `stored` oracle, read the rows with `get_records`. For a `screen` oracle, read the Test Studio execution. Write one evidence block per read (`templates/evidence.md`) into the file the result row names, `evidence/r<round>-<proof slug>.md`.
+   **Then show each probe can see (P14).** A probe that is blind gives the same reading as a probe that saw "nothing there". So for every reading a pass rests on, run the same tool once more on a subject that breaks the claim, and write it as a control block (`control: <the reading's id>`). It must see something else. Examples: a count of figures that read 0, run again on a page where the figures are shown; a request recorder that heard no call, run again on an action you know makes one; a typed search, run again with a word that must empty the list. If the control sees the same as the reading, the probe is wrong: fix the probe, never the result.
+   **An injected fault or navigation names its one target and its wait.** Write `injects: <what>`, `only: <the one call or route it may touch>` and `after: <the state it waits for>`. A catch-all (`*`) also breaks reads the subject does not own. A back step fired before the state exists cancels the very move you meant to see.
+   **A value read over time is read at every step.** When `expected` says `every <n> ms for <m> ms`, write every reading as its own `seen` line, and judge all of them, not the first and the last (P05).
 6. **Screen proofs go through Test Studio.** Write one scenario per screen proof into `<slice-dir>/screen-scenarios.md`: the proof id, the setup, the action and the expected words, copied unchanged. Return them to the main session. It runs `/ua:app-test-create-loop` and the suite, then gives you case ids and execution ids. Read each execution and write the evidence.
 7. **Decide each result from the evidence alone.**
    - `pass`: every line of `expected` is seen, for every oracle.
@@ -82,6 +85,7 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
 ## 6. Judged by
 - `check.py` exits 0.
 - Every pass has evidence of each oracle its proof names, read in this round.
+- Every reading a pass rests on has a control block that saw something else (P14).
 - The result checker agrees with every fail and every sampled pass.
 - In the line's tests: how many planted build faults the prover's proofs catch.
 

@@ -21,11 +21,40 @@ from common import (AGENT_OF_KIND, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_T
                     MAKES_HELPER, ORACLE_PARTS, SCREEN_TEST_AGENT, SEARCHED, SIDE, entity_kind, BUILD_LAYERS, CAP,
                     LAYERS, Q_ID, SRC, TASK_ID, TASKS_HEADINGS, blank, cell_list, ids_of_kind, inventory_path,
                     load_json, md, number, parse, quote_found, range_of, read, read_limits, read_tasks,
-                    rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases)
+                    rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases,
+                    ANSWER_COUNT, FIGURE, OVERHEAD, OWN_TIME, READING_ID, readings)
 # P04 checks the test agent rule from the proofs.md cells itself. It never calls test_agents,
 # the code that picks the agent (LINE.md, lesson 9: a check never calls the code it checks).
 
 SCALE_WORDS = re.compile(r"(?i)\b(paging|page|pages|tree|count query|cursor|keyset|\d+)\b")
+
+
+def figure_faults(who, col, text, cost, ev, own=()):
+    """Faults of one cell that cites figures: each figure needs a reading (an evidence block, by its ev. id)
+    that says what it counted, with which call, what it saw and when. For a cost, the reading counts what an
+    operation reads, never what it answers with; an overhead is a step's own time, never its total."""
+    figures = [f for f in FIGURE.findall(text) if number(f) not in own]
+    if not figures:
+        return []
+    ids = READING_ID.findall(text)
+    if not ids:
+        return [f"{who}: {col} cites {', '.join(figures)} with no reading (ev.<id> in evidence/)"]
+    bad = []
+    for i in ids:
+        b = ev.get(i)
+        if not b:
+            bad.append(f"{who}: {col} cites {i}, which no evidence/ file holds")
+            continue
+        miss = [k for k in ("counts", "tool", "call", "seen", "at") if not b.get(k, "").strip()]
+        if miss:
+            bad.append(f"{who}: reading {i} has no {', '.join(miss)}")
+        elif cost and ANSWER_COUNT.search(b["counts"]):
+            bad.append(f"{who}: reading {i} counts what the read answers with ('{b['counts']}'); a cost "
+                       "depends on what it reads")
+        elif OVERHEAD.search(text) and not OWN_TIME.search(b["counts"]):
+            bad.append(f"{who}: {col} names an overhead, but reading {i} counts '{b['counts']}', not a "
+                       "step's own time")
+    return bad
 
 
 def part_of(B, rid):
@@ -408,6 +437,20 @@ def run(book, slice_dir, final=False, inventory=None):
     add("P13", True, "every row that needs no build says why, with a source that resolves and the input that "
         "makes it run", bad)
 
+    # P19 a figure that drops or shrinks work names the reading it came from, and that reading counted the
+    # right thing: what the operation reads (not what it answers with), and a step's own time (not its total)
+    bad = []
+    ev = readings(slice_dir)
+    cells = [(t["id"], "scale", t["scale"][len("none: "):], True) for t in tasks if t["scale"].lower().startswith("none: ")]
+    cells += [(f"limit {r['limit']}", "handled by", r["handled by"][len("left out: "):], True) for r in T["limits"]
+              if r["handled by"].lower().startswith("left out: ")]
+    cells += [(rid, "why no build", r["why no build"], False) for rid, r in nobuild.items()]
+    for who, col, text, cost in cells:
+        own = {number(who.split(" ", 1)[-1])} if who.startswith("limit ") else set()
+        bad += figure_faults(who, col, text, cost, ev, own)
+    add("P19", True, "every figure that drops or shrinks work cites a reading that says what it counted, under "
+        "which input", bad)
+
     # P16 rows from chg.md and decisions exist
     bad = []
     added = set(R["chg"]["added"])
@@ -440,10 +483,20 @@ def run(book, slice_dir, final=False, inventory=None):
             bad.append(stale)
         if not rv.get("reviewed_by") or rv.get("reviewed_by") == fm.get("planned_by"):
             bad.append("reviewed_by is blank or is the planner; the size checker must be a fresh agent")
+        if not (rv.get("cost") or "").strip():
+            bad.append("tasks-review.md has no cost: (reader runs, tokens, minutes), so nobody can weigh the round "
+                       "against what it settled")
         goes = (rv.get("goes_to") or "").strip()
         if goes and goes != "none":
             bad.append(f"the size checker sends the slice back to {goes}: only that step can fix it "
                        "(LINE.md lesson 7); the review rounds start again after it")
+    # every round's findings: a fault that rests on a figure cites the reading that settles it, and the
+    # renamed files of older rounds keep the reviewer's figure beside it
+    for name in sorted(os.listdir(slice_dir)):
+        if re.fullmatch(r"tasks-review(?:-round-\d+)?\.md", name):
+            for ln in dict(md_sections(os.path.join(slice_dir, name))).get("3. Send back", "").splitlines():
+                if ln.strip() and not ln.lstrip().startswith(("None:", "<!--", "|---", "| id")):
+                    bad += figure_faults(f"{name} send-back", "line", ln, True, ev)
     add("P15", final, "a fresh size checker passed this exact plan (its judged: hash matches tasks.md)", bad)
 
     # reports

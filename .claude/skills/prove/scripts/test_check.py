@@ -19,6 +19,7 @@ SLICE = os.path.join("book-work", "slices", "slice.label-delete-in-use")
 RESULTS = os.path.join(SLICE, "proof-results.md")
 PROOFS = os.path.join(SLICE, "proofs.md")
 EV_REFUSED = os.path.join(SLICE, "evidence", "r1-label-delete-refused.md")
+EV_KEPT = os.path.join(SLICE, "evidence", "r1-task-labels-kept.md")
 
 
 def edit(root, rel, old, new, count=1):
@@ -89,6 +90,35 @@ FAULTS = [
                     "| proof.task-labels-kept | 2 | pass | evidence/r1-task-labels-kept.md |")),
     ("an old proof was not run", "P04",
      lambda r: drop_line(r, RESULTS, r"^\| proof\.task-labels-kept \| 1 \| pass")),
+    # issue #3: a probe is trusted only once it is shown to see
+    ("a pass rests on a reading with no control reading", "P14",
+     lambda r: edit(r, EV_KEPT, "control: ev.task-labels-kept.1\n", "")),
+    ("a probe counts what is not there yet: its control saw the same 0 (the subject never mounted)", "P14",
+     lambda r: [edit(r, EV_REFUSED, "  - total 1; name \"L1 p1-0120\"", "  - total 0"),
+                edit(r, EV_REFUSED, "{\"status\": \"in_use\", \"count\": 1}", "{\"status\": \"deleted\"}")]),
+    ("a request recorder heard nothing, and its control heard nothing too", "P14",
+     lambda r: [edit(r, EV_KEPT, "  - total 1; label_ids [\"lbl_p1_0120\"]", "  - requests heard: none"),
+                edit(r, EV_KEPT, "  - total 1; label_ids []", "  - requests heard: none")]),
+    ("a control read the very same subject", "P14",
+     lambda r: edit(r, EV_KEPT, "recordIds [tsk_p1_0129] (a task made with no label)", "recordIds [tsk_p1_0120]")),
+    ("an injected fault catches every call", "P14",
+     lambda r: edit(r, EV_KEPT, "kind: stored\ntool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]",
+                    "kind: stored\ninjects: the task read answers 500\nonly: *\nafter: the task list shows T1\n"
+                    "tool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]")),
+    ("an injected navigation does not wait for the state it probes", "P14",
+     lambda r: edit(r, EV_KEPT, "kind: stored\ntool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]",
+                    "kind: stored\ninjects: go back one page\nonly: the task page route\n"
+                    "tool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]")),
+    # issue #4: a value read over time needs every reading, not the first and the last
+    ("a value that must hold still moved and came back (131, 87, 127, 131 px), and is called a pass", "P05",
+     lambda r: [edit(r, PROOFS, "the reply is in_use; L1 is still stored",
+                     "the reply is in_use; L1 is still stored; the dialog height, read every 25 ms for 75 ms: every "
+                     "reading is the same"),
+                edit(r, EV_REFUSED, "  - total 1; name \"L1 p1-0120\"",
+                     "  - 0: 131 px\n  - 25: 87 px\n  - 50: 127 px\n  - 75: 131 px")]),
+    ("a proof reads a value every 25 ms for 3 s, and the evidence holds 1 reading", "P05",
+     lambda r: edit(r, PROOFS, "the reply is in_use; L1 is still stored",
+                    "the reply is in_use; L1 is still stored, read every 25 ms for 3 s")),
 ]
 
 
@@ -138,6 +168,17 @@ def main():
     else:
         print(f"FAIL P12 still blocks on an old disagree row\n{out}")
         bad += 1
+    # an injected fault that names its one target and the state it waits for passes
+    root = fresh()
+    edit(root, EV_KEPT, "kind: stored\ntool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]",
+         "kind: stored\ninjects: the task read answers 500\nonly: the read of task tsk_p1_0120\n"
+         "after: the task list shows T1\ntool: get_records\ncall: get_records objectId app_task, recordIds [tsk_p1_0120]")
+    code, counts, out = run_check(root)
+    if code == 0 and counts.get("P14") == 0:
+        print("ok   P14 passes an injected fault with one target and a wait")
+    else:
+        print(f"FAIL P14 refused an injected fault with one target and a wait\n{out}")
+        bad += 1
     # start.py must refuse when release.md is not ready (S7 not done)
     root = fresh()
     edit(root, os.path.join(SLICE, "release.md"), "status: ready", "status: draft")
@@ -183,7 +224,7 @@ def main():
     else:
         print(f"FAIL start.py round 2 (exit {p.returncode})\n{p.stdout}{p.stderr}")
         bad += 1
-    print(f"\n{len(FAULTS) + 5 - bad} of {len(FAULTS) + 5} tests pass")
+    print(f"\n{len(FAULTS) + 6 - bad} of {len(FAULTS) + 6} tests pass")
     return 1 if bad else 0
 
 

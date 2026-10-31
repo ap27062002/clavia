@@ -20,7 +20,8 @@ SKILLS = os.path.dirname(SKILL)
 BOOK_SCRIPTS = os.path.join(SKILLS, "write-prd", "book", "scripts")
 CASES_COMMON = os.path.join(SKILLS, "decide-cases", "scripts", "common.py")
 GAPS_COMMON = os.path.join(SKILLS, "scan-gaps", "scripts", "common.py")
-for need in (BOOK_SCRIPTS, CASES_COMMON, GAPS_COMMON):
+PROVE_COMMON = os.path.join(SKILLS, "prove", "scripts", "common.py")
+for need in (BOOK_SCRIPTS, CASES_COMMON, GAPS_COMMON, PROVE_COMMON):
     if not os.path.exists(need):
         sys.exit(f"{need} not found. plan-tasks needs write-prd, decide-cases and scan-gaps beside it.")
 sys.path.insert(0, BOOK_SCRIPTS)
@@ -40,6 +41,20 @@ gaps_reader = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gaps_reader)
 source_aliases = gaps_reader.aliases      # (inventory, [book], inventory folder) -> {alias: folder}
 quote_found = gaps_reader.quote_found     # (source, aliases) -> None, or why the quote is not in its file
+
+_spec = importlib.util.spec_from_file_location("prove_common", PROVE_COMMON)
+prove_reader = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prove_reader)
+readings = prove_reader.readings          # slice dir -> {ev id: evidence block}: the line's one record of a reading
+
+# A figure that drops or shrinks work (a "none:" scale, a limit left out, a row with no build) names the reading
+# it came from. The reading says what it counted. A cost is set by what an operation reads, not what it answers
+# with, and a parent step's total holds its children's time.
+FIGURE = re.compile(r"(?<![\w.:/-])\d[\d,]*(?:\.\d+)?(?![\w.:/-])")
+READING_ID = re.compile(r"\bev\.[a-z0-9][a-z0-9-]*\.\d+\b")
+ANSWER_COUNT = re.compile(r"\b(?:returned|returns|matching|matches|matched|results?|found|answered)\b", re.I)
+OVERHEAD = re.compile(r"\b(?:overhead|fixed cost|own cost|own time)\b", re.I)
+OWN_TIME = re.compile(r"\bown (?:time|cost)\b", re.I)
 
 # ---------------------------------------------------------------- words
 

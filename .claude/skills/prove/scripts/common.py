@@ -51,6 +51,24 @@ ORACLE_TOOLS = {
                "fetch_execution_failure_reasons", "get_artifact_content", "snapshot", "find"},
 }
 
+# A proof over a value that can change while it is read names how often it is read, and for how long:
+# "every 25 ms for 3 s". write-proofs P18 asks for it; check.py P05 asks for that many readings.
+READ_EVERY = re.compile(r"\bevery (\d+(?:\.\d+)?) ?(ms|s)\b,? (?:for|over) (\d+(?:\.\d+)?) ?(ms|s)\b", re.I)
+
+# "every reading is the same": the readings of such a proof may hold one value only. Each seen line is
+# "<ms>: <value>".
+ONE_VALUE = re.compile(r"\bevery reading is the same\b|\bone value\b", re.I)
+
+
+def read_interval(text):
+    """(every ms, for ms) from 'every 25 ms for 3 s', or None."""
+    m = READ_EVERY.search(text or "")
+    if not m:
+        return None
+    ms = lambda n, u: float(n) * (1000 if u.lower() == "s" else 1)  # noqa: E731
+    return ms(m.group(1), m.group(2)), ms(m.group(3), m.group(4))
+
+
 BUG_CELL = re.compile(r"^bug: bug\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?::\s+\S.*)?$")
 PROOF_ID = re.compile(r"^proof\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 
@@ -259,6 +277,18 @@ def read_evidence(slice_dir, cell_value):
             d["_file"] = p
             blocks.append(d)
     return blocks, bad
+
+
+def readings(slice_dir):
+    """{id: block} for every ```evidence block in the slice's evidence/ folder. A figure that another step
+    cites (plan-tasks) is one of these, by its id."""
+    out, d = {}, os.path.join(slice_dir, EVIDENCE_DIR)
+    for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if name.endswith(".md"):
+            for b, _ in md.fenced(read(os.path.join(d, name)), "evidence"):
+                b["_file"] = f"{EVIDENCE_DIR}/{name}"
+                out[b.get("id", "").strip()] = b
+    return out
 
 
 def read_results(path):

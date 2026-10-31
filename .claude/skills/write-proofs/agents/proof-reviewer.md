@@ -23,6 +23,8 @@ Do the passes in this order. Every proof gets a row in section 2. Each problem g
    - only one person is seeded, so a build that changes everyone passes;
    - the proof checks the first run only, and the bug is in the second (a retry, a second job run, a second save);
    - the proof of a write looks only on the page that made it, so a list that lags, a sort run before other rows join, or a key the open screen looks up another way passes. The action must leave the page or reopen the record, with no reload, before it looks.
+   - the proof reads a value that must not move at the start and the end only, so a build that jumps and comes back passes;
+   - the proof counts shared data with a number, so it fails a right build once someone else adds a row, or passes a wrong one.
    If the wrong build passes, the finding is `wrong-build-passes` or `seeded-wrong`, blocking.
 2. **Rows against proofs.** For each `cases.md` row, open its proof. Does the expected really show the row's answer (block, keep, clear, old-for-started, new-for-all)? A `keep` row proven by "the row still exists" is weak if the screen shows nothing readable.
 3. **People part way through.** For each part-way row, check a person is seeded in that state, and one person who must not change.

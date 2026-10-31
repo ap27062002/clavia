@@ -60,6 +60,7 @@ The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-ne
 - **decide-cases' reader** (`read_cases`, `read_change`) for `cases.md` and `chg.md`, and its `find_limits.py` output `limits.md`. If decide-cases changes its shapes, plan-tasks follows.
 - **scan-gaps' source reader** (`aliases`, `quote_found`) to find each code alias and look for each quote in its file.
 - **UnifyApps Headless's builder agents and kinds** (`ua-change/references/task-kinds.md`), in the same kind-to-agent pairs as hand-to-nebula: `object` and `record` to `fde-agent`, `automation` to `automation-agent`, `code-app` to `code-app-agent`, `app` and `page` to `app-agent`. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
+- **prove's `evidence` block** as the one record of a reading. A figure that drops work cites one by its `ev.` id; plan-tasks adds one line to it, `counts:`, which says what was counted. `readings` in prove's `common.py` reads them.
 - **The line's task shape** (`<plugin>/skills/LINE.md`, S5): the first 7 columns of the task table are `id | task | side | entity | rows | proofs | needs`. hand-to-nebula reads them.
 - **write-prd's way of working:** 8-part agent cards, scripts count, a fresh checker that wrote nothing.
 
@@ -171,8 +172,9 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P13 | yes | every section 4 row says why, with a code quote found in its file or `see <book id>`, and the input that makes that code run (a record, a route or a test). Code read alone is not proof |
 | P14 | yes | `size-first.json` exists; every row in its `moves` list has a why (`weigh.py --why`); an older file with no `moves` needs `range changed: <why>` in section 6 |
 | P18 | yes | a task that makes a new helper, function, hook or component, and a section 2 item marked `new`, says `searched: <pattern> in <folders>` |
+| P19 | yes | every number in a `none:` scale, a `left out:` reason or a section 4 why cites a reading `ev.<id>` in `<slice>/evidence/` (prove's `evidence` block, with `counts:` saying what it counted); for a cost, the reading counts what the operation reads, not what it returns; an overhead is a step's own time, not its total |
 | P16 | yes | every row from `chg.md`, the decisions and `proofs.md` is in the book or added by `chg.md`; every decision `chg.md` names exists |
-| P15 | with `--final` | `tasks-review.md` says pass, by an agent that is not the planner, for this task count and range |
+| P15 | with `--final` | `tasks-review.md` says pass, by an agent that is not the planner, for this task count and range, with its `cost:`; in every round's file, a send-back line that rests on a number cites its reading |
 | R01 | report | rules to build that no proof locks |
 | R02 | report | depth only proposed |
 | R03 | report | tasks that wait on a person's answer |
