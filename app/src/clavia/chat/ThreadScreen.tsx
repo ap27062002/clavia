@@ -18,7 +18,7 @@ import type { BotMessage, ChatArtifact, Cite, Message, Thread, UserMessage } fro
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark } from '@/clavia/artifact/components/icons'
 import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clavia/artifact/getArtifactState'
-import { pbIdOfThread } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import word from '@/clavia/icons/brand/word.svg'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
@@ -63,8 +63,14 @@ function useOpenArtifact() {
 
 function ArtifactCard({ a }: { a: ChatArtifact }) {
   const openArtifact = useOpenArtifact()
+  const open = useArtifactStore((s) => s.open)
+  const close = useArtifactStore((s) => s.close)
+  // the card of what is already open beside the chat closes it, as the enterprise chat's
+  // card does (ChatMessageCanvas: an active thumbnail collapses the canvas)
+  const state = getArtifactState(a)
+  const active = !!state && !!open && JSON.stringify(open.artifact) === JSON.stringify(state)
   return (
-    <button className="artifact" type="button" onClick={() => openArtifact(a)}>
+    <button className={`artifact${active ? ' is-active' : ''}`} type="button" aria-pressed={active} onClick={() => (active ? close() : openArtifact(a))}>
       <span className="artifact-ico">
         {a.kind === 'playbook' ? (
           <PlaybookMark />
@@ -81,7 +87,7 @@ function ArtifactCard({ a }: { a: ChatArtifact }) {
         <span className="artifact-name">{a.name}</span>
         <span className="artifact-sub">{a.sub}</span>
       </span>
-      <span className="artifact-open">Open</span>
+      <span className="artifact-open">{active ? 'Close' : 'Open'}</span>
     </button>
   )
 }
@@ -359,10 +365,12 @@ export default function ThreadScreen() {
     if (draft) openArtifact(requestDraftArtifact(draft), { route: pathname })
   }, [threadId, pathname, openArtifact])
   // So does the playbook a conversation is about: what the agent writes lands in the
-  // editor docked beside it.
+  // editor docked beside it. Build with AI's chat has no playbook until the agent builds
+  // one, so nothing opens beside it until then (the enterprise chat's canvas stays shut
+  // until a reply carries the artifact).
   const pbId = threadId ? pbIdOfThread(threadId) : null
   useEffect(() => {
-    if (pbId) openArtifact(playbookArtifact(pbId), { route: pathname })
+    if (pbId && pbId !== NEW_PLAYBOOK) openArtifact(playbookArtifact(pbId), { route: pathname })
   }, [pbId, pathname, openArtifact])
 
   // A playbook's chat is the Clavia agent, drawn in this same thread.
