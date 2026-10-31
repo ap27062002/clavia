@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   insertMention,
   keptMentions,
+  mentionCaret,
   mentionParts,
   mentionRows,
   MENTION_MAX,
@@ -181,5 +182,33 @@ describe('mentionParts (LB-96)', () => {
 
   it('gives nothing back for an empty line', () => {
     expect(mentionParts('', [{ name: 'Zoe Park' }])).toEqual([])
+  })
+})
+
+describe('mentionCaret (LB-162)', () => {
+  it('is the end of the token, which is where the caret means to be', () => {
+    const at = scanMention('can you look at @zo', 19)!
+    expect(mentionCaret(at)).toBe(19)
+  })
+
+  it('is just past the at sign when nothing has been typed after it', () => {
+    const at = scanMention('ask @', 5)!
+    expect(mentionCaret(at)).toBe(5)
+  })
+
+  it('does NOT follow the box’s caret to the end of the text', () => {
+    // What the at sign BUTTON leaves behind: the value grew, and a controlled textarea parks
+    // the DOM caret at the end for a frame. The token still says where the list belongs.
+    const value = 'ask @ about the indemnity'
+    const at = scanMention(value, 5)!
+    expect(mentionCaret(at)).toBe(5)
+    expect(mentionCaret(at)).not.toBe(value.length)
+  })
+
+  it('agrees with where insertMention reads the token from', () => {
+    const value = 'ping @an'
+    const at = scanMention(value, value.length)!
+    // the characters the pick is about are exactly [from, mentionCaret)
+    expect(value.slice(at.from, mentionCaret(at))).toBe('@an')
   })
 })

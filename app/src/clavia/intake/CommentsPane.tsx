@@ -44,12 +44,24 @@
 //     shape this repo has already removed three of. The composer's picker says so where
 //     somebody would go looking for it.
 //
-// Out of scope for this PR and deliberately absent: the Comments TAB (LB-160), @-mention
-// autocomplete (`q.obj-lb-request-activity-mentions` is still open, so a typed `@name` is
-// stored as plain text and no `mentions` are sent from here), and the counts on the Intake
-// list.
+// NAMING A COLLEAGUE (LB-162, after LB-96). The composer offers the people on the request when
+// you type an at sign, reusing `mentions.ts` whole — the same scan, the same insert, the same
+// reconciliation at send time, the same highlight on the way back out. It is NOT a second
+// implementation and must not become one.
+//
+// IT REACHES SOMEBODY ON A NEW THREAD ONLY, and the asymmetry is the automation's, not a
+// shortcut here. `Legal Intake | Change Comment` builds a thread with `mentions: mentions` on
+// `op: 'add'`, and builds a reply as `[id, author, text, at, edited]` on `op: 'reply'` — there is
+// no field on a reply for a mention to go in, so `LegalCommentReply` and `CommentReplyRow` have
+// none either. So: a comment sends `mentions` and draws them; a reply writes the name into its
+// words, where it reads correctly and is what the sentence says, and stores no id. The reply
+// picker says that in so many words rather than reporting a reach it has not got, and handing
+// the thread over — which a reply CAN do — stays the Assign to control beside it.
+//
+// Out of scope for this PR and deliberately absent: the Comments TAB (LB-160) and the counts on
+// the Intake list.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Face } from '@/clavia/shared/Face'
@@ -57,6 +69,20 @@ import { PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { pbWhen } from '@/clavia/data/playbookStore'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { quoteSpan } from './quoteRange'
+import { measureCaret } from './caretPoint'
+import { mentionableMembers } from './commentMentions'
+import { Words } from './mentionWords'
+import {
+  insertMention,
+  keptMentions,
+  mentionCaret,
+  mentionParts,
+  mentionRows,
+  scanMention,
+  type Mention,
+  type MentionPerson,
+  type MentionScan,
+} from './mentions'
 import {
   COMMENT_STATUS_LABEL,
   ENTITY,
@@ -348,15 +374,19 @@ function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
  */
 export function Composer({
   placeholder,
+  label,
   sendLabel,
   busy,
   index,
   assignee,
   assigneeName,
+  storesMentions = false,
   onSend,
   autoFocus,
 }: {
   placeholder: string
+  /** The accessible name, when the placeholder is advertising the at sign rather than naming the box. */
+  label?: string
   sendLabel: string
   busy: boolean
   index: MemberIndex
@@ -364,7 +394,13 @@ export function Composer({
   assignee?: string
   /** and their name, for the picker's heading */
   assigneeName?: string | null
-  onSend: (text: string, assignTo: { userId: string; name: string } | null) => void
+  /**
+   * Whether what is written here can STORE a mention — true for a new thread, false for a reply.
+   * It changes nothing about how the picker behaves and only what it says about itself: see the
+   * file header for why a reply cannot carry one.
+   */
+  storesMentions?: boolean
+  onSend: (text: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) => void
   autoFocus?: boolean
 }) {
   const [text, setText] = useState('')
@@ -378,15 +414,60 @@ export function Composer({
   // Only people the field can hold. `assignee` is a PLATFORM user id, so a member row without
   // one cannot be assigned — offering them would write nothing and report a hand-over.
   const people = index.members.filter((m) => !!m.platform_user_id?.trim())
+
+  /* ── naming a colleague, on LB-96's parts ──────────────────────────────── */
+
+  // Everyone picked while this was being written. `keptMentions` cuts it back at send time to
+  // the ones whose name is STILL in the words, so picking someone and then deleting the name
+  // does not send a mention of them. The same reconciliation as the note composer, from the
+  // same function — this holds the caret and the picked set and nothing else.
+  const [picked, setPicked] = useState<MentionPerson[]>([])
+  const [at, setAt] = useState<MentionScan | null>(null)
+  const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
+
+  // The people on THIS request who can be reached, which is the same list `Assign to` offers.
+  // `mentionableMembers` decides who has an id to store; `mentionRows` drops you and narrows to
+  // what has been typed — the same narrowing the note composer uses.
+  const candidates = mentionRows(mentionableMembers(index.members), {
+    meId: index.current?.platform_user_id?.trim(),
+    query: at?.query ?? '',
+  })
+
+  const scan = (value: string, caret: number) => setAt(scanMention(value, caret))
+
+  // Under the caret, re-measured as the name is typed. The box is its own anchor here — there
+  // is no at sign button in this composer — so typing in it is never an outside press.
+  useLayoutEffect(() => {
+    const el = box.current
+    // At the TOKEN's end rather than `selectionStart` — see `mentionCaret`.
+    setPoint(at && el ? measureCaret(el, mentionCaret(at)) : null)
+  }, [at, text])
+
+  const pick = (id: string) => {
+    const person = candidates.find((u) => u.id === id)
+    if (!person || !at) return
+    const next = insertMention(text, at, person.name)
+    setText(next.value)
+    setPicked((was) => (was.some((p) => p.id === person.id) ? was : [...was, person]))
+    setAt(null)
+    requestAnimationFrame(() => {
+      box.current?.focus()
+      box.current?.setSelectionRange(next.caret, next.caret)
+    })
+  }
+
   const ready = text.trim().length > 0 && !busy
   const send = () => {
     if (!ready) {
       box.current?.focus()
       return
     }
-    onSend(text.trim(), hand)
+    const body = text.trim()
+    onSend(body, hand, keptMentions(body, picked))
     setText('')
     setHand(null)
+    setPicked([])
+    setAt(null)
   }
 
   return (
@@ -396,17 +477,64 @@ export function Composer({
         className="wd-in"
         rows={1}
         placeholder={placeholder}
-        aria-label={placeholder}
+        aria-label={label ?? placeholder}
         value={text}
         disabled={busy}
-        onChange={(e) => setText(e.target.value)}
+        // `usePopover` puts `aria-expanded` on whatever it is anchored to, which is this box;
+        // this is what that state is about.
+        aria-haspopup="listbox"
+        onChange={(e) => {
+          setText(e.target.value)
+          scan(e.target.value, e.target.selectionStart ?? e.target.value.length)
+        }}
+        // The caret moves without the text changing — a click, an arrow — which takes it out of
+        // a token or into one, so the list is rescanned on both.
+        onClick={(e) => scan(text, e.currentTarget.selectionStart ?? text.length)}
+        onKeyUp={(e) => {
+          if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
+            scan(text, e.currentTarget.selectionStart ?? text.length)
+          }
+        }}
         onKeyDown={(e) => {
+          // While the list is up it owns Enter and Escape: Enter would otherwise post a
+          // half-typed name, and Escape should shut the list before it closes anything else.
+          if (at && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && candidates.length))) {
+            e.preventDefault()
+            e.stopPropagation()
+            if (e.key === 'Escape') setAt(null)
+            else pick(candidates[0]!.id)
+            return
+          }
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
             send()
           }
         }}
       />
+      {at && box.current && (
+        <PeopleMenu
+          anchor={box.current}
+          at={point ?? undefined}
+          label="Mention someone"
+          head="Mention someone"
+          // The one fact a reader cannot see anywhere else, in the place they would look for
+          // it — the shape this file already uses for the Assign to picker's missing Unassign.
+          sub={
+            storesMentions
+              ? 'They are named in the comment. Nobody is notified yet.'
+              : 'The name goes into the words. A reply stores no mention, so hand the thread over with Assign to.'
+          }
+          rows={candidates.map((u) => ({
+            key: u.id,
+            name: u.name,
+            sub: u.email,
+            face: <Face name={u.name} className="pb-av mx-ap-av" />,
+          }))}
+          empty={index.loading ? 'Loading people…' : 'Nobody on this request has a platform user id to name.'}
+          onPick={pick}
+          onClose={() => setAt(null)}
+        />
+      )}
       <div className="wd-reply-bar">
         <span className={`wd-asg2${hand ? ' is-on' : ''}`}>
           <button
@@ -558,7 +686,11 @@ export function CommentCard({
            Comment button makes. */
         <div className="wd-ctx">On this version as a whole</div>
       )}
-      <div className="wd-t">{comment.text}</div>
+      {/* The names this thread STORED, drawn apart from the words — the same renderer the
+          activity timeline uses, so a mention looks the same wherever it is read. */}
+      <div className="wd-t">
+        <Words text={comment.text} mentions={comment.mentions} />
+      </div>
       {context.length > 0 && <div className="wd-ctx">{context.join(' · ')}</div>}
     </>
   )
@@ -600,7 +732,13 @@ export function CommentCard({
                     {reply.edited ? ' · edited' : ''}
                   </span>
                 </div>
-                <div className="wd-mt">{reply.text}</div>
+                {/* Through the SAME renderer as the thread above it, which draws whatever the
+                    row stored. A reply stores no mentions — `Change Comment` builds one as
+                    `[id, author, text, at, edited]` — so today this is always the plain words,
+                    and the day a reply can carry one it draws without a change here. */}
+                <div className="wd-mt">
+                  <Words text={reply.text} mentions={undefined} />
+                </div>
               </div>
             </div>
           )
@@ -617,7 +755,8 @@ export function CommentCard({
           <div className="wd-msg is-reply wd-reply">
             <div className="wd-reply-col">
               <Composer
-                placeholder="Reply"
+                placeholder="@mention or reply"
+                label="Reply"
                 sendLabel="Reply"
                 busy={replying}
                 index={index}
@@ -794,7 +933,7 @@ export function CommentsPane({
 
   const after = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
 
-  const post = (body: string, assignTo: { userId: string; name: string } | null) =>
+  const post = (body: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) =>
     void postGate.run(async () => {
       try {
         const result = await changeComment({
@@ -808,12 +947,25 @@ export function CommentsPane({
           // no text can carry. `only` drops it, so nothing stores an empty anchor.
           quote: draft?.quote ?? undefined,
           text: body,
+          // Only the people still named in the words that are being sent — `keptMentions` has
+          // already dropped anyone picked and then edited back out. `only` drops the key when
+          // the list is empty, so a comment naming nobody sends no `mentions` at all rather
+          // than an empty one.
+          mentions: mentions.length ? mentions : undefined,
+          // SENT AFTER `mentions` FOR A REASON, though the key order does not matter to the
+          // call: the automation gives the thread to the first mention UNLESS `assignTo` says
+          // otherwise, so naming someone and handing it to someone else does what it says.
           assignTo: assignTo ?? undefined,
         })
         after()
         onDraft(null)
         if (result.commentId) setFocusId(result.commentId)
-        toast.success(assignTo ? `Comment added, and it is with ${assignTo.name}.` : 'Comment added.')
+        // WHO HAS IT is read the way the automation decides it, not from `assignTo` alone: with
+        // no `assignTo`, the thread goes to the FIRST MENTION. Reporting "Comment added." while
+        // the thread had just been handed to the person named would be the toast disagreeing
+        // with the row it is confirming.
+        const withWhom = assignTo?.name ?? mentions[0]?.name
+        toast.success(withWhom ? `Comment added, and it is with ${withWhom}.` : 'Comment added.')
       } catch (failure) {
         // The gate is released by `run`'s own `finally`, so the draft survives a refusal and
         // the words are not lost.
@@ -923,10 +1075,12 @@ export function CommentsPane({
       {draft.quote ? <div className="wd-q">{draft.quote}</div> : <div className="wd-ctx">On v{version} as a whole</div>}
       <div className="wd-draft-box">
         <Composer
-          placeholder="Comment"
+          placeholder="@mention or comment"
+          label="Comment"
           sendLabel="Comment"
           busy={postGate.busy}
           index={index}
+          storesMentions
           onSend={post}
           autoFocus
         />
