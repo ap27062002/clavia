@@ -17,7 +17,7 @@ None.
 ## chat-thread
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| chat-turn.l.artifact-thread | chat-turn | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation shows a message and changes nothing | n/a: conversations are never merged; no action folds two into one |
+| chat-turn.l.artifact-thread | chat-turn | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one |
 
 ## chat-turn
 None.

@@ -1,0 +1,38 @@
+---
+id: dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
+kind: decision
+title: A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do
+status: agreed
+---
+
+# A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do
+
+## 1. Question
+Who may see a playbook, who may change it, and what does Publish do beyond putting a version live?
+
+## 2. Choice
+
+```decision
+id: dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
+question: Who may see and change a playbook, and what does Publish decide?
+options: [the enterprise chat's artifact model: the owner alone sees a draft and alone changes, publishes, deletes or chats on it; Publish gives it a link name and an audience, everyone at the workspace or only named people, and anyone in that audience reads the published version and may clone it; every user sees and changes every playbook, as before]
+chosen: the enterprise chat's artifact model: the owner alone sees a draft and alone changes, publishes, deletes or chats on it; Publish gives it a link name and an audience, everyone at the workspace or only named people, and anyone in that audience reads the published version and may clone it
+reason: asked for on 2026-10-31, pm:request-2026-10-31-playbook-sharing.md:13 "publish flow, I want to keep it same as the ChargePoint case" and pm:request-2026-10-31-playbook-sharing.md:13 "Follow the same pattern as ChargePoint". The owner is the signed-in creator (dec.2026-10-31.playbook-owner-is-the-signed-in-user), so "only the owner" needs nothing new stored.
+door: one-way
+decided_by: Harshal Kotti
+date: 2026-10-31
+answers: []
+changes: []
+may_change_if: the firm wants playbooks edited by a team rather than one owner, or wants the platform, not the screens, to enforce who sees what
+```
+
+## 3. Why
+**What is stored.** Three fields on `OBJ_lb_playbook`, added on orbit on 2026-10-31: `audience` (workspace or restricted), `shared_with` (platform user ids) and `unique_name` (the link name, set at the first publish and never changed). A playbook published before these existed reads as published to the workspace.
+
+**Publish.** The dialog names the link (title cut to 33, a dash, the last six of the key, at most 40; checked against every other playbook as it is typed), chooses the audience, and publishes. A change of content runs the publish automation and takes a version; a change of audience alone takes none. "Publish Changes" is offered only when one of the two changed.
+
+**Who sees what.** The owner sees every playbook of theirs. Anyone else sees a playbook only once it is live and its audience includes them, and sees the published version, read-only, with Clone as the one action. A chat on a playbook opens only for its owner; anyone else is told "Only the owner of this artifact can start a chat on it. Clone it first." and offered Clone, so the agent never writes into a playbook its owner did not give it.
+
+**What this does not do: the platform does not enforce it.** The app's Default Role grants every user every permission on every record, so a caller who goes round the screens can still read or write any playbook. Making the platform enforce it is a change to the app's role and its record rules, a tenant-wide permissions door, and is left to a person.
+
+`changes` and `answers` are empty because part-2-playbooks has no pages yet; the words are carried by the request file. When the playbook chapter is written, its visibility, publish, clone and link rows cite this decision.

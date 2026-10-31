@@ -14,15 +14,12 @@ import { toast } from 'sonner'
 import {
   ENTITY,
   PAPER_LABEL,
-  TEAM_LABEL,
   failureMessage,
-  labelOf,
   toLegalFile,
   toLegalType,
   useAddLegalDocument,
   useCreateRequest,
   useIntakeUpload,
-  useMemberIndex,
   useRefresh,
   type UploadedFile,
 } from '@/data'
@@ -113,7 +110,6 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
   const { createRequest, isPending: creating } = useCreateRequest()
   const { addDocument, isPending: adding } = useAddLegalDocument()
-  const index = useMemberIndex()
   const upload = useIntakeUpload('intake-request-form-their-paper')
   const refresh = useRefresh()
   const navigate = useNavigate()
@@ -163,7 +159,6 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     // document that will never be added. Undefined when neither route was taken: the key is
     // dropped and Create Request reads the type, which is all that is left to read.
     const paper = paperOf({ templates: picked.length, theirFiles: files.length })
-    const me = index.current
     let created
     try {
       created = await createRequest({
@@ -171,7 +166,8 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
         type: toLegalType(type),
         source: 'form',
         paper,
-        team: me?.team ? labelOf(TEAM_LABEL, me.team) : undefined,
+        // no team is sent: the submitter is the signed-in platform user, and nothing of the
+        // app's own says which team they are on (dec.2026-10-31.intake-people-are-platform-users)
         counterpartyName: cp.trim() || undefined,
         address: address.trim() || undefined,
       })

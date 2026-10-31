@@ -55,7 +55,7 @@ sources:
 Both opening exchanges are written by the screen that hands them over, and both put words in the
 person's own bubble that the person never said: a project's chat opens with the project's stored
 question, and a template's draft opens with a sentence asking for that template to be drafted
-(`fe:clavia/projects/ProjectPage.tsx:49 "{ role: 'user', text: c.q },"`,
+(`fe:clavia/projects/ProjectPage.tsx:50 "{ role: 'user', text: c.q },"`,
 `fe:clavia/templates/TemplatePage.tsx:269 "{ role: 'user', text: `Draft ${/^[aeiou]/i.test(t.name) ? 'an' : 'a'} ${t.name}${who ? ` for ${who}` : ''}.` },"`).
 The same thing is done by chat-thread.playbook-thread, and what it costs a reader is set out there.
 
@@ -75,7 +75,7 @@ examples: [chat-thread.seed.x.a-handle-already-in-the-list-is-left-alone]
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:284 "if (!get().threads.some((t) => t.id === thread.id)) set((s) => ({ threads: [thread, ...s.threads] }))"
-  - fe:clavia/projects/ProjectPage.tsx:45 "id: `proj-ses-${p.id}-${c.id}`,"
+  - fe:clavia/projects/ProjectPage.tsx:46 "id: `proj-ses-${p.id}-${c.id}`,"
 ```
 
 Which of the two screens this protects is decided by how each builds its handle. A project chat's
@@ -122,6 +122,7 @@ then:
   - it is the first row of History, named as the project named it
   - its first turn is in Ana's own bubble and reads the project's stored question, which Ana never typed
   - the reply under it was written by the project's page, and no reply is running
+  - read back: Ana opens another screen and comes back through that History row, and the conversation shows the same two turns
 proof: none
 ```
 
@@ -152,6 +153,7 @@ then:
   - History holds two conversations, named for the template and each counterparty
   - neither handle says which draft it is, because each ends in five random characters
   - the first conversation is untouched by the second
+  - read back: the rail's History shows the two rows, and opening each shows its own counterparty
 proof: none
 ```
 

@@ -15,7 +15,7 @@ const payload = () =>
   createCasePayload({
     automationId: '67bdf597ba32d908560a680f',
     copilotType: 'AI_AGENT',
-    agentId: 'legal_intake_agent',
+    agentId: 'clavia_agent',
     legalRequestId: 'e_6ae20d6518c68d63d6db56b3',
     message: 'Who is the counterparty signing this?',
     timezoneId: 'Asia/Calcutta',
@@ -33,7 +33,7 @@ describe('createCasePayload', () => {
         synchronous: true,
         parameters: {
           copilotType: 'AI_AGENT',
-          aiAgentId: 'legal_intake_agent',
+          aiAgentId: 'clavia_agent',
           message: 'Who is the counterparty signing this?',
           messageContentType: 'MARKDOWN',
           timezoneId: 'Asia/Calcutta',
@@ -91,7 +91,7 @@ describe('createCasePayload', () => {
     expect(
       createCasePayload({
         automationId: 'a',
-        agentId: 'legal_intake_agent',
+        agentId: 'clavia_agent',
         legalRequestId: 'e_1',
         message: 'hi',
       }).inputs.parameters.timezoneId,

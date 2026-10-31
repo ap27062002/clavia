@@ -36,7 +36,7 @@ sends something, and it comes from the written planner, because neither handle c
 #### chat-thread.seed.r.takes-what-it-is-given · The conversation is used exactly as the other screen built it
 **When** another screen hands over a conversation, **the system shall** put it in front of the list as it stands — its handle, its name and every turn in it — hand the handle back so that screen can open it, and start no reply.
 - Status: today.
-- Example chat-thread.seed.x.takes-what-it-is-given: Given the Northwind project holds a chat whose stored question is about its open-source register. When Ana opens that chat for the first time. Then it is the first row of History, named as the project named it; its first turn is in Ana's own bubble and reads the project's stored question, which Ana never typed; the reply under it was written by the project's page, and no reply is running.
+- Example chat-thread.seed.x.takes-what-it-is-given: Given the Northwind project holds a chat whose stored question is about its open-source register. When Ana opens that chat for the first time. Then it is the first row of History, named as the project named it; its first turn is in Ana's own bubble and reads the project's stored question, which Ana never typed; the reply under it was written by the project's page, and no reply is running; read back: Ana opens another screen and comes back through that History row, and the conversation shows the same two turns.
 
 #### chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone · A conversation already there is returned untouched
 **If** a conversation is already in the list under the handle being handed over, **then the system shall** change nothing at all — not its name and not one of its turns — and **shall** return that handle, so going back to the same project chat shows what was said in it rather than its opening exchange again.
@@ -46,7 +46,7 @@ sends something, and it comes from the written planner, because neither handle c
 #### chat-thread.seed.r.a-template-draft-is-a-new-conversation-every-time · Each draft from a template starts a conversation of its own
 **When** a draft is created from a template, **the system shall** give its conversation a handle ending in five characters taken at random, so creating a draft from the same template twice leaves two conversations in History rather than reopening the first.
 - Status: today.
-- Example chat-thread.seed.x.a-template-draft-is-a-new-conversation-every-time: Given Ana is on the Mutual NDA template and fills in Northwind as the counterparty. When Ana creates a draft, goes back to the template, fills in Trellis and creates a second. Then History holds two conversations, named for the template and each counterparty; neither handle says which draft it is, because each ends in five random characters; the first conversation is untouched by the second.
+- Example chat-thread.seed.x.a-template-draft-is-a-new-conversation-every-time: Given Ana is on the Mutual NDA template and fills in Northwind as the counterparty. When Ana creates a draft, goes back to the template, fills in Trellis and creates a second. Then History holds two conversations, named for the template and each counterparty; neither handle says which draft it is, because each ends in five random characters; the first conversation is untouched by the second; read back: the rail's History shows the two rows, and opening each shows its own counterparty.
 
 ## 3. What happens to linked things
 

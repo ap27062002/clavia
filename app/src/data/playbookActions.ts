@@ -83,11 +83,12 @@ export function usePublishPlaybook() {
   )
 
   const publish = useCallback(
-    (input: { playbookKey: string; changeNote?: string; byMemberKey?: string }) =>
+    // no member key is sent: the run is the signed-in user's, and the version row it
+    // writes carries that user as its ownerUserId
+    (input: { playbookKey: string; changeNote?: string }) =>
       call({
         playbook_key: input.playbookKey,
         change_note: input.changeNote,
-        by_member_key: input.byMemberKey,
       }),
     [call],
   )
@@ -107,7 +108,6 @@ export function useDuplicatePlaybook() {
       sourcePlaybookKey: string
       name?: string
       newPlaybookKey?: string
-      ownerMemberKey?: string
       /** Copy from this version's snapshot instead of the live clause rows. */
       fromVersion?: number
     }) =>
@@ -115,7 +115,8 @@ export function useDuplicatePlaybook() {
         source_playbook_key: input.sourcePlaybookKey,
         name: input.name,
         new_playbook_key: input.newPlaybookKey,
-        owner_member_key: input.ownerMemberKey,
+        // no owner is sent: the copy is created by the signed-in user's run, so the
+        // platform makes them its ownerUserId
         // integer on the automation side — never String(n)
         from_version: input.fromVersion,
       }),
@@ -166,12 +167,11 @@ export function useRestorePlaybookVersion() {
   )
 
   const restore = useCallback(
-    (input: { playbookKey: string; number: number; byMemberKey?: string }) =>
+    (input: { playbookKey: string; number: number }) =>
       call({
         playbook_key: input.playbookKey,
         // integer on the automation side — never String(n)
         number: input.number,
-        by_member_key: input.byMemberKey,
       }),
     [call],
   )

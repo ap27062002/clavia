@@ -4,8 +4,8 @@
 //
 // LB-72: requests, their activity and their documents are read from the agent team's
 // `legal_request` / `legal_activity` / `legal_document` objects, and the intake settings
-// from `legal_intake_settings`. Routing rules, members, connectors, counterparties and
-// deals stay on our OBJ_lb_* objects. The screens were written against our row shapes, so
+// from `legal_intake_settings`. Routing rules, connectors, counterparties and deals stay on
+// our OBJ_lb_* objects. The screens were written against our row shapes, so
 // this file is an ADAPTER: it reads the legal rows and hands the screens `RequestRow`,
 // `RequestActivityRow`, `RequestDocumentRow` and `DocumentVersionRow` as before. Every
 // mapping between the two vocabularies is declared ONCE, below, in both directions.
@@ -16,10 +16,8 @@
 //      the legal object stores its own (`NDA`, `drafting`, `ai_then_lawyer`). The maps
 //      below translate both ways, and a value with no entry renders as itself.
 //   2. PEOPLE ARE EMBEDDED, NOT LOOKED UP. A legal request holds `submitter: {userId, name,
-//      email, team}`, `assignee` (a platform USER id) and `assigneeName`. The adapter
-//      matches each to an OBJ_lb_member row (by platform_user_id, then email, then name)
-//      so the screens can still resolve them through `useMemberIndex()`, and keeps the
-//      name from the legal row for a person with no member row.
+//      email, team}`, `assignee` (a platform USER id) and `assigneeName`. They are platform
+//      users and nothing else — no member record is matched (see "People" below).
 //   3. COUNTERPARTY AND DEAL ARE EMBEDDED objects on the request, not lookups.
 //   4. FILTERS AND SORTS USE THE WIRE PATH (`properties.status`) while the record that
 //      comes back is FLAT (`row.status`).
@@ -28,12 +26,16 @@
 // were written against ISO strings, read them through.
 
 import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 
 import type { LegalUpdateFieldName } from './automationTypes'
-import type { MemberRow } from './members'
 import { ENTITY, gte, lt } from './bindings'
 import type { LeafFilter } from './bindings'
-import { resolveSignedInMember, useSignedInUser } from './signedInUser'
+import { useSignedInUser, type SignedInUser } from './signedInUser'
+import { usersOf, type PlatformUser } from './users'
+// Comments still name their authors by member row (LB-162); requesters and assignees do not
+// (dec.2026-10-31.intake-people-are-platform-users).
+import { useMemberIndex, type IntakeMember, type MemberIndex } from './members'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { UseDataResult } from '@/lib/data'
 
@@ -262,13 +264,9 @@ export interface RequestRow {
   legal_status?: string
   address?: string
   team?: string
-  /** the submitter's OBJ_lb_member row id, when one matches */
-  submitter?: string
   submitter_name?: string
   submitter_email?: string
   submitter_user_id?: string
-  /** the assignee's OBJ_lb_member row id, when one matches */
-  assignee?: string
   assignee_name?: string
   /** the platform USER id the legal row holds */
   assignee_user_id?: string
@@ -361,7 +359,10 @@ export interface RequestActivityRow {
   activity_key: string
   /** the legal_request row id */
   request?: string
-  /** the OBJ_lb_member row id of who did it, when one matches */
+  /**
+   * NOT SET for a legal row: who did it is `who_user_id` and `who_label`. Only a contract's
+   * own seeded activity, drawn beside a request's, still carries a member row id here.
+   */
   who?: string
   /** who it was, as the legal row names them — "Clavia", a counterparty's name */
   who_label?: string
@@ -411,8 +412,6 @@ export interface DocumentVersionRow {
   document?: string
   number?: number
   name?: string
-  /** an OBJ_lb_member row id, when one matches */
-  by?: string
   /** who made it, as the legal row names them — "Clavia", the counterparty */
   by_label?: string
   side?: string
@@ -724,92 +723,95 @@ export function toIso(epoch: number | undefined | null) {
 }
 
 // ─── People ──────────────────────────────────────────────────────────────────
+//
+// NO MEMBER RECORD (dec.2026-10-31.intake-people-are-platform-users). Who you are is the
+// platform session, and everybody a screen names or offers is a platform user: the legal
+// rows already embed people by platform user id with their name beside it, `Update Field`
+// takes a user id for `assignee` and `followers`, and `Change Deal Team` takes one for a
+// stakeholder. So nothing here reads `OBJ_lb_member`, and nobody needs a row there to
+// follow, be assigned, be filtered on or be offered — the way playbooks name their owner
+// (dec.2026-10-31.playbook-owner-is-the-signed-in-user).
 
-const MEMBER_LIMIT = 200
+const PEOPLE_LIMIT = 200
 
-/** Everyone in the workspace — the source every member lookup is resolved against. */
+const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
+const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
+
 /**
- * Member rows for the index below. Deliberately NOT exported and not named
- * `useMembers`: `./members` already exports one for the playbook screens, and two
- * exports of that name collide in the `@/data` barrel. This one differs only in its
- * sort and limit.
+ * The users of this app, by name — every person a picker or a filter can offer. The
+ * platform's USER lookup answers only for users of this app, which is exactly who can be
+ * assigned, follow or join a deal team.
  */
-function useMemberRows() {
-  return useData<IntakeMember[]>('members', 'storage', {
-    object: ENTITY.member,
-    sort: [{ field: 'properties.full_name', order: 'ASC' }],
-    limit: MEMBER_LIMIT,
+function useAppUsers() {
+  return useQuery({
+    queryKey: ['intake-app-users'],
+    queryFn: async () => {
+      const response = await fetch(`${API_BASE}/api/lookup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: FETCH_CREDENTIALS,
+        body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', page: { limit: PEOPLE_LIMIT, offset: 0 } }),
+      })
+      if (!response.ok) throw new Error('Could not read the people of this app.')
+      return usersOf(await response.json()).sort((a, b) => a.name.localeCompare(b.name))
+    },
+    staleTime: 5 * 60_000,
   })
 }
 
-/** A member row with the platform user id Legal's people are matched on, when it has one. */
-export type IntakeMember = MemberRow & { platform_user_id?: string }
-
-export interface MemberIndex {
-  byId: Map<string, IntakeMember>
-  byKey: Map<string, IntakeMember>
-  /**
-   * The signed-in person's member row, resolved from the PLATFORM SESSION — not from the
-   * stored `is_current_user` flag, which answered a per-viewer question with a per-row fact
-   * and made every user of the app whichever member carried it (LB-106).
-   *
-   * ABSENT IS A REAL ANSWER. Only 4 of 24 member rows carry a `platform_user_id`, so most
-   * sessions resolve to nobody. A consumer must narrow to nothing rather than widen to
-   * everyone — see `requestWhere`'s `mine` and `following` branches.
-   */
-  current?: IntakeMember
-  members: IntakeMember[]
+export interface People {
+  /** the signed-in user, from the platform session */
+  me: SignedInUser
+  /** the users of this app, by name */
+  users: PlatformUser[]
+  byId: Map<string, PlatformUser>
   loading: boolean
   error: unknown
 }
 
-/**
- * Members by row id AND by member key, because the two reach this app from different
- * places: a request's `submitter` is a row id, while an automation's `actor_member_key`
- * is the member key. `nameOf` reads either.
- */
-export function useMemberIndex(): MemberIndex {
-  const { data, loading, error } = useMemberRows()
+/** Who is signed in, and everybody else who uses the app. */
+export function usePeople(): People {
   const me = useSignedInUser()
+  const { data, isLoading, error } = useAppUsers()
   return useMemo(() => {
-    const members = data ?? []
+    const users = data ?? []
     return {
-      byId: new Map(members.map((m) => [m.id, m])),
-      byKey: new Map(members.map((m) => [m.member_key, m])),
-      // The platform session decides this, matched exactly as LB-84's authority gate
-      // matches it. `is_current_user` is NOT consulted — see the field's note on
-      // `MemberIndex.current`.
-      current: resolveSignedInMember(members, me.userId, me.email),
-      members,
-      // The member rows and the session are two reads and the caller cares about both:
-      // reporting ready while the session is still in flight would show an empty "mine"
-      // for a moment and read as "nothing is assigned to you".
-      loading: loading || me.loading,
+      me,
+      users,
+      byId: new Map(users.map((u) => [u.id, u])),
+      // the session and the people are two reads and a caller cares about both: reporting
+      // ready while the session is still in flight would show an empty "mine" for a moment
+      loading: isLoading || me.loading,
       error: error ?? me.error,
     }
-  }, [data, loading, error, me])
+  }, [data, isLoading, error, me])
 }
 
 /**
- * The value that identifies the signed-in person IN `legal_request.followers`.
+ * The name to show for a platform user id: the name the row stored beside it first (it is
+ * what the person was called when it was written, and it reads without a lookup), then the
+ * app's own user list. `null` when neither knows — never the raw id.
+ */
+export function personName(people: Pick<People, 'byId'>, userId: string | undefined | null, stored?: string | null) {
+  const s = stored?.trim()
+  if (s) return s
+  const v = userId?.trim()
+  return (v && people.byId.get(v)?.name) || null
+}
+
+/**
+ * The value that identifies the signed-in person IN `legal_request.followers`: their
+ * platform user id, the same id `Update Field` stamps on everything they do.
  *
  * ONE accessor, used by both the Following view's filter and the Follow control, because
  * the two must not drift: if a follow were written under a different value from the one the
- * view filters on, the button would report "Following" and the view would stay empty, and
- * nothing would look broken.
+ * view filters on, the button would report "Following" and the view would stay empty.
  *
- * `followers` holds **platform user ids**, and the value taken is the one on the MEMBER ROW,
- * not the one on the session. Those differ: `resolveSignedInMember` matches on
- * `platform_user_id` first but falls back to the email, so a session can resolve to a member
- * row whose stored id is not the id that session carries (an automation-editor run resolves
- * `vinay-khatri` by email while carrying `87133`, where the row stores `106758`). The row's
- * value is the one the filter compares, so the row's value is what gets written.
- *
- * `undefined` when the person resolves to no member row, or to one with no platform user id
- * — they cannot follow anything, and cannot be shown as following anything either.
+ * `undefined` only when the session names nobody.
  */
-export function followerId(index: MemberIndex): string | undefined {
-  return index.current?.platform_user_id?.trim() || undefined
+export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {
+  const id = me.userId?.trim()
+  return id && !['0', '-1'].includes(id) ? id : undefined
 }
 
 /**
@@ -828,13 +830,6 @@ export function toggleFollower(followers: readonly string[] | undefined, id: str
   const without = kept.filter((f) => f !== id)
   // already there -> this is an unfollow; dedupe on the way out either way
   return without.length < kept.length ? [...new Set(without)] : [...new Set([...kept, id])]
-}
-
-/** A member's name from a row id or a member key, falling back to the raw value. */
-export function memberName(index: MemberIndex, ref: string | undefined | null) {
-  if (!ref) return null
-  const row = index.byId.get(ref) ?? index.byKey.get(ref)
-  return row?.full_name ?? ref
 }
 
 // ─── Our vocabulary ⇄ the legal objects', declared once, both ways ───────────
@@ -949,8 +944,6 @@ export const stagePath = (pipe: string | undefined): readonly string[] =>
 const stageName = (pipe: string | undefined, index: number | undefined) =>
   typeof index === 'number' ? stagePath(pipe)[index] : undefined
 
-// ─── People, matched to member rows ──────────────────────────────────────────
-
 const lc = (s: string | undefined) => (s ?? '').trim().toLowerCase()
 
 /**
@@ -1018,8 +1011,13 @@ export function samePerson(
 export interface Asker {
   userId?: string
   email?: string
-  /** their OBJ_lb_member role, when a row is theirs */
-  role?: string
+  /**
+   * Whether they work requests for legal. There are no roles yet, so the caller says true for
+   * every signed-in user of the app (dec.2026-10-31.intake-people-are-platform-users): the
+   * request page itself, which shows strictly more than this view, is open to all of them.
+   * When roles come this is where a lawyer is told apart from a requester.
+   */
+  legal?: boolean
 }
 
 /**
@@ -1031,8 +1029,9 @@ export interface Asker {
  *
  * Two ways in, and only two:
  *
- *   * a LAWYER or ADMIN, because legal needs to check what the requester is being shown —
- *     "Open requester view" on the request page is exactly that; and
+ *   * someone who works requests for LEGAL (`asker.legal`), because legal needs to check
+ *     what the requester is being shown — "Open requester view" on the request page is
+ *     exactly that; and
  *   * the SUBMITTER themselves.
  *
  * Anyone else, and anyone the app cannot identify at all, is refused.
@@ -1048,8 +1047,7 @@ export interface Asker {
  * would refuse the actual requester their own request.
  *
  * So this matches on id OR email. That is a WIDENING, and it is safe because an email
- * identifies one human: it is `uniqueKey` on `OBJ_lb_member` and unique among platform
- * users. It cannot let a stranger in — only the same person arriving under their other id.
+ * identifies one human: it is unique among platform users. It cannot let a stranger in — only the same person arriving under their other id.
  */
 export function maySeeRequesterView(
   asker: Asker,
@@ -1059,8 +1057,7 @@ export function maySeeRequesterView(
     deal_team?: { user_id?: string; email?: string }[]
   },
 ): boolean {
-  const role = lc(asker.role ?? '')
-  if (role === 'admin' || role === 'lawyer') return true
+  if (asker.legal) return true
 
   const is = (userId?: string, email?: string) =>
     (!!asker.userId && !!userId && asker.userId === userId) ||
@@ -1243,10 +1240,8 @@ function summaryOf(summary: Record<string, unknown> | undefined): Pick<
   return { ai_summary_intro: intro, ai_summary_points: points }
 }
 
-export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'members'>): RequestRow {
+export function adaptRequest(row: LegalRequestRow): RequestRow {
   const sub = row.submitter
-  const subMember = memberFor(index, sub)
-  const asgMember = memberFor(index, { userId: row.assignee, name: row.assigneeName })
   const cp = row.counterparty
   const cpName = row.counterpartyName || cp?.name
   const dealName = row.dealName || row.deal?.name
@@ -1262,12 +1257,10 @@ export function adaptRequest(row: LegalRequestRow, index: Pick<MemberIndex, 'mem
     legal_status: row.status,
     address: cp?.address,
     team: sub?.team,
-    submitter: subMember?.id,
-    submitter_name: sub?.name ?? subMember?.full_name,
+    submitter_name: sub?.name,
     submitter_email: sub?.email,
     submitter_user_id: sub?.userId,
-    assignee: asgMember?.id,
-    assignee_name: row.assigneeName ?? asgMember?.full_name,
+    assignee_name: row.assigneeName,
     assignee_user_id: row.assignee,
     due: row.due,
     due_source: row.dueSource,
@@ -1341,18 +1334,13 @@ export function statusEventWords(what: string): string {
   return what.replace(IN_PROGRESS_SAID, `$1${REQUEST_STATUS_LABEL.progress}`)
 }
 
-export function adaptActivity(
-  row: LegalActivityRow,
-  index: Pick<MemberIndex, 'members'>,
-): RequestActivityRow {
+export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
   const ev = row.ev ?? 'event'
   const said = ev === 'reply' || ev === 'note'
-  const member = row.who?.agent ? undefined : memberFor(index, row.who)
   return {
     id: row.id,
     activity_key: row.id,
     request: row.requestId,
-    who: member?.id,
     who_label: personLabel(row.who) ?? (ev === 'clavia' ? 'Clavia' : undefined),
     who_user_id: row.who?.userId,
     who_email: row.who?.email,
@@ -1403,22 +1391,17 @@ export function markdownAsPlainText(md: string): string {
 }
 
 /** Every version of the given documents, from each document's own `versions` list. */
-export function documentVersionsOf(
-  docs: RequestDocumentRow[],
-  index: Pick<MemberIndex, 'members'>,
-): DocumentVersionRow[] {
+export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionRow[] {
   return docs.flatMap((d) =>
     (d.versions ?? [])
       .map((v, i) => {
         const n = typeof v.n === 'number' ? v.n : i + 1
-        const member = v.by?.agent ? undefined : memberFor(index, v.by)
         return {
           id: `${d.id}:v${n}`,
           version_key: `${d.id}:v${n}`,
           document: d.id,
           number: n,
           name: v.name,
-          by: member?.id,
           by_label: personLabel(v.by),
           side: v.whose,
           created_at: v.at,
@@ -1572,7 +1555,7 @@ export const unresolvedComments = (comments: readonly CommentRow[]) =>
 
 /**
  * A read whose rows go through the adapter, with the states passed through. The adapted
- * rows are kept for as long as the rows read (and the member index) are the same.
+ * rows are kept for as long as the rows read are the same.
  */
 function useMapped<R, T>(result: UseDataResult<R[]>, fn: (rows: R[]) => T[], deps: unknown[]): UseDataResult<T[]> {
   const rows = result.data
@@ -1627,7 +1610,7 @@ export function dueWindowRange(w: DueWindow, now = new Date()): [number | undefi
   }
 }
 
-/** The assignee filter's "nobody has it" choice, beside the member row ids. */
+/** The assignee filter's "nobody has it" choice, beside the platform user ids. */
 export const UNASSIGNED = 'unassigned'
 
 export interface RequestFilters {
@@ -1640,22 +1623,21 @@ export interface RequestFilters {
   types?: string[]
   /** source codes */
   sources?: string[]
-  /** OBJ_lb_member row ids, or UNASSIGNED on its own */
+  /** platform user ids, or UNASSIGNED on its own */
   assignees?: string[]
-  /** OBJ_lb_member row ids */
+  /** platform user ids */
   submitters?: string[]
-  /** the signed-in member's row id, for the "mine" and "following" views */
-  meId?: string
 }
 
 /**
  * The filter leaves one view and its narrowing come to.
  *
- * People are filtered by NAME (`assigneeName`) and EMAIL (`submitter.email`): both
- * automations always write `assigneeName` beside `assignee`, while most member rows carry
- * no platform user id to compare `assignee` with.
+ * People are filtered by PLATFORM USER ID — `assignee`, `submitter.userId` and
+ * `followers` all hold one — and "mine" and "following" are the signed-in user's own id.
+ * A session that names nobody narrows those two views to nothing rather than widening them
+ * to everyone's.
  */
-function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[] {
+function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>): LeafFilter[] {
   // never a deleted request, never an unsubmitted draft
   const where: LeafFilter[] = [
     { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
@@ -1664,7 +1646,7 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
     property: 'properties.status',
     filter: { operator: 'IN', value: LEGAL_OPEN_STATUSES },
   }
-  const me = filters.meId ? index.byId.get(filters.meId) : undefined
+  const myId = followerId(me) ?? ''
   if (filters.view === 'open' || filters.view === 'unassigned' || filters.view === 'mine') {
     where.push(open)
   } else {
@@ -1674,20 +1656,12 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
     where.push({ property: 'properties.assigneeName', filter: { operator: 'MISSING', value: true } })
   }
   if (filters.view === 'mine') {
-    // No signed-in member row means nothing can be "mine" — filter to nothing rather
-    // than quietly widening the view to everyone's.
-    where.push({
-      property: 'properties.assigneeName',
-      filter: { operator: 'EQUAL', value: me?.full_name ?? '' },
-    })
+    where.push({ property: 'properties.assignee', filter: { operator: 'EQUAL', value: myId } })
   }
   if (filters.view === 'following') {
-    // The SAME accessor the Follow control writes with — see `followerId`. A member with no
-    // platform user id follows nothing, and `''` matches no row rather than every row.
-    where.push({
-      property: 'properties.followers',
-      filter: { operator: 'IN', value: [me?.platform_user_id?.trim() || ''] },
-    })
+    // The SAME accessor the Follow control writes with — see `followerId`. `''` matches no
+    // row rather than every row.
+    where.push({ property: 'properties.followers', filter: { operator: 'IN', value: [myId] } })
   }
   if (filters.types?.length) {
     where.push({
@@ -1714,16 +1688,10 @@ function requestWhere(filters: RequestFilters, index: MemberIndex): LeafFilter[]
     // round, since "nobody or Grace" would need an OR the read cannot send.
     where.push({ property: 'properties.assigneeName', filter: { operator: 'MISSING', value: true } })
   } else if (filters.assignees?.length) {
-    // a member with no full name is written under their member key (liam.oconnor)
-    const names = filters.assignees.flatMap((id) => {
-      const m = index.byId.get(id)
-      return m ? [m.full_name ?? m.member_key] : []
-    })
-    where.push({ property: 'properties.assigneeName', filter: { operator: 'IN', value: names } })
+    where.push({ property: 'properties.assignee', filter: { operator: 'IN', value: filters.assignees } })
   }
   if (filters.submitters?.length) {
-    const emails = filters.submitters.flatMap((id) => index.byId.get(id)?.email ?? [])
-    where.push({ property: 'properties.submitter.email', filter: { operator: 'IN', value: emails } })
+    where.push({ property: 'properties.submitter.userId', filter: { operator: 'IN', value: filters.submitters } })
   }
   return where
 }
@@ -1740,8 +1708,8 @@ export function useRequestsPage(args: {
   query?: string
 }): UseDataResult<RequestRow[]> {
   const { filters, page, query } = args
-  const index = useMemberIndex()
-  const where = useMemo(() => requestWhere(filters, index), [filters, index])
+  const me = useSignedInUser()
+  const where = useMemo(() => requestWhere(filters, me), [filters, me])
   const result = useData<LegalRequestRow[]>('intake-requests', 'storage', {
     object: ENTITY.legalRequest,
     where,
@@ -1759,7 +1727,7 @@ export function useRequestsPage(args: {
     limit: REQUESTS_PAGE_SIZE,
     offset: page * REQUESTS_PAGE_SIZE,
   })
-  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
+  return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
 /**
@@ -1767,8 +1735,8 @@ export function useRequestsPage(args: {
  * filter option. One row is read; the number is the total the read states.
  */
 export function useRequestCount(filters: RequestFilters, enabled = true): number | undefined {
-  const index = useMemberIndex()
-  const where = useMemo(() => requestWhere(filters, index), [filters, index])
+  const me = useSignedInUser()
+  const where = useMemo(() => requestWhere(filters, me), [filters, me])
   const result = useData<LegalRequestRow[]>('intake-request-count', 'storage', {
     object: enabled ? ENTITY.legalRequest : '',
     where,
@@ -1779,7 +1747,6 @@ export function useRequestCount(filters: RequestFilters, enabled = true): number
 
 /** One request, by the number its page is routed on (`RQ-1107`). */
 export function useRequest(requestKey: string | undefined): UseDataResult<RequestRow[]> {
-  const index = useMemberIndex()
   const result = useData<LegalRequestRow[]>('intake-request', 'storage', {
     object: requestKey ? ENTITY.legalRequest : '',
     where: [
@@ -1792,7 +1759,7 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
     ],
     limit: 1,
   })
-  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
+  return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
 /**
@@ -1805,11 +1772,10 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
  * `properties.id`: the filter contract reserves that path for the row, and a schema field
  * of the same name does not shadow it (see `andFilter` in ./bindings).
  *
- * Everything else is `useRequest`'s: `adaptRequest` through `useMemberIndex`, so a caller
- * gets the same `RequestRow` every other intake screen reads.
+ * Everything else is `useRequest`'s: `adaptRequest`, so a caller gets the same `RequestRow`
+ * every other intake screen reads.
  */
 export function useLegalRequestById(id: string | undefined): UseDataResult<RequestRow[]> {
-  const index = useMemberIndex()
   const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
     object: id ? ENTITY.legalRequest : '',
     where: [
@@ -1819,7 +1785,7 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
     ],
     limit: 1,
   })
-  return useMapped(result, (rows) => rows.map((r) => adaptRequest(r, index)), [index])
+  return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
 /** How many more thread entries each "Show earlier" press asks the server for. */
@@ -1866,7 +1832,6 @@ export function useRequestActivity(
    */
   portalOnly = false,
 ): UseDataResult<RequestActivityRow[]> {
-  const index = useMemberIndex()
   const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
     object: requestRowId ? ENTITY.legalActivity : '',
     where: [
@@ -1883,7 +1848,7 @@ export function useRequestActivity(
   })
   // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
   // read holds are never mutated.
-  return useMapped(result, (rows) => rows.map((r) => adaptActivity(r, index)).reverse(), [index])
+  return useMapped(result, (rows) => rows.map(adaptActivity).reverse(), [])
 }
 
 const DOCUMENT_LIMIT = 50
@@ -1959,8 +1924,7 @@ export function useRequestComments(requestRowId: string | undefined): UseDataRes
  * document (`versions[]`), so this reads nothing: it unpacks the rows already loaded.
  */
 export function useDocumentVersions(docs: RequestDocumentRow[] | undefined) {
-  const index = useMemberIndex()
-  const data = useMemo(() => documentVersionsOf(docs ?? [], index), [docs, index])
+  const data = useMemo(() => documentVersionsOf(docs ?? []), [docs])
   return { data }
 }
 

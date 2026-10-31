@@ -45,16 +45,16 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.ana-starts-a-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:396 "properties_draftCaseId"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:637 "storage_by_unifyapps_create_record"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "status: 'draft'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "which draft? give requestId, or call from the chat the draft is built in"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:396 "properties_draftCaseId"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:637 "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:579 "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:579 "which draft? give requestId, or call from the chat the draft is built in"
 ```
 
 **So this is the one action of this book that makes a request and does not give it a number.** The
 create run in part-9-settings claims the next number off the settings counter before it writes
 anything; this one writes a row with no number at all and says so in its own words
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "it gets its RQ number when it is submitted"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:579 "it gets its RQ number when it is submitted"`).
 A draft is therefore a request in every other respect — it has a row, a submitter, a portal token
 and a state of its own, legal-request.s.draft — and has nothing a person could quote at legal until
 it is sent. Which run sends it, and where the number comes from, is
@@ -80,25 +80,25 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:294 "Only what you learned this turn"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "default: bad << ('unknown field ' + k)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:294 "Only what you learned this turn"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "default: bad << ('unknown field ' + k)"
 ```
 
 **Two of the fields grow rather than replace, and one replaces outright.** The counterparty and the
 deal are merged onto what the draft already holds, key by key, so a turn that learns only the
 counterparty's registered number keeps the name learned three turns ago. An attached file is added
 to the files already noted and the list is made unique by where the file came from
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "set.draftFiles = (asList(r.draftFiles) + fl).unique"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "set.draftFiles = (asList(r.draftFiles) + fl).unique"`).
 The template list is not merged: whatever the turn sends replaces it whole.
 
 **Two columns it writes are not declared on the record.** `noDeal`, the mark that says there is no
 deal behind the ask
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "case 'noDeal': set.noDeal ="`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "case 'noDeal': set.noDeal ="`),
 and `draftFiles`, the files noted during the chat, are both written to `legal_request` and neither is
 a declared property of it, which is why neither has a field row on
 [00-about.md](00-about.md) — the field rows are one per declared property. The write gets through
 because the save turns the store's own shape check off
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1063 "skipSchemaValidation"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1063 "skipSchemaValidation"`).
 Nothing in the app reads either column. `f.a-draft-writes-two-columns-the-record-does-not-declare`
 in `prd-work/findings.md` is the row for the developers.
 
@@ -130,7 +130,7 @@ this is where the answer now belongs — under a new id, because the old one nam
 
 **And here the code does the opposite of the ruling.** The reader this run uses for a date returns
 any number straight back as it stands
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "def epochOf = { Object v -> if (v instanceof Number) return v as long"`),
 so a numeric zero is not a value it fails to read: it reads perfectly and stores the epoch as the
 date the person asked for. The rule above is therefore what must happen and not what
 runs. It does not overlap
@@ -156,8 +156,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.where-each-fact-came-from-is-stored-beside-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:305 "Where each field came from"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:305 "Where each field came from"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now]"
 ```
 
 **Two of the fields it writes get no such note, on purpose.** The counterparty's short name and the
@@ -181,8 +181,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-title-is-written-when-nobody-gave-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "src.title = 'auto'"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:579 "status: 'draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "src.title = 'auto'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:579 "status: 'draft'"
 ```
 
 **The mark is what makes this safe to run again.** Because the origin says the title was made up, the
@@ -207,8 +207,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-request-that-has-gone-to-legal-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "already submitted as "
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "already submitted as "
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "error: 'no such draft'"
 ```
 
 **This is the one boundary the action does enforce, and it is a boundary about state and not about
@@ -231,8 +231,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-checklist-is-measured-on-every-accepted-call]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "set.missing = n.missing"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "set.ready = n.blocking.isEmpty()"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "set.missing = n.missing"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "set.ready = n.blocking.isEmpty()"
 ```
 
 **This run's measuring reaches a draft and nothing else.** The same checklist is read by the create
@@ -295,9 +295,9 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-chat-is-renamed-after-the-draft]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1127 "Title the chat after the request"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1103 "service_hub_case"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1108 "properties.subject"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1127 "Title the chat after the request"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1103 "service_hub_case"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1108 "properties.subject"
 ```
 
 **It is the only write this action makes outside this book's own records.** The chat is a platform
@@ -321,8 +321,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.a-draft-leaves-no-trail]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:28 "The agent's update_draft tool, and the form beside the chat"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:637 "storage_by_unifyapps_create_record"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:28 "The agent's update_draft tool, and the form beside the chat"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:637 "storage_by_unifyapps_create_record"
 ```
 
 **The evidence is an absence, and it was looked for rather than assumed.** Of the three writes this
@@ -348,8 +348,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.nobody-is-asked-who-is-calling]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1053 "skipPermissionCheck"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:922 "error: 'no such draft'"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1053 "skipPermissionCheck"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:922 "error: 'no such draft'"
 ```
 
 **One thing does stand between a caller and a draft, and it is not this run's.** The save leaves the
@@ -384,8 +384,8 @@ questions: []
 examples: [legal-request.legal-intake-update-draft.x.the-draft-is-pushed-beside-the-chat]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1238 "previewDetails: [canvas: [type: 'iframe', props: [src: '/assistant/draft/' + rid,"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1312 "689aed17aebbc06353598193"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1238 "previewDetails: [canvas: [type: 'iframe', props: [src: '/assistant/draft/' + rid,"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1312 "689aed17aebbc06353598193"
   - fe:App.tsx:70 "element={<DraftCanvas />} />"
   - fe:clavia/assistant/DraftCanvas.tsx:2 "Address: /assistant/draft/<row id>"
 ```
@@ -394,14 +394,14 @@ sources:
 list in it, handed to a platform automation that posts it into the chat, and pushed only under a
 guard — not from the form, a draft to point at, a chat to post into, an agent already answering
 there, and something actually changed this turn
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:1238 "push: !byForm && rid && c && agent && !changed.isEmpty()"`).
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1238 "push: !byForm && rid && c && agent && !changed.isEmpty()"`).
 So a turn that learns nothing pushes nothing, and neither does the form.
 
 **This rule used to say the opposite, and the code is what changed.** The run's earlier saved version
 named the canvas `legal_request_draft`, a kind the platform's chat library does not draw, so the
-payload arrived complete and was thrown away and nothing appeared beside the thread. Saved version 1
-switched it to a frame pointing at the app's own route
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_1.json:22 "Switches the draft canvas from the unsupported type"`),
+payload arrived complete and was thrown away and nothing appeared beside the thread. The saved run
+now pushes a frame pointing at the app's own route
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_2.json:1238 "props: [src: '/assistant/draft/' + rid"`),
 and the app now has that route and the screen behind it. The old kind survives only as one key
 inside the inputs the frame is given, where nothing resolves a canvas from it. One loose end is left:
 the comment on the assistant screen still describes the discarded payload
@@ -427,6 +427,7 @@ then:
   - what must happen is that the draft is left with no needed-by date, and the caller's contract has told them a zero means that
   - what happens is that the epoch is stored as the date Priya asked for, because a number is read back as it stands
   - the value is not handed back in the rejected list either, because it parsed: it is a date the run believes in
+  - read back: the draft shown beside the chat on the next turn has no needed-by date, which today shows the epoch
 proof: none
 ```
 
@@ -478,6 +479,7 @@ then:
   - the needed-by date carries an origin of the person, with its own moment
   - the counterparty's short name, which the run worked out from the registered name, carries no origin at all
   - no screen shows any of this, and the same note is written again on every later call that touches the field
+  - read back: reading the draft row again finds the register beside the counterparty and the person beside the needed-by date
 proof: none
 ```
 
@@ -494,6 +496,7 @@ then:
   - the chat is renamed to match it
   - a later turn that learns a better counterparty name may write the title again, because the origin says it was made up
   - had Priya typed a title of her own, the same turn would have left it untouched
+  - read back: Priya's list of conversations, opened next, names the chat after the new title
 proof: none
 ```
 
@@ -543,6 +546,7 @@ then:
   - that chat's subject becomes a review of Northwind's paper
   - nothing else on the chat is touched, and no line is written anywhere about the rename
   - the rename happens on every accepted call, whether the title changed this turn or not
+  - read back: the list of conversations, opened next, shows the chat as a review of Northwind's paper
 proof: none
 ```
 
@@ -558,6 +562,7 @@ then:
   - the thread holds one line, written by the run that sent it, and nothing from the nine turns
   - the two changes of counterparty and the change of date are nowhere in the record
   - the draft's last-active moment moved nine times all the same, so the row looked busy while its thread was empty
+  - read back: the request page's Activity tab, opened by the lawyer, shows the one line and nothing before it
 proof: none
 ```
 
@@ -591,6 +596,7 @@ then:
   - the draft appears beside the thread, drawn by the app's own draft page inside a frame the chat sizes
   - had the push failed, neither Priya nor the run would have been told, because the child call is set to carry on when it fails
   - a turn that learned nothing would not have pushed at all, and nor would the same call made by the form
+  - read back: reopening the chat shows the draft page beside the thread, with the two fields filled
 proof: none
 ```
 

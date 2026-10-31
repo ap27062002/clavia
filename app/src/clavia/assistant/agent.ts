@@ -1,0 +1,21 @@
+// Which agent answers in every Clavia chat, and the copilot props that keep it working on
+// this tenant. A plain module, so data code and tests can import it without the copilot.
+
+/**
+ * Which agent answers, everywhere in the app.
+ *
+ * An id, not a name. Unprefixed is correct even though the prop is documented as an
+ * `e_ai_agent` id — the platform's own `node_debugging_co_pilot_config` carries
+ * `aiAgentId: "node_debugging_agent"` the same way.
+ */
+export const CLAVIA_AGENT_ID = 'clavia_agent'
+
+/*
+ * The copilot props every Clavia chat uses, each load-bearing:
+ *   size="lg"                  the wider layout, which can open the canvas beside the chat
+ *   colorScheme="light"        NOT `system` — a dark-mode machine paints white text on white
+ *   allowAttachments={false}   attaching leads the agent to the Doc API orbit does not serve
+ *   showMessageActions={false} Retry is dead on this tenant's AI_AGENT copilot config
+ * AssistantScreen's notes say why in full.
+ */
+export const CLAVIA_COPILOT = { size: 'lg', colorScheme: 'light', allowAttachments: false, showMessageActions: false } as const

@@ -5,9 +5,11 @@ thing: chat-thread
 verb: create
 title: Start a conversation from a message
 who_may: [actor.lawyer, actor.requester]
-started_from: [screen.home-screen.send, screen.composer.send, screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
+started_from: [screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
 not_started_from:
-  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:1215 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
+  - screen.home-screen.send: it started this action until 2026-10-31. New Chat is now the Clavia agent through the platform's own copilot, which draws its own ask box and hands what is typed to the agent, so the greeting starts no conversation of the chat store (`fe:clavia/home/HomeScreen.tsx:12 "<ClaviaCopilot placeholder="`)
+  - screen.composer.send: the ask box is no longer drawn on the greeting, so the one place it is drawn in this part, under a conversation, sends to chat-thread.ask
+  - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx:1230 "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
@@ -24,12 +26,14 @@ old_ids: [chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Somebody sends a first message and a conversation comes into being around it: the message becomes
-its first turn, the conversation goes to the top of History, the browser moves to it, and the
-assistant's turn begins. Four controls do this, on two screens — the home screen's box, the composer
-inside a conversation, and Ask Clavia on a vault or on one file in it — and the last two compose the
-message themselves rather than taking what somebody typed. A fifth did until LB-81: a request page's
-own ask box, which now leaves this surface altogether
+A first message is sent and a conversation comes into being around it: the message becomes its first
+turn, the conversation goes to the top of History, the browser moves to it, and the assistant's turn
+begins. **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
+Ask Clavia on one file in it, and both compose the message themselves rather than taking what somebody
+typed. The home screen's box did it until then; New Chat is now the Clavia agent through the
+platform's own copilot (`fe:clavia/home/HomeScreen.tsx:1 "New Chat: the Clavia agent, through the platform's own copilot."`),
+so nothing a person types on the greeting reaches this action. A request page's own ask box did it
+until LB-81, and now leaves this surface altogether
 (chat-thread.start.r.a-request-page-ask-leaves-this-surface). The handle this action hands out carries
 no flow prefix, so every conversation it makes is answered by the written planner
 (chat-thread.ask.r.dispatch-is-by-prefix).
@@ -37,7 +41,7 @@ no flow prefix, so every conversation it makes is answered by the written planne
 ## 2. Rules
 
 #### chat-thread.start.r.puts-the-message-first-and-then-runs · The message becomes the first turn, and the turn begins at once
-**When** somebody sends a first message from the home screen, a request page or a vault, **the system shall** put a new conversation at the top of History with that message as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
+**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the top of History with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
 
 ```rule
 id: chat-thread.start.r.puts-the-message-first-and-then-runs
@@ -53,7 +57,7 @@ proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts:253 "start: (text) => {"
   - fe:clavia/chat/chatStore.ts:257 "run(id, text)"
-  - fe:clavia/home/HomeScreen.tsx:22 "void navigate(`/chat/${start(text)}`)"
+  - fe:clavia/vault/VaultPage.tsx:28 "navigate(`/chat/${start(f ?"
 ```
 
 #### chat-thread.start.r.the-handle-counts-up-and-starts-again · The handle is a number that starts again every time the app loads
@@ -128,16 +132,16 @@ questions: []
 examples: [chat-thread.start.x.a-request-page-ask-leaves-this-surface]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx:1215 "/ask?q=${encodeURIComponent(t)}"
-  - fe:clavia/intake/RequestPage.tsx:1202 "It used to call `start(…)` and route to `/chat`"
-  - fe:clavia/intake/RequestPage.tsx:2113 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
+  - fe:clavia/intake/RequestPage.tsx:1230 "/ask?q=${encodeURIComponent(t)}"
+  - fe:clavia/intake/RequestPage.tsx:1217 "It used to call `start(…)` and route to `/chat`"
+  - fe:clavia/intake/RequestPage.tsx:2112 "onKeyDown={(e) => e.key === 'Enter' && askClavia()}"
 ```
 
 **This rule used to say the opposite, and the behaviour moved rather than the line.** Until LB-81 the
 box called `start(…)` with the request's handle and title in front of the typed words and opened
 `/chat`, which is what the rule said and what its old id,
 `chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it`, named. The code now says
-in its own words why that went: `fe:clavia/intake/RequestPage.tsx:1203 "could not see this request at all"`.
+in its own words why that went: `fe:clavia/intake/RequestPage.tsx:1218 "could not see this request at all"`.
 The Enter key in the third source is the one half that did not move: the same keypress still sends
 the box, it simply sends it somewhere else. That is what makes this a behaviour change and not a
 line that slid down the file, and it is why the citation was not re-pointed at a lookalike call.
@@ -183,13 +187,14 @@ rules: [chat-thread.start.r.puts-the-message-first-and-then-runs]
 case: outside
 states: []
 given:
-  - Ana is on the home screen with the five seeds in History
-when: Ana types "Where does Acme's cap land?" and presses send
+  - Ana is on the Acme Corp vault, with the five seeds in History
+when: Ana presses Ask Clavia in the vault's header
 then:
   - a new conversation is the first row of History
-  - its only turn is Ana's own message, with the words she typed
+  - its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault
   - the browser is on that conversation and its reply has already started
   - nothing left the browser, and no record anywhere outside the page changed
+  - read back: Ana goes back to the vault and returns through the new History row, and the conversation is there with her turn and its reply
 proof: none
 ```
 
@@ -206,6 +211,7 @@ then:
   - Ana's new conversation is live-1 again, and it is not the one she had before
   - Roger's page says there is no conversation there
   - if Roger had started one conversation of his own first, the address would have opened his, under the same name
+  - read back: the address bar of Ana's new conversation reads /chat/live-1
 proof: none
 ```
 
@@ -215,13 +221,13 @@ rules: [chat-thread.start.r.title-is-cut-at-38]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
-  - Ana is on the home screen
-when: Ana sends "what do we give away on termination for convenience in the Acme MSA?"
+  - Ana can see two vaults, Acme Corp and HR
+when: Ana presses Ask Clavia on the Acme Corp vault, and then on the HR vault
 then:
-  - the conversation is named "What do we give away on termination…"
+  - the first conversation is named "Summarise what is in the Acme Corp…", because its message runs past 38 characters
   - the part-word that the cut landed in the middle of is not shown, because there was a space to cut back to
-  - the same message sent as "what do we give" with four spaces between the words is named "What do we give", with single spaces and a capital W even though it was never cut
-  - a single 50-character word with no space in it is named by its first 38 characters and an ellipsis, part-word and all
+  - the second is named "Summarise what is in the HR vault.", whole, because its message is 34 characters
+  - read back: the rail's History shows both rows under those two names
 proof: none
 ```
 
@@ -254,6 +260,7 @@ then:
   - the first conversation opens with a message asking for a summary of what is in the Acme Corp vault
   - the second opens with a message asking what that file says and what to watch for
   - neither message is anything Ana typed, and neither reads the file
+  - read back: both conversations are rows of the rail's History, and opening each shows its composed message as its first turn
 proof: none
 ```
 
@@ -279,12 +286,11 @@ nothing else points at it until a reply in it produces a card.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.start.t.home-placeholder | screen.home-screen.send | Ask anything, or hand over a piece of work… | anything may be asked, and eight written plans plus one written fallback are what answers; no work is handed over to anything, because nothing is called | chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches | no |
 | chat-thread.start.t.vault-ask-clavia | screen.vault-page.ask-clavia | Ask Clavia | nothing is asked of the person: the question is composed from the vault's name and sent, and the vault's files are not read | chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed | no |
 
 ## 8. Open questions
-None of its own. One question still reaches this action — q.chat-model-picker-does-nothing, on
-chat-thread/ask.md, which decides whether the model chosen in the box before sending ever reaches
-the turn. The other thing that reaches it is now settled rather than open:
+None of its own. q.chat-model-picker-does-nothing, on chat-thread/ask.md, used to reach this action
+through the home screen's box; neither Ask Clavia has a box, so it reaches it no longer. The one thing
+that still reaches it is settled rather than open:
 chat-thread.r.a-conversation-is-kept requires the handle this action hands out to mean something
 after the visit, which the counter it uses today cannot do.

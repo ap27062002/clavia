@@ -95,7 +95,53 @@ export function useMemberNames() {
   return { names, members, currentMember, loading: loading || me.loading, error: error ?? me.error }
 }
 
-// A name for one stored key used to live here as `memberName(names, key)`. It was
-// never called — the playbook screens read the `names` map directly — and it collided
-// with intakeRecords' `memberName(index, ref)`, which resolves a row id OR a member key
-// and is used by eleven call sites. One of the two had to go; this was the unused one.
+
+// ─── The member index, for the screens that still read member rows ───────────
+//
+// Contracts, reviews, routing rules and the rail still name people through `OBJ_lb_member`.
+// INTAKE DOES NOT (dec.2026-10-31.intake-people-are-platform-users): its people are platform
+// users, read in `./intakeRecords`. This lived there until then and moved here unchanged.
+
+/** A member row with the platform user id people are matched on, when it has one. */
+export type IntakeMember = MemberRow & { platform_user_id?: string }
+
+export interface MemberIndex {
+  byId: Map<string, IntakeMember>
+  byKey: Map<string, IntakeMember>
+  /**
+   * The signed-in person's member row, resolved from the PLATFORM SESSION (LB-106).
+   * ABSENT IS A REAL ANSWER: most sessions match no row.
+   */
+  current?: IntakeMember
+  members: IntakeMember[]
+  loading: boolean
+  error: unknown
+}
+
+/**
+ * Members by row id AND by member key, because the two reach this app from different
+ * places: a contract's `requester` is a row id, while an automation's `actor_member_key`
+ * is the member key. `memberName` reads either.
+ */
+export function useMemberIndex(): MemberIndex {
+  const { members, loading, error } = useMembers()
+  const me = useSignedInUser()
+  return useMemo(
+    () => ({
+      byId: new Map(members.map((m) => [m.id, m])),
+      byKey: new Map(members.map((m) => [m.member_key, m])),
+      current: resolveSignedInMember(members, me.userId, me.email),
+      members,
+      loading: loading || me.loading,
+      error: error ?? me.error,
+    }),
+    [members, loading, error, me],
+  )
+}
+
+/** A member's name from a row id or a member key, falling back to the raw value. */
+export function memberName(index: MemberIndex, ref: string | undefined | null) {
+  if (!ref) return null
+  const row = index.byId.get(ref) ?? index.byKey.get(ref)
+  return row?.full_name ?? ref
+}

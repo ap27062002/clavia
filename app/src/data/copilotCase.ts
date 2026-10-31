@@ -66,17 +66,19 @@
 // fires, and `./callable`'s `unwrap` would have nothing to test. It either hands back a
 // case id or it does not, so a missing id IS the failure and is thrown as one.
 
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import {
   CopilotAction,
   CopilotConfigType,
   useCopilotConfig,
+  type CopilotMessage,
 } from '@unifyapps/app-builder-sdk/hooks/copilot'
+import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import type { CreateCopilotCaseInput } from './automationTypes'
 
 /** The callables app's non-streaming resource — see the header for why not `_streaming`. */
-const CALLABLES_CONTEXT = {
+export const CALLABLES_CONTEXT = {
   appName: 'callables',
   resourceName: 'callables_call_automation',
 } as const
@@ -150,8 +152,6 @@ export function caseIdOf(envelope: unknown): string | undefined {
   return typeof found === 'string' && found !== '' ? found : undefined
 }
 
-/** Which agent answers. The same id `/assistant` mounts — see AssistantScreen's note. */
-const AGENT_ID = 'legal_intake_agent'
 
 /**
  * Start a conversation with the Clavia Intake agent about ONE existing request.
@@ -194,7 +194,7 @@ export function useStartRequestChat() {
         data: createCasePayload({
           automationId,
           copilotType: config.type,
-          agentId: AGENT_ID,
+          agentId: CLAVIA_AGENT_ID,
           legalRequestId: input.legalRequestId,
           message: input.message,
         }),
@@ -221,4 +221,156 @@ export function useStartRequestChat() {
     error: error ?? configError,
     reset,
   }
+}
+
+/** One raw message, shaped as `useCopilotChat` shapes its own (the SDK's `Z`). */
+function normalizeMessage(raw: CopilotMessage): CopilotMessage {
+  const internalType = raw.internalType ?? raw.additional?.internalMessageType
+  const isThought = internalType === 'THOUGHT'
+  const blocks = Array.isArray(raw.message) ? (raw.message as { blockType?: string; data?: { text?: unknown } }[]) : []
+  const text = blocks.map((b) => (b?.blockType === 'Typography' && typeof b.data?.text === 'string' ? b.data.text : '')).join('')
+  const streaming = raw.additional?.streamingInProgress
+  return {
+    ...raw,
+    internalType,
+    isThought,
+    ...(typeof streaming === 'boolean' ? { isStreaming: streaming } : {}),
+    text: raw.text ?? (isThought ? '' : text),
+    ...(isThought ? { label: text } : {}),
+  }
+}
+
+/**
+ * A conversation's history, read by us.
+ *
+ * WHY NOT `useCopilotChat`'s OWN READ. The hook's history read (`FetchConversation`) looks
+ * for `messages` on the envelope's top level, and the platform puts them under `response` —
+ * the hook's own chat-list read checks both, this one does not. Live turns still arrive on
+ * the stream, so the bug only shows when a conversation is reopened: it comes back empty.
+ * So the page is read here, from every place it may sit, and merged with the hook's
+ * live messages by the caller.
+ */
+type ConversationAdditional = { runtimeContext?: Record<string, unknown>; responseGenerationStatus?: string; generatingResponse?: boolean }
+type ConversationEnvelope = {
+  messages?: CopilotMessage[]
+  additional?: ConversationAdditional
+  response?: { messages?: CopilotMessage[]; additional?: ConversationAdditional; result?: { messages?: CopilotMessage[] } }
+}
+
+/**
+ * Whether the agent is still answering, as the conversation itself says. The hook reads
+ * this from the envelope's top level, where the platform never puts it, so its own poll
+ * turns `isGenerating` off a few seconds into every long answer.
+ */
+const generatingIn = (a: ConversationAdditional | undefined) =>
+  a?.responseGenerationStatus === undefined ? !!a?.generatingResponse : a.responseGenerationStatus === 'pending'
+
+/** How many messages one history page holds. */
+const PAGE = 50
+
+/** Read one conversation's latest page: its messages and the runtime context it runs under. */
+export function useReadConversation() {
+  const { config } = useCopilotConfig(CopilotConfigType.AIAgent)
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (caseId: string, until = Date.now()) => {
+      const automationId = config?.[CopilotAction.FetchConversation]
+      if (!automationId) return undefined
+      const envelope = (await mutateAsync({
+        data: {
+          context: CALLABLES_CONTEXT,
+          inputs: {
+            automationId,
+            synchronous: true,
+            parameters: { copilotType: config.type, caseId, limit: PAGE, until, aiAgentId: CLAVIA_AGENT_ID },
+          },
+        },
+      })) as ConversationEnvelope | undefined
+      const page = envelope?.messages ?? envelope?.response?.messages ?? envelope?.response?.result?.messages ?? []
+      return {
+        messages: page.map(normalizeMessage),
+        runtimeContext: envelope?.response?.additional?.runtimeContext ?? envelope?.additional?.runtimeContext,
+        generating: generatingIn(envelope?.response?.additional ?? envelope?.additional),
+      }
+    },
+    [config, mutateAsync],
+  )
+}
+
+export function useConversationHistory(caseId: string | undefined) {
+  const read = useReadConversation()
+  const [messages, setMessages] = useState<CopilotMessage[]>([])
+  // a full page says there may be more before it
+  const [hasOlder, setHasOlder] = useState(false)
+  const oldest = useRef<number | undefined>(undefined)
+  const [generating, setGenerating] = useState(false)
+
+  const load = useCallback(async () => {
+    if (!caseId) return
+    const got = await read(caseId)
+    if (!got) return
+    setGenerating(got.generating)
+    // what was already read further back stays: the latest page replaces only itself
+    setMessages((had) => {
+      const fresh = new Set(got.messages.map((m) => m.messageId))
+      const from = Math.min(...got.messages.map((m) => m.createdTime ?? Infinity))
+      return [...had.filter((m) => !fresh.has(m.messageId) && (m.createdTime ?? 0) < from), ...got.messages]
+    })
+    if (oldest.current === undefined) setHasOlder(got.messages.length >= PAGE)
+    oldest.current = Math.min(oldest.current ?? Infinity, ...got.messages.map((m) => m.createdTime ?? Infinity))
+  }, [caseId, read])
+
+  // the page before the oldest one read
+  const loadOlder = useCallback(async () => {
+    if (!caseId || oldest.current === undefined || !Number.isFinite(oldest.current)) return
+    const got = await read(caseId, oldest.current - 1)
+    if (!got) return
+    setHasOlder(got.messages.length >= PAGE)
+    if (!got.messages.length) return
+    oldest.current = Math.min(oldest.current, ...got.messages.map((m) => m.createdTime ?? Infinity))
+    setMessages((had) => {
+      const seen = new Set(had.map((m) => m.messageId))
+      return [...got.messages.filter((m) => !seen.has(m.messageId)), ...had]
+    })
+  }, [caseId, read])
+
+  useEffect(() => {
+    oldest.current = undefined
+    setMessages([])
+    setHasOlder(false)
+    setGenerating(false)
+    void load().catch(() => {})
+  }, [load])
+
+  // while the conversation says it is answering, read it again until it is done (the
+  // platform's fast poll, 3s)
+  useEffect(() => {
+    if (!generating) return
+    const t = setTimeout(() => void load().catch(() => {}), 3000)
+    return () => clearTimeout(t)
+  }, [generating, messages, load])
+
+  return { messages, reload: load, hasOlder, loadOlder, generating }
+}
+
+/**
+ * Thumbs on an agent's reply, through the copilot config's `feedbackAutomation` — the call
+ * the platform's Copilot block makes. `reset` takes the thumb back.
+ */
+export function useCopilotFeedback() {
+  const { config } = useCopilotConfig(CopilotConfigType.AIAgent)
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (messageId: string, reaction: 'like' | 'dislike' | 'reset') => {
+      const automationId = config?.[CopilotAction.Feedback]
+      if (!automationId) throw new Error('Feedback is not set up on this workspace.')
+      await mutateAsync({
+        data: {
+          context: CALLABLES_CONTEXT,
+          inputs: { automationId, synchronous: true, parameters: { messageId, voiceEnabled: false, reaction, includeSessionDetails: false } },
+        },
+      })
+    },
+    [config, mutateAsync],
+  )
 }

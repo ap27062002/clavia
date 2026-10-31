@@ -27,7 +27,7 @@ old_ids: []
 ## 2. Rules
 
 #### legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once · Only a known user is added, and only once
-**When** a person is added, **the system shall** add them only if the tenant has a user with that id and they are not on the deal team already, storing their name, the title given, a side of legal or business, who added them and when; **if** either test fails, **then it shall** refuse and write nothing.
+**When** a person is added, **the system shall** add them only if the tenant has a user with that id and they are not on the deal team already, storing their name, the title and side the caller gives (the request page gives neither, so the title is empty and the side is business), who added them and when; **if** either test fails, **then it shall** refuse and write nothing.
 
 ```rule
 id: legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once
@@ -38,13 +38,13 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [legal-activity.legal-intake-change-deal-team.x.raj-is-added]
+examples: [legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "no UnifyApps user "
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "' is already on the deal team'"
   - be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json:287 "String side = str(p.side) == 'legal' ? 'legal' : 'business'"
-  - fe:clavia/intake/RequestPage.tsx:2007 "title: m?.title, side: m?.side === 'legal' ? 'legal' : 'business'"
+  - fe:clavia/intake/RequestPage.tsx:2007 "onPick={(id) => void changeTeam('add', id)}"
 ```
 
 #### legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns · Taking the assignee off the deal team unassigns the request
@@ -107,7 +107,7 @@ sources:
 
 ```example
 id: legal-activity.legal-intake-change-deal-team.x.raj-is-added
-rules: [legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once, legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side]
+rules: [legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side]
 case: outside
 states: []
 given:
@@ -117,6 +117,23 @@ then:
   - one entry names Raj, Account Executive, business, added by Priya, now
   - one line says Priya added Raj to the deal team
   - adding Raj again is refused, and so is adding an id the tenant has no user for
+  - read back: the reopened RQ-1052 shows Raj on its Deal Team tab as Account Executive, business
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title
+rules: [legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once]
+case: outside
+states: []
+given:
+  - RQ-1052 is assigned to Priya, and Raj in sales is a user of the app
+when: Priya picks Raj from the Add a stakeholder list on the request page
+then:
+  - one entry names Raj, with no title, on the business side, added by Priya, now
+  - one line says Priya added Raj to the deal team
+  - adding Raj again is refused, and so is adding an id the tenant has no user for
+  - read back: the reopened RQ-1052 shows Raj on its Deal Team tab, on the business side
 proof: none
 ```
 
@@ -164,7 +181,7 @@ None: the deal team changes nobody's wait.
 |---|---|---|
 | legal-activity.legal-intake-change-deal-team.k.same-time | same-time | q.legal-activity-change-deal-team-same-time |
 | legal-activity.legal-intake-change-deal-team.k.copy | copy | n/a: no automation copies a request or its deal team |
-| legal-activity.legal-intake-change-deal-team.k.outside | outside | legal-activity.legal-intake-change-deal-team.x.raj-is-added |
+| legal-activity.legal-intake-change-deal-team.k.outside | outside | legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title |
 | legal-activity.legal-intake-change-deal-team.k.who-may | who-may | q.legal-activity-change-deal-team-who-may |
 | legal-activity.legal-intake-change-deal-team.k.time | time | n/a: the change is written at once |
 | legal-activity.legal-intake-change-deal-team.k.part-done | part-done | q.legal-activity-update-field-half-done |
