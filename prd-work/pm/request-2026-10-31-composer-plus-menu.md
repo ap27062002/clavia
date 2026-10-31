@@ -31,3 +31,10 @@ removed with its ×.
 The prototype's menu: Upload file (a toast, "comes with the Vault"), Web search and Deep
 research ticks that send nothing, Apps, Skills, Agents and Projects of sample data, and five
 Create items that add a chip and send nothing.
+
+## Narrowed the same day (decided_by: Harshal Kotti)
+
+"I only want the first 4 options present in this charge point popper. To be supported here."
+So the menu holds Add photos & files, Upload folder, Add from SharePoint and Deep Research;
+Create Image, Skills, Connectors and Enhance prompt are not offered. And: "also open the
+popover at top" — it opens above +, as the enterprise chat's does.
