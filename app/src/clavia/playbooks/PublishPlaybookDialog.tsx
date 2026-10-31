@@ -140,13 +140,14 @@ type View = 'main' | 'whoCanView' | 'restricted'
 export default function PublishPlaybookDialog({
   pb,
   row,
-  flush,
+  saveNow,
   onPublished,
   onClose,
 }: {
   pb: Playbook
   row: PlaybookRow
-  flush: () => Promise<void>
+  /** writes the draft now; the failure's words, or null when it saved */
+  saveNow: () => Promise<string | null>
   onPublished: () => void
   onClose: () => void
 }) {
@@ -231,7 +232,8 @@ export default function PublishPlaybookDialog({
     let before: PlaybookRow | null = null
     try {
       // the automation snapshots the stored clause rows, so the draft is written first
-      await flush()
+      const unsaved = await saveNow()
+      if (unsaved) throw new Error(unsaved)
       if (writesRow) {
         // The update REPLACES the properties map, so it starts from the row as stored now —
         // after the save just above, which stamped it — not the one this dialog opened with.
@@ -300,7 +302,8 @@ export default function PublishPlaybookDialog({
       onClose={onClose}
       busy={busy}
       // Escape steps back a panel, as Back does; only on the main view does it close
-      onEscape={(close) => (view === 'restricted' ? setView('whoCanView') : view === 'whoCanView' ? setView('main') : close())}
+      // nothing steps back under a publish that is running
+      onEscape={(close) => (busy ? undefined : view === 'restricted' ? setView('whoCanView') : view === 'whoCanView' ? setView('main') : close())}
     >
       {(close) => {
         if (view === 'whoCanView') {

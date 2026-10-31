@@ -17,16 +17,6 @@ import { ENTITY, useDuplicatePlaybook, useRefresh } from '@/data'
 
 export const VIEWING_COPY = "You're now viewing your copy."
 
-// the copy the last clone made, to greet once its page shows it
-let copyToAnnounce: string | null = null
-
-/** True once, for the copy the last clone made. */
-export function takeCopyToAnnounce(playbookKey: string): boolean {
-  if (copyToAnnounce !== playbookKey) return false
-  copyToAnnounce = null
-  return true
-}
-
 export const clonedName = (name: string | undefined) => `${(name ?? '').trim() || 'Untitled playbook'} (Cloned)`
 
 export function useClonePlaybook() {
@@ -46,10 +36,8 @@ export function useClonePlaybook() {
           fromVersion: source.fromVersion,
         })
         refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
-        if (result.playbook_key) {
-          copyToAnnounce = result.playbook_key
-          navigate(`/playbooks/${result.playbook_key}`)
-        }
+        // the copy's page greets it once: the navigation carries the word (`copied`)
+        if (result.playbook_key) navigate(`/playbooks/${result.playbook_key}`, { state: { copied: true } })
       } catch {
         toast("Couldn't clone this playbook. Try again.")
       } finally {

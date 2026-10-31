@@ -259,13 +259,14 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
       clearTimeout(timerRef.current)
       timerRef.current = null
     }
-    if (!dirtyRef.current) return
-    // a save already running takes this change on its next pass (againRef); waiting for that
+    // a save already running takes any new change on its next pass (againRef); waiting for that
     // run, not returning at once, is what lets a caller read the outcome (saveNow, the chat turn)
+    // — even with nothing new to write, since the running save is not on the records yet
     if (runningRef.current) {
-      againRef.current = true
+      if (dirtyRef.current) againRef.current = true
       return runRef.current ?? undefined
     }
+    if (!dirtyRef.current) return
     runningRef.current = true
     inflightRef.current += 1
     setSaving(true)

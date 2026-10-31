@@ -146,7 +146,9 @@ export function linkStatusOf(args: { name: string; settled: string; checking: bo
 
 /** Two lists of people, as sets: the order they were added in never matters. */
 export function samePeople(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((id) => b.includes(id))
+  const x = new Set(a)
+  const y = new Set(b)
+  return x.size === y.size && [...x].every((id) => y.has(id))
 }
 
 /** Has the audience changed from the one it was published with? Only Restricted carries people. */

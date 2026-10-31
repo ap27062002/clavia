@@ -25,7 +25,7 @@ import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
 import { versionTimestamp } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
-import { VIEWING_COPY, takeCopyToAnnounce, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
+import { VIEWING_COPY, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 
 const PLACEHOLDER = 'Untitled playbook'
@@ -177,7 +177,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const open = useArtifactStore((s) => s.open)!
   const expanded = useArtifactStore((s) => s.expanded)
   const { close, setExpanded, setVersion, openArtifact } = useArtifactStore.getState()
-  const { change, newClause, reload, flush, saveNow, clearSaveError, saving, saveError, row } = editor
+  const { change, newClause, reload, saveNow, clearSaveError, saving, saveError, row } = editor
   const me = useSignedInUser()
   // Only the owner changes a playbook (the enterprise chat's rule for an artifact): anyone
   // else it is shared with reads its versions, and may clone one.
@@ -201,11 +201,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
   const full = open.fromList && expanded
-
-  // a copy just cloned says so once it is on screen (the enterprise chat's useAnnounceClonedCopy)
-  useEffect(() => {
-    if (takeCopyToAnnounce(pb.id)) toast(VIEWING_COPY)
-  }, [pb.id])
 
   // Opening a version. The versions come in with the playbook, so the one thing that can
   // fail is a snapshot that cannot be read.
@@ -248,12 +243,22 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // the owner's own link page, open the owner's playbook in its chat
   const location = useLocation()
   const then = (location.state as { then?: 'edit' } | null)?.then
+  // a copy just cloned says so once it is on screen (the enterprise chat's useAnnounceClonedCopy)
+  const copied = !!(location.state as { copied?: boolean } | null)?.copied
+  // who is asking is known only once the row and the signed-in user are read: until then the
+  // way in waits, rather than being spent on a panel that does not yet know it is the owner's
+  const known = !!row && !me.loading
   useEffect(() => {
-    if (!then) return
+    if (copied) {
+      navigate(location.pathname, { replace: true, state: null })
+      toast(VIEWING_COPY)
+      return
+    }
+    if (!then || !known) return
     navigate(location.pathname, { replace: true, state: null })
     if (then === 'edit') editWithChat()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [then])
+  }, [then, copied, known])
   const toggleFull = () => {
     if (!expanded) return setExpanded(true)
     if (open.fromList) return editWithChat()
@@ -304,12 +309,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // copies the published version, whichever one they are reading: the duplicate automation
   // refuses them any other (lb-playbook-duplicate, "only the owner … an older version").
   const onClone = async () => {
-    if (latest) {
-      try {
-        await flush()
-      } catch {
-        return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
-      }
+    if (latest && (await saveNow())) {
+      clearSaveError()
+      return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
     }
     const fromVersion = latest ? undefined : owner ? versions[current]?.number : (row?.published_version ?? undefined)
     await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
@@ -470,7 +472,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
       {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current} onPick={pick} onClose={closePop} />}
       {publishing && owner && row && (
-        <PublishPlaybookDialog pb={pb} row={row} flush={flush} onPublished={reload} onClose={() => setPublishing(false)} />
+        <PublishPlaybookDialog pb={pb} row={row} saveNow={saveNow} onPublished={reload} onClose={() => setPublishing(false)} />
       )}
       {pop?.kind === 'title' && <PopMenu anchor={pop.anchor} items={titleMenu} onClose={closePop} />}
       {confirmDelete.dialog}
