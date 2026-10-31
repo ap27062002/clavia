@@ -24,7 +24,7 @@ old_ids: [obj-lb-request.lb-intake-change-status.r.stamps-and-clears-the-finish-
 ## 1. What it does
 **Retired here does not mean gone from the repo.** `LB | intake.change_status` is still on disk at
 saved version 1, which is still the live workflow version
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:25 "workflowVersion"`), and every
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:25 "workflowVersion"`), and every
 quote on this page still resolves against it. The only thing that moved is who calls it: a status
 move is written by `Legal Intake | Update Field` now, through its `status` case
 (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), and the five retired
@@ -57,9 +57,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.marked-completed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "newIndex = (ladder.indexOf(wantStage)) as Long"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1119 "properties.stage_index"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1469 "Log the status activity"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "newIndex = (ladder.indexOf(wantStage)) as Long"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1121 "properties.stage_index"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1471 "Log the status activity"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-a-move-that-is-not-allowed · A move the list of allowed moves does not hold is refused
@@ -77,8 +77,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.reopen-is-refused]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "cannot move to"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "'done': []"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "cannot move to"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "'done': []"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.refuses-a-stage-off-the-ladder · A stage that is not a rung of this pipeline is refused
@@ -96,8 +96,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signing-on-an-advice-ask]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "Allowed stages: "
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "which has no stage ladder"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "Allowed stages: "
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "which has no stage ladder"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.clavia-moves-it-when-it-starts-work · Clavia moves the status itself when it begins work
@@ -205,8 +205,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.signed-sent-back-to-intake]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "newIndex = (ladder.indexOf(wantStage)) as Long"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "} else if (!wantStage.isEmpty() && !ladder.contains(wantStage)) {"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "newIndex = (ladder.indexOf(wantStage)) as Long"
   - fe:clavia/intake/common.tsx:194 "const move = async (r: RequestRow, status: RequestStatus)"
 ```
 
@@ -225,8 +225,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.same-status-again]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:470 "Give at least one of status, stage or waiting_on"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "Nothing changed."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:470 "Give at least one of status, stage or waiting_on"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "Nothing changed."
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side · A side given is stored, and leaving Waiting clears it
@@ -244,9 +244,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-the-requester, obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantWaiting.isEmpty()) {"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "clearWaiting = 'yes'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "is not allowed. Use requester or legal"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "} else if (!wantWaiting.isEmpty()) {"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "clearWaiting = 'yes'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "is not allowed. Use requester or legal"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.a-side-needs-the-waiting-status · A side may only be stored on a request that is Waiting
@@ -282,7 +282,7 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-side-on-a-new-request]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "} else if (!wantWaiting.isEmpty()) {"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "} else if (!wantWaiting.isEmpty()) {"
   - fe:clavia/intake/RequesterPortal.tsx:159 "waiting_on === 'requester'"
 ```
 
@@ -319,9 +319,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.waiting-on-legal-cleared]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "def leavingWaiting = (curStatus == 'waiting' && newStatus != 'waiting')"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "what = 'no longer waiting'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "what = 'moved to ' + (STATUS_LABEL[newStatus]"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "def leavingWaiting = (curStatus == 'waiting' && newStatus != 'waiting')"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "what = 'no longer waiting'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "what = 'moved to ' + (STATUS_LABEL[newStatus]"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.stamps-the-finish-time · Becoming Done stamps the finish time
@@ -339,9 +339,9 @@ questions: []
 examples: [obj-lb-request.lb-intake-change-status.x.finish-time-stamped]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "setCompleted = 'yes'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1340 "properties.completed_at"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:1354 "Stamp completed at"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "setCompleted = 'yes'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1342 "properties.completed_at"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:1356 "Stamp completed at"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.clearing-the-finish-time-is-unreachable · The branch that clears the finish time can never run
@@ -360,8 +360,8 @@ examples: [obj-lb-request.lb-intake-change-status.x.finish-time-never-cleared]
 proofs: []
 sources:
   - pm:answers.md:12 "Done is the end, and Reopen is taken off the row menu"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "clearCompleted = 'yes'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "'done': []]"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "clearCompleted = 'yes'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "'done': []]"
 ```
 
 #### obj-lb-request.lb-intake-change-status.r.cancelled-is-a-target · Cancelling a request is a target, not something the store can hold
@@ -380,7 +380,7 @@ examples: [obj-lb-request.lb-intake-change-status.x.cancel-today-is-refused]
 proofs: []
 sources:
   - pm:answers.md:14 "allow it from New, In progress and Waiting but not from Done"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "is not a status. Allowed"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "is not a status. Allowed"
 ```
 
 ## 3. Examples

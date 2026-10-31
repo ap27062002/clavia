@@ -23,7 +23,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 **Nothing here was deleted; the detail check simply has nobody left to call it.** The workflow file
 this page quotes throughout is still in the repo, and the version it declares live
-(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:25 "workflowVersion"`) is the same
+(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:25 "workflowVersion"`) is the same
 1 the file name carries, so every quote below still lands on the definition it was read from. The
 three starts it had are gone from the frontend: the
 two menu controls were not rewritten, and the create run that called it is retired with it

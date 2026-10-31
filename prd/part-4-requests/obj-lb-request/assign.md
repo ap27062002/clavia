@@ -64,7 +64,7 @@ proofs: []
 sources:
   - pm:answers.md:51 "any member on the legal side, and the picker offers nobody else"
   - be:entities/ENTITY_TYPE/OBJ_lb_member_2.json:93 "side"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:396 "side = lower(effective.side)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:396 "side = lower(effective.side)"
 ```
 
 #### obj-lb-request.assign.r.unassign-is-the-same-control · The same picker takes a request off somebody

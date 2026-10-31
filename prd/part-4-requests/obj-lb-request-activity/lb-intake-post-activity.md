@@ -24,7 +24,7 @@ old_ids: [obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads
 ## 1. What it does
 **`status: removed` on this page is about the composer, not about the file.**
 `LB | intake.post_activity` is on disk at saved version 1, which is the live workflow version
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25 "workflowVersion"`), and it
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:25 "workflowVersion"`), and it
 still accepts the three kinds, still refuses an unknown channel, still refuses somebody who may not
 act. None of that was taken out. What happened is that the composer stopped calling it: a post now
 goes to `Legal Intake | Add Note`
@@ -82,9 +82,9 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:931 "Write the activity"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:908 "message_body"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:955 "properties.updated_at"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:933 "Write the activity"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:910 "message_body"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:957 "properties.updated_at"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.only-three-kinds · Only a reply, a comment or a note could be posted — superseded
@@ -102,8 +102,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.only-three-kinds]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "cannot be posted from the composer"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:384 "ALLOWED_KIND = ['reply', 'comment', 'note']"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:384 "cannot be posted from the composer"
   - fe:data/intakeActions.ts:392 "Those are the only two kinds the automation knows"
 ```
 
@@ -147,9 +147,9 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.needs-a-request-and-words]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "body is required."
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "request_key is required."
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:475 "Report the bad input"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:384 "body is required."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:384 "request_key is required."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:475 "Report the bad input"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.via-must-be-a-known-channel · An unknown channel is refused
@@ -167,8 +167,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.via-must-be-a-known-channel]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "ALLOWED_VIA = ['teams', 'slack'"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:384 "is not allowed. Use one of"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:384 "ALLOWED_VIA = ['teams', 'slack'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:384 "is not allowed. Use one of"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.unknown-request-writes-nothing · No such request, nothing written
@@ -186,8 +186,8 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.unknown-request-writes-nothing]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "No request found with request_key"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:880 "Report it without writing"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:789 "No request found with request_key"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:882 "Report it without writing"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member · The row is recorded as the person signed in
@@ -205,10 +205,10 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.author-is-the-signed-in-member]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:492 "6ae1ad46c683b83e43c3378f"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:910 "n_pb8ew.outputs.result.who"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:497 "n_ql5ty.outputs.result.who_member_key"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:492 "6ae1ad46c683b83e43c3378f"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:912 "n_pb8ew.outputs.result.who"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:497 "n_ql5ty.outputs.result.who_member_key"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:22 "who_member_key is now an admin-only override"
 ```
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.refuses-who-may-not-act · Somebody who may not touch the request could not post on it — superseded
@@ -226,9 +226,9 @@ questions: []
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.refuses-who-may-not-act]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:581 "Refuse without writing anything"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:533 "n_6779w.outputs.may_act"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:22 "who_member_key is now an admin-only override"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:581 "Refuse without writing anything"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:533 "n_6779w.outputs.may_act"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:22 "who_member_key is now an admin-only override"
 ```
 
 **Why this is removed: the automation it describes is the retired one.** The rule reads
@@ -330,8 +330,8 @@ questions: [q.obj-lb-request-activity-portal-is-the-only-boundary]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "portal = (kind == 'reply')"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:920 "n_pb8ew.outputs.result.portal"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:789 "portal = (kind == 'reply')"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:922 "n_pb8ew.outputs.result.portal"
   - fe:clavia/intake/RequesterPortal.tsx:152 "filter((a) => a.portal === true)"
 ```
 
@@ -515,8 +515,8 @@ questions: [q.obj-lb-request-activity-seq-collides]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.seq-is-max-plus-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:683 "Read the highest activity seq on this request"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:787 "seq = maxSeq + 1L"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:685 "Read the highest activity seq on this request"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:789 "seq = maxSeq + 1L"
   - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "seq allocation and duplicate retry removed"
 ```
 
@@ -600,7 +600,7 @@ questions: [q.obj-lb-request-activity-reply-goes-back-to-the-thread]
 examples: [obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:27 "Sends nothing outward."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:27 "Sends nothing outward."
   - fe:clavia/intake/RequesterPortal.tsx:240 "Or reply to the"
 ```
 

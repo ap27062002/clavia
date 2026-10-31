@@ -24,7 +24,7 @@ old_ids: []
 ## 1. What it does
 **Nothing here was deleted; the detail check simply has nobody left to call it.** The workflow file
 this page quotes throughout is still in the repo, and the version it declares live
-(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:25 "workflowVersion"`) is the same
+(`be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:25 "workflowVersion"`) is the same
 1 the file name carries, so every quote below still lands on the definition it was read from. The
 three starts it had are gone from the frontend: the
 two menu controls were not rewritten, and the create run that called it is retired with it
@@ -59,11 +59,11 @@ questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "satisfied['counterparty']"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "missing_details: missingList.collect { it.toString() }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "satisfied['counterparty']"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "missing_details: missingList.collect { it.toString() }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:755 "properties.missing_details"
   - fe:clavia/intake/RequestPage.tsx:1662 "<li key={label}>{label}</li>"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:774 "Store the missing details on the request"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:774 "Store the missing details on the request"
 ```
 
 #### obj-lb-request.lb-intake-check-details.r.a-date-counts-only-from-the-requester · A date detail counts as given only when the person who asked gave it
@@ -81,8 +81,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.when-it-is-needed]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "dueByRequester = norm"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "value('due_source')) == 'requester'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "dueByRequester = norm"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "value('due_source')) == 'requester'"
 ```
 
 #### obj-lb-request.lb-intake-check-details.r.a-label-it-cannot-test-is-never-missing · A label it has no test for is reported as not checked, never as missing
@@ -100,8 +100,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.who-signs-for-them]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "notCheckedList << lbl"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "Not checked automatically"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "notCheckedList << lbl"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "Not checked automatically"
 ```
 
 #### obj-lb-request.lb-intake-check-details.r.no-checklist-clears-what-was-there · With no checklist to read, the stored list is emptied
@@ -119,8 +119,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.settings-cannot-be-read]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "has no detail list, so nothing was checked"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "no request detail settings"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "has no detail list, so nothing was checked"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "no request detail settings"
 ```
 
 #### obj-lb-request.lb-intake-check-details.r.a-check-that-checked-nothing-leaves-the-list · A run that could check nothing leaves the stored list alone
@@ -174,8 +174,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-check-details.x.guesser-can-run-it]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:755 "properties.missing_details"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:750 "object_type"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:755 "properties.missing_details"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:327 "object_type"
   - fe:data/intakeActions.ts:38 "Nothing here passes an actor"
 ```
 
@@ -291,7 +291,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.lb-intake-check-details~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal is read for its amount, to decide whether the deal value detail is satisfied, and is never written | obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing | today | be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_1.json:696 "hasDealValue = text(value('deal_key')) != ''" |
+| obj-lb-request.lb-intake-check-details~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal is read for its amount, to decide whether the deal value detail is satisfied, and is never written | obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing | today | be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json:696 "hasDealValue = text(value('deal_key')) != ''" |
 
 ## 5. People part way through
 None: this run records what legal is waiting for in words, and never writes which side the work is waiting on. The two waits on the thing page belong to obj-lb-request.lb-intake-change-status.
