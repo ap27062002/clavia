@@ -2,12 +2,12 @@
 nebula: 3
 slug: "lb-playbook-archive"
 name: "LB | playbook.archive"
-summary: "Callable automation that archives, unarchives, or deletes a playbook, refusing a delete that would orphan a contract and downgrading it to an archive."
+summary: "Callable automation that lets a playbook's owner archive, unarchive or delete it, refusing a delete that would orphan a contract and downgrading it to an archive."
 entities: [{"kind":"automation","name":"LB | playbook.archive"},{"kind":"object","name":"LB Playbook"},{"kind":"object","name":"LB Playbook Clause"},{"kind":"object","name":"LB Playbook Version"},{"kind":"object","name":"LB Contract"}]
 planIds: []
-updatedAt: "2026-10-28T05:40:29.258Z"
+updatedAt: "2026-10-31T12:00:00.000Z"
 ---
-Automation id `6ae182ccf0959a6e5a711f6f`, deployed. Wave 1 of the Clavia build scope: the playbook automations.
+Automation id `6ae182ccf0959a6e5a711f6f`, saved version 1, deployed (deployedVersion 2) on 2026-10-31. Wave 1 of the Clavia build scope: the playbook automations.
 
 ## What it does
 
@@ -30,6 +30,7 @@ Both inputs are re-checked inside the automation: a callable's `required` flag i
 
 ## Business rules
 
+- Owner only (since version 1, 2026-10-31): after the playbook is found, its `ownerUserId` must equal the run's user. Anyone else gets `success:false`, "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written.", `action_taken: "none"`.
 - Contract usage is counted on both `OBJ_lb_contract.playbook` (the lookup) and the legacy text field `playbook_key`, so rows written before the lookup existed still count.
 - `delete` is allowed only when `published_version` is empty and no contract references the playbook at all, open or closed. It then removes clause rows, version rows and the playbook row, in that order.
 - A refused delete archives instead and returns `downgraded_to: "archive"` with the open-contract count in the message.
@@ -39,7 +40,12 @@ Both inputs are re-checked inside the automation: a callable's `required` flag i
 
 ## How it was proved
 
-Seven runs, all completed:
+Version 1, test lane, caller user 51870:
+
+- `6ae5b3302d67f044dbfaa0cb` archive on `playbook-v8i29n` (owned by another user) → owner refusal, nothing written.
+- `6ae5b3c66c50a7193c51474a`, `6ae5b3cc3687116aeda8d19a`, `6ae5b3d12d67f044dbfabb3d`, `6ae5b3d2bd879d1920198b87` archive on the caller's own test playbooks → each read back archived.
+
+Version 0, seven runs, all completed:
 
 - `6ae1834df0959a6e5a712dec` blank payload → `"playbook_key is required"`, `action_taken: "none"`.
 - `6ae18353e88be842a1047d16` bad action → `"action must be one of archive, delete, unarchive"`.

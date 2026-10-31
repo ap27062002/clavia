@@ -34,16 +34,7 @@ import {
   type RequestView,
 } from '@/data'
 import { toast } from 'sonner'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { pageSay } from './pageSay'
 import { NavIcon } from '@/clavia/icons'
@@ -511,30 +502,16 @@ export default function IntakeListScreen() {
           the words to name the thread and the replies the person who asked can read. A row
           menu makes a delete cheaper to reach than the request page does, so the sentence
           matters more here, not less. */}
-      <AlertDialog open={!!confirmRow} onOpenChange={(o) => !o && setConfirmRow(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {confirmRow?.request_key}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It stops showing on Intake, with its thread and its documents. It is not
-              gone — Undo in the message, or ask an administrator to put it back.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep this request</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleting || deleteGate.busy}
-              onClick={() => {
-                const row = confirmRow
-                setConfirmRow(null)
-                if (row) void removeRow(row)
-              }}
-            >
-              Delete it
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {confirmRow && (
+        <ClaviaConfirm
+          title="Delete Request"
+          lead={`${confirmRow.request_key} stops showing on Intake, with its thread and its documents. It is not gone — Undo in the message, or ask an administrator to put it back.`}
+          action="Delete"
+          disabled={deleting || deleteGate.busy}
+          onConfirm={() => void removeRow(confirmRow)}
+          onClose={() => setConfirmRow(null)}
+        />
+      )}
     </div>
   )
 }

@@ -38,7 +38,7 @@ When Clavia is working on something for me, I want to watch the thing itself cha
 | feat.chat-canvas.step.resize | drag the line between the conversation and the canvas | screen.canvas.resize | canvas.set-width |
 | feat.chat-canvas.step.full-screen | take the canvas full screen, and put it back with the same control | screen.canvas.full-screen | canvas.set-expanded |
 | feat.chat-canvas.step.read-a-version | read an earlier version of what is in the canvas | screen.canvas.version-pick | canvas.set-version |
-| feat.chat-canvas.step.back-to-latest | come back to the latest version | screen.canvas.back-to-latest | canvas.set-version |
+| feat.chat-canvas.step.back-to-latest | come back to the latest version, by picking it, marked Latest, from the same version list | screen.canvas.version-pick | canvas.set-version |
 | feat.chat-canvas.step.close | close the canvas and keep the conversation | screen.canvas.close | canvas.close |
 
 ## 4. Work with no screen

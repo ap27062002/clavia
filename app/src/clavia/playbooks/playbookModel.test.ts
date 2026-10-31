@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { UNKNOWN_USER } from '@/data'
-import { editedSince, toPlaybook, toVersion } from '@/clavia/playbooks/playbookModel'
+import { editedSince, toPlaybook, toVersion, versionTimestamp } from '@/clavia/playbooks/playbookModel'
 
 describe('editedSince', () => {
   const was = { clause_key: 'k', starting_position: 'A', fallback_1: 'B', clause_order: 1 }
@@ -52,5 +52,34 @@ describe('who owns a playbook and who changed it last', () => {
   it('keeps the stored label only for a version written from outside the app', () => {
     const v = { id: 'v', version_key: 'playbook-a-v1', playbook: 'playbook-a', number: 1, by_label: 'Assistant', ownerUserId: '51870' }
     expect(toVersion(v, 'A', userName).by).toBe('Assistant')
+  })
+})
+
+describe("a version's title and when it was taken, as the version menu shows them", () => {
+  const userName = () => undefined
+  const base = { id: 'v', version_key: 'playbook-a-v2', playbook: 'playbook-a', number: 2 }
+
+  it('is titled by its own name, else the name its snapshot was taken under', () => {
+    expect(toVersion({ ...base, name: 'Tighter caps' }, 'A', userName).name).toBe('Tighter caps')
+    expect(toVersion({ ...base, snapshot: JSON.stringify({ name: 'Old name', clauses: [] }) }, 'A', userName).name).toBe('Old name')
+    expect(toVersion(base, 'A', userName).name).toBe('v2')
+    expect(toVersion({ ...base, snapshot: '{not json' }, 'A', userName).name).toBe('v2')
+  })
+
+  it('cannot be opened when its snapshot cannot be read', () => {
+    expect(toVersion({ ...base, snapshot: '{not json' }, 'A', userName).snap.unreadable).toBe(true)
+    expect(toVersion({ ...base, snapshot: JSON.stringify({ clauses: [] }) }, 'A', userName).snap.unreadable).toBeUndefined()
+  })
+
+  const now = new Date(2026, 9, 31, 15, 0)
+  const at = (y: number, m: number, d: number) => new Date(y, m, d, 9, 5).getTime()
+  it('says Today, Yesterday, and N days ago inside a week, with the 24-hour time', () => {
+    expect(versionTimestamp(at(2026, 9, 31), now)).toEqual({ date: 'Today', time: '09:05' })
+    expect(versionTimestamp(at(2026, 9, 30), now).date).toBe('Yesterday')
+    expect(versionTimestamp(at(2026, 9, 25), now).date).toBe('6 days ago')
+  })
+  it('then the date, with the year once it is another year', () => {
+    expect(versionTimestamp(at(2026, 9, 24), now).date).toBe('Oct 24')
+    expect(versionTimestamp(at(2025, 2, 3), now).date).toBe('3 Mar 2025')
   })
 })
