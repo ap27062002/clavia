@@ -82,6 +82,8 @@ export interface ListTableProps<T> {
    * the page already on screen.
    */
   onQuery?: (query: string) => void
+  /** The search box's text, when the caller keeps it (with `onQuery`, it is then controlled). */
+  searchValue?: string
   /** Below the table: a live list's pager. */
   footer?: ReactNode
   /**
@@ -227,6 +229,7 @@ export function ListTable<T>({
   loading = false,
   errorLabel,
   onQuery,
+  searchValue,
   footer,
   tab: tabProp,
   onTabChange,
@@ -313,7 +316,7 @@ export function ListTable<T>({
               type="search"
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              value={query}
+              value={searchValue ?? query}
               onChange={(e) => {
                 setQuery(e.target.value)
                 onQuery?.(e.target.value)
