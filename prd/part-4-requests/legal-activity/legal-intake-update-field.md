@@ -789,7 +789,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "set('followers', f); act('changed who follows this', 'field')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "the followers changed under you since the page was read"
-  - fe:data/intakeRecords.ts:835 "which nothing on screen writes any more."
+  - fe:data/intakeRecords.ts:847 "which nothing on screen writes any more."
 ```
 
 **The run still takes the field, and nothing in the app sends it.** Until LB-90 (PR #120) the Follow
@@ -827,7 +827,7 @@ sources:
 The handle it wrote was the signed-in person's own platform user handle, from the session, read
 through the same accessor the Following view used. That accessor, `followerId`, is still the
 signed-in person's platform user id, and the "mine" and Following views both compare against it
-(`fe:data/intakeRecords.ts:821 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
+(`fe:data/intakeRecords.ts:833 "export function followerId(me: Pick<SignedInUser, 'userId'>): string | undefined {"`).
 
 ## 3. Examples
 

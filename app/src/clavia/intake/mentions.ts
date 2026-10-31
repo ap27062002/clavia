@@ -1,0 +1,156 @@
+// Naming a colleague in the note composer with an at sign (LB-96, proto src/modules-work.js:2709).
+//
+// WHAT A MENTION IS, AND WHY IT IS TWO THINGS AT ONCE.
+// `dec.2026-10-31.a-mention-is-an-id-and-a-name` settles that a mention stored on an activity line
+// carries the person's id AND their name. The id is what anything about reach must rest on, because a
+// spelling collides between namesakes and breaks when somebody is renamed. The name is there because
+// it is already in the words either way: the picked name goes into the sentence as text — the
+// prototype's own rule, on the ground that in a conversation an `@` is part of what you are saying
+// (proto src/composer.js:423) — and those words are stored in `what`.
+//
+// So two things leave the composer for every mention: `@Name` inside the text, and `{userId, name}`
+// in `mentions`. They have to agree, and the thing that makes them disagree is ordinary editing: you
+// pick somebody and then delete the name you just inserted. `keptMentions` is the whole answer to
+// that — at send time, a picked person counts only while their `@Name` is still in the text.
+//
+// Everything here is pure so the parts that can actually be wrong are testable: where the at sign
+// token starts, who the list offers, what survives an edit, and where the highlight falls. The
+// composer itself only holds the caret and the picked set.
+
+/** How many characters of a name may be typed after the at sign before the list gives up. */
+export const MENTION_MAX = 24
+
+/** A person the picker can offer — the shape `PlatformUser` already has. */
+export interface MentionPerson {
+  id: string
+  name: string
+  email?: string
+}
+
+/** A mention as the activity line stores it, and as `Legal Intake | Add Note` takes it. */
+export interface Mention {
+  userId: string
+  name: string
+}
+
+/** An at sign token under the caret: where it starts, and what has been typed after it. */
+export interface MentionScan {
+  /** index of the `@` in the value */
+  from: number
+  /** the characters after the `@`, which may be empty */
+  query: string
+}
+
+/**
+ * The at sign token the caret sits in, or `null`.
+ *
+ * The trigger only counts at the start of a word, as the prototype's does, so an email address does
+ * not open a people list halfway through typing it. A second at sign or a space closes the token,
+ * and nothing longer than `MENTION_MAX` is still a search.
+ */
+export function scanMention(value: string, caret: number): MentionScan | null {
+  const upto = value.slice(0, Math.max(0, Math.min(caret, value.length)))
+  const m = new RegExp(`(^|\\s)@([^@\\s]{0,${MENTION_MAX}})$`).exec(upto)
+  if (!m) return null
+  return { from: upto.length - m[2]!.length - 1, query: m[2]! }
+}
+
+/**
+ * The value and caret after picking somebody, with `@Name ` written over the token.
+ *
+ * The trailing space is deliberate: it closes the token, so the list does not reopen on the name
+ * that was just inserted, and it is where the sentence carries on.
+ */
+export function insertMention(value: string, scan: MentionScan, name: string): { value: string; caret: number } {
+  const after = value.slice(scan.from + 1 + scan.query.length)
+  const inserted = `@${name} `
+  return { value: value.slice(0, scan.from) + inserted + after, caret: scan.from + inserted.length }
+}
+
+/**
+ * Who the list offers: everybody who uses the app except you, by name, narrowed by what is typed.
+ *
+ * You are left out because naming yourself tells nobody anything — the prototype leaves you out of
+ * its own list the same way. People are matched on name and on email, so a half-typed address finds
+ * somebody, but only the name is ever written into the words.
+ */
+export function mentionRows(
+  users: readonly MentionPerson[],
+  { meId, query = '' }: { meId?: string; query?: string } = {},
+): MentionPerson[] {
+  const q = query.trim().toLowerCase()
+  return users
+    .filter((u) => u.id && u.name && u.id !== meId)
+    .filter((u) => !q || `${u.name} ${u.email ?? ''}`.toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/**
+ * Of the people picked, the ones whose name is still in the words — and so the ones to send.
+ *
+ * A person picked and then edited out of the sentence is not a mention, because the line would claim
+ * to name somebody it does not name. Duplicates collapse: naming one person twice in a sentence is
+ * one mention of them. Order follows where each name first appears, so the stored list reads in the
+ * order the sentence does.
+ */
+export function keptMentions(text: string, picked: readonly MentionPerson[]): Mention[] {
+  const seen = new Set<string>()
+  const found: { at: number; mention: Mention }[] = []
+  for (const p of picked) {
+    if (!p.id || !p.name || seen.has(p.id)) continue
+    const at = mentionIndex(text, p.name)
+    if (at < 0) continue
+    seen.add(p.id)
+    found.push({ at, mention: { userId: p.id, name: p.name } })
+  }
+  return found.sort((a, b) => a.at - b.at).map((x) => x.mention)
+}
+
+/** Where `@name` appears in the text, or -1. The name is matched whole, never inside a longer one. */
+function mentionIndex(text: string, name: string): number {
+  const needle = `@${name}`
+  for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + 1)) {
+    const next = text[i + needle.length]
+    if (next === undefined || !/[^\s,.;:!?)"']/.test(next)) return i
+  }
+  return -1
+}
+
+/** A run of a posted line: ordinary words, or a name the line mentions. */
+export interface MentionPart {
+  text: string
+  /** set on the runs that are a mention, so the line can draw them apart from the words */
+  at?: boolean
+}
+
+/**
+ * A posted line split into its words and the names it mentions, so the thread can draw a mention
+ * without putting markup in the stored text.
+ *
+ * Only a name the line actually STORED is highlighted. Somebody typing "@Hermione" by hand, naming
+ * nobody the app offered, stays plain words — which is honest, because no id was stored for them and
+ * nothing reaches them. Longer names are matched first so "@Ana Beltran" never draws as "@Ana".
+ */
+export function mentionParts(text: string, mentions: readonly { name?: string }[] = []): MentionPart[] {
+  const names = [...new Set(mentions.flatMap((m) => (m?.name?.trim() ? [m.name.trim()] : [])))].sort(
+    (a, b) => b.length - a.length,
+  )
+  if (!text || !names.length) return text ? [{ text }] : []
+
+  const out: MentionPart[] = []
+  let rest = text
+  while (rest) {
+    const hit = names
+      .flatMap((name) => {
+        const at = mentionIndex(rest, name)
+        return at < 0 ? [] : [{ at, name }]
+      })
+      .sort((a, b) => a.at - b.at || b.name.length - a.name.length)[0]
+    if (!hit) break
+    if (hit.at) out.push({ text: rest.slice(0, hit.at) })
+    out.push({ text: `@${hit.name}`, at: true })
+    rest = rest.slice(hit.at + hit.name.length + 1)
+  }
+  if (rest) out.push({ text: rest })
+  return out
+}

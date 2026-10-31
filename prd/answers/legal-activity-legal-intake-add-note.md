@@ -57,12 +57,12 @@ gone. What the gate tests and what the PM asked for are not the same thing yet, 
 that say so are legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
 
-**The app reaches five of the automation's eight inputs.** The callable declares all eight
+**The app reaches six of the automation's eight inputs.** The callable declares all eight
 (`fe:data/callables.ts:405 "overridable"`), and the wrapper the two screens call declares the
-request, the kind, the words, who a reply is to and the channel it goes out on
-(`fe:data/intakeActions.ts:408 "const params: LegalAddNoteInput = {"`). A mention, a document
-reference and a file are therefore stored by nothing a person can press, which
-legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
+request, the kind, the words, who a reply is to, the channel it goes out on and — since LB-96 — the
+people the note names (`fe:data/intakeActions.ts:408 "const params: LegalAddNoteInput = {"`). It was
+five until then. A document reference and a file are still stored by nothing a person can press,
+which legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen records.
 
 (from [part-4-requests/legal-activity/legal-intake-add-note.md](../part-4-requests/legal-activity/legal-intake-add-note.md))
 
@@ -109,8 +109,8 @@ legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-
 - Status: today.
 - Example legal-activity.legal-intake-add-note.x.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone: Given RQ-1052 came in on Outlook, in a thread Roger started. When a caller posts a reply naming Roger as the recipient and whatsapp as the channel, and then posts a note naming both again. Then the reply's line keeps Roger and keeps whatsapp, which nothing checks against any list; the note's line keeps neither, and nothing says they were dropped; a reply sent from either box keeps neither, because neither box passes them; read back: reading the two lines from RQ-1052's thread again finds Roger and whatsapp on the reply's line and on the note's line nothing.
 
-#### legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen · Three of the automation's inputs are stored by nothing a person can press
-**While** the wrapper the two boxes call passes the request, the kind, the words, who a reply is to and its channel, **the system shall** leave the people a line names, the document version it is about and the files it carries unwritten by any screen, so three fields the run knows how to fill are filled only by a caller that does not exist.
+#### legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen · Two of the automation's inputs are stored by nothing a person can press
+**While** the wrapper the two boxes call passes the request, the kind, the words, who a reply is to, its channel and the people the note names, **the system shall** leave the document version a line is about and the files it carries unwritten by any screen, so two fields the run knows how to fill are filled only by a caller that does not exist.
 - Status: today.
 - Example legal-activity.legal-intake-add-note.x.a-mention-a-document-and-a-file-reach-no-screen: Given Ana has RQ-1052 open, with a document on it and Ben on its deal team. When Ana types "@Ben can you look at clause 7" and sends it as an internal note. Then the line holds those words, with the at sign and Ben's name inside them as plain text; the field for the people a line names is empty, because the box sends nothing for it; the line is attached to no document and carries no file, for the same reason; read back: the reopened RQ-1052 shows the note on its Activity tab with Ben's name inside the words, and no document or file beside it.
 
@@ -127,7 +127,7 @@ legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-
 #### legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them · Naming a colleague offers the two teams, keeps the name, and tells the person
 **When** somebody writes a line and names a colleague in it, **the system shall** offer the legal team and the deal team to choose from, keep the name that was chosen, and tell the person who was named.
 - Status: decided.
-- Example legal-activity.legal-intake-add-note.x.naming-a-colleague-offers-the-team-and-tells-them: Given Ana has RQ-1052 open with Internal note picked, and Ben is on its deal team. When Ana types an at sign, picks Ben from the list the box offers, finishes "can you look at clause 7" and sends it. Then Ben's name is kept on the line as a person it names, not only inside the words; Ben is told that Ana named him on RQ-1052; today the box offers no list, so Ana types the name herself, the field for it stays empty, and Ben is told nothing; read back: Ben, opening RQ-1052 next, finds the line naming him on its Activity tab.
+- Example legal-activity.legal-intake-add-note.x.naming-a-colleague-offers-the-team-and-tells-them: Given Ana has RQ-1052 open with Internal note picked, and Ben is on its deal team. When Ana types an at sign, picks Ben from the list the box offers, finishes "can you look at clause 7" and sends it. Then Ben's name is kept on the line as a person it names, not only inside the words; Ben is told that Ana named him on RQ-1052; two of the three happen since LB-96: the box offers the people to pick from, and the name Ana picked is kept on the line; nobody is told, because nothing in the app or in any Legal Intake run sends anything yet; read back: Ben, opening RQ-1052 next, finds the line naming him on its Activity tab.
 
 #### legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back · A line somebody wrote is never undone by a failed stamp
 **If** the line is written and the stamp of the request's last-active moment then fails, **then the system shall** keep the line and try the stamp again, and **shall not** take a line somebody wrote out of the story because a timestamp did not land.
@@ -139,7 +139,7 @@ legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-
 ### Links this action changes
 
 - **legal-activity.l.document** (legal-activity → unknown): **keep**. The document is not touched and nothing of it is copied; only its key and a version number are kept, and then only when a caller sends them, which no screen does.
-  - Rule [legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen](../part-4-requests/legal-activity/legal-intake-add-note.md) · Three of the automation's inputs are stored by nothing a person can press (its words are above).
+  - Rule [legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen](../part-4-requests/legal-activity/legal-intake-add-note.md) · Two of the automation's inputs are stored by nothing a person can press (its words are above).
 - **legal-activity.l.request** (legal-activity → legal-request): **keep**. The request keeps every line already on it and gains one more; one field of it is written, its last-active moment, and nothing else about it is touched.
   - Rule [legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active](../part-4-requests/legal-activity/legal-intake-add-note.md) · One send, one line, and the request counts as active (its words are above).
 - **legal-activity.l.who** (legal-activity → unknown): **copy**. Whatever record stands behind the signed-in person is not touched; the new line stores their key and takes its own copy of their name and their email address, which then stands alone for ever.
@@ -180,7 +180,7 @@ History types it writes, and the triggers that listen to them:
 - screen.request-page.say-send shows: Send the reply, or Post it. What really happens: nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 - screen.request-page.say-note shows: Only people in legal see this. The requester is never shown a note.. What really happens: true of the line that is written and not of the read behind it: the note is sent to the browser of whoever opens the requester view and is dropped there, which is obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-every-row and is unchanged by the re-point (rule [legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 - screen.requester-portal.send-answer shows: Send Answer, and Sending… while it runs. What really happens: it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
-- screen.requester-portal.send-answer shows: Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:171 "toast.success(`Sent to "). What really happens: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
+- screen.requester-portal.send-answer shows: Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx:176 "toast.success(`Sent to "). What really happens: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 - screen.requester-portal.answer-box shows: Or reply to the <channel>; it lands here too.. What really happens: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere (rule [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app](../part-4-requests/legal-activity/legal-intake-add-note.md)).
 
 ## 9. Rules on other pages that decide part of this

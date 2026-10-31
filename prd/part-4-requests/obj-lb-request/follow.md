@@ -96,7 +96,7 @@ examples: [obj-lb-request.follow.x.one-mark-shared]
 proofs: []
 sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:416 "followed"
-  - fe:data/intakeRecords.ts:821 "export function followerId(me: Pick<SignedInUser, 'userId'>)"
+  - fe:data/intakeRecords.ts:833 "export function followerId(me: Pick<SignedInUser, 'userId'>)"
   - fe:clavia/intake/RequestPage.tsx:2094 "NO FOLLOW BUTTON (LB-90)."
   - fe:clavia/intake/IntakeListScreen.tsx:481 "NO FOLLOW (LB-90)."
   - pm:answers.md:28 "a follower and a deal-team member are held as lists on the request itself"

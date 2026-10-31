@@ -41,6 +41,15 @@ import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
+import {
+  insertMention,
+  keptMentions,
+  mentionParts,
+  mentionRows,
+  scanMention,
+  type MentionPerson,
+  type MentionScan,
+} from './mentions'
 import { gistToShow, requestSummary } from './summary'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, TextMenu, useMenuAnchor } from '@/clavia/shared/Menus'
@@ -160,6 +169,8 @@ const RIGHT = '<path d="M9 6l6 6-6 6"/>'
 const BACK = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
 const PLUS = '<path d="M12 6v12M6 12h12"/>'
 const SEND = '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'
+// the reference's own Mention someone glyph (proto src/modules-work.js:2712)
+const AT = '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>'
 const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 13h7M8.5 16.5h4.5"/>'
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const CMT_D =
@@ -207,6 +218,8 @@ interface Said {
   subject?: string
   rule?: string
   links?: string[]
+  /** the people the line names, so the words can be drawn with the mention marked (LB-96) */
+  mentions?: { name?: string }[]
   /** several people added to (or taken off) the deal team in one go, read as one line */
   team?: { verb: string; names: string[] }
 }
@@ -249,6 +262,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       subject: row.message_subject ?? undefined,
       rule: row.rule_text ?? undefined,
       links: row.links?.length ? row.links : undefined,
+      mentions: row.mentions?.length ? row.mentions : undefined,
     }
   })
 }
@@ -299,6 +313,32 @@ function gather(list: Said[]): Said[] {
     out.push(m ? { ...e, team: { verb: m[1]!, names: [m[2]!] } } : e)
   }
   return out
+}
+
+/**
+ * The words of a posted line, with the names the line NAMES drawn apart from them (LB-96).
+ *
+ * The stored text holds no markup — the name is just there in the sentence, which is the
+ * reference's own way with an at sign — so the runs are worked out on the way to the screen from
+ * the mentions the line stored. A name nobody picked stays plain words, because no id was stored
+ * for it and nothing reaches whoever it meant.
+ */
+function Words({ text, mentions }: { text: string; mentions?: { name?: string }[] }) {
+  const parts = useMemo(() => mentionParts(text, mentions), [text, mentions])
+  if (!mentions?.length) return <>{text}</>
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.at ? (
+          <span className="rqx-at" key={i}>
+            {p.text}
+          </span>
+        ) : (
+          <Fragment key={i}>{p.text}</Fragment>
+        ),
+      )}
+    </>
+  )
 }
 
 function Event({
@@ -377,7 +417,9 @@ function Event({
           <span className="rqx-time">{time}</span>
         </div>
         {said ? (
-          <div className={`rqx-t${e.kind === 'note' ? ' is-note' : fromThem ? ' is-them' : ''}`}>{e.body || e.what}</div>
+          <div className={`rqx-t${e.kind === 'note' ? ' is-note' : fromThem ? ' is-them' : ''}`}>
+            <Words text={e.body || e.what} mentions={e.mentions} />
+          </div>
         ) : e.subject || e.body ? (
           <div className="rqx-t is-them rqx-msg">
             {e.subject && <div className="rqx-msg-s">{e.subject}</div>}
@@ -938,6 +980,13 @@ export default function RequestPage() {
   const [note, setNote] = useState('')
   // reply and internal note are kept apart on purpose (feat.intake-work.scope.say)
   const [sayKind, setSayKind] = useState<'reply' | 'note'>('reply')
+  // Naming a colleague (LB-96). `picked` is everybody chosen from the list while this note has
+  // been written; `keptMentions` cuts it back to the ones still named in the words at send time,
+  // so picking somebody and then deleting them does not store a mention of them. `mentionAt` is
+  // the at sign token the list is open on, and is null when it is shut.
+  const [picked, setPicked] = useState<MentionPerson[]>([])
+  const [mentionAt, setMentionAt] = useState<MentionScan | null>(null)
+  const mentionBtnRef = useRef<HTMLButtonElement>(null)
   const [ask, setAsk] = useState('')
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
@@ -1100,10 +1149,16 @@ export default function RequestPage() {
   const sayOnce = async () => {
     const body = note.trim()
     if (!body) return
+    const text = body[0]!.toUpperCase() + body.slice(1)
+    // Read off the words that are actually SENT, not off `note`, because the first letter is
+    // raised above — so a name is only stored while it stands in the text being written (LB-96).
+    const mentions = keptMentions(text, picked)
     try {
-      const result = await addNote({ id: r.id, kind: sayKind, text: body[0]!.toUpperCase() + body.slice(1) })
+      const result = await addNote({ id: r.id, kind: sayKind, text, mentions })
       refresh(ENTITY.legalActivity, ENTITY.legalRequest)
       setNote('')
+      setPicked([])
+      setMentionAt(null)
       toast.success(
         result.activity?.internal === false
           ? 'Posted. The requester can see this.'
@@ -1112,6 +1167,51 @@ export default function RequestPage() {
     } catch (failure) {
       toast.error(failureMessage(failure, 'This could not be posted.'))
     }
+  }
+
+  /**
+   * Naming a colleague (LB-96, the reference's Mention someone).
+   *
+   * Who the list offers is the app's PLATFORM USERS, under
+   * `dec.2026-10-31.intake-people-are-platform-users` — the same `people.users` that Assign and
+   * Add a stakeholder offer, not `OBJ_lb_member` rows. You are left out of your own list.
+   *
+   * NOBODY IS TOLD. The mention is stored and drawn, and no notification exists anywhere in the
+   * app or in any `Legal Intake` automation to tell the person they were named. The PM settled
+   * that they are told (`pm:answers.md:69`); that half is owed and belongs with LB-42. Nothing
+   * here says otherwise.
+   */
+  const mentionCandidates = mentionRows(people.users, {
+    meId: followerId(people.me),
+    query: mentionAt?.query ?? '',
+  })
+
+  /** Open the list on the at sign the caret is in, or shut it when the caret has left one. */
+  const scanForMention = (value: string, caret: number) => setMentionAt(scanMention(value, caret))
+
+  /** The button's way in: put an at sign at the caret, then it is the same token as a typed one. */
+  const openMentions = () => {
+    const box = boxRef.current
+    const caret = box?.selectionStart ?? note.length
+    const lead = caret > 0 && !/\s$/.test(note.slice(0, caret)) ? ' ' : ''
+    setNote(note.slice(0, caret) + lead + '@' + note.slice(caret))
+    setMentionAt({ from: caret + lead.length, query: '' })
+    box?.focus()
+  }
+
+  const pickMention = (id: string) => {
+    const person = mentionCandidates.find((u) => u.id === id)
+    if (!person || !mentionAt) return
+    const next = insertMention(note, mentionAt, person.name)
+    setNote(next.value)
+    setPicked((was) => (was.some((p) => p.id === person.id) ? was : [...was, person]))
+    setMentionAt(null)
+    // The caret belongs after the name that was just written, not where React left it.
+    requestAnimationFrame(() => {
+      const box = boxRef.current
+      box?.focus()
+      box?.setSelectionRange(next.caret, next.caret)
+    })
   }
 
   /**
@@ -1788,8 +1888,10 @@ export default function RequestPage() {
   const activityBody = (
     <>
       {/* Who sees it is chosen before the text (feat.intake-work.step.pick-reply), on the
-          reference's own switch (mx-seg); then its one line: write, send. No @: naming a
-          colleague waits on q.obj-lb-request-activity-mentions. */}
+          reference's own switch (mx-seg); then its one line: write, name somebody, send. The
+          at sign is the reference's own button in the same row (proto src/modules-work.js:2709)
+          and opens on a typed `@` as well. What a mention stores is settled by
+          dec.2026-10-31.a-mention-is-an-id-and-a-name; nobody is told yet (LB-42). */}
       <div className="rqx-say">
         <div className="mx-seg mx-seg--sm" role="radiogroup" aria-label="Who sees it" data-on={sayKind}>
           <span className="mx-seg-thumb" aria-hidden="true" />
@@ -1827,19 +1929,72 @@ export default function RequestPage() {
             value={note}
             readOnly={posting || sayGate.busy}
             aria-busy={posting || sayGate.busy}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={(e) => {
+              setNote(e.target.value)
+              scanForMention(e.target.value, e.target.selectionStart ?? e.target.value.length)
+            }}
+            // The caret can move without the text changing, which takes it out of a token or
+            // into one, so the list is rescanned on a click and on an arrow key too.
+            onClick={(e) => scanForMention(note, e.currentTarget.selectionStart ?? note.length)}
+            onKeyUp={(e) => {
+              if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
+                scanForMention(note, e.currentTarget.selectionStart ?? note.length)
+              }
+            }}
             onKeyDown={(e) => {
+              // While the list is open it owns Enter and Escape: Enter would otherwise post a
+              // half-typed name, and Escape should shut the list before it clears anything.
+              if (mentionAt && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && mentionCandidates.length))) {
+                e.preventDefault()
+                if (e.key === 'Escape') setMentionAt(null)
+                else pickMention(mentionCandidates[0]!.id)
+                return
+              }
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault()
                 void say()
               }
             }}
           />
+          <button
+            ref={mentionBtnRef}
+            className="rqx-c-b"
+            type="button"
+            aria-label="Mention someone"
+            aria-haspopup="dialog"
+            aria-expanded={!!mentionAt}
+            data-tip="Mention someone"
+            disabled={posting || sayGate.busy}
+            onClick={() => (mentionAt ? setMentionAt(null) : openMentions())}
+          >
+            <I d={AT} size={15} />
+          </button>
           <button className="mx-rq-send" type="button" disabled={!note.trim() || posting || sayGate.busy} aria-label="Send" onClick={() => void say()}>
             <I d={SEND} size={13} />
           </button>
         </div>
       </div>
+      {/* Anchored on the button rather than the box, so the card sits in the same place whether
+          the list was opened by the button or by typing an at sign. No `search` prop: what is
+          typed in the note IS the search, and a second box inside the card would be a second
+          place to type the same thing. */}
+      {mentionAt && mentionBtnRef.current && (
+        <PeopleMenu
+          anchor={mentionBtnRef.current}
+          label="Mention someone"
+          head="Mention someone"
+          sub="They are named in the note. Nobody is notified yet."
+          rows={mentionCandidates.map((u) => ({
+            key: u.id,
+            name: u.name,
+            sub: u.email,
+            face: <Face name={u.name} className="pb-av mx-ap-av" />,
+          }))}
+          empty={people.loading ? 'Loading people…' : 'Nobody to name here.'}
+          onPick={pickMention}
+          onClose={() => setMentionAt(null)}
+        />
+      )}
       {activityError ? (
         <EmptyState size="box" tone="error" line="The activity on this request could not be loaded." />
       ) : activityLoading && !morePending ? (

@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest'
+import {
+  insertMention,
+  keptMentions,
+  mentionParts,
+  mentionRows,
+  MENTION_MAX,
+  scanMention,
+} from '@/clavia/intake/mentions'
+
+const users = [
+  { id: 'u-zoe', name: 'Zoe Park', email: 'zoe.park@lumen.io' },
+  { id: 'u-ana', name: 'Ana Beltran', email: 'ana@lumen.io' },
+  { id: 'u-me', name: 'Marcus Lee', email: 'marcus@lumen.io' },
+  { id: 'u-ana2', name: 'Ana Beltran-Cruz', email: 'anabc@lumen.io' },
+]
+
+describe('scanMention (LB-96)', () => {
+  it('opens on an at sign at the start of the text', () => {
+    expect(scanMention('@', 1)).toEqual({ from: 0, query: '' })
+  })
+
+  it('opens on an at sign at the start of a word, and reads what follows it', () => {
+    expect(scanMention('can you look at @zo', 19)).toEqual({ from: 16, query: 'zo' })
+  })
+
+  it('does not open inside a word, so an email address is just typing', () => {
+    expect(scanMention('write to zoe.park@lumen.io', 25)).toBeNull()
+  })
+
+  it('closes on a space, so the list does not hang about after a name is in', () => {
+    expect(scanMention('@Zoe Park ', 10)).toBeNull()
+  })
+
+  it('closes on a second at sign', () => {
+    expect(scanMention('@zoe@', 5)).toBeNull()
+  })
+
+  it('gives up once more than MENTION_MAX characters are typed', () => {
+    const long = 'a'.repeat(MENTION_MAX + 1)
+    expect(scanMention(`@${long}`, long.length + 1)).toBeNull()
+  })
+
+  it('reads the token the caret is in, not one later in the text', () => {
+    expect(scanMention('@zo and @an', 3)).toEqual({ from: 0, query: 'zo' })
+  })
+
+  it('is null when the caret is before any at sign', () => {
+    expect(scanMention('hello @zo', 3)).toBeNull()
+  })
+})
+
+describe('insertMention (LB-96)', () => {
+  it('writes the name over the token and leaves the caret past the space', () => {
+    const value = 'can you look at @zo'
+    const got = insertMention(value, scanMention(value, 19)!, 'Zoe Park')
+    expect(got).toEqual({ value: 'can you look at @Zoe Park ', caret: 26 })
+  })
+
+  it('keeps what was already after the caret', () => {
+    const value = '@zo clause 7'
+    const got = insertMention(value, { from: 0, query: 'zo' }, 'Zoe Park')
+    expect(got.value).toBe('@Zoe Park  clause 7')
+  })
+
+  it('works from a bare at sign with nothing typed', () => {
+    expect(insertMention('@', { from: 0, query: '' }, 'Ana Beltran')).toEqual({
+      value: '@Ana Beltran ',
+      caret: 13,
+    })
+  })
+})
+
+describe('mentionRows (LB-96)', () => {
+  it('offers everybody by name and leaves you out', () => {
+    expect(mentionRows(users, { meId: 'u-me' }).map((u) => u.name)).toEqual([
+      'Ana Beltran',
+      'Ana Beltran-Cruz',
+      'Zoe Park',
+    ])
+  })
+
+  it('narrows on what is typed, ignoring case', () => {
+    expect(mentionRows(users, { meId: 'u-me', query: 'zo' }).map((u) => u.id)).toEqual(['u-zoe'])
+  })
+
+  it('matches an email too, so a half-typed address finds somebody', () => {
+    expect(mentionRows(users, { query: 'anabc' }).map((u) => u.id)).toEqual(['u-ana2'])
+  })
+
+  it('drops anybody with no id or no name, who could not be stored as a mention', () => {
+    const rows = mentionRows([...users, { id: '', name: 'Nobody' }, { id: 'u-x', name: '' }])
+    expect(rows.map((u) => u.id)).toEqual(['u-ana', 'u-ana2', 'u-me', 'u-zoe'])
+  })
+})
+
+describe('keptMentions (LB-96)', () => {
+  const zoe = users[0]!
+  const ana = users[1]!
+
+  it('sends a picked person whose name is still in the words', () => {
+    expect(keptMentions('@Zoe Park can you look at clause 7', [zoe])).toEqual([
+      { userId: 'u-zoe', name: 'Zoe Park' },
+    ])
+  })
+
+  it('drops a picked person edited back out of the sentence', () => {
+    expect(keptMentions('can you look at clause 7', [zoe])).toEqual([])
+  })
+
+  it('reads in the order the sentence names them, not the order they were picked', () => {
+    expect(keptMentions('@Ana Beltran and @Zoe Park, thoughts?', [zoe, ana]).map((m) => m.userId)).toEqual([
+      'u-ana',
+      'u-zoe',
+    ])
+  })
+
+  it('counts one person named twice as one mention', () => {
+    expect(keptMentions('@Zoe Park — @Zoe Park again', [zoe, zoe])).toEqual([
+      { userId: 'u-zoe', name: 'Zoe Park' },
+    ])
+  })
+
+  it('accepts a name the sentence ends on, and one followed by punctuation', () => {
+    expect(keptMentions('over to @Zoe Park', [zoe])).toHaveLength(1)
+    expect(keptMentions('over to @Zoe Park.', [zoe])).toHaveLength(1)
+  })
+
+  it('does not count a name that is only the start of a longer one', () => {
+    const anaCruz = users[3]!
+    expect(keptMentions('@Ana Beltran-Cruz please review', [ana])).toEqual([])
+    expect(keptMentions('@Ana Beltran-Cruz please review', [anaCruz])).toEqual([
+      { userId: 'u-ana2', name: 'Ana Beltran-Cruz' },
+    ])
+  })
+})
+
+describe('mentionParts (LB-96)', () => {
+  it('leaves a line with no mentions as one run of words', () => {
+    expect(mentionParts('Exclusivity is the main issue.')).toEqual([{ text: 'Exclusivity is the main issue.' }])
+  })
+
+  it('splits the stored name out of the words', () => {
+    expect(mentionParts('@Zoe Park can you look at clause 7', [{ name: 'Zoe Park' }])).toEqual([
+      { text: '@Zoe Park', at: true },
+      { text: ' can you look at clause 7' },
+    ])
+  })
+
+  it('marks a mention in the middle of a sentence', () => {
+    expect(mentionParts('over to @Zoe Park now', [{ name: 'Zoe Park' }])).toEqual([
+      { text: 'over to ' },
+      { text: '@Zoe Park', at: true },
+      { text: ' now' },
+    ])
+  })
+
+  it('marks every stored name, in the order they appear', () => {
+    expect(
+      mentionParts('@Ana Beltran and @Zoe Park', [{ name: 'Zoe Park' }, { name: 'Ana Beltran' }]).filter(
+        (p) => p.at,
+      ),
+    ).toEqual([{ text: '@Ana Beltran', at: true }, { text: '@Zoe Park', at: true }])
+  })
+
+  it('prefers the longer name, so a namesake is not drawn short', () => {
+    expect(
+      mentionParts('@Ana Beltran-Cruz please review', [{ name: 'Ana Beltran' }, { name: 'Ana Beltran-Cruz' }]),
+    ).toEqual([{ text: '@Ana Beltran-Cruz', at: true }, { text: ' please review' }])
+  })
+
+  it('leaves a hand-typed name that stored no id as plain words', () => {
+    expect(mentionParts('@Hermione take a look', [{ name: 'Zoe Park' }])).toEqual([
+      { text: '@Hermione take a look' },
+    ])
+  })
+
+  it('ignores a stored mention with no name', () => {
+    expect(mentionParts('@Zoe Park hello', [{ name: '  ' }, {}])).toEqual([{ text: '@Zoe Park hello' }])
+  })
+
+  it('gives nothing back for an empty line', () => {
+    expect(mentionParts('', [{ name: 'Zoe Park' }])).toEqual([])
+  })
+})

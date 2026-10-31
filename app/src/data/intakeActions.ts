@@ -400,6 +400,13 @@ export function useAddRequestNote() {
       text: string
       to?: string
       via?: string
+      /**
+       * The people the note names, each an id and a name
+       * (`dec.2026-10-31.a-mention-is-an-id-and-a-name`). The automation has always accepted
+       * these and drops an entry with neither half; until LB-96 nothing here could send them.
+       * The names are in `text` as well, which is where the thread reads them from.
+       */
+      mentions?: { userId?: string; name?: string }[]
     }) => {
       // The automation's own parameters, typed, then spread — `__internals__` is added
       // below and so is deliberately not part of this type.
@@ -409,6 +416,9 @@ export function useAddRequestNote() {
         text: input.text,
         to: input.to,
         via: input.via,
+        // An empty list is left off rather than sent, so a note that names nobody writes
+        // nothing to the field.
+        mentions: input.mentions?.length ? input.mentions : undefined,
       }
       const envelope = await mutateAsync({
         data: {

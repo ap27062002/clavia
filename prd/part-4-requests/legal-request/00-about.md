@@ -127,7 +127,7 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 | legal-request.l.contact-crm | unknown | `contact.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:804 "crmId" |
 | legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:598 "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_0.json:59 "Legal Intake \| List Templates" |
 | legal-request.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:340 "USER" · be:entities/ENTITY_TYPE/legal_request_2.json:342 "foreignKeyConstraintEnforced" |
-| legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:430 "followers" · fe:data/intakeRecords.ts:835 "which nothing on screen writes any more." |
+| legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:430 "followers" · fe:data/intakeRecords.ts:847 "which nothing on screen writes any more." |
 | legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | n/a: this book has no delete action for a document yet — the seven document pages are owed under dec.2026-10-30.intake-documents-back-in | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:622 "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "case 'mainDocumentId': set('mainDocumentId', str(value))" |
 | legal-request.l.playbook | n/a: a playbook, stored in `OBJ_lb_playbook`, whose thing page belongs to part-2-playbooks and is not written this run | `playbookId` | one | nothing | id only | n/a: nothing in Intake deletes a playbook | n/a: playbooks are versioned rather than archived in Intake | n/a: playbooks are never merged by Intake | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:605 "playbookId" |
 | legal-request.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId`, written by `LB \| contract.open_from_request` with the new contract's key, which refuses a request whose `contractId` is already set | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_2.json:850 "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_2.json:1312 "properties.contractId" |
@@ -379,7 +379,7 @@ proofs: []
 sources:
   - pm:answers.md:89 "follower is same as stakeholder"
   - pm:answers.md:89 "Add a stakeholder is the Follow control, and the Following view is the requests where you are on the deal team and are not the owner"
-  - fe:data/intakeRecords.ts:842 "property: 'properties.dealTeam.userId'"
+  - fe:data/intakeRecords.ts:854 "property: 'properties.dealTeam.userId'"
   - fe:clavia/intake/RequestPage.tsx:2094 "NO FOLLOW BUTTON (LB-90)."
 ```
 
@@ -409,10 +409,10 @@ an argument nothing here has settled.
 a caller, so Add a stakeholder writes legal-request.f.deal-team, and LB-90 (PR #120) took every Follow
 control out and pointed the Following view at the deal team: the requests where the signed-in person
 is on it and is not the one it is assigned to
-(`fe:data/intakeRecords.ts:842 "property: 'properties.dealTeam.userId'"`). What is left is
+(`fe:data/intakeRecords.ts:854 "property: 'properties.dealTeam.userId'"`). What is left is
 legal-request.f.followers: still stored on every request and still accepted by one case of the
 change-one-field run, but read and written by nothing in the app
-(`fe:data/intakeRecords.ts:835 "which nothing on screen writes any more."`). Taking the
+(`fe:data/intakeRecords.ts:847 "which nothing on screen writes any more."`). Taking the
 column and that case out is the developers' last step;
 `f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable` in `prd-work/findings.md`
 carries it.
