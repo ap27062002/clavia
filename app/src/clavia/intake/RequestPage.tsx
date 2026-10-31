@@ -61,7 +61,6 @@ import {
   STATUS_STYLE,
   channelByKey,
   useAssign,
-  FollowButton,
   StatusButton,
   daysUntil,
   DUE_SOURCE_KNOWN,
@@ -2092,11 +2091,8 @@ export default function RequestPage() {
             </div>
             <div className="rqp-ctl">
               <AssigneeButton r={r} people={people} />
-              {/* Follow (LB-90). Beside the assignee because the two answer neighbouring
-                  questions — who owns this, and who is watching it. Renders nothing at all
-                  for a person with no platform user id to record, rather than a button that
-                  could only ever refuse. */}
-              <FollowButton r={r} people={people} />
+{/* NO FOLLOW BUTTON (LB-90). Following is being a stakeholder, so Add a
+                  stakeholder on the Deal Team tab is the Follow control (pm:answers.md:89). */}
             </div>
             <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
               {TABS.map(([k, label]) => (

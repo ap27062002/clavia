@@ -30,7 +30,7 @@ import {
   requestTypeCode,
   requestTypeLabel,
   movesBack,
-  toggleFollower,
+  followingWhere,
   typeEdit,
   urgentEdit,
   waitingOnEdit,
@@ -282,45 +282,22 @@ describe('the request type bridge', () => {
   })
 })
 
-describe('toggleFollower', () => {
-  // `Legal Intake | Update Field` takes `followers` as the WHOLE list and replaces it, so
-  // this function's output IS what gets stored. Everything below is about not destroying
-  // other people's follows on the way.
-  it('adds an id that is not there', () => {
-    expect(toggleFollower(['106758'], '109625')).toEqual(['106758', '109625'])
+describe('followingWhere', () => {
+  // pm:answers.md:89: the Following view is the requests where you are on the deal team and
+  // are not the owner. `dealTeam[].userId` and `assignee` both hold platform user ids.
+  it('is on the deal team and not the assignee', () => {
+    expect(followingWhere('109625')).toEqual([
+      { property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: ['109625'] } },
+      { property: 'properties.assignee', filter: { operator: 'NOT_EQUAL', value: '109625' } },
+    ])
   })
 
-  it('removes an id that is there', () => {
-    expect(toggleFollower(['106758', '109625'], '106758')).toEqual(['109625'])
-  })
-
-  it('adds to an absent or empty list', () => {
-    expect(toggleFollower(undefined, '106758')).toEqual(['106758'])
-    expect(toggleFollower([], '106758')).toEqual(['106758'])
-  })
-
-  // THE ONE THAT MATTERS. A caller that sent only its own id would unfollow everybody else,
-  // silently, on a successful write.
-  it('keeps every other follower on both an add and a remove', () => {
-    const others = ['111', '222', '333']
-    expect(toggleFollower(others, '444')).toEqual(['111', '222', '333', '444'])
-    expect(toggleFollower([...others, '444'], '444')).toEqual(others)
-  })
-
-  it('unfollowing the only follower leaves an empty list, not undefined', () => {
-    expect(toggleFollower(['106758'], '106758')).toEqual([])
-  })
-
-  // A row that accumulated the same id twice would be a quiet mess: the view's filter is an
-  // `IN`, so it would still match, and the duplicate would only show up as an unfollow that
-  // appears not to work.
-  it('drops duplicates rather than carrying them', () => {
-    expect(toggleFollower(['106758', '106758'], '109625')).toEqual(['106758', '109625'])
-    expect(toggleFollower(['106758', '106758'], '106758')).toEqual([])
-  })
-
-  it('drops blank and whitespace entries the row may already carry', () => {
-    expect(toggleFollower(['', '  ', '106758'], '109625')).toEqual(['106758', '109625'])
+  // A session that names nobody is on no deal team, so the view must narrow to NOTHING,
+  // never widen to everyone — and must not drop the unassigned rows a NOT_EQUAL '' would.
+  it('matches no row for a session that names nobody', () => {
+    expect(followingWhere('')).toEqual([
+      { property: 'properties.dealTeam.userId', filter: { operator: 'IN', value: [''] } },
+    ])
   })
 })
 

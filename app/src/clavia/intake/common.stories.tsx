@@ -1,7 +1,7 @@
 // The request pieces, on their own.
 //
 // WHY ONLY THESE FOUR. Everything in `common.tsx` that WRITES — StatusButton,
-// AssigneeButton, FollowButton — calls `useUpdateRequestField`, which reaches the platform
+// AssigneeButton — calls `useUpdateRequestField`, which reaches the platform
 // SDK through a provider the app mounts in `main.tsx`. Rendering those here would need that
 // provider mocked, and a mocked write is a story about the mock rather than the component.
 // They are left out deliberately rather than forgotten; see the note at the foot of this file.
@@ -85,7 +85,7 @@ export const Picker: StoryObj = {
 }
 
 // NOT STORIED, and each for the same reason: it writes.
-//   StatusButton, AssigneeButton, FollowButton — `useUpdateRequestField` → the SDK's
+//   StatusButton, AssigneeButton — `useUpdateRequestField` → the SDK's
 //   `useExecuteWorkflowNodeMutation`, which needs `AppBuilderProvider`.
 //   useDatePicker — a hook over a hidden input; its behaviour is `showPicker()`, which a
 //   story cannot show standing still.
