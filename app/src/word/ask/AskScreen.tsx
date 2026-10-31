@@ -24,7 +24,8 @@ import { WordCopilotProvider } from './copilotExtras'
 import '@unifyapps/app-builder-sdk/copilot.css'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useWordAskSettings } from '@/data/wordAsk'
+import { ClaviaQuill } from '@/clavia/Quill'
+import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
 import { watchWordSelection } from '@/word/office'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordComposerActions, wordCopilotAddOns } from './copilotSettings'
@@ -94,20 +95,11 @@ export default function AskScreen() {
       chatSource={CHAT_SOURCE}
       size="sm"
       colorScheme="light"
-      placeholder={settings.placeholder}
+      placeholder={WORD_ASK_TEXT.placeholder}
       runtimeContext={runtimeContext}
       allowAttachments
       showFollowUpPrompts
       showMessageActions
-      slots={{
-        agentDetails: (
-          <WordGreeting
-            title={settings.greetingTitle}
-            name={settings.greetingName}
-            subtitle={settings.greetingSubtitle}
-          />
-        ),
-      }}
       {...WORD_COPILOT_SETTINGS}
       addOns={wordCopilotAddOns(selection)}
       composer={{ ...WORD_COPILOT_SETTINGS.composer, actions: wordComposerActions(settings.modelSelectorEnabled, settings.models) }}
@@ -117,26 +109,36 @@ export default function AskScreen() {
       onCaseCreated={({ caseId }) => saveChatId(caseId)}
       className="word-copilot flex h-full min-h-0 flex-col"
     >
-      <AskLayout onChatChange={setHasChat} />
+      <AskLayout hadChat={Boolean(startChatId)} onChatChange={setHasChat} />
     </WordCopilotProvider>
   )
 }
 
-function AskLayout({ onChatChange }: { onChatChange: (hasChat: boolean) => void }) {
-  const chatId = realChatId(useCopilotStatus().chatId)
+function AskLayout({ hadChat, onChatChange }: { hadChat: boolean; onChatChange: (hasChat: boolean) => void }) {
+  const { chatId: rawChatId, isGenerating } = useCopilotStatus()
+  const chatId = realChatId(rawChatId)
   const { newChat } = useCopilotActions()
   const [historyOpen, setHistoryOpen] = useState(false)
+  // Whether the chat has anything in it, for the greeting. Not `chatId` alone: the copilot keeps
+  // reporting "new" after the first message (see onCaseCreated), so a reply starting counts too.
+  const [started, setStarted] = useState(hadChat)
 
   useEffect(() => {
     saveChatId(chatId)
     onChatChange(Boolean(chatId))
+    if (chatId) setStarted(true)
     // picking a chat in the history drawer switches to it; the drawer's job is then done
     setHistoryOpen(false)
   }, [chatId, onChatChange])
 
+  useEffect(() => {
+    if (isGenerating) setStarted(true)
+  }, [isGenerating])
+
   const startNewChat = () => {
     newChat()
     saveChatId(undefined)
+    setStarted(false)
     setHistoryOpen(false)
   }
 
@@ -157,8 +159,9 @@ function AskLayout({ onChatChange }: { onChatChange: (hasChat: boolean) => void 
         </div>
       </header>
 
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
         <CopilotChat />
+        {started ? null : <WordGreeting />}
       </div>
 
       {/* the old page's history drawer (b_3gxVl): the whole pane, from the right */}
@@ -209,28 +212,22 @@ function SoftIconButton({
   )
 }
 
-/** The old page's welcome icon (`b_0OEHD`): shown because its tenant sets no welcome animation. */
-const WELCOME_ICON = 'https://assets.unifyapps.com/images/platform/enterprise-search/eb-icon.svg'
-
 /**
- * The empty chat's welcome, as the old page drew it in the copilot's `agentDetails` slot
- * (blocks b_p7FTg → b_y8n2U / b_0OEHD, b_4PNDN, b_ymOHz): the icon, "Hello <i>name</i>" in the
- * serif display size, and the subtitle under it.
+ * The empty chat's welcome, as the ChargePoint add-in shows it: the Clavia quill, "Ask Clavia"
+ * in the serif, and the subtitle (LB-198).
+ *
+ * DRAWN OVER THE COPILOT, NOT IN ITS `agentDetails` SLOT. The SDK's slot takes only a no-code
+ * block id (`slots.agentDetails.blockId`, in the copilot bundle's empty-state component); a React
+ * element there is ignored and the SDK draws the agent's own avatar, name and description. So
+ * this layer covers the copilot's empty state, stopping above the composer, until the first
+ * message. It takes no clicks, so nothing under it is blocked.
  */
-function WordGreeting({ title, name, subtitle }: { title: string; name: string; subtitle: string }) {
+function WordGreeting() {
   return (
-    <div className="word-greeting">
-      <img src={WELCOME_ICON} alt="" className="word-greeting-icon" />
-      <p className="word-greeting-title">
-        {name ? (
-          <>
-            Hello <i>{name}</i>
-          </>
-        ) : (
-          title
-        )}
-      </p>
-      <p className="word-greeting-subtitle">{subtitle}</p>
+    <div className="word-greeting" aria-live="polite">
+      <ClaviaQuill tone="paper" size={56} className="word-greeting-icon" />
+      <p className="word-greeting-title">{WORD_ASK_TEXT.title}</p>
+      <p className="word-greeting-subtitle">{WORD_ASK_TEXT.subtitle}</p>
     </div>
   )
 }
