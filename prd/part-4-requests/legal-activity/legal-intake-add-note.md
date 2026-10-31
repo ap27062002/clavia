@@ -649,7 +649,7 @@ when: Ana types an at sign, picks Ben from the list the box offers, finishes "ca
 then:
   - Ben's name is kept on the line as a person it names, not only inside the words
   - Ben is told that Ana named him on RQ-1052
-  - today the box offers no list, so Ana types the name herself, the field for it stays empty, and Ben is told nothing
+  - two of the three happen since LB-96: the box offers the people to pick from, and the name Ana picked is kept on the line; nobody is told, because nothing in the app or in any Legal Intake run sends anything yet
   - read back: Ben, opening RQ-1052 next, finds the line naming him on its Activity tab
 proof: none
 ```
