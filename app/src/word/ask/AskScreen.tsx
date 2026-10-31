@@ -15,10 +15,12 @@ import { LoaderCircle } from 'lucide-react'
 import {
   CopilotChat,
   CopilotHistory,
-  CopilotProvider,
   useCopilotActions,
   useCopilotStatus,
 } from '@unifyapps/app-builder-sdk/copilot'
+// NOT `CopilotProvider` itself: this wrapper adds the four props the copilot runtime reads
+// and the published types omit. `copilotExtras.tsx` records the evidence for each.
+import { WordCopilotProvider } from './copilotExtras'
 import '@unifyapps/app-builder-sdk/copilot.css'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -86,7 +88,7 @@ export default function AskScreen() {
   }
 
   return (
-    <CopilotProvider
+    <WordCopilotProvider
       agentId={settings.agentId}
       chatId={startChatId}
       chatSource={CHAT_SOURCE}
@@ -116,7 +118,7 @@ export default function AskScreen() {
       className="word-copilot flex h-full min-h-0 flex-col"
     >
       <AskLayout onChatChange={setHasChat} />
-    </CopilotProvider>
+    </WordCopilotProvider>
   )
 }
 

@@ -4,10 +4,13 @@
 // instead: the selection, the models, the placeholder.
 //
 // Needs the SDK with unify-apps/www#34336 (0.8.0): older SDKs have none of these props.
+// That is true of the RUNTIME only. 0.8.0 does not declare `addOns` or `composer` either, so
+// their types come from `CopilotExtras` below — `copilotExtras.tsx` records why.
 
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
+import type { CopilotExtras } from './copilotExtras'
 
-type Settings = Partial<CopilotProps>
+type Settings = Partial<CopilotProps & CopilotExtras>
 
 /** The old page's avatar: a dotted image when idle, a dotted animation while thinking. */
 const AVATAR = {
