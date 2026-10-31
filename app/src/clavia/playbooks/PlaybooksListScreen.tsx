@@ -25,6 +25,7 @@ import {
   canSee,
   copyPlaybookLink,
   copyPlaybookPageLink,
+  detailsPath,
   sharingOf,
   useAllPlaybooks,
   ENTITY,
@@ -201,11 +202,12 @@ export default function PlaybooksListScreen() {
   // the playbook's own page — where a row of it opens (the enterprise chat copies its preview)
   const copyLink = (row: Row) =>
     void (row.unique_name ? copyPlaybookLink(row.unique_name, toast) : copyPlaybookPageLink(row.playbook_key, toast))
-  // a row opens as the enterprise chat's does: your own in its chat, anyone else's on its page
+  // a row opens as the enterprise chat's does (ArtifactsManager): your own in its chat, and
+  // anyone else's published one on its Details page — the page its link opens
   const openRow = (row: Row) =>
     canEdit(row, me.userId)
       ? navigate(`/playbooks/${row.playbook_key}`, { state: { then: 'edit' } })
-      : navigate(`/playbooks/${row.playbook_key}`)
+      : navigate(row.status === 'live' && row.unique_name ? detailsPath(row.unique_name) : `/playbooks/${row.playbook_key}`)
 
   // An archived playbook's only way back to drafts (the parity pass dropped Archive from this
   // menu, since Delete archives; nothing else offers the way back)

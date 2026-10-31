@@ -27,6 +27,23 @@ describe('userNamesOf', () => {
     expect([...userNamesOf(answer)]).toEqual([['116306', 'hk']])
   })
 
+  it('reads a query answer, which lists the users rather than mapping them (seen live: the people a playbook is shared with)', () => {
+    const answer = {
+      response: {
+        hasMore: false,
+        objects: [
+          { id: '116396', name: 'hk2' },
+          { id: '116065', name: 'Clavia Requester Test', contactDetails: { email: 'clavia.requester@lumen.io' } },
+        ],
+      },
+    }
+    expect([...userNamesOf(answer)]).toEqual([
+      ['116396', 'hk2'],
+      ['116065', 'Clavia Requester Test'],
+    ])
+    expect([...userEmailsOf(answer)]).toEqual([['116065', 'clavia.requester@lumen.io']])
+  })
+
   it('falls back to the username, then the email, of the same user', () => {
     const answer = { response: { objects: { a: { username: 'sam' }, b: { contactDetails: { email: 'b@x.io' } } } } }
     expect(userNamesOf(answer).get('a')).toBe('sam')

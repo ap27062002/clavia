@@ -8,9 +8,12 @@
 // the enterprise chat's Playbooks page does, with the platform's USER lookup.
 //
 // NOT EVERY ID RESOLVES. The lookup answers for the users of this app; a builder account
-// that wrote a row from outside the app (a seed, a test run) comes back under
-// `inaccessibleObjects`, and so does `-1`, which is the platform itself. `userLabel` says
-// "Unknown user" for those rather than printing a number.
+// that wrote a row from outside the app (a seed, a test run) is not among them, and `-1` is
+// the platform itself. `userLabel` says "Unknown user" for those rather than printing a number.
+//
+// The ids are read with a query (`id IN …`), not by key: a by-key read answers only for the
+// signed-in user and puts every other user of the app under `inaccessibleObjects`, so the
+// people a playbook is shared with — and the owner of anyone else's row — came back nameless.
 
 import { useMemo } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -33,12 +36,23 @@ export function userIdsToLookUp(ids: readonly (string | undefined)[]): string[] 
   return [...out].sort()
 }
 
+/** The users in a lookup answer, by id: a by-key answer maps them, a query answer lists them. */
+function lookedUp(answer: unknown): [string, unknown][] {
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  if (!objects || typeof objects !== 'object') return []
+  if (Array.isArray(objects)) {
+    return objects.flatMap((row) => {
+      const id = (row as { id?: unknown } | undefined)?.id
+      return typeof id === 'string' || typeof id === 'number' ? [[String(id), row] as [string, unknown]] : []
+    })
+  }
+  return Object.entries(objects as Record<string, unknown>)
+}
+
 /** `/api/lookup`'s answer, as id → name. Ids it could not read are simply absent. */
 export function userNamesOf(answer: unknown): Map<string, string> {
   const names = new Map<string, string>()
-  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
-  if (!objects || typeof objects !== 'object') return names
-  for (const [id, row] of Object.entries(objects as Record<string, unknown>)) {
+  for (const [id, row] of lookedUp(answer)) {
     const user = row as { name?: unknown; username?: unknown; contactDetails?: { email?: unknown } } | undefined
     const name = [user?.name, user?.username, user?.contactDetails?.email]
       .map((v) => (typeof v === 'string' ? v.trim() : ''))
@@ -57,9 +71,7 @@ export function userLabel(names: ReadonlyMap<string, string>, id: string | undef
 /** `/api/lookup`'s answer, as id → email, for the users that have one. */
 export function userEmailsOf(answer: unknown): Map<string, string> {
   const emails = new Map<string, string>()
-  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
-  if (!objects || typeof objects !== 'object') return emails
-  for (const [id, row] of Object.entries(objects as Record<string, unknown>)) {
+  for (const [id, row] of lookedUp(answer)) {
     const email = (row as { contactDetails?: { email?: unknown } } | undefined)?.contactDetails?.email
     if (typeof email === 'string' && email.trim()) emails.set(id, email.trim())
   }
@@ -71,7 +83,7 @@ async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>;
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: FETCH_CREDENTIALS,
-    body: JSON.stringify({ type: 'ByKeys', lookupType: 'USER', keys: ids }),
+    body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', filter: { field: 'id', op: 'IN', values: ids }, page: { limit: ids.length, offset: 0 } }),
   })
   if (!response.ok) throw new Error('Could not read the names of these users.')
   const answer = await response.json()

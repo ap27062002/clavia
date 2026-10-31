@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   NOTHING_TO_PUBLISH,
+  appBase,
   audienceChanged,
   audienceOf,
   canEdit,
   canSee,
   defaultLinkName,
   detailsPath,
+  detailsUrl,
   isOwner,
   linkCandidate,
   linkStatusOf,
@@ -169,5 +171,18 @@ describe('a clone', () => {
   it('is named "<name> (Cloned)"', () => {
     expect(clonedName('NDA')).toBe('NDA (Cloned)')
     expect(clonedName('  ')).toBe('Untitled playbook (Cloned)')
+  })
+})
+
+describe('the link keeps the path the app is mounted under', () => {
+  it('reads the mount path the build bakes in, as the router does', () => {
+    expect(appBase('/c/6a1b2c/')).toBe('/c/6a1b2c')
+    expect(appBase('/')).toBe('')
+    expect(appBase('./')).toBe('')
+  })
+  it('puts it between the origin and /playbooks/<name>/details', () => {
+    vi.stubGlobal('location', { origin: 'https://clavia.example' })
+    expect(detailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
+    vi.unstubAllGlobals()
   })
 })

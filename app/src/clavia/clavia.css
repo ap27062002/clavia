@@ -5876,6 +5876,9 @@ button.pbp-scope:hover { background: var(--tint); }
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 20px 40px -22px rgba(70,66,58,.4);
 }
+/* the card clips to its rounded corners; while the people list is open it floats over the
+   card's edge instead of being cut off by it (the enterprise chat's list is a popper) */
+.sh-card-pub:has(.pbp-list) { overflow: visible; }
 .pbp-list-empty { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--text-faint); }
 .pbp-opt {
   appearance: none; display: flex; align-items: center; gap: 12px; width: 100%;

@@ -193,14 +193,29 @@ export function publishedWords(audience: Audience, people: number): string {
 /** The path the link opens, inside the app. */
 export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURIComponent(uniqueName)}/details`
 
-/** The whole link, as Copy Link puts it on the clipboard. */
-export const detailsUrl = (uniqueName: string) => `${location.origin}${detailsPath(uniqueName)}`
+/**
+ * Where the app is mounted, in front of every path it routes: '' at its own domain, else
+ * the path the platform hosts it under ('/c/<appId>'). The same value App.tsx gives the
+ * router as its basename. A link that leaves it out lands outside the app.
+ */
+export function appBase(base: string = import.meta.env.BASE_URL): string {
+  return base.startsWith('/') ? base.replace(/\/+$/, '') : ''
+}
+
+/** A path inside the app, as a whole link: the origin, the app's mount path, the path. */
+export const appUrl = (path: string) => `${location.origin}${appBase()}${path}`
+
+/**
+ * The whole link, as Copy Link puts it on the clipboard: the enterprise chat's
+ * buildArtifactUrl — the domain, the tenant's base path, /playbooks/<name>/details.
+ */
+export const detailsUrl = (uniqueName: string) => appUrl(detailsPath(uniqueName))
 
 export const LINK_COPIED = 'Link copied.'
 export const CLIPBOARD_FAILED = 'Could not reach the clipboard.'
 
 /** A playbook's own page, by its key: where a row of it opens before it has a link. */
-export const playbookPageUrl = (playbookKey: string) => `${location.origin}/playbooks/${encodeURIComponent(playbookKey)}`
+export const playbookPageUrl = (playbookKey: string) => appUrl(`/playbooks/${encodeURIComponent(playbookKey)}`)
 
 /** A url on the clipboard, and what happened. */
 async function copyUrl(url: string, say: (words: string) => void): Promise<boolean> {
