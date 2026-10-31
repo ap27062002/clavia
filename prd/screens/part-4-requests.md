@@ -60,6 +60,9 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:31 "{ to: '/request
 | screen.request-page.say-box | the chosen kind's placeholder, for example Write a reply the requester will see… | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.request-page.status-option-cancelled | Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.upload-document | Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request | [answers/legal-document-add.md](../answers/legal-document-add.md) |
+| screen.request-page.upload-our-revision | Upload Our Revision | [answers/legal-document-add.md](../answers/legal-document-add.md) |
+| screen.request-page.upload-their-markup | Upload Their Markup | [answers/legal-document-add.md](../answers/legal-document-add.md) |
 | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.thread-rename.commit | Conversation name (the aria-label); the name is in it, selected, when it opens | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
@@ -83,17 +86,18 @@ and the one rail entry for that route is fe:clavia/Shell.tsx:31 "{ to: '/request
 
 ## Controls
 
-Ninety-eight rows, in three groups:
-**89 the code has today**, **4 controls of the superseded layer**, and **5 targets with no code yet**.
+One hundred rows, in three groups:
+**89 the code has today**, **6 controls the code no longer has**, and **5 targets with no code yet**.
 A target row names the control that hosts it, and rests on the walkthrough of 2026-10-28 under
 dec.2026-10-28.prototype-is-the-target, never on code.
 
-A superseded row is a control the code no longer has. Three were taken out by LB-72 and one, Reopen, by
-LB-100, which took it out because the PM decided it should not be there. Its id and its row both stay,
+A superseded row is a control the code no longer has. Three were taken out by LB-72, one, Reopen, by
+LB-100, and two, Follow on the row menu and on the request page, by LB-90 (PR #120); LB-100 and LB-90 took
+theirs out because the PM decided they should not be there. Its id and its row both stay,
 so that a reader who meets it in an old screenshot, or on the action page that still names it, is told
 here that it is gone rather than left to guess; the change note on Intake's move to the `legal_*`
 objects is where the PM's choice of 2026-10-29 to keep both layers on the record is written down. Of
-the 98, 23 name an action.
+the 100, 26 name an action.
 
 **Four rows left the groups they were in on 2026-10-30, because the code caught up.** Delete, on the
 row menu and on the request menu, and the Cancelled status option moved from target to code; Check
@@ -101,8 +105,10 @@ again and Run the Routing Rules Again were read as gone and are not — the cont
 the live `Legal Intake` runs, and it is the automations their action cells name that are retired. Every
 row below says which of the two it is in its own words.
 
-Of the 89 the code has, **18 reach an automation today**: status 3, notes 4, assignment 2, deal team 2,
-delete 2, create 1, re-route 1, check 1, document add 1, follow 1. Every one of the eighteen reaches an
+Of the 89 the code has, **19 reach an automation today**: status 3, notes 4, assignment 2, deal team 2,
+delete 2, create 1, re-route 1, check 1, document add 3. Follow reached one until LB-90 took both Follow
+controls out; Upload Their Markup and Upload Our Revision were added to this index with LB-192's
+document page, legal-document.add. Every one of the nineteen reaches an
 automation of the agent team's `Legal Intake` or `Legal Document` set, and not one of them reaches any of
 the five retired `LB \| intake.*`
 (fe:data/automationTypes.ts:34 "LB-72 replaced them with"). Every other row navigates, opens something,
@@ -111,14 +117,15 @@ or only changes what is on screen.
 **The action column has been re-pointed, and it moved in three different ways.** The column names the
 book's action, never the automation, which is why the three are not the same move:
 
-* **Eighteen cells now name a `legal_*` action.** The two status menus, Mark as Completed on both the
-  row menu and the request menu, Cancelled, Reopen, Follow on both screens, the two assignee pickers
+* **Twenty-one cells now name a `legal_*` action.** The two status menus, Mark as Completed on both the
+  row menu and the request menu, Cancelled, Reopen, the two Follow rows LB-90 took out, the two assignee pickers
   and the Deal Team's Remove all name legal-activity.legal-intake-update-field; the two composer
   controls and Send Answer name legal-activity.legal-intake-add-note, and the request menu's Message
   names that one and Update Field both, because a message holding a question also parks the request on
   the person who asked; Add a stakeholder and the same
   Remove name legal-activity.legal-intake-change-deal-team; the two Deletes name legal-request.delete;
-  and the form's Submit names legal-intake-settings.legal-intake-create-request.
+  the form's Submit names legal-intake-settings.legal-intake-create-request; and the three upload
+  controls of the Documents tab name legal-document.add.
 * **One cell names a part-1-chat action.** The chat preview's Submit sends words into the conversation,
   and the turn that follows is what reaches an automation, so the cell names chat-thread.ask and the
   behaviour is written in that part, not here.
@@ -137,10 +144,10 @@ book's action, never the automation, which is why the three are not the same mov
 so ten cells here name it and no two of them do the same thing. Every row that names it says which
 field it sets, and that sentence, not the action id, is what tells two of them apart.
 
-Of those twenty fields, **an Intake control can reach exactly four**: `status`, `assignee`,
-`followers` and `waitingOn`. The wrapper the screens call declares eleven (fe:data/intakeActions.ts:266 "export type LegalField ="),
-and seven of the eleven have no control on any screen — `followers` stopped being one of them when
-LB-90 put the Follow button on the request page, and `waitingOn` stopped being one when LB-177 put
+Of those twenty fields, **an Intake control can reach exactly three**: `status`, `assignee` and
+`waitingOn`. The wrapper the screens call declares eleven (fe:data/intakeActions.ts:266 "export type LegalField ="),
+and eight of the eleven have no control on any screen — `followers` was reachable while a Follow button
+wrote it and is not since LB-90 (PR #120) took both Follow controls out, and `waitingOn` stopped being one when LB-177 put
 screen.request-page.more-message on the request menu; `removed` is reachable from nothing, because Delete
 is a run of its own now and nothing in the app sets that flag; and `title`, `stage`, `urgent`, `due`,
 `paper` and `type` are reachable from no Intake screen at all. So the arrival of one
@@ -167,7 +174,7 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.intake-list.view-open | Open | the view menu | no action: sets the server view filter to open | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:68 "k: 'open', label: 'Open'" |
 | screen.intake-list.view-unassigned | Unassigned | the view menu | no action: sets the server view filter to unassigned | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:69 "k: 'unassigned', label: 'Unassigned'" |
 | screen.intake-list.view-mine | Assigned to Me | the view menu | no action: sets the server view filter to mine | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:70 "k: 'mine', label: 'Assigned to Me'" |
-| screen.intake-list.view-following | Following | the view menu | no action: sets the server view filter to following, which narrows on the request's own list of followers, written by screen.request-page.follow since LB-90 and read through the same one accessor, so the view and the button cannot disagree | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:71 "k: 'following', label: 'Following'" · fe:data/intakeRecords.ts:1675 "property: 'properties.followers'" |
+| screen.intake-list.view-following | Following | the view menu | no action: sets the server view filter to following, which since LB-90 narrows on the deal team: the requests where the signed-in person is on the deal team and is not the one it is assigned to, as legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both says. The request's own list of followers is no longer read. Adding somebody as a stakeholder is what puts a request in their view | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:73 "k: 'following', label: 'Following'" · fe:data/intakeRecords.ts:828 "property: 'properties.dealTeam.userId'" · fe:data/intakeRecords.ts:829 "property: 'properties.assignee', filter: { operator: 'NOT_EQUAL' as const, value: myId }" |
 | screen.intake-list.view-all | All | the view menu | no action: sets the server view filter to all | actor.lawyer, actor.legal-admin | fe:clavia/intake/IntakeListScreen.tsx:72 "k: 'all', label: 'All'" |
 | screen.intake-list.filter-type | Type | **gone from the code, and gone on purpose.** The PM's list of filters is Status, Assigned to, Submitted by, Source and Due, with no Type, and the Type column went with it, so the list now draws the columns the PM named and the reference draws. The row stays as the record of a control that was | no action: nothing to press | actor.lawyer, actor.legal-admin | pm:request-2026-10-28.md:26 "A table of every request: number, title, status, owner, who asked, created date, due date, and the channel it came from" |
 | screen.intake-list.filter-status | Status, or Status: In progress once ticked | the filter bar above the table, first | no action: opens the Status filter menu: New, In progress, Waiting, Done and Cancelled, each with its status mark and its count | actor.lawyer, actor.legal-admin | pm:request-2026-10-28.md:31 "Status: New, In progress, Waiting, Completed." · fe:clavia/intake/IntakeListScreen.tsx:82 "{ key: 'statuses', label: 'Status' }" |
@@ -188,7 +195,7 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.intake-list.status-option | New, In progress, Waiting, Done or Cancelled | the status menu, which the list and the request page share. All five options are drawn on every request, whatever it is on now, the current one ticked | legal-activity.legal-intake-update-field | actor.lawyer, actor.legal-admin | fe:clavia/intake/common.tsx:591 "name: labelOf(REQUEST_STATUS_LABEL, k)" |
 | screen.intake-list.assignee-button | the assignee's name, or Unassigned | the owner cell of every row | no action: opens the assignee menu, which lists the legal side and offers Unassign under them, and whose options are screen.intake-list.assignee-option | actor.lawyer, actor.legal-admin | fe:clavia/intake/common.tsx:758 ">Unassigned</span>}" |
 | screen.intake-list.assignee-reroute | Run the routing rules again | **gone from the code: a control of the superseded layer**, kept under the rule set out above the tables. LB-72 took the re-route item out of the assignee menu, which now holds the legal person list instead, and that list is screen.intake-list.assignee-option. No screen reaches `intake.route_request` any more | obj-lb-request.lb-intake-route-request | actor.lawyer, actor.legal-admin | fe:data/automationTypes.ts:33 "The five retired intake automations" |
-| screen.intake-list.row-follow | Follow, or Unfollow on a request you follow | the row menu, second, with the eye glyph. **Built**: it was a target under dec.2026-10-28.prototype-is-the-target; it is the request page's own toggle (screen.request-page.follow), so the row and the page write the same followers list. It is not offered to someone with no id to record | legal-activity.legal-intake-update-field | actor.lawyer, actor.legal-admin | pm:request-2026-10-28.md:38 "Follow (get updates on it), Mark as Completed, and Delete" · fe:clavia/intake/IntakeListScreen.tsx:461 "label: follow.following(r) ? 'Unfollow' : 'Follow'" |
+| screen.intake-list.row-follow | Follow, or Unfollow on a request you follow | **gone from the code, and gone on purpose.** It was the row menu's second item, the request page's own toggle written to the request's followers list. The PM ruled on 2026-10-30 that following is being a stakeholder and that no Follow control is to be built, and LB-90 (PR #120) took the item off the menu, and the code says so where the item used to sit. Adding a stakeholder on the request page's Deal Team tab is the Follow control now. There is nothing to press and nothing is called; the action id stays in this row because the row is now the record of an item that was | legal-activity.legal-intake-update-field | actor.lawyer, actor.legal-admin | pm:answers.md:89 "no Follow control is to be built" · fe:clavia/intake/IntakeListScreen.tsx:482 "NO FOLLOW (LB-90). Following is being a stakeholder, so Add a stakeholder on the" |
 | screen.intake-list.row-delete | Delete Request | the last item of screen.intake-list.row-more, the row kebab, separated from the rest and drawn as a danger item so it is not a click away from Open. **This has code now and is no longer a target**: ae288f3 built it on 2026-10-30, and it is offered only to a lawyer or a legal admin. It never deletes on its own — picking it opens the same confirming dialog the request page uses, and the dialog's action is what calls `Legal Intake \| Delete Request`. What stands here is a permanent delete, not the `removed` flag: the PM answered on 2026-10-29 that the decision stands and the code was the one in the wrong, and nothing in the app sets that flag on a request any more | legal-request.delete | actor.lawyer, actor.legal-admin | pm:request-2026-10-28.md:38 "Follow (get updates on it), Mark as Completed, and Delete" |
 | screen.intake-list.assignee-option | one app user's name | the assignee menu, titled Assign an attorney, with a search box: one item per user of the app (dec.2026-10-31.intake-people-are-platform-users), the signed-in person first and marked You, the owner of the routing rule that matched it marked Suggested while nobody has it, the one who has it already marked, and a Remove assignee item under them which is this same control choosing nobody (obj-lb-request.assign.r.unassign-is-the-same-control). **This has code now and is no longer a target**: LB-72 put the person picker in and LB-126 gave it the search, the You mark and the suggestion, so the row no longer rests on dec.2026-10-28.prototype-is-the-target. A routing rule still names a member, so its suggestion is that member's platform user, and a member with none suggests nobody | legal-activity.legal-intake-update-field | actor.lawyer, actor.legal-admin | fe:clavia/intake/common.tsx:774 "const picker = people.users.map((u) => ({ id: u.id, name: u.name }))" · fe:clavia/intake/common.tsx:785 "Assign to…" |
 | screen.intake-list.view-needs-my-approval | Needs My Approval | target, no code yet: a sixth item inside screen.intake-list.view-picker, under dec.2026-10-28.prototype-is-the-target. The record already carries the approval fields the view would read | no action: sets the server view filter, as the five views that exist do | actor.lawyer, actor.legal-admin | pm:request-2026-10-28.md:29 "Open, Unassigned, Assigned to Me, Following, Needs My Approval, and All" |
@@ -228,7 +235,7 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.request-page.more-share | Share | the request menu, after Open Requester View | no action: writes the page address to the clipboard and toasts Link copied. Anyone in legal can open it. It grants nobody anything: the page is already open to everyone in legal | actor.lawyer, actor.legal-admin | pm:request-2026-10-28.md:91 "Share, Copy Link, and Delete Request" · fe:clavia/intake/RequestPage.tsx:2402 "label: 'Share', icon: 'share'" |
 | screen.request-page.more-copy-link | Copy Link | the request menu | no action: writes the page address to the clipboard and toasts Link copied | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2403 "label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard" |
 | screen.request-page.assignee-button | the assignee's name, or Unassigned | the header, under the title | no action: opens the assignee menu, whose options are screen.request-page.assignee-option. The list and the request page share one `AssigneeButton` | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:1375 "<AssigneeButton r={r} people={people} />" |
-| screen.request-page.follow | Follow, and Unfollow once it is on | the header, beside screen.request-page.assignee-button, which is deliberate: the two answer neighbouring questions, who owns this and who is watching it. Pressing it adds the signed-in person to the request's list of followers, or takes them off it, and the ONLY thing that list drives is the Following view on Intake — nothing is sent to a follower, because the app has no notifications of any kind. It said **Following** once it was on, which stated what was true and not what pressing it would do; it now says **Unfollow**, with the state carried by `aria-pressed` and a title saying what following is for. **It is not rendered at all** for somebody whose session names no platform user, because there would be nothing to write and nothing the Following view could match — a button that could only refuse is worse than none | legal-activity.legal-intake-update-field | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/intake/RequestPage.tsx:2086 "<FollowButton r={r} people={people} />" · fe:clavia/intake/common.tsx:312 "{on ? 'Unfollow' : 'Follow'}" · fe:clavia/intake/common.tsx:293 "if (!canFollow) return null" |
+| screen.request-page.follow | Follow, and Unfollow once it is on | **gone from the code, and gone on purpose.** It sat in the header beside screen.request-page.assignee-button and added the signed-in person to the request's list of followers, or took them off it. The PM ruled on 2026-10-30 that following is being a stakeholder and that no Follow control is to be built, and LB-90 (PR #120) took the button out; the code says so where it used to sit. Adding a stakeholder on the Deal Team tab is the Follow control now, and the Following view reads the deal team. There is nothing to press and nothing is called; the action id stays in this row because the row is now the record of a control that was | legal-activity.legal-intake-update-field | actor.lawyer, actor.legal-admin, actor.requester | pm:answers.md:89 "Add a stakeholder is the Follow control" · fe:clavia/intake/RequestPage.tsx:2094 "NO FOLLOW BUTTON (LB-90). Following is being a stakeholder, so Add a" |
 | screen.request-page.tab-overview | Overview | the tab strip on the left pane | no action: switches the left-hand tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:134 "'summary', 'Overview'" |
 | screen.request-page.tab-documents | Documents | the tab strip on the left pane | no action: switches the left-hand tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:135 "'docs', 'Documents'" |
 | screen.request-page.tab-details | Details | the tab strip on the left pane | no action: switches the left-hand tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:136 "'details', 'Details'" |
@@ -239,7 +246,9 @@ is a start with no control, so this index holds no row for it; the action page c
 | screen.request-page.docs-view-all | View all | the recent-documents block of the Overview tab | no action: switches to the Documents tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:1895 "View all" |
 | screen.request-page.activity-view-all | View all | the recent-activity block of the Overview tab | no action: switches to the Activity tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:1895 "View all" |
 | screen.request-page.details-documents-link | the count, for example 2 documents | the Details tab | no action: switches to the Documents tab | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:1570 "cell('Documents', docs.length ? plural(docs.length, 'document') : null, () => setTab('docs'))" |
-| screen.request-page.upload-document | Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request | the bottom of the Documents tab | no action: **this is no longer the stub this page once called it.** LB-72 made it upload the file and add it to the request through the agent team's `Legal Document \| Add`, and the file-storage toast is gone. The book has no action page for that automation yet — the open change note on the move to the `legal_*` objects adds one — so there is no action id to name here | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:830 "Upload a document" · fe:clavia/intake/RequestPage.tsx:1186 "const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })" |
+| screen.request-page.upload-document | Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request | the bottom of the Documents tab | legal-document.add | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:1963 "addingDoc ? 'Adding…' : 'Upload a document'" · fe:clavia/intake/RequestPage.tsx:1213 "const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })" |
+| screen.request-page.upload-their-markup | Upload Their Markup | a document's ⋯ menu on the Documents tab | legal-document.add | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2369 "label: 'Upload Their Markup'," |
+| screen.request-page.upload-our-revision | Upload Our Revision | a document's ⋯ menu on the Documents tab | legal-document.add | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:2377 "label: 'Upload Our Revision'," |
 | screen.request-page.doc-row | the document's short title | each row of the Documents tab and of the recent-documents block | no action: shows that document in the right-hand pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:428 "data-doc={d.id}" |
 | screen.request-page.doc-version-badge | v<n> | inside a document row | no action: opens the version list of that document, the same list as screen.request-page.version-menu-item, and shows the document in the pane | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:447 "aria-label={`Versions of ${d.title}`}" |
 | screen.request-page.say-reply | Reply to <the requester's first name> | the switch above the composer, under the Activity tab | no action: picks what the composer will post | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx:1765 "['reply', `Reply to ${eventCtx.first}`]" |
