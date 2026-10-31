@@ -9,6 +9,7 @@ import { NavIcon, type NavIconName } from '@/clavia/icons'
 import { Face } from '@/clavia/shared/Face'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import { useMemberIndex, useSignedInUser } from '@/data'
+import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
@@ -97,6 +98,9 @@ export default function Shell() {
   const artifactW = useArtifactStore((s) => s.width)
   const me = useSignedInUser()
   const index = useMemberIndex()
+  // this one mount is what keeps the prototype stores in step: the plain modules behind them
+  // (requestDraft, intakeStore) cannot hold a hook, and read whatever this publishes.
+  useSignedInName()
   // `index.current` is the member row resolved from the session; `me.name` is what the
   // platform itself calls them. Neither is guaranteed, so the fallback is honest rather
   // than a guess at a person.
