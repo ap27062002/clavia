@@ -18,18 +18,18 @@ of them render, the nav rail that wraps every screen, and the canvas beside the 
 **How a control is named here.** Two conventions, and a reader should know which is in force on each
 row. **Where `prd-work/repoint/inventory.json` already names a control, this page keeps the
 inventory's id, letter for letter**, so the row is never orphaned from the reader that found it. That
-covers four: screen.user-turn.copy, screen.bot-turn.copy, screen.bot-turn.more and
-screen.playbook-artifact.restore-this-version. Everything else takes the id the plan of 2026-10-29
+covers three: screen.user-turn.copy, screen.bot-turn.copy and screen.bot-turn.more. A fourth,
+screen.playbook-artifact.restore-this-version, went on 2026-10-31 with the control it named. Everything else takes the id the plan of 2026-10-29
 minted. The two conventions meet on the canvas and do not clash: it draws three
 screens, and they split by what a control does rather than by which file it sits in — the canvas
 **frame** is screen.canvas, which is this part's, while the playbook editor inside it is
 screen.playbook-artifact and the publish bubble is screen.publish-pop, both of which are
 part-2-playbooks'. Since 2026-10-31 the frame is `ArtifactPanel.tsx` and each kind's header is drawn
 by its own viewer, `viewers/PlaybookArtifact.tsx` and `viewers/RequestDraftArtifact.tsx`, so the
-frame's controls sit in all three files. The one editor control this page carries is the inventory's own
-screen.playbook-artifact.restore-this-version, and it is here only because it writes a canvas field.
+frame's controls sit in all three files. This page carries no editor control: the one it did,
+Restore this version, is gone from the code since the playbook parity pass of 2026-10-31.
 
-**`other part:` rows.** Seven controls start an action of this part from a screen that belongs to a
+**`other part:` rows.** Six controls start an action of this part from a screen that belongs to a
 part nobody has written. Their rows are here, each with its own quote, marked `other part: <folder>`
 in the where cell. They are here rather than nowhere because an action's `started_from` has to name a
 control that exists, and a part with no screens page can define none. The id does not migrate when
@@ -51,14 +51,13 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
-| screen.canvas.back-to-latest | Back to latest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.canvas.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
-| screen.canvas.edit-with-chat | Edit with Chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.canvas.edit-with-chat | Edit with chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.canvas.escape | Escape | [answers/canvas-close.md](../answers/canvas-close.md) or [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
 | screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
 | screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | [answers/canvas-set-width.md](../answers/canvas-set-width.md) |
 | screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
-| screen.canvas.version-pick | one version, by its number | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.intake-list.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
@@ -68,7 +67,6 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.intake-list.row-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.row-reopen | Reopen | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.status-option | New, Drafting, Negotiation, Waiting, Out for signature, Signed or Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
-| screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
@@ -118,17 +116,18 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 
 ## Controls
 
-Eighty-one rows: 74 this part's own, and 7 `other part:` rows. **Twenty-four reach an action**, and
-all twenty-four reach an action of this part — the master chat calls no automation at all, so not one
+Seventy-nine rows: 73 this part's own, and 6 `other part:` rows. **Twenty-two reach an action**, and
+all twenty-two reach an action of this part — the master chat calls no automation at all, so not one
 row here names one. The other 57 say `no action:` and give the reason: they navigate, open a menu,
 change only what is on screen, show a message and change nothing, or cannot be picked.
 
-The plan of 2026-10-29 put the figure at 65. It was 79, and since 2026-10-31 it is 81, because the
-rail now lists the person's pinned and recent conversations with the agent. The sixteen are not
+The plan of 2026-10-29 put the figure at 65. It was 79, and on 2026-10-31 it became 81, because the
+rail now lists the person's pinned and recent conversations with the agent, and then 79 again the same
+day, because the playbook parity pass took Back to latest and Restore this version off the canvas. The sixteen are not
 padding: the plan's own §5.2 omits four real starts (§ Four starts the plan did not have), its
 composer list of "24" names 25, and this page adds the ask box itself, the Escape that cancels a
-rename and the rail's two new kinds of row. The number that matters is not 65 or 81 but that no row
-here is a control the code does not have. **Twelve of the 81 do nothing**: eight are stubs that say
+rename and the rail's two new kinds of row. The number that matters is not 65 or 79 but that no row
+here is a control the code does not have. **Twelve of the 79 do nothing**: eight are stubs that say
 what they wait for (screen.thread-screen.more-view-files only while nothing is carded), three are
 drawn off with a reason in a conversation of the chat store, and one, screen.rail.history-see-all,
 has no handler of any kind. Those twelve are written as what they are, under
@@ -296,27 +295,26 @@ opens Intake rather than asking anything
 
 ### The canvas
 
-Ten rows, and they are the frame only. `ArtifactPanel.tsx` is now the frame alone, and most of
-`viewers/PlaybookArtifact.tsx` is the live playbook editor: publish, archive, delete, rename, the
+Nine rows, and they are the frame only. `ArtifactPanel.tsx` is now the frame alone, and most of
+`viewers/PlaybookArtifact.tsx` is the live playbook editor: publish, clone, delete, rename, the
 title menu and new clause are part-2-playbooks' and have no row here. A control earns a row on this page when what it writes is a
 field of the canvas itself.
 
-Two of the ten are drawn from two places each and are one control, not two: Close is the request
-viewer's at fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:25 "onClick={close}>" and the playbook header's at fe:clavia/artifact/viewers/PlaybookArtifact.tsx:464 "onClick={doClose}>",
+Two of the nine are drawn from two places each and are one control, not two: Close is the request
+viewer's at fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:25 "onClick={close}>" and the playbook header's at fe:clavia/artifact/viewers/PlaybookArtifact.tsx:445 "onClick={doClose}>",
 and full screen is the request viewer's at fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}" and the
-playbook header's at fe:clavia/artifact/viewers/PlaybookArtifact.tsx:460 "onClick={toggleFull}>".
+playbook header's at fe:clavia/artifact/viewers/PlaybookArtifact.tsx:441 "onClick={toggleFull}>".
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.canvas.close | Close (the aria-label and the title) | the canvas header, on both kinds | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:25 "onClick={close}>" |
 | screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | the canvas header, on both kinds, and not drawn at all on a playbook opened from a list | canvas.set-expanded | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/RequestDraftArtifact.tsx:22 "onClick={() => setExpanded(!expanded)}" |
-| screen.canvas.back | Back to Playbooks (the aria-label and the title) | top left of a playbook canvas, and only one opened from a list | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:367 "onClick={doClose}>" |
-| screen.canvas.edit-with-chat | Edit with Chat | a playbook canvas's header, and only while it is full screen from a list | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:400 "onClick={editWithChat}>" |
-| screen.canvas.version-history | Version history (the aria-label), with v<n> on its face | a playbook canvas's header | no action: opens the version menu, whose items are screen.canvas.version-pick | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:425 "setPop({ kind: 'ver', anchor: e.currentTarget })" |
-| screen.canvas.version-pick | one version, by its number | the version menu | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:514 "onPick={(i) => setVersion(i" |
-| screen.canvas.back-to-latest | Back to latest | the banner across a playbook canvas while an older version is shown | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:495 "Back to latest" |
+| screen.canvas.back | Back to Playbooks (the aria-label and the title) | top left of a playbook canvas, and only one opened from a list | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:357 "onClick={doClose}>" |
+| screen.canvas.edit-with-chat | Edit with chat | a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all | chat-thread.playbook-thread, canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:391 "{full && owner && !renaming && (" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:392 "onClick={editWithChat}>" |
+| screen.canvas.version-history | Switch version (the aria-label), with v<n> on its face | a playbook canvas's header: beside a conversation, and on the full page for anyone but the owner, who reaches the same list from the name menu's Versions there. Drawn only once there are two versions, and never on the link page | no action: opens the version menu, whose items are screen.canvas.version-pick | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:350 "const switcher = versions.length >= 2 && !open.published && (!full \|\| !owner)" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:414 "setPop({ kind: 'ver', anchor: e.currentTarget })" |
+| screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | the version menu under screen.canvas.version-history, and the owner's name menu's Versions on the full page; newest first, with the one on screen marked | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:217 "setVersion(owner && i === last ? null : i)" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx:133 "Latest</span> : at?.time}" |
 | screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | the split line between the conversation and the canvas | canvas.set-width | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:44 "tabIndex={0} onPointerDown={drag} />" |
-| screen.canvas.escape | Escape | `event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything | canvas.close or canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:250 "if (expanded && !open.fromList) setExpanded(false)" |
+| screen.canvas.escape | Escape | `event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md:66 "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything | canvas.close or canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:271 "if (expanded && !open.fromList) setExpanded(false)" |
 | screen.canvas.route-change | no words: nobody presses it | `event: auto`. It runs when the page the canvas was opened for is left | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/ArtifactPanel.tsx:19 "if (o && pathname !== o.route) close()" |
 
 screen.canvas.escape carries an `or` and not a `,`, and the difference is worth one sentence
@@ -329,13 +327,12 @@ is a branch.
 
 ### Controls on other parts' screens
 
-Seven rows. Each starts an action of this part from a screen whose part is not written, so there is
+Six rows. Each starts an action of this part from a screen whose part is not written, so there is
 no other page that could carry it. The where cell names the folder the row moves to when that part
 is written.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.playbook-artifact.restore-this-version | Restore this version, and Restoring… while it runs | other part: part-2-playbooks. The banner across a playbook canvas while an older version is shown, beside screen.canvas.back-to-latest. **The inventory's own id**, kept letter for letter. It does two things, and only one of them is this part's: it puts the older version back through the playbook automation the inventory names, which is part-2 and not written, and it clears the canvas's version so the panel reads the latest again. Only the second half is named in the action cell | canvas.set-version | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx:497 "disabled={working} onClick={() => void onRestore()}>" |
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | other part: part-2-playbooks. `event: auto`. Opening /playbooks/:id — by a link, a reload or the list — puts that playbook in the canvas, full screen and marked as from a list | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.link-guesser | fe:clavia/screens/PlaybooksScreen.tsx:21 "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)" |
 | screen.project-page.open-playbook | the item's own name | other part: part-8-projects. One item of a project's list, when that item is a playbook | canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx:95 "openArtifact(playbookArtifact(it.ref), { route:" |
 | screen.project-page.chat | the chat's own title | other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions | chat-thread.seed | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx:91 "if (it.type === 'chat') return openChat(" |
@@ -349,10 +346,11 @@ conversation with it (chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-ty
 ### Four starts the plan did not have
 
 Recorded because the plan of 2026-10-29 is the one id list two other owners worked from, and its
-§5.2 "Canvas frame | 6" is short. All four are verified, and all four have rows above:
-screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook,
-screen.canvas.escape and screen.canvas.back-to-latest. `prd-work/notes/canvas-writer.md` §3.2 found
-the same four independently and its action pages name them, so no action page needed changing.
+§5.2 "Canvas frame | 6" is short. All four were verified. Three still have rows above:
+screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook and
+screen.canvas.escape. The fourth, screen.canvas.back-to-latest, went from the code on 2026-10-31
+with the banner it sat in, so its row went too. `prd-work/notes/canvas-writer.md` §3.2 found
+the same four independently.
 
 ### Conventions this page leans on
 

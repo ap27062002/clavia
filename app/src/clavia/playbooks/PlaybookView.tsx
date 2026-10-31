@@ -13,16 +13,7 @@ import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 
 /* ── marks and glyphs, from the reference ── */
 /* PBV_ADD_CLAUSE and PBV_ADD_SECTION (playbook-view.js) */
@@ -1238,28 +1229,19 @@ export default function PlaybookView({
           app,
         )}
 
-      <AlertDialog open={!!confirmSec} onOpenChange={(o) => !o && setConfirmSec(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{confirmSec}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmN === 1 ? 'This section and the clause in it will be deleted.' : `This section and the ${confirmN} clauses in it will be deleted.`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (confirmSec) deleteSection(confirmSec)
-                setConfirmSec(null)
-              }}
-            >
-              Delete section
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {confirmSec && (
+        <ClaviaConfirm
+          title="Delete Section"
+          lead={
+            confirmN === 1
+              ? `This will delete “${confirmSec}” and the clause in it.`
+              : `This will delete “${confirmSec}” and the ${confirmN} clauses in it.`
+          }
+          action="Delete"
+          onConfirm={() => deleteSection(confirmSec)}
+          onClose={() => setConfirmSec(null)}
+        />
+      )}
     </div>
   )
 }

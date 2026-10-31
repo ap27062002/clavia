@@ -30,3 +30,4 @@ slice: gaps
 | write-prd | K24, Way 3 | todo.23 |
 | write-prd | action-page-writer, screens template | todo.24 |
 | write-prd | K21, K22 | todo.25 |
+| write-prd | Way 3 step 2 | todo.26 |

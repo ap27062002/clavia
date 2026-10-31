@@ -228,7 +228,7 @@ export const PB_SAVED =
  * saying either beats the silence that was LB-169.
  */
 export const PB_CLOSED =
-  'The playbook is not open beside this chat yet, so there is nothing for me to change. Give it a moment, or open it from Playbooks and press Edit with Chat.'
+  'The playbook is not open beside this chat yet, so there is nothing for me to change. Give it a moment, or open it from Playbooks and press Edit with chat.'
 
 /** What it says when the save was refused: the text is on screen, not in the records. */
 export const pbSaveFailed = (failure: string) =>

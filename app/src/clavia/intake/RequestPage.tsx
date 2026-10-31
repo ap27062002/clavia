@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { DocVersion, IntakeDocument } from '@/clavia/data/intake'
 import { pbWhen } from '@/clavia/data/playbookStore'
@@ -2491,32 +2492,21 @@ export default function RequestPage() {
         />
       )}
 
-      <AlertDialog open={confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(false)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {r.request_key}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It stops showing on Intake, with its whole thread — including the messages and
-              replies {submitter ?? 'the person who asked'} can read — and every document on
-              it. It is not gone: Undo in the message, or ask an administrator to put it back.
-              {docs.length > 0 && ` ${plural(docs.length, 'document')} will stop showing.`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep this request</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleting || deleteGate.busy}
-              onClick={() => {
-                const target = { id: r.id, key: r.request_key }
-                setConfirmDelete(false)
-                void runDelete(target)
-              }}
-            >
-              Delete it
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {confirmDelete && (
+        <ClaviaConfirm
+          title="Delete Request"
+          lead={
+            `${r.request_key} stops showing on Intake, with its whole thread — including the messages and ` +
+            `replies ${submitter ?? 'the person who asked'} can read — and every document on it. It is not ` +
+            `gone: Undo in the message, or ask an administrator to put it back.` +
+            (docs.length > 0 ? ` ${plural(docs.length, 'document')} will stop showing.` : '')
+          }
+          action="Delete"
+          disabled={deleting || deleteGate.busy}
+          onConfirm={() => void runDelete({ id: r.id, key: r.request_key })}
+          onClose={() => setConfirmDelete(false)}
+        />
+      )}
 
       {/* THE MESSAGE COMPOSER (LB-177). The house dialog, the one this page already uses for
           the delete and `StatusButton` for a backwards move — not a third dialog style.

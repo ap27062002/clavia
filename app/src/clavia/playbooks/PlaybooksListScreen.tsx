@@ -7,8 +7,10 @@
 // of people they are not on. That is the app's rule, not the platform's (see
 // `@/data/playbookAccess`).
 //
-// Only the owner gets the menu that changes a playbook. Anyone else gets View, Copy Link
-// and Clone; Edit with Chat says why it cannot.
+// The row menu is the enterprise chat's (ArtifactRowMenu), by role: the owner gets Edit
+// with chat, Copy link, Clone, then Delete below a rule; anyone else Copy link and Clone.
+// A row opens as there: your own playbook in its chat, with the playbook beside it, and
+// someone else's on its own page, read-only. Each row says whether it is Shared or Private.
 //
 // Clone and Delete are automations, not row edits. Delete waits out an
 // Undo first (deleteWithUndo.ts): the row slides out at once, and the archive
@@ -19,25 +21,25 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import {
-  OWNER_ONLY_CHAT,
   canEdit,
   canSee,
   copyPlaybookLink,
-  failureMessage,
+  copyPlaybookPageLink,
+  sharingOf,
   useAllPlaybooks,
+  ENTITY,
+  failureMessage,
   useArchivePlaybook,
   usePlaybookClauseCounts,
   useRefresh,
   useSignedInUser,
   useUserNames,
   userLabel,
-  ENTITY,
   type PlaybookRow,
   type PlaybookStatus,
 } from '@/data'
 import PopMenu from '@/clavia/chat/PopMenu'
 import { useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
-import PublishPlaybookFromList from '@/clavia/playbooks/PublishPlaybookFromList'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
@@ -71,8 +73,6 @@ export default function PlaybooksListScreen() {
   const [status, setStatus] = useState<PlaybookStatus | 'any'>('any')
   const [statusAt, setStatusAt] = useState<HTMLElement | null>(null)
   const [newAt, setNewAt] = useState<HTMLElement | null>(null)
-  const [publishKey, setPublishKey] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const me = useSignedInUser()
   const { clone } = useClonePlaybook()
 
@@ -115,6 +115,9 @@ export default function PlaybooksListScreen() {
         render: (p) => (
           <>
             <NameCell name={p.name || 'Untitled playbook'} />
+            <span className="pb-access" data-access={sharingOf(p).toLowerCase()}>
+              {sharingOf(p)}
+            </span>
             <i hidden data-pb-key={p.playbook_key} />
           </>
         ),
@@ -194,7 +197,32 @@ export default function PlaybooksListScreen() {
       name: row.name,
       fromVersion: canEdit(row, me.userId) ? undefined : (row.published_version ?? undefined),
     })
-  const copyLink = (row: Row) => row.unique_name && void copyPlaybookLink(row.unique_name, toast)
+  // Copy link is always offered, as there: a published playbook's link page, and before that
+  // the playbook's own page — where a row of it opens (the enterprise chat copies its preview)
+  const copyLink = (row: Row) =>
+    void (row.unique_name ? copyPlaybookLink(row.unique_name, toast) : copyPlaybookPageLink(row.playbook_key, toast))
+  // a row opens as the enterprise chat's does: your own in its chat, anyone else's on its page
+  const openRow = (row: Row) =>
+    canEdit(row, me.userId)
+      ? navigate(`/playbooks/${row.playbook_key}`, { state: { then: 'edit' } })
+      : navigate(`/playbooks/${row.playbook_key}`)
+
+  // An archived playbook's only way back to drafts (the parity pass dropped Archive from this
+  // menu, since Delete archives; nothing else offers the way back)
+  const [restoring, setRestoring] = useState(false)
+  const restoreToDrafts = async (row: Row) => {
+    if (restoring) return
+    setRestoring(true)
+    try {
+      await archive({ playbookKey: row.playbook_key, action: 'unarchive' })
+      refresh(ENTITY.playbook)
+      toast('Back in drafts.')
+    } catch (failure) {
+      toast(failureMessage(failure, 'This playbook could not be changed.'))
+    } finally {
+      setRestoring(false)
+    }
+  }
 
   const confirmDelete = useConfirmDeletePlaybook()
   const onDelete = (row: Row) =>
@@ -205,20 +233,6 @@ export default function PlaybooksListScreen() {
       refresh,
       row: playbookRow(row.playbook_key),
     })
-
-  const onArchive = async (row: Row, action: 'archive' | 'unarchive') => {
-    if (busy) return
-    setBusy(true)
-    try {
-      await archive({ playbookKey: row.playbook_key, action })
-      refresh(ENTITY.playbook)
-      toast(action === 'archive' ? 'Archived. Reviews no longer use it.' : 'Back in drafts.')
-    } catch (failure) {
-      toast(failureMessage(failure, 'This playbook could not be changed.'))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   const statusLine = error ? (
     <p className="pb-empty mx-alt">
@@ -289,7 +303,7 @@ export default function PlaybooksListScreen() {
       searchPlaceholder="Search playbooks"
       searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}
       defaultSort={{ key: 'updated', dir: -1 }}
-      rowHref={(p) => `/playbooks/${p.playbook_key}`}
+      onOpen={openRow}
       emptyLabel={emptyLabel}
       emptyIcon="book"
       emptyTitle={emptyTitle}
@@ -299,32 +313,21 @@ export default function PlaybooksListScreen() {
           ? undefined
           : { label: 'New Playbook', onClick: () => setNewAt(document.querySelector<HTMLElement>('.pb-head .pb-new')) }
       }
-      // The reference's menu (playbooks.js pbMenu), split by owner as the enterprise chat
-      // splits it. The owner: View, Edit with Chat, Rename, Publish, Copy Link once there is
-      // a link, Clone, Archive, then Delete below a rule. Anyone else: View, Edit with Chat
-      // (which says why it cannot), Copy Link and Clone. Edit with Chat and Rename open the
-      // playbook and ask its panel to do what its own header does (see `PlaybookArtifact`).
+      // The enterprise chat's row menu (ArtifactRowMenu), by role. The owner: Edit with chat,
+      // Copy link, Clone, then Delete below a rule. Anyone else: Copy link and Clone — Edit
+      // with chat is not there for them at all. Edit with chat opens the playbook and asks its
+      // panel to do what its own header button does (see `PlaybookArtifact`).
       rowMenu={(row) => {
-        const view = { label: 'View', icon: 'look' as const, onSelect: (r: Row) => navigate(`/playbooks/${r.playbook_key}`) }
-        const link = row.unique_name ? [{ label: 'Copy Link', icon: 'share' as const, onSelect: (r: Row) => void copyLink(r) }] : []
+        const link = { label: 'Copy link', icon: 'share' as const, onSelect: (r: Row) => copyLink(r) }
         const cloneItem = { label: 'Clone', icon: 'copy' as const, onSelect: (r: Row) => onClone(r) }
-        if (!canEdit(row, me.userId))
-          return [
-            view,
-            { label: 'Edit with Chat', icon: 'rename', onSelect: () => void toast(OWNER_ONLY_CHAT) },
-            ...link,
-            cloneItem,
-          ]
+        if (!canEdit(row, me.userId)) return [link, cloneItem]
         return [
-          view,
-          { label: 'Edit with Chat', icon: 'rename', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`, { state: { then: 'edit' } }) },
-          { label: 'Rename', icon: 'retitle', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`, { state: { then: 'rename' } }) },
-          ...(row.status === 'archived' ? [] : [{ label: 'Publish', icon: 'open' as const, onSelect: (r: Row) => setPublishKey(r.playbook_key) }]),
-          ...link,
+          { label: 'Edit with chat', icon: 'rename', onSelect: (r) => navigate(`/playbooks/${r.playbook_key}`, { state: { then: 'edit' } }) },
+          link,
           cloneItem,
           ...(row.status === 'archived'
-            ? [{ label: 'Restore to drafts', icon: 'retry' as const, onSelect: (r: Row) => void onArchive(r, 'unarchive') }]
-            : [{ label: 'Archive', icon: 'archive' as const, onSelect: (r: Row) => void onArchive(r, 'archive') }]),
+            ? [{ label: 'Restore to drafts', icon: 'retry' as const, onSelect: (r: Row) => void restoreToDrafts(r) }]
+            : []),
           { label: 'Delete', icon: 'trash', onSelect: (r) => confirmDelete.ask(r.name, () => onDelete(r)), danger: true, separator: true },
         ]
       }}
@@ -338,7 +341,6 @@ export default function PlaybooksListScreen() {
           items={STATUSES.map((x) => ({ label: x.label, tick: x.key === status, run: () => setStatus(x.key) }))}
         />
       )}
-      {publishKey && <PublishPlaybookFromList playbookKey={publishKey} onClose={() => setPublishKey(null)} />}
     </ListPage>
   )
 }

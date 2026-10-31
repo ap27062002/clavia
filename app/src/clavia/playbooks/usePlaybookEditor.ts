@@ -79,6 +79,8 @@ export interface PlaybookEditor {
   newClause: (section: string) => Clause
   /** Write anything outstanding now. */
   flush: () => Promise<void>
+  /** Write anything outstanding now, and say what went wrong: null when it saved. */
+  saveNow: () => Promise<string | null>
   /** Re-read everything — after an automation has changed the records. */
   reload: () => void
 }
@@ -133,6 +135,8 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const inflightRef = useRef(0)
   const runningRef = useRef(false)
   const againRef = useRef(false)
+  // the save that is running, for a flush that arrives during it to wait on
+  const runRef = useRef<Promise<void> | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const keyRef = useRef<string | undefined>(undefined)
   const seededRef = useRef('')
@@ -255,36 +259,44 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
       clearTimeout(timerRef.current)
       timerRef.current = null
     }
-    if (!dirtyRef.current) return
+    // a save already running takes any new change on its next pass (againRef); waiting for that
+    // run, not returning at once, is what lets a caller read the outcome (saveNow, the chat turn)
+    // — even with nothing new to write, since the running save is not on the records yet
     if (runningRef.current) {
-      againRef.current = true
-      return
+      if (dirtyRef.current) againRef.current = true
+      return runRef.current ?? undefined
     }
+    if (!dirtyRef.current) return
     runningRef.current = true
     inflightRef.current += 1
     setSaving(true)
-    try {
-      do {
-        againRef.current = false
-        dirtyRef.current = false
-        await persistOnce()
-      } while (againRef.current)
-      noteSaveError(null)
-      // what moved under the draft while it was dirty now shows, merged with what was saved
-      if (movedRef.current && !dirtyRef.current) {
-        movedRef.current = false
-        seededRef.current = ''
-        refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+    const run = (async () => {
+      try {
+        do {
+          againRef.current = false
+          dirtyRef.current = false
+          await persistOnce()
+        } while (againRef.current)
+        noteSaveError(null)
+        // what moved under the draft while it was dirty now shows, merged with what was saved
+        if (movedRef.current && !dirtyRef.current) {
+          movedRef.current = false
+          seededRef.current = ''
+          refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+        }
+      } catch (failure) {
+        // the draft stays dirty, so the next edit tries again
+        dirtyRef.current = true
+        noteSaveError(failureMessage(failure, 'This change could not be saved.'))
+      } finally {
+        runningRef.current = false
+        runRef.current = null
+        inflightRef.current -= 1
+        setSaving(false)
       }
-    } catch (failure) {
-      // the draft stays dirty, so the next edit tries again
-      dirtyRef.current = true
-      noteSaveError(failureMessage(failure, 'This change could not be saved.'))
-    } finally {
-      runningRef.current = false
-      inflightRef.current -= 1
-      setSaving(false)
-    }
+    })()
+    runRef.current = run
+    return run
   }, [persistOnce, noteSaveError, refresh])
 
   const flushRef = useRef(flush)
@@ -353,6 +365,10 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   }, [playbookKey, change, newClause])
 
   const clearSaveError = useCallback(() => noteSaveError(null), [noteSaveError])
+  const saveNow = useCallback(async () => {
+    await flushRef.current()
+    return saveErrorRef.current
+  }, [])
 
   return {
     // never hand back a draft of a DIFFERENT playbook: between switching keys
@@ -368,6 +384,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     change,
     newClause,
     flush,
+    saveNow,
     reload,
   }
 }
