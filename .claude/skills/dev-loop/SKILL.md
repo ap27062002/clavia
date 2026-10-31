@@ -332,7 +332,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Decides alone:** the exact wording of a two-way-door text fix (no stored data, no send, no
   door word) — this is a two-way door, an agent may pick it, as long as it matches the book rule's
   intent and does not regress an unrelated case (see the short-path example above).
-- **Must ask:** any one-way door found mid-build goes to `book-error`, never decided here.
+- **Must ask:** any one-way door found mid-build goes to `book-error`, never decided here. So does any
+  rule the book and the decisions do not name: a new cap, quota, threshold, approval step, timeout,
+  default value or filter. Never add one because it seems safe.
 - **Stops on:** a build brief whose task names no proof; release aimed at a live/shared tenant
   (hard refusal, `ua-safety`'s production-tenant check); a UnifyApps Headless tool refusing (privacy
   check, folder not bound, no tenant) — stage stops, ticket -> Dev Blocked, never worked around.
@@ -385,7 +387,15 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   against the book rule for correctness and scope: a row that checks only `status: ok`, or misses a
   touched rule, is a blocking finding. So is a diff that removes a line a gap row's `keep_near` names
   (in `batch.json`), and a builder report that does not answer each edge-case line, hazards included.
-  A report whose test data set a stored field directly, instead of calling its writer, is blocking too. Runs the frontend's own test and lint commands when `<frontend>/` changed
+  A report whose test data set a stored field directly, instead of calling its writer, is blocking too.
+  The reviewer also writes `<slice-dir>/rules-in-code.md`: one row `| code | what it does | source |` for each
+  rule the diff makes the app follow. A rule is anything the app now refuses, limits, waits for, fills in or
+  hides: a cap, a quota, a threshold, an approval step, a timeout, a default value, a filter, a check that
+  blocks. `source` is the book id or the decision id that asks for it. A diff with no rule writes
+  `None: <why>`. Then run `python3 <plugin>/skills/dev-loop/scripts/check_rule_sources.py --rules <slice-dir>/rules-in-code.md`.
+  A rule with no source is blocking: no person asked for it. It goes back to `build` to be taken out, or to
+  `book-error` when it may be right, so a person decides it. A limit that only an agent's decision backs
+  is blocking too. A thing or action id is not a source, because it names no rule. Runs the frontend's own test and lint commands when `<frontend>/` changed
   (read from `<frontend>/package.json`, never guessed); checks CI (`gh pr checks`). Then, before
   ready or merge, save the PR thread (`gh pr view <n> --comments > <work>/pr-thread.txt`, not
   committed) and run
@@ -408,9 +418,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   full list. A row the PR did not fix stays `confirmed` and gets its own new Atlas ticket (same
   Book id, linked to the old one, named in the PR body), so the old ticket can still reach Done
   with all of its own rows closed (CLAUDE.md: Done means the gap rows are closed).
-- **Writes:** a PR review comment; `write-back`'s book changes; Atlas comment + status.
-- **Judged by:** zero blocking findings from the fresh reviewer; `check_review.py` exit 0; CI
-  green on the current head.
+- **Writes:** a PR review comment; `rules-in-code.md`; `write-back`'s book changes; Atlas comment + status.
+- **Judged by:** zero blocking findings from the fresh reviewer; `check_review.py` and
+  `check_rule_sources.py` exit 0; CI green on the current head.
 - **Must ask:** a blocking finding routes back to `build`, never silently fixed by the reviewer.
 - **After merge** (a person merges): a backend ticket moves to **In QA**; a UI-only ticket to
   **Done**, since its browser check already ran in Dev Testing.
@@ -624,7 +634,7 @@ version another ticket in the same batch still needs to diff against).
 
 One fresh agent (did not write any of the batch's code) reviews the whole diff at once, against
 every ticket's own book rule in turn — not one review per ticket. It checks the diff removes no line a
-gap row's `keep_near` names. The same scope check applies
+gap row's `keep_near` names, and writes each ticket's `rules-in-code.md` for `check_rule_sources.py`. The same scope check applies
 per ticket (`check_scope.py` against each ticket's own `today.md`), so a batch cannot let one
 ticket's change spill into a file only another ticket named.
 

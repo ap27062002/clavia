@@ -259,6 +259,8 @@ FAULTS = [
      (DIALOG, "answers: [q.project-archive-dialog]", "answers: []")),
     ("a decision with no slice key", "D4", edit,
      (RACE, "slice: slice.project-archive-reminders\nquestion:", "question:")),
+    ("a decision that does not say who decided it", "D4", edit,
+     (DIALOG, "decided_by: make-decisions agent\n", "")),
     ("chg.md does not name a decision", "D17", edit,
      (f"{SLICE}/chg.md", "dec.2026-10-18.archive-dialog-count, ", "")),
     ("questions.md names another slice", "D18", edit,
@@ -324,6 +326,13 @@ FAULTS = [
      (REVIEW, "| no, it stops only sends the book says must not go |", "| yes, a race can still send one more email |")),
     ("a two-way decision that calls the outside webhook on archive", "D8", edit,
      (DIALOG, STEP7, "Archive calls the project webhook once per reminder. Two-way door.")),
+    # a new limit stops people doing what they could do before: a person decides it, never the agent alone
+    ("a two-way decision that caps a project at 50 tasks", "D8", edit,
+     (DIALOG, STEP7, "A project now holds at most 50 tasks. Two-way door.")),
+    ("a two-way decision that makes a big archive wait for a manager's approval", "D8", edit,
+     (DIALOG, STEP7, "Archiving more than 100 tasks needs a manager approval first. Two-way door.")),
+    ("a two-way decision that lets each member archive 3 projects per day", "D8", edit,
+     (DIALOG, STEP7, "Each member may archive 3 projects per day. Two-way door.")),
     # #903: the maker revised a decision after the last review round, so nobody judged what ships
     ("a decision page edited after the review judged it", "D16", edit,
      (DIALOG, "the user cannot undo\n", "the user cannot undo, and the count is shown in bold\n")),

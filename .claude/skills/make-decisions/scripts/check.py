@@ -121,7 +121,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
         if not ans or not all(Q_ID.match(x) for x in ans):
             d4.append(f"{d['name']}: answers must name the q. id(s) it settles, got '{b.get('answers', '')}'")
     add("D4", True, "every decision page has the book's decision shape and the keys slice, answers, cases, reference, "
-        "reference_option, door_tests", d4)
+        "reference_option, door_tests, decided_by", d4)
 
     # D5: the ten steps, each written
     d5 = []
