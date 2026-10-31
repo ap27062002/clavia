@@ -36,7 +36,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from parse import parse  # noqa: E402
+from parse import parse, live_actions  # noqa: E402
 
 GROUPS = [("1 action", lambda n: n == 1), ("2 actions", lambda n: n == 2), ("3 or more (deep)", lambda n: n >= 3)]
 WINDOWS = [None, 25, 8]   # None: anywhere in the journey
@@ -78,7 +78,7 @@ def count(journeys, bugs, order, window=None):
 
 def feeds(B):
     """{action: [actions it feeds]}: X feeds R when X starts R, or R reads X's thing."""
-    acts = {a: x for a, x in B["actions"].items() if x.get("status") != "removed"}
+    acts = live_actions(B)
     out = {a: [] for a in acts}
     for r, x in acts.items():
         for a, y in acts.items():

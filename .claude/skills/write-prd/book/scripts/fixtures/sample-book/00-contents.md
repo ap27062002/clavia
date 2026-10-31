@@ -44,7 +44,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Archive a project](part-1-work/project/archive.md) | project.archive | action | draft | 2 | 1 | 1 |
 | [Create a project](part-1-work/project/create.md) | project.create | action | draft | 1 | 0 | 0 |
 | [Task](part-1-work/task/00-about.md) | task | thing | draft | 0 | 0 | 0 |
-| [Mark a task done](part-1-work/task/complete.md) | task.complete | action | draft | 1 | 0 | 0 |
+| [Mark a task done](part-1-work/task/complete.md) | task.complete | action | draft | 1 | 0 | 1 |
 | [Add a task](part-1-work/task/create.md) | task.create | action | draft | 2 | 0 | 0 |
 | [Send a task reminder](part-1-work/task/remind.md) | task.remind | action | draft | 2 | 1 | 1 |
 

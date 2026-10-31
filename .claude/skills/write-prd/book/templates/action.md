@@ -29,9 +29,11 @@ old_ids: []
      Every entry must be a thing the book defines (J6). journeys.py uses it to find the readers journeys must test.
      undoes (optional): the action this one takes back, e.g. label.restore has "undoes: label.delete".
      Leave the key out when it undoes nothing. It must name an action page (J5).
-     status: draft, agreed, or removed. A removed page needs no start (K13 skips it). Give its rules
+     status: draft, agreed, or removed. A removed page needs no start (K13 and INV1 skip it). Give its rules
      status: removed, or move them to the page that holds them now.
      old_ids: ids this page or its rows had before a rename. Never an id that is still defined (check K45).
+     Write the id that replaced it after an arrow: [<old id> -> <live id>]. The live id must be defined,
+     and no gap row in the work folder may still cite the old id (check K74).
      Rows elsewhere that still name an old id pass; report R15 lists them for renaming.
      not_started_from (optional): an inventory start the code does not really make, one indented line each:
        not_started_from:
@@ -71,7 +73,10 @@ sources:
 ```
 
 ## 3. Examples
-<!-- EXAMPLE below. A rule used by a part-way row needs an example whose states name that state (check K20). -->
+<!-- EXAMPLE below. A rule used by a part-way row needs an example whose states name that state (check K20).
+     A rule of a write (not a refusal) ends one example on a then line "read back: <the next place that shows
+     the result>": the list after the person leaves the page, the reopened record, the next run (check K76).
+     An ordering rule's example has one row from every source the screen draws at that level. -->
 
 ```example
 id: project.archive.x.reminder-cancelled
@@ -84,6 +89,7 @@ when: a member archives P1 today
 then:
   - the reminder of T1 is cancelled
   - Ana, who owns T1, gets no email tomorrow
+  - read back: the reminder job's run tomorrow finds no reminder due for T1
 proof: none
 ```
 
@@ -101,10 +107,13 @@ proof: none
 | project.archive~task.s.reminder-due | task.s.reminder-due | clear | the reminder is cancelled; no email goes | project.archive.r.stop-reminders | today | see project.archive.r.stop-reminders |
 
 ## 6. Other cases
-<!-- Five cases, always: same-time, copy, outside, who-may, time. A 6th, part-done, is also
-     required when writes_fields names fields on more than one thing (this one, plus at least one
-     other): what state a half-finished run leaves, and what version the record it already wrote
-     now stands at (check K26). When started_from names a screen control, also: changed-while-open
+<!-- Five cases, always: same-time, copy, outside, who-may, time. same-time may not be n/a when
+     outside is answered: a second call at once can send twice. Two more, part-done (a later step
+     is refused) and call-fails (a later step throws or never answers), are required when
+     writes_fields names fields on more than one thing (this one, plus at least one other): what
+     state a half-finished run leaves, and what version the record it already wrote now stands at.
+     A read (verb: read) also answers scope: which caller scope it reads in, and which value when
+     the scope field holds many (check K26). When started_from names a screen control, also: changed-while-open
      if another action writes fields of this thing (what the open screen shows after that write,
      with and without unsaved edits), and input-while-busy if the outside case is not n/a (what
      the screen does with new input while the call still runs). Each names a rule, an example, a question, or "n/a: <reason>". Add

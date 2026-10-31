@@ -30,7 +30,7 @@ A member chooses Delete on a label in the label settings. The label goes, and ev
 #### label.delete.r.untag · Deleting a label takes it off every task
 **When** a label is deleted, **the system shall** remove it from the tags of every task that has it, then delete the label.
 - Status: today.
-- Example label.delete.x.untag: Given tasks T1 and T2 carry the label Urgent. When a member deletes Urgent. Then T1 and T2 have no Urgent tag; the label list no longer shows Urgent.
+- Example label.delete.x.untag: Given tasks T1 and T2 carry the label Urgent. When a member deletes Urgent. Then T1 and T2 have no Urgent tag; read back: the task board, opened again, shows T1 and T2 with no Urgent tag, and the label list no longer shows Urgent.
 
 ## 3. What happens to linked things
 

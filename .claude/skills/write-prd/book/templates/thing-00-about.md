@@ -31,6 +31,8 @@ old_ids: []
 <!-- EXAMPLE ROWS below. type: text, number, bool, date, choice, id, json, list. personal: yes or no.
      An id or json field names its link rows in "holds ids of"; any other type says "n/a: <reason>".
      required: yes, no, or `when <mode field id> = <value>` when a mode field picks this field to hold the content.
+     A mode field lists every value in its type cell, `choice: <a>, <b>, <c>`, and marks a value that picks
+     no field `<c> (none)`. Every value names its field, says (none), or has an open question (check K73).
      A nested part the store may leave out is `no`. scan-gaps checks every reader handles every shape. -->
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
@@ -38,7 +40,9 @@ old_ids: []
 | task.f.labels | tags | `tags` | json | no | no | task.l.labels | the labels on the task, as a list of label ids | app:server/tasks.py:10 "label_id" |
 
 ## 3. States
-<!-- EXAMPLE ROW below. -->
+<!-- Each state of one thing has its own label in "state" (check K70). When "enters by" names the state
+     an action enters from, write it as "<action>, from <state label>" or name the state id. A lock rule
+     (cases: [locked]) must not refuse that action in that state (check K69). EXAMPLE ROW below. -->
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
 | task.s.done | Done | the work is finished | `done = true` | task.complete | n/a: a done task is never opened again | yes | app:server/tasks.py:20 "True" |

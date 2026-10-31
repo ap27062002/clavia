@@ -143,7 +143,8 @@ def retired_id_map(book):
     only as a flat membership set, never a mapping back to a live id -- this is the mapping
     #795 needs and that script does not build).
 
-    When a page holds several rules, "the live id" named here is the page's own action id,
+    An entry written `<old> -> <live>` names its live id, and that id is used. Otherwise,
+    when a page holds several rules, "the live id" named here is the page's own action id,
     not necessarily the one rule that replaced the cited rule -- a person still has to open
     the page and find it. Reporting the page is the mechanically checkable part; which rule
     on it is the exact replacement is a judgement call this function does not make."""
@@ -162,10 +163,10 @@ def retired_id_map(book):
                 continue
             live_id = live_m.group(1)
             for group in OLD_IDS_RE.findall(text):
-                for old in group.split(","):
-                    old = old.strip().strip("`")
+                for item in group.split(","):
+                    old, _, live = (p.strip().strip("`") for p in item.partition("->"))
                     if old:
-                        out[old] = live_id
+                        out[old] = live or live_id
     return out
 
 

@@ -31,12 +31,12 @@ Its open tasks stay where they are, and their waiting reminders stop.
 #### project.archive.r.tasks-stay · Open tasks stay in an archived project
 **When** a project is archived, **the system shall** leave each of its tasks in place, with its project unchanged.
 - Status: today.
-- Example project.archive.x.tasks-stay: Given project P1 holds open tasks T1 and T2. When a member archives P1. Then T1 and T2 still belong to P1; the board shows P1 as archived.
+- Example project.archive.x.tasks-stay: Given project P1 holds open tasks T1 and T2. When a member archives P1. Then T1 and T2 still belong to P1; read back: the project list, after the member leaves P1, shows P1 as archived, and its board still lists T1 and T2.
 
 #### project.archive.r.stop-reminders · Archiving cancels waiting reminders
 **When** a project is archived, **the system shall** cancel the reminder of every task in it that still waits for one, so no reminder email goes out.
 - Status: decided; open: q.archive-while-sending.
-- Example project.archive.x.reminder-cancelled: Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow.
+- Example project.archive.x.reminder-cancelled: Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow; read back: the reminder job's run tomorrow finds no reminder due for T1.
 
 ## 3. What happens to linked things
 
@@ -74,7 +74,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **changed-while-open**: n/a, the project list reloads the row after any write, and the row has no edits to lose.
 - **copy**: n/a, projects cannot be copied.
 - **input-while-busy**: n/a, Archive turns off until the call ends.
-- **outside**: [project.archive.x.reminder-cancelled](../part-1-work/project/archive.md). Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow.
+- **outside**: [project.archive.x.reminder-cancelled](../part-1-work/project/archive.md). Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow; read back: the reminder job's run tomorrow finds no reminder due for T1.
 - **same-time**: [q.archive-while-sending](../part-1-work/project/archive.md). Open question: If the reminder job is sending for a task at the moment its project is archived, may that one email still go?
 - **time**: n/a, the archive takes effect at once.
 - **who-may**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).

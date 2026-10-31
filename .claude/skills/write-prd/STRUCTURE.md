@@ -73,8 +73,9 @@ prd/
 | Ripple row | `<action>~<link>` | `label.delete~checklist-item.l.label` |
 | Part-way row | `<action>~<state>` | `task.add-step~task-member.s.mid` |
 | Question, decision, proof, slice, change | `q.`, `dec.<date>.`, `proof.`, `slice.`, `chg.<date>.` | `q.task-add-step-past-the-end` |
+| Screen, its control, its case | `screen.<screen>`, `screen.<screen>.<control>`, `screen.<screen>.k.<case>` | `screen.task-board.k.figures` |
 | Conventions page, its rule, its example | `conv.<area>`, `conv.<area>.r.<slug>`, `conv.<area>.x.<slug>` | `conv.screens.r.deleted-link-name` |
-Renames keep `old_ids:`. A removed row stays with `status: removed`.
+Renames keep `old_ids:`, each as `<old id> -> <live id>` when one id replaced it. A removed row stays with `status: removed`.
 
 ## Written exactly once
 | Fact | Its one home |

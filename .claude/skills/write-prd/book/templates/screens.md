@@ -8,6 +8,14 @@ status: draft
      The action cell is one action id, or "no action: <reason>" (check K14). Behaviour is never written here.
      A control that calls one of 2 actions, by state or by row kind, says "<a> or <b>" (task.pause or task.resume).
      A control that runs 2 actions one after the other says "<a>, <b>".
+     Screen cases: what each screen works out for itself from what it reads, one row per screen and case.
+     Each names a rule, an example, a question, or "n/a: <reason>" (check K72). The rule lives on the page
+     of the thing it reads. Always: figures (every number or total it shows: which rows it counts, which it
+     leaves out, its cap, and what it shows when a value or its default is missing), before-first-answer
+     (what shows before the first read answers: the same layout, or a named placeholder), loads-in-pieces
+     (the order the pieces come in, and what it shows before the last one). When loads-in-pieces is not
+     n/a, also direct-link (what is open and loaded when a link opens one item) and filter-cleared (what
+     comes back when a filter is cleared).
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Screens index
@@ -26,3 +34,11 @@ Every screen control, with the one action it calls. Find the words you see in th
 |---|---|---|---|---|---|
 | screen.task-board.add-task | Add task | top of the board | task.create | actor.member | app:web/TaskBoard.tsx:5 "Add task" |
 | screen.task-board.export | Export | bottom of the board | no action: the button is always off | actor.member | app:web/TaskBoard.tsx:11 "Button disabled" |
+
+## Screen cases
+<!-- EXAMPLE ROWS below. -->
+| id | case | rule, example or reason |
+|---|---|---|
+| screen.task-board.k.figures | figures | task.r.open-count |
+| screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
+| screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |

@@ -44,10 +44,11 @@ import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
-from parse import (parse, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
-                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, EARS, SRC)
+from parse import (parse, live_actions, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
+                   ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES,
+                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, WHEN_MODE, EARS, SRC)
 
-INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has"),
+INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
               ("INV3", "every inventory json id path has a link row on its holder's thing page"),
               ("INV4", "every inventory thing has a folder or a not-written row")]
@@ -153,18 +154,40 @@ SCOPE_STOP = {"the", "and", "or", "a", "an", "of", "for", "in", "on", "to", "its
 
 
 def specs_dir_for(root):
-    """`<work>/pm`, the folder incoming specifications go in. When `root` is the book named in the
-    app's product-book.json, `<work>` is its folders.work. Otherwise it is `<book>-work`."""
+    """`<work>/pm`, the folder incoming specifications go in."""
+    return os.path.join(work_dir_for(root), "pm")
+
+
+def work_dir_for(root):
+    """The book's work folder. When `root` is the book named in the app's product-book.json, it is
+    its folders.work. Otherwise it is `<book>-work`."""
     root = os.path.abspath(root).rstrip(os.sep)
     try:
         sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
         import settings
         s = settings.load(root)
         if s.path and os.path.realpath(str(s.folder("book"))) == os.path.realpath(root) and s.folder("work"):
-            return os.path.join(str(s.folder("work")), "pm")
+            return str(s.folder("work"))
     except Exception:
         pass
-    return os.path.join(os.path.dirname(root), os.path.basename(root) + "-work", "pm")
+    return os.path.join(os.path.dirname(root), os.path.basename(root) + "-work")
+
+
+def gap_rows(work):
+    """[(file relative to <work>/gaps, row)] for every row of scan-gaps' gap list and its done/ files."""
+    gaps = os.path.join(work, "gaps")
+    paths = [os.path.join(gaps, "gaps.json")]
+    if os.path.isdir(os.path.join(gaps, "done")):
+        paths += sorted(os.path.join(gaps, "done", n) for n in os.listdir(os.path.join(gaps, "done")) if n.endswith(".json"))
+    out = []
+    for p in paths:
+        if not os.path.exists(p):
+            continue
+        with open(p) as f:
+            got = json.load(f)
+        rows = got.get("rows", []) if isinstance(got, dict) else got
+        out += [(os.path.relpath(p, gaps), r) for r in rows if isinstance(r, dict)]
+    return out
 
 
 def read_specs(specs):
@@ -291,6 +314,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     kinds, controls, actors, reach = B["kinds"], B["controls"], B["actors"], B["reach"]
     history, keeps, verb_rows = B["history"], B["keeps"], B["verb_rows"]
     partway_states, decisions, notes = B["partway_states"], B["decisions"], B["notes"]
+    live = live_actions(B)
     moved = []
 
     # ---- ids and shape
@@ -328,6 +352,20 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "in the book, or the inventory gives it",
         lambda: [f"{a} started_from {s} is defined nowhere" for a, x in sorted(actions.items())
                  for s in x["started_from"] if "." in s and shape(s) and s not in defs and s not in inv_refs])
+    def k74():
+        bad = [f"{o} -> {live} in old_ids on {sorted(B['old_ids'][o])[0]}: {live} is defined on no page"
+               for o, live in sorted(B["live_id_of"].items()) if live not in defs]
+        for where, r in gap_rows(work_dir_for(root)):
+            o = r.get("book_id")
+            if o in B["old_ids"] and o not in defs:
+                page = sorted(B["old_ids"][o])[0]
+                live = B["live_id_of"].get(o)
+                use = f"use {live}" if live else f"name its live id there as '{o} -> <live id>'"
+                bad.append(f"gaps/{where}: {r.get('id')} cites {o}, an old id on {page}; {use}")
+        return bad
+    add("K74", "an old_ids entry '<old> -> <live>' names a live id, and no gap row in the work folder "
+               "cites an old id", k74)
+
     add("K45", "no id in an old_ids list is still defined",
         lambda: [f"{o} is in old_ids on {sorted(rels)[0]}, and is still defined on {sorted(defs[o])[0]}"
                  for o, rels in sorted(B["old_ids"].items()) if o in defs])
@@ -434,7 +472,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         # a removed rule stays for its history; a live row may not point at it
         gone = {k for k, d in rules.items() if d.get("status") == "removed"}
         for k, r in list(ripple.items()) + list(partway.items()):
-            if r.get("rule", "").strip() in gone and actions.get(k.split("~")[0], {}).get("status") != "removed":
+            if r.get("rule", "").strip() in gone and k.split("~")[0] in live:
                 bad.append(f"{k} names {r['rule'].strip()}, which is removed")
         return bad
     add("K08", "every today row has a source; statuses are from the list; no live row names a removed rule", k08)
@@ -486,6 +524,31 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 bad.append(f"{fid} personal must be yes or no")
         return bad
     add("K07", "every field has a type and a personal flag; id and json fields name their link", k07)
+
+    def k73():
+        bad, picked = [], defaultdict(set)
+        for fid, r in sorted(fields.items()):
+            m = WHEN_MODE.match(r["required"])
+            if not m:
+                continue
+            mode, value = m.group(1), m.group(2)
+            picked[mode].add(value)
+            if mode in B["choices"] and value not in B["choices"][mode]["values"]:
+                bad.append(f"{fid} required names {mode} = {value}, which {mode} does not list")
+        for mode, got in sorted(picked.items()):
+            if mode not in fields:
+                continue
+            m_ = B["choices"].get(mode)
+            if not m_:
+                bad.append(f"{mode} picks another field's shape: list its values in its type cell, as 'choice: a, b, c'")
+                continue
+            asked = any(mode in md.as_list(q.get("blocks")) and q.get("status") == "open" for q in questions.values())
+            bad += [f"{mode} = {v}: no field says its shape (write 'when {mode} = {v}' on the field that holds it, "
+                    f"mark the value '{v} (none)', or ask a question)"
+                    for v in m_["values"] if v not in got and v not in m_["picks_none"] and not asked]
+        return bad
+    add("K73", "a choice field that picks another field's shape lists its values, and every value says "
+               "which field holds the content, or that none does (none), or has an open question", k73)
 
     def cell_ok(v):
         """An answer cell: n/a: reason, or <answer> <rule or question id>.
@@ -610,7 +673,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 starters[a].append(b)
     add("K13", "every action is started by a screen control, a kind, an actor, or another action "
                "(a page with status removed is skipped)",
-        lambda: [a for a, x in actions.items() if not starters.get(a) and x["status"] != "removed"])
+        lambda: [a for a in live if not starters.get(a)])
 
     def k14():
         bad = []
@@ -827,13 +890,21 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         writers = own_thing_writers()
         for a, x in actions.items():
-            base = [c for c in CASE_KINDS if c not in OPEN_SCREEN_CASES]
-            needed = base if len(stored_things_written(a, x)) > 1 \
-                else [c for c in base if c not in MULTI_WRITE_ONLY_CASES]
-            needed = needed + open_screen_cases_needed(a, x, writers)
+            needed = [c for c in CASE_KINDS if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES]
+            if len(stored_things_written(a, x)) > 1:
+                needed += sorted(MULTI_WRITE_ONLY_CASES)
+            if x["verb"] == "read":
+                needed += sorted(READ_ONLY_CASES)
+            needed += open_screen_cases_needed(a, x, writers)
             for c in needed:
                 if f"{a}.k.{c}" not in cases:
                     bad.append(f"{a}.k.{c} missing")
+            # a call that leaves the app (a sent email, a push) can go twice or be stopped half way
+            # by a second call at once, so its same-time case needs a real answer
+            out_row, same_row = cases.get(f"{a}.k.outside"), cases.get(f"{a}.k.same-time")
+            if out_row and same_row and not is_na(out_row["rule, example or reason"].strip()) \
+                    and is_na(same_row["rule, example or reason"].strip()):
+                bad.append(f"{a}.k.same-time says n/a, and its outside case is answered: name a rule or a question")
         for k, r in cases.items():
             v = r["rule, example or reason"].strip()
             if r["case"] != k.split(".k.")[1]:
@@ -842,9 +913,10 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 bad.append(f"{k} '{v}' is not a rule, example, question or n/a: reason")
         return bad
     add("K26", "every action answers the other cases (same-time, copy, outside, who-may, time, "
-               "part-done when its writes reach more than one stored thing, changed-while-open when "
-               "a screen action's record has another writer, input-while-busy when a screen action "
-               "calls outside the app)", k26)
+               "part-done and call-fails when its writes reach more than one stored thing, scope when "
+               "it is a read, changed-while-open when a screen action's record has another writer, "
+               "input-while-busy when a screen action calls outside the app); same-time is not n/a "
+               "when the outside case is answered", k26)
 
     def k27():
         bad = []
@@ -1165,7 +1237,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def end_actions(t, verb):
         """The live actions on thing t's verb row for an end-of-life verb."""
         acts = [r["action"].strip() for r in verb_rows.get(t, {}).get(verb, []) if not is_na(r["action"])]
-        return [a for a in acts if a in actions and actions[a]["status"] != "removed"]
+        return [a for a in acts if a in live]
 
     def k54():
         bad = []
@@ -1200,8 +1272,136 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K55", "an end-of-life cell that says n/a is false when the target has that verb's action, "
                "or (archive) a state <thing>.s.archived that an action other than a delete enters", k55)
 
-    sweep_actions = [a for a, x in sorted(actions.items()) if x["status"] != "removed"
-                     and x["verb"] not in END_COLS and re.search(r"sweep|erase|purge|clean|retention|clear-old", a)]
+    # a state table and a lock rule's example give two answers for one move between states.
+    # A lock rule has `locked` in its cases; its examples say `case: locked`.
+    REFUSED = re.compile(r"\b(?:refus\w*|reject\w*|blocked|not allowed|denied|locked|cannot)\b", re.I)
+
+    def is_lock_example(e):
+        """An example of a lock rule that refuses: its case is locked, or one of its rules lists locked
+        in its cases, and its 'then' says the call is refused."""
+        lock = e.get("case", "").strip() == "locked" or any(
+            "locked" in md.as_list(rules.get(r, {}).get("cases")) for r in md.as_list(e.get("rules")))
+        return lock and bool(REFUSED.search(e.get("then", "")))
+
+    def example_actions(eid, e):
+        """The actions an example is about: the action page it sits on (its id or a rule id starts
+        with '<action>.'), and any action id its 'when' line names."""
+        heads = [eid] + md.as_list(e.get("rules"))
+        acts = {a for a in actions for h in heads if h.startswith(a + ".")}
+        acts |= {a for a in ids_in(e.get("when", "")) if a in actions}
+        return acts
+
+    def enters_from(s0, a):
+        """The state another state's 'enters by' cell says action a enters it from s0: the part of the
+        cell that names a also names s0, by its id or by its label after 'from', 'on', 'in' or 'while'
+        ('from approved', 'on an approved email'). Parts are split at ';', and at ',' before an id."""
+        label = B["states"][s0].get("state", "").strip().lower()
+        near = re.compile(r"\b(?:from|on|in|while) (?:an? |the )?" + re.escape(label) + r"\b") if label else None
+        for sid, s in sorted(B["states"].items()):
+            if sid == s0 or thing_of(sid) != thing_of(s0):
+                continue
+            for part in re.split(r";|,\s*(?=[a-z][\w-]*\.[a-z])", s.get("enters by", "")):
+                if a in ids_in(part) and (s0 in ids_in(part) or (near and near.search(part.lower()))):
+                    return sid
+        return None
+
+    def k69():
+        bad = []
+        for eid, e in sorted(examples.items()):
+            if not is_lock_example(e):
+                continue
+            for s0 in md.as_list(e.get("states")):
+                if s0 not in B["states"]:
+                    continue
+                for a in sorted(example_actions(eid, e)):
+                    sid = enters_from(s0, a)
+                    if sid:
+                        bad.append(f"{eid} refuses {a} in {s0}, and {sid} [enters by] says {a} enters it from {s0}")
+        return bad
+    add("K69", "no lock rule's example (case locked) refuses an action in a state while another state's "
+               "'enters by' cell says that action enters it from that state", k69)
+
+    def k70():
+        bad, seen = [], {}
+        for sid, s in sorted(B["states"].items()):
+            label = re.sub(r"\s+", " ", s.get("state", "")).strip().lower()
+            if not label:
+                continue
+            key = (thing_of(sid), label)
+            if key in seen:
+                bad.append(f"{seen[key]} and {sid} share the label '{s['state'].strip()}' (one label, two states)")
+            else:
+                seen[key] = sid
+        return bad
+    add("K70", "no two states of one thing share one label in the state table", k70)
+
+    def k71():
+        bad = []
+        for eid, e in sorted(examples.items()):
+            if e.get("case", "").strip() != "locked":
+                continue
+            if not [s0 for s0 in md.as_list(e.get("states")) if s0 in B["states"]]:
+                bad.append(f"{eid} is a lock example and lists no state it refuses in")
+            if not example_actions(eid, e):
+                bad.append(f"{eid} is a lock example and names no action by id")
+        return bad
+    add("K71", "every lock example (case locked) lists the state it refuses in and names the action it "
+               "refuses by id, so K69 can compare it with the state table", k71)
+
+    def k72():
+        bad = []
+        sc = B["screen_cases"]
+        for sid in sorted(B["screens"]):
+            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES]
+            pieces = sc.get(f"{sid}.k.loads-in-pieces")
+            if pieces and not is_na(pieces["rule, example or reason"].strip()):
+                needed += [c for c in SCREEN_CASE_KINDS if c in PIECES_ONLY_CASES]
+            bad += [f"{sid}.k.{c} missing" for c in needed if f"{sid}.k.{c}" not in sc]
+        for k, r in sorted(sc.items()):
+            v = r["rule, example or reason"].strip()
+            sid, case = k.split(".k.")
+            if r["case"] != case or case not in SCREEN_CASE_KINDS:
+                bad.append(f"{k} case column '{r['case']}'")
+            if sid not in B["screens"]:
+                bad.append(f"{k} names a screen the screens table does not have")
+            if not (is_na(v) or v in rules or v in examples or v in questions):
+                bad.append(f"{k} '{v}' is not a rule, example, question or n/a: reason")
+        return bad
+    # `ours: no-code-yet` means the product cannot do this yet; `status: today` means the code does it now
+    def k75():
+        bad = []
+        for a, x in sorted(actions.items()):
+            if x.get("ours") != "no-code-yet":
+                continue
+            today = sorted(k for rows in (rules, ripple, partway) for k, r in rows.items()
+                           if r.get("_file") == x["rel"] and r.get("status", "").strip() == "today")
+            if today:
+                bad.append(f"{a} is ours: no-code-yet, and {len(today)} of its rows say status today ({today[0]}): "
+                           f"the page says the product cannot do this, and its rows say the code does")
+        return bad
+    add("K75", "a page marked ours: no-code-yet has no rule, ripple or part-way row with status today", k75)
+
+    READ_BACK = re.compile(r"(?m)^\s*(?:-\s*)?read back:\s*\S")
+
+    def k76():
+        bad = []
+        for rid, d in sorted(rules.items()):
+            x = live.get(action_of(rid) or "")
+            if not x or not is_write(x) or d.get("status") == "removed" \
+                    or d.get("ears") == "unwanted" or REFUSE.search(rule_sentence(d)) \
+                    or {"who-may", "locked"} & set(md.as_list(d.get("cases"))):
+                continue
+            if not any(READ_BACK.search(examples.get(e, {}).get("then", "")) for e in md.as_list(d.get("examples"))):
+                bad.append(f"{rid} is a rule of a write, and no example of it has a 'read back:' line from the next "
+                           f"place that shows the result")
+        return bad
+    add("K76", "every rule of a write (not a refusal: an If rule, a who-may or a locked rule) has an example with a 'then' line 'read back: <the next place "
+               "that shows the result, after the person leaves the page or reopens the record>'", k76)
+
+    add("K72", "every screen says what it works out for itself (figures, before-first-answer, "
+               "loads-in-pieces; direct-link and filter-cleared when it loads in pieces)", k72)
+
+    sweep_actions = [a for a, x in sorted(live.items()) if x["verb"] not in END_COLS and re.search(r"sweep|erase|purge|clean|retention|clear-old", a)]
     links_into = defaultdict(list)
     for lid, r in links.items():
         links_into[r["to"].strip()].append(lid)
@@ -1557,7 +1757,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "Not a defect, but never silent: read this list whenever the keep-and-erase rules change",
         lambda: personal_by_decision, blocking=False)
     add("R15", "old ids still used (accepted; use the new id)",
-        lambda: sorted(f"{k} (in {sorted(v)[0]})" for k, v in refs.items() if k not in defs and k in B["old_ids"]),
+        lambda: sorted(f"{k} (in {sorted(v)[0]})" + (f"; use {B['live_id_of'][k]}" if k in B["live_id_of"] else "")
+                       for k, v in refs.items() if k not in defs and k in B["old_ids"]),
         blocking=False)
     add("R16", "decisions with an empty changes list (a choice no row carries)",
         lambda: sorted(d for d, x in decisions.items()
@@ -1794,23 +1995,6 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("R32", "a source quotes a prose field of a data file (description, title, notes) instead of a line that "
                "executes: the words can stay true on the line while the behaviour under them changes",
         r32, blocking=False)
-
-    # `ours: no-code-yet` means the product cannot do this yet (the book's README.md). `status: today` on a row means
-    # the code does it now. One page holding both is saying two things, and the way it happens is ordinary: the
-    # code lands, somebody writes the rows, and nobody goes back to the front matter. Report until the queue
-    # below is empty, then make it blocking so a new one cannot be added.
-    def r33():
-        out_ = []
-        for rel, t_ in sorted(B["files"].items()):
-            if md.front_matter(t_).get("ours") != "no-code-yet":
-                continue
-            n = len(re.findall(r"(?m)^status: today$", t_))
-            if n:
-                out_.append(f"{rel} is ours: no-code-yet and has {n} row(s) with status today: the page says "
-                            f"the product cannot do this and its own rows say the code already does")
-        return out_
-    add("R33", "a page marked ours: no-code-yet whose own rows are status today (the page and its rows "
-               "disagree about whether the behaviour is built)", r33, blocking=False)
 
     # A quote can be word-perfect on a line of a definition THE PLATFORM IS NOT RUNNING. An export
     # that carries its own version beside the version that is deployed says so in two numbers, and
@@ -2093,7 +2277,7 @@ def inv_checks(add, B, inv):
 
     def inv1():
         bad = []
-        for a, x in sorted(actions.items()):
+        for a, x in sorted(live_actions(B).items()):
             if no_code_yet(a, x):
                 continue    # the code does not have this action, so nothing in the code can start it (R23 lists it)
             if not x["started_from"] and [b for b in x["started_by"] if b in actions and b != a]:

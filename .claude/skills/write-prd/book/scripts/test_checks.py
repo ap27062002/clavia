@@ -43,6 +43,153 @@ ARCHIVE_TOUCHES = "touches: [task.l.project, label.l.scope-project]"
 J = "journeys.md"
 NO_JOURNEYS = ("DELETE:" + J, None, None)        # remove journeys.md: an old book with no journeys page
 
+
+# K69: a lock rule on Mark done, with its example in state {s}. The state table says Mark done
+# enters Done from Open ({how}). A lock example that refuses Mark done in Open is two answers for one move.
+def lock_on_complete(s, case="locked", how="task.complete, from open"):
+    rule = ("#### task.complete.r.done-locked · A task in this state is not marked done\n"
+            "**While** a task is in this state, **the system shall** refuse Mark done and change nothing.\n\n"
+            "```rule\nid: task.complete.r.done-locked\nears: state\nuses: [task.f.done]\ncases: [" + case + "]\n"
+            "states: [" + s + "]\nstatus: today\ndecision: none\nquestions: []\nexamples: [task.complete.x.done-locked]\n"
+            "proofs: []\nsources:\n  - app:server/tasks.py:20 \"True\"\n```\n\n## 3. Examples\n")
+    example = ("## 3. Examples\n\n```example\nid: task.complete.x.done-locked\nrules: [task.complete.r.done-locked]\n"
+               "case: " + case + "\nstates: [" + s + "]\ngiven:\n  - task T1 is in this state\nwhen: Ana marks T1 done\n"
+               "then:\n  - the call is refused as locked\n  - T1 does not change\nproof: none\n```\n")
+    return [(T + "complete.md", "## 3. Examples\n", rule.replace("## 3. Examples\n", "") + example),
+            (T + "00-about.md", "| `done = true` | task.complete |", "| `done = true` | " + how + " |")]
+
+# #54: a read action. Taskboard lists the projects of the caller's workspace. {scope} is its scope row.
+LIST_ROW = "| project.list.k.scope | scope | project.list.r.own-workspace |\n"
+LIST_PAGE_TEXT = """---
+id: project.list
+kind: action
+thing: project
+verb: read
+title: List projects
+who_may: [actor.member]
+started_from: [screen.project-list.open]
+touches: []
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: []
+status: draft
+old_ids: []
+---
+
+# List projects
+
+## 1. What it does
+A member opens the project list. It shows the projects of the member's workspace.
+
+## 2. Rules
+
+#### project.list.r.own-workspace · The list shows one workspace
+**When** a member opens the project list, **the system shall** list only the projects of the workspace the member is signed in to.
+
+```rule
+id: project.list.r.own-workspace
+ears: event
+uses: [project.f.name]
+cases: [scope]
+states: []
+status: today
+decision: none
+questions: []
+examples: [project.list.x.own-workspace]
+proofs: []
+sources:
+  - app:server/projects.py:1 "Projects: create and archive."
+```
+
+## 3. Examples
+
+```example
+id: project.list.x.own-workspace
+rules: [project.list.r.own-workspace]
+case: scope
+states: []
+given:
+  - project P1 is in workspace W1 and project P2 is in workspace W2
+when: Ana, signed in to W1, opens the project list
+then:
+  - the list shows P1 and not P2
+proof: none
+```
+
+## 4. Ripple
+None: a read changes no link.
+
+## 5. People part way through
+None: a read moves nobody.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| project.list.k.same-time | same-time | n/a: a read writes nothing |
+| project.list.k.copy | copy | n/a: a read copies nothing |
+| project.list.k.outside | outside | n/a: nothing leaves the app |
+| project.list.k.who-may | who-may | project.r.who-may |
+| project.list.k.time | time | n/a: nothing waits for a clock |
+{scope}
+## 7. Screen text that must match
+None: the list promises nothing.
+
+## 8. Open questions
+None: nothing is open.
+"""
+
+
+def list_page(scope_row=LIST_ROW):
+    return [("NEW:" + P + "list.md", LIST_PAGE_TEXT.replace("{scope}\n", scope_row), None),
+            (P + "00-about.md", "| create | project.create |",
+             "| read | project.list | app:web/ProjectList.tsx:2 \"export function ProjectList\" |\n| create | project.create |"),
+            ("screens/index.md", "| screen.project-list.new-project | New project | top of the list |",
+             "| screen.project-list.open | Projects | the main menu | project.list | actor.member | app:web/ProjectList.tsx:2 \"export function ProjectList\" |\n"
+             "| screen.project-list.new-project | New project | top of the list |"),
+            ("INVENTORY", "screen_controls", {"id": "screen.project-list.open", "label": "Projects", "calls": "listProjects",
+                                              "source": "web/ProjectList.tsx:2 \"export function ProjectList\""}),
+            ("INVENTORY", "actions", {"id": "project.list", "thing": "project", "verb": "read",
+                                      "started_from": [{"kind": "screen", "ref": "screen.project-list.open",
+                                                        "source": "web/ProjectList.tsx:2 \"listProjects\""}]}),
+            NO_JOURNEYS]
+
+
+PART_DONE_TASK = "| task.create.k.part-done | part-done | n/a: the project write and the task write run in one store call |\n"
+CALL_FAILS_TASK = "| task.create.k.call-fails | call-fails | n/a: the one store call writes both or neither |\n"
+# #78: Mark done stops a reminder email (its outside case is answered), so two calls at once may
+# send or stop it: same-time may not be n/a
+SAME_TIME_NA = "| task.complete.k.same-time | same-time | n/a: the reminder job reads the done flag just before it sends |"
+
+# #55: what a screen works out for itself. The task board loads in pages here, so it must also
+# say what a direct link opens and what clearing a filter brings back.
+SC = "screens/index.md"
+PIECES = ("| screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |",
+          "| screen.task-board.k.loads-in-pieces | loads-in-pieces | q.board-pages |")
+BOARD_PAGES_Q = (SC, "## Screen cases\n", """```question
+id: q.board-pages
+blocks: [screen.task-board.k.loads-in-pieces]
+ask: The board loads 50 cards at a time. In what order do the pages come, and what does a column count show before the last page?
+options: [newest first, and the count waits for the last page (recommended); newest first, and the count shows the cards loaded so far]
+default_if_no_answer: newest first, and the count waits for the last page
+door: two-way
+who: product owner
+status: open
+answer: none
+```
+
+## Screen cases
+""")
+DIRECT_LINK = "| screen.task-board.k.direct-link | direct-link | q.board-pages |\n"
+FILTER_CLEARED = "| screen.task-board.k.filter-cleared | filter-cleared | n/a: the board has no filter |\n"
+
+# #61: the reminder state picks which field a reminder needs. Two of its three values say a shape;
+# the third says nothing, so a value left out and a value with no field look the same.
+def mode_values(values="none, due, sent"):
+    return [(T + "00-about.md", "| `reminder_state` | choice | yes |", "| `reminder_state` | choice: " + values + " | yes |"),
+            (T + "00-about.md", "| `due_at` | date | no |", "| `due_at` | date | when task.f.reminder-state = due |"),
+            (T + "00-about.md", "| `assignee_email` | text | yes |", "| `assignee_email` | text | when task.f.reminder-state = sent |")]
+
 # check id -> list of (file in the book, or "INVENTORY", old text, new text)
 FAULTS = {
     "K01": [(T + "00-about.md", "| task.f.done | done |", "| task.f.Done | done |")],
@@ -178,6 +325,12 @@ CANCEL_RULE = "status: today\ndecision: none\nquestions: []\nexamples: [task.com
 # a rule renamed on its page; the link row on the task page still names the old id
 RENAME = [(L + "delete.md", "label.delete.r.untag", "label.delete.r.remove-tag")] * 4 + \
          [(L + "delete.md", "old_ids: []", "old_ids: [label.delete.r.untag]")]
+# #68: the rename names its live id, and a gap row in the work folder still cites the old one
+RENAME_TO = RENAME[:4] + [(L + "delete.md", "old_ids: []", "old_ids: [label.delete.r.untag -> label.delete.r.remove-tag]")]
+GAP_ROW = {"id": "gap.label-untag", "status": "confirmed", "book_id": "label.delete.r.untag"}
+GAPS_OLD = ("GAPS:gaps.json", json.dumps({"book": "", "rows": [GAP_ROW]}), None)
+GAPS_LIVE = ("GAPS:done/part-2-labels.json", json.dumps([dict(GAP_ROW, book_id="label.delete.r.remove-tag")]), None)
+GAPS_OLD_DONE = ("GAPS:done/part-2-labels.json", json.dumps([GAP_ROW]), None)
 
 # the 4 kinds of miss from review round 3; fault names are plain text,
 # so a skill-todo line can say "fixed: <fault name>"
@@ -225,6 +378,19 @@ FAULTS.update({
              "added: [task.f.title, task.edit, task.edit.r.due-moves-reminder]")],
     # #919: the decision changes task.remind.r.send-once; a keep row restates that rule and is not in changes
     "K68": [(T + "00-about.md", TASK_KEEP, TASK_KEEP + " A task gets one reminder; see task.remind.r.send-once.")],
+    # a lock example refuses Mark done on an open task, and the state table says Mark done enters Done from Open
+    "K69": lock_on_complete("task.s.open"),
+    # #60 follow-up: a lock example with no state K69 can read, so K69 cannot compare it
+    "K71": lock_on_complete("")[:1],
+    "K73": mode_values(),
+    "K74": RENAME_TO + [GAPS_OLD],
+    # #16: a page marked not built has a rule that says the code does it today
+    "K75": [REMIND_NO_CODE, (T + "remind.md", "status: decided\n", "status: today\n")],
+    # #53: a create's example ends where the write happened, and never reads it back
+    "K76": [(T + "create.md", "  - read back: the task board, opened again, lists T1 with its due date\n", "")],
+    "K72": [(SC, "| screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |\n", "")],
+    # one label, two states
+    "K70": [(T + "00-about.md", "| task.s.done | Done |", "| task.s.done | Open |")],
 })
 LABEL_NAME = "| label.f.name | name | `name` | text |"
 # #924: a rule that holds on every screen has a home of its own, a conventions page
@@ -281,6 +447,8 @@ EXTRA_FAULTS = [
     ("K03", "a right name written plain that the book never writes as code is still read as an id",
      [(DEC, "reason: daily emails were seen as noise in the first trial",
        "reason: daily emails were seen as noise in the first trial; only people with projct.write get them")]),
+    ("K69", "the state table names the from-state by its label after 'on' ('on an open task')",
+     lock_on_complete("task.s.open", how="task.complete, on an open task")),
     ("K55", "an archive cell says n/a while an archived state is entered by an action that is not a delete",
      [(T + "00-about.md", "| task.s.done | Done |",
        "| task.s.archived | Archived | hidden from the board | `archived = true` | task.complete | n/a: final | yes | "
@@ -404,6 +572,28 @@ EXTRA_FAULTS = [
      [(T + "complete.md", CW_TASK, ""), (T + "complete.md", IB_TASK, "")]),
     ("K26", "a screen action that calls outside the app answers changed-while-open but not input-while-busy",
      [(P + "archive.md", IB_ARCHIVE, "")]),
+    ("K72", "a screen that loads in pieces says nothing about a direct link or a cleared filter",
+     [(SC,) + PIECES, BOARD_PAGES_Q]),
+    ("K72", "a screen case names something that is not a rule, example, question or n/a: reason",
+     [(SC, "| n/a: the board shows cards only, no count |", "| the open count |")]),
+    ("K73", "a field's required cell names a value its mode field does not list",
+     mode_values("none (none), due, sent")[:1] + [(T + "00-about.md", "| `due_at` | date | no |", "| `due_at` | date | when task.f.reminder-state = late |")]),
+    ("K73", "a mode field lists no values in its type cell",
+     mode_values()[1:]),
+    ("K74", "a done/<part>.json gap row cites a retired id", RENAME_TO + [GAPS_OLD_DONE]),
+    ("K74", "old_ids names a live id that no page defines",
+     RENAME[:4] + [(L + "delete.md", "old_ids: []", "old_ids: [label.delete.r.untag -> label.delete.r.no-such-rule]")]),
+    # #54: a read action never says which scope it reads in
+    ("K26", "a read action with no scope case", list_page("")),
+    # #78: each case asked in one form only
+    ("K26", "an action whose outside case is answered says same-time n/a",
+     [(T + "complete.md", "| task.complete.k.same-time | same-time | q.done-while-sending |", SAME_TIME_NA)]),
+    ("K26", "an action that writes 2 things answers part-done (a step refused) but not call-fails (a step throws)",
+     [(T + "create.md",
+       "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, task.f.reminder-state]",
+       "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, "
+       "task.f.reminder-state, project.f.status]"),
+      (T + "create.md", "| task.create.k.same-time |", PART_DONE_TASK + "| task.create.k.same-time |")]),
 ]
 
 # report checks that must list a planted case: (check id, what is planted, faults). The clean book lists none.
@@ -439,8 +629,6 @@ REPORT_FAULTS = [
     ("R34", "a source quotes a definition saved ahead of the deployed one",
      [(T + "remind.md", 'app:server/reminders.py:11 "sent"',
        'app:server/reminder_job.json:14 "store.mark_reminded"')]),
-    ("R33", "a page says ours: no-code-yet and its own row says status today",
-     [REMIND_NO_CODE, (T + "remind.md", "status: decided\n", "status: today\n")]),
     ("R23", "an ours: no-code-yet page that INV1 skips is listed",
      [REMIND_NO_CODE, ("INVENTORY-DEL", "actions", "task.remind")]),
     ("R24", "a ripple row gives the link row's answer under another rule",
@@ -463,6 +651,10 @@ REPORT_FAULTS = [
 
 # changes the checks must accept: (what changes, faults, report checks that must also stay 0)
 PASSES = [
+    ("K69 fixed: the lock example refuses Mark done on a task already done, not on the open task Mark done leaves",
+     lock_on_complete("task.s.done"), []),
+    ("K69: a refusal that is not a lock rule (case outside) in the from-state is not two answers",
+     lock_on_complete("task.s.open", case="outside"), []),
     ("#33: a screen action whose outside case is n/a is not asked input-while-busy",
      [(T + "complete.md", "| task.complete.k.outside | outside | task.complete.x.reminder-cancelled |",
        "| task.complete.k.outside | outside | n/a: nothing leaves the app |"), (T + "complete.md", IB_TASK, "")], []),
@@ -486,6 +678,21 @@ PASSES = [
     # journeys.md goes too: its steps run task.remind, and a step that names a removed page fails J1
     ("a removed action page that nothing starts (K13 skips it)",
      [NO_REMIND_START, (T + "remind.md", "status: draft\nold_ids", "status: removed\nold_ids"), NO_JOURNEYS], []),
+    # #42: INV1 skips a removed page as K13 does; its starts are gone from the code, so it names none
+    ("a removed action page with no started_from (INV1 skips it, as K13 does)",
+     [NO_REMIND_START, (T + "remind.md", "started_from: [send-reminders]", "started_from: []"),
+      (T + "remind.md", "status: draft\nold_ids", "status: removed\nold_ids"), NO_JOURNEYS], []),
+    ("#54: a read action names the scope it reads in", list_page(), []),
+    ("#68: a rename names its live id, and the gap rows cite the live id", RENAME_TO + [GAPS_LIVE], []),
+    ("#61: a mode field lists every value, and marks the one that picks no field", mode_values("none (none), due, sent"), []),
+    ("#55: a screen that loads in pieces says what a direct link opens and what a cleared filter brings back",
+     [(SC,) + PIECES, BOARD_PAGES_Q, (SC, PIECES[1] + "\n", PIECES[1] + "\n" + DIRECT_LINK + FILTER_CLEARED)], []),
+    ("#78: an action that writes 2 things answers part-done and call-fails",
+     [(T + "create.md",
+       "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, task.f.reminder-state]",
+       "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, "
+       "task.f.reminder-state, project.f.status]"),
+      (T + "create.md", "| task.create.k.same-time |", PART_DONE_TASK + CALL_FAILS_TASK + "| task.create.k.same-time |")], []),
     ("a rule with status removed that no live row names",
      [(T + "remind.md", "status: unknown\ndecision: none", "status: removed\ndecision: none")], []),
     ("a renamed rule: a link row on another page still names its old id (R15 lists it)", RENAME, []),
@@ -647,6 +854,14 @@ def apply(cid, book, inv, faults):
                              os.path.basename(book.rstrip(os.sep)) + "-work", "pm")
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, where[5:]), "w") as f:
+                f.write(old)
+            continue
+        if where.startswith("GAPS:"):
+            # beside the book, in <book>-work/gaps, where scan-gaps keeps its rows
+            p = os.path.join(os.path.dirname(book.rstrip(os.sep)),
+                             os.path.basename(book.rstrip(os.sep)) + "-work", "gaps", where[5:])
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w") as f:
                 f.write(old)
             continue
         if where.startswith("DELETE:"):

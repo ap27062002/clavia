@@ -23,9 +23,16 @@ Do not start without these.
    - Both: **While** <state>, **when** <trigger>, **the system shall** ...
    Each refusal in the code is its own `If` rule. Each rule has status `today` with a source quote, or `unknown` or `conflict` with a question.
 4. **One example per rule** in Given/When/Then. Use small, named records (E1, Ana). The example must be one a tester could run.
+   - A rule of a write (create, save, move, order; not a refusal) ends on a `then` line `read back: <where>`, read from the next place that shows the result: the container list after the person leaves the page, the reopened record, the next run of a job (K76). A list that lags its writes, or a reopen screen that looks the value up another way, then breaks a rule.
+   - An ordering rule's example has one row from every source the screen draws at that level, so a sort run before other rows join shows.
 5. **Ripple:** one row per link in `touches`. The required rows are: end-of-life verbs (delete, archive, merge) times every link pointing in; copy times every link pointing out; plus every link the action names. Each answer is one word from the fixed list, plus the rule that says it.
 6. **People part way through:** one row for each state named in a reach row of your thing. For an edit of a flow or a sequence, also one row per step kind that has an outside effect.
-7. **Other cases:** same-time, copy, outside, who-may, time -- plus a 6th, `part-done`, when `writes_fields` names fields on more than one thing (your own plus at least one other): what state does a half-finished run leave behind, and what version does the record it already wrote now stand at? An action that only ever writes its own thing skips `part-done`. When the action starts from a screen, also answer `changed-while-open` if another action writes fields of the same thing (what the open screen shows after that other write, with and without unsaved edits), and `input-while-busy` if its `outside` case is not n/a (what the screen does with new input while the call still runs: block it, hold and send it, or refuse with a reason). Each case points at a rule or an example, or says `n/a: <reason>`.
+7. **Other cases:** same-time, copy, outside, who-may, time. Ask each case in every form, not only the first one you find.
+   - `same-time`: when `outside` is answered (the action sends something out of the app), `n/a` is not an answer. Two calls at once can send twice.
+   - `part-done` and `call-fails`, when `writes_fields` names fields on more than one thing (your own plus at least one other). `part-done`: a later step is refused. `call-fails`: a later step throws, times out or never answers. For each: what state does the half-finished run leave behind, and what version does the record it already wrote now stand at? An action that only ever writes its own thing skips both.
+   - `scope`, when the verb is `read`: which caller scope the read reads in (a workspace, a team, an account). When the scope field can hold many values, the rule says which value, or all of them. Never "the first one".
+   - Bad input: an `If` rule for what the screen drops or changes before the call (cut text, a trimmed space, a lost emoji), not only what the server refuses.
+   When the action starts from a screen, also answer `changed-while-open` if another action writes fields of the same thing (what the open screen shows after that other write, with and without unsaved edits), and `input-while-busy` if its `outside` case is not n/a (what the screen does with new input while the call still runs: block it, hold and send it, or refuse with a reason). Each case points at a rule or an example, or says `n/a: <reason>`.
 8. **Screen text that must match.** Compare what the screen says (button, toast, dialog, warning) with what the code does. Write `match: no` when they differ. This is a fact, not a bug report.
 9. **Write once.** If a rule on another page already says it, write `see <rule id>`. Never retype it.
 10. **List what the action writes:** `writes_fields`, `writes_history`, `edits_kinds`. A trigger check depends on these. A missed field silences it.
@@ -41,6 +48,7 @@ Do not start without these.
 ### Wave 3: kinds lists and screens page
 - **Kinds list:** one row per inventory `kinds` value for your list. Each row names the actions it calls. A kind never owns an action. Mark `outside effect: yes` when it reaches something outside the app.
 - **Screens page:** one row per inventory `screen_controls` row in your menu area. Each row names the action it calls. A control that calls one of two actions by state or row kind says `a or b`; a control that runs both says `a, b`. A control that calls nothing says why.
+- **Screen cases:** for each screen, what it works out for itself from what it reads (K72). `figures`: one rule per number or total it shows, saying which rows it counts, which it leaves out, its cap, and what it shows when a value or its default is missing. `before-first-answer`: the layout before the first read answers, the same as after or a named placeholder. `loads-in-pieces`: the order the pieces come in and what it shows before the last one; then also `direct-link` and `filter-cleared`. Write each rule on the page of the thing it reads.
 - Never add a kind or a control the inventory lacks. Never leave one out.
 
 ## 4. Thinking examples
@@ -99,7 +107,7 @@ Do not start without these.
 ## 5. Writes
 - `<part>/<thing>/<action>.md` for each action you own, in the action template's headings and order.
 - Front matter: `id`, `kind: action`, `status`, `thing`, `verb`, `title`, `who_may`, `started_from`, `started_by` (optional), `not_started_from` (optional), `touches`, `writes_fields`, `writes_history`, `edits_kinds`, `old_ids`.
-- When a decision lands on your page: the rule that now holds the choice names the decision. Check each row the answered question blocked; one that still waits gets a new question. If the rule's id names the old bug (`email.r.sends-twice`), give it a new id for the fix and put the old one in `old_ids`. Never list an id that is still defined.
+- When a decision lands on your page: the rule that now holds the choice names the decision. Check each row the answered question blocked; one that still waits gets a new question. If the rule's id names the old bug (`email.r.sends-twice`), give it a new id for the fix and put the old one in `old_ids`, with the new id after an arrow: `old_ids: [email.r.sends-twice -> email.r.sends-once]`. Never list an id that is still defined. Then move every gap row in `<work>/gaps/` that cites the old id to the new one (K74 lists them).
 - A removed page keeps `status: removed`. Give its rules `status: removed`, or move them, with their ids, to the page that holds them now.
 - Wave 3: `<part>/kinds-<list>.md` and `screens/<menu area>.md`.
 - `notes/<your name>.md`: missing ids, actions you think the inventory missed (with source), questions.

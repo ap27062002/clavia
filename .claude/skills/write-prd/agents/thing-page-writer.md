@@ -13,7 +13,7 @@ Do not start without these.
 - The table or schema definition of each thing. The frontend screens that show it.
 
 ## 3. Method
-1. **Start from the stored shape.** Open the table definition. List every field. For each field: type, required, personal or not, and whether it holds ids of another record.
+1. **Start from the stored shape.** Open the table definition. List every field. For each field: type, required, personal or not, and whether it holds ids of another record. For a scope field (a workspace, a team, an account), say in `meaning` where its value comes from when the record is written. When a choice field picks which other field holds the content, list every value in its type cell (`choice: once, weekly, never`). Then give each value its shape: `when <mode> = <value>` on the field that holds it, `<value> (none)` when on purpose no field does, or a question. A value with no shape is a gap, not a choice.
 2. **Find ids that hide in JSON.** Every `json_id_paths` row whose holder is your thing becomes a link row. Then read every JSON field yourself. If it holds no ids, write so in the field's "holds ids of" cell, with a source.
 3. **Write states from the code that sets them, not from the screen.** Search for every write to the state field. A value set only by an automation is still a state. Note which action enters and leaves each state.
 4. **Find part-way states.** If people move through this thing over time (a run, a membership, a queue), list each state a person can be in. If another thing's people are reached through this one, write a reach row.
