@@ -51,6 +51,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import EmptyState from '@/clavia/shared/EmptyState'
 import { Face } from '@/clavia/shared/Face'
 import { PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { pbWhen } from '@/clavia/data/playbookStore'
@@ -345,7 +346,7 @@ function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
  * are sent; nothing is written until then, so choosing one and then thinking better of it
  * costs nothing.
  */
-function Composer({
+export function Composer({
   placeholder,
   sendLabel,
   busy,
@@ -489,7 +490,7 @@ function Composer({
 
 /* ── one thread ────────────────────────────────────────────────────────────── */
 
-function CommentCard({
+export function CommentCard({
   comment,
   index,
   open,
@@ -527,16 +528,6 @@ function CommentCard({
 
   const head = (
     <>
-      {assignedTo && (
-        <div className={`wd-band${comment.status === 'resolved' ? ' is-done' : ''}`}>
-          {/* A LABEL, not a control: this automation assigns only through `add` and `reply`,
-              so the tick that would mark it done lives on Resolve and the hand-over in the
-              composer. A grip here would have nothing to call. */}
-          <span className="wd-band-t">
-            Assigned to <b>{assignedTo}</b>
-          </span>
-        </div>
-      )}
       <div className="wd-top">
         <Face name={who} className="pb-av wd-av" />
         <div className="wd-mh">
@@ -546,6 +537,19 @@ function CommentCard({
         <span className="pb-grow" />
         <StatusTag status={comment.status} />
       </div>
+      {assignedTo && (
+        // AFTER the author, not before. It used to render first, which put "Assigned to X"
+        // above the name of the person who wrote the comment — and read, in a screen
+        // reader, before anyone knew what thread it was about.
+        <div className={`wd-band${comment.status === 'resolved' ? ' is-done' : ''}`}>
+          {/* A LABEL, not a control: this automation assigns only through `add` and `reply`,
+              so the tick that would mark it done lives on Resolve and the hand-over in the
+              composer. A grip here would have nothing to call. */}
+          <span className="wd-band-t">
+            Assigned to <b>{assignedTo}</b>
+          </span>
+        </div>
+      )}
       {comment.quote ? (
         <div className="wd-q">{comment.quote}</div>
       ) : (
@@ -629,6 +633,83 @@ function CommentCard({
             </div>
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+/* ── the pane's own chrome ─────────────────────────────────────────────────── */
+
+/**
+ * Nothing here yet, and what to do about it.
+ *
+ * Pure, and exported, so a story can show it beside a full thread — the two states a reader
+ * of this pane sees most, and the pair that has to look like one design.
+ */
+export function CommentsEmpty({ anchorable }: { anchorable: boolean }) {
+  return (
+    <EmptyState
+      icon="chat"
+      size="box"
+      title="No comments yet"
+      // Never "select any words" on a version that has none to select.
+      line={
+        anchorable
+          ? 'Select any words in the document and choose Comment, or comment on this version as a whole.'
+          : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'
+      }
+      // NOT `rqp-cp-empty`: that class is the bespoke frame this replaces, and `cv-empty--box`
+      // is the same frame — `EmptyState` was modelled on this very pane (see its header).
+      className="rqp-cp-none-box"
+    />
+  )
+}
+
+/**
+ * How the threads on this document divide, and a filter on one status.
+ *
+ * A SEGMENTED CONTROL, not a proportion bar. Each segment is pressable, so it is sized by its
+ * label and not by its share — a count of 1 beside a count of 40 still has to be a target you
+ * can hit, and `flex-grow: <count>` made the small one a sliver. The prototype's own idiom for
+ * a choice is the raised pill on a sunken track (`review.css` `.jv-vis`/`.jv-vopt`), and that
+ * is what this is; its stacked bar (`.jv-stack`) is a read-only proportion and carries a
+ * `title` rather than a press.
+ */
+export function StatusFilter({
+  counts,
+  only,
+  onOnly,
+}: {
+  counts: Record<CommentStatus, number>
+  only: CommentStatus | null
+  onOnly: (status: CommentStatus | null) => void
+}) {
+  const kinds = (['open', 'replied', 'resolved'] as const).filter((key) => counts[key] > 0)
+  if (kinds.length === 0) return null
+  return (
+    <div className="rqp-cp-tools">
+      <div className="rqp-cp-bar" role="group" aria-label="Show one status only">
+        {kinds.map((key) => (
+          <button
+            key={key}
+            className={`rqp-cp-seg ${statusClass(key)}${only === key ? ' is-on' : ''}`}
+            type="button"
+            aria-pressed={only === key}
+            // The name stays what it was — "5 open" — rather than the "5 Open" the visible
+            // text now reads, so a screen reader hears the count as a count and not a heading.
+            aria-label={`${counts[key]} ${COMMENT_STATUS_LABEL[key].toLowerCase()}`}
+            title={`Show the ${COMMENT_STATUS_LABEL[key].toLowerCase()} threads only`}
+            onClick={() => onOnly(only === key ? null : key)}
+          >
+            <span className={`rqp-st-ic ${statusClass(key)}`} aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={STATUS_MARK[key]} />
+              </svg>
+            </span>
+            <b>{counts[key]}</b>
+            <span className="rqp-cp-seg-l">{COMMENT_STATUS_LABEL[key]}</span>
+          </button>
+        ))}
       </div>
     </div>
   )
@@ -883,28 +964,7 @@ export function CommentsPane({
         </button>
       </div>
 
-      {total > 0 && (
-        <div className="rqp-cp-tools">
-          <div className="rqp-cp-bar">
-            {(['open', 'replied', 'resolved'] as const)
-              .filter((key) => counts[key] > 0)
-              .map((key) => (
-                <button
-                  key={key}
-                  className={`rqp-cp-seg ${statusClass(key)}${only === key ? ' is-on' : ''}`}
-                  type="button"
-                  style={{ flexGrow: counts[key] }}
-                  aria-pressed={only === key}
-                  aria-label={`${counts[key]} ${COMMENT_STATUS_LABEL[key].toLowerCase()}`}
-                  title={`${counts[key]} ${COMMENT_STATUS_LABEL[key].toLowerCase()}`}
-                  onClick={() => setOnly(only === key ? null : key)}
-                >
-                  {counts[key]}
-                </button>
-              ))}
-          </div>
-        </div>
-      )}
+      {total > 0 && <StatusFilter counts={counts} only={only} onOnly={setOnly} />}
 
       <div className="rqp-cp-list">
         {/* A draft on selected words goes to the top, beside the words; a draft on the version
@@ -920,22 +980,7 @@ export function CommentsPane({
         {draft && !draft.quote ? draftCard : null}
 
         {loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
-        {!loading && total === 0 && !draft && (
-          <div className="rqp-cp-empty">
-            <span className="rqp-cp-empty-ic">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
-              </svg>
-            </span>
-            <b>No comments yet</b>
-            {/* Never "select any words" on a version that has none to select. */}
-            <p>
-              {anchorable
-                ? 'Select any words in the document and choose Comment, or comment on this version as a whole.'
-                : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'}
-            </p>
-          </div>
-        )}
+        {!loading && total === 0 && !draft && <CommentsEmpty anchorable={anchorable} />}
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && (
           <p className="rqp-cp-none">
             No {only ? COMMENT_STATUS_LABEL[only].toLowerCase() : ''} threads on this document.
