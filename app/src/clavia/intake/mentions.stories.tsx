@@ -11,12 +11,14 @@
 // the classnames the real one carries (`mx-rq-composer rqx-compose rqx-compose--rich`, `rqx-c-row`,
 // `rqx-c-b`), so what is drawn here is what the page draws. Only the request behind it is absent.
 import type { Meta, StoryObj } from '@storybook/react'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Face } from '@/clavia/shared/Face'
 import { PeopleMenu } from '@/clavia/shared/Menus'
+import { measureCaret } from './caretPoint'
 import {
   insertMention,
   keptMentions,
+  mentionCaret,
   mentionParts,
   mentionRows,
   scanMention,
@@ -61,6 +63,12 @@ function Composer({ start = '', openAt }: { start?: string; openAt?: MentionScan
   // would never appear. A callback ref re-renders the moment the button mounts. (On the page the
   // ref is enough — the list only opens on a click, which re-renders anyway.)
   const [btn, setBtn] = useState<HTMLButtonElement | null>(null)
+  // Where the card is PLACED — under the caret (LB-162) — as against what it is anchored to,
+  // which stays the button so a press on it still toggles. The page does exactly this.
+  const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
+  useLayoutEffect(() => {
+    setPoint(mentionAt && box.current ? measureCaret(box.current, mentionCaret(mentionAt)) : null)
+  }, [mentionAt, note])
 
   const rows = mentionRows(USERS, { meId: ME, query: mentionAt?.query ?? '' })
 
@@ -114,6 +122,7 @@ function Composer({ start = '', openAt }: { start?: string; openAt?: MentionScan
       {mentionAt && btn && (
         <PeopleMenu
           anchor={btn}
+          at={point ?? undefined}
           label="Mention someone"
           head="Mention someone"
           sub="They are named in the note. Nobody is notified yet."

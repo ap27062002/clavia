@@ -41,10 +41,12 @@ import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
+import { measureCaret } from './caretPoint'
+import { Words } from './mentionWords'
 import {
   insertMention,
   keptMentions,
-  mentionParts,
+  mentionCaret,
   mentionRows,
   scanMention,
   type MentionPerson,
@@ -315,31 +317,8 @@ function gather(list: Said[]): Said[] {
   return out
 }
 
-/**
- * The words of a posted line, with the names the line NAMES drawn apart from them (LB-96).
- *
- * The stored text holds no markup — the name is just there in the sentence, which is the
- * reference's own way with an at sign — so the runs are worked out on the way to the screen from
- * the mentions the line stored. A name nobody picked stays plain words, because no id was stored
- * for it and nothing reaches whoever it meant.
- */
-function Words({ text, mentions }: { text: string; mentions?: { name?: string }[] }) {
-  const parts = useMemo(() => mentionParts(text, mentions), [text, mentions])
-  if (!mentions?.length) return <>{text}</>
-  return (
-    <>
-      {parts.map((p, i) =>
-        p.at ? (
-          <span className="rqx-at" key={i}>
-            {p.text}
-          </span>
-        ) : (
-          <Fragment key={i}>{p.text}</Fragment>
-        ),
-      )}
-    </>
-  )
-}
+/* `Words` — the renderer for a line that names somebody — moved to `mentionWords.tsx` when the
+   comments pane needed the same thing (LB-162). One renderer, one place. */
 
 function Event({
   e,
@@ -987,6 +966,20 @@ export default function RequestPage() {
   const [picked, setPicked] = useState<MentionPerson[]>([])
   const [mentionAt, setMentionAt] = useState<MentionScan | null>(null)
   const mentionBtnRef = useRef<HTMLButtonElement>(null)
+  /**
+   * Where the list opens: under the CARET (LB-162), not under the button that can open it.
+   *
+   * LB-96 hung it off the button, reasoning that the card then sits in one place however it was
+   * opened. On this composer the button is in the bottom-right corner, so the card opened in the
+   * corner — and on the request page that corner is over the document. An autocomplete belongs
+   * where the word is being typed.
+   *
+   * The button stays the ANCHOR, which is not the same thing as the placement: the anchor owns
+   * `aria-expanded` and decides what counts as an outside press, and a press on the button has
+   * to keep toggling the list rather than closing it as an outsider and reopening it in the same
+   * breath. Only the point moved.
+   */
+  const [mentionPoint, setMentionPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
   const [ask, setAsk] = useState('')
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
@@ -997,6 +990,14 @@ export default function RequestPage() {
   // the rule under the tab you are on, and the soft edge once the tabs hold at the top
   const tabsRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLTextAreaElement>(null)
+  // The caret's point, re-measured on the text as well as on the token: the caret travels along
+  // the line as the name is typed, and the list has to follow it. See `mentionPoint` above.
+  useLayoutEffect(() => {
+    const el = boxRef.current
+    // Measured at the TOKEN's end, not the box's `selectionStart`: the button's way in changes
+    // the value, which parks the DOM caret at the end of the text for a frame.
+    setMentionPoint(mentionAt && el ? measureCaret(el, mentionCaret(mentionAt)) : null)
+  }, [mentionAt, note])
   // Measured against the box's OWN line-height so it holds at any type scale. `useLayoutEffect`
   // rather than `useEffect`: the class decides the radius, and reading it a frame late would
   // show the pill ends for one paint on every keystroke that wraps.
@@ -1974,13 +1975,14 @@ export default function RequestPage() {
           </button>
         </div>
       </div>
-      {/* Anchored on the button rather than the box, so the card sits in the same place whether
-          the list was opened by the button or by typing an at sign. No `search` prop: what is
-          typed in the note IS the search, and a second box inside the card would be a second
-          place to type the same thing. */}
+      {/* The button is the ANCHOR and the caret is the PLACEMENT — see `mentionPoint` for why
+          those are two different things. No `search` prop: what is typed in the note IS the
+          search, and a second box inside the card would be a second place to type the same
+          thing. */}
       {mentionAt && mentionBtnRef.current && (
         <PeopleMenu
           anchor={mentionBtnRef.current}
+          at={mentionPoint ?? undefined}
           label="Mention someone"
           head="Mention someone"
           sub="They are named in the note. Nobody is notified yet."
@@ -2189,9 +2191,26 @@ export default function RequestPage() {
     activity: activityBody,
   }
 
+  /**
+   * Working through comments folds the request away (LB-162, proto `showPanelNow`
+   * src/modules-work.js:3411).
+   *
+   * Three panes do not fit: nav rail, request, document AND comments leaves the document too
+   * narrow to read, which is what the pane is beside. The reference answers it by collapsing the
+   * request column to nothing while the comments are up — the window becomes document plus
+   * comments — and putting it back when they close. Nothing unmounts, so the tab, the scroll
+   * position and anything half-typed in the request survive the round trip; the column is a `0fr`
+   * grid track, exactly as `is-doc-hidden` already collapses the other side.
+   *
+   * GUARDED ON `docHidden` because the two collapses are opposite ends of the same grid: both at
+   * once is `0fr 0fr`, an empty page. Hiding the document wins — it is the more recent press, and
+   * the comments live inside the pane it hides.
+   */
+  const cmtFocus = cmtPane && !docHidden && !paperless
+
   return (
     <div className="rqp-host">
-      <div className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}`}>
+      <div className={`rqp${docHidden ? ' is-doc-hidden' : ''}${paperless ? ' is-paperless' : ''}${cmtFocus ? ' is-cmt-focus' : ''}`}>
         <div className="rqp-left">
           <div className="br-panes rqp-panes">
             <button className="br-pane rqp-doc-open" type="button" aria-label="Show document" title="Show document" onClick={() => setDocHidden(false)}>

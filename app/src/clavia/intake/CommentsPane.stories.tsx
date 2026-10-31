@@ -256,14 +256,14 @@ export const ComposerStates: StoryObj = {
         <div className="wd-card">
           <div className="wd-ctx">At rest</div>
           <div className="wd-draft-box">
-            <Composer placeholder="Comment" sendLabel="Comment" busy={false} index={index} onSend={() => {}} />
+            <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} index={index} storesMentions onSend={() => {}} />
           </div>
         </div>
         {/* focused, with a person held: the bar grows and Send comes alive */}
         <div className="wd-card">
           <div className="wd-ctx">Focused — click into it; Send lights when there are words</div>
           <div className="wd-draft-box">
-            <Composer placeholder="Reply" sendLabel="Reply" busy={false} index={index} onSend={() => {}} autoFocus />
+            <Composer placeholder="@mention or reply" label="Reply" sendLabel="Reply" busy={false} index={index} onSend={() => {}} autoFocus />
           </div>
         </div>
         {/* the draft card the pane builds around it, on selected words */}
@@ -286,7 +286,7 @@ export const ComposerStates: StoryObj = {
             The obligations of confidentiality shall survive termination of this Agreement for a period of five (5) years.
           </div>
           <div className="wd-draft-box">
-            <Composer placeholder="Comment" sendLabel="Comment" busy={false} index={index} onSend={() => {}} />
+            <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} index={index} storesMentions onSend={() => {}} />
           </div>
         </div>
       </div>
@@ -303,4 +303,132 @@ export const Narrow: StoryObj = {
       <Cards rows={[row(), row({ id: 'c2', status: 'replied', replies: [reply(1, 'm2', 'Agreed.')] as never })]} />
     </Panel>
   ),
+}
+
+export const Mentions: StoryObj = {
+  name: 'Naming a colleague — the picker, and a named name once posted',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Type an at sign in either box: the list opens UNDER THE CARET, not in the corner, and ' +
+          'follows it along the line as the name is typed. ↑ ↓ move, Enter or Tab picks, Escape ' +
+          'shuts. The two boxes say different things about themselves on purpose — a new thread ' +
+          'stores the mention and a reply cannot, because `Change Comment` builds a reply with no ' +
+          'field to put one in.',
+      },
+    },
+  },
+  render: () => (
+    <Panel width={460}>
+      <Head open={2} />
+      <div className="rqp-cp-list">
+        {/* Posted, with the names the row STORED drawn apart from the words. The highlight is
+            driven by `mentions`, never by the text: the third card proves it. */}
+        <Cards
+          rows={[
+            row({
+              id: 'c1',
+              who: 'm2',
+              text: '@Grace Coleman this will be for Gulf Systems Arabia, their Riyadh company. Fine, but check they stay responsible for what their affiliates do.',
+              mentions: [{ user_id: '101', name: 'Grace Coleman' }],
+            }),
+            row({
+              id: 'c2',
+              who: 'm3',
+              status: 'replied',
+              quote: undefined,
+              text: '@Grace Coleman and @Matt Rivera — two years is our group standard for pre-contract NDAs.',
+              mentions: [
+                { user_id: '101', name: 'Grace Coleman' },
+                { user_id: '102', name: 'Matt Rivera' },
+              ],
+              replies: [reply(1, 'm1', 'Agreed. @Matt Rivera stays plain here: a reply stores no mention.')] as never,
+            }),
+            // Typed by hand, picked from nobody, so no id was stored and nothing reaches them.
+            // It stays plain words, which is the honest drawing of it.
+            row({
+              id: 'c3',
+              who: 'm1',
+              quote: undefined,
+              text: 'Asked @Hermione Grainger to look, but she is not on this request.',
+              mentions: [],
+            }),
+          ]}
+        />
+        <div className="wd-card">
+          <div className="wd-ctx">A new thread — the name is stored and drawn</div>
+          <div className="wd-draft-box">
+            <Composer
+              placeholder="@mention or comment"
+              label="Comment"
+              sendLabel="Comment"
+              busy={false}
+              index={index}
+              storesMentions
+              onSend={() => {}}
+            />
+          </div>
+        </div>
+        <div className="wd-card">
+          <div className="wd-ctx">A reply — the name goes into the words only</div>
+          <div className="wd-draft-box">
+            <Composer placeholder="@mention or reply" label="Reply" sendLabel="Reply" busy={false} index={index} onSend={() => {}} />
+          </div>
+        </div>
+      </div>
+    </Panel>
+  ),
+}
+
+export const FoldsTheRequestAway: StoryObj = {
+  name: 'Opening comments folds the request away',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'THE GRID, not the page: the real one is `RequestPage`, which cannot render here (it ' +
+          'reads the tenant). What is shown is the rule the fix is — `.rqp.is-cmt-focus` takes ' +
+          'the request column to a `0fr` track, so the document gets the room instead of being ' +
+          'squeezed into a third of the window. Press the button to see the transition, which ' +
+          'comes free from the `grid-template-columns` transition already on `.rqp`.',
+      },
+    },
+  },
+  render: function Render() {
+    const [on, setOn] = useState(false)
+    const pane = (bg: string): React.CSSProperties => ({
+      display: 'grid',
+      placeItems: 'center',
+      minWidth: 0,
+      overflow: 'hidden',
+      background: bg,
+      font: '12px/1.4 system-ui',
+      color: 'var(--text-soft)',
+    })
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <button className="mx-link" type="button" style={{ alignSelf: 'start' }} onClick={() => setOn((v) => !v)}>
+          {on ? 'Close the comments' : 'Open the comments'}
+        </button>
+        <div className="rqp-host" style={{ height: 260, border: '1px solid var(--line)', borderRadius: 10, overflow: 'hidden' }}>
+          <div className={`rqp${on ? ' is-cmt-focus' : ''}`}>
+            <div className="rqp-left" style={pane('var(--surface)')}>
+              <span>The request</span>
+            </div>
+            <section className={`rqp-right${on ? ' has-cmts' : ''}`} style={{ display: 'grid', gridTemplateColumns: on ? 'minmax(0,1fr) 300px' : 'minmax(0,1fr)' }}>
+              <div style={pane('#EDEAE4')}>
+                <span>The document</span>
+              </div>
+              {on && (
+                <aside className="rqp-cpanel" style={{ display: 'grid', placeItems: 'center', background: 'var(--surface)', borderLeft: '1px solid var(--line)' }}>
+                  <span style={{ font: '12px/1.4 system-ui', color: 'var(--text-soft)' }}>Comments</span>
+                </aside>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
+    )
+  },
 }
