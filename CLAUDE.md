@@ -115,6 +115,23 @@ Area option and a new row there.
 Every blocking count must be 0. Never edit `prd/00-contents.md`, `prd/answers/` or
 `prd/generated/` by hand; the build makes them.
 
+## Every backend entity is linked and saved
+
+Legal Brain's backend lives on orbit, in the solution "Legal Brain" (`e_6ad809ea14919005cd488483`).
+`backend/` is that solution's folder in this repo.
+
+- **Link it the same day.** Every object, automation or AI agent you make or change on orbit for
+  this app is linked to the "Legal Brain" solution before the work is called done. Reading an
+  entity you only use is not linking it.
+- **The usual way:** UnifyApps Headless in `backend/` (`/ua:setup` once, then `solution locate
+  --link` or `entity read`). If it is not set up, save a `solution_linked_assets` row through the
+  tenant's solution tools (`asset_class` `WORKFLOW_DEFINITION`, `ENTITY_TYPE` or `ai_agent`), then
+  read the solution back to prove the link.
+- **Save it in the same PR.** Its export goes in `backend/entities/` (one file per item), and its
+  feature doc in `backend/docs/`. Data sources cannot be linked: they belong to the app's global
+  page, so list them with their ids in the feature doc.
+- **Say it in the PR.** A table of every entity made or changed, with its id and why.
+
 ## How bugs and features go through the book
 
 - **Every feature goes through the book first.** Then the line runs S1 to S10.

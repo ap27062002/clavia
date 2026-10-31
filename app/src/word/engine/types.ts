@@ -1,0 +1,60 @@
+// The contract between the pane and the Word engines. An engine never reads React state: it is
+// handed the clause and the records so far, and answers the outcome and the records to keep.
+
+export type EngineLevel = 'success' | 'info' | 'warning' | 'error';
+
+/** One clause as the engines need it. */
+export interface EngineClause {
+  id: string;
+  title: string;
+  /**
+   * The analysis's redline of the shown wording: red removes, blue adds. Dropping the blue gives
+   * the clause as the DOCUMENT reads it, the only verbatim copy the engines can locate it by.
+   */
+  diffHtml: string;
+  /** The analysis's reading of the clause: a fallback locator only, often a paraphrase. */
+  clauseText?: string;
+  /** The proposal: the chosen position's wording. */
+  proposedText?: string;
+  /** The reader's own edit of the proposal; wins over it, and '' means delete the clause. */
+  editedText?: string;
+  /** The analysis's reason, the default comment for "Apply with comment". */
+  rationale?: string;
+  /** accept | reject | counter | not_available, as the analysis wrote it. */
+  recommendation?: string;
+}
+
+/**
+ * What an apply, undo or accept left behind for one clause. The apply's entry is keyed by the
+ * clause id, an accept's by `accept:<id>`, so an undo of one never touches the other.
+ */
+export interface ClauseRecord {
+  status: string;
+  level: EngineLevel;
+  code: string;
+  reason: string;
+  diag: string;
+  /** Extra fields an engine keeps for its own undo (paragraph, srcHash, commentText, after-state). */
+  [detail: string]: unknown;
+}
+
+export type ClauseRecords = Record<string, ClauseRecord>;
+
+export interface EngineOutcome {
+  /** Which message to show; the pane turns it into words. */
+  code: string;
+  level: EngineLevel;
+  /** The records to keep from now on: the input with this clause's entry written or cleared. */
+  records: ClauseRecords;
+}
+
+export type ApplyMode = 'tracked' | 'untracked' | 'tracked+comment' | 'untracked+comment';
+
+export const acceptRecordKey = (clauseId: string) => `accept:${clauseId}`;
+
+/**
+ * Whether a records key belongs to an accept rather than to an apply. Read wherever the records are
+ * walked as a whole, so the prefix is spelled once: an accept's entry has its own code vocabulary,
+ * and anything reading it as an apply's answers about the wrong write.
+ */
+export const isAcceptRecordKey = (key: string) => key.startsWith(acceptRecordKey(''));

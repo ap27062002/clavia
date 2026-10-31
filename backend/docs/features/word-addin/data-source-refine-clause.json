@@ -1,0 +1,75 @@
+{
+  "createdTime": 1793384687922,
+  "deleted": false,
+  "deploymentState": {
+    "deployedAt": 1793384688273,
+    "deployedBy": 60340,
+    "entityVersion": 0,
+    "version": 1
+  },
+  "entityType": "e_data_source",
+  "id": "e_6ae4e0ef417713780eed649f",
+  "lastModifiedBy": 60340,
+  "lastPlatformUpdateBy": 60340,
+  "lastPlatformUpdateOn": 1793384688321,
+  "modifiedTime": 1793384688321,
+  "ownerUserId": 60340,
+  "properties": {
+    "metadata": {
+      "isManuallyRenamed": true
+    },
+    "dpOn": [],
+    "advancedOptions": {
+      "refetchOnWindowFocus": true,
+      "timing": {
+        "runQueryOnPageLoad": false,
+        "runQueryPeriodically": false
+      },
+      "runBehaviour": "automatic"
+    },
+    "inputs": {
+      "automationId": "6ab4da6257877b064e8fe265",
+      "runtimeConnections": {},
+      "version": "-1",
+      "parameters": {
+        "id": "{{id}}",
+        "clauseId": "{{clauseId}}",
+        "provisionName": "{{provisionName}}",
+        "clauseText": "{{clauseText}}",
+        "updatedClauseText": "{{updatedClauseText}}",
+        "userQuery": "{{userQuery}}"
+      },
+      "synchronous": true
+    },
+    "name": "Word add-in | Refine clause",
+    "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 3186
+    },
+    "type": "APPLICATION",
+    "dP": [
+      {
+        "p": "inputs.parameters.id"
+      },
+      {
+        "p": "inputs.parameters.clauseId"
+      },
+      {
+        "p": "inputs.parameters.provisionName"
+      },
+      {
+        "p": "inputs.parameters.clauseText"
+      },
+      {
+        "p": "inputs.parameters.updatedClauseText"
+      },
+      {
+        "p": "inputs.parameters.userQuery"
+      }
+    ],
+    "interfacePageId": "e_global_app-7d0745e1e831"
+  },
+  "standard": false,
+  "version": 0
+}

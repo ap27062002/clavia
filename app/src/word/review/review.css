@@ -1,0 +1,66 @@
+/* Motion for the Playbook review pane. Short, and switched off for readers who ask for less. */
+
+/* A clause opening: the height grows from 0 without measuring, so nothing jumps. */
+.word-review-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--cv-base, 220ms) var(--cv-ease-out, ease-out);
+}
+.word-review-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.word-review-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A clause title still waiting for its verdict: a soft, slow pulse. */
+.word-review-shimmer {
+  color: var(--cv-text-soft);
+  animation: word-review-pulse 1.6s ease-in-out infinite;
+}
+
+/* New wording fading in after a position change or Edit with AI. */
+.word-review-fade-in {
+  animation: word-review-fade-in var(--cv-base, 220ms) var(--cv-ease-out, ease-out);
+}
+@keyframes word-review-fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Wording being rewritten by AI. */
+.word-review-rewriting {
+  animation: word-review-pulse 1.2s ease-in-out infinite;
+}
+@keyframes word-review-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* The three dots while a run is going. */
+.word-review-dots > span {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-inline: 1px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: word-review-dot 1s ease-in-out infinite;
+}
+.word-review-dots > span:nth-child(2) { animation-delay: 0.15s; }
+.word-review-dots > span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes word-review-dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-review-reveal { transition: none; }
+  .word-review-shimmer,
+  .word-review-fade-in,
+  .word-review-rewriting,
+  .word-review-dots > span {
+    animation: none;
+  }
+}

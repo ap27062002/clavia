@@ -28,6 +28,69 @@
     <!-- Clavia design tokens: Spectral (serif body/headings) and Cormorant Garamond
          (the sidebar wordmark), with the system-font fallback in theme.css. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" />
+    <!-- The Word add-in (src/word/README.md). Word's task pane is a frame that opens this app at
+         /word, and a page there reaches the document only through office.js. It must run before
+         the app, so it is a plain script here, and only on the Word pages: the web app never
+         loads it. -->
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var returnTo = params.get('returnTo') || '';
+        var path = window.location.pathname;
+        var isWordPage = /\/word(\/|$)/.test(path);
+        // an expired session in the pane is sent to /login?returnTo=/word...
+        var isLoginForWord = /\/login\/?$/.test(path) && /\/word(\/|$|\?)/.test(returnTo);
+        if (!isWordPage && !isLoginForWord) return;
+        window.__wordLoaderRan = true;
+        // /word/dev is the Word test page (dev builds only, src/word/dev): it puts a fake Word on
+        // the page itself, so the real office.js must not load there, nor on its sign-in page.
+        window.__wordDevPage = /\/word\/dev\/?$/.test(path) || /\/word\/dev(\/|$|\?)/.test(returnTo);
+
+        // Word on the web finds its pane by `_host_Info` in this page's url. When the platform
+        // sent the pane to /login first, the value sits inside returnTo; put it back on the url
+        // before office.js reads it.
+        if (!params.get('_host_Info') && returnTo) {
+          try {
+            var hostInfo = new URL(returnTo, window.location.origin).searchParams.get('_host_Info');
+            if (hostInfo) {
+              params.set('_host_Info', hostInfo);
+              window.history.replaceState(window.history.state, '', path + '?' + params + window.location.hash);
+            }
+          } catch (error) {
+            // a returnTo that is not a url: nothing to restore
+          }
+        }
+
+        // office.js sets history.pushState / replaceState to null so an add-in cannot leave its
+        // page, and React Router calls them as it starts. Keep the browser's own; ignore the null.
+        ['pushState', 'replaceState'].forEach(function (name) {
+          var current = window.history[name].bind(window.history);
+          Object.defineProperty(window.history, name, {
+            configurable: true,
+            get: function () { return current; },
+            set: function (value) { if (typeof value === 'function') current = value; }
+          });
+        });
+
+        // The Word tools for the copilot and the playbook pane. Not needed in the sign-in dialog.
+        // The path is read when called, not when this script ran: the test page calls it after a
+        // sign-in that started on /login and came back to /word/dev without a reload.
+        window.__wordLoadTools = function () {
+          var now = window.location.pathname;
+          if (/\/word\/signed-in\/?$/.test(now) || !/\/word(\/|$)/.test(now)) return;
+          var script = document.createElement('script');
+          script.src = 'https://assets.unifyapps.com/ms-addIns/tools/1.6.1/word.js';
+          document.head.appendChild(script);
+        };
+      })();
+    </script>
+    <script>
+      // document.write, so office.js loads before the app's own script and only on Word pages
+      // (never on the Word test page, which brings its own fake)
+      if (window.__wordLoaderRan && !window.__wordDevPage) {
+        document.write('<script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js" onload="Office.onReady(window.__wordLoadTools)"><\/script>');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
