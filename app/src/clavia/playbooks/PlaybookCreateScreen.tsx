@@ -1,5 +1,6 @@
 // Build with AI: the prototype's Create New Playbook page (playbooks.js pbCreatePage) — the
-// quill, the heading and the ask box under a way back to the list.
+// quill, the heading and the ask box under a way back to the list. The heading and the line
+// under it read as the enterprise chat's Create a new Playbook page (asked 2026-10-31).
 //
 // Sending does what the enterprise chat's New Playbook does: no playbook is made. It opens
 // the agent's chat (/chat/pb-ses-new) with the brief as its first message, and nothing sits
@@ -11,6 +12,7 @@ import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
+import '@/clavia/playbooks/playbook-create.css'
 
 const CHEV = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -30,7 +32,10 @@ export default function PlaybookCreateScreen() {
       </button>
       <div className="home-head">
         <ClaviaQuill tone="paper" className="home-glyph" state="greet" then="idle" />
-        <h1 className="display">Create New Playbook</h1>
+        <h1 className="display">
+          Create a new <em>Playbook</em>
+        </h1>
+        <p className="pb-create-sub">Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews</p>
       </div>
       <div className="askwrap">
         <Composer

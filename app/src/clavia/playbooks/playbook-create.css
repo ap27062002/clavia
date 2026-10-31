@@ -1,0 +1,9 @@
+/* Create a new Playbook: the enterprise chat's heading, "Playbook" in italic, and the line
+   under it in the same serif. */
+.pb-create .home-head h1 em { font-style: italic; }
+.pb-create .home-head .pb-create-sub {
+  margin: 10px 0 0; max-width: 720px; text-align: center;
+  font-family: var(--serif); font-size: 19px; line-height: 1.45;
+  letter-spacing: .01em; color: var(--text-soft);
+  animation-delay: 120ms;
+}

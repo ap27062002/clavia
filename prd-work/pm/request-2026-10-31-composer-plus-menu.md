@@ -51,3 +51,8 @@ tenant. A sent message shows the files it carried above its bubble.
 On the look, with screenshots of both: "why this UI different from chargepoiut UI" and "still the
 Ui different after adding attachment". So the 15-day warning is a grey tab behind the box's top
 edge, an image is a bare tile with × on its corner, and a file is a compact card.
+
+Then, with a screenshot of the enterprise chat's page: "add description too same as image and
+also match the title create new playbook same as image". So the heading reads "Create a new
+*Playbook*" with the line "Define playbooks with baselines, fallbacks, and negotiation guidelines
+for contract reviews" under it.
