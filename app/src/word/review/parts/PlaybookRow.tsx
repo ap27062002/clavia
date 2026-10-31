@@ -1,7 +1,6 @@
-import { Eye, Play, RefreshCw, Sparkles } from 'lucide-react'
+import { Eye, Play, RefreshCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 import type { PlaybookSummary } from '../types'
@@ -39,17 +38,6 @@ export default function PlaybookRow({
           <span className="shrink-0 rounded-full bg-success px-1.5 py-px text-[10px] font-medium text-success-foreground">
             Current
           </span>
-        ) : null}
-        {playbook.isRecommended && !isCurrent ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="flex shrink-0 items-center gap-1 rounded-md bg-success-subtle px-1.5 py-px text-[10px] font-medium text-success-subtle-foreground">
-                <Sparkles aria-hidden className="size-2.5" />
-                Recommended
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>Best fit for this document</TooltipContent>
-          </Tooltip>
         ) : null}
       </span>
       {playbook.positionCounts ? (

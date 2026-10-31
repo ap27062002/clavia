@@ -14,7 +14,6 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BookOpen, LoaderCircle } from 'lucide-react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
-import { useClauseStream } from '@/word/review/session/clauseStream'
 
 import './word.css'
 
@@ -42,8 +41,6 @@ export default function WordPane() {
  * (src/word/dev), beside its fake document, which switches with state instead of the address.
  */
 export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; onSwitch: (playbook: boolean) => void }) {
-  // here, not in the playbook screen, so a run's clauses keep arriving while Ask is open
-  useClauseStream()
   return (
     <>
       <div className="relative flex min-h-0 flex-1 flex-col">

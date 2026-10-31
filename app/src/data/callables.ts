@@ -474,3 +474,22 @@ export const LEGAL_REFRESH_SUMMARY = {
   overridable: ["id"],
 } as const
 // <<< callable 6ae500e33687116aedcd57db
+
+// >>> callable 6acf2c7d57eccf7a5e14f16b
+export const WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK = {
+  id: "e_6ae653f2b4f0d14b27cb8b15",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
+  automationId: "6acf2c7d57eccf7a5e14f16b",
+  storedInputs: {
+  "automationId": "6acf2c7d57eccf7a5e14f16b",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentText": "{{documentText}}",
+    "playbookId": "{{playbookId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentText", "playbookId"],
+} as const
+// <<< callable 6acf2c7d57eccf7a5e14f16b

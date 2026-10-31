@@ -24,27 +24,11 @@ const rows = [
 ];
 
 describe('toLibraryRows', () => {
-  it('moves the recommended playbook to the top and marks only it', () => {
-    const listed = toLibraryRows(rows, { recommendedName: 'Mutual NDA (EB)', reviews: {} });
-
-    expect(listed.map((entry) => [entry.id, entry.isRecommended])).toEqual([
-      ['pb_3', true],
-      ['pb_1', undefined],
-      ['pb_2', undefined],
-    ]);
-  });
-
-  it("recognises the recommendation by the playbook's own name when the title differs", () => {
-    const listed = toLibraryRows(rows, { recommendedName: 'MSSA Terms', reviews: {} });
-
-    expect(listed[0]).toMatchObject({ id: 'pb_2', isRecommended: true });
-  });
-
-  it('keeps the order and marks nothing when the analysis picks no listed playbook', () => {
-    const listed = toLibraryRows(rows, { recommendedName: 'Something else', reviews: {} });
+  it('keeps the library order, and marks no playbook recommended', () => {
+    const listed = toLibraryRows(rows, {});
 
     expect(listed.map((entry) => entry.id)).toEqual(['pb_1', 'pb_2', 'pb_3']);
-    expect(listed.some((entry) => entry.isRecommended)).toBe(false);
+    expect(listed.some((entry) => 'isRecommended' in entry)).toBe(false);
   });
 
   // the three dots a reviewed row prints. Positions that carry no score are left out of the
@@ -61,7 +45,7 @@ describe('toLibraryRows', () => {
         clause('g', 'unscored'),
       ],
     };
-    const [reviewed, unreviewed] = toLibraryRows(rows, { recommendedName: undefined, reviews });
+    const [reviewed, unreviewed] = toLibraryRows(rows, reviews);
 
     expect(reviewed).toMatchObject({
       isReviewed: true,
@@ -72,7 +56,7 @@ describe('toLibraryRows', () => {
   });
 
   it('does not treat a run that has returned nothing yet as reviewed', () => {
-    const [running] = toLibraryRows(rows, { recommendedName: undefined, reviews: { pb_1: [] } });
+    const [running] = toLibraryRows(rows, { pb_1: [] });
 
     expect(running?.isReviewed).toBeUndefined();
     // and prints no dots either: three zeros would read as a document with nothing wrong in it
