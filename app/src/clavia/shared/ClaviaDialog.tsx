@@ -7,7 +7,20 @@ import { createPortal } from 'react-dom'
  *  that menu is up, Escape is the menu's, and only THIS dialog waits for the next one. */
 export const DialogEscapeOwner = createContext<string | null>(null)
 
-export default function ClaviaDialog({ label, className, onClose, children }: { label: string; className: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
+export default function ClaviaDialog({
+  label,
+  className,
+  onClose,
+  children,
+  role = 'dialog',
+}: {
+  label: string
+  className: string
+  onClose: () => void
+  children: (close: () => void) => ReactNode
+  /** `alertdialog` for a question that has to be answered before anything else */
+  role?: 'dialog' | 'alertdialog'
+}) {
   const [closing, setClosing] = useState(false)
   const id = useId()
   const close = () => {
@@ -27,8 +40,8 @@ export default function ClaviaDialog({ label, className, onClose, children }: { 
   })
   const host = document.querySelector('.cv-app') ?? document.body
   return createPortal(
-    <div className={`pb-dim${closing ? ' is-closing' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className={`pb-dlg ${className}`} role="dialog" aria-modal="true" aria-label={label}>
+    <div className={`pb-dim${role === 'alertdialog' ? ' pb-dim--center' : ''}${closing ? ' is-closing' : ''}`} onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className={`pb-dlg ${className}`} role={role} aria-modal="true" aria-label={label}>
         <DialogEscapeOwner.Provider value={id}>{children(close)}</DialogEscapeOwner.Provider>
       </div>
     </div>,

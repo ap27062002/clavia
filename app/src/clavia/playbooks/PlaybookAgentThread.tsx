@@ -391,7 +391,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
             source_eb_playbook_id: entityId,
           })
         }
-        const result = await importFromEb({ artifactIds: [artifactId], ownerMemberKey: playbook.owner })
+        const result = await importFromEb({ artifactIds: [artifactId] })
         const landed = result?.imported?.[0]
         if (!landed) {
           toast(`Clavia's playbook could not be brought in${result?.skipped?.[0]?.reason ? ` (${result.skipped[0].reason.replace(/_/g, ' ')})` : ''}.`)

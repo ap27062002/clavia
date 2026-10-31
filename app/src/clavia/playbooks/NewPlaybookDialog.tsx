@@ -3,23 +3,22 @@
 // "BUILD WITH AI" opens /playbooks/new: a fresh conversation with the Clavia agent, headed
 // "Create a new Playbook", as New Playbook does in the enterprise chat.
 //
-// `owner` is REQUIRED on the object and is a lookup, so it has to be a member key
-// that exists. The skill's rule holds: only ever write an id that came back from
-// that object's own rows. So the owner is the member row that claims the signed-in
-// person, and when no row claims them the dialog says so instead of inventing a
-// key — an unenforced foreign key would accept the bad value and every screen
-// that joins on it would quietly find nothing.
+// No owner is written. The owner is whoever is signed in when the playbook is created:
+// the platform stamps that user on the row as `ownerUserId`, and every screen reads it
+// from there. No member record is involved, and nothing falls back to anybody else.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import {
   failureMessage,
+  newClauseKey,
   newPlaybookKey,
+  useCreateClause,
   useCreatePlaybook,
-  useMemberNames,
   type PlaybookRow,
 } from '@/data'
+import { blankClause, desiredClauseRows } from '@/clavia/playbooks/playbookModel'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { WaysMenu } from '@/clavia/shared/Menus'
 
@@ -31,42 +30,45 @@ const PEN_IC = (
   </svg>
 )
 
+/** The cursor in the new playbook's title, once the sheet has drawn it. */
+function focusTitle() {
+  let tries = 0
+  const t = setInterval(() => {
+    const title = document.querySelector<HTMLInputElement>('.artifact-panel .pbv-title')
+    if (title || ++tries > 30) clearInterval(t)
+    title?.focus()
+  }, 100)
+}
+
 /** New Playbook's ways in, as the prototype's menu under the button (playbooks.js newPlaybookMenu). */
 export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLElement | null; onClose: () => void }) {
   const navigate = useNavigate()
   const createPlaybook = useCreatePlaybook()
-  const { currentMember, members, loading } = useMemberNames()
+  const createClause = useCreateClause()
   const [busy, setBusy] = useState(false)
-
-  // the signed-in person's member row, or the first member as a last resort —
-  // both came back from OBJ_lb_member, so neither is an invented key
-  const owner = currentMember?.member_key ?? members[0]?.member_key
 
   const makeBlank = async () => {
     if (busy) return
-    if (loading) {
-      toast('Still loading your workspace. Try again in a moment.')
-      return
-    }
-    if (!owner) {
-      toast('A playbook needs an owner, and no member record was found for you.')
-      return
-    }
     setBusy(true)
     try {
+      // The prototype's blank playbook (playbooks.js startBlankPlaybook): no name yet, so the
+      // title is its placeholder and the cursor waits in it, and one empty clause under
+      // General to write into.
       const key = newPlaybookKey()
       const created = await createPlaybook({
         playbook_key: key,
-        name: 'Untitled playbook',
+        name: '',
         description: '',
         status: 'draft',
-        owner,
         version: 1,
         updated_at: Date.now(),
       } satisfies Partial<PlaybookRow> as Record<string, unknown>)
       // the route is keyed by playbook_key, not by the record id the create
       // handed back — see the note at the top of @/data/playbooks
-      navigate(`/playbooks/${created?.playbook_key ?? key}`)
+      const pbKey = created?.playbook_key ?? key
+      await createClause(desiredClauseRows(pbKey, [blankClause(newClauseKey(pbKey), 'General')])[0]! as Record<string, unknown>)
+      navigate(`/playbooks/${pbKey}`)
+      focusTitle()
     } catch (failure) {
       toast(failureMessage(failure, 'This playbook could not be created.'))
     } finally {

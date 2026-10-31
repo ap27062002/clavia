@@ -8,7 +8,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { failureMessage, newPlaybookKey, useCreatePlaybook, useMemberNames, type PlaybookRow } from '@/data'
+import { failureMessage, newPlaybookKey, useCreatePlaybook, type PlaybookRow } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
@@ -29,11 +29,9 @@ export function draftName(text: string) {
 export default function PlaybookCreateScreen() {
   const navigate = useNavigate()
   const createPlaybook = useCreatePlaybook()
-  const { currentMember, members, loading } = useMemberNames()
   const [busy, setBusy] = useState(false)
 
-  // the same owner rule as Build manually: a member key that came back from the member rows
-  const owner = currentMember?.member_key ?? members[0]?.member_key
+  // no owner is written: the platform makes the signed-in user the row's ownerUserId
 
   const start = async (brief: string) => {
     setBusy(true)
@@ -44,7 +42,6 @@ export default function PlaybookCreateScreen() {
         name: draftName(brief) || 'Untitled playbook',
         description: brief,
         status: 'draft',
-        owner,
         version: 1,
         updated_at: Date.now(),
       } satisfies Partial<PlaybookRow> as Record<string, unknown>)
@@ -74,14 +71,6 @@ export default function PlaybookCreateScreen() {
           onSend={(text) => {
             // false keeps what was typed in the box
             if (busy) return false
-            if (loading) {
-              toast('Still loading your workspace. Try again in a moment.')
-              return false
-            }
-            if (!owner) {
-              toast('A playbook needs an owner, and no member record was found for you.')
-              return false
-            }
             void start(text)
           }}
         />

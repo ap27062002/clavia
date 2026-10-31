@@ -14,6 +14,9 @@ export interface OpenArtifact {
   route: string
   /** Opened full screen from a list: the way out is back to that list. */
   fromList: boolean
+  /** Opened from its link (/playbooks/<name>/details): the published version, read-only
+   *  for everyone, the owner included, as the enterprise chat's details page is. */
+  published?: boolean
 }
 
 interface ArtifactStore {
@@ -26,7 +29,7 @@ interface ArtifactStore {
   /** Hides the clause list on every playbook, as the reference's PB.idxHidden. */
   idxHidden: boolean
   /** Beside the view, or full screen over it; `fromList` makes the way out the list it came from. */
-  openArtifact: (artifact: ArtifactState, opts: { route: string; full?: boolean; fromList?: boolean }) => void
+  openArtifact: (artifact: ArtifactState, opts: { route: string; full?: boolean; fromList?: boolean; published?: boolean }) => void
   close: () => void
   setExpanded: (on: boolean) => void
   setVersion: (vi: number | null) => void
@@ -41,8 +44,8 @@ export const useArtifactStore = create<ArtifactStore>((set) => ({
   width: null,
   flash: null,
   idxHidden: false,
-  openArtifact: (artifact, { route, full = false, fromList = false }) =>
-    set({ open: { artifact, vi: null, route, fromList }, expanded: full }),
+  openArtifact: (artifact, { route, full = false, fromList = false, published = false }) =>
+    set({ open: { artifact, vi: null, route, fromList, published }, expanded: full }),
   close: () => set({ open: null, expanded: false }),
   setExpanded: (on) => set({ expanded: on }),
   setVersion: (vi) => set((s) => (s.open ? { open: { ...s.open, vi } } : s)),

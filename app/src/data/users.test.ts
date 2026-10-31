@@ -1,0 +1,49 @@
+// The platform USER lookup behind a playbook's Owner and Last updated by: what is asked
+// for, and how the answer is read. Seen live on orbit: an app user comes back under
+// `objects`, a builder account under `inaccessibleObjects`.
+import { describe, expect, it } from 'vitest'
+
+import { UNKNOWN_USER, userIdsToLookUp, userLabel, userNamesOf } from '@/data/users'
+
+describe('userIdsToLookUp', () => {
+  it('asks for each real id once, in a stable order', () => {
+    expect(userIdsToLookUp(['116306', undefined, '109625', '116306', ' '])).toEqual(['109625', '116306'])
+  })
+
+  it('never asks for the ids that mean nobody', () => {
+    expect(userIdsToLookUp(['-1', '0', ''])).toEqual([])
+  })
+})
+
+describe('userNamesOf', () => {
+  it('reads the name of each user the platform answered for', () => {
+    const answer = {
+      response: {
+        type: 'MAPPED_HITS',
+        inaccessibleObjects: ['109625'],
+        objects: { '116306': { id: '116306', name: 'hk', username: 'hk' } },
+      },
+    }
+    expect([...userNamesOf(answer)]).toEqual([['116306', 'hk']])
+  })
+
+  it('falls back to the username, then the email, of the same user', () => {
+    const answer = { response: { objects: { a: { username: 'sam' }, b: { contactDetails: { email: 'b@x.io' } } } } }
+    expect(userNamesOf(answer).get('a')).toBe('sam')
+    expect(userNamesOf(answer).get('b')).toBe('b@x.io')
+  })
+
+  it('is empty for anything else', () => {
+    expect(userNamesOf(undefined).size).toBe(0)
+    expect(userNamesOf({ response: {} }).size).toBe(0)
+  })
+})
+
+describe('userLabel', () => {
+  it('is the name, or Unknown user — never another person', () => {
+    const names = new Map([['116306', 'hk']])
+    expect(userLabel(names, '116306')).toBe('hk')
+    expect(userLabel(names, '109625')).toBe(UNKNOWN_USER)
+    expect(userLabel(names, undefined)).toBe(UNKNOWN_USER)
+  })
+})

@@ -23,6 +23,7 @@ import word from '@/clavia/icons/brand/word.svg'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
 const PlaybookAgentThread = lazy(() => import('@/clavia/playbooks/PlaybookAgentThread'))
+const PlaybookChatGate = lazy(() => import('@/clavia/playbooks/PlaybookChatGate'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 function CostRing({ total }: { total: number }) {
@@ -312,7 +313,8 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
         openMenu(e.currentTarget, [
           chatCase
             ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
-            : { label: 'Pin', icon: 'pin', keyHint: 'P', run: () => toast('Pinned.') },
+            : // a chat with no messages is not saved anywhere yet: there is nothing to pin
+              { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
           { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
           {
             label: 'Rename',
@@ -367,7 +369,9 @@ export default function ThreadScreen() {
   if (pbId)
     return (
       <Suspense fallback={<div className="h-full" />}>
-        <PlaybookAgentThread key={pbId} playbookKey={pbId} />
+        <PlaybookChatGate playbookKey={pbId}>
+          <PlaybookAgentThread key={pbId} playbookKey={pbId} />
+        </PlaybookChatGate>
       </Suspense>
     )
   return <StoreThread key={threadId} threadId={threadId} />
@@ -548,10 +552,10 @@ export function ThreadView({
                 },
                 chatCase
                   ? { label: chatCase.pinned ? 'Unpin chat' : 'Pin chat', icon: 'pin', run: chatCase.togglePin }
-                  : { label: 'Pin chat', icon: 'pin', run: () => toast('Pinned.') },
+                  : { label: 'Pin chat', icon: 'pin', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
                 chatCase
                   ? { label: 'Archive', icon: 'archive', run: chatCase.archive }
-                  : { label: 'Archive', icon: 'archive', run: () => toast('Archived.') },
+                  : { label: 'Archive', icon: 'archive', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
                 { rule: true },
                 { label: 'Move to project', icon: 'project', run: () => toast('Moving chats into projects comes with the project page.') },
               ])

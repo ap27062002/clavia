@@ -63,8 +63,11 @@ export interface Playbook {
   name: string
   description: string
   status: PlaybookStatus
+  /** The owner's name: the platform user who created the playbook (`ownerUserId`). */
   owner: string
   updated: string
+  /** Who saved it last (`lastModifiedBy`), by name. Absent on sample data. */
+  updatedBy?: string
   /**
    * The same instant as `updated`, in epoch milliseconds — `OBJ_lb_playbook.updated_at`
    * as it is stored, before it is written out as ISO text. Comparable, which `updated`

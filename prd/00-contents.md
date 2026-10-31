@@ -159,6 +159,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The 2026-10-30 Intake spec is what is being built, and its "Works today" means the prototype](decisions/dec.2026-10-30.the-intake-spec-is-the-target.md) | dec.2026-10-30.the-intake-spec-is-the-target | decision | agreed | 0 | 0 | 0 |
 | [The routing-rule record is the rules, and the copy inside the settings window goes](decisions/dec.2026-10-30.the-routing-rule-record-is-the-rules.md) | dec.2026-10-30.the-routing-rule-record-is-the-rules | decision | agreed | 0 | 0 | 0 |
 | [The senior lead's answer overrides the PM's where they differ, and his ruling of 2026-10-30 left eleven recorded answers standing](decisions/dec.2026-10-30.the-senior-lead-is-the-final-word.md) | dec.2026-10-30.the-senior-lead-is-the-final-word | decision | agreed | 0 | 0 | 0 |
+| [Intake's people are platform users, and any signed-in user may act until roles exist](decisions/dec.2026-10-31.intake-people-are-platform-users.md) | dec.2026-10-31.intake-people-are-platform-users | decision | agreed | 0 | 0 | 0 |
+| [A playbook's owner and last editor are the signed-in platform users, with no member record and no fallback](decisions/dec.2026-10-31.playbook-owner-is-the-signed-in-user.md) | dec.2026-10-31.playbook-owner-is-the-signed-in-user | decision | agreed | 0 | 0 | 0 |
+| [A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do](decisions/dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat.md) | dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

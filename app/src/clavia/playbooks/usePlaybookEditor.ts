@@ -28,7 +28,7 @@ import {
   toPayload,
   useCreateClause,
   useDeleteClause,
-  useMemberNames,
+  useUserNames,
   usePlaybook,
   usePlaybookClauses,
   usePlaybookVersions,
@@ -89,7 +89,11 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     usePlaybookClauses(playbookKey)
   const { versions: versionRows, loading: loadingVersions, error: errorVersions } =
     usePlaybookVersions(playbookKey)
-  const { names, loading: loadingNames } = useMemberNames()
+  const { names, loading: loadingNames } = useUserNames([
+    row?.ownerUserId,
+    row?.lastModifiedBy,
+    ...versionRows.map((v) => v.ownerUserId),
+  ])
 
   const updatePlaybook = useUpdatePlaybook()
   const createClause = useCreateClause()
@@ -97,10 +101,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const removeClause = useDeleteClause()
   const refresh = useRefresh()
 
-  const ownerName = useCallback(
-    (key: string | undefined) => (key && names.get(key)) || key || '',
-    [names],
-  )
+  const userName = useCallback((id: string | undefined) => (id ? names.get(id) : undefined), [names])
 
   /**
    * The records' own view of the playbook.
@@ -114,9 +115,9 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   const server = useMemo(
     () =>
       row && !loadingClauses && !loadingVersions
-        ? toPlaybook(row, clauseRows, versionRows, ownerName)
+        ? toPlaybook(row, clauseRows, versionRows, userName)
         : undefined,
-    [row, clauseRows, versionRows, ownerName, loadingClauses, loadingVersions],
+    [row, clauseRows, versionRows, userName, loadingClauses, loadingVersions],
   )
 
   const [draft, setDraft] = useState<Playbook | undefined>(undefined)
@@ -233,8 +234,8 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     // clause-only edit has to stamp it too or the list keeps the old date.
     //
     // An update REPLACES the properties map, so the whole row rides along:
-    // `playbook_key`, `status`, `owner` and `version` are required, and a
-    // payload short of one of them is refused outright.
+    // `playbook_key`, `status` and `version` are required, and a payload short
+    // of one of them is refused outright.
     if (touched) {
       await updatePlaybook(current.id, {
         ...toPayload(current),

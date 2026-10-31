@@ -23,7 +23,8 @@
 //   updated (ISO text)      updated_at (epoch ms)
 //   updatedAt (epoch ms)    updated_at (epoch ms)   — the comparable one
 //   published (an INDEX)    published_version (a NUMBER)
-//   owner (a name)          owner (a member key, resolved through @/data/members)
+//   owner (a name)          ownerUserId (platform row metadata, resolved through @/data/users)
+//   updatedBy (a name)      lastModifiedBy (platform row metadata, resolved the same way)
 //
 //   view model              OBJ_lb_playbook_version
 //   ──────────              ───────────────────────
@@ -32,6 +33,7 @@
 
 import {
   MAX_FALLBACKS,
+  UNKNOWN_USER,
   type PlaybookClauseRow,
   type PlaybookRow,
   type PlaybookVersionRow,
@@ -189,9 +191,11 @@ export function parseSnapshot(row: PlaybookVersionRow, fallbackName: string): Pl
 export function toVersion(
   row: PlaybookVersionRow,
   playbookName: string,
-  ownerName: (key: string | undefined) => string,
+  userName: (id: string | undefined) => string | undefined,
 ): PlaybookVersion & { number: number } {
-  const by = row.by_label?.trim() || ownerName(row.by) || ''
+  // the version's author is the user whose run wrote the row; the stored label is only
+  // for rows written from outside the app, whose author this app cannot look up
+  const by = userName(row.ownerUserId) || row.by_label?.trim() || UNKNOWN_USER
   return {
     number: row.number,
     name: text(row.name) || `v${row.number}`,
@@ -232,10 +236,10 @@ export function toPlaybook(
   row: PlaybookRow,
   clauseRows: PlaybookClauseRow[],
   versionRows: PlaybookVersionRow[],
-  ownerName: (key: string | undefined) => string,
+  userName: (id: string | undefined) => string | undefined,
 ): Playbook {
   const name = text(row.name)
-  const versions = versionRows.map((v) => toVersion(v, name, ownerName))
+  const versions = versionRows.map((v) => toVersion(v, name, userName))
   const publishedAt =
     row.published_version == null
       ? -1
@@ -245,7 +249,8 @@ export function toPlaybook(
     name,
     description: text(row.description),
     status: row.status ?? 'draft',
-    owner: ownerName(row.owner),
+    owner: userName(row.ownerUserId) || UNKNOWN_USER,
+    updatedBy: userName(row.lastModifiedBy) || UNKNOWN_USER,
     updated: row.updated_at ? new Date(row.updated_at).toISOString() : '',
     updatedAt: row.updated_at,
     version: row.version ?? versions.length ?? 1,
