@@ -63,3 +63,8 @@ Spectral 36/44, line Spectral 17/20, a 640px box with radius 24 and a soft shado
 text, the placeholder "Upload sample contracts and define what kind of playbook you want", a round
 + and a round dark send that shows only once there is something to send. Its Dictate (mic) button
 is not added: it is not among the four options asked for.
+
+Then, with a screenshot of the enterprise chat's box: "why this send button missing , keep
+complete UI same as chargepoint". So the dark round send is always shown, and Dictate (mic) sits
+beside it; it types what is said into the box with the browser's own speech recognition, and is
+not shown in a browser that has none.

@@ -2,7 +2,7 @@
    off its computed styles on 2026-10-31): a 70px glyph, the heading 16px under it in
    Spectral 36/44 with "Playbook" in italic, the line under it in Spectral 17/20, then the
    copilot input 36px lower — 640px at most, radius 24, a soft shadow, Geist 15/24 text, a
-   round 32px + and a round dark send that shows once there is something to send. */
+   round 32px +, Dictate, and a round dark 32px send that is always there. */
 .pb-create .home-head { padding-bottom: 36px; }
 .pb-create { background: #FBFAF9; }
 .pb-create .home-glyph { width: 70px; height: 70px; margin: 0; }
@@ -38,7 +38,8 @@
 }
 .pb-create .ask.pb-create-ask .plus .iconbtn svg { width: 16px; height: 16px; stroke-width: 1.5; }
 .pb-create .ask.pb-create-ask .send {
-  width: 32px; height: 32px; border-radius: 999px; background: #2F2E2D; color: #fff;
+  width: 32px; height: 32px; border-radius: 999px; background: #2F2E2D; color: #fff; opacity: 1;
 }
 .pb-create .ask.pb-create-ask .send svg { width: 16px; height: 16px; }
-.pb-create .ask.pb-create-ask .send:disabled { display: none; }
+.pb-create .ask.pb-create-ask .send:disabled { background: #2F2E2D; color: #fff; opacity: 1; cursor: default; }
+.pb-create .ask.pb-create-ask .cpa-mic { width: 32px; height: 32px; border-radius: 999px; color: #6A6662; }

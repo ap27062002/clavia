@@ -73,3 +73,8 @@
 .sp-frame { width: 100%; height: 100%; border: 0; display: block; }
 .sp-loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--text-soft); font-size: 13px; }
 .sp-loader .cpa-spin { width: 24px; height: 24px; }
+
+/* Dictate, beside send; red while it listens. */
+.cpa-mic { display: grid; place-items: center; margin-left: auto; }
+.ask .askbar .cpa-mic + .send { margin-left: 4px; }
+.cpa-mic.on { color: #C2412D; background: #FBEDEA; }

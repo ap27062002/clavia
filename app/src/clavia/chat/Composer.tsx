@@ -16,6 +16,7 @@ import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
 import { useComposerAttachments } from '@/clavia/chat/useComposerAttachments'
 import { useSharePoint } from '@/clavia/chat/useSharePoint'
+import { useDictation } from '@/clavia/chat/useDictation'
 import { SharePointPicker } from '@/clavia/chat/SharePointPicker'
 import { SHAREPOINT_TEXT } from '@/data/sharePoint'
 import {
@@ -207,6 +208,7 @@ export default function Composer({
   const [warned, setWarned] = useState(false)
   const sp = useSharePoint(cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
+  const dictation = useDictation((phrase) => setText((t) => (t.trim() ? `${t.replace(/\s+$/, '')} ${phrase}` : phrase)))
   const fileIn = useRef<HTMLInputElement>(null)
   const folderIn = useRef<HTMLInputElement>(null)
 
@@ -785,9 +787,26 @@ export default function Composer({
             </svg>
           </button>
         ) : (
+          <>
+          {cp && dictation.supported && (
+            <button
+              className={`iconbtn cpa-mic${dictation.listening ? ' on' : ''}`}
+              type="button"
+              aria-label={dictation.listening ? 'Stop dictating' : 'Dictate'}
+              aria-pressed={dictation.listening}
+              title={dictation.listening ? 'Stop dictating' : 'Dictate'}
+              onClick={dictation.toggle}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+              </svg>
+            </button>
+          )}
           <button className="send" type="button" aria-label="Send" disabled={!canSend || (cp && !!files.held)} onClick={submit}>
             <SendArrow />
           </button>
+          </>
         )}
       </div>
       <div className="tokmenu opening" hidden={!tok}>
