@@ -1023,7 +1023,7 @@ export interface Asker {
 /**
  * Whether this person may see a request's REQUESTER VIEW (LB-85).
  *
- * The view shows one request's replies and shared documents at `/intake/<RQ-…>/requester`,
+ * The view shows one request's replies and documents at `/intake/<RQ-…>/requester`,
  * outside the app shell. Until now it had no authority check at all — `actor.link-guesser`
  * exists in the book precisely because anyone holding the address could read it.
  *
@@ -1071,10 +1071,11 @@ export function maySeeRequesterView(
   // refused people the product says may look — which is what the first version of this
   // function did.
   //
-  // It grants no more than that: this gate guards ONE screen, and that screen already shows
-  // only `internal: false` rows and `shared` documents. So a stakeholder sees the
-  // requester's side and nothing else, which is exactly what the rule asks for — it does not
-  // make them an owner and does not widen what leaves legal.
+  // It grants no more than that: this gate guards ONE screen, and that screen shows only
+  // `internal: false` rows, plus the request's documents, which everyone on a request sees
+  // (legal-document.r.everyone-on-the-request-sees-every-document). So a stakeholder sees
+  // the requester's side and nothing else, which is exactly what the rule asks for — it does
+  // not make them an owner and does not widen what leaves legal.
   return (request.deal_team ?? []).some((p) => is(p?.user_id, p?.email))
 }
 
@@ -1854,24 +1855,12 @@ export function useRequestActivity(
 const DOCUMENT_LIMIT = 50
 
 /** A request's documents (not deleted ones), oldest first. Their versions ride along. */
-export function useRequestDocuments(
-  requestRowId: string | undefined,
-  /**
-   * Only the documents legal marked as shared with the requester (LB-85). Same reasoning as
-   * `useRequestActivity`'s `portalOnly`: the requester view filtered `shared === true` in the
-   * browser, so an unshared document was fetched and then hidden. `EQUAL true` matches that
-   * reading — an absent `shared` is not shared.
-   */
-  sharedOnly = false,
-): UseDataResult<RequestDocumentRow[]> {
+export function useRequestDocuments(requestRowId: string | undefined): UseDataResult<RequestDocumentRow[]> {
   const result = useData<LegalDocumentRow[]>('intake-request-documents', 'storage', {
     object: requestRowId ? ENTITY.legalDocument : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
       { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
-      ...(sharedOnly
-        ? [{ property: 'properties.shared', filter: { operator: 'EQUAL' as const, value: true } }]
-        : []),
     ],
     sort: [{ field: 'id', order: 'ASC' }],
     limit: DOCUMENT_LIMIT,
