@@ -226,14 +226,19 @@ export interface RailConversation {
 
 /**
  * Which playbook each case is about, from the runtime context every message of a
- * playbook's conversation carries. A case about anything else has no screen of its own
- * here yet, so it is left out rather than opened on the wrong one.
+ * playbook's conversation carries; Build with AI's chat, which names none, as 'new'. A case
+ * about anything else has no screen of its own here yet, so it is left out rather than opened
+ * on the wrong one.
  */
 export function playbookKeysOf(found: unknown): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const o of (found as { objects?: { id?: string; properties?: { additional?: { runtimeContext?: { playbookId?: unknown } } } }[] } | undefined)?.objects ?? []) {
-    const key = o.properties?.additional?.runtimeContext?.playbookId
+  for (const o of (found as { objects?: { id?: string; properties?: { additional?: { runtimeContext?: { playbookId?: unknown; intent?: unknown } } } }[] } | undefined)?.objects ?? []) {
+    const context = o.properties?.additional?.runtimeContext
+    const key = context?.playbookId
     if (o.id && typeof key === 'string' && key) out[o.id] = key
+    // Build with AI's chat names no playbook (there was none yet): it reopens as the create
+    // chat, which goes on to the playbook it made
+    else if (o.id && context?.intent === 'create_playbook') out[o.id] = 'new'
   }
   return out
 }

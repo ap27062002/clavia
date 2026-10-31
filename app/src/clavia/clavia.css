@@ -5901,3 +5901,6 @@ button.pbp-scope:hover { background: var(--tint); }
 .pb-blocked-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }
 
 .pb-tab { white-space: nowrap; }
+
+/* the card of what is open beside the chat (the enterprise chat highlights its active thumbnail) */
+.artifact.is-active { border-color: var(--text-faint); background: var(--surface); }

@@ -105,8 +105,9 @@ describe('playbookKeysOf', () => {
         { id: 'e_1', properties: { additional: { runtimeContext: { playbookId: 'playbook-abc' } } } },
         { id: 'e_2', properties: { additional: { runtimeContext: { legalRequestId: 'e_9' } } } },
         { id: 'e_3', properties: {} },
+        { id: 'e_4', properties: { additional: { runtimeContext: { intent: 'create_playbook' } } } },
       ],
     }
-    expect(playbookKeysOf(found)).toEqual({ e_1: 'playbook-abc' })
+    expect(playbookKeysOf(found)).toEqual({ e_1: 'playbook-abc', e_4: 'new' })
   })
 })
