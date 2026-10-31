@@ -200,7 +200,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const current = open.vi ?? (owner ? last : (pb.published ?? last))
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
-  const full = open.fromList && expanded
+  // a page of its own (the link's details page) is drawn full, its name menu and all
+  const full = (open.fromList && expanded) || !!open.page
 
   // Opening a version. The versions come in with the playbook, so the one thing that can
   // fail is a snapshot that cannot be read.
@@ -228,7 +229,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
   const doClose = () => {
     close()
-    if (open.fromList) navigate('/playbooks')
+    if (open.page) navigate('/')
+    else if (open.fromList) navigate('/playbooks')
   }
   // the conversation it is edited in, with the playbook docked beside it — the
   // editor goes along, because the turn writes through this panel's save path
@@ -271,7 +273,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       if ((e.target as HTMLElement).closest?.('textarea, input, [contenteditable]')) return
       // an open menu or question takes its own Escape
       if (e.key !== 'Escape' || document.querySelector('.menu, [role="alertdialog"]')) return
-      if (publishing) return
+      if (publishing || open.page) return
       if (expanded && !open.fromList) setExpanded(false)
       else doClose()
     }
@@ -357,7 +359,19 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     <div className="deck-view" data-kind="playbook" data-banner={String(!!saveError)}>
       <header className="deck-top">
         <div className="deck-top-lead">
-          {open.fromList ? (
+          {open.page ? (
+            // the enterprise chat's details page: Home, then the artifact's mark beside its name
+            <>
+              <button className="pbv-back" type="button" aria-label="Home" title="Home" onClick={doClose}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
+                </svg>
+              </button>
+              <span className="pbv-kind" aria-hidden="true">
+                <PlaybookMark />
+              </span>
+            </>
+          ) : open.fromList ? (
             <button className="pbv-back" type="button" aria-label="Back to Playbooks" title="Back to Playbooks" onClick={doClose}>
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M10 3.5 5.5 8l4.5 4.5" />
@@ -441,14 +455,16 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               Publish
             </button>
           )}
-          {!full && (
+          {!full && !open.page && (
             <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={toggleFull}>
               <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
             </button>
           )}
-          <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={doClose}>
-            <Ic d={CLOSE_D} />
-          </button>
+          {!open.page && (
+            <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={doClose}>
+              <Ic d={CLOSE_D} />
+            </button>
+          )}
         </div>
       </header>
 

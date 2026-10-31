@@ -19,6 +19,7 @@ import VaultPage from '@/clavia/vault/VaultPage'
 import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
 import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
+import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
 import WordPane from '@/word/WordPane'
@@ -66,6 +67,9 @@ export default function App() {
           <Route path="/update-password" element={<UpdatePassword />} />
           {/* the requester's own view of a request: no rail, nothing internal */}
           <Route path="/intake/:requestId/requester" element={<RequesterPortal />} />
+          {/* A playbook's link: the enterprise chat's Artifact Details page, a page of its own
+              with no rail, as the link opens there. Ranks above <Shell>'s /playbooks/*. */}
+          <Route path="/playbooks/:name/details" element={<PlaybookDetailsPage />} />
           {/* The Clavia Intake agent's CANVAS TARGET: `Legal Intake | Update Draft` pushes
               `{ type: 'iframe', src: '/assistant/draft/<legal_request row id>' }`, so this
               renders inside the copilot's canvas, beside the thread. Outside <Shell> for

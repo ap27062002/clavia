@@ -6364,3 +6364,9 @@ button.pbp-scope:hover { background: var(--tint); }
    (clavia.css:4824), which is exactly what a list placed in viewport coordinates over the
    comments pane needs, so moving it to the caret asked nothing of this sheet. This note is
    here so the next reader does not go looking for the rule that is not missing. */
+
+/* A playbook's link page (PlaybookDetailsPage): the playbook alone, edge to edge, under its
+   bar — the enterprise chat's Artifact Details page, with no rail beside it */
+.pb-page { height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+.pb-page > .deck-view { flex: 1; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.pb-page > .pb-blocked, .pb-page > .pbv-gone { margin: auto; }

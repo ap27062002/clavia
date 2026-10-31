@@ -24,6 +24,14 @@ ArtifactsManager) and its app config (ua-enterprise-chat.json, "Playbook Details
 - **The owner opening the link reads the published page.** The details page's redirect of a
   user with EDIT into the chat is switched off there (`disabled: true`); ours redirected the
   owner into the chat. Now everyone who may see it gets the published, read-only page.
+- **The link opens a page of its own.** Asked next, with a screenshot of the enterprise chat's
+  link page (chargepoint…/a/ua-enterprise-chat/artifacts/<name>/details): "in my case, when I
+  am copying that link, and opening, the published playbook, it is once again opening the same
+  chat or the same page, which have the sidebar and everything same. While in case of
+  ChargePoint, I think they have a separate route where they just show the that artifact.
+  Shouldn't I also follow same behavior?" — Yes: /playbooks/<name>/details is now a route
+  outside the app's frame, with no rail: a bar of Home, the playbook's mark and its name
+  (menu: Clone), and the published version under it.
 - **Someone else's published playbook opens on its details page from the list**
   (ArtifactsManager: the owner's opens in its chat).
 - **Who can view, by name.** The people a playbook is shared with were looked up by key,
