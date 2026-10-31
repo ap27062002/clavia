@@ -109,7 +109,13 @@ export default function DraftCanvas() {
 
             `blocking` is NOT stored on the row — Update Draft writes only `missing` and
             `ready` — so this cannot name WHICH items hold the draft back, and must phrase
-            from `ready` alone. */}
+            from `ready` alone.
+
+            LB-114 gave `Legal Intake | Check Details` — the request page's Check again —
+            the same blocking test, so every automation that writes the column now means
+            this one thing by it and these states hold whichever of them wrote the row
+            last. The `undefined` branches stay: a request that arrived from the form or a
+            channel is never measured, so the column is absent rather than false on it. */}
         <div className="rqv-hrow">
           <h3 className="rqv-h">
             {missing.length === 0
