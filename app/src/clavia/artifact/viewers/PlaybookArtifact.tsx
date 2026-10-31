@@ -1,74 +1,52 @@
-// A playbook in the canvas (the reference's artifacts.js openArtifact): the name, typed into
-// where it is written; the version history; Edit with Chat; Publish; full screen and close.
+// A playbook in the canvas, as the enterprise chat's artifact canvas has it: the name, renamed
+// where it is written; the versions; Edit with chat; Publish; full screen and close.
 // Beside a conversation it is a panel the split can resize; opened from a list it takes the
-// window, and the name carries the menu (Rename, Versions, Delete) as well. The version button
-// is in both layouts: it is the only version history a lawyer can see is there.
+// window, and the name carries the menu (Rename, Versions, Clone, Delete) as well.
+//
+// The versions follow the enterprise chat's two menus (CanvasVersionSwitcher, and the
+// Versions row of ArtifactTitleMenu): newest first, each row its number, its own title and
+// when it was taken, "Latest" on the newest. On the full page the owner reaches them from
+// the name menu; the header switcher is beside the chat, and for anyone who is not the owner,
+// and only once there are two versions to switch between. An older version is read-only and
+// says nothing more, as there.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import {
-  OWNER_ONLY_CHAT,
-  canEdit,
-  canSee,
-  copyPlaybookLink,
-  failureMessage,
-  useArchivePlaybook,
-  useRefresh,
-  useRestorePlaybookVersion,
-  useSignedInUser,
-} from '@/data'
+import { canEdit, canSee, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
-import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, ORG, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
-import EmptyState from '@/clavia/shared/EmptyState'
+import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
-import type { Playbook } from '@/clavia/data/playbooks'
+import type { Playbook, PlaybookVersion } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
-import { hasUnpublishedChanges } from '@/clavia/playbooks/playbookModel'
+import { versionTimestamp } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
-import { useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
+import { VIEWING_COPY, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 
+const PLACEHOLDER = 'Untitled playbook'
+
+// the enterprise chat's words (blocks.json CopilotCanvas.RenameArtifact, .Versions)
+export const RENAME_FAILED = "Couldn't rename this artifact. Try again."
+export const OPEN_VERSION_FAILED = "Couldn't open this version"
 
 /**
- * What the Publish button says, and the three states it says it in.
- *
- * `stale` — live, with work no version holds — is the one a lawyer has to be
- * able to see without opening the dialog, and it is decided by
- * `hasUnpublishedChanges`, never by comparing the published version against the
- * newest one: editing a clause adds no version row, so that comparison stays
- * equal for ever and `stale` was unreachable.
+ * The name, renamed where it is written. Nothing is saved while it is typed: Enter or
+ * clicking away saves it once, Escape puts back the name it had, and an emptied name keeps
+ * the old one — the enterprise chat's rename field (ArtifactRenameField).
  */
-function pubInfo(pb: Playbook) {
-  // the number, not the index: a state that cannot name the version reviews use
-  // would read "vundefined", so it falls back to the plain Publish wording
-  const number = publishedNumberOf(pb)
-  const live = pb.status === 'live' && number != null
-  if (live && !hasUnpublishedChanges(pb))
-    return { state: 'live', label: 'Published', title: `v${number} is the version reviews use` }
-  if (live)
-    return { state: 'stale', label: 'Publish', title: `This playbook has changes v${number} does not — publish them and every new review uses them` }
-  return { state: 'off', label: 'Publish', title: 'Publish this playbook so reviews can use it' }
-}
-
-/** The NUMBER of the version reviews use (`published` is an index into `versions`). */
-function publishedNumberOf(pb: Playbook) {
-  return pb.published != null ? (pb.versions ?? [])[pb.published]?.number : undefined
-}
-
-/** The name, renamed where it is written and saved as it is typed, like the sheet's own fields;
- *  Escape puts back the name it had when the field was entered. */
 function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename: (v: string) => void; autoFocus?: boolean; onDone?: () => void }) {
   const el = useRef<HTMLSpanElement>(null)
   const was = useRef(pb.name)
-  // the text is set here, never rendered as children: it is renamed on every keystroke, and
-  // React writing the name back into the span it is typed in would move the cursor
-  // a playbook with no name yet reads as its placeholder, as on the sheet
-  const shown = pb.name || 'Untitled playbook'
+  // Escape settles the field, and the blur that follows must not save
+  const closed = useRef(false)
+  // the text is set here, never rendered as children: React writing the name back into the
+  // span it is typed in would move the cursor. A playbook with no name yet reads as its placeholder
+  const shown = pb.name || PLACEHOLDER
   useLayoutEffect(() => {
     if (el.current && document.activeElement !== el.current) el.current.textContent = shown
   }, [shown])
@@ -83,11 +61,16 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
   }, [autoFocus])
   const typed = () => (el.current?.textContent ?? '').replace(/\s+/g, ' ').trim()
   const settle = (keep: boolean) => {
+    if (closed.current) return
+    closed.current = true
     const next = typed()
-    // leaving the placeholder as it was is not naming the playbook "Untitled playbook"
-    const name = keep && next && next !== shown ? next : was.current
-    if (name !== pb.name) onRename(name)
-    if (el.current) el.current.textContent = name || shown
+    // leaving the placeholder of a playbook with no name as it was is not naming it
+    // "Untitled playbook": the test is the name it had on entry, never `shown`
+    const untouched = !was.current && next === PLACEHOLDER
+    const name = keep && next && !untouched ? next : was.current
+    if (name !== was.current) onRename(name)
+    // the typed name stays on screen; the draft carries it from here
+    if (el.current) el.current.textContent = name || PLACEHOLDER
     onDone?.()
   }
   return (
@@ -98,18 +81,16 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
       suppressContentEditableWarning
       spellCheck={false}
       role="textbox"
-      aria-label="Name"
+      aria-label="Artifact name"
       title="Rename"
       onFocus={(e) => {
         was.current = pb.name
+        closed.current = false
         e.currentTarget.dataset.editing = 'true'
       }}
-      onInput={() => {
-        // an emptied name is not saved; leaving puts the last one back
-        const next = typed()
-        if (next && next !== pb.name) onRename(next)
-      }}
       onBlur={(e) => {
+        // switching to another window blurs the field too; it is still open on return
+        if (!document.hasFocus()) return
         delete e.currentTarget.dataset.editing
         settle(true)
       }}
@@ -117,6 +98,7 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
         e.stopPropagation()
         if (e.key === 'Enter') {
           e.preventDefault()
+          settle(true)
           e.currentTarget.blur()
         } else if (e.key === 'Escape') {
           settle(false)
@@ -127,14 +109,46 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
   )
 }
 
-function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLElement; pb: Playbook; current: number; onPick: (i: number) => void; onClose: () => void }) {
+/**
+ * The versions, newest first (the enterprise chat's VersionMenu and VersionMenuRow): the
+ * number; the version's own title; the day it was taken and the time, or "Latest" on the
+ * newest. The one on screen is marked.
+ */
+function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVersion[]; current: number; onPick: (i: number) => void; role?: 'menuitem' }) {
+  const last = versions.length - 1
+  return (
+    <>
+      {versions
+        .map((v, i) => {
+          const at = v.createdAt ? versionTimestamp(v.createdAt) : undefined
+          return (
+            <button key={i} className={`ver-row${i === current ? ' is-on' : ''}`} type="button" role={role} onClick={() => onPick(i)}>
+              <span className="ver-row-tag">v{v.number ?? i + 1}</span>
+              <span className="ver-row-main">
+                <span className="ver-row-when">{v.name}</span>
+                <span className="ver-row-by">
+                  {at?.date}
+                  {at ? ' • ' : null}
+                  {i === last ? <span className="ver-row-latest">Latest</span> : at?.time}
+                </span>
+              </span>
+            </button>
+          )
+        })
+        .reverse()}
+    </>
+  )
+}
+
+/** The header's version switcher, under its "vN" button. */
+function VersionMenu({ anchor, versions, current, onPick, onClose }: { anchor: HTMLElement; versions: PlaybookVersion[]; current: number; onPick: (i: number) => void; onClose: () => void }) {
   const el = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const m = el.current
     if (!m) return
     const r = anchor.getBoundingClientRect()
     m.style.top = `${Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 12)}px`
-    m.style.left = `${Math.max(12, Math.min(r.left, innerWidth - m.offsetWidth - 12))}px`
+    m.style.left = `${Math.max(12, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12))}px`
     m.classList.add('opening')
     const close = () => onClose()
     const t = setTimeout(() => document.addEventListener('click', close))
@@ -143,37 +157,17 @@ function VersionMenu({ anchor, pb, current, onPick, onClose }: { anchor: HTMLEle
       document.removeEventListener('click', close)
     }
   }, [anchor, onClose])
-  const versions = pb.versions ?? []
   return (
-    <div className="cv-app menu ver-menu" role="dialog" aria-label="Version history" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
-      <div className="ver-head">Version history</div>
+    <div className="cv-app menu ver-menu" role="dialog" aria-label="Switch version" ref={el} style={{ position: 'fixed' }} onClick={(e) => e.stopPropagation()}>
       <div className="ver-list">
-        {/* A PLAYBOOK THAT HAS NEVER BEEN PUBLISHED HAS NO VERSIONS, and every playbook made
-            through New Playbook starts that way — so this was an empty box on the first
-            playbook anyone creates. It says what is true instead, and what to do about it. */}
-        {versions.length === 0 && (
-          <EmptyState size="inline" icon="history" title="No versions yet." line="Publishing this playbook takes the first one." className="ver-none" />
-        )}
-        {versions
-          .map((v, i) => (
-            <button
-              key={i}
-              className={`ver-row${i === current ? ' is-on' : ''}`}
-              type="button"
-              onClick={() => {
-                onClose()
-                onPick(i)
-              }}
-            >
-              <span className="ver-row-tag">v{v.number ?? i + 1}</span>
-              <span className="ver-row-main">
-                <span className="ver-row-when">{v.when}</span>
-                <span className="ver-row-by">{v.by}</span>
-              </span>
-              {i === versions.length - 1 && <span className="ver-row-flag">Latest</span>}
-            </button>
-          ))
-          .reverse()}
+        <VersionRows
+          versions={versions}
+          current={current}
+          onPick={(i) => {
+            onClose()
+            onPick(i)
+          }}
+        />
       </div>
     </div>
   )
@@ -183,14 +177,13 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const open = useArtifactStore((s) => s.open)!
   const expanded = useArtifactStore((s) => s.expanded)
   const { close, setExpanded, setVersion, openArtifact } = useArtifactStore.getState()
-  const { change, newClause, reload, flush, saving, saveError, row } = editor
+  const { change, newClause, reload, saveNow, clearSaveError, saving, saveError, row } = editor
   const me = useSignedInUser()
   // Only the owner changes a playbook (the enterprise chat's rule for an artifact): anyone
-  // else it is shared with reads the version that is published, and may clone it.
+  // else it is shared with reads its versions, and may clone one.
   // and on its link page nobody does: that page is the published version, for everyone
   const owner = !!row && canEdit(row, me.userId) && !open.published
   const { clone, cloning } = useClonePlaybook()
-  const { restore } = useRestorePlaybookVersion()
   const { archive } = useArchivePlaybook()
   const refresh = useRefresh()
   const playbookThread = useChatStore((s) => s.playbookThread)
@@ -198,17 +191,40 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const [pop, setPop] = useState<{ kind: 'ver' | 'title'; anchor: HTMLElement } | null>(null)
   const [publishing, setPublishing] = useState(false)
   const [renaming, setRenaming] = useState(false)
-  const [working, setWorking] = useState(false)
   const closePop = useCallback(() => setPop(null), [])
   const confirmDelete = useConfirmDeletePlaybook()
 
   const versions = pb.versions ?? []
-  // someone who is not the owner is shown the published version and nothing else
-  const current = owner ? (open.vi ?? versions.length - 1) : (pb.published ?? versions.length - 1)
-  const latest = owner && current === versions.length - 1
+  const last = versions.length - 1
+  // the owner opens on the playbook as it reads now; anyone else on the version published
+  const current = open.vi ?? (owner ? last : (pb.published ?? last))
+  // only the owner, on the newest, edits; an older version is read-only
+  const latest = owner && current === last
   const full = open.fromList && expanded
-  const pub = pubInfo(pb)
-  const rename = (v: string) => change((p) => void (p.name = v))
+
+  // Opening a version. The versions come in with the playbook, so the one thing that can
+  // fail is a snapshot that cannot be read.
+  const pick = (i: number) => {
+    if (i === current) return
+    if (versions[i]?.snap.unreadable) return void toast(OPEN_VERSION_FAILED)
+    // for the owner the newest is the playbook itself, editable; nobody else edits
+    setVersion(owner && i === last ? null : i)
+  }
+
+  // Rename saves once, and says so if it did not, with Retry (the enterprise chat's
+  // useRenameArtifact). An older version is never renamed.
+  const saveRename = async () => {
+    const failed = await saveNow()
+    if (!failed) return
+    // this toast is the failure's one notice, not the save banner as well
+    clearSaveError()
+    toast(RENAME_FAILED, { action: { label: 'Retry', onClick: () => void saveRename() } })
+  }
+  // only the newest is renamed: the name field is drawn for it alone
+  const rename = (v: string) => {
+    change((p) => void (p.name = v))
+    void saveRename()
+  }
 
   const doClose = () => {
     close()
@@ -217,23 +233,32 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // the conversation it is edited in, with the playbook docked beside it — the
   // editor goes along, because the turn writes through this panel's save path
   const editWithChat = () => {
-    if (!owner) return void toast(OWNER_ONLY_CHAT)
+    if (!owner) return
     const id = playbookThread(pb)
     const route = `/chat/${id}`
     navigate(route)
     openArtifact(playbookArtifact(pb.id), { route })
   }
-  // What the Playbooks list's row menu asked for on the way in: Edit with Chat or Rename,
-  // done once, as this header's own buttons do them
+  // What the way in asked for: the Playbooks list's row click and its Edit with chat, and
+  // the owner's own link page, open the owner's playbook in its chat
   const location = useLocation()
-  const then = (location.state as { then?: 'edit' | 'rename' } | null)?.then
+  const then = (location.state as { then?: 'edit' } | null)?.then
+  // a copy just cloned says so once it is on screen (the enterprise chat's useAnnounceClonedCopy)
+  const copied = !!(location.state as { copied?: boolean } | null)?.copied
+  // who is asking is known only once the row and the signed-in user are read: until then the
+  // way in waits, rather than being spent on a panel that does not yet know it is the owner's
+  const known = !!row && !me.loading
   useEffect(() => {
-    if (!then) return
+    if (copied) {
+      navigate(location.pathname, { replace: true, state: null })
+      toast(VIEWING_COPY)
+      return
+    }
+    if (!then || !known) return
     navigate(location.pathname, { replace: true, state: null })
     if (then === 'edit') editWithChat()
-    else if (owner) setRenaming(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [then])
+  }, [then, copied, known])
   const toggleFull = () => {
     if (!expanded) return setExpanded(true)
     if (open.fromList) return editWithChat()
@@ -262,7 +287,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
    * Undo brings back what was typed.
    */
   const onDelete = () => {
-    if (working || !owner) return
+    if (!owner) return
     const { fromList, route } = open
     deleteWithUndo({
       key: pb.id,
@@ -278,89 +303,58 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     doClose()
   }
 
-  const onRestore = async () => {
-    const number = versions[current]?.number
-    if (working || number == null) return
-    // who restored is the signed-in user the automation runs as; nothing is sent for it
-    setWorking(true)
-    try {
-      // the restore rewrites the clause rows, so unsaved edits are written first
-      // — otherwise they would be re-seeded away by the reload that follows
-      await flush()
-      const result = await restore({ playbookKey: pb.id, number })
-      setVersion(null)
-      reload()
-      const kept = result.kept_cited ?? []
-      toast(
-        `v${number} is back in the playbook.` +
-          (kept.length
-            ? ` ${kept.length === 1 ? '1 clause was kept' : `${kept.length} clauses were kept`} because a review cites ${kept.length === 1 ? 'it' : 'them'}.`
-            : ' Publish it when it is ready.'),
-      )
-    } catch (failure) {
-      toast(failureMessage(failure, 'This version could not be restored.'))
-    } finally {
-      setWorking(false)
-    }
-  }
-
-  // Clone, from the owner: the playbook as it reads now — the duplicate automation copies the
-  // stored clause rows, so what is still only in the editor is written first, as Publish and
-  // Restore do; from anyone else: the version they were shown, never the owner's draft
+  // Clone copies the version on screen for the owner (the enterprise chat's getCloneVersion).
+  // The owner's newest is the playbook itself, which the duplicate automation copies from the
+  // stored clause rows, so what is still only in the editor is written first. Anyone else
+  // copies the published version, whichever one they are reading: the duplicate automation
+  // refuses them any other (lb-playbook-duplicate, "only the owner … an older version").
   const onClone = async () => {
-    if (owner) {
-      try {
-        await flush()
-      } catch {
-        return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
-      }
+    if (latest && (await saveNow())) {
+      clearSaveError()
+      return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
     }
-    await clone({ playbookKey: pb.id, name: pb.name, fromVersion: owner ? undefined : versions[current]?.number })
+    const fromVersion = latest ? undefined : owner ? versions[current]?.number : (row?.published_version ?? undefined)
+    await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
   }
-  const copyLink = () => row?.unique_name && void copyPlaybookLink(row.unique_name, toast)
 
+  const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }
+  // The enterprise chat's title menu (ArtifactTitleMenuRows): the owner gets Rename (not on an
+  // older version), Versions (once there is one), Clone, then Delete below a rule; anyone
+  // else Clone alone.
   const titleMenu: MenuEntry[] = !owner
-    ? [{ label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', run: () => void onClone() }]
+    ? [cloneItem]
     : [
-    { label: 'Rename', icon: 'rename', run: () => setRenaming(true) },
-    // The reference's Versions cascade (artifacts.js titleMenu): oldest first, each a number
-    // and a date, the one on screen marked. Who made it is left off, as the reference does:
-    // it is the same answer on nearly every row.
-    {
-      label: 'Versions',
-      icon: 'files',
-      run: () => {},
-      sub: (closeAll) =>
-        versions.length === 0 ? (
-          <p className="ver-none">No versions yet. Publishing this playbook takes the first one.</p>
-        ) : (
-          versions.map((v, i) => (
-            <button
-              key={i}
-              className={`ver-row${i === current ? ' is-on' : ''}`}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                closeAll()
-                setVersion(i === versions.length - 1 ? null : i)
-              }}
-            >
-              <span className="ver-row-tag">v{v.number ?? i + 1}</span>
-              <span className="ver-row-main">
-                <span className="ver-row-when">{v.when}</span>
-              </span>
-            </button>
-          ))
-        ),
-    },
-    { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', run: () => void onClone() },
-    ...(row?.unique_name ? [{ label: 'Copy Link', icon: 'share', run: copyLink } as MenuEntry] : []),
-    { rule: true },
-    { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
-  ]
+        ...(latest ? [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) } as MenuEntry] : []),
+        ...(versions.length > 0
+          ? [
+              {
+                label: 'Versions',
+                icon: 'files',
+                run: () => {},
+                sub: (closeAll) => (
+                  <VersionRows
+                    versions={versions}
+                    current={current}
+                    role="menuitem"
+                    onPick={(i) => {
+                      closeAll()
+                      pick(i)
+                    }}
+                  />
+                ),
+              } as MenuEntry,
+            ]
+          : []),
+        cloneItem,
+        { rule: true },
+        { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
+      ]
+  // beside the chat, and for anyone but the owner, once there are two versions to switch
+  // between; never on the link page, which is one version
+  const switcher = versions.length >= 2 && !open.published && (!full || !owner)
 
   return (
-    <div className="deck-view" data-kind="playbook" data-banner={String(!latest)}>
+    <div className="deck-view" data-kind="playbook" data-banner={String(!!saveError)}>
       <header className="deck-top">
         <div className="deck-top-lead">
           {open.fromList ? (
@@ -377,9 +371,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         </div>
         <div className="deck-top-l">
           <div className="deck-title">
-            {!owner && !full ? (
-              <span className="deck-title-name">{pb.name || 'Untitled playbook'}</span>
-            ) : full && !renaming ? (
+            {full && !renaming ? (
               <button
                 className="deck-title-btn"
                 type="button"
@@ -389,19 +381,23 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
                   setPop({ kind: 'title', anchor: e.currentTarget })
                 }}
               >
-                <span className="deck-title-name">{pb.name || 'Untitled playbook'}</span>
+                <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
                 <span className="caret" aria-hidden="true" />
               </button>
-            ) : (
+            ) : latest ? (
               <NameField pb={pb} onRename={rename} autoFocus={renaming} onDone={() => setRenaming(false)} />
+            ) : (
+              <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>
             )}
           </div>
-          {full && owner && (
-            <button className="xp-btn xp-edit" type="button" title="Open the conversation and change this" onClick={editWithChat}>
+          {/* the owner's only, and not there at all for anyone else; it steps aside while the
+              name is being renamed */}
+          {full && owner && !renaming && (
+            <button className="xp-btn xp-edit" type="button" onClick={editWithChat}>
               <span className="xp-lock" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: BUBBLE }} />
               </span>
-              Edit with Chat
+              Edit with chat
             </button>
           )}
         </div>
@@ -411,49 +407,38 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               Saving…
             </span>
           )}
-          {/* Beside a conversation only, as the reference has it (artifacts.js: `full ? null
-              : vBtn`). On the full page the versions are the name menu's Versions cascade,
-              which opens under the pointer, so they are one hover away, not two clicks. */}
-          {!full && owner && (
-          <button
-            className="ver-btn"
-            type="button"
-            aria-haspopup="dialog"
-            aria-label="Version history"
-            onClick={(e) => {
-              e.stopPropagation()
-              setPop({ kind: 'ver', anchor: e.currentTarget })
-            }}
-          >
-            <span className="ver-tag">v{versions[current]?.number ?? pb.version}</span>
-            <span className="caret" aria-hidden="true" />
-          </button>
+          {switcher && (
+            <button
+              className="ver-btn"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label="Switch version"
+              onClick={(e) => {
+                e.stopPropagation()
+                setPop({ kind: 'ver', anchor: e.currentTarget })
+              }}
+            >
+              <span className="ver-tag">v{versions[current]?.number ?? current + 1}</span>
+              <span className="caret" aria-hidden="true" />
+            </button>
           )}
-          {owner ? (
-          <button
-            className="xp-btn xp-publish"
-            type="button"
-            data-scope={pub.state === 'off' ? 'off' : 'org'}
-            data-state={pub.state}
-            title={pub.title}
-            onClick={(e) => {
-              e.stopPropagation()
-              setPop(null)
-              setPublishing(true)
-            }}
-          >
-            <span className="xp-lock" aria-hidden="true">
-              {pub.state === 'off' ? (
+          {/* the owner's, and always "Publish", as the enterprise chat's header has it */}
+          {owner && (
+            <button
+              className="xp-btn xp-publish"
+              type="button"
+              data-scope="off"
+              data-state="off"
+              onClick={(e) => {
+                e.stopPropagation()
+                setPop(null)
+                setPublishing(true)
+              }}
+            >
+              <span className="xp-lock" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PLAY }} />
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ORG }} />
-              )}
-            </span>
-            {pub.label}
-          </button>
-          ) : (
-            <button className="xp-btn" type="button" disabled={cloning} title="Make your own copy of this playbook" onClick={() => void onClone()}>
-              {cloning ? 'Cloning…' : 'Clone'}
+              </span>
+              Publish
             </button>
           )}
           {!full && (
@@ -475,32 +460,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         </div>
       )}
 
-      {/* not the owner's: read-only, and says so */}
-      {!owner && (
-        <div className="ver-banner">
-          <span className="ver-banner-t">
-            View only · v{versions[current]?.number ?? pb.version} is the published version. Clone it to make a copy of your own.
-          </span>
-        </div>
-      )}
-
-      {/* viewing an older version is read-only, and says so */}
-      {owner && !latest && (
-        <div className="ver-banner">
-          <span className="ver-banner-t">
-            Viewing <b>v{versions[current]?.number ?? current + 1}</b> · {versions[current]?.when} · {versions[current]?.by}
-          </span>
-          <div className="ver-banner-a">
-            <button className="btn btn-quiet" type="button" onClick={() => setVersion(null)}>
-              Back to latest
-            </button>
-            <button className="btn btn--primary" type="button" disabled={working} onClick={() => void onRestore()}>
-              {working ? 'Restoring…' : 'Restore this version'}
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="artifact-shell" data-readonly={String(!latest)}>
         <PlaybookView
           key={`${pb.id}:${current}`}
@@ -511,9 +470,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         />
       </div>
 
-      {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} pb={pb} current={current} onPick={(i) => setVersion(i === versions.length - 1 ? null : i)} onClose={closePop} />}
+      {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current} onPick={pick} onClose={closePop} />}
       {publishing && owner && row && (
-        <PublishPlaybookDialog pb={pb} row={row} flush={flush} onPublished={reload} onClose={() => setPublishing(false)} />
+        <PublishPlaybookDialog pb={pb} row={row} saveNow={saveNow} onPublished={reload} onClose={() => setPublishing(false)} />
       )}
       {pop?.kind === 'title' && <PopMenu anchor={pop.anchor} items={titleMenu} onClose={closePop} />}
       {confirmDelete.dialog}

@@ -1,17 +1,14 @@
 // Build with AI: the prototype's Create New Playbook page (playbooks.js pbCreatePage) — the
 // quill, the heading and the ask box under a way back to the list.
 //
-// Sending does what the prototype's buildPlaybook does, with real records: it makes the
-// draft playbook, named from the brief, and opens that playbook's conversation
-// (/chat/pb-ses-<key>) — the chat on the left, the playbook docked on the right. The brief
-// rides along in the route's state and becomes the agent's first message there.
-import { useState } from 'react'
+// Sending does what the enterprise chat's New Playbook does: no playbook is made. It opens
+// the agent's chat (/chat/pb-ses-new) with the brief as its first message, and nothing sits
+// beside it until the agent has built the playbook (request-2026-10-31-playbook-create-
+// chargepoint-flow; the prototype's buildPlaybook made an empty draft first).
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
-import { failureMessage, newPlaybookKey, useCreatePlaybook, type PlaybookRow } from '@/data'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
-import { pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
 
 const CHEV = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -19,38 +16,9 @@ const CHEV = (
   </svg>
 )
 
-/** A name from the brief: its first clause, at most six words (playbooks.js draftName). */
-export function draftName(text: string) {
-  const head = text.split(/\s+(?:where|in which|for when|when|that|with)\s+|[.,;:\n]/i)[0]!.trim()
-  const words = head.split(/\s+/).filter(Boolean).slice(0, 6).join(' ')
-  return words ? words[0]!.toUpperCase() + words.slice(1) : ''
-}
-
 export default function PlaybookCreateScreen() {
   const navigate = useNavigate()
-  const createPlaybook = useCreatePlaybook()
-  const [busy, setBusy] = useState(false)
-
-  // no owner is written: the platform makes the signed-in user the row's ownerUserId
-
-  const start = async (brief: string) => {
-    setBusy(true)
-    try {
-      const key = newPlaybookKey()
-      const created = await createPlaybook({
-        playbook_key: key,
-        name: draftName(brief) || 'Untitled playbook',
-        description: brief,
-        status: 'draft',
-        version: 1,
-        updated_at: Date.now(),
-      } satisfies Partial<PlaybookRow> as Record<string, unknown>)
-      navigate(`/chat/${pbThreadId(created?.playbook_key ?? key)}`, { state: { brief } })
-    } catch (failure) {
-      toast(failureMessage(failure, 'This playbook could not be created.'))
-      setBusy(false)
-    }
-  }
+  const start = (brief: string) => navigate(`/chat/${pbThreadId(NEW_PLAYBOOK)}`, { state: { brief } })
 
   return (
     <div className="home pb-create">
@@ -59,7 +27,7 @@ export default function PlaybookCreateScreen() {
         Playbooks
       </button>
       <div className="home-head">
-        <ClaviaQuill tone="paper" className="home-glyph" state={busy ? 'work' : 'greet'} then="idle" />
+        <ClaviaQuill tone="paper" className="home-glyph" state="greet" then="idle" />
         <h1 className="display">Create New Playbook</h1>
       </div>
       <div className="askwrap">
@@ -68,11 +36,7 @@ export default function PlaybookCreateScreen() {
           className="pb-create-ask"
           ariaLabel="Describe the playbook"
           placeholder="Describe what the playbook should cover, or add relevant files"
-          onSend={(text) => {
-            // false keeps what was typed in the box
-            if (busy) return false
-            void start(text)
-          }}
+          onSend={(text) => start(text)}
         />
       </div>
     </div>

@@ -55,23 +55,64 @@ import slack from '@/clavia/icons/brand/slack.svg'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import gmail from '@/clavia/icons/brand/gmail.svg'
 
-/** The statuses the UI draws and offers. The legal object's own are mapped onto these. */
-export type RequestStatus = 'new' | 'progress' | 'waiting' | 'done' | 'cancelled'
-export const REQUEST_STATUSES: RequestStatus[] = ['new', 'progress', 'waiting', 'done', 'cancelled']
+/**
+ * The statuses the UI draws and offers, by their STORED value, in menu order. The store's own
+ * list, not a mapping over it: the screens used to show four words over these, collapsing
+ * drafting, negotiation and signature into an invented `progress` the store never held.
+ *
+ * `draft` is stored but never offered — only the assistant's draft run writes it and nothing moves
+ * a request back to it, so it is not in this list and `statusOf` falls back for it.
+ */
+export type RequestStatus =
+  | 'new'
+  | 'drafting'
+  | 'negotiation'
+  | 'waiting'
+  | 'signature'
+  | 'done'
+  | 'cancelled'
+export const REQUEST_STATUSES: RequestStatus[] = [
+  'new',
+  'drafting',
+  'negotiation',
+  'waiting',
+  'signature',
+  'done',
+  'cancelled',
+]
 
-/** The ring each status is drawn with (the reference's status glyphs). */
+/**
+ * The ring each status is drawn with (the reference's status glyphs). One shape per status, all
+ * built from the primitives this map already used — the r=5.9 hollow ring, the arc fill, the pause
+ * bars, the filled disc with a tick, the slash — so the seven read as one family. New, Waiting,
+ * Signed and Cancelled keep the exact glyph they had, and `drafting` inherits the half-filled
+ * amber ring `progress` used to draw.
+ *
+ * The two new shapes come from those same primitives rather than from `clavia/icons.tsx`'s
+ * `StatusGlyph`, which the legal statuses have never used and which has no dashed ring or
+ * three-quarter arc to borrow: Negotiation is the hollow ring dashed, and Out for signature is the
+ * half-fill arc carried round to three quarters.
+ */
 export const STATUS_STYLE: Record<RequestStatus, { color: string; svg: string }> = {
   new: {
     color: '#9A968E',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
   },
-  progress: {
+  drafting: {
     color: '#C28A1E',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.6a3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/></svg>',
+  },
+  negotiation: {
+    color: '#C28A1E',
+    svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.6 2.2"/></svg>',
   },
   waiting: {
     color: '#7C8AA0',
     svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.6 5.9v4.2M9.4 5.9v4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  },
+  signature: {
+    color: '#3A8457',
+    svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8L8 4.6A3.4 3.4 0 1 1 4.6 8Z" fill="currentColor"/></svg>',
   },
   done: {
     color: '#3A8457',
@@ -175,9 +216,10 @@ const StatusIc = ({ k }: { k: RequestStatus }) => (
 )
 
 /**
- * The one place a status move is made, so every screen says the same thing about it. The
- * UI status goes to Update Field as the LEGAL status (`progress` starts as `drafting`), as the
- * book says (legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
+ * The one place a status move is made, so every screen says the same thing about it. The status
+ * the menu shows IS the status Update Field is sent, now that the screens are keyed by the stored
+ * value and nothing is collapsed on the way
+ * (legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
  *
  * LB-127: the move carries `expected`, the stored status this screen last read. When somebody
  * moved it meanwhile, Update Field refuses and stores nothing

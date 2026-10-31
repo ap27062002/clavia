@@ -6,16 +6,7 @@
 // header it has — ThreadView only takes these controls when there is a case to act on.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
 import { useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
@@ -97,35 +88,29 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
       ),
     askDelete: () => setConfirming(true),
     dialog: (
-      <AlertDialog open={confirming} onOpenChange={(o) => !o && setConfirming(false)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this chat?</AlertDialogTitle>
-            <AlertDialogDescription>
+      confirming ? (
+        <ClaviaConfirm
+          title="Delete Chat"
+          lead={
+            <>
               The conversation and every message in it are deleted for everyone it is shared with, and it cannot be put back.
               {record?.subject ? ` “${record.subject}” leaves your history.` : ''} What it built stays where it was saved.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep this chat</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setConfirming(false)
-                void act(
-                  async () => {
-                    await actions.remove(caseId)
-                    onGone()
-                  },
-                  'Chat deleted.',
-                  'This chat could not be deleted.',
-                )
-              }}
-            >
-              Delete it
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </>
+          }
+          action="Delete"
+          onConfirm={() =>
+            void act(
+              async () => {
+                await actions.remove(caseId)
+                onGone()
+              },
+              'Chat deleted.',
+              'This chat could not be deleted.',
+            )
+          }
+          onClose={() => setConfirming(false)}
+        />
+      ) : null
     ),
   }
 }

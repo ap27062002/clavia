@@ -41,4 +41,29 @@ describe('the agent playbook thread', () => {
     expect(bots[0]!.artifact).toBeUndefined()
     expect(bots[1]!.artifact).toEqual(card)
   })
+
+  it('puts a card on every reply that built or changed the playbook', () => {
+    const out = toMessages(
+      [
+        msg({ messageType: 'Fan', text: 'brief' }),
+        canvas(3),
+        msg({ messageType: 'Bot', text: 'Built it.' }),
+        msg({ messageType: 'Fan', text: 'Add a term clause' }),
+        canvas(7),
+        msg({ messageType: 'Bot', text: 'Added.' }),
+        msg({ messageType: 'Fan', text: 'Thanks' }),
+        msg({ messageType: 'Bot', text: 'Any time.' }),
+      ],
+      false,
+      undefined,
+      card,
+    )
+    const bots = out.filter((m) => m.role === 'bot')
+    expect(bots.map((b) => !!b.artifact)).toEqual([true, true, false])
+  })
+
+  it('shows no card while there is no playbook of ours yet', () => {
+    const out = toMessages([msg({ messageType: 'Fan', text: 'brief' }), canvas(3), msg({ messageType: 'Bot', text: 'Built it.' })], false, undefined, undefined)
+    expect(out.some((m) => m.role === 'bot' && m.artifact)).toBe(false)
+  })
 })

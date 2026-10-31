@@ -2,6 +2,8 @@
 // (playbooks.js pbConfirm): a serif title, one sentence on what will happen, and a button that
 // says exactly what it does. Cancel has the focus, so Enter is "no"; Escape or a click outside
 // is "no" too.
+import { useRef, type ReactNode } from 'react'
+
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 
 export default function ClaviaConfirm({
@@ -10,14 +12,19 @@ export default function ClaviaConfirm({
   action,
   onConfirm,
   onClose,
+  disabled = false,
 }: {
   title: string
-  lead: string
+  lead: ReactNode
   /** the button's words, e.g. "Delete" */
   action: string
   onConfirm: () => void
   onClose: () => void
+  /** the action waits, e.g. while the same delete is still being sent */
+  disabled?: boolean
 }) {
+  // the dialog fades for a moment before it goes: a second click in that moment is not a second yes
+  const fired = useRef(false)
   return (
     <ClaviaDialog label={title} className="pb-confirm" role="alertdialog" onClose={onClose}>
       {(close) => (
@@ -31,7 +38,10 @@ export default function ClaviaConfirm({
             <button
               className="pb-btn pb-btn--danger"
               type="button"
+              disabled={disabled}
               onClick={() => {
+                if (fired.current) return
+                fired.current = true
                 close()
                 onConfirm()
               }}

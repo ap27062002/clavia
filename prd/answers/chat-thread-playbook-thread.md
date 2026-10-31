@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`).
-- **Started from:** "Edit with Chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list).
+- **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all).
 - **Where the code starts it:** `screen.canvas.edit-with-chat`.
 - **Its own rules:** 3 (1 removed, 2 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 1 rows.

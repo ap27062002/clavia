@@ -34,16 +34,7 @@ import {
   type RequestView,
 } from '@/data'
 import { toast } from 'sonner'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { pageSay } from './pageSay'
 import { NavIcon } from '@/clavia/icons'
@@ -57,6 +48,7 @@ import {
   Due,
   Person,
   Source,
+  REQUEST_STATUSES,
   STATUS_STYLE,
   StatusButton,
   DueButton,
@@ -88,10 +80,8 @@ const FILTER_ORDER: { key: FilterKey; label: string }[] = [
   { key: 'due', label: 'Due' },
 ]
 const NO_FILTERS: Record<FilterKey, string[]> = { statuses: [], assignees: [], submitters: [], sources: [], due: [] }
-const STATUS_CHOICES = (['new', 'progress', 'waiting', 'done', 'cancelled'] as const).map((k) => ({
-  key: k,
-  label: REQUEST_STATUS_LABEL[k],
-}))
+/** The filter's status choices, from the one list the menu uses, so the two never drift. */
+const STATUS_CHOICES = REQUEST_STATUSES.map((k) => ({ key: k, label: REQUEST_STATUS_LABEL[k] }))
 
 /** What a filter set asks the server for. */
 const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFilters => ({
@@ -511,30 +501,16 @@ export default function IntakeListScreen() {
           the words to name the thread and the replies the person who asked can read. A row
           menu makes a delete cheaper to reach than the request page does, so the sentence
           matters more here, not less. */}
-      <AlertDialog open={!!confirmRow} onOpenChange={(o) => !o && setConfirmRow(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {confirmRow?.request_key}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It stops showing on Intake, with its thread and its documents. It is not
-              gone — Undo in the message, or ask an administrator to put it back.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep this request</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleting || deleteGate.busy}
-              onClick={() => {
-                const row = confirmRow
-                setConfirmRow(null)
-                if (row) void removeRow(row)
-              }}
-            >
-              Delete it
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {confirmRow && (
+        <ClaviaConfirm
+          title="Delete Request"
+          lead={`${confirmRow.request_key} stops showing on Intake, with its thread and its documents. It is not gone — Undo in the message, or ask an administrator to put it back.`}
+          action="Delete"
+          disabled={deleting || deleteGate.busy}
+          onConfirm={() => void removeRow(confirmRow)}
+          onClose={() => setConfirmRow(null)}
+        />
+      )}
     </div>
   )
 }

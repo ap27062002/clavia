@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae185a10b29da15b96fce87",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae185a10b29da15b96fce87",
-  "version": 0,
-  "cachedAt": "2026-10-28T05:43:36.384Z",
+  "version": 2,
+  "cachedAt": "2026-10-31T09:27:35.504Z",
   "source": "build",
   "ref": {
     "kind": "automation",
@@ -14,17 +14,17 @@
     "appsUsed": [],
     "createdTime": 1793164705959,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793165180386,
-      "deployedBy": 87133,
-      "deployedDefinitionId": "6ae1877cc683b83e43931e2e",
-      "deploymentNotes": "First deployment. Publishes a playbook: validates every clause (title, starting_position, not_acceptable, fallback_1), snapshots the clause rows into a new OBJ_lb_playbook_version row numbered highest+1, and sets the playbook live at that version. Tested on TEST-pbk-1: success (v2), a blank-wording refusal that wrote nothing, and a blank payload. [nebula task t_821156244f19]",
+      "deployedAt": 1793438679769,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae5b3d7662b51356ca6667f",
+      "deploymentNotes": "Owner-only publish (ownerUserId == run user); member lookup and by/by_label member logic removed. Snapshot unchanged.",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 3,
+      "workflowVersion": 2
     },
-    "description": "Publishes a playbook. Validates every clause, snapshots the clause rows into a new OBJ_lb_playbook_version row, and sets the playbook live at that version number.",
+    "description": "Publishes a playbook. Only its owner may. Snapshots the clause rows into a new OBJ_lb_playbook_version row, and sets the playbook live at that version number.",
     "edges": [
       {
         "fromNodeId": "n_tza4v",
@@ -104,25 +104,11 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_jl3bv",
+        "toNodeId": "n_oltbt",
         "type": "next"
       },
       {
         "fromNodeId": "n_5m98y",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_jl3bv",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_jl3bv",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_9po3l",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_9po3l",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_oltbt",
@@ -195,11 +181,11 @@
       }
     ],
     "id": "6ae185a10b29da15b96fce87",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793165180387,
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793438679774,
     "lcName": "lb | playbook.publish",
-    "modifiedTime": 1793165180387,
+    "modifiedTime": 1793438679774,
     "name": "LB | playbook.publish",
     "nodes": [
       {
@@ -260,10 +246,6 @@
               "change_note": {
                 "type": "string",
                 "title": "Change note"
-              },
-              "by_member_key": {
-                "type": "string",
-                "title": "By member key"
               }
             },
             "required": [
@@ -315,18 +297,13 @@
               "change_note": {
                 "type": "string",
                 "title": "Change note"
-              },
-              "by_member_key": {
-                "type": "string",
-                "title": "By member key"
               }
             },
             "required": [
               "ok",
               "message",
               "playbook_key",
-              "change_note",
-              "by_member_key"
+              "change_note"
             ]
           },
           "input": {
@@ -339,20 +316,15 @@
               "change_note": {
                 "type": "string",
                 "title": "Change note"
-              },
-              "by_member_key": {
-                "type": "string",
-                "title": "By member key"
               }
             }
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef key = txt(val('playbook_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'\n  message = 'playbook_key is required.'\n} else if (key.length() > 120) {\n  ok = 'no'\n  message = 'playbook_key must be at most 120 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(),\n  change_note: txt(val('change_note')).toString(), by_member_key: txt(val('by_member_key')).toString()]",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef key = txt(val('playbook_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'\n  message = 'playbook_key is required.'\n} else if (key.length() > 120) {\n  ok = 'no'\n  message = 'playbook_key must be at most 120 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(),\n  change_note: txt(val('change_note')).toString()]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "playbook_key": "{{ n_tza4v.outputs.playbook_key }}",
-            "change_note": "{{ n_tza4v.outputs.change_note }}",
-            "by_member_key": "{{ n_tza4v.outputs.by_member_key }}"
+            "change_note": "{{ n_tza4v.outputs.change_note }}"
           }
         },
         "options": {
@@ -467,7 +439,8 @@
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -525,7 +498,8 @@
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -577,7 +551,8 @@
           "fields": [
             "properties.version_key",
             "properties.number"
-          ]
+          ],
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -636,10 +611,6 @@
                 "type": "string",
                 "title": "Version name"
               },
-              "member_key": {
-                "type": "string",
-                "title": "Member key"
-              },
               "clause_count": {
                 "type": "integer",
                 "title": "Clause count"
@@ -656,7 +627,6 @@
               "next_number",
               "version_key",
               "version_name",
-              "member_key",
               "now"
             ]
           },
@@ -671,9 +641,9 @@
                 "type": "string",
                 "title": "Change note"
               },
-              "by_member_key": {
+              "user_id": {
                 "type": "string",
-                "title": "By member key"
+                "title": "User id"
               },
               "playbooks": {
                 "type": "array",
@@ -702,13 +672,13 @@
               }
             }
           },
-          "code": "import groovy.json.JsonOutput\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('playbook_key'))\ndef note = txt(val('change_note'))\ndef who = txt(val('by_member_key'))\ndef pbs = (val('playbooks') ?: []) as List\ndef rows = (val('clauses') ?: []) as List\ndef vers = (val('versions') ?: []) as List\ndef truncated = txt(val('clauses_truncated')).equalsIgnoreCase('true')\n\ndef WORDING = ['title', 'covers', 'starting_position', 'starting_drafting', 'not_acceptable',\n  'not_acceptable_drafting', 'fallback_1', 'fallback_1_drafting', 'fallback_2',\n  'fallback_2_drafting', 'fallback_3', 'fallback_3_drafting']\ndef REQUIRED = ['title', 'starting_position', 'not_acceptable', 'fallback_1']\n\ndef ok = 'yes'\ndef message = ''\ndef problems = []\ndef snapshot = ''\ndef nextNumber = 1L\ndef versionKey = ''\ndef versionName = ''\ndef memberKey = ''\ndef clauseCount = 0\n\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'No playbook found with key ' + key + '.'\n} else if (truncated) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has more than 500 clauses, which this automation does not publish.'\n} else if (rows.isEmpty()) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has no clauses, so there is nothing to publish.'\n} else {\n  def pb = props(pbs[0])\n  def pbName = txt(pb['name'])\n  def pbDescription = txt(pb['description'])\n  def owner = txt(pb['owner'])\n  def sorted = rows.collect { props(it) }.sort { a, b ->\n    def sa = num(a['section_order']) ?: 0L\n    def sb = num(b['section_order']) ?: 0L\n    if (sa != sb) return sa <=> sb\n    def ca = num(a['clause_order']) ?: 0L\n    def cb = num(b['clause_order']) ?: 0L\n    if (ca != cb) return ca <=> cb\n    return txt(a['clause_key']) <=> txt(b['clause_key'])\n  }\n  def snapClauses = []\n  sorted.each { c ->\n    def ck = txt(c['clause_key'])\n    def missing = REQUIRED.findAll { f -> txt(c[f]).isEmpty() }\n    if (!missing.isEmpty()) {\n      problems << [clause_key: ck.toString(), missing: missing.collect { it.toString() }]\n    }\n    def id = (ck.startsWith(key + '-') && ck.length() > key.length() + 1) ? ck.substring(key.length() + 1) : ck\n    def m = [:]\n    m['id'] = id.toString()\n    m['section'] = txt(c['section']).toString()\n    m['section_order'] = num(c['section_order']) ?: 0L\n    m['clause_order'] = num(c['clause_order']) ?: 0L\n    WORDING.each { f ->\n      def v = txt(c[f])\n      if (!v.isEmpty()) m[f] = v.toString()\n    }\n    snapClauses << m\n  }\n  clauseCount = snapClauses.size()\n  if (!problems.isEmpty()) {\n    ok = 'no'\n    message = 'Publish refused: ' + problems.size() + ' of ' + clauseCount +\n      ' clauses are missing required wording (title, starting_position, not_acceptable, fallback_1). Nothing was written.'\n  } else {\n    snapshot = JsonOutput.toJson([name: pbName.toString(), description: pbDescription.toString(), clauses: snapClauses])\n    def maxN = 0L\n    vers.each { v ->\n      def n = num(props(v)['number'])\n      if (n != null && n > maxN) maxN = n\n    }\n    nextNumber = maxN + 1L\n    versionKey = key + '-v' + nextNumber\n    versionName = note.isEmpty() ? ('Version ' + nextNumber) : note\n    memberKey = who.isEmpty() ? owner : who\n    message = 'Published ' + key + ' as version ' + nextNumber + ' with ' + clauseCount + ' clauses.'\n  }\n}\n\nresult = [ok: ok.toString(), message: message.toString(), problems: problems, snapshot: snapshot.toString(),\n  next_number: nextNumber, version_key: versionKey.toString(), version_name: versionName.toString(),\n  member_key: memberKey.toString(), clause_count: clauseCount, now: now]",
+          "code": "import groovy.json.JsonOutput\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('playbook_key'))\ndef note = txt(val('change_note'))\ndef caller = txt(val('user_id'))\ndef pbs = (val('playbooks') ?: []) as List\ndef rows = (val('clauses') ?: []) as List\ndef vers = (val('versions') ?: []) as List\ndef truncated = txt(val('clauses_truncated')).equalsIgnoreCase('true')\n\ndef WORDING = ['title', 'covers', 'starting_position', 'starting_drafting', 'not_acceptable',\n  'not_acceptable_drafting', 'fallback_1', 'fallback_1_drafting', 'fallback_2',\n  'fallback_2_drafting', 'fallback_3', 'fallback_3_drafting']\n\n// Publish checks no clause wording and allows a playbook with no clauses, as the enterprise\n// chat's publish does: an empty clause is published as it reads.\ndef ok = 'yes'\ndef message = ''\ndef problems = []\ndef snapshot = ''\ndef nextNumber = 1L\ndef versionKey = ''\ndef versionName = ''\ndef clauseCount = 0\n\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'No playbook found with key ' + key + '.'\n} else if (caller.isEmpty() || txt((pbs[0] instanceof Map) ? pbs[0]['ownerUserId'] : null) != caller) {\n  // Only the playbook's owner may publish it, as the enterprise chat allows only the owner.\n  ok = 'no'\n  message = 'Only the owner of this playbook can publish it. Nothing was written.'\n} else if (truncated) {\n  ok = 'no'\n  message = 'Playbook ' + key + ' has more than 500 clauses, which this automation does not publish.'\n} else {\n  def pb = props(pbs[0])\n  def pbName = txt(pb['name'])\n  def pbDescription = txt(pb['description'])\n  def sorted = rows.collect { props(it) }.sort { a, b ->\n    def sa = num(a['section_order']) ?: 0L\n    def sb = num(b['section_order']) ?: 0L\n    if (sa != sb) return sa <=> sb\n    def ca = num(a['clause_order']) ?: 0L\n    def cb = num(b['clause_order']) ?: 0L\n    if (ca != cb) return ca <=> cb\n    return txt(a['clause_key']) <=> txt(b['clause_key'])\n  }\n  def snapClauses = []\n  sorted.each { c ->\n    def ck = txt(c['clause_key'])\n    def id = (ck.startsWith(key + '-') && ck.length() > key.length() + 1) ? ck.substring(key.length() + 1) : ck\n    def m = [:]\n    m['id'] = id.toString()\n    m['section'] = txt(c['section']).toString()\n    m['section_order'] = num(c['section_order']) ?: 0L\n    m['clause_order'] = num(c['clause_order']) ?: 0L\n    WORDING.each { f ->\n      def v = txt(c[f])\n      if (!v.isEmpty()) m[f] = v.toString()\n    }\n    snapClauses << m\n  }\n  clauseCount = snapClauses.size()\n  if (!problems.isEmpty()) {\n    ok = 'no'\n    message = 'Publish refused: ' + problems.size() + ' of ' + clauseCount +\n      ' clauses are missing required wording (title, starting_position, not_acceptable, fallback_1). Nothing was written.'\n  } else {\n    snapshot = JsonOutput.toJson([name: pbName.toString(), description: pbDescription.toString(), clauses: snapClauses])\n    def maxN = 0L\n    vers.each { v ->\n      def n = num(props(v)['number'])\n      if (n != null && n > maxN) maxN = n\n    }\n    nextNumber = maxN + 1L\n    versionKey = key + '-v' + nextNumber\n    versionName = note.isEmpty() ? ('Version ' + nextNumber) : note\n    message = 'Published ' + key + ' as version ' + nextNumber + ' with ' + clauseCount + ' clauses.'\n  }\n}\n\nresult = [ok: ok.toString(), message: message.toString(), problems: problems, snapshot: snapshot.toString(),\n  next_number: nextNumber, version_key: versionKey.toString(), version_name: versionName.toString(),\n  clause_count: clauseCount, now: now]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
             "change_note": "{{ n_rfikp.outputs.result.change_note }}",
-            "by_member_key": "{{ n_rfikp.outputs.result.by_member_key }}",
+            "user_id": "{{ __RUN__.outputs.userId }}",
             "playbooks": {
               "ua:type": "mappedArray",
               "source": "{{ n_rxd9d.outputs.objects }}",
@@ -809,126 +779,6 @@
       },
       {
         "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "t05ig-1",
-        "id": "n_jl3bv",
-        "index": 11,
-        "inputs": {
-          "triggerInputCondition": {
-            "operator": "AND",
-            "filters": [
-              {
-                "property": "properties_member_key",
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_saeqi.outputs.result.member_key }}"
-                }
-              }
-            ]
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "OBJ_lb_member",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "paginateBy": "OFFSET",
-            "limit": 1,
-            "offset": 0
-          },
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false,
-          "fields": [
-            "properties.member_key",
-            "properties.full_name"
-          ]
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Read the member who is publishing",
-        "title": "Fetch records",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "t05ig-1",
-        "id": "n_9po3l",
-        "index": 12,
-        "inputs": {
-          "output": {
-            "type": "object",
-            "properties": {
-              "by_key": {
-                "type": "string",
-                "title": "By key"
-              },
-              "by_label": {
-                "type": "string",
-                "title": "By label"
-              }
-            },
-            "required": [
-              "by_key",
-              "by_label"
-            ]
-          },
-          "input": {
-            "type": "object",
-            "properties": {
-              "members": {
-                "type": "array",
-                "title": "Members",
-                "items": {
-                  "type": "object"
-                }
-              },
-              "member_key": {
-                "type": "string",
-                "title": "Member key"
-              }
-            }
-          },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef rows = (val('members') ?: []) as List\ndef wanted = txt(val('member_key'))\ndef byKey = ''\ndef byLabel = 'Assistant'\nif (!rows.isEmpty()) {\n  def m = (rows[0] instanceof Map && rows[0]['properties'] instanceof Map) ? rows[0]['properties'] : [:]\n  def found = txt(m['member_key'])\n  if (!found.isEmpty()) {\n    byKey = found\n    def name = txt(m['full_name'])\n    if (!name.isEmpty()) byLabel = name\n  }\n}\nresult = [by_key: byKey.toString(), by_label: byLabel.toString()]",
-          "compile_static": false,
-          "captureStdOutput": false,
-          "parameters": {
-            "members": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_jl3bv.outputs.objects }}",
-              "items": "{{ n_jl3bv.outputs.objects[0] }}"
-            },
-            "member_key": "{{ n_saeqi.outputs.result.member_key }}"
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "Label the author",
-        "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
           "appName": "variable_by_unifyapps",
           "resourceName": "variable_by_unifyapps_create_variables",
           "type": "APPLICATION"
@@ -938,7 +788,7 @@
         "fallbackMode": "STOP",
         "groupId": "t05ig-1",
         "id": "n_oltbt",
-        "index": 13,
+        "index": 11,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -1026,7 +876,7 @@
         "fallbackMode": "STOP",
         "groupId": "t05ig-1",
         "id": "n_3h2qo",
-        "index": 14,
+        "index": 12,
         "inputs": {
           "variables": [
             {
@@ -1064,7 +914,7 @@
         "fallbackMode": "MANUAL",
         "groupId": "t05ig-1",
         "id": "n_vtj2g",
-        "index": 15,
+        "index": 13,
         "inputs": {
           "useRawPayload": false,
           "writeThroughSessionVariables": false,
@@ -1076,8 +926,7 @@
             "playbook": "{{ n_rfikp.outputs.result.playbook_key }}",
             "number": "{{ n_oltbt.outputs.version_number }}",
             "name": "{{ n_oltbt.outputs.version_name }}",
-            "by": "{{ n_9po3l.outputs.result.by_key }}",
-            "by_label": "{{ n_9po3l.outputs.result.by_label }}",
+            "by_label": "Unknown user",
             "created_at": "{{ n_saeqi.outputs.result.now }}",
             "snapshot": "{{ n_saeqi.outputs.result.snapshot }}"
           },
@@ -1105,7 +954,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_vtj2g@t05ig-1@error",
         "id": "n_3r6wz",
-        "index": 16,
+        "index": 14,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -1134,7 +983,8 @@
           "fields": [
             "properties.version_key",
             "properties.number"
-          ]
+          ],
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -1157,7 +1007,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_vtj2g@t05ig-1@error",
         "id": "n_qbxly",
-        "index": 17,
+        "index": 15,
         "inputs": {
           "output": {
             "type": "object",
@@ -1235,7 +1085,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_vtj2g@t05ig-1@error",
         "id": "n_1657v",
-        "index": 18,
+        "index": 16,
         "inputs": {
           "variables": [
             {
@@ -1273,7 +1123,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_vtj2g@t05ig-1@error",
         "id": "n_elj66",
-        "index": 19,
+        "index": 17,
         "inputs": {
           "useRawPayload": false,
           "writeThroughSessionVariables": false,
@@ -1285,8 +1135,7 @@
             "playbook": "{{ n_rfikp.outputs.result.playbook_key }}",
             "number": "{{ n_oltbt.outputs.version_number }}",
             "name": "{{ n_oltbt.outputs.version_name }}",
-            "by": "{{ n_9po3l.outputs.result.by_key }}",
-            "by_label": "{{ n_9po3l.outputs.result.by_label }}",
+            "by_label": "Unknown user",
             "created_at": "{{ n_saeqi.outputs.result.now }}",
             "snapshot": "{{ n_saeqi.outputs.result.snapshot }}"
           },
@@ -1314,7 +1163,7 @@
         "fallbackMode": "STOP",
         "groupId": "t05ig-1",
         "id": "n_keue4",
-        "index": 20,
+        "index": 18,
         "inputs": {
           "recordId": "{{ n_rfikp.outputs.result.playbook_key }}",
           "writeThroughSessionVariables": false,
@@ -1367,7 +1216,7 @@
         "fallbackMode": "STOP",
         "groupId": "t05ig-1",
         "id": "n_8we9c",
-        "index": 21,
+        "index": 19,
         "inputs": {
           "result": {
             "success": true,
@@ -1404,7 +1253,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 0,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

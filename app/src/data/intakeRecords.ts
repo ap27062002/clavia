@@ -563,17 +563,31 @@ export const REQUEST_TYPE_LABEL = {
   signature: 'Signature',
 } as const satisfies Record<string, string>
 
+/**
+ * The eight statuses `legal_request.status` stores, by their stored value, in the order the
+ * status menu offers them. These ARE the stored values: the screens used to show four words over
+ * them, collapsing drafting, negotiation and signature into an invented `progress` that the store
+ * has never held, and this map is now the book's own list
+ * (legal-request.s.draft, .new, .drafting, .negotiation, .waiting, .signature, .done, .cancelled).
+ *
+ * `done` reads **Signed**, which is what the store calls it (legal-request.s.done). The request
+ * page says Answered for advice and Sent for a notice; that is the page's own wording over the
+ * same value, not a different status.
+ *
+ * `draft` is last because it is never offered: only the assistant's draft run writes it, and a
+ * request that has gone to legal can never be put back to it
+ * (legal-activity.legal-intake-update-field.r.the-status-map-holds-seven-of-the-eight-stored-values).
+ */
 export const REQUEST_STATUS_LABEL = {
   new: 'New',
-  progress: 'In progress',
+  drafting: 'Drafting',
+  negotiation: 'Negotiation',
   waiting: 'Waiting',
-  done: 'Done',
+  signature: 'Out for signature',
+  done: 'Signed',
   cancelled: 'Cancelled',
   draft: 'Draft',
 } as const satisfies Record<string, string>
-
-/** The UI statuses a request is still live in. The list's server filter uses LEGAL_OPEN_STATUSES. */
-export const OPEN_STATUSES = ['new', 'progress', 'waiting'] as const
 
 /**
  * A comment thread's status (LB-162). The SAME three words the legal object stores and
@@ -833,63 +847,58 @@ export function followingWhere(myId: string): LeafFilter[] {
 // ─── Our vocabulary ⇄ the legal objects', declared once, both ways ───────────
 
 /**
- * legal_request.status → our UI status. drafting, negotiation and signature are all work
- * in progress; `cancelled` keeps its own status (never Open); `draft` is an unsubmitted
- * request the list never shows.
+ * The status needs no bridge: the screens speak the stored vocabulary now
+ * (REQUEST_STATUS_LABEL is keyed by the stored value). These two stay as the one seam a read and
+ * a write go through, so a stored value this build has never heard of is carried through rather
+ * than silently turned into something else.
  */
-const LEGAL_TO_UI_STATUS: Record<string, string> = {
-  draft: 'draft',
-  new: 'new',
-  drafting: 'progress',
-  negotiation: 'progress',
-  signature: 'progress',
-  waiting: 'waiting',
-  done: 'done',
-  cancelled: 'cancelled',
-}
-
-/** our UI status → the legal status Update Field is sent. `progress` starts as drafting. */
-const UI_TO_LEGAL_STATUS: Record<string, string> = {
-  new: 'new',
-  progress: 'drafting',
-  waiting: 'waiting',
-  done: 'done',
-  cancelled: 'cancelled',
-}
-
-export const fromLegalStatus = (status: string | undefined) =>
-  status ? (LEGAL_TO_UI_STATUS[status] ?? status) : undefined
-export const toLegalStatus = (status: string) => UI_TO_LEGAL_STATUS[status] ?? status
+export const fromLegalStatus = (status: string | undefined) => status || undefined
+export const toLegalStatus = (status: string) => status
 
 /**
- * Would moving `r` to the UI status `to` send it BACK (LB-88,
+ * Would moving `r` to `to` send it BACK (LB-88,
  * legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first)? The screen warns first;
  * the automation still allows the move.
  *
  * Back means an earlier status or an earlier stage. New is the earliest status, so any move to New
- * from another status is back. Otherwise the stage decides, because the stage follows the status
- * where the path has that step (r.status-and-stage-keep-in-step): In progress is sent as drafting,
- * rung 1, so from Negotiation or Signing it moves the stage back. Waiting and Cancelled have no rung
- * and move no stage, and Done is the last rung, so neither is ever back.
+ * from another status is back, whatever the stage. Otherwise the stage decides, because the stage
+ * follows the status where the path has that step (r.status-and-stage-keep-in-step), so the rung is
+ * read off the request's OWN ladder: Out for signature is rung 3 of the drafting ladder but rung 1
+ * of the signing one. A status whose stage is not on this request's ladder moves no stage and is
+ * never back, which is Waiting, Cancelled, and Drafting or Negotiation on an advice ask. The
+ * finished status is the last rung, so it is never back either.
  */
+const STATUS_STAGE: Record<string, string> = {
+  new: 'Intake',
+  drafting: 'Drafting',
+  negotiation: 'Negotiation',
+  signature: 'Signing',
+}
+
 export function movesBack(
-  r: { legal_status?: string; stage_index?: number },
+  r: { legal_status?: string; stage_index?: number; pipeline?: string },
   to: string,
 ): boolean {
   const from = r.legal_status ?? ''
   if (to === 'new') return from !== '' && from !== 'new'
-  const rung = to === 'progress' ? 1 : null
-  return rung !== null && rung < (r.stage_index ?? 0)
+  const stage = STATUS_STAGE[to]
+  if (!stage) return false
+  const rung = stagePath(r.pipeline).indexOf(stage)
+  return rung >= 0 && rung < (r.stage_index ?? 0)
 }
 
-/** The legal statuses a request is still live in — what "Open" means on the list. */
-export const LEGAL_OPEN_STATUSES = ['new', 'drafting', 'negotiation', 'waiting', 'signature']
+/**
+ * The statuses a request is still live in — what "Open" means on the list, filtered server-side.
+ * A working status missing here would make a live request vanish from Open. `draft` is not open:
+ * it has not reached legal yet, and the list never shows it.
+ */
+export const OPEN_STATUSES = ['new', 'drafting', 'negotiation', 'waiting', 'signature']
 
-/** the legal statuses each UI status covers, for the list's filters */
-export const legalStatusesFor = (ui: string) =>
-  Object.entries(LEGAL_TO_UI_STATUS)
-    .filter(([, mine]) => mine === ui)
-    .map(([legal]) => legal)
+/**
+ * The stored statuses one menu choice covers. One each now that the screens are keyed by the
+ * stored value; it stays a list because the list's filter builds an `IN` from it.
+ */
+export const legalStatusesFor = (ui: string) => [ui]
 
 /** The type: legal stores the LABEL, our UI and routing rules use the CODE. */
 export const toLegalType = (code: string | undefined) =>
@@ -1319,19 +1328,6 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
   }
 }
 
-/**
- * A status move as the badge says it (LB-124). Update Field writes a status move as
- * "moved this to <its own label>", and the three labels for work under way — Drafting,
- * Negotiation, Out for signature — are all "In progress" on the badge. A stage move is written
- * the same way with the stage's name; only those three words are touched, and only as the
- * whole line, so stage names (Review, Signing, Signed…) and any other text are left as written.
- */
-const IN_PROGRESS_SAID = /^(moved this to )(Drafting|Negotiation|Out for signature)$/
-
-export function statusEventWords(what: string): string {
-  return what.replace(IN_PROGRESS_SAID, `$1${REQUEST_STATUS_LABEL.progress}`)
-}
-
 export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
   const ev = row.ev ?? 'event'
   const said = ev === 'reply' || ev === 'note'
@@ -1342,8 +1338,11 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     who_label: personLabel(row.who) ?? (ev === 'clavia' ? 'Clavia' : undefined),
     who_user_id: row.who?.userId,
     who_email: row.who?.email,
-    // what was done; for a reply or note, Add Note keeps the TEXT in `what`
-    what: said ? '' : ev === 'status' ? statusEventWords(row.what ?? '') : (row.what ?? ''),
+    // what was done; for a reply or note, Add Note keeps the TEXT in `what`. A status move is
+    // kept word for word: Update Field writes "moved this to <its own label>", and the badge now
+    // says that same label, so there is nothing to rewrite (LB-124 rewrote Drafting, Negotiation
+    // and Out for signature to "In progress"; with the statuses granular that would be a lie).
+    what: said ? '' : (row.what ?? ''),
     kind: ACTIVITY_KIND_OF[ev] ?? 'event',
     ev,
     via: row.via,
@@ -1642,7 +1641,7 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
   ]
   const open: LeafFilter = {
     property: 'properties.status',
-    filter: { operator: 'IN', value: LEGAL_OPEN_STATUSES },
+    filter: { operator: 'IN', value: OPEN_STATUSES },
   }
   const myId = followerId(me) ?? ''
   if (filters.view === 'open' || filters.view === 'unassigned' || filters.view === 'mine') {

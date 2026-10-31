@@ -17,16 +17,22 @@
 // the import then writes into it: the same key, the same docked editor, never a second
 // playbook. An import runs only for a canvas that arrived after a message sent from this
 // page, so a conversation reopened later never writes an older agent copy over edits since.
+//
+// Build with AI's chat (/chat/pb-ses-new) has no playbook yet, as the enterprise chat makes
+// none until the agent builds it. When a reply carries the agent's playbook, the import
+// makes ours, and the chat moves onto it (/chat/pb-ses-<key>?case=…), which docks it beside
+// the conversation: the enterprise chat's canvas opening by itself on that reply. A create
+// chat reopened later goes straight to the playbook it made, never importing a second.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCopilotChat, type CopilotMessage } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, toPayload, useImportPlaybooksFromEb, usePlaybook, useRefresh, useUpdatePlaybook } from '@/data'
+import { ENTITY, failureMessage, toPayload, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, useRefresh, useUpdatePlaybook } from '@/data'
 import { useConversationHistory, useCopilotFeedback, useReadConversation } from '@/data/copilotCase'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ThreadView } from '@/clavia/chat/ThreadScreen'
 import { useCaseControls } from '@/clavia/chat/caseControls'
-import { pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, draftName, pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import type { Playbook } from '@/clavia/data/playbooks'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread, TraceStep } from '@/clavia/chat/types'
@@ -77,8 +83,8 @@ function citesOf(m: CopilotMessage): Cite[] | undefined {
  * thoughts become the trace of the reply they led to; a reply still coming is a turn that is
  * thinking. A message that only asks questions is not drawn — the card asks them — and the
  * answer reads back as its question and answer pairs. Follow-ups show under the last reply
- * only. The first reply that built the playbook carries its card, as the prototype's build
- * reply does; a question back carries none.
+ * only. Each reply that built or changed the playbook carries its card, as the enterprise
+ * chat's do; a question back carries none.
  */
 export function toMessages(
   all: CopilotMessage[],
@@ -90,20 +96,17 @@ export function toMessages(
   const out: Message[] = []
   let steps: TraceStep[] = []
   // the canvas rides on its own message beside the reply's text, so the card goes on the
-  // last finished reply of the first turn that built the playbook
+  // last finished reply of each turn that built or changed the playbook — every such reply
+  // carries its card, as each of the enterprise chat's does
   let turnBuilt = false
   let turnReply: BotMessage | undefined
-  let carded = false
   let lastFollowups: { bot: BotMessage; items: string[] } | undefined
   // the platform puts a turn's real cost on the person's message that started it; it shows
   // on the turn's last reply, and the turn's other replies cost nothing more
   let turnCost = 0
   let turnLast: BotMessage | undefined
   const closeTurn = () => {
-    if (card && !carded && turnBuilt && turnReply) {
-      turnReply.artifact = card
-      carded = true
-    }
+    if (card && turnBuilt && turnReply) turnReply.artifact = card
     if (turnLast) turnLast.cost = turnCost
     turnBuilt = false
     turnReply = undefined
@@ -222,7 +225,10 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
   const [params] = useSearchParams()
-  const { playbook } = usePlaybook(playbookKey)
+  // Build with AI's chat, before the agent has built the playbook
+  const isNew = playbookKey === NEW_PLAYBOOK
+  const { playbook } = usePlaybook(isNew ? undefined : playbookKey)
+  const { playbooks: allPlaybooks, loading: listLoading } = useAllPlaybooks()
   const refresh = useRefresh()
   const updatePlaybook = useUpdatePlaybook()
   const { importFromEb } = useImportPlaybooksFromEb()
@@ -280,9 +286,14 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const markSent = () => {
     sentFrom.current = sigOf(agentPlaybookOf(mergedRef.current))
   }
+  // a create chat names no playbook: there is none yet; its intent tags the conversation
+  // so the history rail can bring it back
   const extra = useMemo(
-    () => ({ messageContentType: 'MARKDOWN', runtimeContext: { playbookId: playbookKey, playbookName: name } }),
-    [playbookKey, name],
+    () => ({
+      messageContentType: 'MARKDOWN',
+      runtimeContext: isNew ? { intent: 'create_playbook' } : { playbookId: playbookKey, playbookName: name },
+    }),
+    [isNew, playbookKey, name],
   )
 
   // Build with AI's brief: sent once, as soon as the copilot can take it
@@ -292,16 +303,16 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // latest one, found by the playbook every message names in its runtime context
   const looked = useRef(false)
   useEffect(() => {
-    if (startCase || brief || looked.current || !isConfigured) return
+    if (isNew || startCase || brief || looked.current || !isConfigured) return
     looked.current = true
     void loadChats().catch(() => {})
-  }, [startCase, brief, isConfigured, loadChats])
+  }, [isNew, startCase, brief, isConfigured, loadChats])
   const readConversation = useReadConversation()
   const chatIdRef = useRef(chatId)
   chatIdRef.current = chatId
   const searched = useRef(false)
   useEffect(() => {
-    if (startCase || brief || chatId || !chats.length || searched.current) return
+    if (isNew || startCase || brief || chatId || !chats.length || searched.current) return
     searched.current = true
     // remembered from the last visit, and still in the list: no conversation needs reading
     const known = knownCase(playbookKey)
@@ -342,7 +353,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       openChat(asked)
       return
     }
-    if (chatId && chatId !== 'new') rememberCase(playbookKey, chatId)
+    if (chatId && chatId !== 'new' && !isNew) rememberCase(playbookKey, chatId)
     if (chatId && chatId !== 'new' && asked !== chatId) {
       wrote.current = chatId
       navigate(`${pathname}?case=${chatId}`, { replace: true, state: null })
@@ -366,7 +377,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const agentPlaybook = agentPlaybookOf(merged)
   const importing = useRef('')
   useEffect(() => {
-    if (working || !agentPlaybook || !playbook) return
+    if (isNew || working || !agentPlaybook || !playbook) return
     const { artifactId, entityId } = agentPlaybook
     const once = sigOf(agentPlaybook)
     if (importing.current === once) return
@@ -408,20 +419,50 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [working, agentPlaybook?.entityId, agentPlaybook?.at, playbook?.id, playbook?.updated_at])
 
+  // Build with AI: the agent's playbook becomes ours once its reply has landed, and the chat
+  // moves onto it. A playbook already made from this record (a create chat reopened from
+  // the rail, or a second reply) is followed, never imported again over edits since.
+  useEffect(() => {
+    if (!isNew || working || !agentPlaybook || listLoading) return
+    const once = sigOf(agentPlaybook)
+    if (importing.current === once) return
+    importing.current = once
+    const into = (key: string) =>
+      navigate(`/chat/${pbThreadId(key)}${chatId && chatId !== 'new' ? `?case=${chatId}` : ''}`, { replace: true })
+    const made = allPlaybooks.find((p) => p.source_eb_playbook_id === agentPlaybook.entityId)
+    if (made) return void into(made.playbook_key)
+    void (async () => {
+      try {
+        const result = await importFromEb({ artifactIds: [agentPlaybook.artifactId] })
+        const landed = result?.imported?.[0]
+        if (!landed) {
+          toast(`Clavia's playbook could not be brought in${result?.skipped?.[0]?.reason ? ` (${result.skipped[0].reason.replace(/_/g, ' ')})` : ''}.`)
+          return
+        }
+        await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
+        into(landed.playbook_key)
+      } catch (e) {
+        toast(failureMessage(e, "Clavia's playbook could not be brought in."))
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNew, working, agentPlaybook?.entityId, agentPlaybook?.at, listLoading])
+
   useEffect(() => {
     if (error) toast(failureMessage(error, 'Clavia could not answer just now.'))
   }, [error])
 
-  const card: ChatArtifact = {
-    kind: 'playbook',
-    name,
-    sub: `Playbook · Version ${playbook?.version ?? 1}`,
-    href: `/playbooks/${playbookKey}`,
-  }
+  // no card before there is a playbook of ours to open
+  const card: ChatArtifact | undefined = isNew
+    ? undefined
+    : { kind: 'playbook', name, sub: `Playbook · Version ${playbook?.version ?? 1}`, href: `/playbooks/${playbookKey}` }
   // the person's thumbs, ahead of the next read; a failed call takes them back
   const [reactions, setReactions] = useState<Record<string, 'like' | 'dislike' | undefined>>({})
   const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card, { reactions })
-  const thread: Thread = { id: pbThreadId(playbookKey), title: name, meta: 'now', messages }
+  // a create chat is named from what was asked, as the conversation is
+  const firstAsk = merged.find((m) => isUser(m))?.text ?? brief ?? ''
+  const title = isNew ? draftName(firstAsk) || 'New playbook' : name
+  const thread: Thread = { id: pbThreadId(playbookKey), title, meta: 'now', messages }
   // what is typed on the sheet is saved first, and the agent is handed the playbook as it
   // reads now, told to work from it rather than from its own last copy
   const withPlaybook = async (more?: Record<string, unknown>) => {
@@ -482,6 +523,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const chatCase = useCaseControls(chatId && chatId !== 'new' ? chatId : undefined, {
     busy: working,
     onGone: () => {
+      if (isNew) return navigate('/playbooks')
       forgetCase(playbookKey)
       navigate(`/playbooks/${playbookKey}`)
     },

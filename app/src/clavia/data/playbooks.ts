@@ -35,6 +35,8 @@ export interface PlaybookSnap {
   name: string
   description: string
   clauses: Clause[]
+  /** The stored snapshot is there but could not be read: opening this version fails. */
+  unreadable?: boolean
 }
 
 export interface PlaybookVersion {
