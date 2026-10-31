@@ -147,6 +147,12 @@ export interface PersonRow {
   on?: boolean
   /** Shown under the name (mx-ap-r) and matched by `search` — a title or role, e.g. mxPersonPicker's `p.role`. */
   sub?: string
+  /** The signed-in person: marked You beside the name (mx-ap-you). */
+  you?: boolean
+  /** Why this one is suggested (mx-ap-why), shown under the name while nothing is typed. */
+  why?: string
+  /** Ruled off from the row above, as the row after the suggested one is (mx-ap-after). */
+  after?: boolean
 }
 
 /**
@@ -226,7 +232,7 @@ export function PeopleMenu({
           shown.map((p) => (
             <button
               key={p.key}
-              className={`mx-ap-row${p.on ? ' is-on' : ''}`}
+              className={`mx-ap-row${p.on ? ' is-on' : ''}${p.after && !q ? ' mx-ap-after' : ''}`}
               type="button"
               role="option"
               aria-selected={!!p.on}
@@ -238,8 +244,11 @@ export function PeopleMenu({
             >
               {p.face}
               <span className="mx-ap-t">
-                <span className="mx-ap-n">{p.name}</span>
-                {p.sub ? <span className="mx-ap-r">{p.sub}</span> : null}
+                <span className="mx-ap-n">
+                  {p.name}
+                  {p.you ? <span className="mx-ap-you">You</span> : null}
+                </span>
+                {p.why && !q ? <span className="mx-ap-why">{p.why}</span> : p.sub ? <span className="mx-ap-r">{p.sub}</span> : null}
               </span>
               <span className="mx-ap-tick">{p.on ? TICK : null}</span>
             </button>

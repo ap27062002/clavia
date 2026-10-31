@@ -25,6 +25,7 @@ import {
   toLegalStatus,
   toggleFollower,
   useRefresh,
+  useRoutingRules,
   useUpdateRequestField,
   dueEdit,
   type DetailEdit,
@@ -32,6 +33,7 @@ import {
   type RequestRow,
 } from '@/data'
 import { Face } from '@/clavia/shared/Face'
+import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
 import { PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
@@ -741,8 +743,6 @@ export function DealOwnerButton({
 export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex }) {
   const { assign, isPending } = useAssign()
   const name = memberName(index, r.assignee) ?? r.assignee_name ?? null
-  const member = r.assignee ? index.byId.get(r.assignee) : undefined
-  const legal = index.members.filter((m) => m.side === 'legal')
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
@@ -762,23 +762,51 @@ export function AssigneeButton({ r, index }: { r: RequestRow; index: MemberIndex
           </svg>
         </span>
       </button>
-      {anchor && (
-        <PeopleMenu
-          anchor={anchor}
-          onClose={close}
-          label="Assign an attorney"
-          head={name ? `${name} has it` : 'Nobody has it yet'}
-          sub={member?.title ?? undefined}
-          empty={index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
-          rows={legal.map((m) => {
-            const n = m.full_name ?? m.member_key
-            return { key: m.id, name: n, on: m.id === r.assignee, face: <Face name={n} className="pb-av mx-ap-av" /> }
-          })}
-          onPick={(id) => void assign(r, legal.find((m) => m.id === id) ?? null)}
-          remove={name ? { label: 'Unassign', run: () => void assign(r, null) } : undefined}
-        />
-      )}
+      {anchor && <AssigneeMenu r={r} index={index} anchor={anchor} onClose={close} assign={assign} hasOne={!!name} />}
     </>
+  )
+}
+
+/**
+ * The prototype's assign picker (mxAssignPicker, LB-126): a search over the legal team, the
+ * signed-in person first and marked You, and — while nobody has it — the owner of the routing
+ * rule that matched it first, marked Suggested. Mounted only while open, so a list of fifty
+ * rows does not read the routing rules fifty times.
+ */
+function AssigneeMenu({
+  r,
+  index,
+  anchor,
+  onClose,
+  assign,
+  hasOne,
+}: {
+  r: RequestRow
+  index: MemberIndex
+  anchor: HTMLElement
+  onClose: () => void
+  assign: ReturnType<typeof useAssign>['assign']
+  hasOne: boolean
+}) {
+  const { data: rules } = useRoutingRules()
+  const legal = index.members.filter((m) => m.side === 'legal')
+  const people = legal.map((m) => ({ id: m.id, name: m.full_name ?? m.member_key }))
+  const rows = assigneeRows(people, {
+    assigneeId: r.assignee,
+    meId: index.current?.id,
+    suggestion: ruleSuggestion(r, rules ?? [], people),
+  })
+  return (
+    <PeopleMenu
+      anchor={anchor}
+      onClose={onClose}
+      label="Assign an attorney"
+      search="Assign to…"
+      empty={index.loading ? 'Loading people…' : 'Nobody in legal to choose from yet.'}
+      rows={rows.map((p) => ({ key: p.id, name: p.name, on: p.on, you: p.you, why: p.why, after: p.after, face: <Face name={p.name} className="pb-av mx-ap-av" /> }))}
+      onPick={(id) => void assign(r, legal.find((m) => m.id === id) ?? null)}
+      remove={hasOne ? { label: 'Remove assignee', run: () => void assign(r, null) } : undefined}
+    />
   )
 }
 
