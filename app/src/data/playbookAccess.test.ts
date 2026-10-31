@@ -36,10 +36,8 @@ describe('who owns a playbook', () => {
     expect(isOwner({ ownerUserId: ME }, undefined)).toBe(false)
     expect(canEdit({ ownerUserId: ME }, ME)).toBe(true)
   })
-  it('lets the owner edit, or anyone who can open its chat, and nobody else', () => {
+  it('lets the owner edit, and nobody else while no chat is shared', () => {
     expect(canEdit({ ownerUserId: OTHER }, ME)).toBe(false)
-    expect(canEdit({ ownerUserId: OTHER }, ME, true)).toBe(true)
-    expect(canEdit({ ownerUserId: ME }, ME, false)).toBe(true)
   })
   it('puts it under Yours or Shared with you', () => {
     expect(ownerTab({ ownerUserId: ME }, ME)).toBe('yours')

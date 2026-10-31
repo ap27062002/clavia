@@ -69,8 +69,8 @@ export default function PlaybooksListScreen() {
   const [statusAt, setStatusAt] = useState<HTMLElement | null>(null)
   const [newAt, setNewAt] = useState<HTMLElement | null>(null)
   const me = useSignedInUser()
-  // the row a Download is reading for, one at a time
-  const [downloading, setDownloading] = useState<Row | null>(null)
+  // the rows a Download is reading for, each saved and gone in its own time
+  const [downloading, setDownloading] = useState<Row[]>([])
 
   // a playbook waiting out its Undo is gone from the table and from the counts, and one
   // this person may not see is never in either. While the app's settings turn sharing off,
@@ -289,21 +289,32 @@ export default function PlaybooksListScreen() {
       // The enterprise chat's Playbooks page row menu (b_oPhsZ), the same for everyone: Copy
       // Link, and Download, which it hides only for an artifact of type application, never a
       // playbook
-      rowMenu={() => [
+      rowMenu={(row) => [
         // the Playbooks page's words: Copy Link, then Copied in its place, the menu left open
         { label: 'Copy Link', icon: 'share', done: 'Copied', onSelect: (r) => copyLink(r) },
-        { label: 'Download', icon: 'download', onSelect: (r) => setDownloading(r) },
+        // anyone but the owner downloads the version published, so there is none to offer them
+        // before one is
+        ...(isOwner(row, me.userId) || row.published_version != null
+          ? [
+              {
+                label: 'Download',
+                icon: 'download' as const,
+                onSelect: (r: Row) =>
+                  setDownloading((now) => (now.some((d) => d.playbook_key === r.playbook_key) ? now : [...now, r])),
+              },
+            ]
+          : []),
       ]}
     >
       <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />
-      {downloading && (
+      {downloading.map((d) => (
         <PlaybookDownload
-          key={downloading.playbook_key}
-          row={downloading}
-          mine={isOwner(downloading, me.userId)}
-          onDone={() => setDownloading(null)}
+          key={d.playbook_key}
+          row={d}
+          mine={isOwner(d, me.userId)}
+          onDone={() => setDownloading((now) => now.filter((x) => x.playbook_key !== d.playbook_key))}
         />
-      )}
+      ))}
       {statusAt && (
         <PopMenu
           anchor={statusAt}

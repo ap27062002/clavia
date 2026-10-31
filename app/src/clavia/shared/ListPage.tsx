@@ -5,7 +5,8 @@
 // one so clavia.css lays it out identically.
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import PopMenu, { type GlyphKey, type MenuEntry } from '@/clavia/chat/PopMenu'
+import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
+import { rowMenuEntries } from '@/clavia/shared/rowMenuEntries'
 import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/EmptyState'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 
@@ -259,7 +260,8 @@ export function ListTable<T>({
   const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
   const [ownTab, setOwnTab] = useState('all')
   // controlled when the page passes a tab, so its read and the underline agree
-  const tab = tabProp ?? ownTab
+  // with the tabs hidden, every row is shown: no tab the person cannot see narrows them
+  const tab = hideTabs ? 'all' : (tabProp ?? ownTab)
   const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(defaultSort ?? null)
@@ -464,21 +466,7 @@ function RowMenu<T>({ row, items }: { row: T; items: ListMenuItem<T>[] }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   // the item that ran and now says its `done`
   const [ran, setRan] = useState<string | null>(null)
-  const entries: MenuEntry[] = items.flatMap((m): MenuEntry[] => [
-    ...(m.separator ? [{ rule: true as const }] : []),
-    m.done && ran === m.label
-      ? { label: m.done, icon: 'use', stay: true, run: () => {} }
-      : {
-          label: m.label,
-          icon: m.icon,
-          danger: m.danger,
-          stay: !!m.done,
-          run: () =>
-            void Promise.resolve(m.onSelect(row)).then((ok) => {
-              if (m.done && ok !== false) setRan(m.label)
-            }),
-        },
-  ])
+  const entries = rowMenuEntries(items, row, ran, setRan)
   const closeMenu = () => {
     setAnchor(null)
     setRan(null)

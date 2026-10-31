@@ -12,8 +12,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { canEdit, canSee, isOwner, sharingOn, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isOwner, sharingOn, useArchivePlaybook, useRefresh, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -322,6 +323,17 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
   }
 
+  const restoreToDrafts = async () => {
+    try {
+      await archive({ playbookKey: pb.id, action: 'unarchive' })
+      refresh(ENTITY.playbook)
+      reload()
+      toast('Back in drafts.')
+    } catch (failure) {
+      toast(failureMessage(failure, 'This playbook could not be changed.'))
+    }
+  }
+
   const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }
   // The enterprise chat's title menu (ArtifactTitleMenuRows): the owner gets Rename (not on an
   // older version), Versions (once there is one), Clone, then Delete below a rule; anyone
@@ -351,6 +363,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             ]
           : []),
         cloneItem,
+        // an archived playbook's way back, now the list's row menu is Copy Link and Download
+        ...(row?.status === 'archived' ? [{ label: 'Restore to drafts', icon: 'retry', run: () => void restoreToDrafts() } as MenuEntry] : []),
         { rule: true },
         { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) },
       ]
@@ -358,38 +372,28 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // between; never on the link page, which is one version
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)
 
+  const lead = leadButton(open)
+
   return (
     <div className="deck-view" data-kind="playbook" data-banner={String(!!saveError)}>
       <header className="deck-top">
         <div className="deck-top-lead">
-          {open.page ? (
-            // the enterprise chat's details page: Home (Back, when the list opened it — Back wins
-            // there, getNavButton), then the artifact's mark beside its name
-            <>
-              {open.fromList ? (
-                <button className="pbv-back" type="button" aria-label="Back" title="Back" onClick={doClose}>
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10 3.5 5.5 8l4.5 4.5" />
-                  </svg>
-                </button>
+          {/* Home or Back on the link page, Back to Playbooks over the list (`leadButton`) */}
+          {lead && (
+            <button className="pbv-back" type="button" aria-label={lead.label} title={lead.label} onClick={doClose}>
+              {lead.icon === 'home' ? (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
+                </svg>
               ) : (
-                <button className="pbv-back" type="button" aria-label="Home" title="Home" onClick={doClose}>
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
-                  </svg>
-                </button>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 3.5 5.5 8l4.5 4.5" />
+                </svg>
               )}
-              <span className="pbv-kind" aria-hidden="true">
-                <PlaybookMark />
-              </span>
-            </>
-          ) : open.fromList ? (
-            <button className="pbv-back" type="button" aria-label="Back to Playbooks" title="Back to Playbooks" onClick={doClose}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M10 3.5 5.5 8l4.5 4.5" />
-              </svg>
             </button>
-          ) : (
+          )}
+          {/* the artifact's mark beside its name, on the link page and beside a chat */}
+          {(open.page || !open.fromList) && (
             <span className="pbv-kind" aria-hidden="true">
               <PlaybookMark />
             </span>
