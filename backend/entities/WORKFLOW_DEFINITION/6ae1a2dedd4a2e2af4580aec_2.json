@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae1a2dedd4a2e2af4580aec",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a2dedd4a2e2af4580aec",
-  "version": 1,
-  "cachedAt": "2026-10-28T08:53:32.503Z",
-  "source": "build",
+  "version": 2,
+  "cachedAt": "2026-10-31T09:44:05.677Z",
+  "source": "solution-refresh",
   "ref": {
     "kind": "automation",
     "id": "6ae1a2dedd4a2e2af4580aec"
@@ -268,11 +268,11 @@
       }
     ],
     "id": "6ae1a2dedd4a2e2af4580aec",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793175683260,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793439756788,
     "lcName": "lb | intake.change_status",
-    "modifiedTime": 1793175683260,
+    "modifiedTime": 1793439756788,
     "name": "LB | intake.change_status",
     "nodes": [
       {
@@ -702,7 +702,8 @@
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -756,7 +757,8 @@
             "offset": 0
           },
           "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
         },
         "options": {
           "disableLogging": false,
@@ -1519,9 +1521,10 @@
     "standard": false,
     "tags": [
       "AI Generated",
-      "Nebula"
+      "Nebula",
+      "lb-retired-2026-10-31"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

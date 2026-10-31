@@ -14,7 +14,6 @@ export const ENTITY = {
   playbookClause: 'OBJ_lb_playbook_clause',
   playbookVersion: 'OBJ_lb_playbook_version',
   // Intake
-  request: 'OBJ_lb_request',
   requestActivity: 'OBJ_lb_request_activity',
   requestDocument: 'OBJ_lb_request_document',
   documentVersion: 'OBJ_lb_document_version',

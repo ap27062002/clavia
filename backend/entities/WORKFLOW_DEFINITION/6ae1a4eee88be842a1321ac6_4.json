@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae1a4eee88be842a1321ac6",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae1a4eee88be842a1321ac6",
-  "version": 3,
-  "cachedAt": "2026-10-28T08:53:32.494Z",
-  "source": "build",
+  "version": 4,
+  "cachedAt": "2026-10-31T09:44:05.700Z",
+  "source": "solution-refresh",
   "ref": {
     "kind": "automation",
     "id": "6ae1a4eee88be842a1321ac6"
@@ -300,11 +300,11 @@
       }
     ],
     "id": "6ae1a4eee88be842a1321ac6",
-    "lastModifiedBy": 87133,
-    "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793175685223,
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793439751553,
     "lcName": "lb | intake.create_request",
-    "modifiedTime": 1793175685223,
+    "modifiedTime": 1793439751553,
     "name": "LB | intake.create_request",
     "nodes": [
       {
@@ -2156,9 +2156,10 @@
     "standard": false,
     "tags": [
       "AI Generated",
-      "Nebula"
+      "Nebula",
+      "lb-retired-2026-10-31"
     ],
-    "version": 3,
+    "version": 4,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
