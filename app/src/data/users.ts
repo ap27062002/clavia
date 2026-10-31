@@ -13,7 +13,7 @@
 // "Unknown user" for those rather than printing a number.
 
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
 const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
@@ -54,7 +54,19 @@ export function userLabel(names: ReadonlyMap<string, string>, id: string | undef
   return names.get(v) ?? UNKNOWN_USER
 }
 
-async function lookUpUsers(ids: string[]): Promise<Map<string, string>> {
+/** `/api/lookup`'s answer, as id → email, for the users that have one. */
+export function userEmailsOf(answer: unknown): Map<string, string> {
+  const emails = new Map<string, string>()
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  if (!objects || typeof objects !== 'object') return emails
+  for (const [id, row] of Object.entries(objects as Record<string, unknown>)) {
+    const email = (row as { contactDetails?: { email?: unknown } } | undefined)?.contactDetails?.email
+    if (typeof email === 'string' && email.trim()) emails.set(id, email.trim())
+  }
+  return emails
+}
+
+async function lookUpUsers(ids: string[]): Promise<{ names: Map<string, string>; emails: Map<string, string> }> {
   const response = await fetch(`${API_BASE}/api/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -62,10 +74,13 @@ async function lookUpUsers(ids: string[]): Promise<Map<string, string>> {
     body: JSON.stringify({ type: 'ByKeys', lookupType: 'USER', keys: ids }),
   })
   if (!response.ok) throw new Error('Could not read the names of these users.')
-  return userNamesOf(await response.json())
+  const answer = await response.json()
+  return { names: userNamesOf(answer), emails: userEmailsOf(answer) }
 }
 
-/** Names for these user ids, in one read. An empty map while it loads or when it fails. */
+const NO_ONE = new Map<string, string>()
+
+/** Names (and emails) for these user ids, in one read. Empty maps while it loads or when it fails. */
 export function useUserNames(ids: readonly (string | undefined)[]) {
   const wanted = userIdsToLookUp(ids)
   const key = wanted.join(',')
@@ -75,8 +90,9 @@ export function useUserNames(ids: readonly (string | undefined)[]) {
     enabled: wanted.length > 0,
     staleTime: 5 * 60_000,
   })
-  const names = useMemo(() => data ?? new Map<string, string>(), [data])
-  return { names, loading: isLoading && wanted.length > 0, error }
+  const names = data?.names ?? NO_ONE
+  const emails = data?.emails ?? NO_ONE
+  return { names, emails, loading: isLoading && wanted.length > 0, error }
 }
 
 /** A platform user as the people picker shows one. */
@@ -102,15 +118,21 @@ export function usersOf(answer: unknown): PlatformUser[] {
   return out
 }
 
+/** How many people one page of the people search brings. */
+export const USER_SEARCH_PAGE = 20
+
 /**
- * The app's users whose name holds `query`, for the Publish dialog's "Add people". The
- * platform answers only for users of this app, which is who a playbook can be shared with.
+ * The app's users whose name holds `query`, for the Publish dialog's "Add people", a page at
+ * a time: the list asks for the next page when it is scrolled to its end, as the enterprise
+ * chat's picker does. The platform answers only for users of this app, which is who a
+ * playbook can be shared with.
  */
 export function useUserSearch(query: string, enabled = true) {
   const q = query.trim()
-  const { data, isFetching, error } = useQuery({
+  const { data, isFetching, isPending, error, fetchNextPage, hasNextPage } = useInfiniteQuery({
     queryKey: ['platform-user-search', q],
-    queryFn: async () => {
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
       const response = await fetch(`${API_BASE}/api/lookup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -119,14 +141,28 @@ export function useUserSearch(query: string, enabled = true) {
           type: 'ByQuery',
           lookupType: 'USER',
           ...(q ? { filter: { field: 'name', op: 'ICONTAINS', values: [q] } } : {}),
-          page: { limit: 20, offset: 0 },
+          page: { limit: USER_SEARCH_PAGE, offset: pageParam },
         }),
       })
       if (!response.ok) throw new Error('Could not search for people.')
       return usersOf(await response.json())
     },
+    // a full page may have more behind it; a short one is the end
+    getNextPageParam: (last, pages) => (last.length < USER_SEARCH_PAGE ? undefined : pages.length * USER_SEARCH_PAGE),
     enabled,
     staleTime: 60_000,
   })
-  return { users: data ?? [], searching: isFetching, error }
+  const users = useMemo(() => {
+    const seen = new Set<string>()
+    return (data?.pages ?? []).flat().filter((u) => !seen.has(u.id) && !!seen.add(u.id))
+  }, [data])
+  return {
+    users,
+    // pending covers a new query's first page, before anything has come back
+    searching: enabled && (isFetching || isPending),
+    error,
+    fetchNextPage: () => {
+      if (hasNextPage && !isFetching) void fetchNextPage()
+    },
+  }
 }

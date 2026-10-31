@@ -31,7 +31,7 @@ Inputs are re-checked inside the automation: a callable's `required` flag is not
 
 ## Business rules
 
-- Validation: the playbook exists, has at least one clause, and every clause has a non-empty `title`, `starting_position`, `not_acceptable` and `fallback_1`. A failure writes nothing and returns the offending clauses in `problems`.
+- Validation: only that the playbook exists and has at most 500 clauses. Since version 1 (deployed 2026-10-31) clause wording is not checked and a playbook with no clauses publishes too, as the enterprise chat's publish does: an empty field is published as it reads. `problems` is always empty.
 - The snapshot holds `{name, description, clauses[]}` with clauses in `section_order`, `clause_order`. Each snapshot clause carries `id` (the `clause_key` with the `<playbook_key>-` prefix stripped), `section`, `section_order`, `clause_order` and its wording fields; empty fields are omitted.
 - Version number is the playbook's highest existing number plus one, read immediately before the write. The unique index `playbook_number_unique(playbook, number)` is the backstop; on `E11000` the automation re-reads and retries once.
 - On success the playbook moves to `status = live`, `version = n`, `published_version = n`, `updated_at = now`.

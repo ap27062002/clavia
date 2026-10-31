@@ -59,39 +59,110 @@ export function ownerTab(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | und
 }
 
 // ─── The public link ─────────────────────────────────────────────────────────
+//
+// The link name follows the enterprise chat's rules for an artifact's unique name word for
+// word (ArtifactsHelper there): the same characters, the same cap, the same default.
 
 /** The longest link name, as the enterprise chat allows it. */
 export const LINK_NAME_MAX = 40
-const TITLE_PART_MAX = 33
 const SUFFIX = 6
-
-const slug = (text: string) =>
-  text
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+const SEP = '-'
 
 /**
- * The link name a playbook is offered before its first publish: its title cut to 33
- * characters, a dash, and the last six characters of its key — at most 40, as the
- * enterprise chat builds it.
+ * What is typed into the link field, as it is kept while typing: lower case, every run of
+ * other characters one dash, no dash in front, at most 40. A dash at the end is kept while
+ * typing; `linkCandidate` drops it when the name is committed.
+ */
+export function normalizeLinkInput(typed: string): string {
+  return typed
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, SEP)
+    .replace(/-{2,}/g, SEP)
+    .replace(/^-+/, '')
+    .slice(0, LINK_NAME_MAX)
+}
+
+/** The committed form of a link name: no dash at the end. Every check, write and copy uses it. */
+export function linkCandidate(name: string): string {
+  return name.replace(/-+$/, '')
+}
+
+/**
+ * The link name a playbook is offered before its first publish: its title, cut so the end
+ * fits, a dash, and the last six characters of its key. With no title, just those six.
  */
 export function defaultLinkName(title: string, playbookKey: string): string {
-  const head = slug(title).slice(0, TITLE_PART_MAX).replace(/-+$/, '') || 'playbook'
-  const tail = slug(playbookKey).replace(/-/g, '').slice(-SUFFIX)
-  return `${head}-${tail}`.slice(0, LINK_NAME_MAX)
+  const tail = normalizeLinkInput(playbookKey.slice(-SUFFIX))
+  const head = linkCandidate(normalizeLinkInput(title).slice(0, LINK_NAME_MAX - tail.length - SEP.length))
+  return head ? `${head}${SEP}${tail}` : tail
 }
 
-/** What is typed into the link field, made into a link name: lower case, dashes, no ends. */
-export function cleanLinkName(typed: string): string {
-  return slug(typed).slice(0, LINK_NAME_MAX)
+/** Where a link name stands while it is typed: the line under the field says it. */
+export type LinkStatus = 'empty' | 'checking' | 'taken' | 'available'
+
+/** The line under the link field, and the reason on a Publish it holds back. */
+export const LINK_STATUS_WORDS: Record<LinkStatus, string> = {
+  empty: 'Enter a name for the link',
+  checking: 'Checking availability…',
+  taken: 'This URL is already taken. Try another slug',
+  available: 'This URL is available',
 }
 
-/** A link name the field may offer: 3 to 40 of a–z, 0–9 and inner dashes. */
-export function isLinkName(name: string): boolean {
-  return name.length >= 3 && name.length <= LINK_NAME_MAX && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)
+/**
+ * The status of the name in the field. `settled` is the name once typing stopped, the one
+ * that was looked up; `available` is that lookup's answer, unknown until it comes back.
+ */
+export function linkStatusOf(args: { name: string; settled: string; checking: boolean; available?: boolean }): LinkStatus {
+  const candidate = linkCandidate(args.name)
+  if (!candidate) return 'empty'
+  if (linkCandidate(args.settled) !== candidate || args.checking) return 'checking'
+  if (args.available === false) return 'taken'
+  if (args.available === true) return 'available'
+  return 'checking'
+}
+
+/** Two lists of people, as sets: the order they were added in never matters. */
+export function samePeople(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((id) => b.includes(id))
+}
+
+/** Has the audience changed from the one it was published with? Only Restricted carries people. */
+export function audienceChanged(
+  draft: { audience: Audience; people: readonly string[] },
+  published: { audience: Audience | undefined; people: readonly string[] },
+): boolean {
+  if (draft.audience !== published.audience) return true
+  return draft.audience === 'restricted' && !samePeople(draft.people, published.people)
+}
+
+/** What a Publish Changes with nothing to publish says, as the enterprise chat says it. */
+export const NOTHING_TO_PUBLISH = 'Nothing new to publish. Change the artifact or who can view it first.'
+
+/**
+ * May Publish go now, and if not, why (the button's tooltip). Before the link is set, it
+ * waits for a name that is free; once set, the link is fixed and Publish Changes waits for
+ * something to publish: a change to the playbook, or to who can view it.
+ */
+export function publishGate(args: {
+  linkSet: boolean
+  linkStatus: LinkStatus
+  contentChanged: boolean
+  audienceChanged: boolean
+}): { canPublish: boolean; reason?: string } {
+  if (!args.linkSet) {
+    const ok = args.linkStatus === 'available'
+    return { canPublish: ok, reason: ok ? undefined : LINK_STATUS_WORDS[args.linkStatus] }
+  }
+  const ok = args.contentChanged || args.audienceChanged
+  return { canPublish: ok, reason: ok ? undefined : NOTHING_TO_PUBLISH }
+}
+
+/** What the Published banner says about who can see it now. */
+export function publishedWords(audience: Audience, people: number): string {
+  if (audience === 'workspace') return 'Anyone signed in to your workspace can view this artifact. Everything else stays private.'
+  return people > 0
+    ? 'Only you and the people you added can view this artifact. Everything else stays private.'
+    : 'Only you can view this artifact. Everything else stays private.'
 }
 
 /** The path the link opens, inside the app. */
@@ -100,12 +171,17 @@ export const detailsPath = (uniqueName: string) => `/playbooks/${encodeURICompon
 /** The whole link, as Copy Link puts it on the clipboard. */
 export const detailsUrl = (uniqueName: string) => `${location.origin}${detailsPath(uniqueName)}`
 
+export const LINK_COPIED = 'Link copied.'
+export const CLIPBOARD_FAILED = 'Could not reach the clipboard.'
+
 /** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
-export async function copyPlaybookLink(uniqueName: string, say: (words: string) => void): Promise<void> {
+export async function copyPlaybookLink(uniqueName: string, say: (words: string) => void): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(detailsUrl(uniqueName))
-    say('Link copied.')
+    say(LINK_COPIED)
+    return true
   } catch {
-    say('Could not reach the clipboard.')
+    say(CLIPBOARD_FAILED)
+    return false
   }
 }

@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
-import { audienceOf, canEdit, canSee, cleanLinkName, defaultLinkName, detailsPath, isLinkName, isOwner, ownerTab } from './playbookAccess'
+import {
+  NOTHING_TO_PUBLISH,
+  audienceChanged,
+  audienceOf,
+  canEdit,
+  canSee,
+  defaultLinkName,
+  detailsPath,
+  isOwner,
+  linkCandidate,
+  linkStatusOf,
+  normalizeLinkInput,
+  ownerTab,
+  publishGate,
+  publishedWords,
+} from './playbookAccess'
 import { usersOf } from './users'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 
@@ -46,24 +61,76 @@ describe('who may see a playbook', () => {
 })
 
 describe('the link name', () => {
-  it('is the title cut to 33, a dash and the last 6 of the key, at most 40', () => {
+  it('is the title cut so the end fits, a dash and the last 6 of the key, at most 40', () => {
     expect(defaultLinkName('Master Services Agreement', 'playbook-1z26lt')).toBe('master-services-agreement-1z26lt')
     const long = defaultLinkName('A very long playbook title that runs past the limit', 'playbook-abcdef123')
     expect(long.length).toBeLessThanOrEqual(40)
     expect(long.endsWith('-def123')).toBe(true)
     expect(long.split('-').slice(0, -1).join('-').length).toBeLessThanOrEqual(33)
-    expect(defaultLinkName('', 'pb-xy12zz')).toBe('playbook-xy12zz')
   })
-  it('is cleaned as typed and checked', () => {
-    expect(cleanLinkName('  My NDA  Playbook! ')).toBe('my-nda-playbook')
-    expect(isLinkName('my-nda')).toBe(true)
-    expect(isLinkName('ab')).toBe(false)
-    expect(isLinkName('a--b')).toBe(false)
-    expect(isLinkName('-ab')).toBe(false)
-    expect(isLinkName('x'.repeat(41))).toBe(false)
+  it('is just the end of the key when the title gives nothing', () => {
+    expect(defaultLinkName('', 'pb-xy12zz')).toBe('xy12zz')
+    expect(defaultLinkName('!!!', 'pb-xy12zz')).toBe('xy12zz')
+  })
+  it('is kept as typed: lower case, one dash for each run of other characters, no dash in front', () => {
+    expect(normalizeLinkInput('  My NDA  Playbook! ')).toBe('my-nda-playbook-')
+    expect(normalizeLinkInput('--a--b')).toBe('a-b')
+    expect(normalizeLinkInput('x'.repeat(41))).toBe('x'.repeat(40))
+  })
+  it('keeps a dash at the end while typing and drops it when committed', () => {
+    expect(normalizeLinkInput('my-')).toBe('my-')
+    expect(linkCandidate('my-')).toBe('my')
+    expect(linkCandidate('my---')).toBe('my')
   })
   it('opens /playbooks/<name>/details', () => {
     expect(detailsPath('my-nda-1z26lt')).toBe('/playbooks/my-nda-1z26lt/details')
+  })
+})
+
+describe('the link status', () => {
+  const at = (name: string, settled: string, checking: boolean, available?: boolean) => linkStatusOf({ name, settled, checking, available })
+  it('is checking while typing has not stopped, or the lookup is out', () => {
+    expect(at('my-nd', 'my-n', false, true)).toBe('checking')
+    expect(at('my-nda', 'my-nda', true)).toBe('checking')
+    expect(at('my-nda', 'my-nda', false)).toBe('checking')
+  })
+  it('is taken or available as the lookup answers', () => {
+    expect(at('my-nda', 'my-nda', false, false)).toBe('taken')
+    expect(at('my-nda', 'my-nda', false, true)).toBe('available')
+  })
+  it('is empty when nothing can be committed, and a dash at the end is never an error', () => {
+    expect(at('', '', false, true)).toBe('empty')
+    expect(at('-', '-', false, true)).toBe('empty')
+    expect(at('my-', 'my', false, true)).toBe('available')
+  })
+})
+
+describe('the audience', () => {
+  it('changes with the scope, and with the people only when Restricted', () => {
+    expect(audienceChanged({ audience: 'workspace', people: [] }, { audience: 'workspace', people: [] })).toBe(false)
+    expect(audienceChanged({ audience: 'restricted', people: [] }, { audience: 'workspace', people: [] })).toBe(true)
+    expect(audienceChanged({ audience: 'restricted', people: ['a', 'b'] }, { audience: 'restricted', people: ['b', 'a'] })).toBe(false)
+    expect(audienceChanged({ audience: 'restricted', people: ['a'] }, { audience: 'restricted', people: ['b'] })).toBe(true)
+    expect(audienceChanged({ audience: 'workspace', people: ['a'] }, { audience: 'workspace', people: [] })).toBe(false)
+  })
+  it('says who can view it once published', () => {
+    expect(publishedWords('workspace', 3)).toMatch(/^Anyone signed in to your workspace/)
+    expect(publishedWords('restricted', 2)).toMatch(/^Only you and the people you added/)
+    expect(publishedWords('restricted', 0)).toBe('Only you can view this artifact. Everything else stays private.')
+  })
+})
+
+describe('the Publish gate', () => {
+  it('a first publish waits for a free name, and says why', () => {
+    expect(publishGate({ linkSet: false, linkStatus: 'available', contentChanged: true, audienceChanged: true })).toEqual({ canPublish: true })
+    expect(publishGate({ linkSet: false, linkStatus: 'taken', contentChanged: true, audienceChanged: true }).reason).toBe('This URL is already taken. Try another slug')
+    expect(publishGate({ linkSet: false, linkStatus: 'checking', contentChanged: true, audienceChanged: true }).reason).toBe('Checking availability…')
+    expect(publishGate({ linkSet: false, linkStatus: 'empty', contentChanged: true, audienceChanged: true }).canPublish).toBe(false)
+  })
+  it('once the link is set, the name no longer gates; something new to publish does', () => {
+    expect(publishGate({ linkSet: true, linkStatus: 'taken', contentChanged: true, audienceChanged: false }).canPublish).toBe(true)
+    expect(publishGate({ linkSet: true, linkStatus: 'taken', contentChanged: false, audienceChanged: true }).canPublish).toBe(true)
+    expect(publishGate({ linkSet: true, linkStatus: 'available', contentChanged: false, audienceChanged: false })).toEqual({ canPublish: false, reason: NOTHING_TO_PUBLISH })
   })
 })
 

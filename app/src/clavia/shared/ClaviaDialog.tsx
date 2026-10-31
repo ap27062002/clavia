@@ -13,6 +13,7 @@ export default function ClaviaDialog({
   onClose,
   children,
   role = 'dialog',
+  busy = false,
 }: {
   label: string
   className: string
@@ -20,10 +21,13 @@ export default function ClaviaDialog({
   children: (close: () => void) => ReactNode
   /** `alertdialog` for a question that has to be answered before anything else */
   role?: 'dialog' | 'alertdialog'
+  /** while true, Escape and a click outside do not close it (a write is running) */
+  busy?: boolean
 }) {
   const [closing, setClosing] = useState(false)
   const id = useId()
   const close = () => {
+    if (busy) return
     setClosing(true)
     setTimeout(onClose, 150)
   }
