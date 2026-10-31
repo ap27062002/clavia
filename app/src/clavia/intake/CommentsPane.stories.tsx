@@ -1,0 +1,306 @@
+// The comments pane's own pieces, on their own (LB-162).
+//
+// WHY THE PIECES AND NOT `CommentsPane`. The pane calls `useChangeComment`, which reaches the
+// platform SDK through a provider the app mounts in `main.tsx`; rendering it here would need
+// that provider mocked, and a mocked write is a story about the mock. The four pieces below —
+// `CommentCard`, `Composer`, `StatusFilter`, `CommentsEmpty` — are pure, take their callbacks
+// as props, and between them carry every visual state the pane has. They are what this file
+// is for: LOOKING at the design, which is what LB-162's polish pass needed and could not get
+// from the running app without a tenant.
+//
+// The wrapper is `.rqp-cpanel` because nearly every rule in `clavia.css` that styles a card is
+// scoped to it — a card rendered outside the panel is a different component on screen.
+import type { Meta, StoryObj } from '@storybook/react'
+import { useState } from 'react'
+import { CommentCard, CommentsEmpty, Composer, StatusFilter } from './CommentsPane'
+import type { CommentRow, CommentStatus, MemberIndex } from '@/data'
+
+const meta: Meta = { title: 'Intake/Comments pane' }
+export default meta
+
+/* ── the people, and the rows ──────────────────────────────────────────────── */
+
+const MEMBERS = [
+  { id: 'm1', member_key: 'MB-1', full_name: 'Grace Coleman', title: 'Senior counsel', platform_user_id: '101' },
+  { id: 'm2', member_key: 'MB-2', full_name: 'Matt Rivera', title: 'Commercial lead', platform_user_id: '102' },
+  { id: 'm3', member_key: 'MB-3', full_name: 'Priya Raman', title: 'Paralegal', platform_user_id: '103' },
+]
+
+/** A member index of the shape the pane reads: `byId` for authors, `members` for the picker. */
+const index: MemberIndex = {
+  members: MEMBERS,
+  byId: new Map(MEMBERS.map((m) => [m.id, m])),
+  current: MEMBERS[0],
+  loading: false,
+} as unknown as MemberIndex
+
+const HOUR = 36e5
+
+/** A thread. Only the fields the card reads are set; the rest are genuinely absent. */
+const row = (over: Partial<CommentRow> = {}): CommentRow =>
+  ({
+    id: 'c1',
+    comment_key: 'CM-1',
+    document: 'd1',
+    version: 3,
+    who: 'm1',
+    text: 'This survives termination for five years, which is longer than the term itself. We normally cap it at two.',
+    quote: 'The obligations of confidentiality shall survive termination of this Agreement for a period of five (5) years.',
+    mentions: [],
+    status: 'open' as CommentStatus,
+    replies: [],
+    at: Date.now() - 3 * HOUR,
+    ...over,
+  }) as CommentRow
+
+const reply = (n: number, who: string, text: string) => ({
+  id: `r${n}`,
+  who,
+  text,
+  at: Date.now() - (3 - n) * HOUR,
+  edited: false,
+})
+
+/** The pane's frame, so a card is measured inside the panel that styles it. */
+function Panel({ children, width = 420 }: { children: React.ReactNode; width?: number }) {
+  return (
+    <aside className="rqp-cpanel" style={{ display: 'flex', width, background: 'var(--surface)' }} aria-label="Comments">
+      {children}
+    </aside>
+  )
+}
+
+/** The pane's head, as the pane draws it — static here; the real one owns `onClose`. */
+function Head({ open }: { open: number }) {
+  return (
+    <div className="rqp-cp-head">
+      <b>Comments</b>
+      {open > 0 && <span className="rqp-cp-count">{open} open</span>}
+      <span className="pb-grow" />
+      <button className="rqp-cp-add" type="button">
+        <span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M12 6v12M6 12h12" />
+          </svg>
+        </span>
+        Comment
+      </button>
+    </div>
+  )
+}
+
+/** A card wired to real `open` state, so clicking one in the story opens it as it would. */
+function Cards({ rows }: { rows: CommentRow[] }) {
+  const [focus, setFocus] = useState<string | null>(null)
+  return (
+    <div className="rqp-cp-list">
+      {rows.map((c) => (
+        <CommentCard
+          key={c.id}
+          comment={c}
+          index={index}
+          open={focus === c.id}
+          elsewhere={false}
+          replying={false}
+          changingStatus={false}
+          onOpen={() => setFocus(c.id)}
+          onReply={() => {}}
+          onResolve={() => {}}
+          onReopen={() => {}}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ── the states ────────────────────────────────────────────────────────────── */
+
+export const Empty: StoryObj = {
+  name: 'Empty — with words to select, and without',
+  render: () => (
+    <div style={{ display: 'flex', gap: 24 }}>
+      <Panel>
+        <Head open={0} />
+        <div className="rqp-cp-list">
+          <CommentsEmpty anchorable />
+        </div>
+      </Panel>
+      {/* a PDF-only version: it still takes comments, and must not say "select words" */}
+      <Panel>
+        <Head open={0} />
+        <div className="rqp-cp-list">
+          <CommentsEmpty anchorable={false} />
+        </div>
+      </Panel>
+    </div>
+  ),
+}
+
+export const Thread: StoryObj = {
+  name: 'Several threads — shut, and one open',
+  render: () => (
+    <Panel>
+      <Head open={3} />
+      <StatusFilter counts={{ open: 2, replied: 1, resolved: 1 }} only={null} onOnly={() => {}} />
+      <Cards
+        rows={[
+          row(),
+          row({
+            id: 'c2',
+            who: 'm2',
+            status: 'replied',
+            quote: 'Either party may terminate this Agreement at any time upon thirty (30) days written notice.',
+            text: 'Thirty days is fine for them but we need sixty to unwind the integration work.',
+            replies: [reply(1, 'm1', 'Agreed — ask for sixty and settle at forty-five.')] as never,
+            at: Date.now() - 26 * HOUR,
+          }),
+          row({
+            id: 'c3',
+            who: 'm3',
+            status: 'open',
+            quote: undefined,
+            text: 'The counterparty sent this as a scan, so there is nothing to mark up. Flagging it on the version as a whole.',
+            assignee: '102',
+            assignee_name: 'Matt Rivera',
+            at: Date.now() - 50 * HOUR,
+          }),
+        ]}
+      />
+    </Panel>
+  ),
+}
+
+export const Replies: StoryObj = {
+  name: 'A thread with replies, open',
+  render: function Render() {
+    const c = row({
+      status: 'replied',
+      replies: [
+        reply(1, 'm2', 'Two years is our standard. Five is what their template always asks for.'),
+        reply(2, 'm3', 'Checked the last three NDAs with them — they settled at three years each time.'),
+        reply(3, 'm1', 'Then counter at three and say it matches our own precedent with them.'),
+      ] as never,
+    })
+    return (
+      <Panel>
+        <Head open={1} />
+        <div className="rqp-cp-list">
+          <CommentCard
+            comment={c}
+            index={index}
+            open
+            elsewhere={false}
+            replying={false}
+            changingStatus={false}
+            onOpen={() => {}}
+            onReply={() => {}}
+            onResolve={() => {}}
+            onReopen={() => {}}
+          />
+        </div>
+      </Panel>
+    )
+  },
+}
+
+export const Resolved: StoryObj = {
+  name: 'Resolved — shut, and open with Reopen',
+  render: () => {
+    const c = row({
+      status: 'resolved',
+      text: 'Capped at two years in the counter-draft. Nothing further needed here.',
+      replies: [reply(1, 'm2', 'Confirmed against v4 — the cap is in.')] as never,
+    })
+    return (
+      <Panel>
+        <Head open={0} />
+        <StatusFilter counts={{ open: 0, replied: 0, resolved: 2 }} only="resolved" onOnly={() => {}} />
+        <div className="rqp-cp-list">
+          <CommentCard
+            comment={c}
+            index={index}
+            open={false}
+            elsewhere={false}
+            replying={false}
+            changingStatus={false}
+            onOpen={() => {}}
+            onReply={() => {}}
+            onResolve={() => {}}
+            onReopen={() => {}}
+          />
+          <CommentCard
+            comment={{ ...c, id: 'c2' }}
+            index={index}
+            open
+            elsewhere={false}
+            replying={false}
+            changingStatus={false}
+            onOpen={() => {}}
+            onReply={() => {}}
+            onResolve={() => {}}
+            onReopen={() => {}}
+          />
+        </div>
+      </Panel>
+    )
+  },
+}
+
+export const ComposerStates: StoryObj = {
+  name: 'The composer — at rest, with words, and in a draft card',
+  render: () => (
+    <Panel width={460}>
+      <Head open={1} />
+      <div className="rqp-cp-list">
+        {/* at rest: one line, the placeholder naming what it will do */}
+        <div className="wd-card">
+          <div className="wd-ctx">At rest</div>
+          <div className="wd-draft-box">
+            <Composer placeholder="Comment" sendLabel="Comment" busy={false} index={index} onSend={() => {}} />
+          </div>
+        </div>
+        {/* focused, with a person held: the bar grows and Send comes alive */}
+        <div className="wd-card">
+          <div className="wd-ctx">Focused — click into it; Send lights when there are words</div>
+          <div className="wd-draft-box">
+            <Composer placeholder="Reply" sendLabel="Reply" busy={false} index={index} onSend={() => {}} autoFocus />
+          </div>
+        </div>
+        {/* the draft card the pane builds around it, on selected words */}
+        <div className="wd-card is-on is-draft">
+          <div className="wd-top">
+            <span className="pb-av wd-av mx-ini" data-tint="2">
+              GC
+            </span>
+            <div className="wd-mh">
+              <b>You</b>
+            </div>
+            <span className="pb-grow" />
+            <button className="wd-dots wd-draft-x" type="button" aria-label="Discard this comment" title="Discard">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <div className="wd-q">
+            The obligations of confidentiality shall survive termination of this Agreement for a period of five (5) years.
+          </div>
+          <div className="wd-draft-box">
+            <Composer placeholder="Comment" sendLabel="Comment" busy={false} index={index} onSend={() => {}} />
+          </div>
+        </div>
+      </div>
+    </Panel>
+  ),
+}
+
+export const Narrow: StoryObj = {
+  name: 'Narrow — the pane at its smallest',
+  render: () => (
+    <Panel width={300}>
+      <Head open={2} />
+      <StatusFilter counts={{ open: 2, replied: 3, resolved: 11 }} only={null} onOnly={() => {}} />
+      <Cards rows={[row(), row({ id: 'c2', status: 'replied', replies: [reply(1, 'm2', 'Agreed.')] as never })]} />
+    </Panel>
+  ),
+}
