@@ -11,7 +11,7 @@ script did not print.
 
 Book -> Atlas (`plan`):
     python3 sync_atlas.py plan --work <work> --module task-list \
-        --project-id <atlas project id> --existing existing.json
+        --project-id <atlas project id> --existing existing.json --live-fields live-fields.json
   Reads the module's slices (slices_for.py's shape) and prints the create_issues /
   update_issues calls needed, in batches (10 creates or 50 updates per call), by name: one parent issue, one sub-issue per slice (Product category for a
   slice that needs a PM, UI/BE/UI+BE otherwise, guessed from `side` hints in cases.md if given,
@@ -22,6 +22,9 @@ Book -> Atlas (`plan`):
   the PM to answer. `--existing` is the project's tickets as the tracker's list tool returns
   them (`list_issues` with fields description, customFields and project). A ticket is matched
   by its Book id field, so a second run updates instead of duplicating (idempotent).
+  `--live-fields` is the team's custom-fields read (every page). `plan` refuses, and prints no
+  call, while a field or option name in product-book.json is not live there
+  (`common.settings_not_live`): those names were copied once from a board people keep changing.
 
 Atlas -> book (`decision`):
     python3 sync_atlas.py decision --book <book> --slice <slice-id> --question q.<id> \
@@ -461,6 +464,10 @@ def cmd_plan(args):
     result = read_json(args.slices_json) if args.slices_json else None
     if result is None:
         sys.exit("pass --slices-json (output of slices_for.py)")
+    not_live = common.settings_not_live(read_json(args.live_fields))
+    if not_live:
+        sys.exit("refused: product-book.json names what the tracker does not hold now. Fix the settings "
+                 "(SETTINGS.md), then plan again:\n  " + "\n  ".join(not_live))
     existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else []
     all_gap_rows = common.gaps_rows(args.work)
     gaps_by_id = {r["id"]: r for r in all_gap_rows}
@@ -618,6 +625,9 @@ def main():
     p.add_argument("--existing",
                     help="the project's tickets as the list tool returns them, read with "
                          "fields description, customFields and project")
+    p.add_argument("--live-fields", required=True,
+                   help="the tracker's custom-fields read for the team (every page, as one reply or a list); "
+                        "every field and option name in product-book.json must be live in it")
     p.add_argument("--idempotency-prefix")
     p.add_argument("--update", action="store_true",
                     help="also move an existing ticket's status, while it is still one plan "

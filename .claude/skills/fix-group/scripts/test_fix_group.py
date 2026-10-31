@@ -176,6 +176,61 @@ def main():
     check("area_option_for refuses to pick one area when a slice's gaps span two parts",
           common.area_option_for([{"part": "part-4-labels"}, {"part": "part-1-projects"}]) is None)
 
+    # ---- sync_atlas.py plan --live-fields: a name copied once from the board must still be live ----
+    # (#6: the "Bug" choice was dropped on the board; all 53 creates were refused by the tracker)
+    live_path = os.path.join(os.path.dirname(HERE), "fixtures", "live-fields.json")
+
+    def live(change=None):
+        pages = json.load(open(live_path))
+        if change:
+            change(pages)
+        return common.settings_not_live(pages)
+
+    def drop_option(field_name, label):
+        def change(pages):
+            for page in pages:
+                for f in page["fields"]:
+                    if f["name"] == field_name:
+                        f["options"] = [o for o in f["options"] if o["label"] != label]
+        return change
+
+    def archive_option(field_name, label):
+        def change(pages):
+            for page in pages:
+                for f in page["fields"]:
+                    for o in f["options"] if f["name"] == field_name else []:
+                        o["archived"] = o["archived"] or o["label"] == label
+        return change
+
+    check("live fields: the Taskboard settings are all live", live() == [])
+    gone = live(drop_option("Category", "Bug"))
+    check("live fields: a dropped 'Bug' choice is refused, by name and key",
+          len(gone) == 1 and "'Bug'" in gone[0] and "atlas.options.category.Bug" in gone[0])
+    check("live fields: an archived choice is refused",
+          any("'Product'" in x for x in live(archive_option("Dev Category", "Product"))))
+    check("live fields: a field the team moved away from is refused",
+          any("field 'Category'" in x for x in live(lambda pages: pages[1]["fields"].pop())))
+    check("live fields: a read that stopped before its last page is refused",
+          any("hasMore" in x for x in live(lambda pages: pages.pop())))
+    check("live fields: a cut-short page is refused",
+          any("truncated" in x for x in live(lambda pages: pages[0]["truncated"].update(options=True))))
+    check("live fields: a file that is not the custom-fields reply is refused",
+          common.settings_not_live({"issues": []}) != [])
+    # end to end: plan prints no call at all while a name is not live
+    with tempfile.TemporaryDirectory() as d:
+        pages = json.load(open(live_path))
+        drop_option("Category", "Bug")(pages)
+        bad_live = os.path.join(d, "live.json")
+        json.dump(pages, open(bad_live, "w"))
+        slices_json = os.path.join(d, "slices.json")
+        json.dump({"module": "widget", "slices": []}, open(slices_json, "w"))
+        import subprocess
+        p = subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan", "--work", FIXTURE_WORK,
+                            "--slices-json", slices_json, "--project-id", "proj-1", "--live-fields", bad_live],
+                           capture_output=True, text=True)
+        check("live fields: plan refuses and prints no call when 'Bug' is not live",
+              p.returncode != 0 and p.stdout == "" and "atlas.options.category.Bug" in p.stderr)
+
     # ---- sync_atlas.py decision: writes once, refuses to clobber ------------------------
     with tempfile.TemporaryDirectory() as td:
         book = os.path.join(td, "book")

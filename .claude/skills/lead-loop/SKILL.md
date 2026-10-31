@@ -59,10 +59,10 @@ gap list must never reach Atlas.
 ### Stage 2 — sync (book → Atlas)
 
 For a module not yet in Atlas: `python3 <plugin>/skills/fix-group/scripts/sync_atlas.py plan --module <name> --existing
-<existing.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
+<existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
 sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
 never only in the title). `--existing` is the project's tickets as `list_issues` returns them,
-with fields description, customFields and project. Idempotent: a ticket already there is never
+with fields description, customFields and project. `--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page); `plan` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket already there is never
 created again, and an unchanged ticket gets no update. Every lead-loop script reads a ticket
 row the same way, through fix-group's `ticket_status_key` and `ticket_book_id`.
 **One-file rule**: before any of these scripts run, `python3 <plugin>/skills/dev-loop/scripts/one_version.py`

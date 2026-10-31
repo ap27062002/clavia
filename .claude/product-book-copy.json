@@ -1,5 +1,5 @@
 {
-  "commit": "49ef35238942bc7b6293cb0ac260adae2944c734",
+  "commit": "d4a15d3fabc7ee2c26947c7829a06d4f688c576a",
   "files": {
     "scripts/check_findings_folder.py": "90728527955482897818073467b6861502de94e244a550a2b194855ef8568172",
     "scripts/copy_to_app.py": "a59733ca0869ccf3724f09c6407e4b5068d128572c44d31b6a733b56755f1a02",
@@ -243,17 +243,18 @@
     "skills/explain-work/shell/page.js": "5f7a63703d63b904891a440493c2b71580d8076ed9af09dc1a08610a88559fcd",
     "skills/explain-work/templates/lesson-plan.md": "bb78fdd9121143bee7036cbdb1a963fc633441b57738393cdfd4143613e7070d",
     "skills/explain-work/templates/lesson-start.html": "134ef723d17a95b34f25970bb82ed3448237432305b316166cecc29ec66e77d1",
-    "skills/fix-group/SKILL.md": "b0b71525a453e4366f6c53824d9b682042a148abf1659db3494000d24fd0ef20",
+    "skills/fix-group/SKILL.md": "ac6f268497dbfa7ff6555c0321a8bb7f6f43707685e54f9e8ed5a5becf5fbd52",
     "skills/fix-group/fixtures/book/decisions/dec.fixture.widget-in-use-live.md": "e4843f63af4c49b6ef6a8d785d5a50cb818ff0ef87021942e984dcf41133a3f5",
     "skills/fix-group/fixtures/book/decisions/dec.fixture.widget-privacy-agent.md": "53ea71867994ee4daaed135ab7533a4979576d5964dc50e2464faabf6f43f2ba",
     "skills/fix-group/fixtures/book/part-9-fixture/widget/widget-delete.md": "52192722e0d84675193e85c4bfd8d4bae74b1b7463dd05078858381495d6b963",
     "skills/fix-group/fixtures/book/part-9-fixture/widget/widget-history.md": "becdf1cccf1f22516014f1d0384fdf01a4952e144e0e74feb1def30300e962c1",
+    "skills/fix-group/fixtures/live-fields.json": "a647e98a71200d087ab3a54878d5d652a73325c74f05f11e18da1c5d8f866f16",
     "skills/fix-group/fixtures/product-book.json": "d5d86ba2161b78603433244b49ff0eb3b8a2133543536f52fc82c1f607ce9332",
     "skills/fix-group/fixtures/work/gaps/gaps.json": "e26e360f8cf5b3fb0ae0c5281329daf63b3bf720233286e5ee2de62441e3b999",
-    "skills/fix-group/scripts/common.py": "cabdd6dc8d5bda4a5385ccee16761278154079c300acb1dd0548dc46e552763d",
+    "skills/fix-group/scripts/common.py": "f3f604537c35c7379beaa0cb9c37669913b76b8ca60d765ee9948bf3b1fae16e",
     "skills/fix-group/scripts/slices_for.py": "33aa1ef4061c614bb2a0c36a34144c49afff65a9da0f74856480d4a92231e205",
-    "skills/fix-group/scripts/sync_atlas.py": "094f4a100c936ae1682ba6f67786820b57524f2d922b9518877dfa79b6ca689d",
-    "skills/fix-group/scripts/test_fix_group.py": "9413a107f1dd585a721316f0274456dee8c5626549f19fb9e3f0e66730ff40d5",
+    "skills/fix-group/scripts/sync_atlas.py": "08f5a0bf762e7571b2cb1f3bd9df54ee0762e5c82771f18e4cab347e9542c777",
+    "skills/fix-group/scripts/test_fix_group.py": "6cfd12e0f0bb87515910bb7a00fcf0951fbf25f38a850a72959210f1ca2ff3d0",
     "skills/hand-to-nebula/SKILL.md": "e2e20e00d093b63aa8eefb624ece1706cc1f15006e8e121ec51f8038fec663b0",
     "skills/hand-to-nebula/agents/brief-reviewer.md": "609b7741dd4297b1b6ac7f60c9ae8f398c5d1f6a1b8403a4a37027f7b9ccce61",
     "skills/hand-to-nebula/agents/brief-writer.md": "c1dd6963fc910ecac29d7789c6a03eb4e27c0e8458451ad037dfd9dea0ab3d71",
@@ -286,7 +287,7 @@
     "skills/improve-loop/scripts/test_measure_run.py": "9752eb729c88f873ecd4c3044bdb90a1e7598c1db43e79e2c551eef79058d50f",
     "skills/improve-loop/scripts/triage.py": "c12e6f2af78f216643cea01f0c70f3c79b0a3f3df0d94f3223be934b2fc07355",
     "skills/improve-loop/scripts/write_back.py": "6f5ee1f23328112b7416cbfd8f47f601d57109a9a0ecaadaba0d55d24d112185",
-    "skills/lead-loop/SKILL.md": "2d7640fb74588ddcabcf8d86a9508b7b3853018cc54ec3938ec7876321e2999b",
+    "skills/lead-loop/SKILL.md": "8de8351a2f15959463ed95e5dd2a2c6a4ad85a1242b7ca80f7ae8b52d1316ef9",
     "skills/lead-loop/agents/code-finder.md": "f8f889a9dee0ddf35817ffae9a458739b2faeec88e9bde94a34e13a23e103ae4",
     "skills/lead-loop/agents/code-judge.md": "e80dc045d61afa7c2647dadd02d064dcc6f72dc937089dcbacedb36a303686e3",
     "skills/lead-loop/fixtures/atlas-issues.json": "0921f9558562c2e026bba2f353e08ab9bbddf15aa581124790661dbea2616b72",
@@ -764,7 +765,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.12.0",
+  "version": "0.14.0",
   "workflows": {
     ".github/workflows/product-book-check.yml": "8a1e1fd1254575c0f92789ae81d28d6a928f59b91595eb8d295010b6b65e0ae7"
   }
