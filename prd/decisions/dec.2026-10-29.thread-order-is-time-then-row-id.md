@@ -68,9 +68,10 @@ carrying two jobs at once: it ordered the thread and it made the primary key uni
 is done by the clock. Restoring a number would reintroduce the allocation — a read of the highest
 value and an add — which is the race those three questions existed to describe.
 
-### What is still a defect, and is not this decision's to fix
-The screen that draws the thread still says in its own header comment that the server ordered the list
-by `(seq, at)` (`fe:clavia/intake/RequestPage.tsx:396 "ordered by (seq, at)"`), over a read that no
-longer sorts on `seq`. That is a stale comment, raised for the developers as
-`f.stale-seq-comment-over-the-thread-read` in `prd-work/findings.md`, and it changes nothing about the
-order the code actually produces.
+### A defect this decision did not fix, since fixed
+The screen that draws the thread said in its own header comment that the server ordered the list by
+`(seq, at)`, over a read that no longer sorts on `seq` — a stale comment, raised for the developers as
+`f.stale-seq-comment-over-the-thread-read` in `prd-work/findings.md`. It changed nothing about the
+order the code produces. LB-52 corrected it to name the read's own order
+(`fe:clavia/intake/RequestPage.tsx:421 "ordered by (at, id)"`), and gave the contract page's merge of
+its two activity reads the same row-id tiebreak (`fe:data/contracts.ts:502 "(a.at ?? 0) - (b.at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)"`).
