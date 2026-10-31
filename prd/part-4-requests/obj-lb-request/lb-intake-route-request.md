@@ -23,7 +23,7 @@ old_ids: []
 
 ## 1. What it does
 **The routing run still exists; what no longer exists is anything that calls it.** Open
-`be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:25 "workflowVersion"` and it reads
+`be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:25 "workflowVersion"` and it reads
 1, matching the saved version in the file name, so `LB | intake.route_request` is in the repo exactly
 as this page quotes it and not a node of it moved. The two controls that started it by hand — the reroute items on the assignee menu and the request
 menu — are not in the rewritten frontend, and the automation that started it on submit is retired
@@ -59,11 +59,11 @@ questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.ndas-on-our-paper]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:665 "properties_on"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:679 "properties_rule_order"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "hit = r; break"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1254 "properties.handling"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:699 "Read the rules that are switched on, in rule order"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:665 "properties_on"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:679 "properties_rule_order"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "hit = r; break"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1071 "properties.handling"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:699 "Read the rules that are switched on, in rule order"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone · A request whose owner was picked by hand is left entirely alone
@@ -153,8 +153,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.the-two-hundred-and-first-rule]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:686 "200,"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:679 "properties_rule_order"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:686 "200,"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:679 "properties_rule_order"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer · With no rule fitting, the request waits unassigned for a lawyer
@@ -172,8 +172,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.nothing-fits]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "No routing rule fitted this request"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1441 "Mark it triaged but unassigned, for a lawyer to pick up"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "No routing rule fitted this request"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1441 "Mark it triaged but unassigned, for a lawyer to pick up"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.a-date-the-requester-asked-for-is-kept · The rule's working days are a floor the requester may exceed and never undercut
@@ -194,10 +194,10 @@ sources:
   - pm:answers.md:11 "the matched routing rule's working days are a floor, so a requester may ask for more time than the rule gives and never for less"
   - pm:answers.md:25 "the source records the requester, because they did answer and their date was only overridden by the floor"
   - pm:answers.md:35 "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "boolean hasDue = matched && dueDays > 0 && !requesterSetDue"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "def dueSource = hasDue ? 'rule' : existingSource"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "due date unchanged because the rule sets no due_days."
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "keeping the date the requester asked for"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "boolean hasDue = matched && dueDays > 0 && !requesterSetDue"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "def dueSource = hasDue ? 'rule' : existingSource"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "due date unchanged because the rule sets no due_days."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "keeping the date the requester asked for"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.a-condition-it-cannot-read-is-no-match · A condition on a field it does not know never fits
@@ -215,8 +215,8 @@ questions: []
 examples: [obj-lb-request.lb-intake-route-request.x.condition-it-cannot-read]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "not understood and treated as no match"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "unknown << (f == '' ? '(blank)' : f)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "not understood and treated as no match"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "unknown << (f == '' ? '(blank)' : f)"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal · A value condition needs a deal with an amount on it
@@ -234,11 +234,11 @@ questions: [q.obj-lb-request-route-value-threshold-unreadable]
 examples: [obj-lb-request.lb-intake-route-request.x.no-deal-no-value, obj-lb-request.lb-intake-route-request.x.threshold-that-is-not-a-number]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "if (dealValue == null || text(dealValue) == '') { return false }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "if (vals.isEmpty()) { return false }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "try { dv = new BigDecimal(text(dealValue)) } catch (Exception e) { return false }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "try { th = new BigDecimal(vals[0]) } catch (Exception e) { return false }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "dv.compareTo(th) >= 0"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "if (dealValue == null || text(dealValue) == '') { return false }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "if (vals.isEmpty()) { return false }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "try { dv = new BigDecimal(text(dealValue)) } catch (Exception e) { return false }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "try { th = new BigDecimal(vals[0]) } catch (Exception e) { return false }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "dv.compareTo(th) >= 0"
 ```
 
 #### obj-lb-request.lb-intake-route-request.r.status-is-left-alone · Routing gives a request an owner and leaves its status where it was
@@ -257,7 +257,7 @@ examples: [obj-lb-request.lb-intake-route-request.x.status-contradicts-the-threa
 proofs: []
 sources:
   - pm:answers.md:13 "routing leaves the status alone and Clavia moves it itself when it starts work"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1254 "properties.handling"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1071 "properties.handling"
 ```
 
 ## 3. Examples
@@ -483,9 +483,9 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee | obj-lb-request.l.assignee | new-for-all | the request is pointed at the member the rule names, or at nobody when no rule fits; the member row is read for their name and never written. An owner picked by hand is not overwritten at all, under obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone | obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1249 "properties.assignee" |
-| obj-lb-request.lb-intake-route-request~obj-lb-request.l.rule | obj-lb-request.l.rule | new-for-all | the request is pointed at the rule that fitted, and the pointer is cleared when none fits; the rule row itself is only read | obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1417 "properties.rule" |
-| obj-lb-request.lb-intake-route-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal is read for its amount when a rule tests the value, and is never written | obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_1.json:1047 "dealRows.isEmpty() ? null" |
+| obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee | obj-lb-request.l.assignee | new-for-all | the request is pointed at the member the rule names, or at nobody when no rule fits; the member row is read for their name and never written. An owner picked by hand is not overwritten at all, under obj-lb-request.lb-intake-route-request.r.leaves-a-hand-assigned-request-alone | obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1249 "properties.assignee" |
+| obj-lb-request.lb-intake-route-request~obj-lb-request.l.rule | obj-lb-request.l.rule | new-for-all | the request is pointed at the rule that fitted, and the pointer is cleared when none fits; the rule row itself is only read | obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1066 "properties.rule" |
+| obj-lb-request.lb-intake-route-request~obj-lb-request.l.deal | obj-lb-request.l.deal | keep | the deal is read for its amount when a rule tests the value, and is never written | obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal | today | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_2.json:1047 "dealRows.isEmpty() ? null" |
 
 ## 5. People part way through
 None: routing writes who owns a request and when it is due, and never writes which side the work is waiting on. The two waits on the thing page are written by obj-lb-request.lb-intake-change-status alone.

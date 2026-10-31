@@ -23,7 +23,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 **Retired here does not mean gone from the repo.** `LB | intake.change_status` is still on disk at
 saved version 1, which is still the live workflow version
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:25 "workflowVersion"`), and every
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:25 "workflowVersion"`), and every
 quote on this page still resolves against it. The only thing that moved is who calls it: a status
 move is written by `Legal Intake | Update Field` now, through its `status` case
 (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), and the five retired

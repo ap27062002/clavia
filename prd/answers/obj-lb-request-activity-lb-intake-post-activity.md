@@ -23,7 +23,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 **`status: removed` on this page is about the composer, not about the file.**
 `LB | intake.post_activity` is on disk at saved version 1, which is the live workflow version
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_1.json:25 "workflowVersion"`), and it
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json:25 "workflowVersion"`), and it
 still accepts the three kinds, still refuses an unknown channel, still refuses somebody who may not
 act. None of that was taken out. What happened is that the composer stopped calling it: a post now
 goes to `Legal Intake | Add Note`

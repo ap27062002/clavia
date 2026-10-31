@@ -23,7 +23,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 **This page is retired, and the automation it describes is not.** `LB | intake.create_request` is
 still in the repo, still at saved version 3, and still the version the platform holds live
-(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:25 "workflowVersion"`). Not a node
+(`be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:25 "workflowVersion"`). Not a node
 of it changed. What changed is the caller: Submit Request now reaches
 `Legal Intake | Create Request` instead
 (`fe:data/intakeActions.ts:3 "LB-72: Intake writes go to the agent team"`), so nothing in the app

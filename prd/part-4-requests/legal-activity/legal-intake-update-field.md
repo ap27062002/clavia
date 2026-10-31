@@ -176,7 +176,7 @@ sources:
 **This page used to say the opposite, and it was wrong even when it was written against an older
 export.** The claim was that the re-point had dropped the retired automation's table of which status
 could follow which — a table that gave the finished status no onward move at all
-(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_1.json:919 "'waiting': ['progress', 'done'], 'done': []]"`)
+(`be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json:921 "'waiting': ['progress', 'done'], 'done': []]"`)
 — and that three answered rulings had nothing holding them up. The current export has the part that
 mattered most: a request that is Done refuses every status move by name, which is both
 legal-activity.legal-intake-update-field.r.done-is-the-end and the refusing half of

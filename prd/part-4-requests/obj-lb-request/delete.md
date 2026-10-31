@@ -83,7 +83,7 @@ sources:
   - be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json:53 "ENTITY_ID:OBJ_lb_request"
   - be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json:58 "ENTITY_ID:OBJ_lb_request_document"
   - be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json:262 "ENTITY_ID:OBJ_lb_request"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1687 "document_key: dk.toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1687 "document_key: dk.toString()"
 ```
 
 #### obj-lb-request.delete.r.only-an-admin-deletes · Only a legal admin may delete a request
@@ -102,7 +102,7 @@ examples: [obj-lb-request.delete.x.a-lawyer-is-refused]
 proofs: []
 sources:
   - pm:answers.md:49 "a legal admin only, and nobody else sees Delete at all"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_0.json:396 "if (role == 'admin' || role == 'lawyer')"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_1.json:396 "if (role == 'admin' || role == 'lawyer')"
 ```
 
 #### obj-lb-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again
@@ -121,8 +121,8 @@ examples: [obj-lb-request.delete.x.number-not-handed-out-again]
 proofs: []
 sources:
   - pm:answers.md:8 "keep the number reserved so it is never handed out again"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1266 "if (n > highest) { highest = n }"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_3.json:1266 "request_key: ('RQ-' + (highest + 1L)).toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:900 "if (n > highest) { highest = n }"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json:1266 "request_key: ('RQ-' + (highest + 1L)).toString()"
 ```
 
 ## 3. Examples
