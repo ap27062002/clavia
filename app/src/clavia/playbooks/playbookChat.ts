@@ -13,6 +13,19 @@ import type { Clause, Playbook } from '@/clavia/data/playbooks'
 
 export const pbThreadId = (pbId: string) => `pb-ses-${pbId}`
 export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-') ? threadId.slice(7) : null)
+/**
+ * Build with AI's chat, before there is a playbook (/chat/pb-ses-new): the enterprise chat
+ * makes no record until the agent builds one, so this chat has no playbook key yet. No real
+ * key is "new" — `newPlaybookKey` makes "playbook-…" and the import "eb-…".
+ */
+export const NEW_PLAYBOOK = 'new'
+
+/** A name from the brief: its first clause, at most six words (playbooks.js draftName). */
+export function draftName(text: string) {
+  const head = text.split(/\s+(?:where|in which|for when|when|that|with)\s+|[.,;:\n]/i)[0]!.trim()
+  const words = head.split(/\s+/).filter(Boolean).slice(0, 6).join(' ')
+  return words ? words[0]!.toUpperCase() + words.slice(1) : ''
+}
 
 const sections = (pb: Playbook) => new Set(pb.clauses.map((c) => c.section || 'General'))
 
