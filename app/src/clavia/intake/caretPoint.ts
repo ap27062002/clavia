@@ -99,6 +99,12 @@ const MIRROR_STYLES = [
   'whiteSpace',
   'wordBreak',
   'overflowWrap',
+  // Both of these decide which EDGE a line starts from, so leaving them off puts the caret on the
+  // wrong side of the box rather than slightly out. This app sets `dir` at run time for RTL
+  // locales (`lib/i18n/index.tsx` calls that write the load-bearing line for RTL), so a mirror
+  // that always laid out left-to-right would measure an Arabic or Hebrew note backwards.
+  'direction',
+  'textAlign',
 ] as const
 
 /** A line's height in pixels, which `line-height: normal` does not give as a number. */
