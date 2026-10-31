@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+import {
+  MAX_FILES,
+  checkFiles,
+  defaultToolsOf,
+  folderNote,
+  planFolders,
+  sendHeld,
+  skippedNote,
+  toAttachment,
+  toolsOffered,
+  uploadName,
+} from './composerAttachments'
+import { enhancedOf } from './composerPlatform'
+
+const MB = 1024 * 1024
+const f = (name: string, size = 10, type = 'application/pdf') => ({ name, size, type })
+
+describe('which picked files may go up', () => {
+  it('takes the accepted types and refuses the rest in the enterprise chat words', () => {
+    const { take, refused } = checkFiles([f('a.pdf'), f('b.exe')], 0)
+    expect(take.map((x) => x.name)).toEqual(['a.pdf'])
+    expect(refused[0]!.reason).toMatch(/^Selected file type not allowed/)
+  })
+  it('holds a file to 50 MB and an image to 7 MB', () => {
+    const { take, refused } = checkFiles([f('big.pdf', 51 * MB), f('ok.pdf', 49 * MB), f('p.png', 8 * MB, 'image/png')], 0)
+    expect(take.map((x) => x.name)).toEqual(['ok.pdf'])
+    expect(refused.map((r) => r.reason)).toEqual([
+      'File size exceeds the maximum allowed size i.e 50 MB',
+      'File size exceeds the maximum allowed size i.e 7 MB',
+    ])
+  })
+  it('counts the files already on the message toward the 30', () => {
+    const { take, refused } = checkFiles([f('a.pdf'), f('b.pdf')], MAX_FILES - 1)
+    expect(take).toHaveLength(1)
+    expect(refused[0]!.reason).toBe('Maximum number of files exceeded, allowed only 30 files')
+  })
+  it('turns spaces into underscores before a file goes up', () => {
+    expect(uploadName('my  draft nda.docx')).toBe('my_draft_nda.docx')
+  })
+})
+
+describe('a folder', () => {
+  const file = (rel: string, size = 10) => ({ name: rel.split('/').pop()!, size, webkitRelativePath: rel })
+  it('becomes one plan per top-level folder, system files dropped and other types skipped', () => {
+    const [p] = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/run.exe')])
+    expect(p!.folder).toBe('deals')
+    expect(p!.files.map((x) => x.path)).toEqual(['a.pdf', 'sub/b.docx'])
+    expect(p!.skipped).toEqual(['run.exe'])
+  })
+  it('is left out when nothing in it is kept, or it is over 50 MB together', () => {
+    expect(planFolders([file('x/run.exe')])).toEqual([])
+    expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)])).toEqual([])
+  })
+  it('notes what it holds and names what it left out', () => {
+    expect(folderNote(1, 0)).toBe('1 file')
+    expect(folderNote(12, 2)).toBe('12 files · 2 skipped')
+    expect(skippedNote([])).toBeUndefined()
+    expect(skippedNote(['a.exe'])).toBe('Not added (unsupported type): a.exe')
+  })
+})
+
+describe('sending', () => {
+  it('waits while a file is going up, and while one failed', () => {
+    expect(sendHeld([{ status: 'success' }])).toBeUndefined()
+    expect(sendHeld([{ status: 'uploading' }, { status: 'error' }])).toBe('uploading')
+    expect(sendHeld([{ status: 'error' }])).toBe('failed')
+  })
+  it('carries a finished upload as the enterprise chat FileType', () => {
+    const a = toAttachment({ id: 'u1', name: 'nda.pdf', size: 5, type: 'application/pdf', status: 'success', progress: 100, url: 'https://x/nda.pdf', key: 'k/nda.pdf' })
+    expect(a).toEqual({ id: 'u1', name: 'nda.pdf', url: 'https://x/nda.pdf', source: 'k/nda.pdf', sourceType: 'CLOUD_STORAGE', fileType: 'pdf', size: 5, type: 'FILE', mimeType: 'application/pdf' })
+    expect(toAttachment({ id: 'u2', name: 'a.txt', size: 1, type: 'text/plain', status: 'uploading', progress: 10 })).toBeUndefined()
+  })
+  it('sends defaultTools only while a tool is on, with web search off', () => {
+    expect(defaultToolsOf(new Set())).toBeUndefined()
+    expect(defaultToolsOf(new Set(['deepResearch']))).toEqual({ webSearch: false, deepResearch: true, documentVision: false, enableKnowledge: false, generateImageTool: false })
+  })
+})
+
+describe('which tools the menu offers', () => {
+  it('offers Deep Research unless the agent turns it off, Create Image only once it turns it on', () => {
+    expect(toolsOffered(undefined)).toEqual([])
+    expect(toolsOffered({ webSearch: true })).toEqual(['deepResearch'])
+    expect(toolsOffered({ deepResearch: false, generateImageTool: true })).toEqual(['createImage'])
+  })
+})
+
+describe('Enhance prompt', () => {
+  it('reads the rewrite off the answer, or nothing when it failed', () => {
+    expect(enhancedOf({ success: true, enhancedMessage: 'Better' })).toBe('Better')
+    expect(enhancedOf({ response: { success: true, enhancedMessage: 'Better' } })).toBe('Better')
+    expect(enhancedOf({ success: false, enhancedMessage: 'x' })).toBeUndefined()
+    expect(enhancedOf({ success: true, enhancedMessage: '  ' })).toBeUndefined()
+  })
+})

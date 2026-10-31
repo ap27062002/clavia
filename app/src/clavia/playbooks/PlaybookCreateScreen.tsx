@@ -6,6 +6,8 @@
 // beside it until the agent has built the playbook (request-2026-10-31-playbook-create-
 // chargepoint-flow; the prototype's buildPlaybook made an empty draft first).
 import { useNavigate } from 'react-router-dom'
+import type { ComposerExtra } from '@/data/composerAttachments'
+import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
@@ -18,7 +20,7 @@ const CHEV = (
 
 export default function PlaybookCreateScreen() {
   const navigate = useNavigate()
-  const start = (brief: string) => navigate(`/chat/${pbThreadId(NEW_PLAYBOOK)}`, { state: { brief } })
+  const start = (brief: string, extra?: ComposerExtra) => navigate(`/chat/${pbThreadId(NEW_PLAYBOOK)}`, { state: { brief, extra } })
 
   return (
     <div className="home pb-create">
@@ -36,7 +38,8 @@ export default function PlaybookCreateScreen() {
           className="pb-create-ask"
           ariaLabel="Describe the playbook"
           placeholder="Describe what the playbook should cover, or add relevant files"
-          onSend={(text) => start(text)}
+          copilot={{ agentId: CLAVIA_AGENT_ID }}
+          onSend={(text, extra) => start(text, extra)}
         />
       </div>
     </div>

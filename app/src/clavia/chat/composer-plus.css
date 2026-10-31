@@ -1,0 +1,57 @@
+/* The chat box's + menu as the enterprise chat draws it (Composer `copilot`):
+   a 15rem popover, rows with a check for a tool that is on, thin rules between groups,
+   the tool pills beside +, and the attachment row above the box. */
+.plusmenu.cpa-menu { width: 240px; padding: 6px; }
+.plusmenu.cpa-menu button { min-height: 36px; }
+.plusmenu.cpa-menu button:disabled { opacity: .45; cursor: default; background: none; }
+.plusmenu.cpa-menu button.on .tick { opacity: 1; }
+.plusmenu.cpa-menu .cpa-rule { height: 1px; margin: 4px 6px; background: var(--line); }
+
+.cpa-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 10px 0 8px; border: 0; border-radius: 999px;
+  background: #EAF1FB; color: #2D5BA8; font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+}
+.cpa-pill .sw { position: relative; width: 14px; height: 14px; flex: none; }
+.cpa-pill .sw svg { position: absolute; inset: 0; width: 14px; height: 14px; color: currentColor; transition: opacity .15s, transform .15s; }
+.cpa-pill .sw .ic { opacity: 1; }
+.cpa-pill .sw .off { opacity: 0; }
+.cpa-pill:hover .sw .ic { opacity: 0; }
+.cpa-pill:hover .sw .off { opacity: 1; }
+
+.cpa-warn {
+  display: flex; align-items: center; gap: 8px; margin: 10px 14px 0; padding: 8px 10px;
+  border-radius: 10px; background: var(--tint); color: var(--text-soft); font-size: 12.5px; line-height: 1.4;
+}
+.cpa-warn span { flex: 1; min-width: 0; }
+.cpa-warn-x { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
+.cpa-warn-x:hover { background: var(--surface); color: var(--text); }
+.cpa-warn-x svg { width: 12px; height: 12px; }
+
+.cpa-list { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 0; scrollbar-width: thin; }
+.ask-mini .cpa-list, .ask-mini .cpa-warn { flex: 0 0 100%; order: -1; margin: 0; padding: 6px 4px 4px; }
+.cpa-item {
+  position: relative; flex: none; display: flex; align-items: center; gap: 8px;
+  max-width: 220px; height: 52px; padding: 6px 30px 6px 6px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.cpa-item.is-err { border-color: #E5B4AE; }
+.cpa-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
+.cpa-ic { width: 40px; height: 40px; border-radius: 8px; flex: none; display: grid; place-items: center; background: var(--tint); color: var(--text-soft); }
+.cpa-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cpa-name { font-size: 12.8px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpa-sub { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; }
+.cpa-item.is-err .cpa-sub { color: #B4473A; }
+.cpa-item > .cpa-btn:last-child { position: absolute; top: 4px; right: 4px; }
+.cpa-btn { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
+.cpa-btn:hover { background: var(--tint); color: var(--text); }
+.cpa-btn svg { width: 13px; height: 13px; }
+.cpa-item > .cpa-spin { margin-left: auto; }
+.cpa-spin {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--text-soft);
+  animation: cpa-spin .8s linear infinite;
+}
+.cpa-enhancing { display: inline-grid; place-items: center; cursor: default; }
+@keyframes cpa-spin { to { transform: rotate(360deg); } }

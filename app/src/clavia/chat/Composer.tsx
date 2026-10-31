@@ -3,10 +3,28 @@
 // cascade into a searchable panel, and things it can make), pills that ride in
 // the box, @ for an agent and / for a skill, and the model picker. Home uses
 // the full box; a thread uses the one-line `mini` box docked under it.
+//
+// Given `copilot` (an agent answers here), the + menu is the enterprise chat's instead
+// (request-2026-10-31-composer-plus-menu): Add photos & files and Upload folder, which go
+// up at once and ride on the message; Deep Research and Create Image, which stay on as pills
+// beside + until taken off; and Enhance prompt, which rewrites what was typed. Each row shows
+// as there: only when the agent offers it, or the tenant has the automation behind it.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
+import { useComposerAttachments } from '@/clavia/chat/useComposerAttachments'
+import {
+  ACCEPT,
+  ATTACHMENT_WARNING,
+  TOOL_LABEL,
+  defaultToolsOf,
+  toolsOffered,
+  type ComposerExtra,
+  type ComposerTool,
+} from '@/data/composerAttachments'
+import { useAgentStandardTools, useEnhancePrompt } from '@/data/composerPlatform'
+import '@/clavia/chat/composer-plus.css'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
 const PI = {
@@ -23,7 +41,13 @@ const PI = {
   project:
     '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/>',
   routine: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.1V12l3.3 2"/>',
+  attach: '<path d="M17.5 11.5l-6.4 6.4a4.3 4.3 0 0 1-6.1-6.1l7.1-7.1a2.9 2.9 0 0 1 4.1 4.1l-7.1 7.1a1.4 1.4 0 0 1-2-2l6.4-6.4"/>',
+  folderup: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/><path d="M12 17.5v-6M9.5 14l2.5-2.5 2.5 2.5"/>',
+  telescope: '<path d="M4.5 13.5l12-6.5 1.8 3.4-12 6.5z"/><path d="M16.5 7l2.2-1.2 1.8 3.4-2.2 1.2"/><path d="M10.5 13.8L8 20.5M11.5 13.3l2.5 7.2"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-9 8.5"/>',
+  stars: '<path d="M10 4c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6z"/><path d="M18 3.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3z"/>',
 } as const
+const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope', createImage: 'image' }
 type IconKey = keyof typeof PI
 
 const Ic = ({ k, on }: { k: IconKey; on?: boolean }) => (
@@ -126,6 +150,7 @@ export default function Composer({
   onSend,
   generating = false,
   onStop,
+  copilot,
 }: {
   mini?: boolean
   /** One thing is answering here (a project's ask box), so there is no model to pick. */
@@ -136,10 +161,12 @@ export default function Composer({
   placeholder: string
   ariaLabel: string
   /** Return false, or a promise of false, to keep what was typed (the message was not taken). */
-  onSend: (text: string) => boolean | void | Promise<boolean | void>
+  onSend: (text: string, extra?: ComposerExtra) => boolean | void | Promise<boolean | void>
   /** an agent is answering: the send button becomes Stop */
   generating?: boolean
   onStop?: () => void
+  /** the agent that answers here: the + menu becomes the enterprise chat's */
+  copilot?: { agentId: string }
 }) {
   const [text, setText] = useState('')
   const [pills, setPills] = useState<Pill[]>([])
@@ -160,11 +187,23 @@ export default function Composer({
   const mdlMenu = useRef<HTMLDivElement>(null)
   const cascTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  // the enterprise chat's + menu, when an agent answers here
+  const cp = !!copilot
+  const files = useComposerAttachments()
+  const offered = toolsOffered(useAgentStandardTools(copilot?.agentId))
+  const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
+  const { available: canEnhance, enhance } = useEnhancePrompt(copilot?.agentId)
+  const [enhancing, setEnhancing] = useState(false)
+  const enhanceRun = useRef(0)
+  const [warned, setWarned] = useState(false)
+  const fileIn = useRef<HTMLInputElement>(null)
+  const folderIn = useRef<HTMLInputElement>(null)
+
   const sorted = [...pills, ...(['web', 'deep'] as const).filter((k) => srcs[k]).map((k): Pill => ({ kind: 'src', key: k, icon: k, label: SRC_LABEL[k] }))].sort(
     (a, b) => ORDER[a.kind] - ORDER[b.kind],
   )
   const hinted = [...sorted].reverse().find((p) => p.hint)
-  const canSend = !!text.trim() || sorted.length > 0
+  const canSend = !!text.trim() || sorted.length > 0 || (cp && files.files.length > 0)
 
   // the field is one line until it is not — grow it to fit, up to the stylesheet's cap; and
   // again whenever its width changes, or a height read while the column was still narrow
@@ -255,15 +294,30 @@ export default function Composer({
 
   const submit = () => {
     const t = text.trim()
-    if (!t && !sorted.length) return
+    if (!t && !sorted.length && !(cp && files.files.length)) return
+    if (cp && files.held) {
+      toast(files.held === 'uploading' ? 'Wait for the files to finish uploading.' : 'Remove or retry the files that failed to upload.')
+      return
+    }
+    // a send drops a rewrite still on its way (discardPendingEnhancement)
+    enhanceRun.current += 1
+    setEnhancing(false)
+    const extra: ComposerExtra | undefined = cp
+      ? {
+          ...(files.attachments.length ? { attachments: files.attachments } : {}),
+          ...(defaultToolsOf(tools) ? { defaultTools: defaultToolsOf(tools)! } : {}),
+        }
+      : undefined
     const m = sorted.length ? sorted.map((p) => p.label).join(' · ') : null
-    const sent = onSend(m ? `${m} — ${t}` : t)
+    const sent = onSend(m ? `${m} — ${t}` : t, extra)
     if (sent === false) return
     // a send that fails after leaving puts the draft back, unless something new was typed
     if (sent instanceof Promise)
       void sent.then((ok) => {
         if (ok === false) setText((now) => now || t)
       })
+    // the files went with it; the tools stay on, as there
+    if (cp) files.clear()
     setText('')
     setPills([])
     setSrcs({ web: false, deep: false })
@@ -411,6 +465,47 @@ export default function Composer({
           </span>
         ))}
       </div>
+      {cp && files.files.length > 0 && !warned && (
+        <div className="cpa-warn" role="note">
+          <span>{ATTACHMENT_WARNING}</span>
+          <button type="button" className="cpa-warn-x" aria-label="Dismiss" onClick={() => setWarned(true)}>
+            <Off />
+          </button>
+        </div>
+      )}
+      {cp && files.files.length > 0 && (
+        <div className="cpa-list" aria-label="Attachments">
+          {files.files.map((f) => {
+            const folder = files.notes[f.name]
+            return (
+              <span key={f.id} className={`cpa-item${f.status === 'error' ? ' is-err' : ''}`} title={folder?.skipped ?? f.error ?? f.name}>
+                {f.previewUrl && f.type.startsWith('image/') ? (
+                  <img className="cpa-thumb" src={f.previewUrl} alt="" />
+                ) : (
+                  <span className="cpa-ic">
+                    <Ic k={folder ? 'folderup' : 'doc'} />
+                  </span>
+                )}
+                <span className="cpa-txt">
+                  <span className="cpa-name">{f.name}</span>
+                  <span className="cpa-sub">
+                    {f.status === 'uploading' ? `Uploading… ${Math.round(f.progress)}%` : f.status === 'error' ? 'Upload failed, please try again' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())}
+                  </span>
+                </span>
+                {f.status === 'uploading' && <span className="cpa-spin" aria-hidden="true" />}
+                {f.status === 'error' && (
+                  <button type="button" className="cpa-btn" aria-label={`Retry ${f.name}`} onClick={() => files.retry(f.id)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4.5V11h-6.5" /></svg>
+                  </button>
+                )}
+                <button type="button" className="cpa-btn" aria-label={`Remove ${f.name}`} onClick={() => files.remove(f.id)}>
+                  <Off />
+                </button>
+              </span>
+            )
+          })}
+        </div>
+      )}
       <textarea
         ref={box}
         rows={rows ?? (mini ? 1 : 2)}
@@ -455,11 +550,18 @@ export default function Composer({
       />
       <div className="askbar">
         <span className="plus" ref={plusWrap}>
+          {cp && enhancing ? (
+            <span className="iconbtn cpa-enhancing" role="status" aria-label="Enhancing prompt" title="Enhancing prompt">
+              <span className="cpa-spin" aria-hidden="true" />
+            </span>
+          ) : (
           <button
             ref={plusBtn}
             className={`iconbtn${plusOpen ? ' on' : ''}`}
             type="button"
-            aria-label="Add"
+            aria-label={cp ? 'Add attachments' : 'Add'}
+            title={cp ? (offered.length ? 'Add files and tools' : 'Add files') : undefined}
+            disabled={cp && files.isUploading}
             onClick={(e) => {
               e.stopPropagation()
               setMdlOpen(false)
@@ -471,7 +573,96 @@ export default function Composer({
               <path d="M12 5v14M5 12h14" />
             </svg>
           </button>
-          <div className="plusmenu" ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()}>
+          )}
+          {cp && (
+            <>
+              <input
+                ref={fileIn}
+                type="file"
+                multiple
+                accept={ACCEPT}
+                hidden
+                onChange={(e) => {
+                  if (e.target.files?.length) files.addFiles(e.target.files)
+                  e.target.value = ''
+                }}
+              />
+              <input
+                ref={(el) => {
+                  folderIn.current = el
+                  el?.setAttribute('webkitdirectory', '')
+                  el?.setAttribute('directory', '')
+                }}
+                type="file"
+                multiple
+                hidden
+                onChange={(e) => {
+                  if (e.target.files?.length) void files.addFolder(e.target.files)
+                  e.target.value = ''
+                }}
+              />
+            </>
+          )}
+          <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()}>
+            {cp ? (
+              <>
+                {row('attach', 'Add photos & files', null, {
+                  disabled: files.slotsLeft <= 0,
+                  onClick: () => {
+                    setPlusOpen(false)
+                    fileIn.current?.click()
+                  },
+                })}
+                {row('folderup', 'Upload folder', null, {
+                  disabled: files.slotsLeft <= 0,
+                  onClick: () => {
+                    setPlusOpen(false)
+                    folderIn.current?.click()
+                  },
+                })}
+                {offered.length > 0 && <div className="cpa-rule" />}
+                {offered.map((k) =>
+                  row(TOOL_ICON[k], TOOL_LABEL[k].menu, <Tick />, {
+                    key: k,
+                    className: tools.has(k) ? 'on' : '',
+                    'aria-pressed': tools.has(k),
+                    onClick: () => {
+                      setPlusOpen(false)
+                      setTools((now) => {
+                        const next = new Set(now)
+                        if (next.has(k)) next.delete(k)
+                        else next.add(k)
+                        return next
+                      })
+                    },
+                  }),
+                )}
+                {canEnhance && (
+                  <>
+                    <div className="cpa-rule" />
+                    {row('stars', 'Enhance prompt', null, {
+                      disabled: !text.trim(),
+                      onClick: () => {
+                        const typed = text.trim()
+                        if (!typed) return
+                        setPlusOpen(false)
+                        const run = ++enhanceRun.current
+                        setEnhancing(true)
+                        enhance(typed).then(
+                          (better) => {
+                            if (run !== enhanceRun.current) return
+                            setText(better)
+                            focusEnd()
+                          },
+                          () => run === enhanceRun.current && toast.error("Couldn't enhance the prompt"),
+                        ).finally(() => run === enhanceRun.current && setEnhancing(false))
+                      },
+                    })}
+                  </>
+                )}
+              </>
+            ) : (
+            <>
             {row('upload', 'Upload file', null, {
               onClick: () => {
                 setPlusOpen(false)
@@ -505,9 +696,35 @@ export default function Composer({
                 },
               }),
             )}
+            </>
+            )}
           </div>
         </span>
-        <span className="srcchips" />
+        <span className="srcchips">
+          {cp &&
+            [...tools].filter((k) => offered.includes(k)).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="cpa-pill"
+                aria-label={`Remove ${TOOL_LABEL[k].menu}`}
+                title={TOOL_LABEL[k].menu}
+                onClick={() =>
+                  setTools((now) => {
+                    const next = new Set(now)
+                    next.delete(k)
+                    return next
+                  })
+                }
+              >
+                <span className="sw">
+                  <Ic k={TOOL_ICON[k]} on />
+                  <Off />
+                </span>
+                {TOOL_LABEL[k].pill}
+              </button>
+            ))}
+        </span>
         {!noModel && <div className="mdl">
           <button
             ref={mdlBtn}
@@ -555,7 +772,7 @@ export default function Composer({
             </svg>
           </button>
         ) : (
-          <button className="send" type="button" aria-label="Send" disabled={!canSend} onClick={submit}>
+          <button className="send" type="button" aria-label="Send" disabled={!canSend || (cp && !!files.held)} onClick={submit}>
             <SendArrow />
           </button>
         )}

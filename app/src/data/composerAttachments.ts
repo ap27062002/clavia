@@ -1,0 +1,207 @@
+// What the chat box's + menu adds to a message, as the enterprise chat's composer does it
+// (request-2026-10-31-composer-plus-menu; www carbon MessageInput AddAttachmentAndTools, and
+// the Homepage composer's addAttachments action in ua-enterprise-chat.json):
+//
+// - FILES: the 34 types its Homepage accepts, many at once, at most 30 to a message, 50 MB a
+//   file and 7 MB an image, readable by every user of the app (fileVisibility ALL_USERS).
+//   Each goes up the moment it is picked; the message cannot be sent while one is still going
+//   up or one failed.
+// - A FOLDER: every top-level folder picked becomes one `<folder>.zip` of the files in it that
+//   are of an accepted type; the system files are dropped without a word, the others are
+//   named as skipped; a folder left empty or over 50 MB is dropped.
+// - TOOLS: Deep Research and Create Image stay on until taken off, and travel with the
+//   message as `defaultTools`, the enterprise chat's create-case parameter.
+//
+// Pure, so every rule is asserted in ./composerAttachments.test.ts.
+import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
+
+/** The Homepage composer's `supportedFileTypes`, in its order. */
+export const ACCEPTED_FILE_TYPES = [
+  '.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xlsx', '.xls', '.csv', '.odt', '.txt', '.md', '.html', '.htm',
+  '.json', '.xml', '.rtf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif', '.tif', '.tiff', '.svg',
+  '.mp3', '.wav', '.mp4', '.mov', '.zip', '.py', '.java', '.c', '.js',
+] as const
+
+/** What the file picker is told to accept, as the composer joins it. */
+export const ACCEPT = ACCEPTED_FILE_TYPES.join(', ')
+
+/** At most this many files on one message, those already attached included. */
+export const MAX_FILES = 30
+export const MAX_FILE_MB = 50
+export const MAX_IMAGE_MB = 7
+const MB = 1024 * 1024
+
+/** Who may read a file attached here: every user of the app (the Homepage's ALL_USERS). */
+export const ATTACHMENT_SCOPE = 'ALL_USERS' as const
+
+/** The banner over the box while files are attached (copilot:AttachmentWarning). */
+export const ATTACHMENT_WARNING = 'Uploaded files are stored for up to 15 days. Avoid sharing sensitive documents.'
+
+const extOf = (name: string) => {
+  const i = name.lastIndexOf('.')
+  return i < 0 ? '' : name.slice(i).toLowerCase()
+}
+
+export const isAccepted = (name: string) => (ACCEPTED_FILE_TYPES as readonly string[]).includes(extOf(name))
+
+/** A file's own limit, in MB: images have the smaller one. */
+export const limitMbOf = (file: { type: string }) => (file.type.startsWith('image/') ? MAX_IMAGE_MB : MAX_FILE_MB)
+
+/** The composer's spaces-to-underscores, before a file goes up. */
+export const uploadName = (name: string) => name.replace(/\s+/g, '_')
+
+export interface Refusal {
+  name: string
+  reason: string
+}
+
+/**
+ * Which of the picked files may go up, and why each other one may not, in the enterprise
+ * chat's words (common:Uppy.*). Past the count, the rest are refused together.
+ */
+export function checkFiles<F extends { name: string; size: number; type: string }>(
+  picked: readonly F[],
+  alreadyAttached: number,
+  opts: { skipTypeCheck?: boolean } = {},
+): { take: F[]; refused: Refusal[] } {
+  const take: F[] = []
+  const refused: Refusal[] = []
+  for (const f of picked) {
+    if (!opts.skipTypeCheck && !isAccepted(f.name)) {
+      refused.push({ name: f.name, reason: `Selected file type not allowed, allowed file types are ${ACCEPT}` })
+    } else if (f.size > limitMbOf(f) * MB) {
+      refused.push({ name: f.name, reason: `File size exceeds the maximum allowed size i.e ${limitMbOf(f)} MB` })
+    } else if (alreadyAttached + take.length >= MAX_FILES) {
+      refused.push({ name: f.name, reason: `Maximum number of files exceeded, allowed only ${MAX_FILES} files` })
+    } else take.push(f)
+  }
+  return { take, refused }
+}
+
+/** The attachment a message carries: the enterprise chat's FileType for a finished upload. */
+export interface MessageAttachment {
+  id: string
+  name: string
+  url: string
+  source: string
+  sourceType: 'URL' | 'CLOUD_STORAGE'
+  fileType: string
+  size: number
+  type: 'FILE'
+  mimeType: string
+}
+
+export function toAttachment(file: UploadedFile): MessageAttachment | undefined {
+  if (file.status !== 'success' || !file.url) return undefined
+  const byUrl = !file.key
+  return {
+    id: file.id,
+    name: file.name,
+    url: file.url,
+    source: byUrl ? file.url : file.key!,
+    sourceType: byUrl ? 'URL' : 'CLOUD_STORAGE',
+    fileType: extOf(file.name).slice(1),
+    size: file.size,
+    type: 'FILE',
+    mimeType: file.type,
+  }
+}
+
+/** Why the message may not go yet, or undefined when it may (useCopilotInputActions). */
+export function sendHeld(files: readonly Pick<UploadedFile, 'status'>[]): 'uploading' | 'failed' | undefined {
+  if (files.some((f) => f.status === 'uploading')) return 'uploading'
+  if (files.some((f) => f.status === 'error')) return 'failed'
+  return undefined
+}
+
+// ─── folders ──────────────────────────────────────────────────────────────
+
+/** Files a folder carries that nobody meant to send; dropped without a word. */
+export const isSystemFile = (name: string) =>
+  name === '.DS_Store' || name.startsWith('._') || name === 'Thumbs.db' || name === 'desktop.ini'
+
+export interface FolderPlan<F> {
+  folder: string
+  /** each kept file with its path inside the folder */
+  files: { path: string; file: F }[]
+  skipped: string[]
+}
+
+/**
+ * The picked files of a folder upload, one plan per top-level folder (zipFolders.ts): the
+ * files of an accepted type are kept, system files dropped, the rest named as skipped. A
+ * folder with nothing kept, or over the file limit in total, is left out.
+ */
+export function planFolders<F extends { name: string; size: number; webkitRelativePath: string }>(picked: readonly F[]): FolderPlan<F>[] {
+  const by = new Map<string, FolderPlan<F>>()
+  for (const f of picked) {
+    const rel = f.webkitRelativePath || f.name
+    const [top, ...rest] = rel.split('/')
+    const folder = rest.length ? top! : ''
+    const plan = by.get(folder) ?? { folder, files: [], skipped: [] }
+    by.set(folder, plan)
+    if (isSystemFile(f.name)) continue
+    if (!isAccepted(f.name)) plan.skipped.push(f.name)
+    else plan.files.push({ path: rest.length ? rest.join('/') : f.name, file: f })
+  }
+  return [...by.values()].filter(
+    (p) => p.folder && p.files.length && p.files.reduce((n, x) => n + x.file.size, 0) <= MAX_FILE_MB * MB,
+  )
+}
+
+/** The note under a folder's zip: "12 files · 2 skipped" (common:Uppy.FolderFileCount…). */
+export function folderNote(kept: number, skipped: number): string {
+  const files = `${kept} file${kept === 1 ? '' : 's'}`
+  return skipped ? `${files} · ${skipped} skipped` : files
+}
+
+/** Its tooltip: up to ten of the names left out. */
+export function skippedNote(names: readonly string[]): string | undefined {
+  if (!names.length) return undefined
+  const shown = names.slice(0, 10).join(', ')
+  return `Not added (unsupported type): ${names.length > 10 ? `${shown}, …` : shown}`
+}
+
+// ─── tools ────────────────────────────────────────────────────────────────
+
+export type ComposerTool = 'deepResearch' | 'createImage'
+
+export const TOOL_LABEL: Record<ComposerTool, { menu: string; pill: string }> = {
+  deepResearch: { menu: 'Deep Research', pill: 'Research' },
+  createImage: { menu: 'Create Image', pill: 'Image' },
+}
+
+/**
+ * Which tools the menu offers for an agent, by its standard-action records (name → enabled),
+ * as toolDefinitions.ts decides: Deep Research stays on unless a record turns it off, Create
+ * Image only once a record turns it on.
+ */
+export function toolsOffered(records: Readonly<Record<string, boolean>> | undefined): ComposerTool[] {
+  if (!records) return []
+  const out: ComposerTool[] = []
+  if (records.deepResearch !== false) out.push('deepResearch')
+  if (records.generateImageTool === true) out.push('createImage')
+  return out
+}
+
+/**
+ * The create-case `defaultTools` for the tools that are on (getCreateCaseParams.ts): absent
+ * while none is, so a plain message asks for what it always did. Web search is off on the
+ * enterprise chat's Homepage composer, so it goes as false.
+ */
+export function defaultToolsOf(on: ReadonlySet<ComposerTool>) {
+  if (!on.size) return undefined
+  return {
+    webSearch: false,
+    deepResearch: on.has('deepResearch'),
+    documentVision: false,
+    enableKnowledge: false,
+    generateImageTool: on.has('createImage'),
+  }
+}
+
+/** What a send carries beside its text. */
+export interface ComposerExtra {
+  attachments?: MessageAttachment[]
+  defaultTools?: NonNullable<ReturnType<typeof defaultToolsOf>>
+}

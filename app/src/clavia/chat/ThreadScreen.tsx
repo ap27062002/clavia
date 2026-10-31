@@ -2,6 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
+import type { ComposerExtra } from '@/data/composerAttachments'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -393,6 +394,8 @@ export interface AgentControls {
   onStop: () => void
   /** drawn instead of the composer, such as the agent's questions */
   dock?: ReactNode
+  /** the agent answering here: the chat box's + menu is then the enterprise chat's */
+  agentId?: string
   onFeedback?: (messageId: string, reaction: 'like' | 'dislike' | 'reset') => void
   onEdit?: (messageId: string, text: string) => void
   older?: { has: boolean; load: () => Promise<void> }
@@ -419,7 +422,7 @@ export function ThreadView({
   /** a suggestion, or a card's follow-up, was picked */
   onAsk: (t: string) => void
   /** false, or a promise of false, puts the text back in the box: it was not sent */
-  onSend: (t: string) => boolean | void | Promise<boolean | void>
+  onSend: (t: string, extra?: ComposerExtra) => boolean | void | Promise<boolean | void>
   agent?: AgentControls
   /** the platform case behind the conversation, when there is one: the header acts on it */
   chatCase?: CaseControls
@@ -578,12 +581,13 @@ export function ThreadView({
               placeholder="Write a message…"
               generating={agent?.generating}
               onStop={agent?.onStop}
-              onSend={(t) => {
+              copilot={agent?.agentId ? { agentId: agent.agentId } : undefined}
+              onSend={(t, extra) => {
                 if (busy) {
                   toast('Clavia is still answering — send that once it lands.')
                   return false
                 }
-                return onSend(t)
+                return onSend(t, extra)
               }}
             />
           )}

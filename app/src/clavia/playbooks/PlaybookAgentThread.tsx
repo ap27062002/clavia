@@ -23,6 +23,7 @@
 // makes ours, and the chat moves onto it (/chat/pb-ses-<key>?case=…), which docks it beside
 // the conversation: the enterprise chat's canvas opening by itself on that reply. A create
 // chat reopened later goes straight to the playbook it made, never importing a second.
+import type { ComposerExtra } from '@/data/composerAttachments'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -298,6 +299,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
 
   // Build with AI's brief: sent once, as soon as the copilot can take it
   const brief = (state as { brief?: string } | null)?.brief
+  // what the Create Playbook box sent with it: its files and tools
+  const briefExtra = (state as { extra?: ComposerExtra } | null)?.extra
 
   // opened with no conversation (from the list, a link, the history rail): this playbook's
   // latest one, found by the playbook every message names in its runtime context
@@ -337,10 +340,10 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     if (!brief || sent.current || !isConfigured) return
     sent.current = true
     markSent()
-    send(brief, { ...extra, runtimeContext: { ...extra.runtimeContext, intent: 'create_playbook' } }).catch((e: unknown) =>
+    send(brief, { ...extra, ...briefExtra, runtimeContext: { ...extra.runtimeContext, intent: 'create_playbook' } }).catch((e: unknown) =>
       toast(failureMessage(e, 'The brief could not be sent to Clavia.')),
     )
-  }, [brief, isConfigured, send, extra])
+  }, [brief, briefExtra, isConfigured, send, extra])
 
   // the conversation's id in the address, once there is one; the brief leaves with it
   const wrote = useRef(startCase)
@@ -493,7 +496,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         return false
       })
   }
-  const ask = (t: string) => say(t)
+  const ask = (t: string, more: ComposerExtra = {}) => say(t, { ...more })
 
   // the agent's questions take the composer's place until answered or closed — never while
   // it is still answering, and not again once closed
@@ -549,6 +552,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       onAsk={ask}
       onSend={ask}
       agent={{
+        agentId: CLAVIA_AGENT_ID,
         generating: working,
         onStop: () =>
           void stop()
