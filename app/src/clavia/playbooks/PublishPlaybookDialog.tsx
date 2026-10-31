@@ -7,8 +7,8 @@
 //     ("Checking availability…", "This URL is available", "This URL is already taken. Try
 //     another slug"). The link copied ends in /details; the row does not show that end.
 //     Copy waits for the first publish.
-//   * Visible to — opens "Who can view this?": everyone at the workspace (the default), or
-//     Restricted, only the owner and the people they add.
+//   * Visible to — opens "Who can view this?": Restricted, only the owner and the people they
+//     add (the default, unless it already has an audience), or everyone at the workspace.
 //   * One action: Publish, then Done right after it (with the Published banner on top),
 //     then, on a later open, Publish Changes, held back until the playbook or who can view
 //     it changed. Changing who can view it after a publish drops the Done again.
@@ -72,8 +72,8 @@ const SCOPES: Record<Audience, { title: (workspace: string) => string; sub: stri
   workspace: { title: (workspace) => `Everyone at ${workspace}`, sub: 'Anyone signed in to your workspace' },
   restricted: { title: () => 'Restricted', sub: 'Only you and the people you choose' },
 }
-/** the default first, then the rest */
-const SCOPE_ORDER: Audience[] = ['workspace', 'restricted']
+/** the default first, then the rest: Restricted, as the enterprise chat's default (ArtifactsHelper.getDefaultPublishScope) */
+const SCOPE_ORDER: Audience[] = ['restricted', 'workspace']
 
 const svg = (d: ReactNode, viewBox = '0 0 24 24', width = 1.7) => (
   <svg viewBox={viewBox} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -177,7 +177,7 @@ export default function PublishPlaybookDialog({
   const [nameDirty, setNameDirty] = useState(false)
   // the line under the field: shown after an edit, hidden on leaving the main view
   const [showStatus, setShowStatus] = useState(false)
-  const [audience, setAudience] = useState<Audience>(storedAudience ?? 'workspace')
+  const [audience, setAudience] = useState<Audience>(storedAudience ?? 'restricted')
   const [people, setPeople] = useState<string[]>(storedPeople)
   // who could see it as last published, which Publish Changes compares the draft against
   const [baseline, setBaseline] = useState(() => ({ audience: storedAudience, people: storedPeople }))

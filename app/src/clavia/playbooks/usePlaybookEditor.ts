@@ -79,6 +79,8 @@ export interface PlaybookEditor {
   newClause: (section: string) => Clause
   /** Write anything outstanding now. */
   flush: () => Promise<void>
+  /** Write anything outstanding now, and say what went wrong: null when it saved. */
+  saveNow: () => Promise<string | null>
   /** Re-read everything — after an automation has changed the records. */
   reload: () => void
 }
@@ -353,6 +355,10 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   }, [playbookKey, change, newClause])
 
   const clearSaveError = useCallback(() => noteSaveError(null), [noteSaveError])
+  const saveNow = useCallback(async () => {
+    await flushRef.current()
+    return saveErrorRef.current
+  }, [])
 
   return {
     // never hand back a draft of a DIFFERENT playbook: between switching keys
@@ -368,6 +374,7 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     change,
     newClause,
     flush,
+    saveNow,
     reload,
   }
 }

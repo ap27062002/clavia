@@ -32,7 +32,7 @@ playbook may be opened full screen and from a list, a request never is.
 
 **Why one of the two reaches outside the app and the other does not.** A playbook canvas is read
 live: the panel asks the server for the playbook, writes every clause edit back to the stored clause
-table, and its publish, archive and restore controls call real runs
+table, and its publish, clone and delete controls call real runs
 (`fe:clavia/playbooks/usePlaybookEditor.ts:2 "written back to OBJ_lb_playbook_clause"`). None of that
 behaviour is part-1's — it is part-2-playbooks, on the Not written list on
 part-0-front/features.md — but that the kind reaches outside the browser at all is a fact about the

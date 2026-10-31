@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 12. Actions: 29. Rules: 306 (decided 77, removed 79, today 148, unknown 2). Ripple rows: 46. Part-way rows: 12. Questions: 129.
+Things: 12. Actions: 29. Rules: 307 (decided 77, removed 81, today 147, unknown 2). Ripple rows: 46. Part-way rows: 12. Questions: 129.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 10 |
-| part-1-chat | 93 | 1 | 12 |
+| part-1-chat | 94 | 1 | 12 |
 | part-3-templates | 0 | 0 | 2 |
 | part-4-requests | 184 | 1 | 97 |
 | part-9-settings | 21 | 0 | 6 |
@@ -33,7 +33,7 @@ Things: 12. Actions: 29. Rules: 306 (decided 77, removed 79, today 148, unknown 
 | part-1-chat/canvas/open-playbook.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-request.md | 3 | 0 | 0 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
-| part-1-chat/canvas/set-version.md | 6 | 0 | 0 |
+| part-1-chat/canvas/set-version.md | 7 | 0 | 0 |
 | part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
 | part-1-chat/chat-thread/00-about.md | 8 | 0 | 3 |
 | part-1-chat/chat-thread/ask.md | 17 | 0 | 2 |

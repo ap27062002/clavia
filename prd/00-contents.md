@@ -50,7 +50,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 4 | 0 | 0 |
 | [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 3 | 0 | 0 |
 | [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
-| [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 6 | 0 | 0 |
+| [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 0 | 0 |
 | [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 8 | 0 | 3 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 17 | 0 | 2 |

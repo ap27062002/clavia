@@ -15,6 +15,7 @@ import {
   ownerTab,
   publishGate,
   publishedWords,
+  sharingOf,
 } from './playbookAccess'
 import { usersOf } from './users'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
@@ -60,6 +61,19 @@ describe('who may see a playbook', () => {
   })
 })
 
+describe("the list's Shared / Private chip", () => {
+  it('is Private while only the owner can see it', () => {
+    expect(sharingOf({ ownerUserId: ME, status: 'draft', audience: 'workspace' })).toBe('Private')
+    expect(sharingOf({ ownerUserId: ME, status: 'live', audience: 'restricted', shared_with: [] })).toBe('Private')
+    expect(sharingOf({ ownerUserId: ME, status: 'live', audience: 'restricted', shared_with: [ME] })).toBe('Private')
+  })
+  it('is Shared once anyone else can see it', () => {
+    expect(sharingOf({ ownerUserId: ME, status: 'live', audience: 'workspace' })).toBe('Shared')
+    expect(sharingOf({ ownerUserId: ME, status: 'live' })).toBe('Shared')
+    expect(sharingOf({ ownerUserId: ME, status: 'live', audience: 'restricted', shared_with: [OTHER] })).toBe('Shared')
+  })
+})
+
 describe('the link name', () => {
   it('is the title cut so the end fits, a dash and the last 6 of the key, at most 40', () => {
     expect(defaultLinkName('Master Services Agreement', 'playbook-1z26lt')).toBe('master-services-agreement-1z26lt')
@@ -69,6 +83,7 @@ describe('the link name', () => {
     expect(long.split('-').slice(0, -1).join('-').length).toBeLessThanOrEqual(33)
   })
   it('is just the end of the key when the title gives nothing', () => {
+    expect(defaultLinkName('Test playbook by Sujal (Cloned)', 'test-playbook-by-sujal-cloned')).toBe('test-playbook-by-sujal-cloned')
     expect(defaultLinkName('', 'pb-xy12zz')).toBe('xy12zz')
     expect(defaultLinkName('!!!', 'pb-xy12zz')).toBe('xy12zz')
   })

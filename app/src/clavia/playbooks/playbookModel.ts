@@ -144,13 +144,15 @@ export const canAddFallback = (c: Clause) => c.fallbacks.length < MAX_FALLBACKS
 export function parseSnapshot(row: PlaybookVersionRow, fallbackName: string): PlaybookSnap {
   const empty: PlaybookSnap = { name: fallbackName, description: '', clauses: [] }
   if (!row.snapshot?.trim()) return empty
+  // a snapshot that is there but cannot be read is not an empty playbook: opening it says so
+  const unreadable: PlaybookSnap = { ...empty, unreadable: true }
   let raw: unknown
   try {
     raw = JSON.parse(row.snapshot)
   } catch {
-    return empty
+    return unreadable
   }
-  if (!raw || typeof raw !== 'object') return empty
+  if (!raw || typeof raw !== 'object') return unreadable
   const snap = raw as Record<string, unknown>
   const list = Array.isArray(snap.clauses) ? snap.clauses : []
   const clauses = list.map((item, i) => {
@@ -196,16 +198,42 @@ export function toVersion(
   // the version's author is the user whose run wrote the row; the stored label is only
   // for rows written from outside the app, whose author this app cannot look up
   const by = userName(row.ownerUserId) || row.by_label?.trim() || UNKNOWN_USER
+  const snap = parseSnapshot(row, playbookName)
   return {
     number: row.number,
-    name: text(row.name) || `v${row.number}`,
+    // the version's own title, as the enterprise chat's version menu names a row: the stored
+    // name, else the title its snapshot was taken under (the playbook's name as a last resort)
+    name: text(row.name) || snap.name,
     when: row.created_at ? whenOf(row.created_at) : '',
     // the comparable instant, beside `when`'s wording: `hasUnpublishedChanges`
     // cannot read "Today, 16:40"
     createdAt: row.created_at,
     by,
-    snap: parseSnapshot(row, playbookName),
+    snap,
   }
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const DAYS_AGO_LIMIT = 7
+
+/**
+ * A version's date and time, as the enterprise chat's version menu writes them
+ * (CanvasVersionSwitcherHelper.getVersionTimestampLabels): "Today", "Yesterday", "N days ago"
+ * inside a week, then "Oct 3", or "3 Oct 2025" in another year; the time on the 24-hour clock.
+ */
+export function versionTimestamp(epochMs: number, now: Date = new Date()): { date: string; time: string } {
+  const d = new Date(epochMs)
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const daysAgo = Math.round((day(now) - day(d)) / 864e5)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  let date: string
+  if (daysAgo <= 0) date = 'Today'
+  else if (daysAgo === 1) date = 'Yesterday'
+  else if (daysAgo < DAYS_AGO_LIMIT) date = `${daysAgo} days ago`
+  else if (d.getFullYear() === now.getFullYear()) date = `${MONTHS[d.getMonth()]} ${d.getDate()}`
+  else date = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+  return { date, time }
 }
 
 /** "Today, 16:40", "Yesterday, 09:12", or "22 Sept" — from epoch milliseconds. */

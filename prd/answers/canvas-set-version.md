@@ -13,20 +13,24 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Back to latest" on The canvas (the banner across a playbook canvas while an older version is shown); "one version, by its number" on The canvas (the version menu); "Restore this version, and Restoring… while it runs" on screen.playbook-artifact.restore-this-version (other part: part-2-playbooks. The banner across a playbook canvas while an older version is shown, beside screen.canvas.back-to-latest. **The inventory's own id**, kept letter for letter. It does two things, and only one of them is this part's: it puts the older version back through the playbook automation the inventory names, which is part-2 and not written, and it clears the canvas's version so the panel reads the latest again. Only the second half is named in the action cell); the action Send a message in a conversation, and get the turn it runs.
-- **Where the code starts it:** `screen.canvas.version-pick`, `screen.canvas.back-to-latest`, `screen.playbook-artifact.restore-this-version`.
-- **Its own rules:** 6 (6 today).
+- **Started from:** "one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest" on The canvas (the version menu under screen.canvas.version-history, and the owner's name menu's Versions on the full page; newest first, with the one on screen marked); the action Send a message in a conversation, and get the turn it runs.
+- **Where the code starts it:** `screen.canvas.version-pick`.
+- **Its own rules:** 7 (2 removed, 5 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
-Points the canvas at one version of the thing it is showing, or back at the latest. Three controls
-on the canvas do it — a version pick (the version menu beside a conversation, or the name menu's
-Versions on the full page), Back to latest in the banner an older version puts up, and a restore —
-and one thing that is not a control does it too: a turn in a playbook's own conversation puts the
-canvas back to the latest when it changes a clause. All three controls are the owner's: anyone else
-is shown the published version and has no version pick.
+Points the canvas at one version of the thing it is showing, or back at the latest. One control on
+the canvas does it — a version pick, from the version switcher in the header or from the name menu's
+Versions on the full page — and one thing that is not a control does it too: a turn in a playbook's
+own conversation puts the canvas back to the latest when it changes a clause.
+
+Since 2026-10-31 the canvas follows the enterprise chat's version menus. The banner an older version
+used to put up is gone, and with it Back to latest and Restore this version: an older version is
+read-only and says nothing more, and the way back to the latest is to pick it from the same list.
+The switcher is no longer the owner's alone. Anyone the playbook is shared with may open any of its
+versions, read-only (f.playbook-older-versions-open-to-non-owners).
 
 Only a playbook has versions, so in practice this is a playbook canvas's action. What a version of a
 playbook is, and what restoring one does to its clauses, is part-2-playbooks and is not written.
@@ -35,20 +39,25 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 
 ## 2. Rules it follows
 
-#### canvas.set-version.r.an-older-version-is-read-only-and-says-so · Reading a version that is not the latest makes the canvas read-only and puts a banner over it
-**When** the owner picks a version of the open playbook, from the version menu beside a conversation or from the name menu's Versions on the full page, **the system shall** record it as the version being read unless it is the last one in the list, in which case it shall record the latest instead; and **while** a version that is not the latest is being read, **the system shall** mark what the canvas draws read-only and show a banner naming that version, when it was made and who by, with a way back to the latest and a way to restore it.
+#### canvas.set-version.r.an-older-version-is-read-only · Reading a version that is not the owner's latest makes the canvas read-only, and nothing more
+**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it.
 - Status: today.
-- Example canvas.set-version.x.an-older-version-is-read-only-and-says-so: Given playbook PB-1 is in the canvas and has five versions, the fifth being the latest. When Priya picks version 3 from the version menu, and then picks version 5. Then on version 3 the canvas is read-only, with a banner naming v3, when it was made and who by, and offering Back to latest and Restore this version; on version 5 the banner is gone and the canvas is editable again, and nothing records that a version was chosen at all; read back: the version tag on PB-1's header reads v3 while version 3 is on screen, and v5 after.
+- Example canvas.set-version.x.an-older-version-is-read-only: Given playbook PB-1 is in the canvas beside its conversation and has five versions, the fifth being the latest; Priya owns it; Sam may see PB-1 but does not own it. When Priya picks version 3 from the version switcher, and then picks version 5; later Sam opens PB-1 and picks version 2. Then on version 3 Priya's canvas is read-only, and there is no banner, no Back to latest and no Restore this version; on version 5 the canvas is editable again, and nothing records that a version was chosen at all; Sam's canvas opens on the published version, and on version 2 it is read-only too; nothing Sam is shown is ever editable; read back: the version tag on PB-1's header reads v3 while version 3 is on screen, and v5 after; the list marks v5 Latest.
 
-#### canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it · Back to latest, and a restore that succeeds, both put the canvas back to the latest
-**When** somebody chooses Back to latest in the banner, or a restore of the version being read finishes without failing, **the system shall** put the canvas back to reading the latest, so what is drawn is editable again and the banner goes.
+#### canvas.set-version.r.an-unreadable-version-is-not-opened · A version whose saved text cannot be read is not opened, and the person is told
+**If** a person picks a version whose saved text cannot be read, **then the system shall** leave the canvas on the version it was reading and **shall** say "Couldn't open this version".
 - Status: today.
-- Example canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it: Given playbook PB-1 is in the canvas, read-only, showing version 3 of five. When Priya presses Back to latest, and on a second visit presses Restore this version instead. Then either way the canvas ends up reading the latest, editable, with no banner; after the restore the latest holds version 3's text, so what is on the screen looks the same but is no longer read-only; read back: the version tag on PB-1's header reads v5, the latest, and opening the version menu again marks v5 as the one on screen.
+- Example canvas.set-version.x.an-unreadable-version-is-not-opened: Given playbook PB-1 is in the canvas, showing its latest version, and the saved text of its version 2 cannot be read. When Priya picks version 2 from the version switcher. Then a message says "Couldn't open this version"; the canvas stays on the latest, editable; read back: the version tag still reads the latest's number.
 
-#### canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen · A restore that fails leaves the canvas on the version it was reading, and says only that it failed
-**If** a restore of the version being read fails, **then the system shall** leave the canvas reading that same older version, with its banner and its read-only mark exactly as they were, and **shall** say only that the version could not be restored — so the person is told the restore failed and is not told which version they are now looking at, or that what is on the screen cannot be edited because of it.
-- Status: today.
-- Example canvas.set-version.x.a-restore-that-fails-leaves-the-older-version-on-screen: Given playbook PB-1 is in the canvas, read-only, showing version 3 of five. When Priya presses Restore this version and the restore fails. Then a message says the version could not be restored; the canvas is still reading version 3, with its banner and still read-only; nothing says which version is on the screen now, so the message and the banner have to be read together to work it out; pressing it again while the first attempt is still running does nothing at all, and says nothing.
+#### canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it · Back to latest, and a restore that succeeded, used to put the canvas back to the latest
+**When** somebody chose Back to latest in the banner, or a restore of the version being read finished without failing, **the system shall** put the canvas back to reading the latest. (This is the superseded behaviour; see below.)
+- Status: removed.
+- Example canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it: Given playbook PB-1 is in the canvas, read-only, showing version 3 of five. When Priya looks for Back to latest or Restore this version. Then neither is on the screen any more; to go back to the latest she picks v5 from the version list.
+
+#### canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen · A restore that failed used to leave the canvas on the version it was reading
+**If** a restore of the version being read failed, **then the system shall** leave the canvas reading that same older version, and say only that the version could not be restored. (This is the superseded behaviour; see below.)
+- Status: removed.
+- Example canvas.set-version.x.a-restore-that-fails-leaves-the-older-version-on-screen: Given playbook PB-1 is in the canvas, read-only, showing version 3 of five. When Priya looks for a way to restore version 3. Then the canvas offers none, so no restore can fail on it.
 
 #### canvas.set-version.r.with-nothing-open-it-changes-nothing · With no canvas open, setting a version does nothing
 **If** a version is set while nothing is open in the canvas, **then the system shall** leave the canvas exactly as it is, writing no version and opening nothing, so a turn that reports a new version into a conversation whose canvas has been closed changes nothing on the screen.
@@ -69,8 +78,8 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 
 ### Links this action changes
 
-- **canvas.l.playbook** (canvas → n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md): **keep**. Nothing happens to the playbook: the canvas records a position in its version list and the panel reads that version. A restore does change the playbook, and that is a part-2-playbooks action with its own page; what this action contributes to it is putting the canvas back to the latest afterwards.
-  - Rule [canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it](../part-1-chat/canvas/set-version.md) · Back to latest, and a restore that succeeds, both put the canvas back to the latest (its words are above).
+- **canvas.l.playbook** (canvas → n/a: the playbook table `OBJ_lb_playbook`, which belongs to part-2-playbooks and has no page this run; see the Not written list on part-0-front/features.md): **keep**. Nothing happens to the playbook: the canvas records a position in its version list and the panel reads that version, read-only. Since 2026-10-31 the canvas has no restore, so no start of this action changes the playbook.
+  - Rule [canvas.set-version.r.an-older-version-is-read-only](../part-1-chat/canvas/set-version.md) · Reading a version that is not the owner's latest makes the canvas read-only, and nothing more (its words are above).
 
 ## 4. People part way through
 
@@ -91,7 +100,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 - **changed-while-open**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - **copy**: n/a, a canvas is never copied.
-- **input-while-busy**: n/a, a restore is the one real call this part reaches, and the press that starts it is guarded both ways — the button reads Restoring… and is disabled while the call runs (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:497 "disabled={working}"`), and the handler returns at once on a second press even if the button is reached another way (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:283 "if (working || number == null) return"`), with unsaved clause edits written first so the reload cannot seed them away (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:289 "await flush()"`). **What is not guarded is the version picker beside it**, which this action's other two starts use: it is not disabled while a restore runs, so a person may move the canvas to a third version and have the returning call take it off them and put the canvas back to the latest — canvas.set-version.r.back-to-latest-and-a-restore-both-clear-it is the write that does it, and nothing tells them it was theirs that was overruled.
+- **input-while-busy**: n/a, a version pick calls nothing, so there is no call to be busy during. The versions come in with the playbook, and the pick only reads what is already loaded (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx:211 "The versions come in with the playbook"`). The restore that was this page's one real call went on 2026-10-31.
 - **outside**: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md). Given playbook PB-1 is in the canvas beside its own conversation, read-only, showing version 3 of five. When Priya asks the conversation to tighten a clause. Then the canvas goes back to reading the latest and is editable again, with the changed clause marked; the turn says the change is saved in the playbook and that reviews keep using the published version until Publish is pressed; no version is made: the version tag still reads v5; read back: closing PB-1 and opening it again from the Playbooks list shows the tightened clause, because it was written to the stored clause rows.
 - **same-time**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - **time**: n/a, the canvas changes version at once. The display pace a chat turn plays out at delays the turn, not this: by the time the turn calls it, the pause is over.
@@ -99,7 +108,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 8. Where the screen says something else
 
-- screen.playbook-artifact.restore-this-version shows: This version could not be restored.. What really happens: true of the restore and silent about the canvas: the canvas is still reading the older version, still read-only, with the banner that names it still up. The message says what failed and not what the person is now looking at, and the control is also refused silently while another attempt is still running (rule [canvas.set-version.r.a-restore-that-fails-leaves-the-older-version-on-screen](../part-1-chat/canvas/set-version.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 

@@ -71,10 +71,11 @@ export type RestoreResult = AutomationOutcome & {
 /**
  * Publish a playbook: snapshot its clauses as the next version and set it live.
  *
- * Rejects when validation refuses — a clause missing a title, starting position,
- * not-acceptable line or first fallback. The thrown message names the count; the
- * refused clauses are on the result's `problems`, which a caller that wants to point
- * at them should read from a caught `PublishResult` instead of this wrapper's throw.
+ * Only the playbook's owner may publish: the automation compares the playbook's
+ * ownerUserId with the run's user and refuses anyone else, writing nothing; the thrown
+ * message says so. Clause wording is not checked and a playbook with no clauses
+ * publishes too, so `problems` is always empty. It also rejects an unknown key or a
+ * playbook with more than 500 clauses.
  */
 export function usePublishPlaybook() {
   const { call, isPending, error, reset } = useCallable<PublishResult, PublishPlaybookInput>(

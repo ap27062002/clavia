@@ -47,6 +47,19 @@ export function canSee(row: Access, me: string | undefined): boolean {
   return false
 }
 
+/**
+ * The Playbooks list's "Shared" / "Private" chip, from who the playbook reaches and who owns
+ * it (the enterprise chat's chip, from the row's grants and owner): shared once anyone but
+ * the owner can see it, private while it is the owner's alone.
+ */
+export function sharingOf(row: Access): 'Shared' | 'Private' {
+  const audience = audienceOf(row)
+  if (audience === 'workspace') return 'Shared'
+  const owner = clean(row.ownerUserId)
+  if (audience === 'restricted' && (row.shared_with ?? []).some((id) => !!clean(id) && clean(id) !== owner)) return 'Shared'
+  return 'Private'
+}
+
 /** Only the owner changes a playbook: edits, renames, publishes, deletes, opens its chat. */
 export const canEdit = isOwner
 
@@ -92,6 +105,11 @@ export function linkCandidate(name: string): string {
  * fits, a dash, and the last six characters of its key. With no title, just those six.
  */
 export function defaultLinkName(title: string, playbookKey: string): string {
+  // a key made from the title (a clone's is) is already unique: its last six characters
+  // would only repeat the title's end ("…-cloned-cloned")
+  const key = linkCandidate(normalizeLinkInput(playbookKey))
+  const slug = linkCandidate(normalizeLinkInput(title))
+  if (slug && key.length <= LINK_NAME_MAX && key.startsWith(slug)) return key
   const tail = normalizeLinkInput(playbookKey.slice(-SUFFIX))
   const head = linkCandidate(normalizeLinkInput(title).slice(0, LINK_NAME_MAX - tail.length - SEP.length))
   return head ? `${head}${SEP}${tail}` : tail

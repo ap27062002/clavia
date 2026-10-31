@@ -27,6 +27,10 @@ slice: gaps
 | write-prd | - | none |
 | write-prd | K24 | todo.21 |
 | write-prd | K44 | todo.22 |
+<<<<<<< HEAD
 | write-prd | K24, Way 3 | todo.23 |
 | write-prd | action-page-writer, screens template | todo.24 |
 | write-prd | K21, K22 | todo.25 |
+=======
+| write-prd | Way 3 step 2 | todo.23 |
+>>>>>>> d0df00a (Playbooks: match the enterprise chat's share, publish, menus and versions)

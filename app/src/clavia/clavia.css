@@ -520,6 +520,13 @@
   font-size: 13.5px; font-weight: 500; color: var(--text);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* the Playbooks list's Shared / Private chip, beside the name */
+.pb-access {
+  flex: none; margin-left: 8px;
+  font-size: 11px; line-height: 1.5; color: var(--text-soft);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0 7px;
+}
+.pb-access[data-access="private"] { color: var(--text-faint); }
 .pb-td-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pb-td-by { color: var(--text-faint); }
 .pb-td-act { justify-content: flex-end; }
@@ -1567,6 +1574,8 @@
 .ver-row-when { font-size: 13px; color: var(--text); line-height: 1.35; }
 .ver-row.is-on .ver-row-when { font-weight: 550; }
 .ver-row-by { font-size: 11.4px; color: var(--text-faint); }
+/* the newest version's "Latest", in place of its time (the enterprise chat's VersionMenuRow) */
+.ver-row-latest { color: var(--gold); font-weight: 550; }
 .ver-row-flag {
   flex: none; margin-top: 2px;
   font-size: 10.5px; color: var(--gold);
