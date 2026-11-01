@@ -172,3 +172,11 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-comment-resolved-threads-hidden-by-default | Apoorva Ankit | 2026-11-01 | keep "All statuses" as the default, the way both builds already draw it |
 | q.legal-comment-which-task-record-resolve-ties-to | Apoorva Ankit | 2026-11-01 | the assignee field is the task: resolving a thread clears legal-comment.f.assignee, and nothing new is built |
 | q.legal-request-read-boundary-mechanism-is-the-platforms-call | Sujal Aggarwal | 2026-11-01 | option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation that tests the signed-in user at the server, and once the screens read only through those automations, direct read and write of the legal objects is taken away from every role but legal's through object permissions. In two steps: the automations ship first, the role change follows |
+| q.legal-comment-sync-timing-matches-the-code | Apoorva Ankit | 2026-11-01 | match the code: no "within a minute" promise — pull waits for the same 10-minute idle window reclaim already uses, and push waits while Word has unsaved changes |
+| q.legal-comment-sharepoint-library-privacy | Apoorva Ankit | 2026-11-01 | accept the risk for now: the shared library is not restricted to legal, and the file is not filtered to threads the opener may read |
+| q.legal-comment-google-docs-build-now | Apoorva Ankit | 2026-11-01 | build it now, completing the scope dec.2026-10-31.comment-word-sync-in-full already decided |
+| q.legal-document-download-asset-retention | Apoorva Ankit | 2026-11-01 | leave it for devs |
+| q.legal-comment-word-author-name-matching | Apoorva Ankit | 2026-11-01 | allow exact unique-name matching too, widening matching to full name when it is unambiguous |
+| q.legal-document-reclaim-session-close-trigger | Apoorva Ankit | 2026-11-01 | leave it for devs |
+| q.legal-document-editor-sync-who-may | Apoorva Ankit | 2026-11-01 | leave it for devs |
+| q.legal-document-reclaim-session-state-is-the-timestamp | Apoorva Ankit | 2026-11-01 | reclaimedAt being set is what "cleared" means; no separate field is needed |

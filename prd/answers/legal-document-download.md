@@ -112,6 +112,7 @@ None.
 
 ## 10. Open questions on the way
 
+- [q.legal-document-download-asset-retention](../part-4-requests/legal-document/download.md) (one-way door, answered): This page's own rule says the Word copy a download makes is "stored nowhere." A 2026-11-01 Claude Code audit (reported by Vinay Khatri) found that every `write` op nonetheless makes a new per-person `e_asset` platform file underneath, and nothing ever deletes it. How long should these be kept? If no answer: wait.
 - [q.legal-document-download-assignee-reads-all](../part-4-requests/legal-document/download.md) (one-way door, open): The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal? If no answer: wait.
 - [q.legal-document-download-invited-legal](../part-4-requests/legal-document/download.md) (one-way door, open): The server counts a member as legal by role alone (admin or lawyer) and never reads the member's status, so a lawyer who was invited and has not joined, or a member taken off, still gets every thread in a downloaded Word file. Should only a member whose status is member count as legal? If no answer: wait.
 

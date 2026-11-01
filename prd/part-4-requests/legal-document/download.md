@@ -295,3 +295,16 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: open
 ```
+
+```question
+id: q.legal-document-download-asset-retention
+blocks: [legal-document.download.r.a-word-copy-made-for-the-person-who-pressed]
+ask: This page's own rule says the Word copy a download makes is "stored nowhere." A 2026-11-01 Claude Code audit (reported by Vinay Khatri) found that every `write` op nonetheless makes a new per-person `e_asset` platform file underneath, and nothing ever deletes it. How long should these be kept?
+options: [a short retention window, then swept; kept forever, same as everything else this book keeps for good; deleted right after the download link has been opened, or expires shortly after; leave it for devs]
+recommended: a short retention window, then swept, matching the "stored nowhere" intent the rule already states for the copy itself
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: leave it for devs, pm:answers.md:178 "leave it for devs". Not the recommended option. See dec.2026-11-01.download-asset-retention-is-the-developers-call
+```
