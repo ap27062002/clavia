@@ -150,3 +150,4 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-template-reclaim-field-list-rederivation-ambiguity | Apoorva Ankit | 2026-10-31 | leave it for devs |
 | q.templates-depth | Apoorva Ankit | 2026-10-31 | leave it, revisit with the rest of Templates |
 | q.legal-template-request-type-picks-nothing | Apoorva Ankit | 2026-10-31 | the map decides and the column comes off the template, so what is offered for a type is set in one place and a template carries no claim about it |
+| q.playbook-list-row-menu-prototype | Harshal Kotti | 2026-11-01 | same as vercel https://clavia-ten.vercel.app/#playbooks: a Playbooks list row's menu is the prototype's View, Edit with Chat, Rename, Share, Duplicate, then Delete, on every row, and it replaces q.playbook-list-row-menu (Copy Link and Download leave the list menu) |

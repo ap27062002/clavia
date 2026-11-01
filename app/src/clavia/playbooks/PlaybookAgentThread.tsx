@@ -135,7 +135,17 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       setMounted(asked)
     }
   }, [asked])
-  const chatId = mounted ?? latest ?? undefined
+  // Shown at once, never a blank page while the lookup runs: the conversation remembered from
+  // the last visit, else a new one. The lookup then corrects it, unless a conversation has
+  // started here meanwhile (`live`): moving off it would drop the reply streaming in.
+  const [found, setFound] = useState<string | null | undefined>(() =>
+    isNew || asked || brief ? undefined : knownCase(playbookKey),
+  )
+  useEffect(() => {
+    if (latest === undefined || live.current) return
+    setFound(latest)
+  }, [latest])
+  const chatId = mounted ?? found ?? undefined
 
   const onChat = useCallback(
     (id: string) => {
@@ -146,9 +156,6 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     [isNew, playbookKey, params, pathname, navigate],
   )
 
-  // looking for this playbook's conversation: nothing until it is known, so the copilot
-  // does not mount on a new one and then jump
-  if (latest === undefined && !mounted) return <div className="h-full" />
   return (
     <PlaybookCopilot
       key={chatId ?? 'new'}

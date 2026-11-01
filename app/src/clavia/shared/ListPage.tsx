@@ -36,6 +36,9 @@ export interface ListMenuItem<T> {
   onSelect: (row: T) => void | Promise<unknown>
   danger?: boolean
   separator?: boolean
+  /** Shown but not pickable; `why` says what stops it, as the item's tooltip. */
+  disabled?: boolean
+  why?: string
   /**
    * Said in the item's place once it ran, with a tick, the menu left open: the enterprise
    * chat's Playbooks page turns Copy Link into Copied. The menu's next opening starts afresh.

@@ -34,7 +34,7 @@ import {
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { useSignedInUser } from '@/data/signedInUser'
 
-interface Person {
+export interface Person {
   key: string
   name: string
   email?: string
@@ -48,21 +48,21 @@ const PUB_IC: Record<string, string> = {
     '<path d="M15.6 5.6a3.2 3.2 0 0 1 0 6"/><path d="M17.6 13.9a5.6 5.6 0 0 1 3 5.3"/>',
   link: '<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6a13 13 0 0 1 0 16.8 13 13 0 0 1 0-16.8"/>',
 }
-const Ic = ({ k }: { k: string }) => (
+export const Ic = ({ k }: { k: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: PUB_IC[k] ?? '' }} />
 )
-const X_IC = (
+export const X_IC = (
   <svg className="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 )
-const LINK_IC = (
+export const LINK_IC = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.4 6.4" />
     <path d="M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.4-1.4" />
   </svg>
 )
-const TICK = (
+export const TICK = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 12.5l5 5L20 6.5" />
   </svg>
@@ -92,7 +92,7 @@ const initials = (n: string) =>
     .slice(0, 2)
     .toUpperCase()
 
-function Avatar({ p, small }: { p: Pick<Person, 'name' | 'photo'>; small?: boolean }) {
+export function Avatar({ p, small }: { p: Pick<Person, 'name' | 'photo'>; small?: boolean }) {
   // the prototype's face: a round peer-av holding the photo, or the initials when there is none
   return (
     <span className={small ? 'peer-av sh-av sh-av-sm' : 'peer-av sh-av'} data-tint={tintOf(p.name)} aria-hidden="true">
@@ -102,7 +102,7 @@ function Avatar({ p, small }: { p: Pick<Person, 'name' | 'photo'>; small?: boole
 }
 
 /* ── one dropdown, used by every choice in the dialog ── */
-interface Pop {
+export interface Pop {
   anchor: HTMLElement
   opts: Record<string, { label: string; sub?: string }>
   current: string
@@ -111,7 +111,7 @@ interface Pop {
   extra?: { label: string; run: () => void }
 }
 
-function Dropdown({ pop, onClose }: { pop: Pop; onClose: () => void }) {
+export function Dropdown({ pop, onClose }: { pop: Pop; onClose: () => void }) {
   const owner = useContext(DialogEscapeOwner)
   const card = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ left: number; top: number; flip: boolean } | null>(null)
@@ -205,7 +205,7 @@ function Dropdown({ pop, onClose }: { pop: Pop; onClose: () => void }) {
 }
 
 /** A picked person, as the people list holds one. */
-const personOfUser = (u: PickerPerson): Person => ({
+export const personOfUser = (u: PickerPerson): Person => ({
   key: `u:${u.id}`,
   name: u.name,
   email: u.subtitle,
@@ -228,7 +228,7 @@ function useSettled(value: string, ms = 400) {
  * adds the person and a second tick takes them off again, and the list stays open for more.
  * Nobody is given anything here — that waits for the button under the list.
  */
-function PeopleList({
+export function PeopleList({
   query,
   selfId,
   picked,
