@@ -222,7 +222,7 @@ function ReviewBody({
 
       {session.runFailure ? (
         <Placeholder
-          action={session.onRerun ? { label: 'Run again', press: session.onRerun } : undefined}
+          action={session.onRerun ? { label: 'Re-run', press: session.onRerun } : undefined}
           description={session.runFailure}
           link={onOpenLibrary ? { label: 'Run another playbook', press: onOpenLibrary } : undefined}
           title="The review did not finish"
@@ -232,6 +232,7 @@ function ReviewBody({
         <ClauseList
           clauses={visible}
           isFiltered={Boolean(query.trim()) || Boolean(position)}
+          isSearching={Boolean(query.trim())}
           isRunning={isRunning}
           layoutKey={layoutKey}
           onOpen={openClause}
