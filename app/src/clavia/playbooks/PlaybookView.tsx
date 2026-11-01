@@ -784,6 +784,7 @@ export default function PlaybookView({
       <div className={`pbv-idx-list${drag?.sec != null ? ' is-sec-drag' : ''}`}>
         {/* the index says so too, rather than a bare heading over nothing */}
         {src.clauses.length === 0 && <EmptyState size="inline" line="No clauses yet." />}
+        {q && src.clauses.length > 0 && shown === 0 && <EmptyState size="inline" line="No match." />}
         {idxGroups.map((g, si) => {
           const visible = g.clauses.filter((c) => hit(g, c))
           if (q && !visible.length) return null
