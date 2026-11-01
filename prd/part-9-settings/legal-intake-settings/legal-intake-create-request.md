@@ -376,7 +376,7 @@ ears: event
 uses: [legal-request.f.due, legal-request.f.due-source, legal-request.f.needed-by]
 cases: []
 states: []
-status: decided
+status: today
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.next-week]
@@ -386,6 +386,9 @@ sources:
   - pm:answers.md:11 "the matched routing rule's working days are a floor, so a requester may ask for more time than the rule gives and never for less"
   - pm:answers.md:25 "the source records the requester, because they did answer and their date was only overridden by the floor"
   - pm:answers.md:35 "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "due = Math.max(neededBy, floorMs)"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "due = Math.max(neededBy, existingDue)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_13.json:1034 "set.neededBy = onWorkingDay(e)"
 ```
 
 **One rule now, where the old layer had two.** The resolving half was decided on the submit page and
@@ -393,12 +396,19 @@ the flooring half on the routing page, because the old layer ran those as two au
 does both in one node, so the two rulings have one home. All four answer rows are the same person's
 and none of them has lapsed.
 
-**What the code does of it: the column exists and this run does not write it.** The record carries
-[legal-request.f.needed-by](../../part-4-requests/legal-request/00-about.md#2-fields) for the date the
-person asked for, which is exactly the column of its own the PM asked for, and only the assistant's
-draft run ever fills it. This run never reads it, never compares it with the rule's days, and writes
-no due source, so there is no floor, nothing kept beside the stored date on the paths this run makes,
-and nothing that says who asked for it.
+**What the code does of it: this is met, in two automations, since LB-94 (1 Nov 2026).** The
+assistant turns the phrase into a date and sends it to Legal Intake | Update Draft, which keeps it in
+[legal-request.f.needed-by](../../part-4-requests/legal-request/00-about.md#2-fields). A date that
+lands on a non-working day or a holiday of the intake settings moves back to the working day before
+it, because needed-by is a deadline (dec.2026-11-01.a-needed-by-on-a-day-off-moves-back): "5 weeks
+from now" said on Sunday 1 Nov gave Sunday 6 Dec, and is now kept as Friday 4 Dec. Legal Intake |
+Route Request, which this run's gated wrapper calls once the row exists, then stores the later of
+that date and the floor as the due date and writes `requester` as the due source. The floor is the
+matched rule's working days; where no rule fits, or the rule sets no days, it is the due date the
+row already carries, which is the settings' default this run stamps. Before LB-94 that second path
+kept the default and ignored the asked date (RQ-1422, RQ-1541 were due Thursday 5 Nov when Friday
+20 Nov was asked). A due date later set by hand records `manual` instead
+(legal-request.f.due-source).
 
 #### legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run · Submitting from the conversation goes through this run and shows the number it stored
 **When** somebody submits from the conversation, **the system shall** call this automation as the form does, **shall** show them the number this run claimed rather than one made up in the browser, and **shall** leave the request on the Intake list like any other once they reload.
@@ -866,7 +876,7 @@ then:
   - next week is resolved there and then to a definite working day, and that day is kept in the request's own needed-by column
   - the later of the two is stored as the due date, so the rule's two days are a floor and Ana's later date stands
   - the due source records Ana, so the missing-details check stops asking for a date she has already given
-  - today none of this happens: no screen captures a date, nothing compares the two, and the due source is left empty
+  - had Ana asked for a Sunday, the date kept would be the Friday before it
   - read back: the Intake list shows the request due on the later of the two dates
 proof: none
 ```

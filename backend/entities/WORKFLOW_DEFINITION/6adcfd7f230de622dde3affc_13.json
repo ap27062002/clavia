@@ -1,0 +1,1663 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6adcfd7f230de622dde3affc",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6adcfd7f230de622dde3affc",
+  "version": 13,
+  "cachedAt": "2026-11-01T13:31:51.725Z",
+  "source": "LB-94 fixes",
+  "ref": {
+    "kind": "automation",
+    "id": "6adcfd7f230de622dde3affc"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793182464480,
+    "deleted": false,
+    "deployedVersion": 13,
+    "deploymentState": {
+      "deployedAt": 1793490265727,
+      "deployedBy": 86073,
+      "deployedDefinitionId": "6ae67d591e12162b2edf5ef4",
+      "status": "DEPLOYED",
+      "version": 13,
+      "workflowVersion": 12
+    },
+    "description": "The agent's update_draft tool, and the form beside the chat: makes the chat's draft request on the agent's first call, stores what was learned about it with where each fact came from, works out what is still missing for its type and which routing rule it would meet, and names the chat after it.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_key",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_key",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_byCase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_byCase",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_id",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_id",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q7v9p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q7v9p",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rid",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_q7v9p",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rec",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rec",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w1561",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w1561",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_new",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_w1561",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_y892j",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_new",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rid",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_y892j",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rid",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rid",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tpls",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tpls",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_merge",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_merge",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lbRules",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lbRules",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lbMembers",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lbMembers",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_route",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_route",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3zpv9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3zpv9",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_3zpv9",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nk4fs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_subj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_subj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_show",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_show",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_isForm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_isForm",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopForm",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_isForm",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "id": "6adcfd7f230de622dde3affc",
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793539580876,
+    "lcName": "legal intake | update draft",
+    "modifiedTime": 1793539580876,
+    "name": "Legal Intake | Update Draft",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "blocking": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "changed": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "draft": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "missing": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ready": {
+                "type": "boolean"
+              },
+              "rejected": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "route": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "template": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "blanks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "artifact": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "view": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "byForm": {
+                "title": "Typed in the form",
+                "type": "boolean"
+              },
+              "caseId": {
+                "description": "Filled in by the platform for the agent",
+                "title": "Chat",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "description": "Only what you learned this turn. Keys: title, type (NDA | Contract review | Drafting | Advice | Termination | Privacy | Signature), detail, question (a question about this request, added to detail), purpose, ndaKind (mutual | one_way_ours | one_way_theirs), paper (ours | theirs), neededBy (YYYY-MM-DD; a zero means no date and is ignored, so never send 0 meaning the epoch), urgent, counterparty {name, legalName, kind, registeredIn, number, address}, deal {name, value, currency, stage, expectedClose, ownerName, crmId}, noDeal, contact {name, role, email}, governingLaw, templateIds, templateFields {<blank key>: answer as it reads in the contract, or \"skip\"} (for the blanks this returns), files [file objects]",
+                "title": "Fields",
+                "type": "object"
+              },
+              "gist": {
+                "description": "Optional. One plain line on where the request stands now, for the request page's summary. Leave it out when nothing new is known.",
+                "title": "Gist",
+                "type": "string"
+              },
+              "requestId": {
+                "description": "The form passes it; the agent leaves it out",
+                "title": "Request",
+                "type": "string"
+              },
+              "sources": {
+                "additionalProperties": true,
+                "description": "Where each field came from: {field: register | web | user}",
+                "title": "Sources",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_key",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString c = str(binding.hasVariable('caseId') ? caseId : null)\nreturn [key: c ?: 'none']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caseId": "{{ n_start.outputs.caseId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Which chat to look up",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_byCase",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_draftCaseId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_key.outputs.result.key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The draft of this chat",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_id",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "asked": {
+                "type": "boolean"
+              },
+              "has": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "type": "string"
+              },
+              "fromChat": {
+                "type": "string"
+              },
+              "given": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString given = str(binding.hasVariable('given') ? given : null)\nString fromChat = str(binding.hasVariable('fromChat') ? fromChat : null)\nString chat = str(binding.hasVariable('caseId') ? caseId : null)\n// asked: the call is about a draft (a requestId, or the agent's chat), found or not\nreturn [requestId: given ?: fromChat, has: (given ?: fromChat) != '', asked: given != '' || chat != '']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caseId": "{{ n_start.outputs.caseId }}",
+            "fromChat": "{{ n_byCase.outputs.objects[0].id }}",
+            "given": "{{ n_start.outputs.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Which draft",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_q7v9p",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_id.outputs.result.has }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_q7v9p@_rr-1@n",
+        "id": "n_rec",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "type": "string"
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the draft a Submit with AI chat builds, made on the agent's first update_draft and found again by the chat it is in;\n// it gets its RQ number when it is submitted\nString userId = str(binding.hasVariable('userId') ? userId : null)\nString userName = str(binding.hasVariable('userName') ? userName : null)\nString userEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nString caseId = str(binding.hasVariable('caseId') ? caseId : null)\nlong now = nowMs()\nif (!caseId) return [ok: false, error: 'which draft? give requestId, or call from the chat the draft is built in', request: [:], now: now]\nMap req = [title: 'New request', status: 'draft', stage: 0, source: 'chat', received: now, draftCaseId: caseId,\n    submitter: [userId: userId, name: userName, email: userEmail], followers: [], linkedTo: [], sources: [:],\n    missing: ['type'], ready: false, lastActivityAt: now, openComments: [open: 0, onMe: 0], signedCount: [signed: 0, of: 0],\n    portalToken: UUID.randomUUID().toString().replace('-', '')]\nreturn [ok: true, error: '', request: req, now: now]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caseId": "{{ n_start.outputs.caseId }}",
+            "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "A new draft for this chat",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_q7v9p@_rr-1@n",
+        "id": "n_w1561",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rec.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w1561@n_q7v9p@_rr-1@n@y",
+        "id": "n_new",
+        "index": 8,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_rec.outputs.result.request }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Create the draft",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w1561@n_q7v9p@_rr-1@n@n",
+        "id": "n_y892j",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "error": "{{ n_rec.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_rid",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "type": "string"
+              },
+              "made": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString a = str(binding.hasVariable('found') ? found : null)\nString b = str(binding.hasVariable('made') ? made : null)\nreturn [requestId: a ?: b]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "found": "{{ n_id.outputs.result.requestId }}",
+            "made": "{{ n_new.outputs.id }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The draft",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_req",
+        "index": 11,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_rid.outputs.result.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The draft",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 12,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Intake settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_tpls",
+        "index": 13,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_live",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_template",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 50,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Live templates",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_merge",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "blocking": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "changed": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "draft": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "missing": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "ready": {
+                "type": "boolean"
+              },
+              "rejected": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "template": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "blanks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "byForm": {
+                "type": "boolean"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "gist": {
+                "type": "string"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "sources": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "templates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef LABEL_FIELD = ['Counterparty': 'counterparty', 'Mutual or one-way': 'ndaKind', 'Who signs for them': 'contact',\n    \"What it's for\": 'purpose', 'Their document': 'files', 'Deal value': 'deal', \"When it's needed\": 'neededBy',\n    'The deal': 'deal', 'The question': 'detail', 'The contract': 'files', \"Why we're ending it\": 'detail',\n    'Notice deadline': 'neededBy', 'Their DPA or questions': 'files', 'What personal data is involved': 'detail',\n    'The final document': 'files', 'Who signs on each side': 'contact']\ndef BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']\n// the prototype's Settings > Request details, for a tenant that has not written its own\ndef DEFAULT_DETAILS = ['NDA': ['Counterparty', 'Mutual or one-way', 'Who signs for them', \"What it's for\"],\n    'Contract review': ['Their document', 'Counterparty', 'Deal value', \"When it's needed\"],\n    'Drafting': ['Counterparty', 'The deal', \"What it's for\", \"When it's needed\"], 'Advice': ['The question', \"When it's needed\"],\n    'Termination': ['The contract', \"Why we're ending it\", 'Notice deadline'],\n    'Privacy': ['Their DPA or questions', 'What personal data is involved', 'Counterparty'],\n    'Signature': ['The final document', 'Who signs on each side']]\ndef detailsFor = { Map st, String type ->\n    Map hit = asList(st.detailsByType).collect { asMap(it) }.find { str(it.type) == type }\n    List l = asList(hit?.fields).collect { str(it) }.findAll { it }\n    l ?: (DEFAULT_DETAILS[type] ?: [])\n}\ndef has = { Map d, String f ->\n    Object v = d[f]\n    if (f == 'files') return !asList(d.draftFiles).isEmpty()\n    if (f == 'counterparty') return str(asMap(d.counterparty).legalName) || str(asMap(d.counterparty).name) || str(d.counterpartyName)\n    if (f == 'deal') return str(asMap(d.deal).name) || asMap(d.deal).value != null || d.noDeal == true\n    if (f == 'contact') return str(asMap(d.contact).name)\n    if (v instanceof Map) return !((Map) v).isEmpty()\n    if (v instanceof List) return !((List) v).isEmpty()\n    return v != null && str(v) != ''\n}\ndef needs = { Map st, Map d ->\n    String type = str(d.type)\n    if (!type) return [missing: ['type'], blocking: ['type']]\n    List labels = detailsFor(st, type)\n    List missing = labels.findAll { String l -> LABEL_FIELD[l] && !has(d, LABEL_FIELD[l]) }\n    List blocking = missing.findAll { BLOCKING_LABELS.contains(it) }\n    if (str(d.paper) == 'theirs' && !has(d, 'files') && !blocking.contains('Their document')) blocking << 'Their document'\n    [missing: missing, blocking: blocking]\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nMap f = asMap(binding.hasVariable('fields') ? fields : null)\nMap src = asMap(binding.hasVariable('sources') ? sources : null)\nboolean byForm = str(binding.hasVariable('byForm') ? byForm : null) == 'true'\nString gistIn = str(binding.hasVariable('gist') ? gist : null)\nlong now = nowMs()\nif (!r.id) return [ok: false, error: 'no such draft', updates: [], draft: [:], missing: [], blocking: [], ready: false, changed: [], subject: '', template: [], blanks: []]\nif (str(r.status) != 'draft') return [ok: false, error: 'already submitted as ' + str(r.number) + '; it is with legal now', updates: [], draft: [:], missing: [], blocking: [], ready: false, changed: [], subject: '', template: [], blanks: []]\nZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\ndef epochOf = { Object v -> if (v instanceof Number) return v as long\n    String s = str(v); if (!s) return null\n    try { return LocalDate.parse(s.take(10)).atTime(17, 0).atZone(z).toInstant().toEpochMilli() } catch (Exception e) { return null } }\n// a date the person asked for is settled onto a working day: one that lands on a non-working day or a holiday moves\n// back to the working day before it, because needed-by is a deadline\n// (legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored)\ndef onWorkingDay = { long ms ->\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(ms).atZone(z)\n    LocalDate day = t.toLocalDate()\n    int guard = 0\n    while (guard < 31 && !(wd.contains(DAYS[day.dayOfWeek.value - 1]) && !hol.contains(day.toString()))) { day = day.minusDays(1); guard++ }\n    return (guard == 0 || guard >= 31) ? ms : day.atTime(t.toLocalTime()).atZone(z).toInstant().toEpochMilli() }\nList TYPES = ['NDA','Contract review','Drafting','Advice','Termination','Privacy','Signature']\nMap KIND = ['mutual': 'mutual', 'both': 'mutual', 'one_way_ours': 'one_way_ours', 'one-way': 'one_way_ours', 'only we share': 'one_way_ours',\n            'one_way_theirs': 'one_way_theirs', 'only they share': 'one_way_theirs']\nMap set = [:]\nList bad = []\n// the live templates by key; a template's blanks answered or skipped in the chat (templateFields)\nMap tplByKey = [:]\nasList(binding.hasVariable('templates') ? templates : null).each { Map t = row(it); if (str(t.key)) tplByKey[str(t.key)] = t }\nMap blankAnswers = [:]\nList skippedBlanks = []\nf.each { String k, Object v ->\n    switch (k) {\n        case 'title': case 'detail': case 'purpose': if (str(v)) set[k] = str(v); break\n        case 'type': if (TYPES.contains(str(v))) set.type = str(v) else bad << ('type ' + str(v)); break\n        case 'ndaKind': String kk = KIND[str(v).toLowerCase()]; if (kk) set.ndaKind = kk else bad << ('ndaKind ' + str(v)); break\n        case 'paper': if (str(v) in ['ours', 'theirs']) set.paper = str(v) else bad << ('paper ' + str(v)); break\n        case 'urgent': set.urgent = (v == true || str(v) == 'true'); break\n        // a needed-by of zero is no date, not the first moment of 1970: leave it unwritten and keep it out of the\n        // rejected list, because a zero reads fine, it just says nothing\n        // (legal-request.legal-intake-update-draft.r.a-needed-by-date-of-zero-is-no-date, pm:answers.md:48)\n        case 'neededBy': boolean noDate = (v instanceof Number) ? ((Number) v).doubleValue() == 0 : str(v) == '0'\n            if (!noDate) { Long e = epochOf(v); if (e != null) set.neededBy = onWorkingDay(e) else bad << ('neededBy ' + str(v)) }\n            break\n        case 'counterparty': Map c = asMap(v).findAll { kc, vc -> kc in ['name','legalName','kind','registeredIn','number','address'] && str(vc) }\n            // another company named replaces the old one whole; more facts about the same company are added to it\n            Map was = asMap(r.counterparty)\n            def bare = { Object s -> str(s).toLowerCase().replaceAll(/[^a-z0-9 ]/, ' ').replaceAll(/\\b(ltd|limited|plc|inc|llc|llp|gmbh|ag|sa|s a|bv|b v|nv|corp|corporation|co|company)\\b/, ' ').replaceAll(/\\s+/, ' ').trim() }\n            List before = [was.name, was.legalName].collect { bare(it) }.findAll { it }, after = [c.name, c.legalName].collect { bare(it) }.findAll { it }\n            boolean other = before && after && !before.any { String b -> after.any { String a -> a == b || a.contains(b) || b.contains(a) } }\n            if (c) {\n                String oldName = str(was.legalName) ?: str(was.name)\n                set.counterparty = other ? c : was + c; set.counterpartyName = str(set.counterparty.legalName) ?: str(set.counterparty.name)\n                if (other && oldName && str(r.title).contains(oldName) && !f.containsKey('title') && asMap(asMap(r.sources).title).source != 'auto') set.title = str(r.title).replace(oldName, str(set.counterpartyName))\n            }; break\n        case 'deal': Map d = asMap(v).findAll { kd, vd -> kd in ['name','value','currency','stage','expectedClose','ownerName','crmId'] && vd != null && str(vd) != '' }\n            if (d.expectedClose != null) d.expectedClose = epochOf(d.expectedClose)\n            if (d.value != null) d.value = num(d.value)\n            if (d) { set.deal = asMap(r.deal) + d; if (str(set.deal.name)) set.dealName = str(set.deal.name) }; break\n        case 'noDeal': set.noDeal = (v == true || str(v) == 'true'); break\n        case 'contact': Map ct = asMap(v).findAll { kt, vt -> kt in ['name','role','email','crmId'] && str(vt) }; if (ct) set.contact = ct; break\n        case 'templateIds': set.templateIds = asList(v).collect { str(it) }.findAll { it }; break\n        case 'files': List fl = asList(v).collect { asMap(it) }.findAll { str(it.source) && str(it.name) }\n            if (fl) set.draftFiles = (asList(r.draftFiles) + fl).unique { str(it.source) }; break\n        case 'governingLaw': if (str(v)) set.governingLaw = str(v); break\n        case 'question': break\n        case 'templateFields': asMap(v).each { Object tk, Object tv -> String key = str(tk)\n                if (!key) return\n                if (tv == null || str(tv) == '' || str(tv).toLowerCase() == 'skip') skippedBlanks << key else blankAnswers[key] = str(tv) }\n            break\n        default: bad << ('unknown field ' + k)\n    }\n}\n// a question about this request is added to what it says, never in its place\nString q = str(f.question)\nif (q) { String had = str(set.detail ?: r.detail)\n    if (!had.toLowerCase().contains(q.toLowerCase())) { set.detail = had ? (had + '\\n' + q) : q; if (!src.detail) src.detail = str(src.question) ?: 'user' } }\nsrc.remove('question')\n// a blank's answer is kept by its placeholder key in the request's contract fields, where the first draft fills it\n// from; a blank the request has a field for (governing law, purpose) sets that field too, so routing and the card see it\nif (blankAnswers) {\n    set.fields = asMap(r.fields) + blankAnswers\n    tplByKey.values().each { Map t -> asList(t.fieldList).collect { asMap(it) }.each { Map fl ->\n        String key = str(fl.key), from = str(fl.from)\n        if (blankAnswers.containsKey(key) && from in ['governingLaw', 'purpose'] && !set.containsKey(from)) set[from] = blankAnswers[key] } }\n}\nMap d = r + set\nif (!str(set.title) && (set.type || set.counterpartyName) && (str(r.title) in ['', 'New request'] || asMap(asMap(r.sources).title).source == 'auto')) {\n    String cp = str(d.counterpartyName)\n    String ty = str(d.type)\n    String t = ty == 'Contract review' && cp ? ('Review ' + cp + '\\'s paper') : (cp && ty ? (cp + ' — ' + ty) : (ty ? ('New ' + ty + ' request') : (cp ? ('Request about ' + cp) : 'New request')))\n    set.title = t; d.title = t; src.title = 'auto'\n}\n// the template the first draft is made from, chosen while the chat goes on: the one they picked, else the type's\n// standard one on our paper (the rule Create Request applies at submit), changed with the type until they pick one\nboolean picked = set.containsKey('templateIds') || (asList(r.templateIds) && str(asMap(asMap(r.sources).templateIds).source) != 'default')\nif (!picked) {\n    String pick = ''\n    if (!asList(d.draftFiles) && str(d.paper) != 'theirs') {\n        String words = (str(d.title) + ' ' + str(d.detail) + ' ' + str(d.purpose)).toLowerCase()\n        String ty = str(d.type)\n        // a template is chosen only once what decides it is known: an NDA's kind\n        pick = ty == 'NDA' ? (str(d.ndaKind).startsWith('one_way') ? 'one-way-nda' : str(d.ndaKind) == 'mutual' ? 'mutual-nda' : '')\n            : ty == 'Termination' ? 'non-renewal'\n            : ty == 'Drafting' ? ((words =~ /order form|seats/).find() ? 'order-form' : (words =~ /resell/).find() ? 'reseller' : 'msa-short')\n            : ty == 'Privacy' ? 'dpa' : ''\n    }\n    List want = (pick && tplByKey.containsKey(pick)) ? [pick] : []\n    if (want != asList(r.templateIds).collect { str(it) }) { set.templateIds = want; d.templateIds = want; src.templateIds = 'default' }\n}\nMap sources = asMap(r.sources)\nset.keySet().each { String k -> if (!(k in ['counterpartyName', 'dealName'])) sources[k] = [source: str(src[k]) ?: (byForm ? 'form' : 'user'), at: now] }\nskippedBlanks.each { String key -> sources['fields.' + key] = [source: 'skipped', at: now] }\n// what the first draft would still leave blank: each placeholder of the chosen templates that neither a request field\n// (its `from`) nor an answer fills, and that they did not skip\ndef pathOf = { Map mm, String path -> path ? path.tokenize('.').inject((Object) mm) { o, kk -> asMap(o)[kk] } : null }\nMap given = asMap(d.fields)\nList blanks = [], chosenTpls = []\nasList(d.templateIds).collect { str(it) }.each { String key ->\n    Map t = tplByKey[key]\n    if (!t) return\n    chosenTpls << [key: key, title: str(t.title), chosen: str(asMap(sources.templateIds).source) == 'default' ? 'default' : 'picked']\n    asList(t.fieldList).collect { asMap(it) }.each { Map fl ->\n        String bk = str(fl.key)\n        if (!bk || blanks.any { it.key == bk } || str(pathOf(d, str(fl.from))) || str(given[bk])) return\n        if (str(asMap(sources['fields.' + bk]).source) == 'skipped') return\n        blanks << [key: bk, label: str(fl.label) ?: bk, template: str(t.title)]\n    }\n}\nMap n = needs(st, d)\nset.sources = sources\nset.missing = n.missing\nset.ready = n.blocking.isEmpty()\nset.lastActivityAt = now\nList updates = set.collect { k, v -> [actionType: 'SET', fieldName: 'properties.' + k, setValue: v] }\n// the gist rides on this write only: it is not a field the chat learned, so it stays out of sources, missing and changed\nif (gistIn) { updates << [actionType: 'SET', fieldName: 'properties.gist', setValue: gistIn.take(300)]; updates << [actionType: 'SET', fieldName: 'properties.gistAt', setValue: now] }\nreturn [ok: true, error: '', updates: updates, draft: d + [sources: sources, missing: n.missing, ready: n.blocking.isEmpty()],\n        missing: n.missing, blocking: n.blocking, ready: n.blocking.isEmpty(), changed: set.keySet().findAll { !(it in ['sources','missing','ready','lastActivityAt']) } as List,\n        rejected: bad, subject: str(d.title), template: chosenTpls, blanks: blanks]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "byForm": "{{ n_start.outputs.byForm }}",
+            "fields": "{{ n_start.outputs.fields }}",
+            "gist": "{{ n_start.outputs.gist }}",
+            "request": "{{ n_req.outputs }}",
+            "settings": "{{ n_settings.outputs.objects[0].properties }}",
+            "sources": "{{ n_start.outputs.sources }}",
+            "templates": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_tpls.outputs.objects }}",
+              "items": "{{ n_tpls.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Merge what was learned",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_lbRules",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_on",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_routing_rule",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_rule_order",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 200,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the rules that are switched on, in rule order, at most two hundred of them",
+        "title": "Settings › Routing rules (switched on)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_lbMembers",
+        "index": 16,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_member",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 500,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the team, to match the signed-in user against a member record",
+        "title": "Settings › Members",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_route",
+        "index": 17,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draft": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "settings": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "rules": {
+                "type": "array"
+              },
+              "members": {
+                "type": "array"
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "// where the draft would go: Settings › Routing rules and Members, matched the way Legal Intake | Route Request matches\n// them at submit (the first switched-on rule in order whose every condition fits), on the request as Create Request\n// will file it; and whether Clavia may finish it alone\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef lower = { v -> text(v).toLowerCase() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef intOf = { v -> if (v instanceof Number) return ((Number) v).intValue(); try { return new BigDecimal(text(v)).intValue() } catch (Exception e) { return 0 } }\ndef code = { v -> lower(v).replaceAll(' ', '_') }\ndef props = { Object o -> Map m = asMap(o); m.properties instanceof Map ? (Map) m.properties : m }\n\nMap d = asMap(value('draft'))\nif (!text(d.id)) return [route: [:]]\nMap st = asMap(value('settings'))\nList members = asList(value('members')).collect { props(it) }\nList rules = asList(value('rules')).collect { props(it) }.findAll { it.on != false }\n\nString type = text(d.type)\nList files = asList(d.draftFiles)\nString paper = lower(d.paper) in ['ours', 'theirs'] ? lower(d.paper)\n    : (files ? 'theirs' : (asList(d.templateIds) ? 'ours' : (type in ['Contract review', 'Privacy'] ? 'theirs' : 'ours')))\nMap sub = asMap(d.submitter)\nMap mine = members.find { text(it.platform_user_id) && text(it.platform_user_id) == text(sub.userId) }\n    ?: members.find { lower(it.email) && lower(it.email) == lower(sub.email) }\nMap facts = [type: code(type), team: (mine && code(mine.team)) ? code(mine.team) : code(sub.team), paper: paper,\n             source: lower(d.source) ?: 'chat', where: lower(d.where)]\nString words = (text(d.title) + ' ' + text(d.detail)).toLowerCase()\nObject dealValue = asMap(d.deal).value\ndef holds = { Map c ->\n    String f = lower(c.field)\n    List vals = asList(c.values).collect { text(it).toLowerCase() }.findAll { it }\n    if (facts.containsKey(f)) return facts[f] != '' && vals.contains(facts[f])\n    if (f == 'mentions') return vals.any { words.contains(it) }\n    if (f == 'value') { try { return text(dealValue) != '' && new BigDecimal(text(dealValue)) >= new BigDecimal(vals[0]) } catch (Exception e) { return false } }\n    return false\n}\nMap hit = rules.sort { a, b -> intOf(a.rule_order) <=> intOf(b.rule_order) }.find { r -> asList(r.conditions).every { holds(asMap(it)) } }\n\nString hb = hit ? (lower(hit.handling) ?: 'lawyer') : 'lawyer'\nString handling = [clavia: 'ai', first: 'ai_then_lawyer', lawyer: 'lawyer'][hb] ?: 'lawyer'\nMap owner = (hit && text(hit.assign_to)) ? members.find { text(it.member_key) == text(hit.assign_to) } : null\nString assigneeName = (hit && text(hit.assign_to)) ? ((owner && text(owner.full_name)) ? text(owner.full_name) : text(hit.assign_to)) : ''\nString rule = hit ? (text(hit.name) ?: text(hit.rule_key)) : 'No routing rule fits'\nint dueIn = (hit && intOf(hit.due_days) > 0) ? intOf(hit.due_days) : intOf(st.defaultDueIn)\n\nString cpSource = lower(asMap(asMap(d.sources).counterparty).source)\nList why = []\nif (type != 'NDA') why << 'it is not an NDA'\nelse {\n    if (text(d.ndaKind) != 'mutual') why << 'it is not mutual'\n    if (paper == 'theirs') why << 'it is on their paper'\n    if (!(cpSource.contains('register') || cpSource.contains('web'))) why << 'the counterparty was not found on the register'\n    if (files) why << 'files came with it'\n}\nif (handling != 'ai') why << (hit ? ('the \"' + rule + '\" rule sends it to a lawyer') : 'no routing rule lets Clavia finish it')\nboolean self = why.isEmpty()\nMap SAY = [clavia: 'Clavia handles it end to end', first: 'Clavia does the first pass, then a lawyer reviews', lawyer: 'A lawyer handles it']\nString then = [assigneeName ? (assigneeName + ' has it') : 'Unassigned', SAY[hb]].findAll { it }.join(' · ')\nreturn [route: [rule: rule, handling: handling, dueIn: dueIn, assigneeName: assigneeName, selfServe: self,\n    say: self ? 'A standard mutual NDA on our template: Clavia can fill it in and send it for signature without waiting for legal (sending for signature comes in phase 2).'\n              : ((hit ? ('Under the \"' + rule + '\" rule') : 'No routing rule fits it') + ': ' + then + '. Not self-serve: ' + why.join(', ') + '.')]]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "draft": "{{ n_merge.outputs.result.draft }}",
+            "settings": "{{ n_settings.outputs.objects[0].properties }}",
+            "rules": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_lbRules.outputs.objects }}",
+              "items": "{{ n_lbRules.outputs.objects[0] }}"
+            },
+            "members": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_lbMembers.outputs.objects }}",
+              "items": "{{ n_lbMembers.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Which rule it would meet",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_3zpv9",
+        "index": 18,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_merge.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3zpv9@_rr-1@y",
+        "id": "n_save",
+        "index": 19,
+        "inputs": {
+          "recordId": "{{ n_rid.outputs.result.requestId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_merge.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_merge.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_merge.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_merge.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Save the draft",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3zpv9@_rr-1@y",
+        "id": "n_subj",
+        "index": 20,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_req.outputs.properties.draftCaseId }}"
+                }
+              }
+            ]
+          },
+          "object_type": "service_hub_case",
+          "skipIfBlank": false,
+          "skipVersionCapture": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.subject",
+              "actionType": "SET",
+              "setValue": "{{ n_merge.outputs.result.subject }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Title the chat after the request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3zpv9@_rr-1@y",
+        "id": "n_cv",
+        "index": 21,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "push": {
+                "type": "boolean"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "byForm": {
+                "type": "boolean"
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          },
+          "compile_static": false,
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// the agent's change is posted into the chat as the request's card (Show Request); a change typed on the card is not:\n// the card is already open, and the screen reads the saved row\nboolean byForm = str(binding.hasVariable('byForm') ? byForm : null) == 'true'\nList changed = asList(binding.hasVariable('changed') ? changed : null).collect { str(it) }.findAll { it }\nreturn [push: !byForm && !changed.isEmpty()]",
+          "captureStdOutput": false,
+          "parameters": {
+            "byForm": "{{ n_start.outputs.byForm }}",
+            "changed": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.changed }}",
+              "items": "{{ n_merge.outputs.result.changed[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Post it into the chat?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3zpv9@_rr-1@y",
+        "id": "n_show",
+        "index": 22,
+        "inputs": {
+          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.show }}",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "requestId": "{{ n_rid.outputs.result.requestId }}",
+            "caseId": "{{ n_req.outputs.properties.draftCaseId }}",
+            "byForm": "{{ n_start.outputs.byForm }}",
+            "push": "{{ n_cv.outputs.result.push }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "The request beside the chat",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3zpv9@_rr-1@y",
+        "id": "n_isForm",
+        "index": 23,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.byForm }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Saved from the card?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isForm@n_3zpv9@_rr-1@y@y",
+        "id": "n_stopForm",
+        "index": 24,
+        "inputs": {
+          "result": {
+            "blocking": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.blocking }}",
+              "items": "{{ n_merge.outputs.result.blocking[0] }}"
+            },
+            "changed": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.changed }}",
+              "items": "{{ n_merge.outputs.result.changed[0] }}"
+            },
+            "draft": "{{ n_merge.outputs.result.draft }}",
+            "error": "=\"\"",
+            "missing": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.missing }}",
+              "items": "{{ n_merge.outputs.result.missing[0] }}"
+            },
+            "ready": "{{ n_merge.outputs.result.ready }}",
+            "rejected": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.rejected }}",
+              "items": "{{ n_merge.outputs.result.rejected[0] }}"
+            },
+            "route": "{{ n_route.outputs.result.route }}",
+            "template": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.template }}",
+              "items": "{{ n_merge.outputs.result.template[0] }}"
+            },
+            "blanks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.blanks }}",
+              "items": "{{ n_merge.outputs.result.blanks[0] }}"
+            },
+            "view": "{{ n_show.outputs.view }}",
+            "artifact": {
+              "artifactId": "{{ n_show.outputs.artifactId }}",
+              "pageInputs": "{{ n_show.outputs.pageInputs }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_isForm@n_3zpv9@_rr-1@y@n",
+        "id": "n_stop",
+        "index": 25,
+        "inputs": {
+          "result": {
+            "blocking": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.blocking }}",
+              "items": "{{ n_merge.outputs.result.blocking[0] }}"
+            },
+            "changed": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.changed }}",
+              "items": "{{ n_merge.outputs.result.changed[0] }}"
+            },
+            "draft": "{{ n_merge.outputs.result.draft }}",
+            "error": "=\"\"",
+            "missing": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.missing }}",
+              "items": "{{ n_merge.outputs.result.missing[0] }}"
+            },
+            "ready": "{{ n_merge.outputs.result.ready }}",
+            "rejected": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.rejected }}",
+              "items": "{{ n_merge.outputs.result.rejected[0] }}"
+            },
+            "route": "{{ n_route.outputs.result.route }}",
+            "template": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.template }}",
+              "items": "{{ n_merge.outputs.result.template[0] }}"
+            },
+            "blanks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_merge.outputs.result.blanks }}",
+              "items": "{{ n_merge.outputs.result.blanks[0] }}"
+            },
+            "artifact": {
+              "artifactId": "{{ n_show.outputs.artifactId }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3zpv9@_rr-1@n",
+        "id": "n_nk4fs",
+        "index": 26,
+        "inputs": {
+          "result": {
+            "error": "{{ n_merge.outputs.result.error }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 86073,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 13,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
