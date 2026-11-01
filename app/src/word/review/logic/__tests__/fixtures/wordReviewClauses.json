@@ -1,0 +1,133 @@
+{
+  "contract": {
+    "id": "e_contract_1",
+    "contract_key": "REQ-w1a2b3",
+    "title": "Acme MSA v3.docx",
+    "source": "word",
+    "document_title": "Acme MSA v3.docx",
+    "document_url": "https://acme.sharepoint.com/sites/legal/Shared%20Documents/Acme%20MSA%20v3.docx",
+    "document_hash": "4f1c0e1c6f1f5f3c2d6b8f0a7e9d1c3b5a7f9e1d3c5b7a9f1e3d5c7b9a1f3e5d",
+    "review_playbook_key": "playbook-saas",
+    "review_playbook_version": 3,
+    "review_counts": { "walkaway": 1, "fallback": 1, "preferred": 1, "missing": 1, "not_in_playbook": 1 },
+    "first_pass_summary": "One clause crosses a line; one is inside a fallback.",
+    "modifiedTime": 5000
+  },
+  "clauses": [
+    {
+      "id": "e_rc_3",
+      "clause_key": "REQ-w1a2b3-rc-3",
+      "contract": "REQ-w1a2b3",
+      "n": 3,
+      "heading": "Payment terms",
+      "text": "Fees are payable within forty-five (45) days of the invoice date.",
+      "status": "unscored",
+      "topic": "Payment",
+      "summary": "Forty-five days is past our starting position but inside the fallback.",
+      "position": { "position": "Acceptable fallback", "confidence": 0.99, "probabilities": { "Preferred": 0.01, "Acceptable fallback": 0.99, "Unacceptable": 0 }, "red_flag": false, "beyond": false },
+      "segments": [],
+      "reasoning": [{ "text": "Our fallback allows 45 days.", "quote": "" }],
+      "options": [],
+      "rule": { "preferred": "30 days.", "walkaway": "More than 45 days.", "fallback": "45 days." },
+      "playbook_clause": "playbook-saas-payment",
+      "decision": "open",
+      "modifiedTime": 4100
+    },
+    {
+      "id": "e_rc_1",
+      "clause_key": "REQ-w1a2b3-rc-1",
+      "contract": "REQ-w1a2b3",
+      "n": 1,
+      "heading": "Limitation of liability",
+      "text": "Liability is capped at three times the annual fees.",
+      "original": "Liability is capped at the fees paid in the prior twelve months.",
+      "status": "walkaway",
+      "topic": "Liability",
+      "summary": "A cap of three times annual fees is past what we accept.",
+      "why": "We cap liability at twelve months of fees.",
+      "issue": "Cap too high.",
+      "need": "Twelve months of fees.",
+      "concede": "Twenty-four months of fees.",
+      "escalate": "General Counsel",
+      "position": { "position": "Unacceptable", "confidence": 0.97, "probabilities": { "Preferred": 0.01, "Acceptable fallback": 0.02, "Unacceptable": 0.97 }, "red_flag": true, "beyond": true },
+      "before": { "position": "Preferred", "confidence": 1 },
+      "segments": [
+        { "kind": "text", "text": "Liability is capped at " },
+        { "kind": "del", "text": "three times the annual fees" },
+        { "kind": "ins", "text": "the fees paid in the prior twelve months" },
+        { "kind": "text", "text": "." }
+      ],
+      "deep_summary": "The counterparty tripled the cap.",
+      "reasoning": [
+        { "text": "The cap is set in this sentence.", "quote": "capped at three times the annual fees" },
+        { "text": "", "quote": "Our starting position: twelve months of fees." },
+        { "text": "  ", "quote": "" }
+      ],
+      "options": [
+        { "key": "starting", "label": "Starting position", "summary": "Back to our starting position.", "text": "Liability is capped at the fees paid in the prior twelve months.", "lands": "Preferred", "note": "" },
+        { "key": "fallback", "label": "Fallback", "summary": "The most we concede.", "text": "Liability is capped at the fees paid in the prior twenty-four months.", "lands": "Fallback", "note": "Needs Legal sign-off." },
+        { "key": "blank", "label": "Empty", "text": "  " }
+      ],
+      "rule": { "preferred": "Twelve months of fees.", "walkaway": "More than 24 months.", "fallback": "24 months of fees." },
+      "playbook_clause": "playbook-saas-liability",
+      "decision": "open",
+      "modifiedTime": 4000
+    },
+    {
+      "id": "e_rc_2",
+      "clause_key": "REQ-w1a2b3-rc-2",
+      "contract": "REQ-w1a2b3",
+      "n": 2,
+      "heading": "Governing law",
+      "text": "This Agreement is governed by the laws of England and Wales.",
+      "status": "preferred",
+      "summary": "Matches our starting position.",
+      "position": { "position": "Preferred", "confidence": 1 },
+      "segments": [{ "kind": "text", "text": "This Agreement is governed by the laws of England and Wales." }],
+      "reasoning": [],
+      "options": [],
+      "decision": "open",
+      "modifiedTime": 4050
+    },
+    {
+      "id": "e_rc_4",
+      "clause_key": "REQ-w1a2b3-rc-4",
+      "contract": "REQ-w1a2b3",
+      "n": 4,
+      "heading": "Data protection",
+      "text": "",
+      "status": "missing",
+      "summary": "The document has no data protection clause.",
+      "segments": [],
+      "reasoning": [{ "text": "The playbook requires a DPA reference." }],
+      "options": [{ "key": "starting", "label": "Starting position", "text": "Each party complies with the DPA.", "lands": "Preferred" }],
+      "decision": "open",
+      "modifiedTime": 4200
+    },
+    {
+      "id": "e_rc_5",
+      "clause_key": "REQ-w1a2b3-rc-5",
+      "contract": "REQ-w1a2b3",
+      "n": 5,
+      "heading": "",
+      "topic": "Publicity",
+      "text": "Neither party may use the other's name without consent.",
+      "status": "not_in_playbook",
+      "summary": "The playbook says nothing about publicity.",
+      "segments": [],
+      "reasoning": [],
+      "options": [],
+      "decision": "open",
+      "modifiedTime": 4300
+    },
+    {
+      "id": "e_rc_6",
+      "clause_key": "REQ-w1a2b3-rc-6",
+      "contract": "REQ-w1a2b3",
+      "n": 6,
+      "heading": "  ",
+      "status": "preferred",
+      "modifiedTime": 4400
+    }
+  ]
+}

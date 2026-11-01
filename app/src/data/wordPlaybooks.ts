@@ -1,33 +1,27 @@
 // Every backend read and write the Word add-in's Playbook review pane makes.
 //
-// Storage goes through the app's five object-agnostic bindings (`./bindings`), with the object
-// named per call. The three objects below belong to the add-in, not to Legal Brain, so they stay
-// here and are not added to `ENTITY`.
+// The pane runs on Legal Brain's own objects, the ones the app's contract review uses: the
+// playbooks are OBJ_lb_playbook (read with `usePlaybooks` in ./playbooks), and a review is one
+// OBJ_lb_contract (`source: 'word'`) with its OBJ_lb_contract_review_clause rows (the shapes in
+// ./contracts). Storage goes through the app's five object-agnostic bindings (`./bindings`).
 //
-// The two automations (analyse and refine) go through `useCallable`, each through a data source on
-// the app's global page. If a binding's id is ever empty, the call never reaches the network: it
+// The two automations (review and refine) go through `useCallable`, each through a data source
+// on the app's global page. If a binding's id is empty, the call never reaches the network: it
 // throws `NotSetUpError`, which the pane shows as a plain message.
 
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
-import { useData } from '@/lib/data'
-
-import { FETCH, FETCH_ONE, type LeafFilter, andFilter, extractRecord, extractRecords, gte, pageInput } from './bindings'
+import { ENTITY, FETCH, FETCH_ONE, type LeafFilter, andFilter, extractRecord, extractRecords, gte, pageInput } from './bindings'
 import { type AutomationOutcome, useCallable } from './callable'
-import { WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK } from './callables'
+import { WORD_ADD_IN_REVIEW_DOCUMENT } from './callables'
+import { type ContractRow, REVIEW_CLAUSES_LIMIT, type ReviewClauseRow } from './contracts'
 
-/** Published playbooks are artifacts of this object. */
-const ARTIFACT_OBJECT = 'e_artifact_detail'
-/** The playbook records the artifacts point at. */
-const PLAYBOOK_OBJECT = 'e_playbook'
-/** One review row per playbook, written by "Playbook | Analyse document". */
-const REVIEW_OBJECT = 'ms_addin_contract_review'
-
-// "Playbook | Analyse document": reads the playbook from e_playbook, judges the document against
-// it, and writes the review into one `ms_addin_contract_review` row, answering `{ recordId }`.
-// Data source "Word add-in | Analyse document (playbook)", in `./callables`.
-export const ANALYSE_PLAYBOOK_DOCUMENT = WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK
+// "LB | review.analyse_document": finds or makes the reader's OBJ_lb_contract for this document
+// and playbook, scores every clause of the playbook's published version into its review clause
+// rows, and answers `{ contractId, contractKey }`. Data source "Word add-in | Review document",
+// in `./callables` (its id is still to come from the backend).
+export const REVIEW_DOCUMENT = WORD_ADD_IN_REVIEW_DOCUMENT
 
 // "Chargepoint || Refine With AI" — Edit with AI. Data source "Word add-in | Refine clause".
 export const REFINE_PLAYBOOK_CLAUSE = {
@@ -54,20 +48,29 @@ export const REFINE_PLAYBOOK_CLAUSE = {
 /** Thrown, with no network call, when an automation's data source is not on this workspace yet. */
 export class NotSetUpError extends Error {}
 
-export const ANALYSIS_NOT_SET_UP = 'Playbook analysis is not set up on this workspace yet.'
+export const ANALYSIS_NOT_SET_UP = 'Playbook review is not set up on this workspace yet.'
 export const REFINE_NOT_SET_UP = 'Edit with AI is not set up on this workspace yet.'
 
-export const isAnalysisSetUp = Boolean(ANALYSE_PLAYBOOK_DOCUMENT.id)
+export const isAnalysisSetUp = Boolean(REVIEW_DOCUMENT.id)
 export const isRefineSetUp = Boolean(REFINE_PLAYBOOK_CLAUSE.id)
 
-// ─── What the analysis answers ──────────────────────────────────────────────
+// ─── What the review answers ────────────────────────────────────────────────
 
-type AnalyseReply = AutomationOutcome & { recordId?: unknown }
+/** "LB | review.analyse_document"'s parameters, named and typed as the automation declares them. */
+export interface ReviewDocumentInput {
+  documentText: string
+  playbook_key: string
+  document_title: string
+  document_url: string
+  document_hash: string
+}
 
-/** The review row the analysis wrote, or nothing: it answers "" when any step failed. */
-export function selectRecordId(reply: unknown): string | undefined {
-  const id = (reply as { recordId?: unknown } | null)?.recordId
-  return typeof id === 'string' && id.trim() ? id.trim() : undefined
+type ReviewReply = AutomationOutcome & { contractId?: unknown; contractKey?: unknown }
+
+/** The contract the review wrote, or nothing when it names none. */
+export function selectContractKey(reply: unknown): string | undefined {
+  const key = (reply as ReviewReply | null)?.contractKey
+  return typeof key === 'string' && key.trim() ? key.trim() : undefined
 }
 
 export interface RefinedWording {
@@ -83,128 +86,134 @@ export function selectRefinedWording(reply: unknown): RefinedWording | undefined
   return { wording, ...(diffHtml ? { diffHtml } : {}) }
 }
 
-// ─── The playbook library ───────────────────────────────────────────────────
-
-/** A stored row as `useData` hands it back: its fields flat beside its id. */
-export type FlatRecord = Record<string, unknown> & { id: string }
-
-const LIBRARY_LIMIT = 200
-
-// published playbooks only: an artifact with no uniqueName was never published
-const PUBLISHED_PLAYBOOKS: LeafFilter[] = [
-  { property: 'properties_uniqueName', filter: { operator: 'EXISTS', value: undefined } },
-  { property: 'properties_artifactType', filter: { operator: 'EQUAL', value: 'PLAYBOOK' } },
-]
-
-/** Every published playbook artifact, and the playbook records they point at. */
-export function useWordPlaybookLibrary(playbookIdsOf: (artifacts: FlatRecord[]) => string[]) {
-  const artifacts = useData<FlatRecord[]>('word-playbook-artifacts', 'storage', {
-    object: ARTIFACT_OBJECT,
-    where: PUBLISHED_PLAYBOOKS,
-    limit: LIBRARY_LIMIT,
-  })
-  const artifactRows = artifacts.data
-  const ids = useMemo(() => (artifactRows ? playbookIdsOf(artifactRows) : []), [artifactRows, playbookIdsOf])
-  // by id, so a record missing from the answer means the reader may not see it, not that it is old
-  const where = useMemo<LeafFilter[]>(() => [{ property: 'id', filter: { operator: 'IN', value: ids } }], [ids])
-  const playbooks = useData<FlatRecord[]>('word-playbook-records', 'storage', {
-    object: ids.length > 0 ? PLAYBOOK_OBJECT : '',
-    where,
-    limit: Math.max(ids.length, 1),
-  })
-
-  return {
-    artifacts: artifactRows,
-    playbooks: playbooks.data,
-    loading: artifacts.loading || (ids.length > 0 && playbooks.loading),
-    error: artifacts.error ?? playbooks.error,
-    refetch: artifacts.refetch,
-  }
-}
-
 // ─── The review rows ────────────────────────────────────────────────────────
 
-/** Which run's row to look for, when the analysis's answer was lost on the way back. */
+/** A row's own stamp, which the read hands back beside its fields (`flattenRecord`). */
+type Stamped = { modifiedTime?: number }
+
+/** One review as the pane reads it: the contract row and its clauses, in reading order. */
+export interface WrittenReview {
+  contract: ContractRow & Stamped
+  clauses: (ReviewClauseRow & Stamped)[]
+}
+
+/** Which run's contract to look for, when the review's answer was lost on the way back. */
 export interface ReviewLookup {
-  /** The e_playbook record id the run was given. */
-  playbookId: string
-  /** The signed-in user: the row is theirs, or they changed it last. */
+  /** The document the run was given (see `documentIdentity` in the Word pane). */
+  documentHash: string
+  /** The playbook the run was given. */
+  playbookKey: string
+  /** The signed-in user: the contract is theirs. */
   userId: string
-  /** When the run started, in epoch ms: an older row is an earlier run's. */
+  /** When the run started, in epoch ms: an older contract is an earlier run's. */
   since: number
 }
 
-// The storage filter names a row's own stamps by short names, not as `useData` reads them back:
-// `oUId` is ownerUserId, `lMBy` lastModifiedBy and `mTm` modifiedTime (each checked against
-// orbit on 2026-11-01: the long names filter nothing, and say nothing either).
-export function reviewLookupFilter({ playbookId, userId, since }: ReviewLookup) {
-  const by = (property: string): LeafFilter => ({ property, filter: { operator: 'EQUAL', value: userId } })
-  return {
-    operator: 'AND',
-    filters: [
-      { property: 'properties_sourceArtifactId', filter: { operator: 'EQUAL', value: playbookId } },
-      gte('mTm', since),
-      // the automation keeps one row per playbook and refreshes it in place, so a row another
-      // reader made first is still this run's when this reader changed it last
-      { operator: 'OR', filters: [by('oUId'), by('lMBy')] },
-    ],
-  }
+const eq = (property: string, value: unknown): LeafFilter => ({ property, filter: { operator: 'EQUAL', value } })
+
+// The automation keeps one contract per (reader, source 'word', document, playbook) and updates
+// it on every run, so these four name it. The storage filter names a row's own stamps by short
+// names: `oUId` is ownerUserId and `mTm` modifiedTime (the long names filter nothing).
+export function reviewLookupFilter({ documentHash, playbookKey, userId, since }: ReviewLookup) {
+  return andFilter([
+    eq('properties.source', 'word'),
+    eq('properties.document_hash', documentHash),
+    eq('properties.review_playbook_key', playbookKey),
+    eq('oUId', userId),
+    gte('mTm', since),
+  ])
+}
+
+/**
+ * Has this run finished writing the review? The automation writes the contract first (found or
+ * made), then every clause row, then the contract's `review_counts` last, so a contract polled
+ * mid-run is already new while its clauses are not all there. Done is: some clauses, each one
+ * written since the run started, and the contract changed again after the last of them. A row
+ * with no stamp to read is not held against the run.
+ */
+export function isReviewWritten({ contract, clauses }: WrittenReview, since: number): boolean {
+  if (clauses.length === 0) return false
+  const stamps = clauses.map((clause) => clause.modifiedTime)
+  if (stamps.some((at) => typeof at === 'number' && at < since)) return false
+  const newest = Math.max(...stamps.map((at) => (typeof at === 'number' ? at : 0)))
+  return typeof contract.modifiedTime !== 'number' || contract.modifiedTime >= newest
 }
 
 // ─── The two automations ────────────────────────────────────────────────────
 
-type AnalyseInput = { documentText: string; playbookId: string }
-
 /**
- * The playbook analysis, in its three steps. `analyse` runs it on the document and answers the id
- * of the row it wrote; `readReview` reads that row; `findReview` looks for the row a run wrote
- * when its answer never came back (see `runPlaybook`). Each read answers the record flat, as
- * `useData` does, or nothing.
+ * The playbook review, in its three steps. `review` runs it on the document and answers the key
+ * of the contract it wrote; `readReview` reads that contract and its clauses; `findReview` looks
+ * for the contract a run wrote when its answer never came back (see `runPlaybook`).
  */
-export function useAnalysePlaybook() {
-  const { call } = useCallable<AnalyseReply, AnalyseInput>(
-    ANALYSE_PLAYBOOK_DOCUMENT,
-    'The playbook analysis did not run.',
-  )
+export function usePlaybookReview() {
+  const { call } = useCallable<ReviewReply, ReviewDocumentInput>(REVIEW_DOCUMENT, 'The playbook review did not run.')
   const { mutateAsync } = useExecuteWorkflowNodeMutation()
 
-  const analyse = useCallback(
-    async (documentText: string, playbookId: string): Promise<string> => {
-      if (!ANALYSE_PLAYBOOK_DOCUMENT.id) throw new NotSetUpError(ANALYSIS_NOT_SET_UP)
-      const recordId = selectRecordId(await call({ documentText, playbookId }))
-      if (!recordId) throw new Error('The analysis could not review this document against the playbook. Try again.')
-      return recordId
+  const review = useCallback(
+    async (input: ReviewDocumentInput): Promise<string> => {
+      if (!REVIEW_DOCUMENT.id) throw new NotSetUpError(ANALYSIS_NOT_SET_UP)
+      const contractKey = selectContractKey(await call(input))
+      if (!contractKey) throw new Error('The review could not check this document against the playbook. Try again.')
+      return contractKey
     },
     [call],
   )
 
-  const readReview = useCallback(
-    async (recordId: string): Promise<FlatRecord | undefined> => {
-      const envelope = await mutateAsync({
-        data: {
-          id: FETCH_ONE.id,
-          context: FETCH_ONE.context,
-          inputs: {
-            ...FETCH_ONE.storedInputs,
-            object_type: REVIEW_OBJECT,
-            triggerInputCondition: andFilter([{ property: 'id', filter: { operator: 'EQUAL', value: recordId } }]),
-          },
-        },
-      })
-      return extractRecord<FlatRecord>(envelope)
-    },
-    [mutateAsync],
-  )
-
-  const findReview = useCallback(
-    async (lookup: ReviewLookup): Promise<FlatRecord | undefined> => {
+  // `contract` on a review clause holds the contract's KEY, as the app's review reads it
+  const readClauses = useCallback(
+    async (contractKey: string): Promise<WrittenReview['clauses']> => {
       const envelope = await mutateAsync({
         data: {
           id: FETCH.id,
           context: FETCH.context,
           inputs: {
             ...FETCH.storedInputs,
-            object_type: REVIEW_OBJECT,
+            object_type: ENTITY.contractReviewClause,
+            triggerInputCondition: andFilter([eq('properties.contract', contractKey)]),
+            sortBy: [
+              { field: 'properties.n', order: 'ASC' },
+              { field: 'id', order: 'ASC' },
+            ],
+            page: pageInput(REVIEW_CLAUSES_LIMIT),
+            searchField: {},
+          },
+        },
+      })
+      return extractRecords<WrittenReview['clauses'][number]>(envelope)
+    },
+    [mutateAsync],
+  )
+
+  const readReview = useCallback(
+    async (contractKey: string): Promise<WrittenReview | undefined> => {
+      const envelope = await mutateAsync({
+        data: {
+          id: FETCH_ONE.id,
+          context: FETCH_ONE.context,
+          inputs: {
+            ...FETCH_ONE.storedInputs,
+            object_type: ENTITY.contract,
+            triggerInputCondition: andFilter([eq('properties.contract_key', contractKey)]),
+          },
+        },
+      })
+      const contract = extractRecord<WrittenReview['contract']>(envelope)
+      if (!contract) return undefined
+      return { contract, clauses: await readClauses(contract.contract_key || contractKey) }
+    },
+    [mutateAsync, readClauses],
+  )
+
+  const findReview = useCallback(
+    async (lookup: ReviewLookup): Promise<WrittenReview | undefined> => {
+      const envelope = await mutateAsync({
+        data: {
+          id: FETCH.id,
+          context: FETCH.context,
+          inputs: {
+            ...FETCH.storedInputs,
+            object_type: ENTITY.contract,
             triggerInputCondition: reviewLookupFilter(lookup),
             sortBy: [{ field: 'mTm', order: 'DESC' }],
             page: pageInput(1),
@@ -212,16 +221,18 @@ export function useAnalysePlaybook() {
           },
         },
       })
-      return extractRecords<FlatRecord>(envelope)[0]
+      const contract = extractRecords<WrittenReview['contract']>(envelope)[0]
+      if (!contract?.contract_key) return undefined
+      return { contract, clauses: await readClauses(contract.contract_key) }
     },
-    [mutateAsync],
+    [mutateAsync, readClauses],
   )
 
-  return { analyse, readReview, findReview }
+  return { review, readReview, findReview }
 }
 
 export interface RefineInput {
-  /** The playbook artifact id. */
+  /** The playbook's Enterprise Brain artifact id, which Edit with AI looks the playbook up by. */
   id: string
   clauseId: string
   provisionName: string

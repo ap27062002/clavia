@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { toLibraryRows } from '../libraryRows';
+import { toLibraryRows, toPlaybookSummary } from '../libraryRows';
 import type { ReviewClause } from '../reviewClauses';
 
-const row = (id: string, name: string, playbookName?: string) => ({
+const row = (id: string, name: string, clauseCount?: number) => ({
   id,
-  artifactId: `art_${id}`,
   name,
-  ...(playbookName ? { playbookName } : {}),
+  ...(clauseCount !== undefined ? { clauseCount } : {}),
 });
 
 const clause = (id: string, position: ReviewClause['position']): ReviewClause => ({
@@ -19,7 +18,7 @@ const clause = (id: string, position: ReviewClause['position']): ReviewClause =>
 
 const rows = [
   row('pb_1', 'NDA v1'),
-  row('pb_2', 'MSSA', 'MSSA Terms'),
+  row('pb_2', 'MSSA', 9),
   row('pb_3', 'Mutual NDA (EB)'),
 ];
 
@@ -61,5 +60,10 @@ describe('toLibraryRows', () => {
     expect(running?.isReviewed).toBeUndefined();
     // and prints no dots either: three zeros would read as a document with nothing wrong in it
     expect(running?.positionCounts).toBeUndefined();
+  });
+
+  it('prints the name, the description and the clause count', () => {
+    const [, mssa] = toLibraryRows([...rows.slice(0, 1), { ...rows[1]!, description: 'Master terms' }], {});
+    expect(toPlaybookSummary(mssa!)).toEqual({ id: 'pb_2', name: 'MSSA', description: 'Master terms', clauseCount: 9 });
   });
 });

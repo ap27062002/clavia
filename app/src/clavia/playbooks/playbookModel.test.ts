@@ -1,8 +1,17 @@
 // The editor's pure rules, testable without rendering it.
 import { describe, expect, it } from 'vitest'
 
-import { UNKNOWN_USER } from '@/data'
-import { editedSince, toPlaybook, toVersion, versionTimestamp } from '@/clavia/playbooks/playbookModel'
+import { CLAUSE_FIELDS, MAX_FALLBACKS, UNKNOWN_USER } from '@/data'
+import {
+  canAddFallback,
+  desiredClauseRows,
+  editedSince,
+  parseSnapshot,
+  toClause,
+  toPlaybook,
+  toVersion,
+  versionTimestamp,
+} from '@/clavia/playbooks/playbookModel'
 
 describe('editedSince', () => {
   const was = { clause_key: 'k', starting_position: 'A', fallback_1: 'B', clause_order: 1 }
@@ -81,5 +90,59 @@ describe("a version's title and when it was taken, as the version menu shows the
   it('then the date, with the year once it is another year', () => {
     expect(versionTimestamp(at(2026, 9, 24), now).date).toBe('Oct 24')
     expect(versionTimestamp(at(2025, 2, 3), now).date).toBe('3 Mar 2025')
+  })
+})
+
+describe('the fourth fallback', () => {
+  const row = {
+    id: 'e_c',
+    clause_key: 'pb-c1',
+    playbook: 'pb',
+    section: 'General',
+    section_order: 1,
+    clause_order: 1,
+    title: 'Liability',
+    fallback_1: 'One',
+    fallback_2: 'Two',
+    fallback_3: 'Three',
+    fallback_4: 'Four',
+    fallback_4_drafting: 'Four, drafted.',
+  }
+
+  it('is read from the stored row, after the other three', () => {
+    expect(toClause(row).fallbacks.map((f) => f.text)).toEqual(['One', 'Two', 'Three', 'Four'])
+    expect(toClause(row).fallbacks[3]).toEqual({ text: 'Four', language: 'Four, drafted.' })
+  })
+
+  it('keeps an empty third in place under a filled fourth, so saving does not renumber it', () => {
+    expect(toClause({ ...row, fallback_3: '' }).fallbacks.map((f) => f.text)).toEqual(['One', 'Two', '', 'Four'])
+  })
+
+  it('is written back to fallback_4, and a clause with three blanks it', () => {
+    const [written] = desiredClauseRows('pb', [toClause(row)])
+    expect(written).toMatchObject({ fallback_4: 'Four', fallback_4_drafting: 'Four, drafted.' })
+    const [three] = desiredClauseRows('pb', [{ ...toClause(row), fallbacks: toClause(row).fallbacks.slice(0, 3) }])
+    expect(three).toMatchObject({ fallback_3: 'Three', fallback_4: '', fallback_4_drafting: '' })
+  })
+
+  it('is every write field, so an update that replaces the properties keeps it', () => {
+    expect(CLAUSE_FIELDS).toContain('fallback_4')
+    expect(CLAUSE_FIELDS).toContain('fallback_4_drafting')
+  })
+
+  it('is room the editor offers, and the last of it', () => {
+    expect(MAX_FALLBACKS).toBe(4)
+    const clause = toClause(row)
+    expect(canAddFallback({ ...clause, fallbacks: clause.fallbacks.slice(0, 3) })).toBe(true)
+    expect(canAddFallback(clause)).toBe(false)
+  })
+
+  it('survives a published snapshot in either shape', () => {
+    const asRow = { id: 'v', version_key: 'pb-v1', playbook: 'pb', number: 1, snapshot: JSON.stringify({ name: 'P', clauses: [row] }) }
+    expect(parseSnapshot(asRow, 'P').clauses[0]!.fallbacks).toHaveLength(4)
+    const fallbacks = ['a', 'b', 'c', 'd', 'e'].map((text) => ({ text, language: '' }))
+    const asModel = { ...asRow, snapshot: JSON.stringify({ name: 'P', clauses: [{ id: 'c1', topic: 'Liability', fallbacks }] }) }
+    // a fifth is more than the object holds, so it is not shown as if it would save
+    expect(parseSnapshot(asModel, 'P').clauses[0]!.fallbacks.map((f) => f.text)).toEqual(['a', 'b', 'c', 'd'])
   })
 })

@@ -91,6 +91,8 @@ export interface PlaybookClauseRow {
   fallback_2_drafting?: string
   fallback_3?: string
   fallback_3_drafting?: string
+  fallback_4?: string
+  fallback_4_drafting?: string
   createdTime?: number
   modifiedTime?: number
 }
@@ -115,10 +117,10 @@ export interface PlaybookVersionRow {
 }
 
 /**
- * The clause object holds exactly three fallbacks, so the editor must not offer a
- * fourth: a fourth would type fine, save nothing, and vanish on reload.
+ * The clause object holds exactly four fallbacks (`fallback_1` … `fallback_4`), so the
+ * editor must not offer a fifth: a fifth would type fine, save nothing, and vanish on reload.
  */
-export const MAX_FALLBACKS = 3
+export const MAX_FALLBACKS = 4
 
 /** Every field a clause write must carry. The update binding REPLACES the
  *  properties map, so a payload short of one of these blanks or refuses it. */
@@ -140,6 +142,8 @@ export const CLAUSE_FIELDS = [
   'fallback_2_drafting',
   'fallback_3',
   'fallback_3_drafting',
+  'fallback_4',
+  'fallback_4_drafting',
 ] as const satisfies readonly (keyof PlaybookClauseRow)[]
 
 const eq = (property: string, value: unknown): LeafFilter => ({

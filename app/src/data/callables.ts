@@ -494,21 +494,38 @@ export const GET_CONNECTION_TOKEN = {
 } as const
 // <<< callable 689c68c6d37586cda44bb394
 
-// >>> callable 6acf2c7d57eccf7a5e14f16b
-export const WORD_ADD_IN_ANALYSE_DOCUMENT_PLAYBOOK = {
-  id: "e_6ae653f2b4f0d14b27cb8b15",
+// "LB | review.analyse_document", through the data source "Word add-in | Review document".
+// The Word add-in's Playbook review: scores the open document against a Legal Brain playbook's
+// published version, into one OBJ_lb_contract (source 'word') and its review clauses, and
+// answers `{ contractId, contractKey }`.
+//
+// NOT GENERATED YET, and so the one hand-written binding here. The automation and its data
+// source are being built on orbit now, and their ids are filled in from the backend report:
+// paste the data source id into `WORD_ADD_IN_REVIEW_DOCUMENT_ID` and the automation id into
+// `WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID` (or regenerate this block with create_datasource
+// and drop the two constants). While the id is empty the pane never calls it: the run says
+// the review is not set up (`isAnalysisSetUp` in ./wordPlaybooks).
+export const WORD_ADD_IN_REVIEW_DOCUMENT_ID: string = ''
+export const WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID: string = ''
+
+// >>> callable (pending: "LB | review.analyse_document")
+export const WORD_ADD_IN_REVIEW_DOCUMENT = {
+  id: WORD_ADD_IN_REVIEW_DOCUMENT_ID,
   context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3197},
-  automationId: "6acf2c7d57eccf7a5e14f16b",
+  automationId: WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID,
   storedInputs: {
-  "automationId": "6acf2c7d57eccf7a5e14f16b",
+  "automationId": WORD_ADD_IN_REVIEW_DOCUMENT_AUTOMATION_ID,
   "version": "-1",
   "runtimeConnections": {},
   "parameters": {
     "documentText": "{{documentText}}",
-    "playbookId": "{{playbookId}}"
+    "playbook_key": "{{playbook_key}}",
+    "document_title": "{{document_title}}",
+    "document_url": "{{document_url}}",
+    "document_hash": "{{document_hash}}"
   },
   "synchronous": true
 },
-  overridable: ["documentText", "playbookId"],
+  overridable: ["documentText", "playbook_key", "document_title", "document_url", "document_hash"],
 } as const
-// <<< callable 6acf2c7d57eccf7a5e14f16b
+// <<< callable (pending: "LB | review.analyse_document")

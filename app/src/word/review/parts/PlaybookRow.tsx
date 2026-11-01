@@ -22,6 +22,10 @@ export default function PlaybookRow({
   onRerun?: () => void
 }) {
   const name = playbook.name.trim() || 'Untitled playbook'
+  const clauses =
+    playbook.clauseCount === undefined
+      ? undefined
+      : `${String(playbook.clauseCount)} clause${playbook.clauseCount === 1 ? '' : 's'}`
   const action = isCurrent
     ? { press: onRerun, Icon: RefreshCw, label: 'Run again', aria: `Run ${name} again` }
     : playbook.isReviewed
@@ -45,6 +49,7 @@ export default function PlaybookRow({
       ) : playbook.description ? (
         <span className="line-clamp-2 text-xs text-[var(--cv-text-soft)]">{playbook.description}</span>
       ) : null}
+      {clauses ? <span className="text-[11px] text-[var(--cv-text-faint)]">{clauses}</span> : null}
     </span>
   )
 
