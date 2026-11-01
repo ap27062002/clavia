@@ -143,9 +143,10 @@ function Body({ file, kind }: { file: SentFile; kind: PreviewKind }) {
 }
 
 export function MediaViewer({ file, kind, onClose }: { file: SentFile; kind: PreviewKind; onClose: () => void }) {
-  const closeBtn = useRef<HTMLButtonElement>(null)
+  const dialog = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    closeBtn.current?.focus()
+    // the dialog takes focus, as the platform's modal does, so no button wears a ring on open
+    dialog.current?.focus()
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
@@ -161,14 +162,14 @@ export function MediaViewer({ file, kind, onClose }: { file: SentFile; kind: Pre
   }, [onClose])
   return createPortal(
     <div className="mv-scrim" onClick={onClose}>
-      <div className="mv-dialog" role="dialog" aria-modal="true" aria-label={file.name} onClick={(e) => e.stopPropagation()}>
+      <div className="mv-dialog" role="dialog" aria-modal="true" aria-label={file.name} tabIndex={-1} ref={dialog} onClick={(e) => e.stopPropagation()}>
         <div className="mv-head">
           <span className="mv-title" />
           <span className="mv-acts">
             <button type="button" aria-label="Download" title="Download" onClick={() => downloadSentFile(file)}>
               <Svg d={DOWNLOAD} />
             </button>
-            <button type="button" aria-label="Close" title="Close" ref={closeBtn} onClick={onClose}>
+            <button type="button" aria-label="Close" title="Close" onClick={onClose}>
               <Svg d={CLOSE} />
             </button>
           </span>
