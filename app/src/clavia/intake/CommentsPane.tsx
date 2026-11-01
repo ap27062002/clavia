@@ -812,7 +812,7 @@ export function CommentCard({
 }) {
   // What is being rewritten in place: the comment itself, one reply by id, or nothing.
   const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
-  const mine = isAuthor(index.current?.platform_user_id, comment.who_user_id)
+  const mine = isAuthor(index.current?.platform_user_id, comment.owner_user_id)
   // a thread that folds shut gives up whatever was being rewritten in it
   useEffect(() => {
     if (!open) setRewriting(null)
@@ -984,7 +984,7 @@ export function CommentCard({
   const me = index.current?.full_name ?? 'You'
   const replies = comment.replies.map((reply) => {
     const by = nameOf(index, reply.who, reply.who_label)
-    const own = isAuthor(index.current?.platform_user_id, reply.who_user_id)
+    const own = isAuthor(index.current?.platform_user_id, reply.owner_user_id)
     const inEdit = typeof rewriting === 'object' && rewriting?.reply === reply.id
     return (
       <div className={`wd-msg is-reply${own ? ' is-own' : ''}`} key={reply.id}>
@@ -1003,7 +1003,7 @@ export function CommentCard({
               <MenuButton
                 className="wd-dots"
                 label="More actions"
-                ways={replyWays(own).map(() => ({ key: 'edit', name: 'Edit reply', icon: EDIT_ICON }))}
+                ways={replyWays(own).map((key) => ({ key, name: 'Edit reply', icon: EDIT_ICON }))}
                 disabled={editing}
                 onPick={() => setRewriting({ reply: reply.id })}
               >

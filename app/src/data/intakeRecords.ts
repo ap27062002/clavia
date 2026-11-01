@@ -497,6 +497,9 @@ export interface CommentReplyRow {
   /** who said it, as the legal row names them — "Clavia", someone with no member row */
   who_label?: string
   who_user_id?: string
+  /** whose words these are, as `Change Comment`'s `isMine` decides it: the author's user id, or —
+   *  for something Clavia wrote for somebody — the person it wrote for (`author.onBehalfOf`) */
+  owner_user_id?: string
   text: string
   /** epoch ms */
   at?: number
@@ -520,6 +523,9 @@ export interface CommentRow {
   who?: string
   who_label?: string
   who_user_id?: string
+  /** whose words these are, as `Change Comment`'s `isMine` decides it: the author's user id, or —
+   *  for something Clavia wrote for somebody — the person it wrote for (`author.onBehalfOf`) */
+  owner_user_id?: string
   text: string
   mentions: { user_id?: string; name?: string }[]
   /** a platform USER id */
@@ -1561,6 +1567,7 @@ export function adaptComment(
     who: member?.id,
     who_label: personLabel(row.author),
     who_user_id: row.author?.userId,
+    owner_user_id: row.author?.userId || row.author?.onBehalfOf?.userId,
     text: row.text ?? '',
     mentions: (row.mentions ?? []).flatMap((m) =>
       m?.userId || m?.name ? [{ user_id: m.userId, name: m.name }] : [],
@@ -1580,6 +1587,7 @@ export function adaptComment(
               who: rep.author?.agent ? undefined : memberFor(index, rep.author)?.id,
               who_label: personLabel(rep.author),
               who_user_id: rep.author?.userId,
+              owner_user_id: rep.author?.userId || rep.author?.onBehalfOf?.userId,
               text: rep.text ?? '',
               at: rep.at,
               edited: rep.edited === true,

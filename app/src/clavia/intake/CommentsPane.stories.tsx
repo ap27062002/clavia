@@ -242,16 +242,18 @@ export const EditAndDelete: StoryObj = {
             id: 'mine',
             who: 'm1',
             who_user_id: '101',
+            owner_user_id: '101',
             text: 'This survives termination for five years. We normally cap it at two.',
             replies: [
-              { ...reply(1, 'm2', 'Two years is our standard.'), who_user_id: '102' },
-              { ...reply(2, 'm1', 'Then counter at three.'), who_user_id: '101' },
+              { ...reply(1, 'm2', 'Two years is our standard.'), who_user_id: '102', owner_user_id: '102' },
+              { ...reply(2, 'm1', 'Then counter at three.'), who_user_id: '101', owner_user_id: '101' },
             ] as never,
           }),
           row({
             id: 'theirs',
             who: 'm2',
             who_user_id: '102',
+            owner_user_id: '102',
             text: 'Thirty days is fine for them but we need sixty to unwind the integration work.',
           }),
         ]}

@@ -124,6 +124,11 @@ export function WaysMenu({
   small?: boolean
 }) {
   const el = usePopover(anchor, onClose, true)
+  // A menu takes the focus when it opens, so the arrow keys work straight away from the
+  // keyboard — the list is drawn at the end of the body, out of the page's tab order.
+  useEffect(() => {
+    el.current?.querySelector<HTMLElement>('.pb-way')?.focus()
+  }, [el])
   return createPortal(
     <div
       ref={el}
