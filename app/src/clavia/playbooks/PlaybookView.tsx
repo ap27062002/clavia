@@ -16,13 +16,7 @@ import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseSt
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 
 /* ── marks and glyphs, from the reference ── */
-/* PBV_ADD_CLAUSE and PBV_ADD_SECTION (playbook-view.js) */
-const ADD_CLAUSE_IC = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2.5" y="3" width="11" height="10" rx="2" />
-    <path d="M5.3 6.4h5.4M5.3 9.4h3.2" />
-  </svg>
-)
+/* PBV_ADD_SECTION (playbook-view.js) */
 const ADD_SECTION_IC = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
     <path d="M2.5 4h11" />
@@ -1183,18 +1177,17 @@ export default function PlaybookView({
         {G.panel}
       </button>
 
-      {/* the reference's small ways menu (playbook-view.js pbWaysMenu, `small: true`), each
-          way with its own mark: a card for a clause, stacked bars for a section */}
+      {/* the reference's small ways menu (playbook-view.js pbWaysMenu, `small: true`), with
+          Add New Section alone in it, as asked (2026-11-01): no Add New Clause here */}
       {addMenu && (
         <WaysMenu
           small
           anchor={addMenu}
           onClose={() => setAddMenu(null)}
           ways={[
-            { key: 'clause', name: 'Add New Clause', icon: ADD_CLAUSE_IC },
             { key: 'section', name: 'Add New Section', icon: ADD_SECTION_IC },
           ]}
-          onPick={(k) => (k === 'clause' ? addClause(cur.sec) : addSection())}
+          onPick={() => addSection()}
         />
       )}
 
