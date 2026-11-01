@@ -12,7 +12,7 @@
 // scoped to it — a card rendered outside the panel is a different component on screen.
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
-import { CommentCard, CommentsEmpty, Composer, StatusFilter } from './CommentsPane'
+import { AssigneeFilter, CommentCard, CommentsEmpty, Composer, PaneTabs, StatusFilter } from './CommentsPane'
 import type { CommentRow, CommentStatus, MemberIndex } from '@/data'
 
 const meta: Meta = { title: 'Intake/Comments pane' }
@@ -70,12 +70,11 @@ function Panel({ children, width = 420 }: { children: React.ReactNode; width?: n
   )
 }
 
-/** The pane's head, as the pane draws it — static here; the real one owns `onClose`. */
-function Head({ open }: { open: number }) {
+/** The pane's head, as the pane draws it: the title and + Comment, nothing else (the prototype's `rqp-cp-head`). */
+function Head() {
   return (
     <div className="rqp-cp-head">
       <b>Comments</b>
-      {open > 0 && <span className="rqp-cp-count">{open} open</span>}
       <span className="pb-grow" />
       <button className="rqp-cp-add" type="button">
         <span>
@@ -120,14 +119,14 @@ export const Empty: StoryObj = {
   render: () => (
     <div style={{ display: 'flex', gap: 24 }}>
       <Panel>
-        <Head open={0} />
+        <Head />
         <div className="rqp-cp-list">
           <CommentsEmpty anchorable />
         </div>
       </Panel>
       {/* a PDF-only version: it still takes comments, and must not say "select words" */}
       <Panel>
-        <Head open={0} />
+        <Head />
         <div className="rqp-cp-list">
           <CommentsEmpty anchorable={false} />
         </div>
@@ -140,7 +139,7 @@ export const Thread: StoryObj = {
   name: 'Several threads — shut, and one open',
   render: () => (
     <Panel>
-      <Head open={3} />
+      <Head />
       <StatusFilter counts={{ open: 2, replied: 1, resolved: 1 }} only={null} onOnly={() => {}} />
       <Cards
         rows={[
@@ -170,6 +169,63 @@ export const Thread: StoryObj = {
   ),
 }
 
+/** The whole pane at the prototype's width: head, status tabs and assignee filter, the list,
+ *  and the three tabs at its foot — what to set beside clavia-main's pane to compare. */
+export const WholePane: StoryObj = {
+  name: 'The whole pane, beside the prototype',
+  render: function Render() {
+    const [only, setOnly] = useState<CommentStatus | null>(null)
+    const [who, setWho] = useState<Set<string>>(new Set())
+    const rows = [
+      row({
+        id: 'c1',
+        who: 'm2',
+        status: 'resolved',
+        text: '@Grace Coleman This will be for Gulf Systems Arabia, their Riyadh company. Fine, but check they stay responsible for what their affiliates do.',
+        mentions: [{ user_id: '101', name: 'Grace Coleman' }],
+        replies: [reply(1, 'm1', 'Checked — clause 9 keeps them liable.')] as never,
+        at: Date.now() - 26 * HOUR,
+      }),
+      row({
+        id: 'c2',
+        who: 'm1',
+        status: 'replied',
+        text: '@Priya Raman Most of the workshop is demos and whiteboard. Will anyone write a summary within 30 days?',
+        mentions: [{ user_id: '103', name: 'Priya Raman' }],
+        replies: [reply(1, 'm3', 'Yes, I will send one.')] as never,
+        at: Date.now() - 50 * HOUR,
+      }),
+      row({
+        id: 'c3',
+        who: 'm3',
+        status: 'open',
+        text: 'Two years is our group standard for pre-contract NDAs. Anything longer has to go to our board.',
+        assignee: '101',
+        assignee_name: 'Grace Coleman',
+        at: Date.now() - 50 * HOUR,
+      }),
+    ]
+    const counts = {
+      open: rows.filter((c) => c.status === 'open').length,
+      replied: rows.filter((c) => c.status === 'replied').length,
+      resolved: rows.filter((c) => c.status === 'resolved').length,
+    }
+    const shown = rows.filter((c) => !only || c.status === only)
+    return (
+      <div style={{ height: 820, display: 'flex' }}>
+        <Panel width={464}>
+          <Head />
+          <StatusFilter counts={counts} only={only} onOnly={setOnly}>
+            <AssigneeFilter comments={shown} index={index} chosen={who} onChosen={setWho} />
+          </StatusFilter>
+          <Cards rows={shown} />
+          <PaneTabs />
+        </Panel>
+      </div>
+    )
+  },
+}
+
 export const Replies: StoryObj = {
   name: 'A thread with replies, open',
   render: function Render() {
@@ -183,7 +239,7 @@ export const Replies: StoryObj = {
     })
     return (
       <Panel>
-        <Head open={1} />
+        <Head />
         <div className="rqp-cp-list">
           <CommentCard
             comment={c}
@@ -213,7 +269,7 @@ export const Resolved: StoryObj = {
     })
     return (
       <Panel>
-        <Head open={0} />
+        <Head />
         <StatusFilter counts={{ open: 0, replied: 0, resolved: 2 }} only="resolved" onOnly={() => {}} />
         <div className="rqp-cp-list">
           <CommentCard
@@ -250,7 +306,7 @@ export const ComposerStates: StoryObj = {
   name: 'The composer — at rest, with words, and in a draft card',
   render: () => (
     <Panel width={460}>
-      <Head open={1} />
+      <Head />
       <div className="rqp-cp-list">
         {/* at rest: one line, the placeholder naming what it will do */}
         <div className="wd-card">
@@ -282,9 +338,6 @@ export const ComposerStates: StoryObj = {
               </svg>
             </button>
           </div>
-          <div className="wd-q">
-            The obligations of confidentiality shall survive termination of this Agreement for a period of five (5) years.
-          </div>
           <div className="wd-draft-box">
             <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} index={index} storesMentions onSend={() => {}} />
           </div>
@@ -298,7 +351,7 @@ export const Narrow: StoryObj = {
   name: 'Narrow — the pane at its smallest',
   render: () => (
     <Panel width={300}>
-      <Head open={2} />
+      <Head />
       <StatusFilter counts={{ open: 2, replied: 3, resolved: 11 }} only={null} onOnly={() => {}} />
       <Cards rows={[row(), row({ id: 'c2', status: 'replied', replies: [reply(1, 'm2', 'Agreed.')] as never })]} />
     </Panel>
@@ -321,7 +374,7 @@ export const Mentions: StoryObj = {
   },
   render: () => (
     <Panel width={460}>
-      <Head open={2} />
+      <Head />
       <div className="rqp-cp-list">
         {/* Posted, with the names the row STORED drawn apart from the words. The highlight is
             driven by `mentions`, never by the text: the third card proves it. */}
