@@ -7,7 +7,8 @@
 // document.
 //
 // Every setting of the old no-code copilot (inline thoughts, named citations, the dotted avatar,
-// reply actions, the selection reference, model picker, skills) is in ./copilotSettings.ts. They
+// reply actions, the selection reference) is in ./copilotSettings.ts; the model picker and skills
+// buttons are left off, as ChargePoint's one-row composer has neither. They
 // need SDK 0.9.0 (unify-apps/www#34336). The 0.8.0 provider took only its own 13 props and dropped
 // `composer`, `addOns`, `slots` and `onCaseCreated` without a word, so none of these settings
 // reached the copilot (LB-236).
@@ -30,7 +31,7 @@ import { useWordBridge } from '@/word/useWordBridge'
 import AskClauseCards from './clauseCard/AskClauseCards'
 import { WordGreeting } from './WordGreeting'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
-import { WORD_COPILOT_SETTINGS, wordComposerActions, wordCopilotAddOns } from './copilotSettings'
+import { WORD_COPILOT_SETTINGS, wordCopilotAddOns } from './copilotSettings'
 import wordSystemPrompt from './wordSystemPrompt.txt?raw'
 
 /** The old add-in's tag, so its history drawer lists the same conversations. */
@@ -107,7 +108,6 @@ export default function AskScreen() {
       showMessageActions
       {...WORD_COPILOT_SETTINGS}
       addOns={wordCopilotAddOns(selection)}
-      composer={{ ...WORD_COPILOT_SETTINGS.composer, actions: wordComposerActions(settings.modelSelectorEnabled, settings.models) }}
       slots={GREETING_SLOTS}
       // a new chat's id arrives here: the copilot's own `chatId` stays "new" after the first
       // message, so without this a reload or a tab switch lost the chat. Only saved, not put in

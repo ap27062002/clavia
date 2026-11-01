@@ -52,7 +52,11 @@ describe('wordCopilotAddOns', () => {
 })
 
 describe('WORD_COPILOT_SETTINGS', () => {
-  it('asks for the roomy composer', () => {
-    expect(WORD_COPILOT_SETTINGS.composer?.mode).toBe('comfortable')
+  // ChargePoint's composer is one row when empty: "+", the placeholder and send. 'comfortable'
+  // or any extra button (Skills, Model Switcher) makes the SDK draw the two-row box instead.
+  it('asks for the one-row composer, with no extra buttons and no autofocus', () => {
+    expect(WORD_COPILOT_SETTINGS.composer?.mode).toBe('compact')
+    expect(WORD_COPILOT_SETTINGS.composer?.actions).toEqual([])
+    expect(WORD_COPILOT_SETTINGS.composer?.autoFocus).toBe(false)
   })
 })
