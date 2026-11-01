@@ -183,7 +183,8 @@ export function useCreateRequest() {
 
   const createRequest = useCallback(
     async (input: {
-      title: string
+      /** left out only when submitting a draft (`requestId`), which already has one */
+      title?: string
       /** a LABEL: NDA | Contract review | Drafting | Advice | Termination | Privacy | Signature */
       type?: string
       detail?: string

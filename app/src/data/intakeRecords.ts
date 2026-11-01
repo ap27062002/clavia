@@ -62,6 +62,51 @@ export interface LegalFileRef {
   url?: string
 }
 
+/**
+ * `legal_request.view`: the whole request card, worked out by `Legal Intake | Show Request`
+ * each time the agent saves the draft (update_draft) and again on Submit. The status line,
+ * title, summary, the rows each request type shows, what legal still needs, and the button.
+ * The card beside a Submit with AI chat draws it as given and words nothing of its own.
+ * Only `schemaVersion: 1` is read; a later shape is left undrawn rather than guessed at.
+ */
+export interface IntakeCardView {
+  schemaVersion: 1
+  requestId: string
+  state: 'draft' | 'submitted' | string
+  status?: { kind?: string; text?: string }
+  title?: string
+  summary?: string
+  sections?: Array<{
+    id: string
+    title?: string
+    rows?: Array<{
+      key: string
+      label?: string
+      value?: unknown
+      text?: string
+      empty?: boolean
+      /** where a filled value came from: `register`, `web` or `crm`, with its words */
+      source?: { kind?: string; label?: string }
+    }>
+  }>
+  /** the one thing that holds the submit back (their document), with its words; null when nothing does */
+  need?: { kind?: string; title?: string; text?: string } | null
+  /** the details the agent still asks about, as labels; the agent's list, not drawn on the card */
+  missing?: string[]
+  ready?: boolean
+  submit?: {
+    label?: string
+    enabled?: boolean
+    /** the platform automation Submit calls (LEGAL_INTAKE_CREATE_REQUEST) with `params` */
+    platformAutomation?: string
+    params?: Record<string, unknown>
+    /** after Submit: the request to open */
+    open?: { requestId?: string; number?: string }
+  }
+  /** before the request has a type (`state: 'empty'`): the empty card's words */
+  empty?: { title?: string; text?: string } | null
+}
+
 export interface LegalRequestRow {
   id: string
   createdTime?: number
@@ -122,6 +167,10 @@ export interface LegalRequestRow {
   missing?: string[]
   /** the agent's own verdict on the draft: nothing left that blocks a submit */
   ready?: boolean
+  /** the request card, worked out whole by `Legal Intake | Show Request` (see IntakeCardView) */
+  view?: IntakeCardView
+  /** the card artifact (e_artifact_detail, type INTAKE) Show Request keeps for this request */
+  artifactId?: string
   submittedAt?: number
   lastActivityAt?: number
   removed?: boolean
@@ -309,6 +358,10 @@ export interface RequestRow {
    * disagree on a real row, and both are shown as stored rather than reconciled here.
    */
   ready?: boolean
+  /** the request card as Show Request stored it: draw it as given, never rework it */
+  view?: IntakeCardView
+  /** names the realtime topic `intake_changed_<artifactId>` Show Request sends on each change */
+  artifact_id?: string
   counterparty_info?: {
     name?: string
     legal_name?: string
@@ -1301,6 +1354,8 @@ export function adaptRequest(row: LegalRequestRow): RequestRow {
     gist: row.gist?.trim() || undefined,
     gist_at: row.gistAt,
     ready: row.ready,
+    view: row.view?.schemaVersion === 1 ? row.view : undefined,
+    artifact_id: row.artifactId,
     counterparty_info:
       cpName || cp
         ? {

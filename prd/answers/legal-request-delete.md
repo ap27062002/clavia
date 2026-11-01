@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Started from:** "Delete Request" on Intake list (the last item of screen.intake-list.row-more, the row kebab, separated from the rest and drawn as a danger item so it is not a click away from Open. **This has code now and is no longer a target**: ae288f3 built it on 2026-10-30, and it is offered only to a lawyer or a legal admin. It never deletes on its own — picking it opens the same confirming dialog the request page uses, and the dialog's action is what calls `Legal Intake | Delete Request`. What stands here is a permanent delete, not the `removed` flag: the PM answered on 2026-10-29 that the decision stands and the code was the one in the wrong, and nothing in the app sets that flag on a request any more); "Delete Request" on Request page (the last item of screen.request-page.more, the request menu, after a rule and drawn as a danger item. **This has code now and is no longer a target**: ae288f3 built it on 2026-10-30, for a lawyer or a legal admin only. The item itself deletes nothing — it opens the confirming dialog, whose title asks `Delete <request key> for good?` and whose words name the requester and say the thread and the replies that person can read go too, as legal-request.delete.t.menu-item requires; `Delete it for good` is what calls the automation and `Keep this request` closes it. The dialog's state is held on the page rather than in the menu, because the menu unmounts on select. The permanent delete the PM kept on 2026-10-29 is what runs here; the `removed` flag is set by nothing in the app).
 - **Where the code starts it:** `screen.intake-list.row-delete`, `screen.request-page.more-delete`.
 - **Its own rules:** 3 (3 decided).
-- **Linked things it reaches:** 8 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-comment.l.document → cascade; legal-request.l.main-document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 12 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-email.l.request → keep; legal-activity.l.request → cascade; legal-comment.l.request → cascade; legal-document.l.request → cascade; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → keep; legal-email.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -70,6 +70,8 @@ It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-o
   - Rule [legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract](../part-4-requests/legal-request/delete.md) · A deleted request's documents and comments go with it, and a contract opened from it blocks the delete (its words are above).
 - **legal-document.l.request** (legal-document → legal-request): **cascade**. Every document on the request is deleted with its versions.
   - Rule [legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract](../part-4-requests/legal-request/delete.md) · A deleted request's documents and comments go with it, and a contract opened from it blocks the delete (its words are above).
+- **legal-email.l.request** (legal-email → legal-request): **keep**. The request's emails are left untouched: each is a record of something that may already have reached the counterparty, so it stays readable after the request is gone.
+  - Rule [legal-email.r.an-email-survives-its-request](../part-4-requests/legal-email/00-about.md) (decided): **The system shall** leave an email's row untouched when the request it was sent from is deleted, because the email is evidence of something that may already have reached the counterparty, not a working part of the request that goes with it.
 
 ### Things that point at this legal-request, when it is deleted
 
@@ -83,8 +85,14 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
   - Rule [legal-document.r.a-request-delete-takes-every-document-and-version](../part-4-requests/legal-document/00-about.md) (decided): **When** a request is deleted, **the system shall** destroy every document on it and every version of each in the same run, along with the request's thread and its comments, so nothing is left behind naming a request that has gone.
   - **legal-comment.l.document** (legal-comment stores it at `documentId`): **cascade**. Home: [legal-comment.l.document](../part-4-requests/legal-comment/00-about.md).
     - Rule [legal-comment.r.a-delete-takes-the-comments-with-it](../part-4-requests/legal-comment/00-about.md) · Deleting a document or a request destroys its comments for good (its words are above).
+  - **legal-email.l.attachment-document** (legal-email stores it at `attachments[].docId`): **keep**. Home: [legal-email.l.attachment-document](../part-4-requests/legal-email/00-about.md).
+    - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) (decided): **The system shall** keep an email's row and its activity line unchanged when the document it was sent from, or any document it attached, is later deleted, because the email is the record of what already left the mailbox, not a live view of the document today.
+  - **legal-email.l.document** (legal-email stores it at `documentId`): **keep**. Home: [legal-email.l.document](../part-4-requests/legal-email/00-about.md).
+    - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (its words are above).
   - **legal-request.l.main-document** (legal-request stores it at `mainDocumentId`): **keep**. Home: [legal-request.l.main-document](../part-4-requests/legal-request/00-about.md).
     - Rule [legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo](../part-4-requests/legal-document/delete.md) (today): **When** Delete is pressed, **the system shall** set `removed` true, write one activity line reading "deleted {title}", and show a success toast carrying Undo for 10 seconds, rather than a confirmation dialog beforehand — the deliberate choice the developer's own comment states, in tension with the book's decided rule that a document's own delete is permanent.
+- **legal-email.l.request** (legal-email stores it at `requestId`): **keep**. Home: [legal-email.l.request](../part-4-requests/legal-email/00-about.md).
+  - Rule [legal-email.r.an-email-survives-its-request](../part-4-requests/legal-email/00-about.md) · Deleting a request keeps its emails as a record, rather than destroying them (its words are above).
 
 ## 4. People part way through
 
@@ -116,9 +124,11 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-email.r.an-email-survives-its-request](../part-4-requests/legal-email/00-about.md) · Deleting a request keeps its emails as a record, rather than destroying them (decided).
 - [legal-activity.r.a-request-delete-takes-the-whole-thread](../part-4-requests/legal-activity/00-about.md) · Deleting a request takes its whole thread with it (decided).
 - [legal-comment.r.a-delete-takes-the-comments-with-it](../part-4-requests/legal-comment/00-about.md) · Deleting a document or a request destroys its comments for good (decided).
 - [legal-document.r.a-request-delete-takes-every-document-and-version](../part-4-requests/legal-document/00-about.md) · A request's delete takes every document on it and every version of each (decided).
+- [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (decided).
 - [legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo](../part-4-requests/legal-document/delete.md) · Today's delete sets the removed flag; the delete's own toast offers Undo rather than asking first (today).
 
 ## 10. Open questions on the way
