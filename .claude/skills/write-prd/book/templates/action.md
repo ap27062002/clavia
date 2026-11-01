@@ -113,7 +113,9 @@ proof: none
      writes_fields names fields on more than one thing (this one, plus at least one other): what
      state a half-finished run leaves, and what version the record it already wrote now stands at.
      A read (verb: read) also answers scope: which caller scope it reads in, and which value when
-     the scope field holds many (check K26). When started_from names a screen control, also: changed-while-open
+     the scope field holds many (check K26). When the read starts from a control on a list that
+     loads in pieces or has a filter, the scope rule also says which search, filters and sort it
+     follows, and how much it reads: the page in hand, or the whole result up to N rows. When started_from names a screen control, also: changed-while-open
      if another action writes fields of this thing (what the open screen shows after that write,
      with and without unsaved edits), and input-while-busy if the outside case is not n/a (what
      the screen does with new input while the call still runs). Each names a rule, an example, a question, or "n/a: <reason>". Add
