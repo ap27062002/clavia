@@ -33,6 +33,14 @@ may_change_if: the deal team or the counterparty gains any seat on a request tha
 
 ## 3. Why
 
+**Superseded by shipped code, same day.** Version 8 of `Legal Intake | Change Comment` — saved
+after this decision was recorded — now refuses `resolve`, `reopen` and `status` to anyone who is
+not "legal" (a member whose role is admin or lawyer) or the thread's own author, the opposite of
+what this decision chose. Whether this decision still stands, or the shipped gate is the newer call
+to keep, is asked fresh as
+[q.legal-comment-resolve-reopen-gate-now-shipped](../part-4-requests/legal-comment/00-about.md).
+
+
 **Not the recommended option.** The recommended option would have narrowed resolve and reopen to
 the same author-or-assignee circle `edit` and `delete` already use. The PM's answer keeps today's
 wider behaviour instead: this is a closing of the question, not an open gap left for later —

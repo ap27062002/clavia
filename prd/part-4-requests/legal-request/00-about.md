@@ -480,7 +480,7 @@ questions: []
 examples: [legal-request.x.a-crafted-read-gets-nothing]
 proofs: []
 sources:
-  - pm:answers.md:165 "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation"
+  - pm:answers.md:174 "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation"
   - fe:data/bindings.ts:52 "{{object_type}}"
   - fe:data/bindings.ts:58 "overridable: ["
   - fe:data/intakeRecords.ts:1995 "property: 'properties.internal', filter: { operator: 'EQUAL' as const, value: false }"
@@ -892,5 +892,5 @@ default_if_no_answer: wait
 door: one-way
 who: whoever owns the tenant's roles — a platform decision, not the PM's, under pm:answers.md:111
 status: answered
-answer: option 1, the recommended one — pm:answers.md:165 "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation". Decided by dec.2026-11-01.reads-go-through-gated-automations
+answer: option 1, the recommended one — pm:answers.md:174 "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation". Decided by dec.2026-11-01.reads-go-through-gated-automations
 ```
