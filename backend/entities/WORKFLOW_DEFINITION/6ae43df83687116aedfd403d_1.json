@@ -1,0 +1,1639 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae43df83687116aedfd403d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae43df83687116aedfd403d",
+  "version": 1,
+  "cachedAt": "2026-10-31T09:44:05.528Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae43df83687116aedfd403d",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793342968080,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1793431059876,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6ae596136c50a7193c396558",
+      "deploymentNotes": "Delete gate is now any signed-in platform user: no OBJ_lb_member read and no lawyer/admin role check (roles later, dec.2026-10-31).",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "description": "Hard-deletes a request for good with its thread, its documents (and the versions held on each) and its comments, in one run. Refuses when a contract has been opened from the request, naming that contract, and refuses a caller who is not signed in. Any signed-in platform user may delete: no OBJ_lb_member record is read and no role is checked; roles come later (dec.2026-10-31). dec.2026-10-28.delete-is-a-hard-delete.",
+    "edges": [
+      {
+        "fromNodeId": "n_a5d4y",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1qe4f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1qe4f",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bhn1d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bhn1d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yhll3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yhll3",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_66ll9",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_yhll3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4crn0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_66ll9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4crn0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4crn0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dqc1e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dqc1e",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dsvrf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dsvrf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_auep7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_auep7",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eyv93",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_auep7",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mv7t6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eyv93",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mv7t6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mv7t6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6bpol",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6bpol",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_krx4z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_krx4z",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d9abm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_d9abm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3g32z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3g32z",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a15pp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_a15pp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qb97v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qb97v",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0h6ir",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_qb97v",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cig4d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0h6ir",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cig4d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cig4d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g16u1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g16u1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o1468",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o1468",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_thrgs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_thrgs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hdqea",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hdqea",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vzlri",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vzlri",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dqjf3",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vzlri",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ygh09",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dqjf3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ygh09",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ygh09",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_332di",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_332di",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u3ql8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u3ql8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uobrl",
+        "type": "next"
+      }
+    ],
+    "id": "6ae43df83687116aedfd403d",
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1793431059902,
+    "lcName": "legal intake | delete request",
+    "modifiedTime": 1793431059902,
+    "name": "Legal Intake | Delete Request",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_a5d4y",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "deleted": {
+                "description": "How many rows this run removed: activities (thread lines), documents, versions (held on those documents) and comments",
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "number": {
+                "description": "The request number that was deleted; its number is never handed out again",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "The legal_request record id to delete for good",
+                "title": "Request id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_1qe4f",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_a5d4y.outputs.id }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the request that is to be deleted",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_bhn1d",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "verdict": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "contractId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "user_email": {
+                "type": "string"
+              },
+              "user_id": {
+                "type": "string"
+              },
+              "user_name": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// Who may delete a request: any signed-in platform user (dec.2026-10-31). No member record is read and no role is checked; roles come later.\n// The caller sends an id, never an identity: RUN.userId and the session name and email are the only sources here.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\ndef uid = text(value('user_id'))\ndef email = text(value('user_email'))\ndef name = text(value('user_name'))\nMap req = asMap(value('request'))\nMap pr = asMap(req.properties)\nString reqId = text(req.id)\n\nList errors = []\n\n// The request must still be there to be deleted\nif (reqId == '') {\n  return [verdict: 'deny', errors: ['That request could not be read, so nothing was deleted. It may already have been deleted.'], role: '', actor: '', requestId: '', number: '', contractId: '']\n}\n\nboolean hasId = uid != '' && uid != '0' && uid != '-1'\nboolean signedIn = hasId || email != ''\nString who = name != '' ? name : (email != '' ? email : uid)\nString verdict = 'deny'\n\nif (!signedIn) {\n  errors << 'You are not signed in, so nothing was recorded.'\n  who = ''\n} else {\n  verdict = 'allow'\n}\n\nreturn [\n  verdict: verdict,\n  errors: errors,\n  role: '',\n  actor: who.toString(),\n  requestId: reqId.toString(),\n  number: text(pr.number).toString(),\n  contractId: text(pr.contractId).toString()\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "request": "{{ n_1qe4f.outputs }}",
+            "user_email": "{{ __USER__.outputs.contactDetails.email }}",
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "user_name": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only a lawyer or a legal admin may delete a request (q.obj-lb-request-delete-who-may)",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_yhll3",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_bhn1d.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "deny"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not a lawyer or a legal admin, or no such request?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_yhll3@ai3pw-1@y",
+        "id": "n_66ll9",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "errors": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_bhn1d.outputs.result.errors }}",
+              "items": "{{ n_bhn1d.outputs.result.errors[0] }}"
+            },
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "versions": 0,
+              "comments": 0
+            },
+            "requestId": "{{ n_a5d4y.outputs.id }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without deleting anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_4crn0",
+        "index": 6,
+        "inputs": {
+          "object_type": "OBJ_lb_contract",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_bhn1d.outputs.result.contractId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The contract the request itself points at, if it names one",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_dqc1e",
+        "index": 7,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "OR",
+            "filters": [
+              {
+                "property": "properties_legalRequestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              },
+              {
+                "property": "properties_request",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_contract",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 50,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Contracts that point back at this request, the more reliable test of the two",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_dsvrf",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "verdict": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "back_links": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "contract_id": {
+                "type": "string"
+              },
+              "contract_on_request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "number": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract:\n// a contract opened from the request refuses the delete, and the error names that contract.\n// Both directions of the link are checked, and either one refusing is enough:\n//   legal_request.contractId  -> OBJ_lb_contract row id\n//   OBJ_lb_contract.legalRequestId / .request -> the request id (the back-link)\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n\nList back = (value('back_links') ?: []) as List\nString contractId = text(value('contract_id'))\nMap onReq = asMap(value('contract_on_request'))\nMap onReqProps = asMap(onReq.properties)\nString number = text(value('number'))\nString said = number != '' ? number : 'This request'\n\n// name a contract the way a person would recognise it: its title, then its key, then its id\ndef name = { String key, String title ->\n  if (title != '' && key != '') return '“' + title + '” (' + key + ')'\n  if (title != '') return '“' + title + '”'\n  return key\n}\n\nList named = []\n\n// the back-link: contracts that point at this request\nfor (c in back) {\n  Map props = asMap(asMap(c).properties)\n  String key = text(props.contract_key) ?: text(asMap(c).id)\n  String title = text(props.title)\n  String n = name(key, title)\n  if (n != '' && !named.contains(n)) named << n\n}\n\n// the forward link: the contract id stored on the request itself\nif (contractId != '') {\n  String key = text(onReqProps.contract_key) ?: text(onReq.id) ?: contractId\n  String title = text(onReqProps.title)\n  String n = name(key, title)\n  if (n == '') n = contractId\n  if (!named.contains(n)) named << n\n}\n\nList errors = []\nif (!named.isEmpty()) {\n  String which = named.size() == 1 ? ('the contract ' + named[0]) : ('the contracts ' + named.join(', '))\n  errors << said + ' cannot be deleted: ' + which + ' was opened from it. Nothing was deleted. Deal with that contract first.'\n}\n\nreturn [verdict: errors.isEmpty() ? 'allow' : 'deny', errors: errors]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "back_links": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_dqc1e.outputs.objects }}",
+              "items": {
+                "id": "{{ n_dqc1e.outputs.objects[0].id }}",
+                "properties": "{{ n_dqc1e.outputs.objects[0].properties }}"
+              }
+            },
+            "contract_id": "{{ n_bhn1d.outputs.result.contractId }}",
+            "contract_on_request": "{{ n_4crn0.outputs }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A contract opened from the request refuses the delete, and is named in the error",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_auep7",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_dsvrf.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "deny"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A contract was opened from this request?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_auep7@ai3pw-1@y",
+        "id": "n_eyv93",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "errors": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_dsvrf.outputs.result.errors }}",
+              "items": "{{ n_dsvrf.outputs.result.errors[0] }}"
+            },
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "versions": 0,
+              "comments": 0
+            },
+            "requestId": "{{ n_a5d4y.outputs.id }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse and name the contract, without deleting anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_mv7t6",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1000,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The request's documents, read before the delete so their versions can be counted",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_6bpol",
+        "index": 12,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_activity"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "How many thread lines the request has, before the delete",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_krx4z",
+        "index": 13,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_comment"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "How many comments the request has, before the delete",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_d9abm",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "versions": {
+                "type": "integer"
+              },
+              "documents": {
+                "type": "integer"
+              },
+              "doc_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "has_docs": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// A legal_document keeps its versions as the `versions` array ON the document row: there is no\n// separate versions object in the legal_* family. So deleting the document row takes its versions\n// with it, and the only thing to do here is count them before they go, for the caller's report.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\n\nList docs = (value('docs') ?: []) as List\nint versions = 0\nList ids = []\nfor (d in docs) {\n  Map row = asMap(d)\n  String id = text(row.id)\n  if (id != '' && !ids.contains(id)) ids << id\n  versions += asList(asMap(row.properties).versions).size()\n}\n\nreturn [\n  versions: versions,\n  documents: docs.size(),\n  doc_ids: ids,\n  has_docs: ids.isEmpty() ? 'false' : 'true'\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_mv7t6.outputs.objects }}",
+              "items": {
+                "id": "{{ n_mv7t6.outputs.objects[0].id }}",
+                "properties": "{{ n_mv7t6.outputs.objects[0].properties }}"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the versions held on those documents, and list the document ids",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_3g32z",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Delete every thread line of the request (legal-request.delete.r.takes-the-thread)",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_a15pp",
+        "index": 16,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_comment",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Delete every comment on the request",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_qb97v",
+        "index": 17,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_d9abm.outputs.result.has_docs }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The request has documents?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_qb97v@ai3pw-1@y",
+        "id": "n_0h6ir",
+        "index": 18,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_documentId",
+                "filter": {
+                  "operator": "EXISTS"
+                }
+              },
+              {
+                "property": "properties_documentId",
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": "=\"\""
+                }
+              },
+              {
+                "property": "properties_documentId",
+                "filter": {
+                  "operator": "IN",
+                  "value": "{{ n_d9abm.outputs.result.doc_ids }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_comment",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Sweep comments left hanging off those documents",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_cig4d",
+        "index": 19,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Delete every document of the request, each taking the versions held on it",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_g16u1",
+        "index": 20,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_activity"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Thread lines still left after the delete",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_o1468",
+        "index": 21,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_comment"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Comments still left after the delete",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_thrgs",
+        "index": 22,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_a5d4y.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_document"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Documents still left after the delete",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_hdqea",
+        "index": 23,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "verdict": {
+                "type": "string"
+              },
+              "activities": {
+                "type": "integer"
+              },
+              "documents": {
+                "type": "integer"
+              },
+              "versions": {
+                "type": "integer"
+              },
+              "comments": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "activities_after": {},
+              "activities_before": {},
+              "comments_after": {},
+              "comments_before": {},
+              "documents_after": {},
+              "documents_before": {},
+              "number": {
+                "type": "string"
+              },
+              "swept_comments": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "versions_before": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// The children are deleted before the parent, so nothing is ever left pointing at a request that\n// has gone. Each delete node continues on error, and the truth about what went comes from counting\n// again afterwards rather than from the delete's own answer. Anything left means a part-done delete:\n// the request row is kept, and the caller is told what was already removed.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef num = { Object v ->\n  if (v == null) return 0\n  if (v instanceof Number) return ((Number) v).intValue()\n  if (v instanceof Map) {\n    def inner = ((Map) v).containsKey('count') ? ((Map) v).count : null\n    if (inner instanceof Number) return ((Number) inner).intValue()\n    if (inner != null && text(inner) ==~ /\\d+/) return text(inner) as int\n    return 0\n  }\n  String s = text(v)\n  return (s ==~ /\\d+/) ? (s as int) : 0\n}\n\nint actBefore = num(value('activities_before'))\nint actAfter = num(value('activities_after'))\nint cmtBefore = num(value('comments_before'))\nint cmtAfter = num(value('comments_after'))\nint docBefore = num(value('documents_before'))\nint docAfter = num(value('documents_after'))\nint verBefore = num(value('versions_before'))\nint sweptComments = num(asMap(value('swept_comments')).count)\nString number = text(value('number'))\nString said = number != '' ? number : 'that request'\n\n// what actually went, measured by counting again\nint actGone = Math.max(0, actBefore - actAfter)\nint cmtGone = Math.max(0, cmtBefore - cmtAfter) + Math.max(0, sweptComments)\nint docGone = Math.max(0, docBefore - docAfter)\n// a document's versions live on the document row, so a document that went took its versions with it\nint verGone = docAfter == 0 ? verBefore : 0\n\nList errors = []\nList left = []\nif (actAfter > 0) left << (actAfter + ' thread line' + (actAfter == 1 ? '' : 's'))\nif (docAfter > 0) left << (docAfter + ' document' + (docAfter == 1 ? '' : 's'))\nif (cmtAfter > 0) left << (cmtAfter + ' comment' + (cmtAfter == 1 ? '' : 's'))\n\nif (!left.isEmpty()) {\n  // a part-done hard delete: there is no transaction to roll back, so say exactly where it stopped\n  errors << 'The delete of ' + said + ' did not finish: ' + left.join(', ') + ' could not be deleted, so the request itself was kept to avoid leaving rows pointing at a request that has gone. Already removed for good, and not recoverable: ' + actGone + ' thread lines, ' + docGone + ' documents, ' + verGone + ' versions, ' + cmtGone + ' comments. Run the delete again to finish it.'\n}\n\nreturn [\n  verdict: errors.isEmpty() ? 'allow' : 'deny',\n  errors: errors,\n  activities: actGone,\n  documents: docGone,\n  versions: verGone,\n  comments: cmtGone\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "activities_after": "{{ n_g16u1.outputs.count }}",
+            "activities_before": "{{ n_6bpol.outputs.count }}",
+            "comments_after": "{{ n_o1468.outputs.count }}",
+            "comments_before": "{{ n_krx4z.outputs.count }}",
+            "documents_after": "{{ n_thrgs.outputs.count }}",
+            "documents_before": "{{ n_d9abm.outputs.result.documents }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}",
+            "swept_comments": "{{ n_0h6ir.outputs }}",
+            "versions_before": "{{ n_d9abm.outputs.result.versions }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Did every child row go? The parent is only deleted once they have",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_vzlri",
+        "index": 24,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_hdqea.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "deny"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Every child row gone?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vzlri@ai3pw-1@y",
+        "id": "n_dqjf3",
+        "index": 25,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "errors": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_hdqea.outputs.result.errors }}",
+              "items": "{{ n_hdqea.outputs.result.errors[0] }}"
+            },
+            "deleted": {
+              "activities": "{{ n_hdqea.outputs.result.activities }}",
+              "documents": "{{ n_hdqea.outputs.result.documents }}",
+              "versions": "{{ n_hdqea.outputs.result.versions }}",
+              "comments": "{{ n_hdqea.outputs.result.comments }}"
+            },
+            "requestId": "{{ n_a5d4y.outputs.id }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the part-done delete, keeping the request row",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_ygh09",
+        "index": 26,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "entityId": "{{ n_a5d4y.outputs.id }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Delete the request itself, last of all",
+        "title": "Delete record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ai3pw-1",
+        "id": "n_332di",
+        "index": 27,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_a5d4y.outputs.id }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the request again, to prove it has gone",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_u3ql8",
+        "index": 28,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "activities": {},
+              "comments": {},
+              "documents": {},
+              "number": {
+                "type": "string"
+              },
+              "request_after": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "versions": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// The read-back is what decides: the request row is gone only when reading it again finds nothing.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef num = { Object v -> if (v instanceof Number) return ((Number) v).intValue(); String s = text(v); return (s ==~ /\\d+/) ? (s as int) : 0 }\n\nMap after = asMap(value('request_after'))\nString stillThere = text(after.id)\nString number = text(value('number'))\nString said = number != '' ? number : 'that request'\nint act = num(value('activities'))\nint doc = num(value('documents'))\nint ver = num(value('versions'))\nint cmt = num(value('comments'))\n\nList errors = []\nif (stillThere != '') {\n  // the children are already gone for good and there is no transaction to put them back\n  errors << 'The thread, documents and comments of ' + said + ' were deleted for good (' + act + ' thread lines, ' + doc + ' documents, ' + ver + ' versions, ' + cmt + ' comments), but the request row itself could not be deleted and is still there. That cannot be undone: delete the request row by hand, or run this again.'\n}\n\nreturn [ok: errors.isEmpty(), errors: errors]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "activities": "{{ n_hdqea.outputs.result.activities }}",
+            "comments": "{{ n_hdqea.outputs.result.comments }}",
+            "documents": "{{ n_hdqea.outputs.result.documents }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}",
+            "request_after": "{{ n_332di.outputs }}",
+            "versions": "{{ n_hdqea.outputs.result.versions }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Say what went, or that the request row itself would not go",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ai3pw-1",
+        "id": "n_uobrl",
+        "index": 29,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_u3ql8.outputs.result.ok }}",
+            "errors": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_u3ql8.outputs.result.errors }}",
+              "items": "{{ n_u3ql8.outputs.result.errors[0] }}"
+            },
+            "deleted": {
+              "activities": "{{ n_hdqea.outputs.result.activities }}",
+              "documents": "{{ n_hdqea.outputs.result.documents }}",
+              "versions": "{{ n_hdqea.outputs.result.versions }}",
+              "comments": "{{ n_hdqea.outputs.result.comments }}"
+            },
+            "requestId": "{{ n_a5d4y.outputs.id }}",
+            "number": "{{ n_bhn1d.outputs.result.number }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Answer with what was deleted",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 87133,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

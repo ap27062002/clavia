@@ -1,0 +1,611 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae661adbd879d1920bebfd9",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae661adbd879d1920bebfd9",
+  "version": 3,
+  "cachedAt": "2026-10-31T22:10:42.557Z",
+  "source": "cache-refresh",
+  "ref": {
+    "kind": "automation",
+    "id": "6ae661adbd879d1920bebfd9"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793483181809,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1793484560703,
+      "deployedBy": 109625,
+      "deployedDefinitionId": "6ae66710659a54485dfd4cb8",
+      "deploymentNotes": "Add optional clauseTitles filter (case-insensitive exact, then contains; notMatched list). Without it, return an index plus as many full clauses as fit under 15,000 characters, with truncated, omittedTitles and note. Every path stays under 15,000 characters.",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 3
+    },
+    "description": "Tool for the Ask Clavia AI agent. Reads one playbook from chargepoint_legal_playbook_final by exact name and returns a compact form (baseline, ordered fallbacks, red lines per clause, word for word), kept under 15,000 characters: optional clauseTitles picks clauses, otherwise an index plus as many clauses as fit with the rest listed in omittedTitles. With no name or no exact match, returns found false and every playbook name. Read only.",
+    "edges": [
+      {
+        "fromNodeId": "n_h5iij",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_66v57",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_66v57",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0xcrv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0xcrv",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z7qbn",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_0xcrv",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_67gky",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z7qbn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4hjyt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4hjyt",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qwx7a",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qwx7a",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_67gky",
+        "type": "next"
+      }
+    ],
+    "id": "6ae661adbd879d1920bebfd9",
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1793484560704,
+    "lcName": "ask clavia | get playbook by name",
+    "modifiedTime": 1793484560704,
+    "name": "Ask Clavia | Get playbook by name",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1lizr-1",
+        "id": "n_h5iij",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "found": {
+                "type": "boolean"
+              },
+              "playbookName": {
+                "type": "string"
+              },
+              "playbookDescription": {
+                "type": "string"
+              },
+              "clauses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "section": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "baseline": {
+                      "type": "string"
+                    },
+                    "fallbacks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "redLines": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "index": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "section": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "omittedTitles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notMatched": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "type": "string"
+              },
+              "available": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "playbookName": {
+                "type": "string",
+                "description": "Exact playbook name. Leave blank to list the available playbooks."
+              },
+              "clauseTitles": {
+                "type": "array",
+                "description": "Optional clause titles to return. Case-insensitive: exact title first, else titles containing the text. Leave out to get the index and as many clauses as fit.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1lizr-1",
+        "id": "n_66v57",
+        "index": 2,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "chargepoint_legal_playbook_final",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_playbookName",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 50,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.playbookName"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "List every playbook name",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1lizr-1",
+        "id": "n_0xcrv",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_h5iij.outputs.playbookName }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_h5iij.outputs.playbookName }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Was a playbook name given?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0xcrv@1lizr-1@y",
+        "id": "n_z7qbn",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbookName",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_h5iij.outputs.playbookName }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "chargepoint_legal_playbook_final",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Fetch the playbook with this exact name",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0xcrv@1lizr-1@y",
+        "id": "n_4hjyt",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "found": {
+                "type": "boolean",
+                "title": "Found"
+              },
+              "playbookName": {
+                "type": "string",
+                "title": "Playbook name"
+              },
+              "playbookDescription": {
+                "type": "string",
+                "title": "Playbook description"
+              },
+              "clauses": {
+                "type": "array",
+                "title": "Clauses",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "available": {
+                "type": "array",
+                "title": "Available",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "index": {
+                "type": "array",
+                "title": "Index",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "truncated": {
+                "type": "boolean",
+                "title": "Truncated"
+              },
+              "omittedTitles": {
+                "type": "array",
+                "title": "Omitted titles",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notMatched": {
+                "type": "array",
+                "title": "Not matched",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "note": {
+                "type": "string",
+                "title": "Note"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "playbookName": {
+                "type": "string",
+                "title": "Playbook name"
+              },
+              "rows": {
+                "type": "array",
+                "title": "Rows",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "nameRows": {
+                "type": "array",
+                "title": "Name rows",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "clauseTitles": {
+                "type": "array",
+                "title": "Clause titles",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": "const LIMIT = 14800;\nconst NOTE = 'Call again with clauseTitles to get the omitted clauses.';\nconst want = typeof playbookName === 'string' ? playbookName : '';\nconst list = (typeof rows !== 'undefined' && Array.isArray(rows)) ? rows : [];\nconst nl = (typeof nameRows !== 'undefined' && Array.isArray(nameRows)) ? nameRows : [];\nconst available = nl.map(r => (r && r.properties && r.properties.playbookName) || '').filter(n => n !== '');\nconst strs = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : (typeof v === 'string' && v !== '' ? [v] : []);\nconst titlesIn = (typeof clauseTitles !== 'undefined' && Array.isArray(clauseTitles)) ? clauseTitles : [];\nconst asked = [];\ntitlesIn.forEach(x => { if (typeof x === 'string') { const v = x.trim(); if (v !== '' && asked.indexOf(v) < 0) asked.push(v); } });\nconst row = list.length > 0 ? list[0] : null;\nconst p = row && row.properties ? row.properties : null;\nif (!p || p.playbookName !== want) {\n  result = { found: false, playbookName: '', playbookDescription: '', clauses: [], index: [], truncated: false, omittedTitles: [], notMatched: [], note: '', available: available };\n} else {\n  const all = [];\n  (Array.isArray(p.sections) ? p.sections : []).forEach(s => {\n    (Array.isArray(s && s.clauses) ? s.clauses : []).forEach(c => {\n      all.push({ section: String((s && s.title) || ''), title: String((c && c.title) || ''), baseline: (c && typeof c.startingPosition === 'string') ? c.startingPosition : '', fallbacks: strs(c && c.fallbacks), redLines: strs(c && c.notAcceptable) });\n    });\n  });\n  const index = all.map(c => ({ section: c.section, title: c.title }));\n  let selected = all;\n  const notMatched = [];\n  if (asked.length > 0) {\n    const pick = {};\n    asked.forEach(a => {\n      const al = a.toLowerCase();\n      let hits = [];\n      all.forEach((c, i) => { if (c.title.toLowerCase() === al) hits.push(i); });\n      if (hits.length === 0) all.forEach((c, i) => { if (c.title.toLowerCase().indexOf(al) >= 0) hits.push(i); });\n      if (hits.length === 0) notMatched.push(a);\n      hits.forEach(i => { pick[i] = true; });\n    });\n    selected = all.filter((c, i) => pick[i] === true);\n  }\n  const showIndex = asked.length === 0 || notMatched.length > 0;\n  const build = k => {\n    const omitted = selected.slice(k).map(c => c.title);\n    return { found: true, playbookName: String(p.playbookName), playbookDescription: typeof p.playbookDescription === 'string' ? p.playbookDescription : '', clauses: selected.slice(0, k), index: showIndex ? index : [], truncated: omitted.length > 0, omittedTitles: omitted, notMatched: notMatched, note: omitted.length > 0 ? NOTE : '', available: available };\n  };\n  let k = selected.length;\n  let out = build(k);\n  while (k > 0 && JSON.stringify(out).length >= LIMIT) { k = k - 1; out = build(k); }\n  result = out;\n}",
+          "isAsync": false,
+          "parameters": {
+            "playbookName": "{{ n_h5iij.outputs.playbookName }}",
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_z7qbn.outputs.objects }}",
+              "items": "{{ n_z7qbn.outputs.objects[0] }}"
+            },
+            "nameRows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_66v57.outputs.objects }}",
+              "items": "{{ n_66v57.outputs.objects[0] }}"
+            },
+            "clauseTitles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_h5iij.outputs.clauseTitles }}",
+              "items": "{{ n_h5iij.outputs.clauseTitles[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Build the compact playbook",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0xcrv@1lizr-1@y",
+        "id": "n_qwx7a",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "found": "{{ n_4hjyt.outputs.result.found }}",
+            "playbookName": "{{ n_4hjyt.outputs.result.playbookName }}",
+            "playbookDescription": "{{ n_4hjyt.outputs.result.playbookDescription }}",
+            "clauses": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_4hjyt.outputs.result.clauses }}",
+              "items": {
+                "section": "{{ n_4hjyt.outputs.result.clauses[0].section }}",
+                "title": "{{ n_4hjyt.outputs.result.clauses[0].title }}",
+                "baseline": "{{ n_4hjyt.outputs.result.clauses[0].baseline }}",
+                "fallbacks": {
+                  "ua:type": "mappedArray",
+                  "source": "{{ n_4hjyt.outputs.result.clauses[0].fallbacks }}",
+                  "items": "{{ n_4hjyt.outputs.result.clauses[0].fallbacks[0] }}"
+                },
+                "redLines": {
+                  "ua:type": "mappedArray",
+                  "source": "{{ n_4hjyt.outputs.result.clauses[0].redLines }}",
+                  "items": "{{ n_4hjyt.outputs.result.clauses[0].redLines[0] }}"
+                }
+              }
+            },
+            "index": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_4hjyt.outputs.result.index }}",
+              "items": {
+                "section": "{{ n_4hjyt.outputs.result.index[0].section }}",
+                "title": "{{ n_4hjyt.outputs.result.index[0].title }}"
+              }
+            },
+            "truncated": "{{ n_4hjyt.outputs.result.truncated }}",
+            "omittedTitles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_4hjyt.outputs.result.omittedTitles }}",
+              "items": "{{ n_4hjyt.outputs.result.omittedTitles[0] }}"
+            },
+            "notMatched": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_4hjyt.outputs.result.notMatched }}",
+              "items": "{{ n_4hjyt.outputs.result.notMatched[0] }}"
+            },
+            "note": "{{ n_4hjyt.outputs.result.note }}",
+            "available": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_4hjyt.outputs.result.available }}",
+              "items": "{{ n_4hjyt.outputs.result.available[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the compact playbook",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1lizr-1",
+        "id": "n_67gky",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "found": false,
+            "playbookName": "=\"\"",
+            "playbookDescription": "=\"\"",
+            "clauses": [],
+            "index": [],
+            "truncated": false,
+            "omittedTitles": [],
+            "notMatched": [],
+            "note": "=\"\"",
+            "available": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_66v57.outputs.objects }}",
+              "items": "{{ n_66v57.outputs.objects[0].properties.playbookName }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the list of playbook names",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 109625,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 3,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

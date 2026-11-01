@@ -187,20 +187,20 @@
       "id": "e_6ad809ea14919005cd488483",
       "lastModifiedBy": 109625,
       "lastPlatformUpdateBy": 109625,
-      "lastPlatformUpdateOn": 1793193870154,
-      "modifiedTime": 1793193870154,
+      "lastPlatformUpdateOn": 1793345068570,
+      "modifiedTime": 1793345068570,
       "ownerUserId": 60340,
       "properties": {
         "name": "Legal Brain",
         "description": "A new Code Builder app in the \"Legal Brain\" solution that reproduces, in idiomatic React, the Playbooks, Templates, Requests, Review and Settings areas of the Clavia legal product (currently a plain HTML/CSS/JS app at /Users/saumyapandey/Downloads/clavia). A legal team member opens the app, works a playbook, template, request or contract review exactly as they do in Clavia today, and the shared shell (rail nav, design tokens, branding) matches Clavia's look.",
         "planId": "e_6ae0deb2e5de100499f05d11",
-        "memory": "# Memory\n## Decisions\n- 2026-10-28 — session — Clavia automations are named 'LB | <area>.<action>' (LB | playbook.publish, LB | intake.route_request ...), matching the LB * object names and the build scope's keys, so app data sources map one-to-one to the scope doc.\n- 2026-10-28 — session — Phase 3 activity seq rule: seq = highest seq on OBJ_lb_request_activity for (contract = key OR request = contract.request) + 1, key <contract_key>-act-<seq>, retry once on duplicate; Phase 3 rows set contract only. Phase 2 writers should count the same way.\n- 2026-10-28 — session — Intake merge direction (28 Oct 2026, Vinay): the OBJ_lb_* objects stay canonical and the 20 changeset-migrated legal_* automations are edited IN PLACE to read and write OBJ_lb_* instead of legal_*. Editing in place keeps their workflow ids, so legal_intake_agent's 12 tool bindings, 2 turn hooks and 2 skills need no rebinding. legal_* objects retire once their automations are repointed.\n- 2026-10-28 — session — LB-73: OBJ_lb_contract.requester is optional (Sujal) and contracts link to intake via OBJ_lb_contract.legalRequestId + legal_request.contractId; OBJ_lb_contract.request is no longer written. Review/contract activity goes to legal_activity (no seq).\n## Corrections\n- 2026-10-28 — session — In automation DSL, guard a pill that may be absent with and(exists(x), ne(x, '')) - ne(x, '') alone passes when the pill resolves to nothing (the filter ships with no property key), letting a keyless event reach a storage write and fail the run. Found in LB | playbook.on_clause_change v0.\n- 2026-10-28 — session — In Atlas (team Legal Brain, LB-*), never move a ticket to Done. Finished work goes to 'In QA' (status id e_6ae09dc25415356ac6e46ebd); a human decides Done after QA. Vinay corrected this on 28 Oct 2026 after the LB-13..LB-18 tickets were marked Done.\n- 2026-10-28 — session — SUPERSEDES the earlier 'edit the migrated legal_* automations in place' decision. Correct direction (Vinay, 28 Oct 2026): the LB solution's own objects and automations are the base. We absorb the changeset automations' FUNCTIONALITY into our LB automations, add their extra OBJECT FIELDS to our objects, and build anything with no counterpart as NEW LB objects/automations following this solution's own patterns. The legal_* set then retires and the AI agent team repoints legal_intake_agent's 12 tools and 2 turn hooks at our automations. Hard constraint: the new LB automations must expose the SAME external contract as the ones they replace (their camelCase parameter and output names), because the agent's instructions and its two skills name those tools and keys by hand - our snake_case conventions govern storage and code internals only.\n## Errors\n- 2026-10-28 — session — A record-trigger automation on an LB object needs logging.supportsWebhook = true on that object; the trigger's object picker filters on it and the save is refused with 'Webhooks are not enabled for object' only after the code reaches the backend. describe_storage_object does not report the flag. It was enabled on OBJ_lb_playbook_clause on 28 Oct 2026.\n- 2026-10-28 — session — On orbit.uat, list_workflow_runs (runType workflow) and inspect_workflow_run cannot see DEPLOYED automation runs - they answer [] or 'no run exists' for an id trigger_workflow_run just returned. Deployed behaviour has to be verified by reading the rows it wrote.\n- 2026-10-28 — session — orbit UAT has no editable-docs API: every /api/doc path answers a generic 404, so Legal Document | Doc API (and Add, Save Version, Compare, Export) fail there; EB_DOC_API_BASE_URL is unset. Needs a platform admin (LB-76, Dev Blocked).\n## Notes\n- 2026-10-28 — session — LB-38 demo rows (265, keys in the backend session's fde-agent-lb-demo-seed/demo-keys.json) must be deleted before real use; REQ-146 review pinned to dpa v3 (Sujal confirmed).\n"
+        "memory": "# Memory\n## Decisions\n- 2026-10-28 — session — Clavia automations are named 'LB | <area>.<action>' (LB | playbook.publish, LB | intake.route_request ...), matching the LB * object names and the build scope's keys, so app data sources map one-to-one to the scope doc.\n- 2026-10-28 — session — Phase 3 activity seq rule: seq = highest seq on OBJ_lb_request_activity for (contract = key OR request = contract.request) + 1, key <contract_key>-act-<seq>, retry once on duplicate; Phase 3 rows set contract only. Phase 2 writers should count the same way.\n- 2026-10-28 — session — Intake merge direction (28 Oct 2026, Vinay): the OBJ_lb_* objects stay canonical and the 20 changeset-migrated legal_* automations are edited IN PLACE to read and write OBJ_lb_* instead of legal_*. Editing in place keeps their workflow ids, so legal_intake_agent's 12 tool bindings, 2 turn hooks and 2 skills need no rebinding. legal_* objects retire once their automations are repointed.\n- 2026-10-28 — session — LB-73: OBJ_lb_contract.requester is optional (Sujal) and contracts link to intake via OBJ_lb_contract.legalRequestId + legal_request.contractId; OBJ_lb_contract.request is no longer written. Review/contract activity goes to legal_activity (no seq).\n- 2026-10-29 — session — 2026-10-29 — Sujal: Legal Document | Add v1 (deployed) writes the document, version and activity rows even when the Doc API fails; artifactId stays empty then. Needed because orbit UAT has no /api/doc (LB-76). Editing it through the DSL dropped every condition's canvas title.\n## Corrections\n- 2026-10-28 — session — In automation DSL, guard a pill that may be absent with and(exists(x), ne(x, '')) - ne(x, '') alone passes when the pill resolves to nothing (the filter ships with no property key), letting a keyless event reach a storage write and fail the run. Found in LB | playbook.on_clause_change v0.\n- 2026-10-28 — session — In Atlas (team Legal Brain, LB-*), never move a ticket to Done. Finished work goes to 'In QA' (status id e_6ae09dc25415356ac6e46ebd); a human decides Done after QA. Vinay corrected this on 28 Oct 2026 after the LB-13..LB-18 tickets were marked Done.\n- 2026-10-28 — session — SUPERSEDES the earlier 'edit the migrated legal_* automations in place' decision. Correct direction (Vinay, 28 Oct 2026): the LB solution's own objects and automations are the base. We absorb the changeset automations' FUNCTIONALITY into our LB automations, add their extra OBJECT FIELDS to our objects, and build anything with no counterpart as NEW LB objects/automations following this solution's own patterns. The legal_* set then retires and the AI agent team repoints legal_intake_agent's 12 tools and 2 turn hooks at our automations. Hard constraint: the new LB automations must expose the SAME external contract as the ones they replace (their camelCase parameter and output names), because the agent's instructions and its two skills name those tools and keys by hand - our snake_case conventions govern storage and code internals only.\n- 2026-10-28 — session — SUPERSEDES both earlier intake-merge direction notes (the 'edit legal_* in place' one and the 'absorb into OBJ_lb_*' one) - BOTH ARE WRONG. Settled direction per Atlas LB-68 (Sujal, 28 Oct 2026): the agent team's 6 legal_* objects and 20 automations are KEPT and become the intake and document side for both the Clavia Intake agent and our UI. Intake UI reads legal_request/legal_activity/legal_document/legal_intake_settings; OBJ_lb_routing_rule, OBJ_lb_member, OBJ_lb_counterparty, OBJ_lb_deal and all of playbooks/contracts/review stay on OBJ_lb_*. We own every object and every automation the UI calls; the agent team owns only Before Turn, After Turn and agent-only automations. Neither team edits the other's. Retire 5 LB intake automations (LB-74) and 5 LB intake objects (LB-75) - OBJ_lb_routing_rule is explicitly NOT retired.\n## Errors\n- 2026-10-28 — session — A record-trigger automation on an LB object needs logging.supportsWebhook = true on that object; the trigger's object picker filters on it and the save is refused with 'Webhooks are not enabled for object' only after the code reaches the backend. describe_storage_object does not report the flag. It was enabled on OBJ_lb_playbook_clause on 28 Oct 2026.\n- 2026-10-28 — session — On orbit.uat, list_workflow_runs (runType workflow) and inspect_workflow_run cannot see DEPLOYED automation runs - they answer [] or 'no run exists' for an id trigger_workflow_run just returned. Deployed behaviour has to be verified by reading the rows it wrote.\n- 2026-10-28 — session — orbit UAT has no editable-docs API: every /api/doc path answers a generic 404, so Legal Document | Doc API (and Add, Save Version, Compare, Export) fail there; EB_DOC_API_BASE_URL is unset. Needs a platform admin (LB-76, Dev Blocked).\n## Notes\n- 2026-10-28 — session — LB-38 demo rows (265, keys in the backend session's fde-agent-lb-demo-seed/demo-keys.json) must be deleted before real use; REQ-146 review pinned to dpa v3 (Sujal confirmed).\n- 2026-10-30 — session — 2026-10-30 — legal_document versions with no editable doc now carry the file's text in versions[].text (Legal Document | Add v2 + a one-off backfill of 16 versions on 10 rows). Not backfilled: Brightline_Hosting_Ltd Notice of Non-renewal (both Anydoc and Pandoc reject the 1.9 KB file) and PDFs (Sujal: Word files only). The converter only reads CLOUD_STORAGE files: a URL file must go through Create UnifyApps file from url first.\n"
       },
       "standard": false,
       "tags": [
         "Nebula"
       ],
-      "version": 14
+      "version": 17
     },
     "e_6ae0deb2e5de100499f05d11": {
       "createdTime": 1793121970331,
@@ -841,6 +841,147 @@
       "ownerUserId": 109625,
       "properties": {
         "asset_id": "6addd575fabd1f57db8843f2",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae37f4a95bd7673ceab5a03": {
+      "createdTime": 1793294154630,
+      "deleted": false,
+      "entityType": "nebula_session",
+      "id": "e_6ae37f4a95bd7673ceab5a03",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793294154630,
+      "modifiedTime": 1793294154630,
+      "ownerUserId": 109625,
+      "properties": {
+        "mode": "sonic",
+        "pluginVersion": "3.63.1",
+        "agentSessionId": "04f46335-6497-4fce-b93d-a07b80502330",
+        "resolutionStatus": "reported",
+        "solutionId": "e_6ad809ea14919005cd488483",
+        "type": "Self Bug Report",
+        "remarks": "Family: automation\nWhere: mcp-tool compile_and_save_workflow\nWhat happened: an open_workflow -> compile_and_save_workflow round trip on Legal Document | Add (6add049cf14ba609d4f92000) dropped every IF_ELSE title (all became 'Condition'), regenerated condition ids, renamed edited code/bulk nodes to their default titles, and added the tag 'AI Generated' unasked. An untouched 'records: <bare list pill>' that v0 saved was refused with INVALID_INPUT_TYPE, although the prompt says bare references are wrapped.\nExpected: untouched nodes keep ids, titles and inputs; no tag added; a way to set a node or condition title in the DSL.",
+        "transcriptStats": {
+          "userId": "109625",
+          "tenant": "orbit.uat.unifyapps.com",
+          "email": "sujal.aggarwal@unifyapps.com"
+        }
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae5e238417713780e16d95c": {
+      "createdTime": 1793450552616,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae5e238417713780e16d95c",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793450552616,
+      "modifiedTime": 1793450552616,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "ms_addin_contract_review",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae654807a5baa53a9bf7108": {
+      "createdTime": 1793479808899,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae654807a5baa53a9bf7108",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793479808899,
+      "modifiedTime": 1793479808899,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "chargepoint_legal_playbook_final",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ENTITY_TYPE"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae65483b4f0d14b27cb94e0": {
+      "createdTime": 1793479811370,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae65483b4f0d14b27cb94e0",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793479811370,
+      "modifiedTime": 1793479811370,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6acf2c7d57eccf7a5e14f16b",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae65483b4f0d14b27cb94e5": {
+      "createdTime": 1793479811542,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae65483b4f0d14b27cb94e5",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793479811542,
+      "modifiedTime": 1793479811542,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6ad0b3845b46b51bd731c983",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae65485b4f0d14b27cb94ec": {
+      "createdTime": 1793479813417,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae65485b4f0d14b27cb94ec",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793479813417,
+      "modifiedTime": 1793479813417,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "e_6ad3251c4557fe49f9837b64",
+        "state": "COMPLETED",
+        "solution_id": "e_6ad809ea14919005cd488483",
+        "asset_class": "ai_agent"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6ae661afb4f0d14b27cc5b55": {
+      "createdTime": 1793483183038,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6ae661afb4f0d14b27cc5b55",
+      "lastModifiedBy": 109625,
+      "lastPlatformUpdateBy": 109625,
+      "lastPlatformUpdateOn": 1793483183038,
+      "modifiedTime": 1793483183038,
+      "ownerUserId": 109625,
+      "properties": {
+        "asset_id": "6ae661adbd879d1920bebfd9",
         "state": "COMPLETED",
         "solution_id": "e_6ad809ea14919005cd488483",
         "asset_class": "WORKFLOW_DEFINITION"
