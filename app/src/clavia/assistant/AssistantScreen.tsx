@@ -24,6 +24,7 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
+import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
@@ -242,6 +243,7 @@ export default function AssistantScreen() {
   const reread = useRereadCaseLists()
   const replied = useAssistantBridge((s) => s.replied)
   const [started, setStarted] = useState(false)
+  const chatBox = useRef<HTMLDivElement>(null)
   const begin = useCallback(() => setStarted(true), [])
 
   // the request is beside the chat from the moment it opens, as the prototype's is
@@ -259,7 +261,8 @@ export default function AssistantScreen() {
         <Head />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
-        <div className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
+        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
+          <ClaviaAvatars root={chatBox} />
           <CopilotChat
             onGeneratingResponseChange={(generating) => {
               if (generating) return
