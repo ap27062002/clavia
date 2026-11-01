@@ -13,26 +13,31 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { AssigneeFilter, CommentCard, CommentsEmpty, Composer, PaneTabs, StatusFilter } from './CommentsPane'
-import type { CommentRow, CommentStatus, MemberIndex } from '@/data'
+import type { CommentRow, CommentStatus, People } from '@/data'
 
 const meta: Meta = { title: 'Intake/Comments pane' }
 export default meta
 
 /* ── the people, and the rows ──────────────────────────────────────────────── */
 
-const MEMBERS = [
-  { id: 'm1', member_key: 'MB-1', full_name: 'Grace Coleman', title: 'Senior counsel', platform_user_id: '101' },
-  { id: 'm2', member_key: 'MB-2', full_name: 'Matt Rivera', title: 'Commercial lead', platform_user_id: '102' },
-  { id: 'm3', member_key: 'MB-3', full_name: 'Priya Raman', title: 'Paralegal', platform_user_id: '103' },
+/** The app's users — platform users, as `usePeople()` reads them (`/api/lookup`). */
+const USERS = [
+  { id: '101', name: 'Grace Coleman', email: 'grace@example.com' },
+  { id: '102', name: 'Matt Rivera', email: 'matt@example.com' },
+  { id: '103', name: 'Priya Raman', email: 'priya@example.com' },
 ]
 
-/** A member index of the shape the pane reads: `byId` for authors, `members` for the picker. */
-const index: MemberIndex = {
-  members: MEMBERS,
-  byId: new Map(MEMBERS.map((m) => [m.id, m])),
-  current: MEMBERS[0],
+/** The people the pane reads: the session (Grace, 101) and everybody who uses the app. */
+const people: People = {
+  me: { userId: '101', name: 'Grace Coleman', email: 'grace@example.com', roleIds: [], loading: false, error: null },
+  users: USERS,
+  byId: new Map(USERS.map((u) => [u.id, u])),
   loading: false,
-} as unknown as MemberIndex
+  error: null,
+}
+
+/** The fixtures name people by their old member keys; a row stores the platform user id. */
+const UID: Record<string, string> = { m1: '101', m2: '102', m3: '103' }
 
 const HOUR = 36e5
 
@@ -51,11 +56,19 @@ const row = (over: Partial<CommentRow> = {}): CommentRow =>
     replies: [],
     at: Date.now() - 3 * HOUR,
     ...over,
+    ...((w) => ({
+      who_user_id: over.who_user_id ?? UID[w],
+      owner_user_id: over.owner_user_id ?? UID[w],
+      who_label: over.who_label ?? USERS.find((u) => u.id === UID[w])?.name,
+    }))(over.who ?? 'm1'),
   }) as CommentRow
 
 const reply = (n: number, who: string, text: string) => ({
   id: `r${n}`,
   who,
+  who_user_id: UID[who],
+  owner_user_id: UID[who],
+  who_label: USERS.find((u) => u.id === UID[who])?.name,
   text,
   at: Date.now() - (3 - n) * HOUR,
   edited: false,
@@ -97,7 +110,7 @@ function Cards({ rows }: { rows: CommentRow[] }) {
         <CommentCard
           key={c.id}
           comment={c}
-          index={index}
+          people={people}
           open={focus === c.id}
           elsewhere={false}
           replying={false}
@@ -219,7 +232,7 @@ export const WholePane: StoryObj = {
         <Panel width={464}>
           <Head />
           <StatusFilter counts={counts} only={only} onOnly={setOnly}>
-            <AssigneeFilter comments={shown} index={index} chosen={who} onChosen={setWho} />
+            <AssigneeFilter comments={shown} people={people} chosen={who} onChosen={setWho} />
           </StatusFilter>
           <Cards rows={shown} />
           <PaneTabs />
@@ -279,7 +292,7 @@ export const Replies: StoryObj = {
         <div className="rqp-cp-list">
           <CommentCard
             comment={c}
-            index={index}
+            people={people}
             open
             elsewhere={false}
             replying={false}
@@ -310,7 +323,7 @@ export const Resolved: StoryObj = {
         <div className="rqp-cp-list">
           <CommentCard
             comment={c}
-            index={index}
+            people={people}
             open={false}
             elsewhere={false}
             replying={false}
@@ -322,7 +335,7 @@ export const Resolved: StoryObj = {
           />
           <CommentCard
             comment={{ ...c, id: 'c2' }}
-            index={index}
+            people={people}
             open
             elsewhere={false}
             replying={false}
@@ -348,14 +361,14 @@ export const ComposerStates: StoryObj = {
         <div className="wd-card">
           <div className="wd-ctx">At rest</div>
           <div className="wd-draft-box">
-            <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} index={index} storesMentions onSend={() => {}} />
+            <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} people={people} storesMentions onSend={() => {}} />
           </div>
         </div>
         {/* focused, with a person held: the bar grows and Send comes alive */}
         <div className="wd-card">
           <div className="wd-ctx">Focused — click into it; Send lights when there are words</div>
           <div className="wd-draft-box">
-            <Composer placeholder="@mention or reply" label="Reply" sendLabel="Reply" busy={false} index={index} onSend={() => {}} autoFocus />
+            <Composer placeholder="@mention or reply" label="Reply" sendLabel="Reply" busy={false} people={people} onSend={() => {}} autoFocus />
           </div>
         </div>
         {/* the draft card the pane builds around it, on selected words */}
@@ -375,7 +388,7 @@ export const ComposerStates: StoryObj = {
             </button>
           </div>
           <div className="wd-draft-box">
-            <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} index={index} storesMentions onSend={() => {}} />
+            <Composer placeholder="@mention or comment" label="Comment" sendLabel="Comment" busy={false} people={people} storesMentions onSend={() => {}} />
           </div>
         </div>
       </div>
@@ -453,7 +466,7 @@ export const Mentions: StoryObj = {
               label="Comment"
               sendLabel="Comment"
               busy={false}
-              index={index}
+              people={people}
               storesMentions
               onSend={() => {}}
             />
@@ -462,7 +475,7 @@ export const Mentions: StoryObj = {
         <div className="wd-card">
           <div className="wd-ctx">A reply — the name goes into the words only</div>
           <div className="wd-draft-box">
-            <Composer placeholder="@mention or reply" label="Reply" sendLabel="Reply" busy={false} index={index} onSend={() => {}} />
+            <Composer placeholder="@mention or reply" label="Reply" sendLabel="Reply" busy={false} people={people} onSend={() => {}} />
           </div>
         </div>
       </div>
