@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "key": "ai_agent:legal_brain_word_agent",
+  "entityType": "ai_agent",
+  "id": "legal_brain_word_agent",
+  "version": 1,
+  "cachedAt": "2026-10-31T23:39:30.197Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "legal_brain_word_agent",
+    "type": "ai_agent",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "createdTime": 1793384504186,
+    "deleted": false,
+    "entityType": "ai_agent",
+    "id": "legal_brain_word_agent",
+    "lastModifiedBy": 60340,
+    "lastPlatformUpdateBy": 60340,
+    "lastPlatformUpdateOn": 1793442221571,
+    "modifiedTime": 1793442221571,
+    "ownerUserId": 60340,
+    "properties": {
+      "disableAgentCore": true,
+      "instructions": "",
+      "contextManagement": {
+        "removePastConversationKnowledgeChunks": false,
+        "compactionSettings": {
+          "tokensThresholdPercentage": 60,
+          "recencyThresholdPercentageFloat": 40,
+          "tokensThresholdPercentageFloat": 60,
+          "trim": false,
+          "recencyThresholdPercentage": 40,
+          "enabled": true
+        },
+        "waitForCompression": true,
+        "compressionEnabled": true,
+        "toonEnabled": false,
+        "compressionBatchTokenLimit": 200000,
+        "dynamic_context": false,
+        "batchCompressionEnabled": true
+      },
+      "copilotAttachmentGuardrails": false,
+      "disableDefaultTools": false,
+      "useSessionIdAuth": false,
+      "voiceSettings": {
+        "knowledgeRAG": true,
+        "renderVoiceModeTranscriptsAsMarkdown": false,
+        "dataRAG": true
+      },
+      "userConnectionRuntimeCheck": false,
+      "loggingSettings": {
+        "enableNodeLevelLogging": true,
+        "enableRunLogging": true,
+        "enableVariableLogging": true
+      },
+      "promptCachingSettings": {
+        "enablePromptCaching": true
+      },
+      "useAgentCore": false,
+      "textToSQLSettings": {
+        "nextCallNeeded": false,
+        "llmBasedUserQuery": false,
+        "describeChart": false,
+        "isOnlyTextToSQLAgent": false,
+        "numRowsToPassInSQLOutput": 50,
+        "SelectivelyDisplayZeroValues": false,
+        "allowMiscellaneousAggregation": false,
+        "connectionRelatedRBACenabled": false,
+        "multiPlatformParallelEnabled": false,
+        "chartToolInSQLOutput": true,
+        "fewShotExtraFilterNeeded": false,
+        "extraChartNeeded": false,
+        "summaryRequired": false,
+        "epoch_as_date": false,
+        "sourcesNeeded": false,
+        "clarificationQuestionNeeded": false,
+        "publishSQLOutputInFile": false,
+        "enableSqlMetadataOverride": false,
+        "llmDebug": false,
+        "allJoins": false,
+        "noChartRequired": true,
+        "noTableNeeded": true,
+        "sqlToolMode": "INLINE",
+        "PublishAssumptionsTakenForSQLgeneration": false,
+        "waterFallChartRequired": false,
+        "chartColorReqd": false,
+        "multiplePlatformEnabled": false,
+        "DirectlyPublishTableIfHasMoreData": false
+      },
+      "generateDocxSettings": {
+        "publishToCopilot": true
+      },
+      "responseGenerationSettings": {
+        "answerGenerationModel": "e_6a99485e23bc207a6a930872",
+        "disableCitationReferenceUrl": false,
+        "tone": "NEUTRAL",
+        "outputSchema": {},
+        "graphRAGSettings": {
+          "limitChunks": 16,
+          "limitPageRankNodes": 1000,
+          "limitSeedNodes": 20,
+          "enabled": false
+        },
+        "disableToolNameInThought": false,
+        "outputFormat": "STRING",
+        "chartGenerationSettings": {
+          "storeInCopilotBlocks": false,
+          "generateChartWithBlocks_NewVersion": false
+        },
+        "showImageCitations": false,
+        "readingBlockWithDetailedSources": true,
+        "excludeNonCustomMetadata": false,
+        "sendSuggestedQueries": true,
+        "linkPreviewDisabled": true,
+        "format": "NORMAL",
+        "disableSearchingReadingBlock": false,
+        "languageSettings": {
+          "language": "en",
+          "responseLanguagePreference": "LOCALE_FROM_CONVERSATION"
+        },
+        "answerGenerationModelSettings": {
+          "modelId": "e_6aafbe97430ba70e5a58634b"
+        },
+        "skipSourceRBAC": false,
+        "disableThought": false,
+        "sqlSettings": {
+          "allowedToPublishSQL": false
+        },
+        "responseCacheEnabled": false,
+        "disableInlineCitations": false,
+        "disableWaitForTask": false,
+        "toolTaskSummary": true,
+        "style": "CONVERSATIONAL",
+        "disableResponseFormatting": false
+      },
+      "disableAsyncFileIndexing": false,
+      "enableCostCalculation": true,
+      "goal": "Give the user a correct, well-grounded answer that addresses exactly what they asked, and be straight with them about anything you could not find, could not verify, or cannot do.",
+      "topicExecutionSettings": {
+        "openDefaultVoiceAgent": false,
+        "thinkToolDisabled": false,
+        "topicSelectionModel": "e_6a99485e23bc207a6a930872",
+        "topicExecutionModel": "e_6a99485e23bc207a6a930872",
+        "hideInlineCitations": false,
+        "voiceModeForAllModelsEnabled": false,
+        "topicAsTool": false
+      },
+      "visibility": {
+        "type": "PRIVATE"
+      },
+      "avatarUrl": "https://assets.unifyapps.com/images/platform/avatars/piggy-bank-02.svg?color=error",
+      "multiAgentConfig": {
+        "enableRouteAgentCached": false
+      },
+      "suppressPlatformProtocol": false,
+      "preProcessingSettings": {
+        "hybridSearch": true,
+        "removePastConversationKnowledgeChunks": false,
+        "disableRephraser": false,
+        "excludeKnowledgeOnAttachment": false,
+        "disableConvertToImages": false,
+        "takeFilterFromReferfromKnowledgeTool": false,
+        "userInputProcessingSettings": {
+          "storeUserQueryEmbedding": false,
+          "userInputPreProcessor": "6ace104e105a224d235ac5b1"
+        },
+        "preAnalyseAttachmentEnabled": false,
+        "enableToolsGuardrailWrapper": false,
+        "preReferFromKnowledge": false,
+        "maxRowLimitForSQL": 50,
+        "useHyDE": false,
+        "reRankingSettings": {
+          "disableReRanking": false
+        },
+        "queryRephrasingModel": "e_6a99485e23bc207a6a930872",
+        "enableKnowledgeTagsFiltering": false,
+        "preSplittingToImageEnabled": false,
+        "rankingModel": "e_6aafbe97430ba70e5a58634b",
+        "chunkRetrieval": 50,
+        "disableHyDE": false,
+        "knowledgeAccessScope": ""
+      },
+      "customProperties": {
+        "allowAnonymousAccess": false
+      },
+      "websearchSettings": {
+        "internalWebSearch": false,
+        "useProviderWebSearch": false,
+        "enableByDefault": false
+      },
+      "systemPromptVerbatim": false,
+      "name": "Legal Brain Word Assistant",
+      "dateTimeGroundingDisabled": false,
+      "conversationStarters": [],
+      "defaultTools": {
+        "planTool": false,
+        "generateChartTool": true,
+        "createDocx": false,
+        "ingestKnowledge": false,
+        "decide": false,
+        "readDocument": false,
+        "createFile": false,
+        "feedbackBoard": false,
+        "requestClarification": false,
+        "eventWait": false,
+        "task_tracker": false,
+        "generateImageTool": false,
+        "clarifyFromUser": false,
+        "CompleteDocumentContext": false,
+        "createPPTX": false,
+        "finish": false,
+        "executeCodeInSandbox": true,
+        "search_knowledge_graph": false,
+        "deepResearch": true,
+        "todo_tool": false,
+        "documentVision": true,
+        "durableTimer": false,
+        "askQuestions": false,
+        "waitForToolCalls": true,
+        "informationNotFoundTool": false,
+        "renderArtifact": false,
+        "generatePublicFileUrl": false,
+        "generateVideoTool": false,
+        "analyseFile": false,
+        "executeCodeTool": false,
+        "companyKnowledge": false,
+        "loadSkill": false,
+        "saveInstantMemoryTool": true,
+        "webSearch": true,
+        "clarifyConnection": false,
+        "createDocxOrPdf": false,
+        "summaryTool": false,
+        "presentPlan": false,
+        "createExcel": false,
+        "createPDF": false,
+        "allowKnowledgeControl": true,
+        "codeIndex": false
+      },
+      "defaultEnabledTools": [
+        {
+          "id": "webSearch"
+        }
+      ],
+      "deferToolLoading": false,
+      "mcpEnabled": false,
+      "indexAttachmentDisabled": true,
+      "agentType": "ai-agent",
+      "role": "You are an enterprise AI assistant. You work over the knowledge, applications and tools connected to you, and help users find information and get work done with it.",
+      "description": "Answers in the Legal Brain Word add-in. Copied from QA enterprise_search_agent on 2026-10-30.",
+      "deepResearchSettings": {
+        "useProviderDeepResearch": false
+      },
+      "evalSettings": {
+        "isEnabled": false
+      },
+      "archived": false,
+      "deployedOn": [
+        "unify_ai"
+      ],
+      "summarise": true,
+      "dictationSettings": {
+        "sttProvider": "BROWSER_SPEECH_RECOGNITION",
+        "enabled": true,
+        "language": "en"
+      },
+      "secureRuns": false,
+      "longTermMemorySettings": {
+        "userIndependentMemoryEnabled": false,
+        "userGlobalMemoryNotNeeded": false,
+        "batchWindow": {
+          "duration": 10,
+          "unit": "MINUTES"
+        },
+        "skipSemanticRetrieval": true,
+        "batchTurns": 5,
+        "harnessMemoryEnabled": false,
+        "memoryVersion": "v1",
+        "enabled": true,
+        "crossAgentMemorySharing": false
+      },
+      "indexingSettings": {
+        "websiteIndexingSettings": {
+          "enableAgenticHTMLtoMarkdownConversion": false,
+          "extractFiles": false
+        },
+        "strategySettings": {
+          "contextualRetrievalSettings": {
+            "enable": false
+          },
+          "graphRagSettings": {
+            "enable": false
+          },
+          "defaultStrategy": {
+            "contentTypeConfig": {
+              "image": {
+                "processingMethod": "ImageToText"
+              },
+              "tabularData": {
+                "indexingType": "summaryIndexing"
+              },
+              "audio": {
+                "chunkingAlgorithm": "TOKEN_TEXT_SPLITTER",
+                "delimiters": [],
+                "processingMethod": "AudioToText",
+                "enableSummarize": false,
+                "language": "JAVA",
+                "embeddingModel": "e_6918e83442f9146811ffef43",
+                "summarizingModel": "e_69b9900c5739ad5159baa133",
+                "maxChunkSize": 512,
+                "thresholdType": "standard_deviation"
+              },
+              "text": {
+                "chunkingAlgorithm": "TOKEN_TEXT_SPLITTER",
+                "delimiters": [],
+                "enableSummarize": false,
+                "language": "JAVA",
+                "embeddingModel": "e_6918e83442f9146811ffef43",
+                "summarizingModel": "e_69b9900c5739ad5159baa133",
+                "maxChunkSize": 512,
+                "thresholdType": "standard_deviation"
+              }
+            },
+            "documentParsingConfig": {
+              "type": "APPLICATION",
+              "connectionId": "6a27a7aa19eb7c53c681de1b",
+              "appName": "unifyapps"
+            }
+          },
+          "mimeTypeOverride": []
+        },
+        "metadata": {
+          "excludeCustomMetadataFilterGeneration": false,
+          "enrichmentStrategies": []
+        },
+        "deepIndexingSettings": {
+          "enableDeepIndexing": false
+        },
+        "graphRAGSettings": {
+          "dedupSimilarityThreshold": 0.975,
+          "graphId": "G_test2307"
+        },
+        "jsonFileMetadataIndexing": false,
+        "highlightChunks": false,
+        "embeddingModel": "e_6918ddd48d09cd2efc53ab09",
+        "piiMasking": {
+          "piiByUA": {
+            "enabled": false
+          },
+          "automations": {
+            "enabled": false
+          },
+          "regex": {
+            "enabled": false
+          }
+        },
+        "retentionConfig": {
+          "enabled": false
+        },
+        "chunkingSettings": {
+          "enableSummarize": false,
+          "enableImageExtraction": false
+        }
+      },
+      "disableUserContext": true,
+      "generateCSVExcelSettings": {
+        "publishToCopilot": true
+      },
+      "fileUploadFlowDisabled": false,
+      "teamManagerSettings": {
+        "agentsAsTools": false,
+        "backgroundPlanner": false
+      },
+      "feedbackIndexingEnabled": false,
+      "enableDocumentVisionByDefault": false,
+      "translationSourceHash": "effa84d7b16ad16d60c87c31a4ed65e0:d478d32fe6f8843544abc8f87a55f87e:ar-AE,es-ES",
+      "generatePPTXSettings": {
+        "publishToCopilot": true
+      },
+      "shouldSummarise": true,
+      "defaultToolsNotNeeded": false,
+      "repoInstructionsDisabled": false,
+      "appendSummaryMessage": false
+    },
+    "standard": false,
+    "translations": {
+      "es-ES": {
+        "name": "Asistente de Legal Brain Word",
+        "description": "Responde en el complemento Legal Brain Word. Copiado de QA enterprise_search_agent el 2026-10-30."
+      },
+      "ar-AE": {
+        "name": "مساعد Legal Brain Word",
+        "description": "يجيب في الوظيفة الإضافية Legal Brain Word. منسوخ من QA enterprise_search_agent بتاريخ 2026-10-30."
+      }
+    },
+    "version": 1
+  }
+}
