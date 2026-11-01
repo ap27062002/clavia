@@ -37,7 +37,9 @@ import { usersOf, type PlatformUser } from './users'
 // (dec.2026-10-31.intake-people-are-platform-users).
 import { useMemberIndex, type IntakeMember, type MemberIndex } from './members'
 import { useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
-import type { UseDataResult } from '@/lib/data'
+import type { StorageBinding, UseDataResult } from '@/lib/data'
+import { GATED_READS } from './gatedReads'
+import type { CallableBinding } from './callable'
 
 // ─── The legal rows, as they come back flattened ─────────────────────────────
 
@@ -50,6 +52,8 @@ export interface LegalPerson {
   /** Clavia acting on someone's behalf */
   agent?: boolean
   onBehalfOf?: LegalPerson
+  /** someone outside the workspace: a counterparty who replied to an email */
+  external?: boolean
 }
 
 export interface LegalFileRef {
@@ -192,7 +196,20 @@ export interface LegalActivityRow {
   internal?: boolean
   via?: string
   to?: string
-  ref?: { docId?: string; v?: number }
+  /**
+   * What the line points at. An email line (`ev: "email"`, `via: "outlook"`) also carries the
+   * email's row id, the Outlook message id, and — on a reply — its subject, whether it came
+   * with files, and the documents the email attached.
+   */
+  ref?: {
+    docId?: string
+    v?: number
+    emailId?: string
+    messageId?: string
+    subject?: string
+    hasAttachments?: boolean
+    docIds?: string[]
+  }
   msg?: { subject?: string; body?: string }
   rule?: string
   attachments?: LegalFileRef[]
@@ -219,6 +236,12 @@ export interface LegalDocumentVersion {
   /** the file's text, kept only when no editable doc could be made for it */
   text?: string
   redline?: unknown[]
+  /** a PDF: never made into Word, and opened in Word read only */
+  pdf?: boolean
+  /** the signed copy, once the version is signed */
+  signedCopy?: unknown
+  /** set when the version is approved: only an approved version may be emailed */
+  approval?: { state?: string }
   at?: number
 }
 
@@ -233,7 +256,30 @@ export interface LegalDocumentRow {
   shared?: boolean
   currentVersion?: number
   removed?: boolean
+  /** out for signature or signed */
+  locked?: boolean
+  /** the document's working copy in SharePoint, set by Legal Document | SharePoint */
+  editorFile?: LegalEditorFile
   versions?: LegalDocumentVersion[]
+}
+
+/** `legal_document.editorFile`: where Open in Word's one SharePoint file is, and who opened it. */
+export interface LegalEditorFile {
+  folder?: string
+  fileName?: string
+  webUrl?: string
+  viewUrl?: string
+  desktopUrl?: string
+  /** the version the file holds */
+  version?: number
+  openedBy?: { userId?: string; name?: string; at?: number }[]
+  /** epoch ms */
+  openedAt?: number
+  syncedAt?: number
+  /** when Word's text last came back */
+  reclaimedAt?: number
+  /** the file was deleted in SharePoint; the next open makes it again */
+  gone?: boolean
 }
 
 /** One reply inside a thread's `replies[]`. The automation ids them `r<epoch-ms>`. */
@@ -302,6 +348,8 @@ export interface LegalIntakeSettingsRow {
   detailsByType?: { type?: string; fields?: string[] }[]
   channels?: Record<string, unknown>
   company?: unknown
+  /** the Outlook mailbox Email with Outlook hands drafts to — for now one test mailbox */
+  outlook?: { name?: string; mailbox?: string; connectionId?: string; mode?: string }
 }
 
 // ─── Rows, as the screens read them ──────────────────────────────────────────
@@ -446,6 +494,10 @@ export interface RequestActivityRow {
   portal?: boolean
   /** the people the line names, so the thread can draw a mention apart from the words (LB-96) */
   mentions?: { user_id?: string; name?: string }[]
+  /** someone outside the workspace wrote it: an email reply from the counterparty */
+  who_external?: boolean
+  /** an email line's ids: what "Add as new version" under a reply is sent */
+  email?: { email_id: string; message_id?: string; has_attachments: boolean; doc_ids: string[] }
 }
 
 export interface RequestDocumentRow {
@@ -464,6 +516,9 @@ export interface RequestDocumentRow {
   doc_order?: number
   /** shared with the requester */
   shared?: boolean
+  /** opens in Word read only: the server's own test (`lockedOf`), see `opensReadOnly` */
+  locked?: boolean
+  editorFile?: LegalEditorFile
   /** the versions as the legal row keeps them — read through `documentVersionsOf` */
   versions?: LegalDocumentVersion[]
 }
@@ -474,6 +529,8 @@ export interface DocumentVersionRow {
   /** the legal_document row id */
   document?: string
   number?: number
+  /** where it sits in the document's stored `versions` list, from 1: what the automations index by */
+  position?: number
   name?: string
   /** who made it, as the legal row names them — "Clavia", the counterparty */
   by_label?: string
@@ -486,6 +543,8 @@ export interface DocumentVersionRow {
   /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
+  /** `approval.state` is `approved`: the only versions Email with Outlook may attach */
+  approved?: boolean
 }
 
 /** A reply as a card draws it. */
@@ -497,6 +556,9 @@ export interface CommentReplyRow {
   /** who said it, as the legal row names them — "Clavia", someone with no member row */
   who_label?: string
   who_user_id?: string
+  /** whose words these are, as `Change Comment`'s `isMine` decides it: the author's user id, or —
+   *  for something Clavia wrote for somebody — the person it wrote for (`author.onBehalfOf`) */
+  owner_user_id?: string
   text: string
   /** epoch ms */
   at?: number
@@ -520,6 +582,9 @@ export interface CommentRow {
   who?: string
   who_label?: string
   who_user_id?: string
+  /** whose words these are, as `Change Comment`'s `isMine` decides it: the author's user id, or —
+   *  for something Clavia wrote for somebody — the person it wrote for (`author.onBehalfOf`) */
+  owner_user_id?: string
   text: string
   mentions: { user_id?: string; name?: string }[]
   /** a platform USER id */
@@ -1469,6 +1534,15 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     portal: row.internal === false,
     // The people the line names, in whichever shape the store hands them over (LB-96).
     mentions: readMentions(row.mentions),
+    who_external: row.who?.external === true || undefined,
+    email: row.ref?.emailId
+      ? {
+          email_id: row.ref.emailId,
+          message_id: row.ref.messageId,
+          has_attachments: row.ref.hasAttachments === true,
+          doc_ids: (row.ref.docIds ?? []).filter((id): id is string => typeof id === 'string' && !!id),
+        }
+      : undefined,
   }
 }
 
@@ -1482,8 +1556,37 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
     created_at: row.createdTime,
     current_version: row.currentVersion,
     shared: row.shared,
+    locked: opensReadOnly(row),
+    editorFile: row.editorFile,
     versions: row.versions,
   }
+}
+
+/**
+ * Out for signature or signed, so Open in Word gives a view link: the document is locked, or its
+ * current version is signed or a PDF — the same test as Legal Document | SharePoint's `lockedOf`
+ * (legal-document.open-in-editor.r.a-locked-document-opens-read-only).
+ */
+export function opensReadOnly(row: Pick<LegalDocumentRow, 'locked' | 'versions'>): boolean {
+  const current = row.versions?.at(-1)
+  return row.locked === true || (current?.signedCopy != null && current.signedCopy !== '') || current?.pdf === true
+}
+
+/** How long after the last open a file still counts as being edited, when Word's text has not come back. */
+export const EDITING_WINDOW_MS = 8 * 60 * 60_000
+
+/** When the file was last opened in Word: the newest `openedBy` entry, else `openedAt`. */
+export const lastOpenedAt = (f: LegalEditorFile): number =>
+  Math.max(f.openedAt ?? 0, ...(f.openedBy ?? []).map((p) => p.at ?? 0))
+
+/**
+ * An editor file someone is working in now: it is there, it was opened after Word's text last came
+ * back (`reclaimedAt`), and within `EDITING_WINDOW_MS`. A file read back and left alone is not.
+ */
+export const liveEditorFile = (f: LegalEditorFile | undefined, now = Date.now()): f is LegalEditorFile => {
+  if (!f || f.gone === true) return false
+  const opened = lastOpenedAt(f)
+  return opened > (f.reclaimedAt ?? 0) && now - opened < EDITING_WINDOW_MS
 }
 
 // The automation keeps a version's text as the markdown its file was read into; the pane
@@ -1512,6 +1615,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           version_key: `${d.id}:v${n}`,
           document: d.id,
           number: n,
+          position: i + 1,
           name: v.name,
           by_label: personLabel(v.by),
           side: v.whose,
@@ -1521,6 +1625,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           file_url: v.file?.url,
           content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
+          approved: v.approval?.state === 'approved',
         } satisfies DocumentVersionRow
       })
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),
@@ -1561,6 +1666,7 @@ export function adaptComment(
     who: member?.id,
     who_label: personLabel(row.author),
     who_user_id: row.author?.userId,
+    owner_user_id: row.author?.userId || row.author?.onBehalfOf?.userId,
     text: row.text ?? '',
     mentions: (row.mentions ?? []).flatMap((m) =>
       m?.userId || m?.name ? [{ user_id: m.userId, name: m.name }] : [],
@@ -1580,6 +1686,7 @@ export function adaptComment(
               who: rep.author?.agent ? undefined : memberFor(index, rep.author)?.id,
               who_label: personLabel(rep.author),
               who_user_id: rep.author?.userId,
+              owner_user_id: rep.author?.userId || rep.author?.onBehalfOf?.userId,
               text: rep.text ?? '',
               at: rep.at,
               edited: rep.edited === true,
@@ -1807,6 +1914,30 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
 }
 
 /**
+ * One read of a `legal_*` object: through its gated automation when that exists (LB-109,
+ * ./gatedReads), else the generic FETCH it has always used. Same rows either way — the
+ * automation returns the stored row — so every adapter below is unchanged.
+ *
+ * `storage` is the read as the generic FETCH would send it; `parameters` the same read as
+ * the gated automation names it. The automation always ANDs its own test on top, so the
+ * browser's half can only narrow.
+ */
+function useLegalRead<T>(
+  id: string,
+  gated: CallableBinding | null,
+  storage: StorageBinding,
+  parameters: Record<string, unknown>,
+) {
+  return useData<T>(
+    id,
+    gated ? 'callable' : 'storage',
+    gated
+      ? { binding: storage.object ? gated : null, object: storage.object, parameters, limit: storage.limit, offset: storage.offset }
+      : storage,
+  )
+}
+
+/**
  * One page of intake, by (status, due) as the object's `status_due` index orders it, with
  * `id` last so a tie never repeats or skips a row across pages.
  *
@@ -1820,23 +1951,21 @@ export function useRequestsPage(args: {
   const { filters, page, query } = args
   const me = useSignedInUser()
   const where = useMemo(() => requestWhere(filters, me), [filters, me])
-  const result = useData<LegalRequestRow[]>('intake-requests', 'storage', {
-    object: ENTITY.legalRequest,
-    where,
-    search: query?.trim()
-      ? {
-          fields: ['properties.title', 'properties.number', 'properties.detail'],
-          expression: query.trim(),
-        }
-      : undefined,
-    sort: [
-      { field: 'properties.status', order: 'ASC' },
-      { field: 'properties.due', order: 'ASC' },
-      { field: 'id', order: 'ASC' },
-    ],
-    limit: REQUESTS_PAGE_SIZE,
-    offset: page * REQUESTS_PAGE_SIZE,
-  })
+  const search = query?.trim()
+    ? { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: query.trim() }
+    : undefined
+  const sort: StorageBinding['sort'] = [
+    { field: 'properties.status', order: 'ASC' },
+    { field: 'properties.due', order: 'ASC' },
+    { field: 'id', order: 'ASC' },
+  ]
+  const result = useLegalRead<LegalRequestRow[]>(
+    'intake-requests',
+    GATED_READS.requests,
+    { object: ENTITY.legalRequest, where, search, sort, limit: REQUESTS_PAGE_SIZE, offset: page * REQUESTS_PAGE_SIZE },
+    // `where`, `sort` and `search` are declared as text and parsed by the automation
+    { where: JSON.stringify(where), sort: JSON.stringify(sort), search: JSON.stringify(search ?? {}), offset: page * REQUESTS_PAGE_SIZE, limit: REQUESTS_PAGE_SIZE, count_only: false },
+  )
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1847,17 +1976,18 @@ export function useRequestsPage(args: {
 export function useRequestCount(filters: RequestFilters, enabled = true): number | undefined {
   const me = useSignedInUser()
   const where = useMemo(() => requestWhere(filters, me), [filters, me])
-  const result = useData<LegalRequestRow[]>('intake-request-count', 'storage', {
-    object: enabled ? ENTITY.legalRequest : '',
-    where,
-    limit: 1,
-  })
+  const result = useLegalRead<LegalRequestRow[]>(
+    'intake-request-count',
+    GATED_READS.requests,
+    { object: enabled ? ENTITY.legalRequest : '', where, limit: 1 },
+    { where: JSON.stringify(where), sort: '[]', search: '{}', offset: 0, limit: 1, count_only: true },
+  )
   return result.loading ? undefined : result.total
 }
 
 /** One request, by the number its page is routed on (`RQ-1107`). */
 export function useRequest(requestKey: string | undefined): UseDataResult<RequestRow[]> {
-  const result = useData<LegalRequestRow[]>('intake-request', 'storage', {
+  const result = useLegalRead<LegalRequestRow[]>('intake-request', GATED_READS.request, {
     object: requestKey ? ENTITY.legalRequest : '',
     where: [
       // A DELETED REQUEST IS NOT RETURNED (LB-138). The soft delete sets `removed`, and until
@@ -1868,7 +1998,7 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
       { property: 'properties.number', filter: { operator: 'EQUAL', value: requestKey ?? '' } },
     ],
     limit: 1,
-  })
+  }, { request_key: requestKey ?? '' })
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1886,7 +2016,7 @@ export function useRequest(requestKey: string | undefined): UseDataResult<Reques
  * every other intake screen reads.
  */
 export function useLegalRequestById(id: string | undefined): UseDataResult<RequestRow[]> {
-  const result = useData<LegalRequestRow[]>('intake-draft', 'storage', {
+  const result = useLegalRead<LegalRequestRow[]>('intake-draft', GATED_READS.request, {
     object: id ? ENTITY.legalRequest : '',
     where: [
       // deleted requests are not returned here either — see `useRequest` (LB-138)
@@ -1894,7 +2024,7 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
       { property: 'id', filter: { operator: 'EQUAL', value: id ?? '' } },
     ],
     limit: 1,
-  })
+  }, { id: id ?? '' })
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1907,14 +2037,14 @@ export function useLegalRequestById(id: string | undefined): UseDataResult<Reque
  * The row keeps its `draftCaseId` after Submit, so the card can then say which number it got.
  */
 export function useDraftForChat(caseId: string | undefined): UseDataResult<RequestRow[]> {
-  const result = useData<LegalRequestRow[]>('intake-chat-draft', 'storage', {
+  const result = useLegalRead<LegalRequestRow[]>('intake-chat-draft', GATED_READS.request, {
     object: caseId ? ENTITY.legalRequest : '',
     where: [
       { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
       { property: 'properties.draftCaseId', filter: { operator: 'EQUAL', value: caseId ?? '' } },
     ],
     limit: 1,
-  })
+  }, { draft_case_id: caseId ?? '' })
   return useMapped(result, (rows) => rows.map(adaptRequest), [])
 }
 
@@ -1962,7 +2092,8 @@ export function useRequestActivity(
    */
   portalOnly = false,
 ): UseDataResult<RequestActivityRow[]> {
-  const result = useData<LegalActivityRow[]>('intake-request-activity', 'storage', {
+  const limit = ACTIVITY_PAGE_SIZE * Math.max(1, pages)
+  const result = useLegalRead<LegalActivityRow[]>('intake-request-activity', GATED_READS.activity, {
     object: requestRowId ? ENTITY.legalActivity : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -1974,18 +2105,30 @@ export function useRequestActivity(
       { field: 'properties.at', order: 'DESC' },
       { field: 'id', order: 'DESC' },
     ],
-    limit: ACTIVITY_PAGE_SIZE * Math.max(1, pages),
-  })
+    limit,
+  }, { request_id: requestRowId ?? '', offset: 0, limit })
   // `.reverse()` is safe here: `.map()` has already produced a fresh array, so the rows the
   // read holds are never mutated.
-  return useMapped(result, (rows) => rows.map(adaptActivity).reverse(), [])
+  //
+  // Through the gated read the SERVER already holds back internal lines from anyone outside
+  // legal. `portalOnly` still narrows here for legal previewing the requester's view, who may
+  // read everything and is only choosing to see less.
+  return useMapped(
+    result,
+    (rows) =>
+      rows
+        .filter((r) => !portalOnly || !GATED_READS.activity || r.internal === false)
+        .map(adaptActivity)
+        .reverse(),
+    [portalOnly],
+  )
 }
 
 const DOCUMENT_LIMIT = 50
 
 /** A request's documents (not deleted ones), oldest first. Their versions ride along. */
 export function useRequestDocuments(requestRowId: string | undefined): UseDataResult<RequestDocumentRow[]> {
-  const result = useData<LegalDocumentRow[]>('intake-request-documents', 'storage', {
+  const result = useLegalRead<LegalDocumentRow[]>('intake-request-documents', GATED_READS.documents, {
     object: requestRowId ? ENTITY.legalDocument : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -1993,7 +2136,7 @@ export function useRequestDocuments(requestRowId: string | undefined): UseDataRe
     ],
     sort: [{ field: 'id', order: 'ASC' }],
     limit: DOCUMENT_LIMIT,
-  })
+  }, { request_id: requestRowId ?? '' })
   return useMapped(result, (rows) => rows.map(adaptDocument), [])
 }
 
@@ -2022,7 +2165,7 @@ export const COMMENT_LIMIT = 200
  */
 export function useRequestComments(requestRowId: string | undefined): UseDataResult<CommentRow[]> {
   const index = useMemberIndex()
-  const result = useData<LegalCommentRow[]>('intake-request-comments', 'storage', {
+  const result = useLegalRead<LegalCommentRow[]>('intake-request-comments', GATED_READS.comments, {
     object: requestRowId ? ENTITY.legalComment : '',
     where: [
       { property: 'properties.requestId', filter: { operator: 'EQUAL', value: requestRowId ?? '' } },
@@ -2033,7 +2176,7 @@ export function useRequestComments(requestRowId: string | undefined): UseDataRes
       { field: 'id', order: 'DESC' },
     ],
     limit: COMMENT_LIMIT,
-  })
+  }, { request_id: requestRowId ?? '' })
   return useMapped(result, (rows) => rows.map((row) => adaptComment(row, index)), [index])
 }
 

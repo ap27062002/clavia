@@ -18,7 +18,7 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
@@ -65,6 +65,7 @@ import {
   type CommentDraft,
 } from '@/clavia/intake/CommentsPane'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import {
   AssigneeButton,
   Due,
@@ -118,6 +119,18 @@ import {
   useRefresh,
   useRefreshSummary,
   useRequest,
+  useWordFile,
+  useOpenInWord,
+  SHAREPOINT_NOT_SET_UP,
+  isLegalUser,
+  canEmail,
+  useIntakeSettings,
+  useEmailWhatChanged,
+  useEmailCreate,
+  useEmailReplyToVersion,
+  useSignedInUser,
+  liveEditorFile,
+  lastOpenedAt,
   useRequestActivity,
   useRequestComments,
   useRequestDocuments,
@@ -143,6 +156,8 @@ import {
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
+import EmailWithOutlook from './EmailWithOutlook'
+import { Tip } from '@/clavia/shared/Tip'
 
 type Tab = 'summary' | 'docs' | 'details' | 'team' | 'activity'
 
@@ -178,11 +193,19 @@ const PAGE = '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a
 const CHEV_D = '<path d="M4.5 6.5 8 10l3.5-3.5"/>'
 const CMT_D =
   '<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.3h4.5"/>'
-const CHEV_R = '<path d="M6 3.5 10.5 8 6 12.5"/>'
+const X_D = '<path d="M6 6l12 12M18 6 6 18"/>'
 const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" /></svg>
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+/** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`). */
+const wordLabel = (d: IntakeDocument) => (d.locked ? 'Open in Word (read only)' : 'Open in Word')
+/** Points a tab opened at the click to `url`, cut off from this page; a new tab when it was blocked. */
+const sendTab = (tab: Window | null, url: string) => {
+  if (!tab) return void window.open(url, '_blank', 'noopener,noreferrer')
+  tab.opener = null
+  tab.location.href = url
+}
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 /* the counterparty's name leads a document's title; the rows say what it is */
 const shortTitle = (d: IntakeDocument, cp?: string | null) =>
@@ -225,12 +248,16 @@ interface Said {
   mentions?: { name?: string }[]
   /** several people added to (or taken off) the deal team in one go, read as one line */
   team?: { verb: string; names: string[] }
+  /** someone outside the workspace wrote it: an email reply from the counterparty */
+  external?: boolean
+  /** an email line's ids (ev: "email", via: "outlook") */
+  email?: RequestActivityRow['email']
 }
 
 const SAID_KINDS = ['reply', 'note']
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
-type LiveVersion = DocVersion & { url?: string }
+type LiveVersion = DocVersion & { url?: string; position?: number }
 
 /**
  * The thread, with names. A line is LEGAL'S unless the requester's side wrote it — the
@@ -249,12 +276,14 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
     const who = row.who_label ?? 'Clavia'
     const isClavia = /^clavia$/i.test(who)
     const fromRequester = requesterSide.some((p) => samePerson({ userId: row.who_user_id, email: row.who_email }, p))
+    // a counterparty who replied to an email is neither legal nor the requester's side
+    const external = row.who_external === true
     return {
       id: row.id,
       who,
       whoId: row.who_user_id,
       isClavia,
-      isLegal: isClavia || !fromRequester,
+      isLegal: isClavia || (!fromRequester && !external),
       what: row.what ?? '',
       body: row.message_body ?? undefined,
       kind: row.kind ?? 'event',
@@ -266,6 +295,8 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       rule: row.rule_text ?? undefined,
       links: row.links?.length ? row.links : undefined,
       mentions: row.mentions?.length ? row.mentions : undefined,
+      external: external || undefined,
+      email: row.email,
     }
   })
 }
@@ -282,6 +313,9 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       when: toIso(v.created_at) || new Date(0).toISOString(),
       file: v.file_name,
       url: v.file_url,
+      position: v.position,
+      n: v.number,
+      approved: v.approved,
       note: v.note,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
@@ -295,6 +329,20 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       id: d.id,
       title: d.title ?? d.document_key,
       source: d.source_template,
+      locked: d.locked,
+      editor: liveEditorFile(d.editorFile)
+        ? {
+            since: lastOpenedAt(d.editorFile),
+            // who opened it since Word's text last came back
+            by: [
+              ...new Set(
+                (d.editorFile.openedBy ?? []).flatMap((p) =>
+                  p.name && (p.at ?? 0) > (d.editorFile?.reclaimedAt ?? 0) ? [p.name] : [],
+                ),
+              ),
+            ],
+          }
+        : undefined,
       versions: mine.length ? mine.map(asVersion) : [],
     }
   })
@@ -332,9 +380,19 @@ function Event({
   cont: boolean
   last: boolean
   time: string
-  ctx: { me?: string; first: string; here: string; go: (key: string) => void }
+  ctx: {
+    me?: string
+    first: string
+    here: string
+    go: (key: string) => void
+    /** "Add as new version" under an email reply that came with a file; legal only */
+    addVersion?: (e: Said, anchor: HTMLElement) => void
+    adding?: boolean
+  }
 }) {
   const said = SAID_KINDS.includes(e.kind)
+  // an email reply: Legal Email | Check writes "replied: <the reply's first 400 characters>"
+  const replied = e.kind === 'email' ? /^replied: ([\s\S]*)$/.exec(e.what) : null
   const mine = !!ctx.me && e.whoId === ctx.me
   const name = e.isClavia ? 'Clavia' : mine ? 'You' : e.who
   const fromThem = said && !mine && !e.isLegal
@@ -349,7 +407,9 @@ function Event({
       ? `${e.team.verb} ${e.team.names.length === 1 ? e.team.names[0] : `${e.team.names.length} people`} ${e.team.verb === 'added' ? 'to' : 'from'} the deal team`
       : mv
         ? 'moved this to'
-        : e.what
+        : replied
+          ? 'replied'
+          : e.what
   const ch = channelByKey(e.via)
   const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
@@ -368,7 +428,8 @@ function Event({
       </span>
       <div className="rqx-b">
         <div className="rqx-h">
-          <span className="rqx-who">{name}</span> <span className="rqx-what">{what}</span>
+          <span className="rqx-who">{name}</span>
+          {e.external && <span className="rqx-ext">External</span>} <span className="rqx-what">{what}</span>
           {ch ? <img className="rqx-via" src={ch.logo} alt="" /> : e.via ? <span className="rqx-what"> via {e.via}</span> : null}
           {mv && <span className="rqx-stage">{mv[1]}</span>}
           {e.team && e.team.names.length > 1 && (
@@ -400,6 +461,8 @@ function Event({
           <div className={`rqx-t${e.kind === 'note' ? ' is-note' : fromThem ? ' is-them' : ''}`}>
             <Words text={e.body || e.what} mentions={e.mentions} />
           </div>
+        ) : replied ? (
+          <div className="rqx-t is-them">{replied[1]}</div>
         ) : e.subject || e.body ? (
           <div className="rqx-t is-them rqx-msg">
             {e.subject && <div className="rqx-msg-s">{e.subject}</div>}
@@ -407,6 +470,11 @@ function Event({
           </div>
         ) : null}
         {e.rule && <span className="rqx-rule">{e.rule}</span>}
+        {replied && e.email?.has_attachments && e.email.message_id && ctx.addVersion && (
+          <button className="pb-btn rqx-addver" type="button" disabled={ctx.adding} onClick={(ev) => ctx.addVersion?.(e, ev.currentTarget)}>
+            Add as new version
+          </button>
+        )}
       </div>
     </div>
   )
@@ -477,7 +545,16 @@ function DocRow({
       <Tile kind="file" ext={extOf(v?.file || d.title)} />
       <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
-        <span className="rqp-pc-r">{when ? (/,/.test(when) ? when : `${when}, ${hm(new Date(v!.when).getTime())}`) : 'No version yet'}</span>
+        <span className="rqp-pc-r">
+          {d.editor
+            ? // Open in Word's SharePoint file is live: Word's changes come back on their own
+              `Editing in Word${d.editor.since ? ` since ${pbWhen(new Date(d.editor.since).toISOString())}` : ''}${d.editor.by.length ? ` by ${d.editor.by.join(', ')}` : ''}`
+            : when
+              ? /,/.test(when)
+                ? when
+                : `${when}, ${hm(new Date(v!.when).getTime())}`
+              : 'No version yet'}
+        </span>
       </span>
       {d.versions.length > 0 && (
         <button
@@ -520,6 +597,9 @@ export default function RequestPage() {
   const people = usePeople()
   // the comments pane still names authors by member row (LB-162)
   const index = useMemberIndex()
+  // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
+  const signedIn = useSignedInUser()
+  const legal = isLegalUser(signedIn.roleIds)
   const refresh = useRefresh()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove()
@@ -598,6 +678,10 @@ export default function RequestPage() {
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that can be undone.
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
   const docGate = useOneAtATime()
+  const { writeWordFile } = useWordFile()
+  const { openInWord } = useOpenInWord()
+  // one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
+  const wordGate = useOneAtATime()
   // The document being renamed, with the anchor the popover hangs off. Held together because
   // the menu that opened it has unmounted by then — `PopMenu` closes on select — so neither
   // the row nor the element it was pressed from can be read back off the menu.
@@ -985,6 +1069,35 @@ export default function RequestPage() {
    */
   const [mentionPoint, setMentionPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
   const [ask, setAsk] = useState('')
+  // the Email with Outlook dialog (prd-work/pm/request-2026-10-31-email-with-outlook.md)
+  const [emailing, setEmailing] = useState(false)
+  // Email with Outlook's calls (legal-email.create) and the mailbox drafts go to (settings.outlook)
+  const { whatChanged } = useEmailWhatChanged()
+  const { emailCreate } = useEmailCreate()
+  const { replyToVersion } = useEmailReplyToVersion()
+  const replyGate = useOneAtATime()
+  // "Add as new version" under a reply that attached several documents: which one
+  const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
+  const { data: settingsRows } = useIntakeSettings()
+  const mailFrom = settingsRows?.[0]?.outlook
+  // a deal-team row keeps only a user id: its address comes from the user list (kept stable for the dialog's memo)
+  const emailOf = useCallback((id: string) => people.byId.get(id)?.email, [people.byId])
+  // While an email this request handed to Outlook is still watched (a draft, or replies for 30
+  // days after sending), its "emailed" and "replied" lines arrive from the server's own sync
+  // within about 2 minutes: read the thread again when the window comes back, and once a minute.
+  // Only the thread: the sync writes lines, never documents (a reply's file becomes a version
+  // through "Add as new version", which reads the documents again itself).
+  const watching = (activityRows ?? []).some((row) => row.ev === 'email' && (row.at ?? 0) > Date.now() - 30 * 86_400_000)
+  useEffect(() => {
+    if (!watching) return
+    const again = () => refresh(ENTITY.legalActivity)
+    const id = setInterval(again, 60_000)
+    addEventListener('focus', again)
+    return () => {
+      clearInterval(id)
+      removeEventListener('focus', again)
+    }
+  }, [watching, refresh])
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
     kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
@@ -1035,6 +1148,22 @@ export default function RequestPage() {
     [docRows, versionRows],
   )
   const events = useMemo(() => readActivity(activityRows ?? [], r), [activityRows, r])
+
+  // WHILE A DOCUMENT IS OPEN IN WORD, Word's edits and comments come back on their own (the
+  // SharePoint sync, every 5 minutes, once the file has been idle 10 —
+  // legal-document.reclaim-as-version). Re-read the documents and comments when the window gets
+  // focus again and once a minute, so they show without a reload.
+  const editingInWord = docs.some((d) => d.editor)
+  useEffect(() => {
+    if (!editingInWord) return
+    const again = () => refresh(ENTITY.legalDocument, ENTITY.legalComment)
+    const timer = setInterval(again, 60_000)
+    window.addEventListener('focus', again)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', again)
+    }
+  }, [editingInWord, refresh])
 
   // WHICH DOCUMENT AND VERSION IS ON SCREEN, derived above the early returns below because
   // the comments pane's hooks need it and a hook cannot be called conditionally.
@@ -1391,21 +1520,81 @@ export default function RequestPage() {
     navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`)
   }
 
-  const download = (d: IntakeDocument, v: LiveVersion) => {
-    // the stored file, when the version has one; its text otherwise
-    if (v.url) {
-      window.open(v.url, '_blank', 'noopener')
-      return
+  /**
+   * Download: the version as a Word file with the comments the person clicking may read
+   * (Legal Document | Word Comments `op: "write"`), made for them at the click. A signed copy, or
+   * a version with nothing to make a file from, answers `skipped` and is saved as stored.
+   *
+   * The file is fetched and saved under the document's own name: the link's own name carries
+   * the platform's asset prefix, and saving needs no tab, so nothing is left blank or blocked
+   * after the await.
+   */
+  const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
+    // the number on screen names the file; the stored position is what the automation reads
+    const n = d.versions.indexOf(v) + 1
+    const name = `${safeFileName(titleOf(d), 'Document')} v${n}.docx`
+    const toastId = toast.loading('Making the Word file…')
+    try {
+      const result = await writeWordFile({ documentId: d.id, version: v.position ?? n })
+      if (result.ok && result.url) {
+        if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, { id: toastId })
+        else toast.dismiss(toastId)
+        return
+      }
+      toast.dismiss(toastId)
+      if (result.ok && result.skipped) return await storedCopy(d, v)
+      toast.error(result.error || 'Could not make the Word file. Try again.')
+    } catch (failure) {
+      toast.dismiss(toastId)
+      toast.error(failureMessage(failure, 'Could not make the Word file. Try again.'))
     }
-    const text = (v.blocks ?? []).map((b) => b.v).join('\n\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-    a.download = v.file ?? `${titleOf(d)}.txt`
-    document.body.append(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-    toast.success(`“${a.download}” is downloading`)
+  }
+  const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))
+
+  /**
+   * Open in Word (legal-document.open-in-editor): the document's one SharePoint file, made on the
+   * first open and the same file for everyone in legal after, in Word for the web. The tab is
+   * opened at the click and pointed at the file once it answers, so no popup blocker stops it.
+   * With no SharePoint in this workspace it gives the Word file instead, through the same body
+   * Download runs, inside this one gate
+   * (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download); any other
+   * refusal is shown as it comes.
+   */
+  const openWord = (d: IntakeDocument, v: LiveVersion) =>
+    void wordGate.run(async () => {
+      const tab = window.open('', '_blank')
+      const toastId = toast.loading(d.locked ? 'Opening it in Word, read only…' : 'Opening it in Word…')
+      try {
+        const result = await openInWord({ documentId: d.id })
+        toast.dismiss(toastId)
+        if (result.ok && result.url) {
+          sendTab(tab, result.url)
+          // the row's "Editing in Word" line comes from the editorFile this call just wrote
+          refresh(ENTITY.legalDocument)
+          return
+        }
+        tab?.close()
+        if (result.code === SHAREPOINT_NOT_SET_UP) {
+          toast.info('SharePoint is not set up for this workspace, so here is the Word file instead.')
+          return await wordFile(d, v)
+        }
+        toast.error(result.error || 'Could not open it in Word. Try again.')
+      } catch (failure) {
+        tab?.close()
+        toast.dismiss(toastId)
+        toast.error(failureMessage(failure, 'Could not open it in Word. Try again.'))
+      }
+    })
+
+  // the version as stored: its file when it has one (named by its own type), its text otherwise,
+  // and nothing at all rather than an empty file
+  const storedCopy = async (d: IntakeDocument, v: LiveVersion) => {
+    const base = safeFileName(v.file ?? titleOf(d), 'Document')
+    let name: string | null = base
+    if (v.url) name = await saveFromUrl(v.url, base)
+    else if (v.blocks?.length) saveBlob(new Blob([v.blocks.map((b) => b.v).join('\n\n')], { type: 'text/plain' }), (name = `${base}.txt`))
+    else return void toast.info('This version has no file and no text, so there is nothing to download.')
+    if (name) toast.success(`“${name}” is downloading`)
   }
 
   /* ── Details: every field, in groups ── */
@@ -1787,11 +1976,31 @@ export default function RequestPage() {
   // The id check and the fallback are both in `gistToShow`, where they are tested.
   const gistLine = gistToShow(r.id, r, gist)
 
+  /** The reply's Word file as the next version of `documentId` (or of the one document the email attached). */
+  const addReplyVersion = (e: Said, documentId?: string) =>
+    void replyGate.run(async () => {
+      if (!e.email?.message_id) return
+      try {
+        const res = await replyToVersion({ emailId: e.email.email_id, messageId: e.email.message_id, documentId })
+        if (!res?.ok) {
+          toast.error(res?.error || 'Could not add the reply as a new version.')
+          return
+        }
+        const d = docs.find((x) => x.id === res.documentId)
+        toast.success(`Added as ${d ? `${shortTitle(d, cpName)} ` : ''}v${res.versionN ?? ''}`.trim())
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+      } catch {
+        toast.error('Could not add the reply as a new version.')
+      }
+    })
   const eventCtx = {
     me: followerId(people.me),
     first,
     here: r.request_key,
     go: (key: string) => navigate(`/intake/${key}`),
+    // "Add as new version" under an email reply: legal only (Legal Email | Reply To Version refuses the rest)
+    addVersion: legal ? (e: Said, anchor: HTMLElement) => (e.email && e.email.doc_ids.length > 1 ? setReplyPick({ anchor, e }) : addReplyVersion(e)) : undefined,
+    adding: replyGate.busy,
   }
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
@@ -2351,42 +2560,66 @@ export default function RequestPage() {
                 </button>
               </div>
               <div className="rqp-bar-r">
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" title="Download" onClick={() => download(doc, ver)}>
-                  <span>
-                    <S d={DOWN_D} w={1.3} size={15} />
-                  </span>
-                  <span className="rqp-tool-t">Download</span>
-                </button>
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" title="Email with Outlook" onClick={() => toast.info('Sending from Outlook comes with the connector, in a later phase.')}>
-                  <img src={outlook} alt="" />
-                  <span className="rqp-tool-t">Email with Outlook</span>
-                </button>
-                <button className="rqp-tool rqp-tool--word" type="button" onClick={() => download(doc, ver)}>
-                  <img src={word} alt="" />
-                  <span className="rqp-tool-t">Open in Word</span>
-                </button>
                 {/* Comments beside the document (LB-162). The badge counts the threads on THIS
                     document that are not resolved — a replied thread is not finished, so it
-                    counts too (`unresolvedComments`). */}
-                <button
-                  className="rqp-tool rqp-tool--icon rqp-cmt-btn"
-                  type="button"
-                  aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
-                  aria-pressed={cmtPane}
-                  title="Comments"
-                  onClick={() => setCmtPane((on) => !on)}
-                >
-                  <span>
-                    <S d={CMT_D} vb="0 0 24 24" w={1.6} size={16} />
-                  </span>
-                  <span className="rqp-tool-t">Comments</span>
-                  <span className="rqp-cmt-n" hidden={!openComments}>
-                    {openComments || ''}
-                  </span>
-                </button>
-                <button className="rqp-fold" type="button" aria-label="Hide the document" title="Hide Document" onClick={() => setDocHidden(true)}>
-                  <S d={CHEV_R} w={1.6} size={16} />
-                </button>
+                    counts too (`unresolvedComments`). First in the bar, as the reference
+                    puts it (proto:src/modules-work.js:3944). */}
+                <Tip label="Comment">
+                  <button
+                    className="rqp-tool rqp-tool--icon rqp-cmt-btn"
+                    type="button"
+                    aria-label={cmtPane ? 'Hide the comments' : 'Show the comments'}
+                    aria-pressed={cmtPane}
+                    onClick={() => setCmtPane((on) => !on)}
+                  >
+                    <I d={CMT_D} />
+                    <span className="rqp-cmt-n" hidden={!openComments}>
+                      {openComments || ''}
+                    </span>
+                  </button>
+                </Tip>
+                <Tip label="Download">
+                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={wordGate.busy} onClick={() => download(doc, ver)}>
+                    <span>
+                      <S d={DOWN_D} w={1.3} size={15} />
+                    </span>
+                    <span className="rqp-tool-t">Download</span>
+                  </button>
+                </Tip>
+                {/* the request's assignee or a legal admin only (legal-email.create.r.who-may); Create refuses the rest */}
+                {canEmail(signedIn, r.assignee_user_id) && (
+                  <Tip label="Email with Outlook">
+                    <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" onClick={() => setEmailing(true)}>
+                      <img src={outlook} alt="" />
+                      <span className="rqp-tool-t">Email with Outlook</span>
+                    </button>
+                  </Tip>
+                )}
+                {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
+                    to legal (Legal Document | SharePoint refuses the rest) */}
+                {legal && (
+                  <Tip label={wordLabel(doc)}>
+                    <button className="rqp-tool rqp-tool--word" type="button" disabled={wordGate.busy} onClick={() => openWord(doc, ver)}>
+                      <img src={word} alt="" />
+                      <span className="rqp-tool-t">{wordLabel(doc)}</span>
+                    </button>
+                  </Tip>
+                )}
+                {/* the document folds away, and the request takes the whole page; open comments close with it
+                    (proto:src/modules-work.js:3949) */}
+                <Tip label="Close">
+                  <button
+                    className="rqp-fold"
+                    type="button"
+                    aria-label="Close the document"
+                    onClick={() => {
+                      setCmtPane(false)
+                      setDocHidden(true)
+                    }}
+                  >
+                    <I d={X_D} />
+                  </button>
+                </Tip>
               </div>
             </header>
             <div className="rqp-docbody">
@@ -2515,6 +2748,36 @@ export default function RequestPage() {
         />
       )}
 
+      {emailing && doc && (
+        <EmailWithOutlook
+          r={r}
+          emailOf={emailOf}
+          docs={docs}
+          docId={doc.id}
+          at={at}
+          // the draft goes to the workspace's one Outlook mailbox for now, not the signed-in person's
+          from={{ name: mailFrom?.name || people.me.name || '', mailbox: mailFrom?.mailbox }}
+          cpName={cpName}
+          shortTitle={(d) => shortTitle(d, cpName)}
+          whatChanged={(attachments) => whatChanged({ requestId: r.id, attachments })}
+          create={(m) => emailCreate({ requestId: r.id, documentId: doc.id, ...m })}
+          onDone={(say) => {
+            toast.success(say)
+            refresh(ENTITY.legalActivity)
+          }}
+          onClose={() => setEmailing(false)}
+        />
+      )}
+      {replyPick && (
+        <PopMenu
+          anchor={replyPick.anchor}
+          onClose={() => setReplyPick(null)}
+          items={(replyPick.e.email?.doc_ids ?? []).map((id) => {
+            const d = docs.find((x) => x.id === id)
+            return { label: d ? shortTitle(d, cpName) : 'A removed document', run: () => addReplyVersion(replyPick.e, id) }
+          })}
+        />
+      )}
       {menu?.kind === 'ver' && doc && (
         <ListFrom
           anchor={menu.anchor}
@@ -2547,7 +2810,7 @@ export default function RequestPage() {
             const d = menu.d
             const v = d.versions[d.versions.length - 1] as LiveVersion | undefined
             return [
-              { label: 'Open in Word', img: word, disabled: !v, run: () => v && download(d, v) },
+              ...(legal ? [{ label: wordLabel(d), img: word, disabled: !v || wordGate.busy, run: () => v && openWord(d, v) }] : []),
               {
                 label: 'Download',
                 icon: 'download' as const,

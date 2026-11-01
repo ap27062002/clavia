@@ -19,12 +19,20 @@ export interface DocVersion {
   note?: string
   blocks?: DocBlock[]
   cmp?: unknown
+  /** the version's stored number (`n`): what the email automations name a version by */
+  n?: number
+  /** approved: the only versions Email with Outlook may attach */
+  approved?: boolean
 }
 
 export interface IntakeDocument {
   id: string
   title: string
   source?: string
+  /** opens in Word read only: out for signature or signed */
+  locked?: boolean
+  /** Open in Word's SharePoint file, while it is there (`liveEditorFile`) */
+  editor?: { since?: number; by: string[] }
   versions: DocVersion[]
 }
 

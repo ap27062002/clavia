@@ -81,6 +81,7 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.request-page.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
 | screen.request-page.delete-document | Delete | [answers/legal-document-delete.md](../answers/legal-document-delete.md) |
+| screen.request-page.download | Download (aria-label), and Download on the document's ⋯ menu for the newest version | [answers/legal-document-download.md](../answers/legal-document-download.md) |
 | screen.request-page.email-review-open-in-outlook | Open in Outlook | [answers/legal-email-create.md](../answers/legal-email-create.md) |
 | screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
@@ -88,7 +89,7 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-message | Message <the requester's first name> | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
-| screen.request-page.open-in-word | Open in Word | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
+| screen.request-page.open-in-word | Open in Word, or Open in Word (read only) on a locked document | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
 | screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | [answers/legal-document-reconnect-editor.md](../answers/legal-document-reconnect-editor.md) |
 | screen.request-page.remove-stakeholder | Remove, inside a ⋯ menu (More for <name>) | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.request-page.rename-document | Rename | [answers/legal-document-update.md](../answers/legal-document-update.md) |
@@ -110,6 +111,13 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
 | screen.vault-file.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
 | screen.vault-page.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
+| screen.web-review.accept-all | Accept all | [answers/obj-lb-contract-review-clause-accept-all.md](../answers/obj-lb-contract-review-clause-accept-all.md) |
+| screen.web-review.clause-edit-save | Save | [answers/obj-lb-contract-review-clause-edit-clause.md](../answers/obj-lb-contract-review-clause-edit-clause.md) |
+| screen.web-review.finish-review | Finish review | [answers/obj-lb-document-version-finish-review.md](../answers/obj-lb-document-version-finish-review.md) |
+| screen.web-review.reject-all | Reject all | [answers/obj-lb-contract-review-clause-reject-all.md](../answers/obj-lb-contract-review-clause-reject-all.md) |
+| screen.web-review.restore-original | Restore original | [answers/obj-lb-contract-review-clause-restore-original.md](../answers/obj-lb-contract-review-clause-restore-original.md) |
+| screen.web-review.suggestion-accept | Accept | [answers/obj-lb-contract-review-clause-accept-suggestion.md](../answers/obj-lb-contract-review-clause-accept-suggestion.md) |
+| screen.web-review.suggestion-reject | Reject | [answers/obj-lb-contract-review-clause-reject-suggestion.md](../answers/obj-lb-contract-review-clause-reject-suggestion.md) |
 
 <!-- made by build.py: end -->
 
@@ -252,7 +260,7 @@ gets no row; who is meant to appear in it is q.chat-presence-is-empty.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.thread-screen.cost | a dial and the running total in dollars, with This chat has cost $<n> as the tooltip | the header, right of the name | no action: it shows a figure and takes no press that leads anywhere. How the figure is shown is conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals, and the figure itself is conv.money.r.nothing-meters-a-money-figure-in-the-chat | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:515 "This chat has cost ${usd(total)}" |
+| screen.thread-screen.cost | a dial and the running total in dollars, with This chat has cost $<n> as the tooltip | the header, right of the name | no action: it shows a figure and takes no press that leads anywhere. How the figure is shown is conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals, and the figure itself is conv.money.r.nothing-meters-a-money-figure-in-the-chat | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/CostButton.tsx:30 "This chat has cost ${usd(total)}" |
 | screen.thread-screen.share | Share, with Restricted · only the people with access can open this chat, Shared with people, or Shared via link as the tooltip | the header, on a chat that has been saved | no action: the book has no share action page yet. It opens the Share Chat dialog, which grants and removes access to the chat through the platform with the Admin, Contributor and Commenter roles, and turns link access on or off. Its rules are written on chat-thread.r.only-the-starter-may-read-it and dec.2026-10-31.chat-sharing-follows-the-enterprise-chat; it shows only to someone the chat gives SHARE, and on New Chat's own conversations too | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ShareChat.tsx:677 "{open && <ShareDialog caseId={caseId} ownerId={ownerId} onClose={() => setOpen(false)} />}" |
 | screen.thread-screen.comment | Comment, the prototype's speech bubble with a plus | the header, on a chat that has been saved, beside Share | no action: the book has no comment action page yet. It opens the Comments panel beside the conversation: the chat's members counted, every comment oldest first, and a box to add one that is shut for anyone the chat gives no COMMENT (dec.2026-10-31.chat-sharing-follows-the-enterprise-chat) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ChatComments.tsx:25 "aria-pressed={open}" |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | the header, and only while this conversation has carded something | canvas.open-playbook or canvas.open-request | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx:619 "onClick={() => openArtifact(a)}>" |
@@ -283,7 +291,7 @@ gets no row; who is meant to appear in it is q.chat-presence-is-empty.
 | screen.rename-chat.enter | Enter | the field; the same save as screen.rename-chat.update, and nothing while the field is empty | chat-thread.rename | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:60 "if (e.key === 'Enter') void save()" |
 | screen.rename-chat.cancel | Cancel | the foot of the dialog, on the left | no action: closes the dialog and saves nothing (chat-thread.rename.r.escape-leaves-the-name-alone) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:65 "Cancel" |
 | screen.rename-chat.close | Close (the aria-label and the title), an × | the top right of the dialog | no action: the same as screen.rename-chat.cancel | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/RenameChatDialog.tsx:46 "<CloseX onClick={close} />" |
-| screen.rename-chat.escape | Escape, or a click on the dimmed page outside the dialog | anywhere while the dialog is open | no action: the same as screen.rename-chat.cancel; neither works while a save is running | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ClaviaDialog.tsx:51 "onClick={(e) => e.target === e.currentTarget && close()}" |
+| screen.rename-chat.escape | Escape, or a click on the dimmed page outside the dialog | anywhere while the dialog is open | no action: the same as screen.rename-chat.cancel; neither works while a save is running | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ClaviaDialog.tsx:54 "onClick={(e) => backdrop && e.target === e.currentTarget && close()}" |
 
 Only Update and Enter save, and both are the same save, which is why they are the two starts of
 chat-thread.rename. Every rename in the app is this one dialog: the conversation's title menu, the

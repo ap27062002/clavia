@@ -30,8 +30,33 @@ export async function documentIdentity(
 ): Promise<DocumentIdentity> {
   const url = document.url?.trim() ?? ''
   return {
-    document_title: document.title?.trim() || UNTITLED_DOCUMENT,
-    document_url: url,
+    document_title: (document.title?.trim() || UNTITLED_DOCUMENT).slice(0, MAX_TITLE),
+    document_url: webAddress(url),
+    // the raw url, not the cleaned one, so a document keeps the hash its earlier reviews have
     document_hash: await sha256Hex(url || documentText),
   }
+}
+
+// the review automation refuses a longer title or url, and the whole run with it
+const MAX_TITLE = 500
+const MAX_URL = 2048
+
+/**
+ * The url as the review automation accepts it: an http or https address with no spaces, else ''.
+ *
+ * Office's url is not always one. Word on the web gives a SharePoint path with its spaces left in
+ * (".../Shared Documents/NDA.docx") and desktop Word gives a local path ("/Users/ana/NDA.docx",
+ * "C:\Users\ana\NDA.docx"). The automation refuses both, and the review fails before it starts
+ * ("Workflow execution failed", LB-228). Spaces are escaped; a path that is not a web address is
+ * left out, as for a document never saved.
+ */
+export function webAddress(url: string): string {
+  if (!/^https?:\/\//i.test(url)) return ''
+  let href: string
+  try {
+    href = new URL(url).href
+  } catch {
+    return ''
+  }
+  return href.length <= MAX_URL ? href : ''
 }

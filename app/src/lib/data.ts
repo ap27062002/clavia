@@ -17,6 +17,7 @@ import {
   pageInput,
   type LeafFilter,
 } from '@/data/bindings'
+import { internals, type CallableBinding } from '@/data/callable'
 
 export type BindingKind = 'seed' | 'storage' | 'callable'
 
@@ -44,6 +45,104 @@ export interface StorageBinding {
   offset?: number
 }
 
+/**
+ * Config for `kind: 'callable'` — rows read through a GATED callable automation (LB-109).
+ *
+ * The generic FETCH above takes the object and the whole filter from the browser, so it can
+ * only ever be a convenience, never a boundary: a hand-sent call reads any row. A gated read
+ * runs the test on the server instead — who is signed in, and whether they may see the
+ * row — and the browser can only narrow what comes back.
+ */
+export interface CallableReadBinding {
+  /** the generated binding from `@/data/callables`; `null` leaves the read disabled */
+  binding: CallableBinding | null
+  /** the object the rows belong to, so `useRefresh(object)` refetches this read too */
+  object: string
+  /** the automation's own parameters, named and typed as it declares them */
+  parameters: Record<string, unknown>
+  /** for `hasMore`, when the automation states no total */
+  limit?: number
+  offset?: number
+}
+
+/**
+ * Which gated reads serve which object. `useRefresh` invalidates by object, and a callable
+ * read's inputs carry an automation id rather than an `object_type`, so each read says here
+ * what it reads. Filled as the reads mount; a read never mounted has nothing to refresh.
+ */
+const READS_BY_OBJECT = new Map<string, Set<string>>()
+
+function useCallableRead<T>(config: CallableReadBinding | null): UseDataResult<T> {
+  const binding = config?.binding ?? null
+  if (binding && config) {
+    const ids = READS_BY_OBJECT.get(config.object) ?? new Set<string>()
+    ids.add(binding.automationId)
+    READS_BY_OBJECT.set(config.object, ids)
+  }
+  const inputs = useMemo(
+    () =>
+      binding
+        ? {
+            // the whole stored set, then the real parameters over the `{{ }}` templates —
+            // the two envelope rules `@/data/callable` explains
+            ...binding.storedInputs,
+            parameters: { ...(config?.parameters ?? {}), __internals__: internals() },
+          }
+        : {},
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [binding, JSON.stringify(config?.parameters ?? {})],
+  )
+  const query = useExecuteWorkflowNode(
+    { id: binding?.id ?? '', context: binding?.context ?? {}, inputs },
+    { query: { enabled: Boolean(binding) } },
+  )
+  // A refused read still answers 200 with `success: false` and the automation's own
+  // sentence — "Request not found" for a row that is missing and for one that is not
+  // yours alike. That is an error to the caller, never an empty page…
+  //
+  // …except the one refusal every gated read gives for a row that is missing or not yours:
+  // that reads as no rows, so a screen shows its own "not found" rather than a failure, and
+  // "not yours" stays indistinguishable from "not there" all the way to the screen.
+  //
+  // ONE ARRAY PER RESPONSE. Rows are derived from `query.data` inside a memo, so the same
+  // response hands back the same array on every render. A fresh array each render reads as
+  // new data to every effect downstream, and the request page then renders without end.
+  const out = (query.data as { response?: GatedPage<T> } | null | undefined)?.response
+  const { rows, refused } = useMemo(() => {
+    if (!out) return { rows: undefined, refused: undefined }
+    const notFound = out.success === false && /not found/i.test(out.message ?? '')
+    if (out.success === false && !notFound) {
+      return { rows: undefined, refused: new Error(out.message || 'This could not be read.') }
+    }
+    const raw = notFound ? [] : (out.rows ?? (out.row ? [out.row] : undefined))
+    // the same flat row the generic FETCH hands back (`properties` lifted to the top), so the
+    // adapters read a gated row and a fetched one alike
+    return { rows: raw ? extractPage<unknown>(raw).records : undefined, refused: undefined }
+  }, [out])
+  const total = typeof out?.total === 'number' ? out.total : undefined
+  return {
+    data: rows as T | undefined,
+    loading: query.isLoading ?? false,
+    error: query.error ?? refused,
+    refetch: query.refetch ?? NOOP,
+    total,
+    hasMore:
+      rows === undefined
+        ? undefined
+        : pageHasMore(rows.length, config?.limit ?? 200, config?.offset ?? 0, total, out?.hasMore === true),
+  }
+}
+
+/** What every gated read returns: a page, or one row, or a refusal. */
+interface GatedPage<T> {
+  success?: boolean
+  message?: string
+  rows?: T extends Array<infer E> ? E[] : never
+  row?: T extends Array<infer E> ? E : never
+  total?: number
+  hasMore?: boolean
+}
+
 /** Inert stand-in for a non-storage read: `object: ''` leaves the query disabled. */
 const NO_BINDING: StorageBinding = { object: '' }
 
@@ -64,13 +163,18 @@ const NO_BINDING: StorageBinding = { object: '' }
 //
 // For 'seed', the third argument IS the data — returned as-is, no fetch.
 // For 'storage', the read executes the app's FETCH dataSource binding (see
-// `@/data/bindings`, written by provision_data_sources). 'callable' is still a
-// declaration only.
+// `@/data/bindings`, written by provision_data_sources). For 'callable', it runs one
+// gated read automation (`CallableReadBinding`, LB-109).
 export function useData<T>(id: string, kind: 'seed', seed: T): UseDataResult<T>
 export function useData<T>(
   id: string,
   kind: 'storage',
   config: StorageBinding,
+): UseDataResult<T>
+export function useData<T>(
+  id: string,
+  kind: 'callable',
+  config: CallableReadBinding,
 ): UseDataResult<T>
 export function useData<T>(id: string, kind: BindingKind, config: unknown): UseDataResult<T>
 export function useData<T>(
@@ -84,6 +188,11 @@ export function useData<T>(
   // which is React #310 in the data layer itself. `NO_BINDING` leaves `enabled` false,
   // so the query is registered and never issued.
   const stored = useStorage<T>(kind === 'storage' ? (config as StorageBinding) : NO_BINDING)
+  // the same reason as above: both hooks run on every path, each disabled when not its kind
+  const called = useCallableRead<T>(kind === 'callable' ? (config as CallableReadBinding) : null)
+  if (kind === 'callable') {
+    return called
+  }
   if (kind === 'seed') {
     return { data: config as T, loading: false, error: undefined, refetch: NOOP }
   }
@@ -214,9 +323,13 @@ export function useRefresh() {
   const refresh = (...objects: string[]) =>
     queryClient.invalidateQueries({
       predicate: (query) => {
-        const request = query.queryKey[1] as { inputs?: { object_type?: string } } | undefined
+        const request = query.queryKey[1] as { inputs?: { object_type?: string; automationId?: string } } | undefined
         const object = request?.inputs?.object_type
-        return query.queryKey[0] === ENDPOINT && object !== undefined && objects.includes(object)
+        const automation = request?.inputs?.automationId
+        if (query.queryKey[0] !== ENDPOINT) return false
+        if (object !== undefined) return objects.includes(object)
+        // a gated read: refreshed with the objects it reads (READS_BY_OBJECT)
+        return automation !== undefined && objects.some((o) => READS_BY_OBJECT.get(o)?.has(automation))
       },
     })
   return useCallback(refresh, [queryClient])

@@ -1204,6 +1204,12 @@
   transition: opacity .12s var(--ease), transform .12s var(--ease);
 }
 .tip[data-on="true"] { opacity: 1; transform: translateY(0); }
+/* the same bubble for the app's own Tooltip (shared/Tip.tsx): no arrow, the workspace's ink */
+[data-slot="tooltip-content"].cv-tip { max-width: 260px; white-space: nowrap; padding: 5px 9px; border-radius: 7px; background: var(--cv-text); color: var(--cv-surface); font-size: 11.8px; line-height: 1.3; letter-spacing: .002em; box-shadow: 0 8px 20px -10px rgba(20, 20, 19, .5); }
+[data-slot="tooltip-content"].cv-tip > span:last-child { display: none; }
+/* a disabled control keeps its tooltip: the wrapper takes the pointer */
+.cv-tip-off { display: inline-flex; }
+.cv-tip-off > :disabled { pointer-events: none; }
 .toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
   z-index: 200; max-width: 460px;
@@ -4824,6 +4830,8 @@ body[data-bare] .br-pane { display: none; }
 .pb-way-d { font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
 .pb-ways--sm { width: auto; min-width: 176px; padding: 5px; }
 .pb-ways--sm .pb-way { align-items: center; gap: 9px; padding: 7px 12px 7px 9px; border-radius: 7px; }
+.pb-way.is-danger, .pb-way.is-danger .pb-way-ic { color: #B4483C; }
+.pb-way.is-danger:hover, .pb-way.is-danger:focus-visible { background: rgba(180, 72, 60, .08); }
 .pb-ways--sm .pb-way-ic, .pb-ways--sm .pb-way:hover .pb-way-ic, .pb-ways--sm .pb-way:focus-visible .pb-way-ic { width: 16px; height: 16px; border-radius: 0; background: none; }
 .pb-ways--sm .pb-way-ic svg { width: 15px; height: 15px; }
 .pb-ways--sm .pb-way-t { gap: 0; padding-top: 0; }
@@ -5049,11 +5057,15 @@ body[data-bare] .br-pane { display: none; }
    different insets. Give the composer the message rows' insets. Scoped to that screen. */
 .lb-ask-chat .ps-xl.pe-xl.pb-xl:has(.ProseMirror) { padding-inline-start: 40px; padding-inline-end: 43px; }
 /* The agent has no picture on the tenant, so the copilot falls back to its initial, a bare
-   "C". AskAboutRequest adds a slot of its own to each avatar and draws Clavia's quill there,
-   as the activity timeline does (.rqx-av--clavia); the letter is hidden. */
-.lb-ask-chat .MuiAvatar-root { position: relative; color: transparent; background: #EEF3EC !important; }
+   "C". Every chat on the copilot (Ask about a request, New Chat, a playbook's chat) mounts
+   ClaviaAvatars, which adds a slot of its own to each avatar and draws Clavia's quill there,
+   as the activity timeline does (.rqx-av--clavia); the letter is hidden (LB-216). The quill
+   is 60% of the avatar: 12px in a 20px message avatar, and in scale in a bigger one. */
+.lb-ask-chat .MuiAvatar-root,
+.cv-copilot-chat .MuiAvatar-root { position: relative; color: transparent; background: #EEF3EC !important; }
 .lb-quill-slot { position: absolute; inset: 0; display: grid; place-items: center; }
-.lb-quill-slot .cq, .lb-quill-slot .cq svg { width: 12px; height: 12px; display: block; }
+.lb-quill-slot .cq { width: 60%; height: 60%; display: block; }
+.lb-quill-slot .cq svg { width: 100%; height: 100%; display: block; }
 /* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */
@@ -5915,421 +5927,6 @@ button.pbp-scope:hover { background: var(--tint); }
 
 .pb-tab { white-space: nowrap; }
 
-/* ══ LB-162: the comments pane, as one design ═══════════════════════════════════════════
-   WHY THIS BLOCK EXISTS. The pane's look had accreted as ~30 appended override runs — nine
-   separate `.rqp-cpanel .wd-card` rules, four `.rqp-st-ic.is-open` rules answering three
-   different colours, and a thread connector whose spine was `height: var(--t-h, 0)` against
-   a custom property NO COMPONENT EVER SETS, so it drew orphan elbow curls hooked onto
-   nothing. Reading the cascade had become the only way to know what a card looked like.
-   This block is the last word on the pane and is meant to be read on its own: every rule
-   the design depends on is here, in tokens, once.
-
-   The language is the prototype's own (`clavia-main/src/review.css`, the `.jv-dcomment`
-   margin note and the `.jv-vis` audience toggle):
-     · a note is a card — surface, one hairline, a soft radius, a shadow only when lifted
-     · its skin carries its state: raised-and-white while live, sunken-and-flat once settled
-       (review.css:782, where an internal note goes `background: var(--jv-soft)` and loses
-       its shadow)
-     · the body is the biggest text on the card; the author's name is metadata and sits
-       SMALLER than it (review.css:640/784 — name 12px against a 13px body)
-     · a choice is a raised pill on a sunken track (review.css:792-795), never a bar sized
-       by its own count
-     · one step from rest to focus, on the border, and nothing louder (review.css:599)
-     · tools appear on `:hover` AND `:focus-within`, never on hover alone (review.css:705)
-
-   NOT imported from the prototype: its Internal / "For them" audience toggle. That is the
-   redline tool's vocabulary. This pane's three statuses are `open`, `replied` and `resolved`
-   — the legal object's own words — and nothing here renames or re-models them. */
-
-.cv-app {
-  /* The blue of `replied`, named. It was already in the sheet four times as the raw pair
-     #3A6AA8 / #E4ECF7; the amber and green of the other two statuses have been tokens since
-     the review port (`--jv-amber`, `--jv-green`), so the odd one out is now one too.
-     Declared here rather than beside them because the book cites `clavia.css` by LINE
-     NUMBER (prd/part-1-chat/canvas/00-about.md:437-448 cite :1426-:1522) and inserting a
-     line above those would move every citation. */
-  --jv-blue: #3A6AA8;
-  --jv-blue-soft: #E4ECF7;
-}
-
-/* ── the panel ─────────────────────────────────────────────────────────────── */
-
-.rqp-cpanel {
-  /* so the pane can answer its OWN width: it is a flex child of a split that the reader
-     drags, and nothing about the viewport tells it how much room it has */
-  container-type: inline-size;
-  container-name: cpanel;
-}
-
-.rqp-cpanel .rqp-cp-head {
-  height: 48px;
-  padding: 0 10px 0 16px;
-  /* the head was borderless and the first card began immediately under it */
-  border-bottom: 1px solid var(--line-soft);
-  font-size: 14px;
-}
-.rqp-cpanel .rqp-cp-head > b { font-weight: 600; }
-.rqp-cpanel .rqp-cp-count {
-  font-size: 12px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-.rqp-cpanel .rqp-cp-add { border-radius: var(--radius); }
-.rqp-cpanel .rqp-cp-add:hover { background: var(--tint); color: var(--text); }
-.rqp-cpanel .rqp-cp-add:focus-visible,
-.rqp-cpanel .rqp-fold:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 1px;
-}
-
-.rqp-cpanel .rqp-cp-list {
-  gap: 10px;
-  padding: 12px 12px 20px;
-}
-.rqp-cpanel .rqp-cp-sec {
-  margin: 8px 4px 0;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-.rqp-cpanel .rqp-cp-none {
-  margin: 10px 4px;
-  font-size: 13px;
-  color: var(--text-soft);
-}
-
-/* ── the status filter: a raised pill on a sunken track ────────────────────── */
-
-.rqp-cpanel .rqp-cp-tools {
-  display: block;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line-soft);
-  background: var(--surface);
-}
-.rqp-cpanel .rqp-cp-bar {
-  display: inline-flex;
-  gap: 2px;
-  height: auto;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--tint);
-}
-.rqp-cpanel .rqp-cp-seg {
-  /* sized by its label, NOT by its count. `flex-grow: <count>` made a lone `1` beside a
-     `40` a sliver two characters wide — a filter you cannot aim at. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  flex: none;
-  min-width: 0;
-  height: 26px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-soft);
-  cursor: pointer;
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
-}
-.rqp-cpanel .rqp-cp-seg b {
-  font-weight: 600;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.rqp-cpanel .rqp-cp-seg:hover { color: var(--text); }
-.rqp-cpanel .rqp-cp-seg.is-on {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(26, 26, 24, .08);
-}
-.rqp-cpanel .rqp-cp-seg:focus-visible {
-  outline: 2px solid var(--line-strong);
-  outline-offset: 1px;
-}
-/* the whole-bar dimming is gone: the raised pill already says which one is on, and fading
-   the others made their counts hard to read for the sake of saying it twice */
-.rqp-cpanel .rqp-cp-bar:has(.is-on) .rqp-cp-seg:not(.is-on) { opacity: 1; }
-
-/* ── the status mark, one answer per status ────────────────────────────────── */
-
-.rqp-cpanel .rqp-st-ic,
-.rqp-cpanel .wd-st .rqp-st-ic {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-}
-.rqp-cpanel .rqp-st-ic svg,
-.rqp-cpanel .wd-st .rqp-st-ic svg { width: 9px; height: 9px; }
-.rqp-cpanel .rqp-st-ic.is-open     { background: var(--jv-amber-soft); color: var(--jv-amber); }
-.rqp-cpanel .rqp-st-ic.is-replied  { background: var(--jv-blue-soft);  color: var(--jv-blue); }
-.rqp-cpanel .rqp-st-ic.is-closed   { background: var(--jv-green-soft); color: var(--jv-green); }
-
-.rqp-cpanel .wd-st {
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
-}
-.rqp-cpanel .wd-st::before { display: none; }
-.rqp-cpanel .wd-st.is-open    { color: var(--jv-amber); }
-.rqp-cpanel .wd-st.is-replied { color: var(--jv-blue); }
-.rqp-cpanel .wd-st.is-closed  { color: var(--jv-green); }
-
-/* ── the card ──────────────────────────────────────────────────────────────── */
-
-.rqp-cpanel .wd-card,
-.rqp-cpanel .wd-card.has-band,
-.rqp-cpanel .wd-card:not(.is-on),
-.rqp-cpanel .wd-card:not(.is-on):hover,
-.rqp-cpanel .wd-card.is-on {
-  position: relative;
-  margin: 0;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: var(--radius-lg); /* the prototype's note is 10px; 12px is the nearest token */
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(26, 26, 24, .03);
-  transition: box-shadow var(--fast) var(--ease), background var(--fast) var(--ease);
-}
-/* the hairline between rows belonged to the borderless list this replaced */
-.rqp-cpanel .wd-card::before,
-.rqp-cpanel .wd-card + .wd-card::before,
-.rqp-cpanel .wd-card.has-band::before,
-.rqp-cpanel .wd-card.has-band + .wd-card::before { content: none; }
-
-.rqp-cpanel .wd-card:not(.is-on) { cursor: pointer; }
-.rqp-cpanel .wd-card:not(.is-on):hover {
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 3px rgba(26, 26, 24, .05);
-}
-/* a card is `role="button"` and reachable by Tab; before this it showed NOTHING on focus */
-.rqp-cpanel .wd-card:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--jv-amber) 65%, transparent);
-  outline-offset: 2px;
-}
-
-/* the open thread. The one card the reader is working in, and it has to be unmistakable:
-   the prototype's focused note is an amber ring (this sheet already drew one at .rqp-cp-card
-   .is-on), and the wash ties it to the amber the words carry in the document. */
-.rqp-cpanel .wd-card.is-on,
-.rqp-cpanel .wd-card.has-band.is-on {
-  cursor: default;
-  background: color-mix(in srgb, var(--jv-amber-soft) 20%, var(--surface));
-  box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--jv-amber) 50%, transparent),
-    0 6px 18px -12px rgba(26, 26, 24, .3);
-}
-
-/* settled, and shut: sunken and flat, the prototype's own way of taking a note out of the
-   live conversation (review.css:782). NOT `opacity`, which was dimming the words themselves
-   and taking the body text below a readable contrast. */
-.rqp-cpanel .wd-card.is-closed:not(.is-on) {
-  opacity: 1;
-  background: var(--jv-soft);
-  box-shadow: inset 0 0 0 1px transparent;
-}
-.rqp-cpanel .wd-card.is-closed:not(.is-on):hover {
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.rqp-cpanel .wd-card.is-closed:not(.is-on) .wd-t { color: var(--text-soft); }
-
-/* ── inside the card ───────────────────────────────────────────────────────── */
-
-.rqp-cpanel .wd-card { gap: 6px; }
-.rqp-cpanel .wd-top { align-items: center; gap: 10px; }
-.rqp-cpanel .wd-av { width: 26px !important; height: 26px !important; font-size: 9.5px; }
-.rqp-cpanel .wd-msg.is-reply .wd-av { width: 22px !important; height: 22px !important; font-size: 8.5px; }
-
-/* THE NAME IS SMALLER THAN THE BODY. Both were 13.5px, the name at 600, so the author
-   competed with what they said; the prototype puts the name at 12px under a 13px body. */
-.rqp-cpanel .wd-mh b { font-size: 12.5px; font-weight: 600; color: var(--text); }
-.rqp-cpanel .wd-when { font-size: 11.5px; color: var(--text-faint); }
-.rqp-cpanel .wd-t, .rqp-cpanel .wd-mt { font-size: 13.5px; line-height: 1.6; color: var(--text); }
-.rqp-cpanel .wd-ctx { font-size: 11.5px; color: var(--text-faint); }
-
-/* the quote reads as a quote, and its rail is the amber the same words wear in the
-   document under `::highlight(rqp-wc)` — one colour for "these are the words" */
-.rqp-cpanel .wd-q {
-  padding: 1px 0 1px 10px;
-  border-left: 2px solid color-mix(in srgb, var(--jv-amber) 45%, transparent);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-soft);
-}
-
-/* everything in the text column lines up under the name, not under the avatar */
-.rqp-cpanel .wd-t,
-.rqp-cpanel .wd-q,
-.rqp-cpanel .wd-ctx,
-.rqp-cpanel .wd-thread,
-.rqp-cpanel .wd-draft-box { margin-left: 36px; }
-
-/* ── who has it: a quiet line in the text column ───────────────────────────── */
-
-/* It used to sit ABOVE the author, outdented past the card edge with a dotted tail hanging
-   off it that pointed at nothing. It is a label about the thread, so it reads under the
-   thread's own first line, in the column the words are in. */
-.rqp-cpanel .wd-card.has-band,
-.rqp-cpanel .wd-card.has-band:not(.is-on),
-.rqp-cpanel .wd-card.has-band:not(.is-on):hover,
-.rqp-cpanel .wd-card.has-band.is-on { padding-top: 12px; }
-.rqp-cpanel .wd-card.has-band .wd-band,
-.rqp-cpanel .wd-band {
-  position: static;
-  margin: 0 0 0 36px;
-  padding: 0;
-  gap: 5px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  font-size: 11.5px;
-  color: var(--text-faint);
-}
-.rqp-cpanel .wd-band::after { content: none; }
-.rqp-cpanel .wd-band .wd-band-t { gap: 4px; }
-.rqp-cpanel .wd-band .wd-band-t b { font-weight: 600; color: var(--text-soft); }
-.rqp-cpanel .wd-band.is-done .wd-band-t { text-decoration: none; }
-.rqp-cpanel .wd-card:not(.is-on):hover .wd-band { background: none; box-shadow: none; }
-
-/* ── the thread: one rail, and no orphan elbows ────────────────────────────── */
-
-/* WHAT WAS WRONG. The connector was drawn as a per-reply elbow plus a spine whose height
-   was `var(--t-h, 0)` — and `--t-h`, `--t-x`, `--t-top`, `--c` and `--row-x` are set by NO
-   component in the app. Every one fell back, so the spine had height 0 and never appeared
-   while the elbows did: four little curls to the left of the avatars, hooked onto nothing.
-   One rail down the avatar column says the same thing, needs no measurement, and cannot
-   fall out of step with the rows. -23px is the parent avatar's centre in thread
-   coordinates: 36px indent, 26px avatar, so 13 - 36. */
-.rqp-cpanel .wd-thread {
-  position: relative;
-  gap: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-}
-.rqp-cpanel .wd-card.is-on .wd-thread { padding-top: 12px; gap: 14px; }
-.rqp-cpanel .wd-card.is-on .wd-thread::before,
-.rqp-cpanel .wd-thread::before,
-.rqp-cpanel .wd-msg.is-reply::after,
-.rqp-cpanel .wd-msg.is-reply:has(~ .wd-msg.is-reply)::after,
-.rqp-cpanel .wd-msg.is-reply ~ .wd-reply::before,
-.rqp-cpanel .wd-reply::before { content: none; }
-
-/* Each reply carries its OWN segment of the rail, running half the row gap above and below
-   it, so consecutive replies join into one line and the LAST one ends the rail by itself.
-   `:not(.wd-reply)` keeps it off the composer row: the rail belongs to what has been said,
-   and running it into the box you type in made it read as one more reply. Self-terminating,
-   so nothing has to measure the thread — which is exactly how the old spine broke. */
-/* The six-class prefix is deliberate. The elbow this replaces was drawn by
-   `.rqp-cpanel .wd-msg.is-reply + .wd-msg.is-reply::before` — five classes — which outranks
-   the obvious four-class selector and kept its rounded corner on every reply after the
-   first. Matching through `.wd-card .wd-thread` beats it without `!important`. */
-.rqp-cpanel .wd-card .wd-thread .wd-msg.is-reply:not(.wd-reply)::before {
-  content: '';
-  position: absolute;
-  left: -23px;
-  top: -14px;
-  bottom: -14px;
-  width: auto;
-  height: auto;
-  border-left: 1px solid var(--line);
-  border-bottom: 0;
-  border-top: 0;
-  border-right: 0;
-  border-radius: 0;
-  pointer-events: none;
-}
-.rqp-cpanel .wd-card .wd-thread .wd-msg.is-reply.wd-reply::before,
-.rqp-cpanel .wd-card .wd-thread .wd-msg.is-reply::after { content: none; }
-
-.rqp-cpanel .wd-msg { gap: 10px; }
-.rqp-cpanel .wd-reply .wd-av { margin-top: 5px; }
-.rqp-cpanel .wd-reply-col { gap: 8px; }
-.rqp-cpanel .wd-acts { display: flex; justify-content: flex-end; margin: 0; }
-
-/* ── the composer: two states you can actually tell apart ──────────────────── */
-
-.rqp-cpanel .wd-reply-box {
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 4px 4px 13px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: box-shadow var(--fast) var(--ease);
-}
-/* at rest and focused were one hairline apart (#E6E2DB → #CFC9C0) and looked identical on
-   screen. A second ring and a shadow make the step visible — the treatment this sheet
-   already gave `.wd-compose`, on the class the pane actually renders. */
-.rqp-cpanel .wd-reply-box:focus-within {
-  box-shadow:
-    inset 0 0 0 1.5px var(--line-strong),
-    0 2px 10px -4px rgba(26, 26, 24, .14);
-}
-.rqp-cpanel .wd-reply-box.is-tall { border-radius: 14px; }
-.rqp-cpanel .wd-reply-box.is-tall .wd-reply-bar { border-top: 1px solid var(--line-soft); }
-.rqp-cpanel .wd-in::placeholder { color: var(--text-faint); }
-
-.rqp-cpanel .wd-send {
-  width: 27px;
-  height: 27px;
-  background: var(--rail-bg); /* was `var(--forest, …)`, and `--forest` is defined nowhere */
-  transition: background var(--fast) var(--ease), opacity var(--fast) var(--ease);
-}
-.rqp-cpanel .wd-send:disabled { background: var(--tint); color: var(--text-faint); }
-.rqp-cpanel .wd-send:not(:disabled):hover { background: var(--rail-bg-active-solid, var(--rail-bg)); }
-.rqp-cpanel .wd-send:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
-
-.rqp-cpanel .wd-asg2 {
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--line);
-  border-radius: 14px;
-}
-.rqp-cpanel .wd-asg2 .wd-asg2-ck { border-color: var(--line-strong); }
-.rqp-cpanel .wd-asg2.is-on {
-  background: var(--jv-ours-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jv-ours) 28%, transparent);
-  color: var(--jv-ours);
-}
-.rqp-cpanel .wd-asg2.is-on .wd-asg2-ck { background: var(--jv-ours); border-color: var(--jv-ours); }
-.rqp-cpanel .wd-asg2-t:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 1px; }
-
-/* tools on hover AND focus-within, never hover alone (review.css:705) */
-.rqp-cpanel .wd-dots:hover { background: var(--tint); color: var(--text); }
-.rqp-cpanel .wd-card:focus-within > .wd-top .wd-dots { opacity: 1; }
-.rqp-cpanel .wd-dots:focus-visible { opacity: 1; outline: 2px solid var(--line-strong); outline-offset: 1px; }
-
-/* the floating "Comment" button beside a selection */
-.rqp-selc { background: var(--rail-bg); border-radius: 999px; }
-
-/* ── narrow: the pane at its smallest ──────────────────────────────────────── */
-
-@container cpanel (max-width: 340px) {
-  .rqp-cpanel .rqp-cp-list { padding: 10px 8px 16px; }
-  .rqp-cpanel .wd-card,
-  .rqp-cpanel .wd-card.has-band { padding: 11px 11px; }
-  /* the status word goes, the mark stays: the colour and the glyph still say which it is */
-  .rqp-cpanel .wd-st { font-size: 0; gap: 0; }
-  .rqp-cpanel .wd-st .rqp-st-ic { font-size: 11.5px; }
-  /* the filter keeps its counts and drops its words */
-  .rqp-cpanel .rqp-cp-seg-l { display: none; }
-  .rqp-cpanel .rqp-cp-seg { padding: 0 8px; gap: 5px; }
-  .rqp-cpanel .wd-t,
-  .rqp-cpanel .wd-q,
-  .rqp-cpanel .wd-ctx,
-  .rqp-cpanel .wd-thread,
-  .rqp-cpanel .wd-draft-box,
-  .rqp-cpanel .wd-band { margin-left: 0; }
-  .rqp-cpanel .wd-thread::before { content: none; }
-}
-
-/* the shared empty state, sitting in the pane's list */
-.rqp-cpanel .rqp-cp-none-box { margin: 6px 2px; }
 /* the card of what is open beside the chat (the enterprise chat highlights its active thumbnail) */
 .artifact.is-active { border-color: var(--text-faint); background: var(--surface); }
 
@@ -6338,7 +5935,7 @@ button.pbp-scope:hover { background: var(--tint); }
    `clavia.css` is long enough that two appends in different places conflict for no reason.
    Everything this PR adds to the sheet is between these two rules and nothing above is
    touched — the book cites this file by LINE NUMBER, so inserting anywhere else would move
-   every citation below the insert (see the `--jv-blue` note at the head of the LB-162 block).
+   every citation below the insert.
 
    There is no new picker styling here, and that is the point: the people list is the app's
    own `PeopleMenu` (`.mx-ap`) and a named colleague in a posted comment is the app's own
@@ -6620,3 +6217,61 @@ button.pbp-scope:hover { background: var(--tint); }
   --palette-gray-900: #1A1A18;
   --palette-gray-950: #121210;
 }
+
+/* ── Email with Outlook: compose, then review (proto:src/modules.css "Email with Outlook") ── */
+.mx-em { width: min(640px, calc(100vw - 32px)); }
+.mx-em-t { display: inline-flex; align-items: center; gap: 10px; }
+.mx-em-ol { width: 22px; height: 22px; }
+.mx-em-bd { display: flex; flex-direction: column; gap: 16px; max-height: min(66vh, 640px); overflow-y: auto; scrollbar-width: none; }
+.mx-em-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #F0EDE8; }
+.mx-em-k { font-size: 13px; color: var(--text-faint); }
+.mx-em-subj { border: 0 !important; box-shadow: none !important; padding: 4px 0 !important; font-size: 14px; background: none; }
+.mx-em-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mx-em-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 4px; border-radius: 999px; background: #F3F1EC; font-size: 13px; }
+.mx-em-av { width: 20px; height: 20px; font-size: 9px; }
+.mx-em-chip-x { width: 18px; height: 18px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--text-faint); cursor: pointer; }
+.mx-em-chip-x:hover { background: #E8E4DD; color: var(--text); }
+.mx-em-add { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.mx-em-add:hover { background: #F3F1EC; color: var(--text); }
+.mx-em-docs { display: flex; flex-direction: column; border-radius: 12px; box-shadow: inset 0 0 0 1px #ECE9E3; }
+.mx-em-doc { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px; }
+.mx-em-doc + .mx-em-doc { box-shadow: inset 0 1px 0 #F0EDE8; }
+.mx-em-doc:not(.is-on) .mx-em-doc-t { opacity: .55; }
+.mx-em-check { flex: none; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4.5px; background: none; box-shadow: inset 0 0 0 1.5px #C9C4BA; color: #fff; cursor: pointer; }
+.mx-em-check:hover { box-shadow: inset 0 0 0 1.5px #A8A296; }
+.mx-em-check[aria-checked="true"] { background: var(--rail-bg, #0D1F16); box-shadow: none; }
+.mx-em-doc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mx-em-doc-n { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-em-doc-s { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-em-ver { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 10px; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1px #E2DED6; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.mx-em-ver:hover { background: #F7F5F1; }
+.mx-em-ver:disabled { opacity: .4; cursor: default; }
+/* what changed, written by Clavia from the round */
+.mx-em-sum { padding: 14px 16px; border-radius: 12px; background: #FAF8F4; box-shadow: inset 0 0 0 1px #EFEBE4; }
+.mx-em-sum-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-soft); margin-bottom: 8px; }
+.mx-em-spark { display: grid; width: 14px; height: 14px; color: #B08A4E; }
+.mx-em-spark svg { width: 14px; height: 14px; }
+.mx-em-sum-b { display: flex; flex-direction: column; gap: 10px; animation: mxRead 300ms var(--ease-out, ease) backwards; }
+.mx-em-sum-doc b { font-size: 13px; font-weight: 500; }
+.mx-em-sum-doc ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.45; color: var(--text-soft); }
+.mx-em-body { min-height: 180px; font-size: 13.5px; line-height: 1.55; }
+/* the review: the email as it will go */
+.mx-em-mail { border-radius: 12px; box-shadow: inset 0 0 0 1px #ECE9E3; overflow: hidden; }
+.mx-em-mail-h { padding: 12px 16px; background: #FAF8F4; border-bottom: 1px solid #EFEBE4; display: flex; flex-direction: column; gap: 8px; }
+.mx-em-mail-r { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 13px; }
+.mx-em-mail-r b { font-weight: 500; }
+.mx-em-mail-b { padding: 16px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+.mx-em-atts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+.mx-em-att { display: inline-flex; align-items: center; gap: 10px; max-width: 280px; padding: 8px 12px 8px 8px; border-radius: 10px; box-shadow: inset 0 0 0 1px #E8E4DD; }
+.mx-em-go { display: inline-flex; align-items: center; gap: 8px; }
+.mx-em-go .mx-em-ol { width: 16px; height: 16px; }
+.mx-em-from { font-size: 13.5px; color: var(--text-soft); }
+.mx-em-sum-wait { font-size: 13px; color: var(--text-faint); animation: mxRead 300ms var(--ease-out, ease) backwards; }
+.mx-em-sum-err { font-size: 12.5px; color: #B4442F; }
+.mx-em-sum-none { margin-top: 2px; font-size: 12.5px; color: var(--text-faint); }
+.mx-em-link { padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.mx-em-warn { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; padding: 8px 12px; border-radius: 10px; background: #FBF5E8; box-shadow: inset 0 0 0 1px #F0E3C4; font-size: 12.5px; color: var(--text-soft); }
+.mx-em-warn > span { flex: 1; }
+.mx-em-err { margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: #FBEDEA; box-shadow: inset 0 0 0 1px #F2D3CC; font-size: 12.5px; color: #8E2F1E; }
+.rqx-ext { display: inline-flex; align-items: center; align-self: center; height: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #F3EEE4; font-size: 11px; font-weight: 500; color: #7A6440; }
+.rqx-addver { margin-top: 6px; height: 28px; font-size: 12.5px; }

@@ -158,7 +158,7 @@ examples: [chat-thread.rename.x.escape-leaves-the-name-alone]
 proofs: []
 sources:
   - fe:clavia/shared/ClaviaDialog.tsx:44 "else close()"
-  - fe:clavia/shared/ClaviaDialog.tsx:51 "onClick={(e) => e.target === e.currentTarget && close()}"
+  - fe:clavia/shared/ClaviaDialog.tsx:54 "onClick={(e) => backdrop && e.target === e.currentTarget && close()}"
   - fe:clavia/chat/RenameChatDialog.tsx:46 "<CloseX onClick={close} />"
   - fe:clavia/chat/RenameChatDialog.tsx:64 "disabled={saving} onClick={close}"
 ```
@@ -181,7 +181,7 @@ sources:
   - fe:clavia/chat/RenameChatDialog.tsx:31 "setSaving(true)"
   - fe:clavia/chat/RenameChatDialog.tsx:36 "onClose()"
   - fe:clavia/shared/ClaviaDialog.tsx:33 "if (busy) return"
-  - fe:clavia/chat/caseControls.tsx:80 "rename: (name) => act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),"
+  - fe:clavia/chat/caseControls.tsx:95 "act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.').then(() => void refetch())"
 ```
 
 For a conversation of the chat store the save is a write in the page and is over at once, so the

@@ -67,8 +67,13 @@ import {
   LEGAL_DELETE_REQUEST,
   LEGAL_REFRESH_SUMMARY,
   LEGAL_DOCUMENT_CHANGE,
+  LEGAL_EMAIL_CREATE,
+  LEGAL_EMAIL_REPLY_TO_VERSION,
+  LEGAL_EMAIL_WHAT_CHANGED,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
+  LEGAL_SHAREPOINT,
+  LEGAL_WORD_COMMENTS,
 } from './callables'
 import { type AutomationOutcome, internals, useCallable } from './callable'
 import { DOCX_FILE_TYPES, docxRefusal, isDocx } from './docxOnly'
@@ -1147,4 +1152,241 @@ export function useChangeComment() {
   )
 
   return { changeComment, isPending, error, reset }
+}
+
+// ─── Legal Document | Word Comments (Download) and | SharePoint (Open in Word) ─
+
+/** Word Comments `op: "write"`: the Word file for the person clicking, with the threads they may read. */
+export interface WordFileResult {
+  ok?: boolean
+  error?: string
+  /** `/api/file/asset/download/<id>`, for this person only — a new one every click, never cached */
+  url?: string
+  /** how many threads are in it */
+  threads?: number
+  /** nothing was made: a signed copy, or a version with no file and no text */
+  skipped?: string
+}
+
+/**
+ * Download (legal-document.download): the version as a Word file carrying the comments the
+ * person clicking may read — every thread for legal, only theirs for anyone else
+ * (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), on a document everyone on
+ * the request may read (legal-document.r.everyone-on-the-request-sees-every-document). Made at the moment of the click, so the link is never kept.
+ *
+ * The answer is returned whole, `ok: false` included, because the caller has a fallback to
+ * choose (`skipped` opens the stored file) and the error to show.
+ */
+export function useWordFile() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const writeWordFile = useCallback(
+    async (input: { documentId: string; version?: number }): Promise<WordFileResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_WORD_COMMENTS.context,
+          id: LEGAL_WORD_COMMENTS.id,
+          inputs: {
+            ...LEGAL_WORD_COMMENTS.storedInputs,
+            parameters: {
+              __internals__: internals(),
+              ...only({ op: 'write', documentId: input.documentId, version: input.version }),
+            },
+          },
+          options: {},
+        },
+      })
+      return responseOf<WordFileResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { writeWordFile, isPending }
+}
+
+/** SharePoint `op: "open"`: the document's one SharePoint file, in Word for the web. */
+export interface OpenInWordResult {
+  ok?: boolean
+  error?: string
+  /** why it refused: `no-sharepoint` (fall back to Download) or `not-legal` */
+  code?: string
+  /** Word for the web; a view link while out for signature or signed */
+  url?: string
+}
+
+/** The refusal that means "no SharePoint in this workspace": fall back to Download. */
+export const SHAREPOINT_NOT_SET_UP = 'no-sharepoint'
+
+/**
+ * Open in Word (legal-document.open-in-editor): the document's one SharePoint file, made from the
+ * current version with every thread on the first open and the same file for everyone in legal
+ * after. Legal only — the automation refuses anyone else ("Only legal can open a document in Word.").
+ *
+ * The answer is returned whole, `ok: false` included: the caller falls back to Download when
+ * SharePoint is not set up, and shows any other error as it comes.
+ */
+export function useOpenInWord() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const openInWord = useCallback(
+    async (input: { documentId: string }): Promise<OpenInWordResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_SHAREPOINT.context,
+          id: LEGAL_SHAREPOINT.id,
+          inputs: {
+            ...LEGAL_SHAREPOINT.storedInputs,
+            parameters: { __internals__: internals(), op: 'open', documentId: input.documentId },
+          },
+          options: {},
+        },
+      })
+      return responseOf<OpenInWordResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { openInWord, isPending }
+}
+
+// ─── Legal Email: What Changed, Create, Reply To Version ─────────────────────
+
+/** A ticked row of Email with Outlook's attach list: a document, at its stored version number. */
+export interface EmailAttachment {
+  docId: string
+  /** the version's stored `n` (DocumentVersionRow.number), not its place in the list */
+  version: number
+}
+
+/** One ticked document's "What changed, for them" block. */
+export interface WhatChangedBlock {
+  docId: string
+  version: number
+  /** "Master Services Agreement v4", ready to show */
+  heading?: string
+  /** can be empty: a first version has nothing to compare with */
+  bullets?: string[]
+  /** the version it was compared with */
+  since?: number | null
+  /** whether `since` is the one this request last sent of the document */
+  sinceIsSent?: boolean
+  /** stored | model | same | none | failed */
+  from?: string
+}
+
+export interface WhatChangedResult {
+  ok?: boolean
+  error?: string
+  /** ready | failed */
+  status?: string
+  blocks?: WhatChangedBlock[]
+}
+
+/**
+ * What changed in each ticked version, for the other side (the dialog's "What changed, for
+ * them" panel). Read-only: a summary written once is kept on its version and read back.
+ */
+export function useEmailWhatChanged() {
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  const whatChanged = useCallback(
+    async (input: { requestId: string; attachments: EmailAttachment[] }): Promise<WhatChangedResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_EMAIL_WHAT_CHANGED.context,
+          id: LEGAL_EMAIL_WHAT_CHANGED.id,
+          inputs: {
+            ...LEGAL_EMAIL_WHAT_CHANGED.storedInputs,
+            parameters: { __internals__: internals(), requestId: input.requestId, attachments: input.attachments },
+          },
+          options: {},
+        },
+      })
+      return responseOf<WhatChangedResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { whatChanged }
+}
+
+/** Someone the email goes to, as Create takes them. */
+export interface EmailRecipient {
+  name: string
+  email: string
+  userId?: string
+  kind: 'deal-team' | 'external'
+}
+
+export interface EmailCreateResult {
+  ok?: boolean
+  error?: string
+  emailId?: string
+  /** opens the draft in Outlook on the web */
+  webLink?: string
+  /** "Opened in Outlook as a draft to Marcus Hale and 1 other" */
+  toast?: string
+}
+
+/**
+ * Open in Outlook (legal-email.create): a draft in Outlook with clean copies of the approved
+ * versions attached, and its link. Clavia never sends (legal-email.r.never-sends-only-drafts).
+ * The server checks everything again — who may, approval, one at a time — so the answer is
+ * returned whole, `ok: false` included, for the dialog to show.
+ */
+export function useEmailCreate() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const emailCreate = useCallback(
+    async (input: {
+      requestId: string
+      documentId: string
+      to: EmailRecipient[]
+      subject: string
+      message: string
+      attachments: EmailAttachment[]
+    }): Promise<EmailCreateResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_EMAIL_CREATE.context,
+          id: LEGAL_EMAIL_CREATE.id,
+          inputs: {
+            ...LEGAL_EMAIL_CREATE.storedInputs,
+            parameters: { __internals__: internals(), ...input },
+          },
+          options: {},
+        },
+      })
+      return responseOf<EmailCreateResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { emailCreate, isPending }
+}
+
+export interface ReplyToVersionResult {
+  ok?: boolean
+  error?: string
+  documentId?: string
+  versionN?: number
+}
+
+/**
+ * "Add as new version" under a reply (legal-email.log-reply.r.a-docx-reply-offers-a-new-version):
+ * the reply's Word file becomes the next version of the document. `documentId` only when the
+ * email attached several documents. Legal only; the answer is returned whole.
+ */
+export function useEmailReplyToVersion() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const replyToVersion = useCallback(
+    async (input: { emailId: string; messageId: string; documentId?: string }): Promise<ReplyToVersionResult> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_EMAIL_REPLY_TO_VERSION.context,
+          id: LEGAL_EMAIL_REPLY_TO_VERSION.id,
+          inputs: {
+            ...LEGAL_EMAIL_REPLY_TO_VERSION.storedInputs,
+            parameters: { __internals__: internals(), ...only(input) },
+          },
+          options: {},
+        },
+      })
+      return responseOf<ReplyToVersionResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { replyToVersion, isPending }
 }

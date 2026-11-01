@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 8 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 9 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -109,7 +109,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 5 | 0 | 2 |
-| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 5 | 0 | 2 |
+| [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 2 |
+| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 6 | 1 | 3 |
 | [Reclaim an editor session as a new version](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 3 | 0 | 4 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 2 |
@@ -117,7 +118,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 6 | 0 | 2 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 1 | 12 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 12 | 0 | 12 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 3 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 13 | 0 | 2 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -132,13 +133,28 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 6 |
 | [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 21 | 0 | 6 |
 
+## part-7-contracts
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Redline a contract on the web Review screen](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
+| [Contract review clause](part-7-contracts/obj-lb-contract-review-clause/00-about.md) | obj-lb-contract-review-clause | thing | draft | 6 | 3 | 3 |
+| [Accept every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-all.md) | obj-lb-contract-review-clause.accept-all | action | draft | 1 | 1 | 0 |
+| [Accept one suggested change on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md) | obj-lb-contract-review-clause.accept-suggestion | action | draft | 1 | 1 | 0 |
+| [Edit one clause's wording on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/edit-clause.md) | obj-lb-contract-review-clause.edit-clause | action | draft | 3 | 3 | 1 |
+| [Reject every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/reject-all.md) | obj-lb-contract-review-clause.reject-all | action | draft | 1 | 1 | 0 |
+| [Reject one suggested change on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/reject-suggestion.md) | obj-lb-contract-review-clause.reject-suggestion | action | draft | 1 | 1 | 0 |
+| [Restore a clause to the original wording on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/restore-original.md) | obj-lb-contract-review-clause.restore-original | action | draft | 1 | 1 | 1 |
+| [Contract document version](part-7-contracts/obj-lb-document-version/00-about.md) | obj-lb-document-version | thing | draft | 1 | 0 | 0 |
+| [Finish a web review and save the reviewed text as a new version](part-7-contracts/obj-lb-document-version/finish-review.md) | obj-lb-document-version.finish-review | action | draft | 3 | 4 | 2 |
+
 ## part-9-settings
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
-| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 2 |
+| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 4 |
 
 ## screens
 
@@ -147,6 +163,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 0 |
 | [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
+| [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
 
 ## decisions
 
@@ -189,6 +206,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do](decisions/dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat.md) | dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 | [Who may read a request, kept deliberately simple — legal, the requester, and the deal team](decisions/dec.2026-10-31.simple-request-accessibility.md) | dec.2026-10-31.simple-request-accessibility | decision | agreed | 0 | 0 | 0 |
 | [A template's editor file lives in one shared library folder, and a Word save becomes a real version](decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) | dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | decision | agreed | 0 | 0 | 0 |
+| [A needed-by date that lands on a day off moves back to the working day before it](decisions/dec.2026-11-01.a-needed-by-on-a-day-off-moves-back.md) | dec.2026-11-01.a-needed-by-on-a-day-off-moves-back | decision | agreed | 0 | 0 | 0 |
 | [Deleting a request does not destroy the emails sent or drafted from it](decisions/dec.2026-11-01.an-email-survives-a-request-delete.md) | dec.2026-11-01.an-email-survives-a-request-delete | decision | agreed | 0 | 0 | 0 |
 | [Email with Outlook is built to the PM's own spec — a drafted, reviewed handoff to Outlook, never a direct send](decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md) | dec.2026-11-01.email-with-outlook-is-the-spec | decision | agreed | 0 | 0 | 0 |
 | [The Outlook OAuth connection record lives in Settings, not as a page of this book](decisions/dec.2026-11-01.outlook-connection-lives-in-settings.md) | dec.2026-11-01.outlook-connection-lives-in-settings | decision | agreed | 0 | 0 | 0 |

@@ -63,11 +63,13 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import EmptyState from '@/clavia/shared/EmptyState'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
-import { PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
+import { PeopleMenu, Popover, WaysMenu, useMenuAnchor, type Way } from '@/clavia/shared/Menus'
+import { ClaviaQuill } from '@/clavia/Quill'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { isAuthor, replyWays, threadWays, type ThreadWayKey } from './commentWays'
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { mentionableMembers } from './commentMentions'
@@ -76,7 +78,6 @@ import {
   insertMention,
   keptMentions,
   mentionCaret,
-  mentionParts,
   mentionRows,
   scanMention,
   type Mention,
@@ -90,7 +91,6 @@ import {
   failureMessage,
   splitCommentsByVersion,
   toIso,
-  unresolvedComments,
   useChangeComment,
   useRefresh,
   type CommentRow,
@@ -313,28 +313,45 @@ function SelectionButton({ at, onPick }: { at: Selected; onPick: () => void }) {
  * The CSS class for a status.
  *
  * `resolved` renders as `is-closed`: the pane's stylesheet came across from the prototype,
- * whose word for it was "closed", and every one of its ~20 rules spells it that way.
+ * whose word for it was "closed", and every one of its rules spells it that way.
  */
-const statusClass = (status: CommentStatus) => (status === 'resolved' ? 'is-closed' : `is-${status}`)
+const statusKey = (status: CommentStatus) => (status === 'resolved' ? 'closed' : status)
+const statusClass = (status: CommentStatus) => `is-${statusKey(status)}`
 
-const STATUS_MARK: Record<CommentStatus, string> = {
-  open: 'M8 4.5v7M4.5 8h7',
-  replied: 'M3.5 8.5 6.5 11.5l6-7',
-  resolved: 'M3.5 8.5 6.5 11.5l6-7',
+/* The prototype's marks, verbatim: `MX_ST_MARK` for the mark on a card, and the filter's own
+   `STI` for the status tabs (its open dot is a hair smaller). modules-work.js:1151, :3700. */
+const ST_MARK = {
+  open: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
+  replied:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 7 5 11.5 9.5 16"/><path d="M5 11.5h8.5a5 5 0 0 1 5 5V18"/></svg>',
+  closed:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>',
 }
+const STI = { ...ST_MARK, open: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/></svg>' }
 
-function StatusTag({ status }: { status: CommentStatus }) {
-  return (
-    <span className={`wd-st ${statusClass(status)}`}>
-      <span className={`rqp-st-ic ${statusClass(status)}`}>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d={STATUS_MARK[status]} />
-        </svg>
-      </span>
-      {COMMENT_STATUS_LABEL[status]}
-    </span>
-  )
-}
+const StMark = ({ k, tab = false }: { k: 'open' | 'replied' | 'closed'; tab?: boolean }) => (
+  <span className={`rqp-st-ic is-${k}`} dangerouslySetInnerHTML={{ __html: (tab ? STI : ST_MARK)[k] }} />
+)
+
+const DOTS_ICON = (
+  <svg viewBox="0 0 16 16" fill="currentColor">
+    <circle cx="3.5" cy="8" r="1.2" />
+    <circle cx="8" cy="8" r="1.2" />
+    <circle cx="12.5" cy="8" r="1.2" />
+  </svg>
+)
+
+const TICK10 = (
+  <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m6 12.5 4 4 8-9" />
+  </svg>
+)
+
+const CHEV12 = (
+  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m7 10 5 5 5-5" />
+  </svg>
+)
 
 const SEND_ICON = (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -342,11 +359,42 @@ const SEND_ICON = (
   </svg>
 )
 
-const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+const RESOLVE_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m6 12.5 4 4 8-9" />
+  </svg>
+)
+const EDIT_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14.5 5.5l4 4L9 19H5v-4z" />
+  </svg>
+)
+
+const TRASH_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
+  </svg>
+)
+
+const REOPEN_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+    <path d="M4.5 4.5v3.7h3.7" />
+  </svg>
+)
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** The date a card shows, without the time — `pbWhen(...).replace(/, \d\d:\d\d$/, '')`, as the prototype's head does. */
+const dayOf = (at: number | undefined) => (at ? pbWhen(toIso(at)).replace(/, \d\d:\d\d$/, '') : '')
 
 /** Who said it, in words: a member row's name, else the name the legal row carries. */
 const nameOf = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
   (who ? index.byId.get(who)?.full_name : undefined) ?? label ?? 'Someone'
+
+/** "You" when it is the reader, as the prototype's `youOr2`. */
+const youOr = (index: MemberIndex, who: string | undefined, label: string | undefined) =>
+  who && index.current?.id === who ? 'You' : nameOf(index, who, label)
 
 /**
  * Who has the thread, in words. NEVER A RAW ID — the same rule `AssigneeButton` keeps.
@@ -362,15 +410,32 @@ function assigneeLabel(index: MemberIndex, comment: CommentRow): string | null {
   return member?.full_name ?? member?.member_key ?? comment.assignee_name ?? 'someone'
 }
 
+const isMe = (index: MemberIndex, platformId: string | undefined) =>
+  !!platformId && index.current?.platform_user_id?.trim() === platformId
+
+/** Each key of a comment's ⋯ as the menu draws it (who gets which is `commentWays`). */
+const THREAD_WAY: Record<ThreadWayKey, Way> = {
+  edit: { key: 'edit', name: 'Edit comment', icon: EDIT_ICON },
+  resolve: { key: 'resolve', name: 'Resolve thread', icon: RESOLVE_ICON },
+  reopen: { key: 'reopen', name: 'Reopen thread', icon: REOPEN_ICON },
+  delete: { key: 'delete', name: 'Delete thread', icon: TRASH_ICON, danger: true },
+}
+
+/** Resolve or reopen: the only two status changes a screen calls (legal-comment §10). */
+const statusWays = (status: CommentStatus): Way[] =>
+  status === 'resolved'
+    ? [{ key: 'reopen', name: 'Reopen thread', icon: REOPEN_ICON }]
+    : [{ key: 'resolve', name: 'Resolve thread', icon: RESOLVE_ICON }]
+
 /* ── the composer, shared by a new comment and a reply ─────────────────────── */
 
 /**
  * The one place words are typed, and the one place a thread can be handed over.
  *
  * `assignTo` is offered HERE and only here, because `op: 'add'` and `op: 'reply'` are the
- * only two ops that read it — see the file header. The picker holds a person until the words
- * are sent; nothing is written until then, so choosing one and then thinking better of it
- * costs nothing.
+ * only two ops that read it — see the file header. As in the prototype (modules-work.js
+ * `asgRow`), Assign to appears once somebody is named in the words, and hands the thread to
+ * one of the people named; nothing is written until the words are sent.
  */
 export function Composer({
   placeholder,
@@ -378,8 +443,6 @@ export function Composer({
   sendLabel,
   busy,
   index,
-  assignee,
-  assigneeName,
   storesMentions = false,
   onSend,
   autoFocus,
@@ -390,9 +453,8 @@ export function Composer({
   sendLabel: string
   busy: boolean
   index: MemberIndex
-  /** who has it now, so the picker can tick them */
+  /** kept for callers; who has it now is not shown in the composer any more */
   assignee?: string
-  /** and their name, for the picker's heading */
   assigneeName?: string | null
   /**
    * Whether what is written here can STORE a mention — true for a new thread, false for a reply.
@@ -404,30 +466,23 @@ export function Composer({
   autoFocus?: boolean
 }) {
   const [text, setText] = useState('')
-  const [hand, setHand] = useState<{ userId: string; name: string } | null>(null)
+  const [asgOn, setAsgOn] = useState(false)
+  const [asgWho, setAsgWho] = useState<string | null>(null)
   const { anchor, toggle, close } = useMenuAnchor()
   const box = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     if (autoFocus) box.current?.focus()
   }, [autoFocus])
 
-  // Only people the field can hold. `assignee` is a PLATFORM user id, so a member row without
-  // one cannot be assigned — offering them would write nothing and report a hand-over.
-  const people = index.members.filter((m) => !!m.platform_user_id?.trim())
-
   /* ── naming a colleague, on LB-96's parts ──────────────────────────────── */
 
   // Everyone picked while this was being written. `keptMentions` cuts it back at send time to
   // the ones whose name is STILL in the words, so picking someone and then deleting the name
-  // does not send a mention of them. The same reconciliation as the note composer, from the
-  // same function — this holds the caret and the picked set and nothing else.
+  // does not send a mention of them.
   const [picked, setPicked] = useState<MentionPerson[]>([])
   const [at, setAt] = useState<MentionScan | null>(null)
   const [point, setPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
 
-  // The people on THIS request who can be reached, which is the same list `Assign to` offers.
-  // `mentionableMembers` decides who has an id to store; `mentionRows` drops you and narrows to
-  // what has been typed — the same narrowing the note composer uses.
   const candidates = mentionRows(mentionableMembers(index.members), {
     meId: index.current?.platform_user_id?.trim(),
     query: at?.query ?? '',
@@ -435,13 +490,22 @@ export function Composer({
 
   const scan = (value: string, caret: number) => setAt(scanMention(value, caret))
 
-  // Under the caret, re-measured as the name is typed. The box is its own anchor here — there
-  // is no at sign button in this composer — so typing in it is never an outside press.
   useLayoutEffect(() => {
     const el = box.current
-    // At the TOKEN's end rather than `selectionStart` — see `mentionCaret`.
     setPoint(at && el ? measureCaret(el, mentionCaret(at)) : null)
   }, [at, text])
+
+  // Grow with the words, as the prototype's box does (to 160px).
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight + 2, 160)}px`
+  }, [text])
+
+  // Who Assign to can hand the thread to: the people named in the words right now.
+  const named = keptMentions(text, picked)
+  const who = named.find((m) => m.userId === asgWho) ?? named[0] ?? null
 
   const pick = (id: string) => {
     const person = candidates.find((u) => u.id === id)
@@ -463,15 +527,21 @@ export function Composer({
       return
     }
     const body = text.trim()
-    onSend(body, hand, keptMentions(body, picked))
+    onSend(body, asgOn && who ? { userId: who.userId, name: who.name } : null, keptMentions(body, picked))
     setText('')
-    setHand(null)
+    setAsgOn(false)
+    setAsgWho(null)
     setPicked([])
     setAt(null)
   }
 
   return (
-    <div className={`wd-reply-box${hand ? ' is-tall' : ''}`} onClick={() => box.current?.focus()}>
+    <div
+      className={`wd-reply-box${named.length ? ' is-tall' : ''}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) box.current?.focus()
+      }}
+    >
       <textarea
         ref={box}
         className="wd-in"
@@ -480,15 +550,11 @@ export function Composer({
         aria-label={label ?? placeholder}
         value={text}
         disabled={busy}
-        // `usePopover` puts `aria-expanded` on whatever it is anchored to, which is this box;
-        // this is what that state is about.
         aria-haspopup="listbox"
         onChange={(e) => {
           setText(e.target.value)
           scan(e.target.value, e.target.selectionStart ?? e.target.value.length)
         }}
-        // The caret moves without the text changing — a click, an arrow — which takes it out of
-        // a token or into one, so the list is rescanned on both.
         onClick={(e) => scan(text, e.currentTarget.selectionStart ?? text.length)}
         onKeyUp={(e) => {
           if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
@@ -517,12 +583,10 @@ export function Composer({
           at={point ?? undefined}
           label="Mention someone"
           head="Mention someone"
-          // The one fact a reader cannot see anywhere else, in the place they would look for
-          // it — the shape this file already uses for the Assign to picker's missing Unassign.
           sub={
             storesMentions
               ? 'They are named in the comment. Nobody is notified yet.'
-              : 'The name goes into the words. A reply stores no mention, so hand the thread over with Assign to.'
+              : 'The name goes into the words. A reply stores no mention; tick Assign to to hand the thread over.'
           }
           rows={candidates.map((u) => ({
             key: u.id,
@@ -536,27 +600,43 @@ export function Composer({
         />
       )}
       <div className="wd-reply-bar">
-        <span className={`wd-asg2${hand ? ' is-on' : ''}`}>
+        {/* Assign to sits inside the box: a toggle with the person beside it, shown once
+            somebody is named (modules-work.js `asgRow`). */}
+        <div className={`wd-asg2${asgOn ? ' is-on' : ''}`} hidden={!named.length}>
           <button
             className="wd-asg2-t"
             type="button"
-            aria-haspopup="listbox"
-            aria-expanded={!!anchor}
+            role="checkbox"
+            aria-checked={asgOn}
             disabled={busy}
+            onClick={(e) => {
+              e.stopPropagation()
+              setAsgOn((on) => !on)
+            }}
+          >
+            <span className="wd-asg2-ck">{TICK10}</span>
+            Assign to
+          </button>
+          <button
+            className="wd-asg-who"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={!!anchor}
+            disabled={named.length < 2}
             onClick={(e) => {
               e.stopPropagation()
               toggle(e)
             }}
           >
-            <span className="wd-asg2-ck">
-              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m6 12.5 4 4 8-9" />
-              </svg>
-            </span>
-            {hand ? `Assign to ${hand.name.split(' ')[0]}` : 'Assign to'}
+            {who && (
+              <>
+                <Face name={who.name} className="pb-av wd-men-av" />
+                <span>{who.name.split(' ')[0]}</span>
+                {named.length > 1 && <span className="wd-asg-c">{CHEV12}</span>}
+              </>
+            )}
           </button>
-        </span>
-        <span className="pb-grow" />
+        </div>
         <button
           className="wd-send"
           type="button"
@@ -572,44 +652,21 @@ export function Composer({
         </button>
       </div>
       {anchor && (
-        <PeopleMenu
+        <WaysMenu
           anchor={anchor}
           onClose={close}
-          label="Hand this thread to someone"
-          // THE HEADING SHAPE, NOT THE SEARCH ONE, so `sub` can carry the one fact a reader
-          // needs and cannot see anywhere else: there is no way to take an assignment off.
-          // `Change Comment` has no op that clears `assignee`, so an Unassign row would do
-          // nothing and report success. Saying so here is where somebody would go looking.
-          head={assigneeName ? `${assigneeName} has this thread` : 'Nobody has this thread'}
-          sub={
-            assigneeName
-              ? 'Pick someone else to hand it over — a thread cannot be left with nobody.'
-              : 'Whoever you pick gets it when you send.'
-          }
-          empty={
-            index.loading
-              ? 'Loading people…'
-              : 'Nobody has a platform user id, so no thread can be handed over yet.'
-          }
-          rows={people.map((m) => {
-            const name = m.full_name ?? m.member_key
-            const userId = m.platform_user_id!.trim()
-            return {
-              key: userId,
-              name,
-              sub: m.title ?? undefined,
-              // `on` marks who has it; it also stops the row being picked again, which is
-              // right — sending a reply assigned to the person who already has it is a no-op.
-              on: userId === assignee && !hand,
-              face: <Face name={name} className="pb-av mx-ap-av" />,
-            }
-          })}
+          small
+          ways={named.map((m) => ({
+            key: m.userId,
+            name: m.name,
+            icon: <Face name={m.name} className="pb-av wd-men-av" />,
+            on: m.userId === who?.userId,
+          }))}
           onPick={(userId) => {
-            const m = people.find((x) => x.platform_user_id?.trim() === userId)
-            setHand({ userId, name: m ? (m.full_name ?? m.member_key) : userId })
+            setAsgWho(userId)
+            setAsgOn(true)
             box.current?.focus()
           }}
-          remove={hand ? { label: 'Send without handing it over', run: () => setHand(null) } : undefined}
         />
       )}
     </div>
@@ -617,6 +674,106 @@ export function Composer({
 }
 
 /* ── one thread ────────────────────────────────────────────────────────────── */
+
+/** A small menu hanging from a control on the card: resolve or reopen. */
+/** A button that opens a short menu of ways — the ⋯ and the status mark both use it. */
+function MenuButton({
+  className,
+  label,
+  ways,
+  disabled,
+  onPick,
+  children,
+}: {
+  className: string
+  label: string
+  ways: Way[]
+  disabled: boolean
+  onPick: (key: string) => void
+  children: React.ReactNode
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  return (
+    <>
+      <button
+        className={className}
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        disabled={disabled}
+        onClick={toggle}
+      >
+        {children}
+      </button>
+      {anchor && <WaysMenu anchor={anchor} onClose={close} small ways={ways} onPick={onPick} />}
+    </>
+  )
+}
+
+/**
+ * Words being changed in place: the prototype's `editBox` (`wd-editw`). Enter keeps them,
+ * Shift+Enter is a new line, Escape gives up. Empty words are not sent — the automation
+ * refuses them (`an empty comment`), so Save waits for something to keep.
+ */
+function EditBox({ initial, busy, onSave, onCancel }: { initial: string; busy: boolean; onSave: (text: string) => void; onCancel: () => void }) {
+  const [text, setText] = useState(initial)
+  const ed = useRef<HTMLTextAreaElement>(null)
+  const grow = () => {
+    const el = ed.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight + 2, 200)}px`
+  }
+  useLayoutEffect(() => {
+    const el = ed.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+    grow()
+  }, [])
+  const keep = () => {
+    const v = text.trim()
+    if (!v || busy) return
+    // unchanged words are not a change: nothing is sent, and no "edited" mark is earned
+    if (v === initial.trim()) return onCancel()
+    onSave(v)
+  }
+  return (
+    <div className="wd-editw" onClick={(e) => e.stopPropagation()}>
+      <textarea
+        ref={ed}
+        className="wd-edit"
+        rows={1}
+        aria-label="Edit"
+        value={text}
+        readOnly={busy}
+        aria-busy={busy}
+        onChange={(e) => {
+          setText(e.target.value)
+          grow()
+        }}
+        onKeyDown={(e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            keep()
+          }
+          if (e.key === 'Escape') onCancel()
+        }}
+      />
+      <div className="wd-edit-bar">
+        <button className="rqp-cmtpop-txt" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button className="pb-btn pb-btn--primary wd-edit-save" type="button" disabled={busy || !text.trim()} onClick={keep}>
+          Save
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export function CommentCard({
   comment,
@@ -630,6 +787,10 @@ export function CommentCard({
   onReply,
   onResolve,
   onReopen,
+  editing = false,
+  onEdit,
+  onEditReply,
+  onDelete,
 }: {
   comment: CommentRow
   index: MemberIndex
@@ -642,214 +803,526 @@ export function CommentCard({
   onReply: (text: string, assignTo: { userId: string; name: string } | null) => void
   onResolve: () => void
   onReopen: () => void
+  /** an edit or a delete is on its way: the words and the menus wait for it */
+  editing?: boolean
+  /** Edit and Delete are offered to the AUTHOR only (legal-comment.r.only-its-author-may-edit-or-delete-it) */
+  onEdit?: (text: string) => Promise<boolean>
+  onEditReply?: (replyId: string, text: string) => Promise<boolean>
+  onDelete?: () => void
 }) {
-  const who = nameOf(index, comment.who, comment.who_label)
-  const when = comment.at ? pbWhen(toIso(comment.at)) : ''
+  // What is being rewritten in place: the comment itself, one reply by id, or nothing.
+  const [rewriting, setRewriting] = useState<'thread' | { reply: string } | null>(null)
+  const mine = isAuthor(index.current?.platform_user_id, comment.owner_user_id)
+  // a thread that folds shut gives up whatever was being rewritten in it
+  useEffect(() => {
+    if (!open) setRewriting(null)
+  }, [open])
+  const who = youOr(index, comment.who, comment.who_label)
+  const k = statusKey(comment.status)
   const assignedTo = assigneeLabel(index, comment)
-  // The context line carries what the card cannot show: which version this belongs to when it
-  // is not the one on screen, and how much conversation is folded away when it is shut.
-  const context = [
-    elsewhere && comment.version ? `On v${comment.version}` : null,
-    !open && comment.replies.length ? plural(comment.replies.length, 'reply') : null,
-    comment.edited_at ? 'edited' : null,
-  ].filter(Boolean)
+  const done = comment.status === 'resolved'
+
+  // Replies hang off the comment: one trunk from the author's face down to the last reply, each
+  // reply curving off it into its own face (modules-work.js `threadLines`). The trunk's length
+  // depends on laid-out heights, so it is measured, and measured again whenever the thread
+  // changes size — a reply landing, or the composer growing when somebody is named.
+  const cardRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const card = cardRef.current
+    const th = open ? card?.querySelector<HTMLElement>(':scope > .wd-thread') : null
+    if (!card || !th) return
+    const draw = () => {
+      const av = card.querySelector('.wd-top .wd-av')
+      const rows = [...th.querySelectorAll<HTMLElement>(':scope > .wd-msg.is-reply')]
+      if (!av || !rows.length) return
+      const t = th.getBoundingClientRect()
+      const a = av.getBoundingClientRect()
+      rows.forEach((rw, i) => {
+        const f = rw.querySelector('.wd-av')?.getBoundingClientRect()
+        if (f) rw.style.setProperty('--c', `${f.top + f.height / 2 - rw.getBoundingClientRect().top}px`)
+        rw.classList.toggle('no-hook', i < rows.length - 1) // only the last reply curls into the trunk
+      })
+      const lf = rows[rows.length - 1].querySelector('.wd-av')?.getBoundingClientRect()
+      if (!lf) return
+      th.style.setProperty('--t-top', `${a.bottom + 4 - t.top}px`)
+      th.style.setProperty('--t-h', `${Math.max(0, lf.top + lf.height / 2 - 10 - (a.bottom + 4))}px`)
+      th.style.setProperty('--t-x', `${a.left + a.width / 2 - t.left - 0.75}px`)
+    }
+    draw()
+    const ro = new ResizeObserver(draw)
+    ro.observe(th)
+    return () => ro.disconnect()
+  }, [open, done, comment.replies.length])
+
+  // An assigned thread carries it across the top, as in Word: a circle to mark it done, and who
+  // has it. Who has it is a LABEL: no op clears or changes an assignment outside a reply.
+  const band = assignedTo ? (
+    <div className={`wd-band${done ? ' is-done' : ''}`}>
+      <button
+        className="wd-band-ck"
+        type="button"
+        role="checkbox"
+        aria-checked={done}
+        aria-label={done ? 'Reopen' : 'Mark done'}
+        title={done ? 'Reopen' : 'Mark done'}
+        disabled={changingStatus}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (done) onReopen()
+          else onResolve()
+        }}
+      >
+        {TICK10}
+      </button>
+      <span className="wd-band-t">
+        Assigned to{' '}
+        {isMe(index, comment.assignee) ? (
+          'you'
+        ) : (
+          <>
+            <Face name={assignedTo} className="pb-av wd-band-av" />
+            {assignedTo}
+          </>
+        )}
+      </span>
+    </div>
+  ) : null
 
   const head = (
-    <>
-      <div className="wd-top">
-        <Face name={who} className="pb-av wd-av" />
-        <div className="wd-mh">
-          <b>{who}</b>
-          {when && <span className="wd-when">{when}</span>}
-        </div>
-        <span className="pb-grow" />
-        <StatusTag status={comment.status} />
+    <div className="wd-top">
+      <Face name={nameOf(index, comment.who, comment.who_label)} className="pb-av wd-av" />
+      <div className="wd-mh">
+        <b>{who}</b>
+        <span className="wd-when">
+          {dayOf(comment.at)}
+          {comment.edited_at ? ' · edited' : ''}
+        </span>
       </div>
-      {assignedTo && (
-        // AFTER the author, not before. It used to render first, which put "Assigned to X"
-        // above the name of the person who wrote the comment — and read, in a screen
-        // reader, before anyone knew what thread it was about.
-        <div className={`wd-band${comment.status === 'resolved' ? ' is-done' : ''}`}>
-          {/* A LABEL, not a control: this automation assigns only through `add` and `reply`,
-              so the tick that would mark it done lives on Resolve and the hand-over in the
-              composer. A grip here would have nothing to call. */}
-          <span className="wd-band-t">
-            Assigned to <b>{assignedTo}</b>
-          </span>
-        </div>
+      <span className="pb-grow" />
+      {/* right edge: ⋯ (on hover), then the status, which is itself the way to change it */}
+      {rewriting !== 'thread' && (
+        <MenuButton
+          className="wd-dots"
+          label="More actions"
+          ways={threadWays(comment.status, mine)
+            .filter((key) => (key === 'edit' ? !!onEdit : key === 'delete' ? !!onDelete : true))
+            .map((key) => THREAD_WAY[key])}
+          disabled={changingStatus || editing}
+          onPick={(key) => {
+            if (key === 'edit') {
+              if (!open) onOpen()
+              setRewriting('thread')
+            } else if (key === 'delete') onDelete?.()
+            else if (key === 'resolve') onResolve()
+            else onReopen()
+          }}
+        >
+          {DOTS_ICON}
+        </MenuButton>
       )}
-      {comment.quote ? (
-        <div className="wd-q">{comment.quote}</div>
-      ) : (
-        /* A thread with no words behind it is said so, rather than silently losing a line.
-           It is the only kind a PDF-only version can carry, and it is also what the header's
-           Comment button makes. */
-        <div className="wd-ctx">On this version as a whole</div>
+      {/* open is the default and shows nothing; Replied and Resolved show their mark */}
+      {k !== 'open' && (
+        <MenuButton
+          className={`wd-st wd-tag wd-tag--ic is-${k}`}
+          label={`${COMMENT_STATUS_LABEL[comment.status]}. Change status`}
+          ways={statusWays(comment.status)}
+          disabled={changingStatus}
+          onPick={(key) => (key === 'resolve' ? onResolve() : onReopen())}
+        >
+          <StMark k={k} />
+        </MenuButton>
       )}
-      {/* The names this thread STORED, drawn apart from the words — the same renderer the
-          activity timeline uses, so a mention looks the same wherever it is read. */}
-      <div className="wd-t">
-        <Words text={comment.text} mentions={comment.mentions} />
-      </div>
-      {context.length > 0 && <div className="wd-ctx">{context.join(' · ')}</div>}
-    </>
+    </div>
   )
 
+  // The names this thread STORED, drawn apart from the words.
+  const text =
+    open && rewriting === 'thread' && onEdit ? (
+      <EditBox
+        initial={comment.text}
+        busy={editing}
+        onCancel={() => setRewriting(null)}
+        onSave={(v) => void onEdit(v).then((ok) => ok && setRewriting(null))}
+      />
+    ) : (
+      <div className="wd-t">
+        <Words text={comment.text} mentions={comment.mentions} atClass="wd-at" />
+      </div>
+    )
+
   if (!open) {
+    const ctx = [
+      elsewhere && comment.version ? `On v${comment.version}` : null,
+      comment.replies.length ? plural(comment.replies.length, 'reply', 'replies') : null,
+    ]
+      .filter(Boolean)
+      .join(' · ')
     return (
       <div
-        className={`wd-card ${statusClass(comment.status)}${assignedTo ? ' has-band' : ''}`}
+        className={`wd-card ${statusClass(comment.status)}${band ? ' has-band' : ''}`}
+        data-cid={comment.id}
         role="button"
         tabIndex={0}
         aria-expanded={false}
         onClick={onOpen}
         onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
             onOpen()
           }
         }}
       >
+        {band}
         {head}
+        {text}
+        {ctx && <div className="wd-ctx">{ctx}</div>}
       </div>
     )
   }
 
-  return (
-    <div className={`wd-card is-on ${statusClass(comment.status)}${assignedTo ? ' has-band' : ''}`}>
-      {head}
-      <div className="wd-thread">
-        {comment.replies.map((reply) => {
-          const by = nameOf(index, reply.who, reply.who_label)
-          return (
-            <div className="wd-msg is-reply" key={reply.id}>
-              <Face name={by} className="pb-av wd-av" />
-              <div className="wd-mb">
-                <div className="wd-mh">
-                  <b>{by}</b>
-                  <span className="wd-when">
-                    {reply.at ? pbWhen(toIso(reply.at)) : ''}
-                    {reply.edited ? ' · edited' : ''}
-                  </span>
-                </div>
-                {/* Through the SAME renderer as the thread above it, which draws whatever the
-                    row stored. A reply stores no mentions — `Change Comment` builds one as
-                    `[id, author, text, at, edited]` — so today this is always the plain words,
-                    and the day a reply can carry one it draws without a change here. */}
-                <div className="wd-mt">
-                  <Words text={reply.text} mentions={undefined} />
-                </div>
-              </div>
-            </div>
-          )
-        })}
-        {comment.status === 'resolved' ? (
-          /* No composer on a resolved thread: `op: 'reply'` sets the status back to `replied`,
-             so a reply here would silently reopen what somebody closed. Reopen says so. */
-          <div className="wd-msg is-reply wd-reply">
-            <button className="mx-link" type="button" disabled={changingStatus} onClick={onReopen}>
-              Reopen this thread
-            </button>
+  const me = index.current?.full_name ?? 'You'
+  const replies = comment.replies.map((reply) => {
+    const by = nameOf(index, reply.who, reply.who_label)
+    const own = isAuthor(index.current?.platform_user_id, reply.owner_user_id)
+    const inEdit = typeof rewriting === 'object' && rewriting?.reply === reply.id
+    return (
+      <div className={`wd-msg is-reply${own ? ' is-own' : ''}`} key={reply.id}>
+        <Face name={by} className="pb-av wd-av" />
+        <div className="wd-mb">
+          <div className="wd-mh">
+            <b>{youOr(index, reply.who, reply.who_label)}</b>
+            <span className="wd-when">
+              {reply.at ? pbWhen(toIso(reply.at)) : ''}
+              {reply.edited ? ' · edited' : ''}
+            </span>
+            {/* Yours can be edited. Not deleted: `deleteReply` takes the reply out of the
+                stored thread for good, and the PM keeps every reply for ever
+                (legal-comment.r.a-thread-is-kept-whole-and-for-ever) — see prd-work/findings.md. */}
+            {replyWays(own).length > 0 && onEditReply && !inEdit && (
+              <MenuButton
+                className="wd-dots"
+                label="More actions"
+                ways={replyWays(own).map((key) => ({ key, name: 'Edit reply', icon: EDIT_ICON }))}
+                disabled={editing}
+                onPick={() => setRewriting({ reply: reply.id })}
+              >
+                {DOTS_ICON}
+              </MenuButton>
+            )}
           </div>
-        ) : (
-          <div className="wd-msg is-reply wd-reply">
-            <div className="wd-reply-col">
-              <Composer
-                placeholder="@mention or reply"
-                label="Reply"
-                sendLabel="Reply"
-                busy={replying}
-                index={index}
-                assignee={comment.assignee}
-                assigneeName={assignedTo}
-                onSend={onReply}
-              />
-              <div className="wd-acts">
-                <button className="mx-link" type="button" disabled={changingStatus} onClick={onResolve}>
-                  Resolve
-                </button>
-              </div>
+          {inEdit && onEditReply ? (
+            <EditBox
+              initial={reply.text}
+              busy={editing}
+              onCancel={() => setRewriting(null)}
+              onSave={(v) => void onEditReply(reply.id, v).then((ok) => ok && setRewriting(null))}
+            />
+          ) : (
+            <div className="wd-mt">
+              <Words text={reply.text} mentions={undefined} />
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
+    )
+  })
+
+  // No composer on a resolved thread: `op: 'reply'` sets the status back to `replied`, so a
+  // reply here would silently reopen what somebody closed. It reopens from its ⋯ or its tick.
+  const row = done ? null : (
+    <div className="wd-msg is-reply wd-reply">
+      <Face name={me} className="pb-av wd-av" />
+      <div className="wd-reply-col">
+        <Composer
+          placeholder="@mention or reply"
+          label="Reply"
+          sendLabel="Reply"
+          busy={replying}
+          index={index}
+          onSend={onReply}
+        />
+      </div>
+    </div>
+  )
+
+  return (
+    <div ref={cardRef} className={`wd-card is-on ${statusClass(comment.status)}${band ? ' has-band' : ''}`} data-cid={comment.id}>
+      {band}
+      {head}
+      {text}
+      {done ? (
+        replies.length ? <div className="wd-thread">{replies}</div> : null
+      ) : (
+        <div className="wd-thread">
+          {replies}
+          {row}
+        </div>
+      )}
     </div>
   )
 }
 
 /* ── the pane's own chrome ─────────────────────────────────────────────────── */
 
+const BUBBLE_D = 'M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'
+
 /**
- * Nothing here yet, and what to do about it.
+ * Nothing here yet, and what to do about it — the prototype's `rqp-cp-empty`.
  *
- * Pure, and exported, so a story can show it beside a full thread — the two states a reader
- * of this pane sees most, and the pair that has to look like one design.
+ * Pure, and exported, so a story can show it beside a full thread.
  */
 export function CommentsEmpty({ anchorable }: { anchorable: boolean }) {
   return (
-    <EmptyState
-      icon="chat"
-      size="box"
-      title="No comments yet"
-      // Never "select any words" on a version that has none to select.
-      line={
-        anchorable
-          ? 'Select any words in the document and choose Comment, or comment on this version as a whole.'
-          : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'
-      }
-      // NOT `rqp-cp-empty`: that class is the bespoke frame this replaces, and `cv-empty--box`
-      // is the same frame — `EmptyState` was modelled on this very pane (see its header).
-      className="rqp-cp-none-box"
-    />
+    <div className="rqp-cp-empty">
+      <span className="rqp-cp-empty-ic">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d={BUBBLE_D} />
+        </svg>
+      </span>
+      <b>No comments yet</b>
+      {/* Never "select any words" on a version that has none to select. */}
+      <p>
+        {anchorable
+          ? 'Select any words in the document and choose Comment.'
+          : 'This version is a file with no text to select, so a comment goes on the version as a whole. Choose Comment above.'}
+      </p>
+    </div>
   )
 }
 
 /**
- * How the threads on this document divide, and a filter on one status.
- *
- * A SEGMENTED CONTROL, not a proportion bar. Each segment is pressable, so it is sized by its
- * label and not by its share — a count of 1 beside a count of 40 still has to be a target you
- * can hit, and `flex-grow: <count>` made the small one a sliver. The prototype's own idiom for
- * a choice is the raised pill on a sunken track (`review.css` `.jv-vis`/`.jv-vopt`), and that
- * is what this is; its stacked bar (`.jv-stack`) is a read-only proportion and carries a
- * `title` rather than a press.
+ * Where the threads on this document stand, as tabs: All, Open, Replied, Resolved, each with
+ * its count (modules-work.js `statusTabs`). `null` is All.
  */
 export function StatusFilter({
   counts,
   only,
   onOnly,
+  children,
 }: {
   counts: Record<CommentStatus, number>
   only: CommentStatus | null
   onOnly: (status: CommentStatus | null) => void
+  /** what sits at the row's right edge: the assignee filter */
+  children?: React.ReactNode
 }) {
-  const kinds = (['open', 'replied', 'resolved'] as const).filter((key) => counts[key] > 0)
-  if (kinds.length === 0) return null
+  const all = counts.open + counts.replied + counts.resolved
+  const tabs: [CommentStatus | null, number][] = [
+    [null, all],
+    ['open', counts.open],
+    ['replied', counts.replied],
+    ['resolved', counts.resolved],
+  ]
   return (
     <div className="rqp-cp-tools">
-      <div className="rqp-cp-bar" role="group" aria-label="Show one status only">
-        {kinds.map((key) => (
-          <button
-            key={key}
-            className={`rqp-cp-seg ${statusClass(key)}${only === key ? ' is-on' : ''}`}
-            type="button"
-            aria-pressed={only === key}
-            // The name stays what it was — "5 open" — rather than the "5 Open" the visible
-            // text now reads, so a screen reader hears the count as a count and not a heading.
-            aria-label={`${counts[key]} ${COMMENT_STATUS_LABEL[key].toLowerCase()}`}
-            title={`Show the ${COMMENT_STATUS_LABEL[key].toLowerCase()} threads only`}
-            onClick={() => onOnly(only === key ? null : key)}
-          >
-            <span className={`rqp-st-ic ${statusClass(key)}`} aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d={STATUS_MARK[key]} />
+      <div className="rqp-cp-row rqp-cp-row2">
+        <div className="pb-tabs rqp-cp-stabs" role="tablist" aria-label="Show one status only">
+          {tabs.map(([key, n]) => (
+            <button
+              key={key ?? 'all'}
+              className="pb-tab"
+              type="button"
+              role="tab"
+              aria-selected={only === key}
+              title={key ? COMMENT_STATUS_LABEL[key] : undefined}
+              aria-label={key ? `${n} ${COMMENT_STATUS_LABEL[key].toLowerCase()}` : `All, ${n}`}
+              onClick={() => onOnly(key)}
+            >
+              {key ? <StMark k={statusKey(key)} tab /> : null}
+              {key ? <span className="rqp-stab-w">{COMMENT_STATUS_LABEL[key]}</span> : 'All'}
+              <span className="pb-tab-n">{n}</span>
+            </button>
+          ))}
+        </div>
+        <span className="pb-grow" />
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** The key the assignee filter files a thread under: who has it, or nobody. */
+const NONE = '__none'
+const whoKey = (c: CommentRow) => c.assignee?.trim() || (c.assignee_name ? `name:${c.assignee_name}` : NONE)
+
+/**
+ * Who it's with: several at once, with search — the prototype's `wBtn` and `whoPop`
+ * (`rqp-cp-who`, `rqp-fpop rqp-wp`). A filter on what is already on screen; it writes nothing.
+ */
+export function AssigneeFilter({
+  comments,
+  index,
+  chosen,
+  onChosen,
+}: {
+  /** the threads on this document, already narrowed to the status chosen */
+  comments: CommentRow[]
+  index: MemberIndex
+  chosen: Set<string>
+  onChosen: (next: Set<string>) => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  const [q, setQ] = useState('')
+  const meKey = index.current?.platform_user_id?.trim() || null
+  const labelOf = (key: string) => {
+    if (key === NONE) return 'Not assigned'
+    if (key === meKey) return 'You'
+    const c = comments.find((x) => whoKey(x) === key)
+    return (c && assigneeLabel(index, c)) ?? 'someone'
+  }
+  const keys = [...new Set(comments.map(whoKey))]
+  const others = keys.filter((k) => k !== NONE && k !== meKey).sort((a, b) => labelOf(a).localeCompare(labelOf(b)))
+  const rows = [...(meKey ? [meKey] : []), ...others, ...(keys.includes(NONE) ? [NONE] : [])].map((key) => ({
+    key,
+    label: labelOf(key),
+    n: comments.filter((c) => whoKey(c) === key).length,
+  }))
+  const term = q.trim().toLowerCase()
+  const shown = rows.filter((r) => !term || r.label.toLowerCase().includes(term))
+  const picked = [...chosen]
+  const first = (k: string) => labelOf(k).split(' ')[0]
+  const label = !picked.length
+    ? 'All assignees'
+    : picked.length === 1
+      ? first(picked[0]!)
+      : picked.length === 2
+        ? picked.map(first).join(', ')
+        : `${first(picked[0]!)}, ${first(picked[1]!)} +${picked.length - 2}`
+  const flip = (key: string) => {
+    const next = new Set(chosen)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    onChosen(next)
+  }
+  const face = (key: string) =>
+    key === NONE ? (
+      <span className="rqp-st-ic is-all" dangerouslySetInnerHTML={{ __html: STI.open }} />
+    ) : (
+      <Face name={labelOf(key) === 'You' ? (index.current?.full_name ?? 'You') : labelOf(key)} className="pb-av rqp-fpop-av" />
+    )
+
+  return (
+    <>
+      <button
+        className={`rqp-cp-f rqp-cp-who${chosen.size ? ' is-set' : ''}`}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={!!anchor}
+        aria-label={chosen.size ? `Assignees: ${label}` : 'All assignees'}
+        title={chosen.size ? 'Assignees' : 'All assignees'}
+        onClick={(e) => {
+          setQ('')
+          toggle(e)
+        }}
+      >
+        {picked.length ? (
+          <span className="rqp-wp-stack">
+            {picked.slice(0, 3).map((k) => (
+              <Fragment key={k}>{face(k)}</Fragment>
+            ))}
+          </span>
+        ) : (
+          <span className="rqp-cp-who-ic">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="9" r="3.2" />
+              <path d="M6.5 18.5a5.5 5.5 0 0 1 11 0" />
+            </svg>
+          </span>
+        )}
+        {picked.length ? label : null}
+        <span className="rqp-cp-fc">{CHEV12}</span>
+      </button>
+      {anchor && (
+        <Popover anchor={anchor} onClose={close} className="rqp-fpop rqp-wp" label="Assignees" alignRight>
+          <label className="rqp-wp-q">
+            <span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m20 20-4-4" />
               </svg>
             </span>
-            <b>{counts[key]}</b>
-            <span className="rqp-cp-seg-l">{COMMENT_STATUS_LABEL[key]}</span>
-          </button>
-        ))}
-      </div>
+            <input
+              type="search"
+              placeholder="Search assignees"
+              aria-label="Search assignees"
+              autoComplete="off"
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </label>
+          <div className="rqp-wp-list" role="listbox" aria-multiselectable="true">
+            {!term && (
+              <button
+                className={`rqp-wp-r${!chosen.size ? ' is-on' : ''}`}
+                type="button"
+                role="option"
+                aria-selected={!chosen.size}
+                onClick={() => onChosen(new Set())}
+              >
+                <span className="rqp-wp-cb">{TICK10}</span>
+                <span className="rqp-fpop-l">All assignees</span>
+                <span className="rqp-fpop-n">{comments.length}</span>
+              </button>
+            )}
+            {shown.length ? (
+              shown.map((r) => (
+                <button
+                  key={r.key}
+                  className={`rqp-wp-r${chosen.has(r.key) ? ' is-on' : ''}`}
+                  type="button"
+                  role="option"
+                  aria-selected={chosen.has(r.key)}
+                  onClick={() => flip(r.key)}
+                >
+                  <span className="rqp-wp-cb">{TICK10}</span>
+                  {face(r.key)}
+                  <span className="rqp-fpop-l">
+                    {r.key === meKey ? (index.current?.full_name ?? 'You') : r.label}
+                    {r.key === meKey ? <span className="rqp-wp-you"> (you)</span> : null}
+                  </span>
+                  <span className="rqp-fpop-n">{r.n}</span>
+                </button>
+              ))
+            ) : (
+              <div className="rqp-wp-none">No one matches “{q.trim()}”</div>
+            )}
+          </div>
+        </Popover>
+      )}
+    </>
+  )
+}
+
+const TAB_ICONS = {
+  playbook:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/><path d="M12.5 8.5h4M12.5 12h4M12.5 15.5h2.5"/></svg>',
+  comments:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4.5 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5z"/></svg>',
+}
+
+/**
+ * The three tabs under a document's side pane: Playbook, Ask Clavia, Comments
+ * (modules-work.js `rqp-cp-tabs`). No request document has a playbook review in this app, so
+ * the first two are the prototype's no-review state: shown, and disabled with the reason.
+ */
+export function PaneTabs() {
+  const why = 'No playbook review of this document yet'
+  return (
+    <div className="rqp-cp-tabs">
+      <button type="button" aria-selected={false} disabled title={why}>
+        <span dangerouslySetInnerHTML={{ __html: TAB_ICONS.playbook }} />
+        Playbook
+      </button>
+      <button type="button" aria-selected={false} disabled title={why}>
+        <ClaviaQuill tone="paper" className="rqp-tab-q" />
+        Ask Clavia
+      </button>
+      <button type="button" aria-selected>
+        <span dangerouslySetInnerHTML={{ __html: TAB_ICONS.comments }} />
+        Comments
+      </button>
     </div>
   )
 }
@@ -876,7 +1349,6 @@ export function CommentsPane({
   anchorable,
   draft,
   onDraft,
-  onClose,
 }: {
   documentId: string
   version: number
@@ -889,7 +1361,8 @@ export function CommentsPane({
   anchorable: boolean
   draft: CommentDraft | null
   onDraft: (draft: CommentDraft | null) => void
-  onClose: () => void
+  /** kept for the request page; the pane closes from the document bar's Comments button, as in the prototype */
+  onClose?: () => void
 }) {
   const { changeComment } = useChangeComment()
   const refresh = useRefresh()
@@ -898,8 +1371,12 @@ export function CommentsPane({
   const postGate = useOneAtATime()
   const replyGate = useOneAtATime()
   const statusGate = useOneAtATime()
+  const editGate = useOneAtATime()
+  // the thread waiting on "Delete thread?" — a dialog, because nothing brings it back
+  const [deleting, setDeleting] = useState<CommentRow | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const [only, setOnly] = useState<CommentStatus | null>(null)
+  const [withWho, setWithWho] = useState<Set<string>>(() => new Set())
 
   const { here, elsewhere } = useMemo(
     () => splitCommentsByVersion(comments, documentId, version, text),
@@ -1027,11 +1504,60 @@ export function CommentsPane({
       }
     })
 
-  // This document's threads only — the counts and the "N open" have to agree with the list
-  // underneath them, and `comments` is the whole request.
+  /**
+   * Rewriting your own words. The automation refuses anyone but the author (`only its author
+   * can edit a comment` / `can change a reply`), and the card only offers it to the author, so
+   * a refusal here means the screen and the store disagree — it is shown, not swallowed.
+   * Resolves `true` when the words were kept, so the box closes only then and a refused edit
+   * keeps what was typed.
+   */
+  const edit = (comment: CommentRow, replyId: string | null, body: string) =>
+    new Promise<boolean>((done) => {
+      void editGate
+        .run(async () => {
+          try {
+            await changeComment(
+              replyId ? { op: 'editReply', commentId: comment.id, replyId, text: body } : { op: 'edit', commentId: comment.id, text: body },
+            )
+            after()
+            toast.success(replyId ? 'Reply edited.' : 'Comment edited.')
+            done(true)
+          } catch (failure) {
+            toast.error(failureMessage(failure, replyId ? 'This reply could not be edited.' : 'This comment could not be edited.'))
+            done(false)
+          }
+        })
+        // a second press while one is on its way is dropped by the gate: nothing was kept
+        .then(() => done(false))
+    })
+
+  /**
+   * Deleting a thread. `op: 'delete'` marks the row removed and keeps every word stored
+   * (legal-comment.r.a-deleted-thread-is-kept-and-hidden), and NOTHING clears that mark — so
+   * there is no Undo to offer, and it is asked first, as this file does for anything that
+   * cannot be taken back.
+   */
+  const remove = (comment: CommentRow) =>
+    void editGate.run(async () => {
+      try {
+        await changeComment({ op: 'delete', commentId: comment.id })
+        after()
+        if (focusId === comment.id) setFocusId(null)
+        toast.success('Thread deleted.')
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'This thread could not be deleted.'))
+      }
+    })
+
+  // This document's threads only — the counts have to agree with the list underneath them,
+  // and `comments` is the whole request.
   const onThisDoc = useMemo(() => [...here, ...elsewhere], [here, elsewhere])
-  const counts = useMemo(() => commentCounts(onThisDoc), [onThisDoc])
-  const shown = (list: CommentRow[]) => (only ? list.filter((c) => c.status === only) : list)
+  // The two filters, as in the prototype: who it's with, then where it stands. The tab counts
+  // follow the assignee filter; the assignee counts follow the status tab.
+  const whoPass = (c: CommentRow) => !withWho.size || withWho.has(whoKey(c))
+  const counts = commentCounts(onThisDoc.filter(whoPass))
+  const inStatus = onThisDoc.filter((c) => !only || c.status === only)
+  const shown = (list: CommentRow[]) => list.filter((c) => (!only || c.status === only) && whoPass(c))
   const visibleHere = shown(here)
   const visibleElsewhere = shown(elsewhere)
   const total = onThisDoc.length
@@ -1049,6 +1575,10 @@ export function CommentsPane({
       onReply={reply(comment)}
       onResolve={() => setStatus(comment, 'resolve')}
       onReopen={() => setStatus(comment, 'reopen')}
+      editing={editGate.busy}
+      onEdit={(body) => edit(comment, null, body)}
+      onEditReply={(replyId, body) => edit(comment, replyId, body)}
+      onDelete={() => setDeleting(comment)}
     />
   )
 
@@ -1072,7 +1602,6 @@ export function CommentsPane({
           </svg>
         </button>
       </div>
-      {draft.quote ? <div className="wd-q">{draft.quote}</div> : <div className="wd-ctx">On v{version} as a whole</div>}
       <div className="wd-draft-box">
         <Composer
           placeholder="@mention or comment"
@@ -1088,11 +1617,18 @@ export function CommentsPane({
     </div>
   )
 
+  const noMatch = withWho.size
+    ? 'No threads match these filters.'
+    : only === 'open'
+      ? 'No open threads.'
+      : only === 'replied'
+        ? 'No replied threads.'
+        : 'No resolved threads.'
+
   return (
     <aside className="rqp-cpanel" aria-label="Comments">
       <div className="rqp-cp-head">
         <b>Comments</b>
-        {total > 0 && <span className="rqp-cp-count">{unresolvedComments(onThisDoc)} open</span>}
         <span className="pb-grow" />
         <button
           className="rqp-cp-add"
@@ -1111,14 +1647,13 @@ export function CommentsPane({
           </span>
           Comment
         </button>
-        <button className="rqp-fold" type="button" aria-label="Hide the comments" title="Hide comments" onClick={onClose}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 3.5 10.5 8 6 12.5" />
-          </svg>
-        </button>
       </div>
 
-      {total > 0 && <StatusFilter counts={counts} only={only} onOnly={setOnly} />}
+      {total > 0 && (
+        <StatusFilter counts={counts} only={only} onOnly={setOnly}>
+          <AssigneeFilter comments={inStatus} index={index} chosen={withWho} onChosen={setWithWho} />
+        </StatusFilter>
+      )}
 
       <div className="rqp-cp-list">
         {/* A draft on selected words goes to the top, beside the words; a draft on the version
@@ -1134,13 +1669,26 @@ export function CommentsPane({
         {draft && !draft.quote ? draftCard : null}
 
         {loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+        {/* the empty state steps aside while a first comment is being written */}
         {!loading && total === 0 && !draft && <CommentsEmpty anchorable={anchorable} />}
-        {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && (
-          <p className="rqp-cp-none">
-            No {only ? COMMENT_STATUS_LABEL[only].toLowerCase() : ''} threads on this document.
-          </p>
-        )}
+        {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
+
+      <PaneTabs />
+      {deleting && (
+        <ClaviaConfirm
+          title="Delete Thread"
+          lead={
+            deleting.replies.length
+              ? `This comment and its ${plural(deleting.replies.length, 'reply', 'replies')} stop showing for everyone on this request. It cannot be brought back.`
+              : 'This comment stops showing for everyone on this request. It cannot be brought back.'
+          }
+          action="Delete"
+          disabled={editGate.busy}
+          onConfirm={() => remove(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </aside>
   )
 }

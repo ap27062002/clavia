@@ -120,6 +120,34 @@ describe('adaptComment', () => {
     expect(c.who_label).toBe('Clavia')
   })
 
+  // WHOSE WORDS THESE ARE, as `Change Comment`'s `isMine` reads it: the author's user id, or
+  // the person Clavia wrote for. Without the second, the person Clavia wrote a comment for is
+  // never offered Edit or Delete on it, though the automation would let them.
+  it('owns a comment by its author, or by whoever Clavia wrote it for', () => {
+    expect(adaptComment(row, indexOf()).owner_user_id).toBe('106758')
+    const forRoger = adaptComment(
+      { ...row, author: { name: 'Clavia', agent: true, onBehalfOf: { userId: '106758', name: 'Roger Bennett' } } },
+      indexOf(),
+    )
+    expect(forRoger.owner_user_id).toBe('106758')
+    expect(forRoger.who_user_id).toBeUndefined()
+    expect(adaptComment({ ...row, author: { name: 'Clavia', agent: true } }, indexOf()).owner_user_id).toBeUndefined()
+  })
+
+  it('owns a reply the same way', () => {
+    const c = adaptComment(
+      {
+        ...row,
+        replies: [
+          { id: 'r1', author: { userId: '116065', name: 'Priya Nair' }, text: 'a', at: 1 },
+          { id: 'r2', author: { name: 'Clavia', agent: true, onBehalfOf: { userId: '106758' } }, text: 'b', at: 2 },
+        ],
+      },
+      indexOf(),
+    )
+    expect(c.replies.map((r) => r.owner_user_id)).toEqual(['116065', '106758'])
+  })
+
   // THE WHOLE-VERSION COMMENT. The automation writes `str(p.quote)`, so a comment with no
   // selection is stored as `''` — and `''` is at index 0 of every text ever written.
   it('reads a blank quote as NO anchor, not as an anchor on the first character', () => {

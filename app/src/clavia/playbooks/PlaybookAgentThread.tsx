@@ -36,6 +36,7 @@ import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
+import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
@@ -223,6 +224,7 @@ function PlaybookCopilot({
       >
         <CaseChatHeader onCanSend={setCanSend} onGone={onGone} />
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)}>
+          <ClaviaAvatars root={host} />
           <CopilotChat
             onGeneratingResponseChange={(on) => {
               setGenerating(on)

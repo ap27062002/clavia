@@ -63,6 +63,7 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 
 - [Add a document to a request, or a new version to a document, and only a Word .docx](legal-document-add.md) (`legal-document.add`)
 - [Delete a document](legal-document-delete.md) (`legal-document.delete`)
+- [Download a version as a Word file with the comments the person may read](legal-document-download.md) (`legal-document.download`)
 - [Open a document in Word or Google Docs](legal-document-open-in-editor.md) (`legal-document.open-in-editor`)
 - [Reclaim an editor session as a new version](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
 - [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
@@ -101,6 +102,23 @@ Thing page: [part-4-requests/obj-lb-request/00-about.md](../part-4-requests/obj-
 - [Check what a request is still missing](obj-lb-request-lb-intake-check-details.md) (`obj-lb-request.lb-intake-check-details`)
 - [Submit a request](obj-lb-request-lb-intake-create-request.md) (`obj-lb-request.lb-intake-create-request`)
 - [Run the routing rules over a request](obj-lb-request-lb-intake-route-request.md) (`obj-lb-request.lb-intake-route-request`)
+
+## obj-lb-contract-review-clause
+
+Thing page: [part-7-contracts/obj-lb-contract-review-clause/00-about.md](../part-7-contracts/obj-lb-contract-review-clause/00-about.md)
+
+- [Accept every open suggestion on the web Review screen](obj-lb-contract-review-clause-accept-all.md) (`obj-lb-contract-review-clause.accept-all`)
+- [Accept one suggested change on the web Review screen](obj-lb-contract-review-clause-accept-suggestion.md) (`obj-lb-contract-review-clause.accept-suggestion`)
+- [Edit one clause's wording on the web Review screen](obj-lb-contract-review-clause-edit-clause.md) (`obj-lb-contract-review-clause.edit-clause`)
+- [Reject every open suggestion on the web Review screen](obj-lb-contract-review-clause-reject-all.md) (`obj-lb-contract-review-clause.reject-all`)
+- [Reject one suggested change on the web Review screen](obj-lb-contract-review-clause-reject-suggestion.md) (`obj-lb-contract-review-clause.reject-suggestion`)
+- [Restore a clause to the original wording on the web Review screen](obj-lb-contract-review-clause-restore-original.md) (`obj-lb-contract-review-clause.restore-original`)
+
+## obj-lb-document-version
+
+Thing page: [part-7-contracts/obj-lb-document-version/00-about.md](../part-7-contracts/obj-lb-document-version/00-about.md)
+
+- [Finish a web review and save the reviewed text as a new version](obj-lb-document-version-finish-review.md) (`obj-lb-document-version.finish-review`)
 
 ## legal-intake-settings
 

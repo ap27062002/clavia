@@ -42,6 +42,7 @@ import {
   type RequestRow,
 } from './intakeRecords'
 import type { ReviewCounts, ReviewFlag } from './reviewActions'
+import { GATED_READS } from './gatedReads'
 
 // ─── Rows ────────────────────────────────────────────────────────────────────
 
@@ -325,7 +326,10 @@ export function useContract(contractKey: string | undefined) {
  * (`contract.legalRequestId`) — `useRequest` takes the number instead. Disabled with none.
  */
 export function useLinkedRequest(requestRowId: string | undefined) {
-  const { data, loading, error } = useData<LegalRequestRow[]>('contract-linked-request', 'storage', {
+  // through the request's gated read when it exists (LB-109, ./gatedReads): a contract page
+  // must not become the way round the request's own read rule
+  const gated = GATED_READS.request
+  const storage = {
     object: requestRowId ? ENTITY.legalRequest : '',
     where: [
       // A deleted request is not shown here either (LB-138). A contract opened from one is a
@@ -335,7 +339,14 @@ export function useLinkedRequest(requestRowId: string | undefined) {
       eq('id', requestRowId ?? ''),
     ],
     limit: 1,
-  })
+  }
+  const { data, loading, error } = useData<LegalRequestRow[]>(
+    'contract-linked-request',
+    gated ? 'callable' : 'storage',
+    gated
+      ? { binding: requestRowId ? gated : null, object: ENTITY.legalRequest, parameters: { id: requestRowId ?? '' }, limit: 1 }
+      : storage,
+  )
   const request = useMemo<RequestRow | undefined>(
     () => (data?.[0] ? adaptRequest(data[0]) : undefined),
     [data],

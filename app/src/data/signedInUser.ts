@@ -41,6 +41,8 @@ export interface SignedInUser {
   name?: string
   /** the workspace's name — "Everyone at <workspace>" in the Publish dialog */
   workspace?: string
+  /** the platform roles the person holds, by id — `isLegalUser` reads these */
+  roleIds: string[]
   loading: boolean
   error: unknown
 }
@@ -98,6 +100,7 @@ export function useSignedInUser(): SignedInUser {
       email: data?.user?.contactDetails?.email,
       name: data?.user?.name,
       workspace: (data as { customer?: { name?: string } } | undefined)?.customer?.name,
+      roleIds: data?.user?.roleIds ?? [],
       loading: isLoading,
       error,
     }),

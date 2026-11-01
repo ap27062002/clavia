@@ -1,0 +1,297 @@
+---
+id: legal-document.download
+kind: action
+thing: legal-document
+verb: domain
+title: Download a version as a Word file with the comments the person may read
+who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder]
+started_from: [screen.request-page.download]
+started_by: []
+touches: [legal-document.l.request]
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: [legal-request, legal-comment]
+status: draft
+old_ids: []
+---
+
+# Download a version as a Word file with the comments the person may read
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-document-download.md](../../answers/legal-document-download.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Somebody on a request presses Download on the version the document pane shows, or on the
+document's ⋯ menu for its newest version. `Legal Document | Word Comments` (`op: "write"`) makes a
+Word copy of that version for the person who pressed it, at that moment, with the comment threads
+they may read on that version and no others. The copy is stored nowhere: the link it answers is for
+that person only and a new one is made on every press, so the screen never keeps it. The app saves
+the file under the document's own name and the version number. A signed copy, or a PDF, is never
+rewritten: the server answers `skipped` and the app saves the stored file as it is.
+
+It writes nothing: no field, no history row. The request, the document and its comments are the
+same after a download as before it.
+
+## 2. Rules
+
+#### legal-document.download.r.a-word-copy-made-for-the-person-who-pressed · Download makes a Word copy of the version for the person who pressed it, kept nowhere
+**When** somebody presses Download, **the system shall** make a Word copy of the version on show for that person at that moment, answer a link only that person can open, and keep neither the copy nor the link, so every press gets a fresh copy and nobody can reuse another person's.
+
+```rule
+id: legal-document.download.r.a-word-copy-made-for-the-person-who-pressed
+ears: event
+uses: [legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+status: today
+questions: []
+examples: [legal-document.download.x.a-word-copy-made-for-the-person-who-pressed]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:28 "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:2499 "publicAcl: false, accessScope: 'USER'"
+  - fe:data/intakeActions.ts:1188 "only({ op: 'write', documentId: input.documentId, version: input.version })"
+  - fe:clavia/intake/RequestPage.tsx:1409 "const wordFile = async (d: IntakeDocument, v: LiveVersion) => {"
+```
+
+#### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
+**Where** the person who pressed Download is legal (a member whose role is admin or lawyer), **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+
+```rule
+id: legal-document.download.r.the-copy-holds-only-threads-the-person-may-read
+ears: optional
+uses: [legal-comment.f.mentions, legal-comment.f.author]
+cases: [who-may]
+states: []
+status: today
+questions: [q.legal-document-download-invited-legal, q.legal-document-download-assignee-reads-all]
+examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "boolean legal = str(mm.role).toLowerCase() in ['admin', 'lawyer']"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "def mayRead = { Map c -> !limited || namesMe(c) }"
+```
+
+#### legal-document.download.r.only-the-threads-of-that-version · The copy holds the threads made on that version only
+**When** a version is downloaded, **the system shall** put in only the threads made on that version (or carried onto it from Word) and leave out deleted threads, so an older version's copy never carries comments about words it does not have.
+
+```rule
+id: legal-document.download.r.only-the-threads-of-that-version
+ears: event
+uses: [legal-comment.f.text]
+cases: []
+states: []
+status: today
+questions: []
+examples: [legal-document.download.x.only-the-threads-of-that-version]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1898 "List ts = !withComments ? [] : rows.findAll { it.removed != true && onVersion(it) && mayRead(it) }"
+```
+
+#### legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored · A signed copy or a PDF is saved as it is stored, and a version with nothing in it saves nothing
+**When** the version is a signed copy or a PDF, **the system shall** not rewrite it and shall save the stored file as it is; **when** the version has no file and no text, **the system shall** save nothing and say there is nothing to download, rather than save an empty file.
+
+```rule
+id: legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored
+ears: event
+uses: [legal-document.f.versions]
+cases: [empty]
+states: []
+status: today
+questions: []
+examples: [legal-document.download.x.a-pdf-is-saved-as-stored]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:758 "boolean signed = str(v.signedCopy) != '' || v.pdf == true"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:2661 "nothing to make: a signed copy, or a version with no file and no text"
+  - fe:clavia/intake/RequestPage.tsx:1443 "if (v.url) name = await saveFromUrl(v.url, base)"
+  - fe:clavia/intake/RequestPage.tsx:1445 "This version has no file and no text, so there is nothing to download."
+```
+
+#### legal-document.download.r.a-refusal-is-shown-as-it-comes · A document that is gone, or a copy that could not be made, shows the server's reason
+**If** the document was deleted, the version does not exist, or the copy could not be made, **then the system shall** save nothing and show the reason the server gave, and leave the Download control usable for another try.
+
+```rule
+id: legal-document.download.r.a-refusal-is-shown-as-it-comes
+ears: unwanted
+uses: [legal-document.f.removed]
+cases: [not-found, call-fails]
+states: [legal-document.s.live]
+status: today
+questions: []
+examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:758 "return no + [error: 'no such document']"
+  - fe:clavia/intake/RequestPage.tsx:1423 "toast.error(result.error || 'Could not make the Word file. Try again.')"
+```
+
+#### legal-document.download.r.one-copy-at-a-time · One copy at a time per page
+**While** a copy is being made, **the system shall** hold the Download control and refuse a second press, so a double click makes one copy (dec.2026-10-29.one-call-at-a-time-per-control).
+
+```rule
+id: legal-document.download.r.one-copy-at-a-time
+ears: state
+uses: []
+cases: [input-while-busy]
+states: []
+status: today
+questions: []
+examples: [legal-document.download.x.a-double-click-makes-one-copy]
+proofs: []
+sources:
+  - fe:clavia/intake/RequestPage.tsx:1429 "const download = (d: IntakeDocument, v: LiveVersion) => void wordGate.run(() => wordFile(d, v))"
+  - fe:clavia/intake/RequestPage.tsx:2392 "disabled={wordGate.busy} onClick={() => download(doc, ver)}"
+```
+
+## 3. Examples
+
+```example
+id: legal-document.download.x.a-word-copy-made-for-the-person-who-pressed
+rules: [legal-document.download.r.a-word-copy-made-for-the-person-who-pressed]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1138 has the document Lumen-Acme-Mutual-NDA-TEST, version 1 a .docx
+when: somebody on the request presses Download on v1
+then:
+  - a file named "Lumen-Acme-Mutual-NDA-TEST v1.docx" is saved, and no tab is left open
+  - read back: pressing Download again answers a different link, and the first link opens for nobody else
+proof: none
+```
+
+```example
+id: legal-document.download.x.legal-gets-every-thread
+rules: [legal-document.download.r.the-copy-holds-only-threads-the-person-may-read]
+case: who-may
+states: []
+given:
+  - v1 of a document has two threads, one mentioning the person who asked and one that does not
+when: a lawyer presses Download on v1
+then:
+  - the Word file holds both threads with their replies
+  - read back: the person who asked, pressing Download on v1, gets a file with only the thread that mentions them
+proof: none
+```
+
+```example
+id: legal-document.download.x.someone-not-on-the-request-gets-none
+rules: [legal-document.download.r.the-copy-holds-only-threads-the-person-may-read]
+case: who-may
+states: []
+given:
+  - v1 of Lumen-Acme-Mutual-NDA-TEST has one thread, written by a lawyer and mentioning nobody
+when: a signed-in user who is not a member and is not named in it presses Download on v1
+then:
+  - the Word file holds the document and no comment
+proof: none
+```
+
+```example
+id: legal-document.download.x.only-the-threads-of-that-version
+rules: [legal-document.download.r.only-the-threads-of-that-version]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - a document has a thread made on v1 and another made on v3
+when: a lawyer downloads v1
+then:
+  - the file holds the v1 thread only
+proof: none
+```
+
+```example
+id: legal-document.download.x.a-pdf-is-saved-as-stored
+rules: [legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored]
+case: empty
+states: []
+given:
+  - Need_To_Read's v2 is a PDF, Aadhaar_Consent_Form_(1)_(2).pdf.pdf
+when: somebody presses Download on v2
+then:
+  - the stored PDF is saved under its own name, unchanged
+proof: none
+```
+
+```example
+id: legal-document.download.x.a-deleted-document-shows-the-reason
+rules: [legal-document.download.r.a-refusal-is-shown-as-it-comes]
+case: not-found
+states: []
+given:
+  - a document was deleted in another tab after this page loaded
+when: somebody presses Download on it here
+then:
+  - nothing is saved and the screen shows "no such document"
+proof: none
+```
+
+```example
+id: legal-document.download.x.a-double-click-makes-one-copy
+rules: [legal-document.download.r.one-copy-at-a-time]
+case: input-while-busy
+states: []
+given:
+  - a lawyer is looking at v2 of a document
+when: they double-click Download
+then:
+  - one Word copy is made and one file is saved
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-document.download~legal-document.l.request | legal-document.l.request | keep | the request is read for who handles it and is not changed | legal-document.download.r.a-word-copy-made-for-the-person-who-pressed | today | see legal-document.download.r.a-word-copy-made-for-the-person-who-pressed |
+
+## 5. People part way through
+None: a download writes nothing and edits no kind list, so nobody part way through anything is moved.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-document.download.k.who-may | who-may | legal-document.download.x.legal-gets-every-thread |
+| legal-document.download.k.not-found | not-found | legal-document.download.x.a-deleted-document-shows-the-reason |
+| legal-document.download.k.empty | empty | legal-document.download.x.a-pdf-is-saved-as-stored |
+| legal-document.download.k.input-while-busy | input-while-busy | legal-document.download.x.a-double-click-makes-one-copy |
+| legal-document.download.k.same-time | same-time | n/a: a download writes nothing, so two people downloading at once each get their own copy |
+| legal-document.download.k.copy | copy | n/a: the copy is made for one person and kept nowhere, so there is no stored copy to duplicate |
+| legal-document.download.k.time | time | n/a: the copy is made at the press, from the version and threads as they are then |
+| legal-document.download.k.changed-while-open | changed-while-open | n/a: the copy is made on the server at the press, so a thread added since the page loaded is in it |
+| legal-document.download.k.outside | outside | n/a: the copy is made inside the app's own storage and nothing is sent outside it; the file goes only to the person who pressed |
+| legal-document.download.k.call-fails | call-fails | legal-document.download.r.a-refusal-is-shown-as-it-comes |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-document.download.t.making | screen.request-page.download | "Making the Word file…" | the copy is being made for this person | legal-document.download.r.a-word-copy-made-for-the-person-who-pressed | yes |
+| legal-document.download.t.nothing | screen.request-page.download | "This version has no file and no text, so there is nothing to download." | nothing is saved | legal-document.download.r.a-signed-copy-or-pdf-is-saved-as-stored | yes |
+
+## 8. Open questions
+
+```question
+id: q.legal-document-download-invited-legal
+blocks: [legal-document.download.r.the-copy-holds-only-threads-the-person-may-read]
+ask: The server counts a member as legal by role alone (admin or lawyer) and never reads the member's status, so a lawyer who was invited and has not joined, or a member taken off, still gets every thread in a downloaded Word file. Should only a member whose status is member count as legal?
+options: [only a member whose status is member counts as legal, and an invited or removed member reads like anyone else; the role alone decides, whatever the status]
+recommended: only a member whose status is member counts as legal, and an invited or removed member reads like anyone else
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.legal-document-download-assignee-reads-all
+blocks: [legal-document.download.r.the-copy-holds-only-threads-the-person-may-read]
+ask: The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal?
+options: [no, only legal reads every thread, and an assignee who is not legal reads like anyone else; yes, whoever handles the request reads every thread, legal or not]
+recommended: no, only legal reads every thread, and an assignee who is not legal reads like anyone else
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```

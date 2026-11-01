@@ -23,8 +23,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). A lawyer or legal admin picks Open in Word (or Open in Google
-Docs) on the latest version of a document. Clavia makes the request's own SharePoint or Google
+Open in Word is built (2026-11-01), through Legal Document | SharePoint `op: "open"`; Open in
+Google Docs is not built yet (`ours: no-code-yet`). A lawyer or legal admin picks Open in Word (or
+Open in Google Docs) on the latest version of a document. Clavia makes the request's own SharePoint or Google
 Drive folder the first time anybody opens any of its documents, makes the document's own file
 inside that folder the first time that document is opened, and opens it for the caller in a new
 tab. A second person opening the same document reuses the same file.
@@ -124,10 +125,34 @@ sources:
   - pm:answers.md:101 "is read as loose wording rather than a literal widening"
 ```
 
+How a lawyer or a legal admin is known, for this control: the signed-in user's Legal Brain app role
+is Legal or Admin. The member record is not read. Harshal Kotti chose this on 2026-11-01, and also
+chose to let the Legal role read users so the server can read the caller's roles; Default Role
+cannot, so for anyone else the read fails and they are refused. Every other document control still
+reads the member role; see `prd-work/findings.md`.
+
 The 2026-10-30 spec's own words — naming the request's deal team and legal — are read as loose
 rather than literal: **this does not widen any other document control either.** The spec's wording
 raised the question once, for every document action on the page at once; the answer settles it the
 same way everywhere, rather than leaving the other controls to ask it again one at a time.
+
+#### legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file · While a document is open in Word, the request page re-reads it on its own
+**While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so a version or a thread that comes back from Word (legal-document.reclaim-as-version) shows without a reload.
+
+```rule
+id: legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file
+ears: state
+uses: [legal-document.f.editor-file]
+cases: [changed-while-open]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-document-open-in-editor-re-read-while-open]
+examples: [legal-document.open-in-editor.x.words-from-word-show-without-a-reload]
+proofs: []
+sources:
+  - fe:clavia/intake/RequestPage.tsx:1080 "const editingInWord = docs.some((d) => d.editor)"
+```
 
 ## 3. Examples
 
@@ -203,6 +228,21 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.open-in-editor.x.words-from-word-show-without-a-reload
+rules: [legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file]
+case: changed-while-open
+states: []
+given:
+  - Ana has the Northwind NDA open in Word, and RQ-1052's page open in another tab
+  - Ana stops typing in Word, and after 10 minutes her text comes back as v4, "Edited in Word"
+when: Ana goes back to the request page's tab
+then:
+  - the page re-reads the documents, and v4 shows on the Northwind NDA without a reload
+  - read back: the version menu lists v4, and the comments pane holds any thread made in Word
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -228,13 +268,13 @@ drive — so each gets its own row rather than a blanket "none".
 | legal-document.open-in-editor.k.time | time | n/a: the open takes effect at once; nothing about it depends on when it happens |
 | legal-document.open-in-editor.k.part-done | part-done | q.legal-document-open-in-editor-folder-made-then-file-fails |
 | legal-document.open-in-editor.k.call-fails | call-fails | q.legal-document-open-in-editor-folder-made-then-file-fails |
-| legal-document.open-in-editor.k.changed-while-open | changed-while-open | n/a: the request page already reloads a document's row after any write; a second person's open shows up in the "Editing since" band on the next read, same as any other field update |
+| legal-document.open-in-editor.k.changed-while-open | changed-while-open | legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file |
 | legal-document.open-in-editor.k.input-while-busy | input-while-busy | n/a: the outside case above is a refusal to allow edits inside the editor, not a refusal of the Open control itself, so nothing here is "busy" in the sense this case asks about |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | not built yet: today it downloads a text blob under either label | legal-document.open-in-editor.r.a-locked-document-opens-read-only | no, not yet — see `ours: no-code-yet` above |
+| legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | opens the document's one SharePoint file in a new tab, a view link when locked; with no SharePoint in the workspace, the Word copy (legal-document.download) | legal-document.open-in-editor.r.a-locked-document-opens-read-only | yes |
 
 ## 8. Open questions
 
@@ -262,4 +302,16 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the developers' call — pm:answers.md:105 "leave it to whatever the platform's own two-step write naturally does, recorded once there is code to read". Not the recommended option. This book asserts neither target: whether a half-made folder is kept or rolled back is for whoever writes legal-document.open-in-editor to record from the real write's own behaviour, the same way q.legal-document-contract-never-written leaves its own split for the developers to close
+```
+
+```question
+id: q.legal-document-open-in-editor-re-read-while-open
+blocks: [legal-document.open-in-editor.k.changed-while-open]
+ask: While a document is open in Word, Word's text and comments come back into Clavia on their own (every 5 minutes, once the file has been idle 10). Should the request page re-read the documents and comments by itself while that is so, so they show without a reload, and how often?
+options: [yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks (recommended); yes: only when the window gets focus again; no: the person reloads the page]
+recommended: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks
+default_if_no_answer: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
 ```

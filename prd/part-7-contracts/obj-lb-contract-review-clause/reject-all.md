@@ -1,0 +1,89 @@
+---
+id: obj-lb-contract-review-clause.reject-all
+kind: action
+thing: obj-lb-contract-review-clause
+verb: domain
+title: Reject every open suggestion on the web Review screen
+who_may: [actor.lawyer]
+started_from: [screen.web-review.reject-all]
+started_by: []
+touches: []
+writes_fields: [obj-lb-contract-review-clause.f.text, obj-lb-contract-review-clause.f.segments, obj-lb-contract-review-clause.f.decided-by, obj-lb-contract-review-clause.f.decided-at]
+writes_history: []
+edits_kinds: []
+reads: [obj-lb-document-version]
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Reject every open suggestion on the web Review screen
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/obj-lb-contract-review-clause-reject-all.md](../../answers/obj-lb-contract-review-clause-reject-all.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). A person presses Reject all. Every open suggestion on the contract is dropped, as if Reject were pressed on each card. Nothing about it is decided yet, from a warning before it runs to the place the remaining words are kept.
+
+## 2. Rules
+
+#### obj-lb-contract-review-clause.reject-all.r.reject-all-drops-every-open-change · Reject all drops every open change, clause by clause
+**When** a person presses Reject all, **the system shall** reject every open suggestion on the contract, as obj-lb-contract-review-clause.reject-suggestion.r.reject-drops-the-change does for one, and write one history row per change rejected. Where the text and the rows are kept is not decided.
+
+```rule
+id: obj-lb-contract-review-clause.reject-all.r.reject-all-drops-every-open-change
+ears: event
+uses: [obj-lb-contract-review-clause.f.text, obj-lb-contract-review-clause.f.segments]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.obj-lb-contract-review-clause-where-redline-work-is-saved]
+examples: [obj-lb-contract-review-clause.reject-all.x.reject-all-on-req-149]
+proofs: []
+sources:
+  - pm:request-2026-11-01-web-review-redline.md:15 "Accept all and Reject all."
+```
+
+## 3. Examples
+
+```example
+id: obj-lb-contract-review-clause.reject-all.x.reject-all-on-req-149
+rules: [obj-lb-contract-review-clause.reject-all.r.reject-all-drops-every-open-change]
+case: n/a: the happy path
+states: []
+given:
+  - REQ-149 has five open suggestions, three in clause 4 and two in clause 9
+when: a lawyer presses Reject all
+then:
+  - all five changes are dropped, and the text reads as it did before them
+  - no clause has open changes, so every Edit button is on
+  - read back: reopening Review for REQ-149 shows no open card, and History lists five rejects
+proof: none
+```
+
+## 4. Ripple
+None: this action touches no link. It writes only the contract's review clauses' own fields.
+
+## 5. People part way through
+None: a review clause holds nobody part way through anything.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| obj-lb-contract-review-clause.reject-all.k.same-time | same-time | obj-lb-contract-review-clause.r.a-stale-redline-is-refused |
+| obj-lb-contract-review-clause.reject-all.k.copy | copy | n/a: rejecting changes never copies a clause |
+| obj-lb-contract-review-clause.reject-all.k.outside | outside | n/a: nothing leaves Legal Brain; the counterparty sees nothing until a version is sent |
+| obj-lb-contract-review-clause.reject-all.k.who-may | who-may | obj-lb-contract-review-clause.r.who-may-redline |
+| obj-lb-contract-review-clause.reject-all.k.time | time | n/a: it takes effect at once |
+| obj-lb-contract-review-clause.reject-all.k.changed-while-open | changed-while-open | obj-lb-contract-review-clause.r.a-stale-redline-is-refused |
+| obj-lb-contract-review-clause.reject-all.k.input-while-busy | input-while-busy | n/a: not built yet; whether the control turns off while the save runs is the developers' call, under conv.not-built-yet |
+| obj-lb-contract-review-clause.reject-all.k.part-done | part-done | q.obj-lb-contract-review-clause-where-redline-work-is-saved |
+| obj-lb-contract-review-clause.reject-all.k.call-fails | call-fails | q.obj-lb-contract-review-clause-where-redline-work-is-saved |
+
+## 7. Screen text that must match
+None: the control is not built yet (`ours: no-code-yet`), so there are no words on a screen to match.
+
+## 8. Open questions
+None on this page. Reject all shares the open doors of a single reject, kept on [00-about.md](00-about.md), and asks nothing more.
