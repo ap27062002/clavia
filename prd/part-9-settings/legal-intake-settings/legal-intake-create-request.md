@@ -211,11 +211,22 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()"
 ```
 
-**Nothing records where the date came from.** The run writes the date and writes no due source at
-all, so [legal-request.f.due-source](../../part-4-requests/legal-request/00-about.md#2-fields) is
-empty on every request this automation makes.
+**This run does not record where the date came from; the run after it does.** This run writes the
+date and no due source, so
+[legal-request.f.due-source](../../part-4-requests/legal-request/00-about.md#2-fields) is empty
+when the row is first stored. Legal Intake | Route Request, which the gated wrapper calls once the
+row exists, writes it
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1108 "properties.dueSource"`):
+`requester` when the person asked for a date
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "dueSource = 'requester'"`),
+`rule` when the matched rule's days set it
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "dueSource = 'rule'"`), and
+otherwise the source the row already had, which is often empty
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "dueSource = existingSource"`).
+A due date set by hand later records `manual`
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json:570 "set('dueSource', 'manual')"`).
 [legal-request.conflict.due-source-values](../../part-4-requests/legal-request/00-about.md#13-conflicts)
-is where that sits on the record; what it costs is in
+is where the words sit on the record; how the asked-for date is used is in
 legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored.
 
 #### legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready · A draft is refused while anything blocking is still missing from it
@@ -376,7 +387,7 @@ ears: event
 uses: [legal-request.f.due, legal-request.f.due-source, legal-request.f.needed-by]
 cases: []
 states: []
-status: decided
+status: today
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-intake-settings.legal-intake-create-request.x.next-week]
@@ -386,6 +397,9 @@ sources:
   - pm:answers.md:11 "the matched routing rule's working days are a floor, so a requester may ask for more time than the rule gives and never for less"
   - pm:answers.md:25 "the source records the requester, because they did answer and their date was only overridden by the floor"
   - pm:answers.md:35 "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "due = Math.max(neededBy, floorMs)"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "due = Math.max(neededBy, existingDue)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_14.json:1035 "set.neededBy = onWorkingDay(e)"
 ```
 
 **One rule now, where the old layer had two.** The resolving half was decided on the submit page and
@@ -393,12 +407,21 @@ the flooring half on the routing page, because the old layer ran those as two au
 does both in one node, so the two rulings have one home. All four answer rows are the same person's
 and none of them has lapsed.
 
-**What the code does of it: the column exists and this run does not write it.** The record carries
-[legal-request.f.needed-by](../../part-4-requests/legal-request/00-about.md#2-fields) for the date the
-person asked for, which is exactly the column of its own the PM asked for, and only the assistant's
-draft run ever fills it. This run never reads it, never compares it with the rule's days, and writes
-no due source, so there is no floor, nothing kept beside the stored date on the paths this run makes,
-and nothing that says who asked for it.
+**What the code does of it: this is met, in two automations, since LB-94 (1 Nov 2026).** The
+assistant turns the phrase into a date and sends it to Legal Intake | Update Draft, which keeps it in
+[legal-request.f.needed-by](../../part-4-requests/legal-request/00-about.md#2-fields). A date that
+lands on a non-working day or a holiday of the intake settings moves back to the working day before
+it, because needed-by is a deadline (dec.2026-11-01.a-needed-by-on-a-day-off-moves-back): "5 weeks
+from now" said on Sunday 1 Nov gave Sunday 6 Dec, and is now kept as Friday 4 Dec. Legal Intake |
+Route Request, which this run's gated wrapper calls once the row exists, then stores the later of
+that date and the floor as the due date and writes `requester` as the due source. The floor is the
+matched rule's working days; where no rule fits, or the rule sets no days, it is the due date the
+row already carries. That is the date this run stamped: the days of the rule, or the fallback rule, its
+own routing picked, else the settings' default, else five
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "int dueIn = rt.dueIn instanceof Number ? rt.dueIn as int : ((st.defaultDueIn instanceof Number) ? st.defaultDueIn as int : 5)"`). Before LB-94 that second path
+kept the default and ignored the asked date (RQ-1422, RQ-1541 were due Thursday 5 Nov when Friday
+20 Nov was asked). A due date later set by hand records `manual` instead
+(legal-request.f.due-source).
 
 #### legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run · Submitting from the conversation goes through this run and shows the number it stored
 **When** somebody submits from the conversation, **the system shall** call this automation as the form does, **shall** show them the number this run claimed rather than one made up in the browser, and **shall** leave the request on the Intake list like any other once they reload.
@@ -508,7 +531,7 @@ was a few lines inside the submitting run with no way in of its own, and the tri
 written by nothing — so there was nothing to refuse and nothing to test. LB-113 made routing an
 automation again: `Legal Intake | Route Request` sets the triaged mark and refuses a second run on an
 already-triaged request unless the caller asks for it again on purpose
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:28 "triaged is refused unless the caller asks for it again on purpose"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:27 "triaged is refused unless the caller asks for it again on purpose"`),
 which is the refusal the PM asked for, word for word. The gated wrapper runs it exactly once per
 submission and never passes the ask-again flag
 (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:1917 "again"`).
@@ -680,10 +703,13 @@ examples: [legal-intake-settings.legal-intake-create-request.x.no-rule-fits]
 proofs: []
 sources:
   - pm:answers.md:13 "routing leaves the status alone"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:23 "Status and stage are never written"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1088 "properties.assigneeName"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1093 "properties.handling"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1113 "properties.triaged"
 ```
 
-Honoured at this end, and the two halves of what happens next are on the change-one-field run:
+Honoured at this end. Route Request's write sets the owner, the handling, the rule's name, the due
+date, the due source, the triaged mark and the last-active moment, and no status. The two halves of what happens next are on the change-one-field run:
 legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work where the rules handed
 the work to Clavia, and legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand where
 they handed it to a lawyer. Neither is a thing this run does; the only reason the first half is named
@@ -765,11 +791,12 @@ states: []
 given:
   - the workspace works Monday to Friday, with a cutoff of five in the afternoon and the following Monday on its holiday list
   - an ask arrives at seven on a Friday evening and the rule that fits gives two working days
+  - the person asking names no date of their own
 when: the request is stored
 then:
   - the count starts from Tuesday, because Friday evening is after the cutoff, the weekend is not worked and the Monday is a holiday
   - the date stored is Thursday at five in the afternoon of the workspace's own timezone
-  - nothing on the request says where the date came from, because the run writes no due source
+  - this run writes no due source; once Route Request runs, the due source reads `rule`, because the rule's two days set the date and nobody asked for one
   - read back: the Intake list shows the request due on that Thursday
 proof: none
 ```
@@ -866,7 +893,7 @@ then:
   - next week is resolved there and then to a definite working day, and that day is kept in the request's own needed-by column
   - the later of the two is stored as the due date, so the rule's two days are a floor and Ana's later date stands
   - the due source records Ana, so the missing-details check stops asking for a date she has already given
-  - today none of this happens: no screen captures a date, nothing compares the two, and the due source is left empty
+  - had Ana asked for a Sunday, the date kept would be the Friday before it
   - read back: the Intake list shows the request due on the later of the two dates
 proof: none
 ```
@@ -1030,6 +1057,30 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-intake-settings-re-route-and-a-hand-set-due
+blocks: [legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored, legal-request.f.due-source]
+ask: A lawyer can set a request's due date by hand, and the source then reads manual. Running the routing rules again on purpose (again = true) recomputes the due date from the rule and the date the person asked for, so it can replace the lawyer's date and relabel its source as requester or rule. This was already so for a rule with working days before LB-94. Which should win when a request is routed again?
+options: [a due date set by hand stays, with its source, and routing again changes only the owner and the handling; routing again recomputes the due date as today, and a person sets it by hand again afterwards if they want; routing again keeps the later of the hand-set date and the recomputed one, and the source names whichever won]
+recommended: a due date set by hand stays, with its source, and routing again changes only the owner and the handling
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.legal-intake-settings-notice-deadline-on-a-day-off
+blocks: [legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored, legal-request.f.needed-by]
+ask: When the date a person asks for lands on a weekend or a holiday, it now moves back to the working day before it (dec.2026-11-01.a-needed-by-on-a-day-off-moves-back, decided by the developer). The same column holds a termination's notice deadline, so a notice deadline on a Sunday is now kept as the Friday before. Is that right for every kind of request, or should a legal deadline be kept as stated?
+options: [every needed-by date, notice deadlines included, moves back to the working day before; a notice deadline is kept exactly as stated and only other needed-by dates move back; no date moves: every needed-by date is kept as stated, weekend or not]
+recommended: every needed-by date, notice deadlines included, moves back to the working day before
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
 
 ```question
 id: q.legal-intake-settings-self-serve-nda-sends-itself

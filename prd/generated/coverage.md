@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 15. Actions: 50. Rules: 404 (decided 129, removed 83, today 176, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 179.
+Things: 15. Actions: 50. Rules: 404 (decided 127, removed 83, today 178, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 181.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 15. Actions: 50. Rules: 404 (decided 129, removed 83, today 176, unknown
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 235 | 1 | 130 |
 | part-7-contracts | 18 | 15 | 7 |
-| part-9-settings | 21 | 0 | 6 |
+| part-9-settings | 21 | 0 | 8 |
 | conventions | 8 | 0 | 2 |
 
 ## Per page
@@ -94,7 +94,7 @@ Things: 15. Actions: 50. Rules: 404 (decided 129, removed 83, today 176, unknown
 | part-7-contracts/obj-lb-document-version/00-about.md | 1 | 0 | 0 |
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
-| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 20 | 0 | 2 |
+| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 20 | 0 | 4 |
 | conventions/money.md | 4 | 0 | 0 |
 | conventions/not-built-yet.md | 4 | 0 | 2 |
 
