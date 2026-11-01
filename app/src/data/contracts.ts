@@ -454,7 +454,7 @@ function useContractSeedActivity(contractKey: string | undefined) {
     object: contractKey ? ENTITY.requestActivity : '',
     where: [eq('properties.contract', contractKey ?? '')],
     sort: [
-      { field: 'properties.seq', order: 'ASC' },
+      { field: 'properties.at', order: 'ASC' },
       { field: 'id', order: 'ASC' },
     ],
     limit: CONTRACT_ACTIVITY_LIMIT,
@@ -494,11 +494,12 @@ export function useContractActivity(contractKey: string | undefined) {
   return { activity, loading: legal.loading || seed.loading, error: legal.error ?? seed.error }
 }
 
-/** Two activity lists as one, by `at`, each row once. */
+/** Two activity lists as one, by `at` then row id (the reads' own order), each row once. */
 export function mergeActivity(...lists: RequestActivityRow[][]): RequestActivityRow[] {
   const byId = new Map<string, RequestActivityRow>()
   for (const list of lists) for (const row of list) if (!byId.has(row.id)) byId.set(row.id, row)
-  return [...byId.values()].sort((a, b) => (a.at ?? 0) - (b.at ?? 0))
+  // code-unit compare, not localeCompare, so a tie reads as the server's `id ASC` does
+  return [...byId.values()].sort((a, b) => (a.at ?? 0) - (b.at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 }
 
 

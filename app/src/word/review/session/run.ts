@@ -1,9 +1,19 @@
-import type { AnalysisIssue } from '@/data/wordPlaybooks'
+import type { ReviewClause } from '../logic/reviewClauses'
 import type { RunWatch } from './store'
-import { addSessionIssues, beginSessionRun, clearSessionWatch, failSessionRun, getSession } from './store'
+import { beginSessionRun, clearSessionWatch, failSessionRun, finishSessionRun, getSession } from './store'
 
-/** How long a run whose answer was lost keeps waiting for streamed clauses. */
-export const STREAM_WAIT_MS = 15 * 60 * 1000
+/** How often a run whose answer was lost looks for the row it wrote. */
+export const POLL_INTERVAL_MS = 5 * 1000
+
+/**
+ * How long, from its start, a run waits for its row before it gives up. The analysis takes 80 to
+ * 110 seconds on orbit, so this is more than twice its slowest run.
+ */
+export const RUN_TIMEOUT_MS = 4 * 60 * 1000
+
+export const RUN_TIMED_OUT = 'The playbook analysis did not finish in time. Try again.'
+export const NO_CLAUSES_FOUND = 'The analysis found no clauses to review in this document.'
+export const NOTHING_JUDGED = 'The analysis could not judge this document against the playbook. Run it again.'
 
 /**
  * True when the request never got an answer: the connection was cut, which happens to every
@@ -20,44 +30,77 @@ export function isLostAnswer(error: unknown): boolean {
 
 const GATEWAY_STATUSES = new Set([502, 503, 504])
 
+/** The two ways a run gets its clauses. */
+export interface RunSteps {
+  /** Runs the analysis and reads the row it answers with. */
+  analyse: () => Promise<ReviewClause[]>
+  /** The clauses of the row this run wrote, or nothing while it has not landed yet. */
+  findWritten: () => Promise<ReviewClause[] | undefined>
+}
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms)
+  })
+
 /**
  * Runs one playbook over the document and writes the answer into the session.
  *
- * It lives outside React, so leaving the tab mid-run does not lose the answer. Clauses also
- * arrive one by one through `useClauseStream` while the run is watched. When the request's
- * answer is lost, the run stays watched: it ends when every clause has streamed in (see
- * `addSessionIssues`), when the next run starts, or after `STREAM_WAIT_MS`.
+ * It lives outside React, so leaving the tab mid-run does not lose the answer. The analysis
+ * outlasts orbit's gateway, which cuts the request at about 60 seconds while the run goes on and
+ * still writes its row. So when the answer is lost the run stays open and looks for that row
+ * every `POLL_INTERVAL_MS` (`findWritten`), until it lands, a newer run starts, or
+ * `RUN_TIMEOUT_MS` after the start. A refusal or a real error ends the run at once.
  *
  * A run that a newer run replaced writes nothing.
  */
 export async function runPlaybook(
   key: string,
   watch: RunWatch,
-  analyse: () => Promise<AnalysisIssue[]>,
+  steps: RunSteps,
   describeFailure: (error: unknown) => string,
 ): Promise<void> {
   beginSessionRun(key, watch)
   const runCount = getSession(key).runCount
   const isCurrent = () => getSession(key).runCount === runCount
-  try {
-    const issues = await analyse()
-    if (!isCurrent()) return
-    addSessionIssues(key, watch.playbookId, issues)
-    if (!getSession(key).reviews[watch.playbookId]?.length) {
-      failSessionRun(key, watch.playbookId, 'The analysis found no clauses to review in this document.')
-    }
-    clearSessionWatch(key)
-  } catch (error) {
-    if (!isCurrent()) return
-    if (isLostAnswer(error)) {
-      setTimeout(() => {
-        if (!isCurrent() || !getSession(key).watched) return
-        failSessionRun(key, watch.playbookId, describeFailure(error))
-        clearSessionWatch(key)
-      }, STREAM_WAIT_MS)
-      return
-    }
-    failSessionRun(key, watch.playbookId, describeFailure(error))
+  const fail = (message: string) => {
+    failSessionRun(key, watch.playbookId, message)
     clearSessionWatch(key)
   }
+  const finish = (clauses: ReviewClause[]) => {
+    if (clauses.length === 0) fail(NO_CLAUSES_FOUND)
+    // the automation still writes its row when it cannot read the model's answer, with every
+    // clause "unscored": shown as is, that reads as a playbook nobody ran, so it is a failure
+    else if (clauses.every((clause) => clause.position === 'unscored')) fail(NOTHING_JUDGED)
+    else finishSessionRun(key, watch.playbookId, clauses)
+  }
+
+  try {
+    const clauses = await steps.analyse()
+    if (isCurrent()) finish(clauses)
+    return
+  } catch (error) {
+    if (!isCurrent()) return
+    if (!isLostAnswer(error)) {
+      fail(describeFailure(error))
+      return
+    }
+  }
+
+  const deadline = watch.startedAt + RUN_TIMEOUT_MS
+  while (Date.now() < deadline) {
+    await wait(Math.min(POLL_INTERVAL_MS, Math.max(deadline - Date.now(), 0)))
+    if (!isCurrent()) return
+    try {
+      const clauses = await steps.findWritten()
+      if (!isCurrent()) return
+      if (clauses) {
+        finish(clauses)
+        return
+      }
+    } catch {
+      // one failed look is not the run failing: the row may still land before the deadline
+    }
+  }
+  if (isCurrent()) fail(RUN_TIMED_OUT)
 }

@@ -8,26 +8,27 @@
   color: var(--word-pane-text);
 }
 
-/* The empty chat's welcome, sized as the old page drew it: a 70px icon, the title in the
-   serif `display-xs` (24/32), the subtitle under it, 8px apart. */
+/* The empty chat's welcome (LB-198), as the ChargePoint add-in draws it: the quill, "Ask Clavia"
+   in the serif display size (24/32), the subtitle under it, 8px apart. It is a layer over the
+   copilot's own empty state (see WordGreeting in ask/AskScreen.tsx): it fills the chat area down
+   to just above the composer, paints the pane's background so the SDK's agent card underneath
+   does not show, and takes no clicks. */
 .word-pane .word-greeting {
-  /* fills the copilot's empty-state box (which lines content up along the bottom) and centres
-     itself in it, as the old page's h-full / w-full stack did. The extra bottom padding puts the
-     centre where the old page had it (10px higher than the SDK's own box centres it). */
-  width: 100%;
-  height: 100%;
-  align-self: stretch;
+  position: absolute;
+  inset: 0 0 var(--word-composer-space, 88px) 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 12px 32px;
+  padding: 12px 16px 24px;
   text-align: center;
+  background-color: var(--word-pane-bg);
+  pointer-events: none;
 }
 .word-pane .word-greeting-icon {
-  width: 70px;
-  height: 70px;
+  margin-bottom: 4px;
 }
 .word-pane .word-greeting-title {
   font-family: Spectral, serif;
@@ -37,10 +38,48 @@
   color: var(--word-pane-text);
 }
 .word-pane .word-greeting-subtitle {
+  max-width: 300px;
   font-family: Spectral, serif;
   font-size: 14px;
   line-height: 20px;
   color: rgb(0 0 0 / 0.6);
+}
+
+/* The tab bar at the foot of the pane (LB-198): Playbook and Ask Clavia, each an icon over its
+   label, the open one in full ink and the other soft, as the ChargePoint add-in has it. */
+.word-pane .word-tabs {
+  display: flex;
+  flex-shrink: 0;
+  border-top: 1px solid rgb(0 0 0 / 0.06);
+  background-color: var(--word-pane-bg);
+}
+.word-pane .word-tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 52px;
+  font-family: Geist, sans-serif;
+  font-size: 11px;
+  line-height: 14px;
+  color: rgb(0 0 0 / 0.45);
+  transition: color 0.15s;
+}
+.word-pane .word-tab:hover {
+  color: rgb(0 0 0 / 0.7);
+}
+.word-pane .word-tab[aria-current='page'] {
+  color: var(--word-pane-text);
+  font-weight: 500;
+}
+.word-pane .word-tab-icon {
+  width: 18px;
+  height: 18px;
+}
+.word-pane .word-tab:not([aria-current='page']) .word-tab-icon {
+  opacity: 0.55;
 }
 
 /* The Ask header, as the old page drew it (b_7iSHB): 40px tall, the chat title on the left
@@ -239,4 +278,24 @@
   --copilot-pill-text: #4a4745;
   --copilot-table-header-border-color: #edebe8;
   --copilot-table-row-border-color: #edebe8;
+}
+
+/* Ask Clavia's clause cards (src/word/ask/clauseCard). They are portalled into the copilot's
+   thread, where the SDK's own stylesheet defines utilities with the app's names: its
+   `.bg-primary` is the copilot's white surface, and it wins over the app's, so the card's Apply
+   button drew white on white (seen live, 2026-11-01). The app's filled button is put back here,
+   by the button's own variant attribute (not data-slot, which a menu trigger renames), for the
+   card slots only. */
+.word-pane .word-ask-card-slot button[data-variant='default'],
+.word-pane .word-ask-card-fallback button[data-variant='default'] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.word-pane .word-ask-card-slot button[data-variant='default']:hover:not(:disabled),
+.word-pane .word-ask-card-fallback button[data-variant='default']:hover:not(:disabled) {
+  background-color: color-mix(in oklch, var(--primary) 80%, transparent);
+}
+/* the fallback list sits above the composer, inset like the thread */
+.word-pane .word-ask-card-fallback {
+  padding: 0 16px 8px;
 }

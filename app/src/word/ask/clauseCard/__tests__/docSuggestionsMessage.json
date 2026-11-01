@@ -1,0 +1,36 @@
+{
+  "messageId": "e_6ae66c3133185c43abc6df9b",
+  "messageType": "Bot",
+  "interfaceDetails": {
+    "interfaceId": "microsoft-addins-unify",
+    "pageId": "e_6ad0b181e9bc1433da9bd5e8",
+    "slug": "doc-suggestions",
+    "pageInputs": {
+      "type": "analysis",
+      "subject": "Remedies (Section 7)",
+      "operation": "replacement",
+      "caseId": "case-1",
+      "original_clause_text": "Quillmere agrees that any breach of this Agreement will cause irreparable harm to Tallow Creek, and that Tallow Creek is entitled to injunctive relief without posting a bond, in addition to all other remedies, including its legal fees.",
+      "findings": [
+        "Hits all four Red Lines: one-sided (Quillmere only); 'will cause irreparable harm' pre-stipulates harm; automatic entitlement to injunctive relief without proof; and outright bond waiver. Playbook Baseline is no remedies clause; if Tallow Creek insists, Fallback 1 is the first permitted rung. Lead with Strong (delete); never accept this draft."
+      ],
+      "options": [
+        {
+          "strength": "strong",
+          "updated_clause": "[Section 7 (Remedies) deleted in its entirety. No remedies provision.]",
+          "diffHtml": "<div>\u2026</div>"
+        },
+        {
+          "strength": "moderate",
+          "updated_clause": "Each party acknowledges that Confidential Information may contain valuable confidential or proprietary information of the disclosing party and that a breach of this Agreement may result in irreparable harm to the disclosing party. In seeking enforcement of any obligation herein, the disclosing party may, upon posting any applicable bond required by the court, seek immediate injunctive or other equitable relief to prevent or restrain a breach of this Agreement, provided that the disclosing party must demonstrate at the time of filing that it is entitled to such relief under applicable law. In any action to enforce this Agreement, the prevailing party shall be entitled to recover its reasonable attorneys' fees and costs from the non-prevailing party. All remedies available to either party under this Agreement, at law or in equity, are cumulative and not exclusive, and the exercise of any remedy does not waive or preclude the exercise of any other remedy.",
+          "diffHtml": "<div>\u2026</div>"
+        },
+        {
+          "strength": "light",
+          "updated_clause": "Each party acknowledges that Confidential Information may contain valuable confidential or proprietary information of the disclosing party and that a breach of this Agreement may result in irreparable harm to the disclosing party. In seeking enforcement of any obligation herein, the disclosing party may, subject to the court's discretion to require a bond or other security as a condition of granting equitable relief, seek immediate injunctive or other equitable relief to prevent or restrain a breach of this Agreement.",
+          "diffHtml": "<div>\u2026</div>"
+        }
+      ]
+    }
+  }
+}

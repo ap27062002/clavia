@@ -44,7 +44,7 @@ examples: [obj-lb-request.assign.x.picked-from-the-menu]
 proofs: []
 sources:
   - pm:answers.md:50 "a hand-picked owner is kept and running the rules again leaves the request alone entirely"
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_2.json:290 "assignee"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_3.json:37 "assignee"
 ```
 
 #### obj-lb-request.assign.r.only-the-legal-side-may-be-picked · Only somebody on the legal side may be given a request
