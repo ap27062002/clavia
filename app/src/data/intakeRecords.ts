@@ -79,9 +79,19 @@ export interface IntakeCardView {
   sections?: Array<{
     id: string
     title?: string
-    rows?: Array<{ key: string; label?: string; value?: unknown; text?: string; empty?: boolean }>
+    rows?: Array<{
+      key: string
+      label?: string
+      value?: unknown
+      text?: string
+      empty?: boolean
+      /** where a filled value came from: `register`, `web` or `crm`, with its words */
+      source?: { kind?: string; label?: string }
+    }>
   }>
-  /** what legal still needs, as labels */
+  /** the one thing that holds the submit back (their document), with its words; null when nothing does */
+  need?: { kind?: string; title?: string; text?: string } | null
+  /** the details the agent still asks about, as labels; the agent's list, not drawn on the card */
   missing?: string[]
   ready?: boolean
   submit?: {
@@ -93,6 +103,8 @@ export interface IntakeCardView {
     /** after Submit: the request to open */
     open?: { requestId?: string; number?: string }
   }
+  /** before the request has a type (`state: 'empty'`): the empty card's words */
+  empty?: { title?: string; text?: string } | null
 }
 
 export interface LegalRequestRow {

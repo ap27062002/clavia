@@ -4,9 +4,13 @@
 // `Legal Intake | Show Request` re-works the card (`legal_request.view`) on each update_draft
 // and on Submit, and on every change after the first it sends `intake_changed_<artifactId>` on
 // the app's realtime channel. That event is a hint, not the data: it says "read again". It
-// names the card's artifact, which the row carries only once the first change made it, so the
-// very first draft is found by the other two reads: when a reply ends, and every few seconds
-// while one runs. Those stay as the fallback for an event that never arrives.
+// names the card's artifact, which the row carries only once the first change made it (that
+// first change posts the card into the chat instead of sending the event). So until then the
+// draft is read every few seconds while a reply runs; after it, the event alone drives the card,
+// and a read when each reply ends stays as the fallback for an event that never arrives.
+//
+// Show Request sends the event twice: bare, for the platform chat, and with this app's id
+// (applicationId app-7d0745e1e831), because useMqttSubscribe hears only its own app's topics.
 import { useCallback, useEffect, useRef } from 'react'
 import { useMqttSubscribe } from '@unifyapps/app-builder-sdk'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
@@ -42,9 +46,10 @@ export function useChatDraftRefresh(): void {
     seen.current = replies
     if (caseId) refetch()
   }, [replies, caseId, refetch])
+  // only until the card's artifact exists: from then on Show Request's event says when to read
   useEffect(() => {
-    if (!busy || !caseId) return
+    if (!busy || !caseId || artifactId) return
     const t = setInterval(refetch, 2500)
     return () => clearInterval(t)
-  }, [busy, caseId, refetch])
+  }, [busy, caseId, artifactId, refetch])
 }

@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
+import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import { useCreateRequest, type IntakeCardView } from '@/data'
 
 /** a small icon at its own size; the canvas's Ic is fixed at the header's */
@@ -26,6 +27,20 @@ const Sm = ({ d, size }: { d: string; size: number }) => (
 )
 const DONE_D = '<path d="m5.5 12.5 4 4 9-9.5"/>'
 const CLIP_D = '<path d="M20.5 11.5 12.6 19.4a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>'
+const REG_D = '<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.5 20.5V10M14.5 20.5V10M3.5 10h17L12 3.5z"/>'
+const WEB_D = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.7 2.4 14.3 0 17M12 3.5c-2.4 2.7-2.4 14.3 0 17"/>'
+type Row = NonNullable<NonNullable<IntakeCardView['sections']>[number]['rows']>[number]
+
+/** where a filled value came from, as the prototype marks it: the register, the web or Salesforce */
+function Source({ s }: { s: Row['source'] }) {
+  if (!s?.kind) return null
+  return (
+    <span className="rqb-src" title={s.label}>
+      {s.kind === 'crm' ? <img src={salesforce} alt="" /> : <Sm d={s.kind === 'register' ? REG_D : WEB_D} size={12} />}
+    </span>
+  )
+}
+
 /** the request's icon, for the chat header's way back to this panel */
 export const CHAT_REQUEST_D = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M10 12h5M10 15.5h5"/>'
 
@@ -73,7 +88,8 @@ function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
 }
 
 function Card({ view }: { view: IntakeCardView | undefined }) {
-  if (!view)
+  // no draft yet, or a draft with no type: the empty card, in the view's words once there is one
+  if (!view || view.state === 'empty')
     return (
       <div className="rqart">
         <div className="rqb-empty">
@@ -82,8 +98,8 @@ function Card({ view }: { view: IntakeCardView | undefined }) {
               <i key={w} className={w} />
             ))}
           </div>
-          <b>Your request takes shape here</b>
-          <p>As you talk, the details fill in: who it is with, the deal, the dates, and what legal still needs.</p>
+          <b>{view?.empty?.title ?? 'Your request takes shape here'}</b>
+          <p>{view?.empty?.text ?? 'As you talk, the details fill in: who it is with, the deal, the dates, and what legal still needs.'}</p>
         </div>
       </div>
     )
@@ -108,20 +124,24 @@ function Card({ view }: { view: IntakeCardView | undefined }) {
                 return (
                   <div key={row.key} className={`rqd-c rqb-row${empty ? ' is-wait' : ''}`}>
                     <span className="rqd-l">{row.label}</span>
-                    <span className="rqd-v">{empty ? 'Empty' : row.text}</span>
+                    <span className="rqd-v">
+                      {empty ? 'Empty' : row.text}
+                      {!empty && <Source s={row.source} />}
+                    </span>
                   </div>
                 )
               })}
             </div>
           </section>
         ))}
-        {view.state !== 'submitted' && (view.missing?.length ?? 0) > 0 && (
+        {view.need?.title && (
           <section className="rqb-need">
             <span className="rqb-need-ic">
               <Sm d={CLIP_D} size={15} />
             </span>
             <span className="rqb-need-t">
-              <b>{view.missing!.join(', ')}</b>
+              <b>{view.need.title}</b>
+              {view.need.text && <span>{view.need.text}</span>}
             </span>
           </section>
         )}
