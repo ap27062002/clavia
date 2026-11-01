@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { AnalysisIssue } from '@/data/wordPlaybooks';
 import { getReview } from '../reviewBag';
-import { toReviewClause } from '../reviewClauses';
+import type { StoredReviewClause } from '../reviewRecord';
+import { toReviewClause } from '../reviewRecord';
 import type { PlaybookRow } from '../toPlaybookRows';
 
 const chosenRow: PlaybookRow = {
@@ -29,11 +29,17 @@ const threeClauseRow: PlaybookRow = {
   ],
 };
 
-const issue: AnalysisIssue = {
-  provision: 'Termination',
+const issue: StoredReviewClause = {
+  title: 'Termination',
   clauseText: 'Either party may terminate on thirty days notice.',
-  classification: 'redline',
-  positions: [{ label: 'Starting Position', updatedClauseText: 'Ninety days notice.' }],
+  position: 'unacceptable',
+  detail: {
+    summary: 'Thirty days is short of our position.',
+    suggestion: {
+      position: 'preferred',
+      redline: [{ text: 'Either party may terminate on' }, { text: 'thirty', change: 'deleted' }, { text: 'ninety', change: 'inserted' }, { text: 'days notice.' }],
+    },
+  },
 };
 const scored = [toReviewClause(issue)].flatMap((clause) => clause ?? []);
 
@@ -93,7 +99,7 @@ describe('the review the pane is fed', () => {
 
   // the run reads the document too, so it can name a provision the playbook does not list
   it('keeps a scored clause the playbook never listed, after the ones it did', () => {
-    const extra = toReviewClause({ provision: 'Assignment', classification: 'baseline' });
+    const extra = toReviewClause({ title: 'Assignment', position: 'preferred' });
     const bag = getReview({
       clauses: [...scored, ...(extra ? [extra] : [])],
       chosenRow: threeClauseRow,

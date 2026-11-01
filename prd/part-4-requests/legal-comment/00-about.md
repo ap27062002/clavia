@@ -17,13 +17,13 @@ old_ids: []
 ## 1. What it is
 A comment thread on one version of a request document: the quoted words it is about, who it is for,
 who has it, and the replies
-(`be:entities/ENTITY_TYPE/legal_comment_0.json:14 "columnCounts"`).
+(`be:entities/ENTITY_TYPE/legal_comment_3.json:15 "columnCounts"`).
 One row is a whole thread — the first comment and every reply to it live in the same row, the
 replies as a list inside it — so a reply is not a record of its own and has no id the store issued.
 
 One automation owns it. `Legal Intake | Change Comment` starts a thread, replies to one, resolves it,
 reopens it, sets its status, edits it, deletes it, and edits or deletes a single reply
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "op must be reply, resolve, reopen, status, edit, delete, editReply or deleteReply"`).
 Two more automations read the object and none other writes it.
 
 **This was true when first written, and no longer is.** `LB-162` has since wired `CommentsPane` into
@@ -41,7 +41,7 @@ a message with nothing behind it, and this is a real store, now with a real call
 of it.
 
 **Nothing on the stored object is required.** Its schema declares `"required": []`
-(`be:entities/ENTITY_TYPE/legal_comment_0.json:273 "required"`), so the "required" column reads `no`
+(`be:entities/ENTITY_TYPE/legal_comment_3.json:325 "required"`), so the "required" column reads `no`
 on every row below; what the automation always fills is said in each meaning instead.
 
 ## 2. Fields
@@ -77,7 +77,7 @@ on every row below; what the automation always fills is said in each meaning ins
 ## 4. Part-way states
 None: a comment thread holds nobody part way through anything that moves on its own. The thread
 waits for a person, but nothing in the record runs on a timer, and no automation picks a waiting
-thread up (`be:entities/ENTITY_TYPE/legal_comment_0.json:378 "supportsWebhook"` is the only outside
+thread up (`be:entities/ENTITY_TYPE/legal_comment_3.json:442 "supportsWebhook"` is the only outside
 trigger the object offers, and nothing on disk subscribes to it).
 
 ## 5. Part-way things that reach it
@@ -121,7 +121,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| legal-comment.c.mine | the thread, or the reply, is the caller's own | the signed-in user's id equals the `userId` of the author object, or the `userId` inside that author's `onBehalfOf` — so an agent run made on a person's behalf counts as that person's. When nobody is signed in the test is false for everything. It is the only authority test anywhere on this object | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "def isMine = { Object author -> Map a = asMap(author); meId" |
+| legal-comment.c.mine | the thread, or the reply, is the caller's own | the signed-in user's id equals the `userId` of the author object, or the `userId` inside that author's `onBehalfOf` — so an agent run made on a person's behalf counts as that person's. When nobody is signed in the test is false for everything. It is the only authority test anywhere on this object | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:416 "def isMine = { Object author -> Map a = asMap(author); meId" |
 
 ## 9. Always-true rules
 
@@ -140,9 +140,9 @@ questions: []
 examples: [legal-comment.x.a-stranger-cannot-edit-a-comment]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can edit a comment"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can delete a thread"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "only its author can change a reply"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "only its author can edit a comment"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "only its author can delete a thread"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "only its author can change a reply"
 ```
 
 **This is the only thing the object guards, and the guard is narrow.** It covers four of the eight
@@ -166,16 +166,16 @@ questions: []
 examples: [legal-comment.x.a-deleted-thread-is-kept-and-hidden]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "set('removed', true)"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "error: 'no such comment'"
-  - be:entities/ENTITY_TYPE/legal_comment_0.json:266 "removed"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "set('removed', true)"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "error: 'no such comment'"
+  - be:entities/ENTITY_TYPE/legal_comment_3.json:50 "removed"
 ```
 
 Nothing clears the flag, so there is no undo and no restore: the thread's words, its author's name
 and email, every reply and every mentioned person's name all stay stored for ever and only stop
 being offered. No automation on disk deletes a `legal_comment` row outright — every write node on
 this object is a create, a get or a field update
-(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:716 "storage_by_unifyapps_update_record_fields_by_id"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:755 "storage_by_unifyapps_update_record_fields_by_id"`).
 
 #### legal-comment.r.a-reply-moves-the-thread-to-replied · A reply moves the thread to Replied and may hand it on
 **When** somebody replies on a comment thread, **the system shall** add the reply to the thread, move its status to Replied, and move the thread to the person the reply names when it names one — so a thread always says whether it has been answered and who has it next.
@@ -192,9 +192,9 @@ questions: []
 examples: [legal-comment.x.a-reply-moves-the-thread-to-replied]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "replies << rep; set('replies', replies); set('status', 'replied')"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }"
-  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "an empty reply"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "replies << rep; set('replies', replies); set('status', 'replied')"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "an empty reply"
 ```
 
 A reply with no words is refused before anything is written. The move to Replied happens from every
@@ -234,8 +234,8 @@ one requires (`pm:answers.md:21 "never see a comment or an internal note"`). Tha
 legal-comment.conflict.nothing-marks-a-comment-internal, and legal-comment.keep.with-request
 records the same hole from the keeping side. The store marks none of the values either:
 `piiFields` and `encryptedFields` are both empty
-(`be:entities/ENTITY_TYPE/legal_comment_0.json:337 "piiFields"` and
-`be:entities/ENTITY_TYPE/legal_comment_0.json:295 "encryptedFields"`).
+(`be:entities/ENTITY_TYPE/legal_comment_3.json:401 "piiFields"` and
+`be:entities/ENTITY_TYPE/legal_comment_3.json:347 "encryptedFields"`).
 
 #### legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned · A comment is legal's own, and a mention is what lets the person who asked read one
 **Where** the person who asked is mentioned in a comment, **the system shall** show them that comment and let them reply to it, and **shall** show them nothing else of the thread — so a mention is not only a notice: it is what grants sight of one comment, and everything nobody named them in stays legal's own.
@@ -459,12 +459,12 @@ four operations `CommentsPane` does not call.
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-comment.history.activity-line | n/a: this book has no action of this thing for a history row to name, because nothing calls the one automation that writes here — see the note under the Actions table. That the line keeps the words and the name it copies is dec.2026-10-29.nothing-is-masked-access-is-the-protection, which names this row. The row below says what that automation would write, so that the record it promises is on paper before a caller arrives | one `legal_activity` line, of a kind from kind.legal-activity-ev — see legal-activity. It is written for starting a thread, replying, resolving and deleting, and for nothing else: an edit, a status set and a change to one reply leave no line at all | legal-comment.f.text, legal-comment.f.mentions, legal-comment.f.version, legal-comment.f.document-id | yes: the line keeps the first 140 characters of the typed comment and the name of the first mentioned person in front of them, so both read back after the thread row itself is marked removed, and after the member row behind the name is gone | for ever, like the line it writes: nothing sweeps an activity line away and nothing in one is masked or erased — see legal-activity.keep.with-request and legal-comment.r.a-thread-is-kept-whole-and-for-ever | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:418 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_0.json:665 "writeActivity: what != ''" · be:entities/ENTITY_TYPE/legal_comment_0.json:337 "piiFields" |
+| legal-comment.history.activity-line | n/a: this book has no action of this thing for a history row to name, because nothing calls the one automation that writes here — see the note under the Actions table. That the line keeps the words and the name it copies is dec.2026-10-29.nothing-is-masked-access-is-the-protection, which names this row. The row below says what that automation would write, so that the record it promises is on paper before a caller arrives | one `legal_activity` line, of a kind from kind.legal-activity-ev — see legal-activity. It is written for starting a thread, replying, resolving and deleting, and for nothing else: an edit, a status set and a change to one reply leave no line at all | legal-comment.f.text, legal-comment.f.mentions, legal-comment.f.version, legal-comment.f.document-id | yes: the line keeps the first 140 characters of the typed comment and the name of the first mentioned person in front of them, so both read back after the thread row itself is marked removed, and after the member row behind the name is gone | for ever, like the line it writes: nothing sweeps an activity line away and nothing in one is masked or erased — see legal-activity.keep.with-request and legal-comment.r.a-thread-is-kept-whole-and-for-ever | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:416 "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_4.json:695 "writeActivity: what != ''" · be:entities/ENTITY_TYPE/legal_comment_3.json:401 "piiFields" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-comment.keep.with-request | A comment thread lives as long as the request it hangs on, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and nothing sweeps a thread away. Nothing in one is masked, at completion or ever, because masking was dropped whole under dec.2026-10-29.nothing-is-masked-access-is-the-protection (pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"), and no name is taken out of one, with no erasure path and none to be built (pm:answers.md:34 "nothing takes a name out: it stays"). Deleting a thread does not change this: the flag hides the row and keeps every word (legal-comment.r.a-deleted-thread-is-kept-and-hidden). So each author's own full name and email address, every mentioned person's name, the name of whoever has the thread, every typed comment and every reply read back for as long as the row exists. The store marks none of it: `piiFields` and `encryptedFields` are both empty. The protection is meant to be who may reach a request (pm:answers.md:36 "Who may reach a request is the protection") and on this object there is less of it than on the thread: four of the eight operations test nobody, none of them tests the request, and no field says a comment is internal at all (legal-comment.conflict.nothing-marks-a-comment-internal). What a delete takes with it was settled on 2026-10-30: a comment goes with its document and every comment on a request goes with the request, for good (legal-comment.r.a-delete-takes-the-comments-with-it), so the book now does have an erase that reaches a comment — and it is the only one, and no code performs it. The protection was widened the same day rather than narrowed: a mention now grants the person mentioned sight of that one comment and a reply to it (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), so the words a comment holds are meant to reach somebody outside legal on a read that does not exist yet. | duty.intake-keep-request | be:entities/ENTITY_TYPE/legal_comment_0.json:337 "piiFields" · be:entities/ENTITY_TYPE/legal_comment_0.json:295 "encryptedFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool" · pm:answers.md:34 "nothing takes a name out: it stays" |
+| legal-comment.keep.with-request | A comment thread lives as long as the request it hangs on, which under dec.2026-10-29.kept-for-ever-and-only-free-text-masked is for ever: no date falls and nothing sweeps a thread away. Nothing in one is masked, at completion or ever, because masking was dropped whole under dec.2026-10-29.nothing-is-masked-access-is-the-protection (pm:answers.md:36 "nothing is masked at all: masking is the wrong tool"), and no name is taken out of one, with no erasure path and none to be built (pm:answers.md:34 "nothing takes a name out: it stays"). Deleting a thread does not change this: the flag hides the row and keeps every word (legal-comment.r.a-deleted-thread-is-kept-and-hidden). So each author's own full name and email address, every mentioned person's name, the name of whoever has the thread, every typed comment and every reply read back for as long as the row exists. The store marks none of it: `piiFields` and `encryptedFields` are both empty. The protection is meant to be who may reach a request (pm:answers.md:36 "Who may reach a request is the protection") and on this object there is less of it than on the thread: four of the eight operations test nobody, none of them tests the request, and no field says a comment is internal at all (legal-comment.conflict.nothing-marks-a-comment-internal). What a delete takes with it was settled on 2026-10-30: a comment goes with its document and every comment on a request goes with the request, for good (legal-comment.r.a-delete-takes-the-comments-with-it), so the book now does have an erase that reaches a comment — and it is the only one, and no code performs it. The protection was widened the same day rather than narrowed: a mention now grants the person mentioned sight of that one comment and a reply to it (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), so the words a comment holds are meant to reach somebody outside legal on a read that does not exist yet. | duty.intake-keep-request | be:entities/ENTITY_TYPE/legal_comment_3.json:401 "piiFields" · be:entities/ENTITY_TYPE/legal_comment_3.json:347 "encryptedFields" · pm:answers.md:26 "kept for ever and nothing sweeps them away" · pm:answers.md:36 "nothing is masked at all: masking is the wrong tool" · pm:answers.md:34 "nothing takes a name out: it stays" |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |

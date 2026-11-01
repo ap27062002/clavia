@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ClauseRecord } from '@/word/engine/types'
-import { isLostAnswer, runPlaybook, STREAM_WAIT_MS } from '../run'
+import type { ReviewClause } from '../../logic/reviewClauses'
+import { NOTHING_JUDGED, NO_CLAUSES_FOUND, POLL_INTERVAL_MS, RUN_TIMED_OUT, RUN_TIMEOUT_MS, isLostAnswer, runPlaybook } from '../run'
 import {
   MAX_SESSIONS,
-  addSessionIssues,
   beginSessionRun,
+  finishSessionRun,
   claimSession,
   getSession,
   resetSessions,
@@ -14,8 +15,17 @@ import {
   settleSessionRecords,
 } from '../store'
 
-const watch = { playbookId: 'pb_1', artifactId: 'art_1', expectedCount: 2 }
-const term = { provision: 'Term', classification: 'redline', positions: [{ updatedClauseText: 'Two years.' }] }
+const watch = { playbookId: 'pb_1', startedAt: 0 }
+const clause = (title: string): ReviewClause => ({
+  id: `clause-${title.toLowerCase()}`,
+  title,
+  position: 'unacceptable',
+  options: [{ id: 'option-0', position: 'preferred', wording: 'Two years.' }],
+  optionId: 'option-0',
+  hideSuggestion: false,
+})
+const term = clause('Term')
+const titles = () => getSession('k').reviews.pb_1?.map((held) => held.title)
 const record = (code: string): ClauseRecord => ({ status: code, level: 'success', code, reason: '', diag: '' })
 
 beforeEach(() => {
@@ -33,7 +43,7 @@ describe('the session store', () => {
   })
 
   it('starts a run with the playbook emptied, and its records and dismissals gone', () => {
-    addSessionIssues('k', 'pb_1', [term])
+    finishSessionRun('k', 'pb_1', [term])
     settleSessionRecords('k', 'pb_1', {}, { 'clause-term': record('done') })
     setSessionDismissed('k', 'pb_1', new Set(['clause-term']))
     beginSessionRun('k', watch)
@@ -62,47 +72,67 @@ describe('the session store', () => {
 })
 
 describe('a run', () => {
-  it('fills the review from the reply and ends', async () => {
-    await runPlaybook('k', watch, () => Promise.resolve([term]), () => 'failed')
+  const steps = (analyse: () => Promise<ReviewClause[]>) => ({ analyse, findWritten: () => Promise.resolve(undefined) })
+
+  it('fills the review from the record the reply named, and ends', async () => {
+    await runPlaybook('k', watch, steps(() => Promise.resolve([term])), () => 'failed')
 
     const session = getSession('k')
-    expect(session.reviews.pb_1?.map((clause) => clause.title)).toEqual(['Term'])
+    expect(titles()).toEqual(['Term'])
     expect(session.watched).toBeUndefined()
     expect(session.failedPlaybookId).toBeUndefined()
   })
 
-  it('keeps the reason a run failed, in words, until the next run', async () => {
-    await runPlaybook('k', watch, () => Promise.reject(new Error('Playbook analysis is not set up on this workspace yet.')), (error) => (error as Error).message)
+  it('fails at once, with its reason in words, on a refusal or a real error, and keeps it until the next run', async () => {
+    const findWritten = vi.fn()
+    await runPlaybook(
+      'k',
+      watch,
+      { analyse: () => Promise.reject(new Error('Playbook analysis is not set up on this workspace yet.')), findWritten },
+      (error) => (error as Error).message,
+    )
 
     expect(getSession('k')).toMatchObject({
       failedPlaybookId: 'pb_1',
       failedMessage: 'Playbook analysis is not set up on this workspace yet.',
     })
     expect(getSession('k').watched).toBeUndefined()
+    expect(findWritten).not.toHaveBeenCalled()
 
     beginSessionRun('k', watch)
     expect(getSession('k').failedPlaybookId).toBeUndefined()
   })
 
-  it('says so when the reply holds no clause at all', async () => {
-    await runPlaybook('k', watch, () => Promise.resolve([]), () => 'failed')
-    expect(getSession('k').failedMessage).toMatch(/no clauses/)
+  it('says so when the record holds no clause at all', async () => {
+    await runPlaybook('k', watch, steps(() => Promise.resolve([])), () => 'failed')
+    expect(getSession('k').failedMessage).toBe(NO_CLAUSES_FOUND)
+  })
+
+  // what the automation writes when it cannot read the model's answer
+  it('fails when the record judged no clause at all', async () => {
+    await runPlaybook('k', watch, steps(() => Promise.resolve([{ ...term, position: 'unscored' }])), () => 'failed')
+    expect(getSession('k').failedMessage).toBe(NOTHING_JUDGED)
+    expect(getSession('k').reviews.pb_1).toEqual([])
   })
 
   it('lets a newer run win over an older one that answers late', async () => {
-    let answerOld: (value: typeof term[]) => void = () => {}
-    const old = runPlaybook('k', watch, () => new Promise((resolve) => { answerOld = resolve }), () => 'failed')
-    await runPlaybook('k', watch, () => Promise.resolve([{ ...term, provision: 'Venue' }]), () => 'failed')
+    let answerOld: (value: ReviewClause[]) => void = () => {}
+    const old = runPlaybook('k', watch, steps(() => new Promise((resolve) => { answerOld = resolve })), () => 'failed')
+    await runPlaybook('k', watch, steps(() => Promise.resolve([clause('Venue')])), () => 'failed')
     answerOld([term])
     await old
 
-    expect(getSession('k').reviews.pb_1?.map((clause) => clause.title)).toEqual(['Venue'])
+    expect(titles()).toEqual(['Venue'])
   })
 })
 
 describe('a run whose answer is lost', () => {
-  const venue = { ...term, provision: 'Venue' }
   const cut = () => Promise.reject(new TypeError('Failed to fetch'))
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+  })
 
   afterEach(() => {
     vi.useRealTimers()
@@ -116,36 +146,59 @@ describe('a run whose answer is lost', () => {
     expect(isLostAnswer(new Error('Playbook analysis is not set up on this workspace yet.'))).toBe(false)
   })
 
-  it('keeps waiting for streamed clauses, and ends once every clause is in', async () => {
-    await runPlaybook('k', watch, cut, () => 'failed')
+  it('stays open and looks for the row every few seconds, then fills the review from it', async () => {
+    const findWritten = vi.fn<() => Promise<ReviewClause[] | undefined>>().mockResolvedValue(undefined)
+    const run = runPlaybook('k', watch, { analyse: cut, findWritten }, () => 'failed')
+    await vi.advanceTimersByTimeAsync(0)
     expect(getSession('k').watched).toEqual(watch)
-    expect(getSession('k').failedPlaybookId).toBeUndefined()
+    expect(findWritten).not.toHaveBeenCalled()
 
-    addSessionIssues('k', 'pb_1', [term])
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+    expect(findWritten).toHaveBeenCalledTimes(1)
     expect(getSession('k').watched).toEqual(watch)
-    addSessionIssues('k', 'pb_1', [venue])
 
-    expect(getSession('k').reviews.pb_1?.map((clause) => clause.title)).toEqual(['Term', 'Venue'])
+    findWritten.mockResolvedValue([term, clause('Venue')])
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+    await run
+
+    expect(findWritten).toHaveBeenCalledTimes(2)
+    expect(titles()).toEqual(['Term', 'Venue'])
     expect(getSession('k').watched).toBeUndefined()
+    expect(getSession('k').failedPlaybookId).toBeUndefined()
   })
 
-  it('gives up after the wait when nothing streamed in', async () => {
-    vi.useFakeTimers()
-    await runPlaybook('k', watch, cut, () => 'The playbook analysis did not finish.')
-    vi.advanceTimersByTime(STREAM_WAIT_MS)
+  it('keeps looking when one look fails', async () => {
+    const findWritten = vi
+      .fn<() => Promise<ReviewClause[] | undefined>>()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue([term])
+    const run = runPlaybook('k', watch, { analyse: cut, findWritten }, () => 'failed')
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 2)
+    await run
 
-    expect(getSession('k')).toMatchObject({ failedPlaybookId: 'pb_1', failedMessage: 'The playbook analysis did not finish.' })
-    expect(getSession('k').watched).toBeUndefined()
+    expect(titles()).toEqual(['Term'])
   })
 
-  it('keeps what streamed in when the wait ends early', async () => {
-    vi.useFakeTimers()
-    await runPlaybook('k', watch, cut, () => 'failed')
-    addSessionIssues('k', 'pb_1', [term])
-    vi.advanceTimersByTime(STREAM_WAIT_MS)
+  it('gives up with the failure placeholder once the run is past its time', async () => {
+    const findWritten = vi.fn<() => Promise<ReviewClause[] | undefined>>().mockResolvedValue(undefined)
+    const run = runPlaybook('k', watch, { analyse: cut, findWritten }, () => 'failed')
+    await vi.advanceTimersByTimeAsync(RUN_TIMEOUT_MS)
+    await run
 
-    expect(getSession('k').reviews.pb_1?.map((clause) => clause.title)).toEqual(['Term'])
-    expect(getSession('k').failedPlaybookId).toBeUndefined()
+    expect(getSession('k')).toMatchObject({ failedPlaybookId: 'pb_1', failedMessage: RUN_TIMED_OUT })
     expect(getSession('k').watched).toBeUndefined()
+    expect(findWritten).toHaveBeenCalledTimes(RUN_TIMEOUT_MS / POLL_INTERVAL_MS)
+  })
+
+  it('stops looking once a newer run starts', async () => {
+    const findWritten = vi.fn<() => Promise<ReviewClause[] | undefined>>().mockResolvedValue([clause('Stale')])
+    const run = runPlaybook('k', watch, { analyse: cut, findWritten }, () => 'failed')
+    await vi.advanceTimersByTimeAsync(0)
+    beginSessionRun('k', { ...watch, startedAt: 1 })
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+    await run
+
+    expect(findWritten).not.toHaveBeenCalled()
+    expect(getSession('k').reviews.pb_1).toEqual([])
   })
 })

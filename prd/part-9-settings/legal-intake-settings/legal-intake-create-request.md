@@ -94,8 +94,8 @@ on the delete page, where the control that would free a number lives.
 taken back by the gated wrapper, and the last thing that undo does is lower the counter by one —
 under a filter matching the value it had just read, so it lowers it only when no later submission has
 already taken the next number
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3545 "DECREMENT"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3558 "Give the number back, only if no later request has taken the next one"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:3498 "DECREMENT"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:3511 "Give the number back, only if no later request has taken the next one"`).
 That cannot hand a number out twice: the number being given back was never on a request anybody saw,
 because the request it was claimed for has been deleted in the same undo. Which is why this is
 consistent with the reservation rather than an exception to it.
@@ -185,8 +185,8 @@ routing that counts is no longer this run's. Since LB-113
 (chg.2026-10-29.create-routes-on-the-server) the app calls this automation through
 `Legal Intake | Create Request (gated)`, which calls it without a route, deletes the provisional
 routing line it wrote, and then runs `Legal Intake | Route Request` on the stored row
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1966 "6ae3110f56c6807dc1e6dbdf"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:2494 "Delete the provisional routing line"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:28 "6ae3110f56c6807dc1e6dbdf"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:2442 "Delete the provisional routing line"`).
 A route the form worked out in the browser and sent in is therefore ignored. What this rule describes
 is still what this automation does when called directly — which the agent's own submit tool does, so
 a chat draft submitted that way is routed by this run and not on the server.
@@ -352,7 +352,7 @@ person it failed. That is built. Since LB-93 the app calls this automation throu
 of every row that existed before the run, and on a broken run deletes the documents and the thread
 lines that run wrote, deletes the request it made, writes a submitted draft's properties back as they
 were, gives the number back where it safely can, and tells the person nothing was kept
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:3798 "The submission failed, so nothing was kept"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:3754 "The submission failed, so nothing was kept"`).
 
 **The second answer, of 2026-10-29, asked for a shape, and the code still has the opposite shape.**
 It said no rollback need be built at all, because the request would be written *last* — after the
@@ -511,7 +511,7 @@ already-triaged request unless the caller asks for it again on purpose
 (`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:28 "triaged is refused unless the caller asks for it again on purpose"`),
 which is the refusal the PM asked for, word for word. The gated wrapper runs it exactly once per
 submission and never passes the ask-again flag
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1971 "again"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:1917 "again"`).
 
 **One seam is left and it is harmless today.** `Legal Intake | Create Request` itself never sets the
 mark, so a request submitted by the agent's own tool — which calls this automation directly rather
@@ -625,8 +625,8 @@ instead with the signed-in person's handle still attached
 (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "Map submitter = [userId: userId, name: str(p.submitterName) ?: userName"`).
 The gate is on the wrapper the app calls: it reads the team, resolves the acting member, decides
 whether they may create a request, and refuses without creating anything when they may not
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:942 "Resolve the acting member and decide whether they may create a request"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_6.json:1003 "Refuse without creating anything"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:883 "Resolve the acting member and decide whether they may create a request"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:944 "Refuse without creating anything"`).
 That is the same gate, built the same way, as the ones on
 legal-activity.legal-intake-update-field.r.only-a-member-may-change and
 legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked, which is what the answer asked
