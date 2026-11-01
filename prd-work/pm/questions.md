@@ -38,7 +38,20 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-comment
 
-2. The review screen now asks, before a note on a clause is written, whether it is Internal or For them, which is the product's position on commenting: a note is either your team's or the other side's. What the book has never said is what the second one DOES. It is a different reader from every audience settled so far — pm:answers.md:21 and the answer to q.legal-comment-internal-mark are both about the person who asked, an inside colleague, and between them they settle that a comment is legal's own unless somebody is mentioned in it. The other side is the counterparty, outside the company altogether, and nothing in the book has ever said a comment may reach them. The app can already put a real comment into a Word file, but only from the add-in and only because an apply mode asked for one, never because a note was marked for anybody. So the choice is on screen, means nothing yet, and is kept nowhere. What is a note marked For them? (q.legal-comment-what-for-them-does)
+2. dec.2026-11-01.resolve-reopen-stays-ungated settled, from the PM's own answer, that resolve, reopen and the free-form status op stay open to anyone who can reach the request. Version 8 of `Legal Intake | Change Comment` — saved after that answer — now refuses all three to anyone who is not "legal" (a member whose role is admin or lawyer) or the thread's own author, and gives `create` and `reply` their own new gates too. The decision and the shipped code disagree. Does the decided answer stand, so the new gate on resolve/reopen/status is a code error to be reverted, or does the shipped gate reflect a later call the PM wants to keep, overriding dec.2026-11-01.resolve-reopen-stays-ungated? (q.legal-comment-resolve-reopen-gate-now-shipped)
+
+   Options:
+   - the decided answer stands: revert resolve/reopen/status to ungated, matching dec.2026-11-01.resolve-reopen-stays-ungated
+   - keep the shipped gate: legal or the thread's own author may resolve, reopen or set status, and the decision is superseded (recommended, since it is already built and deployed)
+   - keep the shipped gate for resolve/reopen/status, but revisit create's new "legal only" gate and reply's new mention/author/legal gate separately, since neither was asked about before
+   - keep the shipped gate: legal or the thread's own author may resolve, reopen or set status, and the decision is superseded, since it is already built and deployed (recommended)
+
+   If you say nothing: we wait for your answer
+   This decides: legal-comment.conflict.resolve-reopen-untested-edit-delete-are
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-comment-resolve-reopen-gate-now-shipped | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+3. The review screen now asks, before a note on a clause is written, whether it is Internal or For them, which is the product's position on commenting: a note is either your team's or the other side's. What the book has never said is what the second one DOES. It is a different reader from every audience settled so far — pm:answers.md:21 and the answer to q.legal-comment-internal-mark are both about the person who asked, an inside colleague, and between them they settle that a comment is legal's own unless somebody is mentioned in it. The other side is the counterparty, outside the company altogether, and nothing in the book has ever said a comment may reach them. The app can already put a real comment into a Word file, but only from the add-in and only because an apply mode asked for one, never because a note was marked for anybody. So the choice is on screen, means nothing yet, and is kept nowhere. What is a note marked For them? (q.legal-comment-what-for-them-does)
 
    Options:
    - a mark and nothing more - a field for it is added to the comment so the choice is kept at all, which nothing does today
@@ -54,7 +67,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-document
 
-3. `Legal Document | Add` checks nothing about who is calling: anybody who can call it can add a document or a version to any request. The Documents tab shows its controls to legal, and the New Request dialog lets the person asking attach their paper. Who may add a document, or a new version, to a request? (q.legal-document-add-who-may)
+4. `Legal Document | Add` checks nothing about who is calling: anybody who can call it can add a document or a version to any request. The Documents tab shows its controls to legal, and the New Request dialog lets the person asking attach their paper. Who may add a document, or a new version, to a request? (q.legal-document-add-who-may)
 
    Options:
    - the people on the request — legal, the person who asked and the deal team — and nobody else (recommended)
@@ -65,17 +78,6 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    This decides: legal-document.add.k.who-may
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-document-add-who-may | <your name> | <yyyy-mm-dd> | <your answer> |`
-
-4. The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal? (q.legal-document-download-assignee-reads-all)
-
-   Options:
-   - no, only legal reads every thread, and an assignee who is not legal reads like anyone else (recommended)
-   - yes, whoever handles the request reads every thread, legal or not
-
-   If you say nothing: we wait for your answer
-   This decides: The copy holds every thread for legal, and only their own for anyone else (legal-document.download.r.the-copy-holds-only-threads-the-person-may-read)
-   Who should answer: the PM, Apoorva Ankit
-   Answer line: `| q.legal-document-download-assignee-reads-all | <your name> | <yyyy-mm-dd> | <your answer> |`
 
 5. The server counts a member as legal by role alone (admin or lawyer) and never reads the member's status, so a lawyer who was invited and has not joined, or a member taken off, still gets every thread in a downloaded Word file. Should only a member whose status is member count as legal? (q.legal-document-download-invited-legal)
 

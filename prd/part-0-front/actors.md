@@ -10,6 +10,14 @@ status: draft
 Everyone and everything that starts an action: people by role, programs, agents, outside systems and attackers.
 "Starts actions" lists the actions this actor starts with no screen control. Actions started from a screen are on the screens index.
 
+Since 2026-11-01 a Teams × Roles overlay — Legal or Non-Legal, crossed with Admin, Senior and Junior,
+plus a reporting line from each junior to one named senior — sits above the people in this table and
+settles which requests, messages and comments each of them is shown. Its matrix has one home,
+[dec.2026-11-01.teams-and-roles-decide-visibility](../decisions/dec.2026-11-01.teams-and-roles-decide-visibility.md),
+and the per-thing rules point there rather than repeating it. None of these roles is a platform
+stored role yet; putting them onto `admin` and `lawyer` (or the spec's §14.4 teams) belongs to the
+developers, not to this table.
+
 | id | name | type | wants | may | must not | starts actions | source |
 |---|---|---|---|---|---|---|---|
 | actor.requester | Requester | person | get legal's help without learning legal's tools | raise a request, read their own ones, and answer what legal asks them for | touch a request they did not submit, or see an internal note. This was enforced by the superseded `LB \| intake.*` automations, which resolved the acting member and refused when they could not act. The Legal Intake automations the app calls since LB-72 take the caller from the platform rather than from what the caller passes, and two tests have since been written in place of the one that went: LB-84 gave `Legal Intake \| Add Note` its own, and LB-85 gave the requester view one, where a requester reaches only the request they submitted, matched by platform user id or by the address on it, and anybody else is told nothing about it at all (obj-lb-request-activity.lb-intake-post-activity.r.requester-view-asks-who-is-looking). Legal may always look, and the screen now counts every signed-in user as legal (fe:clavia/intake/RequesterPortal.tsx:143 "is every signed-in user for now; see its note above."), so today the test turns away nobody who is signed in. Beyond those two the gap stands: the run that changes a field tests nobody, and no lawyer-facing read asks who is reading | n/a: starts its actions from screens | fe:data/intakeActions.ts:37 "WHO ACTS is the signed-in user" · fe:clavia/intake/RequesterPortal.tsx:148 "maySeeRequesterView({ userId: me.userId, email: me.email, legal }, r)" |

@@ -23,17 +23,21 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). Both directions of WD-3. When a native comment is added,
-replied to, resolved or deleted in Word or Google Docs, this creates or updates the matching
-`legal_comment` thread in Clavia, tagged with where it came from. When a comment is added,
-replied to, resolved or deleted in Clavia on a document that has a live editor session, the same
-change is written into the native file as a Word or Google comment, by the same person. Either
-direction reaches the other side within a minute.
+Built for SharePoint/Word; Google Docs is owed (see §2's own rule on that). Both directions of
+WD-3. When a native comment is added, replied to, resolved or deleted in Word, this creates or
+updates the matching `legal_comment` thread in Clavia, tagged with where it came from, once the
+file has been idle for 10 minutes — the same window legal-document.reclaim-as-version already
+uses, not the "within a minute" this page first wrote. When a comment is added, replied to,
+resolved or deleted in Clavia on a document that has a live editor session, the same change is
+written into the native file as a Word comment, by the same person, but held back while Word still
+has unsaved changes open, so a push is never lost to a save Word has not made yet.
+**This page's own rules said "within a minute" until q.legal-comment-sync-timing-matches-the-code
+settled it otherwise on 2026-11-01.**
 
 ## 2. Rules
 
-#### legal-comment.sync-comment.r.a-native-comment-becomes-a-thread · A native comment becomes a Clavia thread, tagged where it came from
-**When** a comment is added in Word or Google Docs on a document with a live editor session, **the system shall** create a `legal_comment` thread anchored on the same words, tagged `in-word` or `in-google`, carrying the native comment's own id so a later reply or resolve finds the same thread, so Clavia's comments panel shows it within a minute.
+#### legal-comment.sync-comment.r.a-native-comment-becomes-a-thread · A native comment becomes a Clavia thread, tagged where it came from, once the file is idle
+**When** a comment is added in Word on a document with a live editor session, **the system shall** create a `legal_comment` thread anchored on the same words, tagged `in-word`, carrying the native comment's own id so a later reply or resolve finds the same thread, once the file has been idle for 10 minutes — the same window legal-document.reclaim-as-version already uses, not within a minute.
 
 ```rule
 id: legal-comment.sync-comment.r.a-native-comment-becomes-a-thread
@@ -42,16 +46,16 @@ uses: [legal-comment.f.origin, legal-comment.f.external-id, legal-comment.f.quot
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-31.comment-word-sync-in-full
+decision: dec.2026-11-01.sync-timing-matches-the-code
 questions: []
 examples: [legal-comment.sync-comment.x.a-native-comment-becomes-a-thread]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md:175 "match the code: no"
 ```
 
-#### legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one · A Clavia comment on a document with a live session becomes a native one
-**When** a comment is added in Clavia on a document that has a live editor session, **the system shall** write the same words as a Word or Google comment on the same text, by the same person, so the editor's own comment pane shows it within a minute.
+#### legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one · A Clavia comment on a document with a live session becomes a native one, held while Word has unsaved changes
+**When** a comment is added in Clavia on a document that has a live editor session, **the system shall** write the same words as a Word comment on the same text, by the same person, and **shall** hold the push back while Word still has unsaved changes open, sending it once Word has none, rather than promise it lands within a minute regardless.
 
 ```rule
 id: legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one
@@ -60,16 +64,16 @@ uses: [legal-comment.f.text, legal-comment.f.author, legal-comment.f.quote]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-31.comment-word-sync-in-full
+decision: dec.2026-11-01.sync-timing-matches-the-code
 questions: []
 examples: [legal-comment.sync-comment.x.a-clavia-comment-becomes-a-native-one]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md:175 "and push waits while Word has unsaved changes"
 ```
 
-#### legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways · A reply, a resolve or a delete on either side reaches the other
-**When** somebody replies, resolves, reopens or deletes a synced thread on either side, **the system shall** carry that same change to the other side within a minute, so the two never disagree about whether a thread is open, replied, resolved or gone.
+#### legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways · A reply, a resolve or a delete on either side reaches the other, on each direction's own timing
+**When** somebody replies, resolves, reopens or deletes a synced thread on either side, **the system shall** carry that same change to the other side — the pull direction once the file has been idle for 10 minutes, the push direction once Word has no unsaved changes left open — so the two never disagree about whether a thread is open, replied, resolved or gone, even though neither direction is promised within a fixed minute.
 
 ```rule
 id: legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways
@@ -78,12 +82,12 @@ uses: [legal-comment.f.status, legal-comment.f.replies, legal-comment.f.removed]
 cases: [same-time]
 states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved, legal-comment.s.removed]
 status: decided
-decision: dec.2026-10-31.comment-word-sync-in-full
+decision: dec.2026-11-01.sync-timing-matches-the-code
 questions: []
 examples: [legal-comment.sync-comment.x.a-resolve-in-word-resolves-it-in-clavia]
 proofs: []
 sources:
-  - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
+  - pm:answers.md:175 "pull waits for the same 10-minute idle window reclaim already uses"
 ```
 
 #### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is shown by name and email, tagged External
@@ -104,6 +108,32 @@ sources:
   - pm:answers.md:99 "full two-way, both editors: WD-3 in full, both directions, as the 2026-10-30 spec's section 9.9 lays it out"
   - pm:answers.md:100 "legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned still decides who may read it, mention by mention, with no special case for a comment that arrived with no Clavia account behind it"
 ```
+
+#### legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name · A Word author with no email match may still be matched by an exact, unambiguous full name
+**When** a Word comment's author has no email that matches exactly one Clavia member, **the system shall** also try their full name, and **shall** treat it as that member only when exactly one member shares that exact full name, so a name shared by two or more members, or matching nobody, still falls back to external.
+
+```rule
+id: legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name
+ears: event
+uses: [legal-comment.f.author]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-01.word-author-exact-name-matching-allowed
+questions: []
+examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1244 "never by a name, a first name or initials (no email, or none or several members with it: external)"
+  - pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
+```
+
+**Not built yet (`ours: no-code-yet`).** The automation's own `memberOf` matches an author by email
+only today, and its comment says matching by name "is not decided and is not done"
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:1244 "Matching by name is not decided and is not done"`).
+The same file's own `@mention` matcher already does what this rule asks for a different field —
+full name, then a first name only one member has — and is the model to follow; this rule does not
+go as far as first-name matching, only an exact full name with no other member sharing it.
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
 **When** the words a synced thread is anchored on are deleted inside the editor, **the system shall** keep the thread and mark it "text removed", still quoting what it was on, rather than drop the thread or leave it silently unanchored.
@@ -152,7 +182,7 @@ given:
   - the Northwind NDA is open in Word, inside RQ-1052's folder
 when: Roger's own lawyer, who has a Clavia seat, selects the fee clause in Word and leaves a comment
 then:
-  - a legal_comment thread appears in Clavia's panel within a minute, quoting the fee clause
+  - a legal_comment thread appears in Clavia's panel once the file has been idle for 10 minutes, quoting the fee clause
   - it is tagged "in Word", and its external-id matches the comment's own id in the .docx
 proof: none
 ```
@@ -166,7 +196,7 @@ given:
   - Ana has the Northwind NDA open in Word; the same document is also open in Clavia's own pane
 when: Ana selects the same fee clause in Clavia and leaves a comment there instead
 then:
-  - a Word comment appears on the same text within a minute, under Ana's own name
+  - a Word comment appears on the same text once Word has no unsaved changes left open, under Ana's own name
 proof: none
 ```
 
@@ -179,7 +209,7 @@ given:
   - a synced thread is open on both sides
 when: somebody marks the Word comment resolved
 then:
-  - the Clavia thread moves to Resolved within a minute, and its Open/Replied/Resolved counts update
+  - the Clavia thread moves to Resolved once the file has been idle for 10 minutes, and its Open/Replied/Resolved counts update
   - read back: reopening the comments panel afterward shows the thread under Resolved, with the same text and replies it had before
 proof: none
 ```
@@ -196,6 +226,34 @@ then:
   - the thread syncs into Clavia's panel with their name and email shown, tagged External
   - who may read it is unchanged by the tag — legal-comment.r.origin-does-not-change-who-may-read-it still decides that on the mention list alone
   - read back: reopening the comments panel afterward still shows the thread tagged External, with the counterparty lawyer's name and email on it
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-word-author-matches-by-unique-name
+rules: [legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name]
+case: outside
+states: []
+given:
+  - a Word comment's author shows as "Ana Flores" with no email, and exactly one Clavia member is named Ana Flores
+when: the file syncs in
+then:
+  - the comment's author is stored as that member, by name, not as External
+  - read back: reopening the thread in Clavia shows it authored by Ana Flores, not by an External name
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external
+rules: [legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name]
+case: outside
+states: []
+given:
+  - a Word comment's author shows as "Sam Patel" with no email, and two Clavia members are named Sam Patel
+when: the file syncs in
+then:
+  - the comment's author is stored as External, by name alone, since the name does not pick out one member
+  - read back: reopening the thread in Clavia shows it tagged External, naming nobody's account
 proof: none
 ```
 
@@ -242,7 +300,7 @@ so each gets its own row.
 
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-comment.sync-comment~kind.legal-comment-origin.in-word | kind.legal-comment-origin.in-word | n/a: not a wait state | the commenter sees their own words land in Clavia's panel within a minute | n/a: see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread for what is written; there is no wait state for this step to leave anybody in | decided | see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
+| legal-comment.sync-comment~kind.legal-comment-origin.in-word | kind.legal-comment-origin.in-word | n/a: not a wait state | the commenter sees their own words land in Clavia's panel once the file has been idle for 10 minutes | n/a: see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread for what is written; there is no wait state for this step to leave anybody in | decided | see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 | legal-comment.sync-comment~kind.legal-comment-origin.in-google | kind.legal-comment-origin.in-google | n/a: not a wait state | the same, for a Google Doc comment | n/a: see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread for what is written; there is no wait state for this step to leave anybody in | decided | see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 
 ## 6. Other cases
@@ -251,8 +309,8 @@ so each gets its own row.
 | legal-comment.sync-comment.k.same-time | same-time | legal-comment.sync-comment.x.a-resolve-in-word-resolves-it-in-clavia |
 | legal-comment.sync-comment.k.copy | copy | n/a: syncing a comment never copies a document or a request; it creates or updates one legal_comment row |
 | legal-comment.sync-comment.k.outside | outside | legal-comment.sync-comment.x.commented-text-removed-in-the-editor |
-| legal-comment.sync-comment.k.who-may | who-may | n/a: no person calls this directly; it runs off the editor connector's webhook, under actor.editor-connector, triggered by whichever side a person actually commented on |
-| legal-comment.sync-comment.k.time | time | n/a: it takes effect within the minute the spec names; nothing about the sync itself depends on when that minute falls |
+| legal-comment.sync-comment.k.who-may | who-may | n/a: this page's own `who_may` names only actor.editor-connector, but a 2026-11-01 audit found the real calls run under a person's own session (Document Add for the read, a comment reply or resolve for the push) — left as the developers' call, q.legal-document-editor-sync-who-may |
+| legal-comment.sync-comment.k.time | time | legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways |
 
 ## 7. Screen text that must match
 None: this action is started by the editor connector, not a screen control. The comments panel's
@@ -260,10 +318,79 @@ own "in Word" / "in Google Docs" / "External" tags are described on
 [kinds-legal-comment-origin.md](../kinds-legal-comment-origin.md), not here.
 
 ## 8. Open questions
-None of its own: the depth and the external-visibility questions this feature raised are both
-answered, on [legal-comment/00-about.md](00-about.md) and
+The depth and the external-visibility questions this feature raised are both answered, on
+[legal-comment/00-about.md](00-about.md) and
 [../decisions/dec.2026-10-31.comment-word-sync-in-full.md](../../decisions/dec.2026-10-31.comment-word-sync-in-full.md).
 What a half-finished sync run leaves behind, and the exact shape of the "queued while paused"
 list, are owed by the developers once there is code to read, the same way
 `legal-comment.conflict.assignee-means-three-things` already treats other id-shaped details on
 this record as a question for whoever builds it rather than a guess this book makes.
+
+The four below were raised by Vinay Khatri's own audit of the live SharePoint/Word build against
+this page's own rules, dated 2026-11-01
+(`prd-work/pm/request-2026-11-01-word-sharepoint-sync-audit.md`).
+
+```question
+id: q.legal-comment-sync-timing-matches-the-code
+blocks: [legal-comment.sync-comment.r.a-native-comment-becomes-a-thread, legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one, legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways]
+ask: This page's rules said a change reaches the other side "within a minute," both directions. The live code instead waits until the Word file has been idle 10 minutes before pulling it in — the same window legal-document.reclaim-as-version already uses — and holds Clavia-side pushes while Word still has unsaved changes open. Which timing should the book say?
+options: [match the code: no "within a minute" promise — pull waits for the idle window, push waits for no unsaved changes (recommended); keep "within a minute" as the target, and treat the code's waits as a bug to close; leave it for devs]
+recommended: match the code: no "within a minute" promise — pull waits for the idle window, push waits for no unsaved changes
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: match the code, pm:answers.md:175 "match the code: no". The recommended option. See dec.2026-11-01.sync-timing-matches-the-code
+```
+
+```question
+id: q.legal-comment-sharepoint-library-privacy
+blocks: [legal-comment.sync-comment.r.a-native-comment-becomes-a-thread]
+ask: The shared .docx that backs Word sync holds every comment thread on it — including ones legal keeps to itself — and anyone with access to the SharePoint library can open the file and read them, appearing under the shared service account's name rather than the real author. Should the library be restricted to legal only, or should the file leave out threads a reader isn't meant to see?
+options: [restrict the library to legal only; filter the file itself to only the threads the opener may read, mirroring legal-document.download.r.the-copy-holds-only-threads-the-person-may-read (recommended); both; accept the risk for now]
+recommended: filter the file itself to only the threads the opener may read, mirroring legal-document.download.r.the-copy-holds-only-threads-the-person-may-read
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: accept the risk for now, pm:answers.md:176 "accept the risk for now". Not the recommended option. See dec.2026-11-01.sharepoint-library-privacy-risk-accepted
+```
+
+```question
+id: q.legal-comment-word-author-name-matching
+blocks: [legal-comment.sync-comment.r.no-clavia-account-is-tagged-external]
+ask: When a synced Word comment's author has no email match to a member, may it be matched by an exact full name that only one member shares, or should it stay email-only as today? The risk of name-matching: an outside person with the same name is stored as that member, who can then edit or delete words they didn't write.
+options: [email only, as today (recommended); allow exact unique-name matching too, the same way the file's own @mention matcher already does for a different field]
+recommended: email only, as today
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: allow exact unique-name matching too, pm:answers.md:179 "allow exact unique-name matching too, widening matching to full name when it is unambiguous". Not the recommended option. See dec.2026-11-01.word-author-exact-name-matching-allowed, carried by legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name
+```
+
+```question
+id: q.legal-document-editor-sync-who-may
+blocks: [legal-comment.sync-comment.k.who-may]
+ask: `f.editor-sync-who-may-has-no-platform-caller` in prd-work/findings.md records that this page's own `who_may` names only actor.editor-connector, but the real calls run under a person's own session: Document Add calls Word Comments' read op under the uploader, and replying to or resolving a synced comment calls SharePoint's push op under whoever did it — even someone only mentioned, not legal. Should `who_may` widen to name that person, with the call itself testing them the way other document actions do?
+options: [widen who_may and test the caller the same way other document actions do (recommended); keep who_may as actor.editor-connector only, and leave the person-triggered calls unmodeled; leave it for devs]
+recommended: widen who_may and test the caller the same way other document actions do
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: leave it for devs, pm:answers.md:181 "leave it for devs". Not the recommended option. See dec.2026-11-01.editor-sync-who-may-is-the-developers-call
+```
+
+```question
+id: q.legal-comment-google-docs-build-now
+blocks: [legal-comment.sync-comment.r.a-native-comment-becomes-a-thread, legal-comment.sync-comment.r.a-clavia-comment-becomes-a-native-one]
+ask: dec.2026-10-31.comment-word-sync-in-full already decided "both editors" in full, but only the SharePoint/Word half is built — nothing for Google Docs exists. The 2026-11-01 audit asked the PM to reconfirm: build Google now, completing the decided scope, or put it off?
+options: [build it now, completing the scope the decision already chose (recommended); put it off to a later slice, and narrow the decision to Word only for now]
+recommended: build it now, completing the scope the decision already chose
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: build it now, pm:answers.md:177 "build it now, completing the scope dec.2026-10-31.comment-word-sync-in-full already decided". The recommended option — this page's own rules already describe both editors; only the Google half of the build is owed
+```

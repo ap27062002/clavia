@@ -43,7 +43,7 @@ same after a download as before it.
 
 #### legal-document.download.r.the-copy-holds-only-threads-the-person-may-read · The copy holds every thread for legal, and only their own for anyone else
 **Where** the person who pressed Download is legal (a member whose role is admin or lawyer), **the system shall** put every thread on that version into the copy; **where** they are anyone else, **the system shall** put in only the threads that mention them or that they wrote, so a Word file never shows a comment the screen would hide (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
-- Status: today; open: q.legal-document-download-invited-legal, q.legal-document-download-assignee-reads-all.
+- Status: today; open: q.legal-document-download-invited-legal.
 - Example legal-document.download.x.legal-gets-every-thread: Given v1 of a document has two threads, one mentioning the person who asked and one that does not. When a lawyer presses Download on v1. Then the Word file holds both threads with their replies; read back: the person who asked, pressing Download on v1, gets a file with only the thread that mentions them.
 - Example legal-document.download.x.someone-not-on-the-request-gets-none: Given v1 of Lumen-Acme-Mutual-NDA-TEST has one thread, written by a lawyer and mentioning nobody. When a signed-in user who is not a member and is not named in it presses Download on v1. Then the Word file holds the document and no comment.
 
@@ -112,7 +112,8 @@ None.
 
 ## 10. Open questions on the way
 
-- [q.legal-document-download-assignee-reads-all](../part-4-requests/legal-document/download.md) (one-way door, open): The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal? If no answer: wait.
+- [q.legal-document-download-asset-retention](../part-4-requests/legal-document/download.md) (one-way door, answered): This page's own rule says the Word copy a download makes is "stored nowhere." A 2026-11-01 Claude Code audit (reported by Vinay Khatri) found that every `write` op nonetheless makes a new per-person `e_asset` platform file underneath, and nothing ever deletes it. How long should these be kept? If no answer: wait.
+- [q.legal-document-download-assignee-reads-all](../part-4-requests/legal-document/download.md) (one-way door, answered): The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal? If no answer: wait.
 - [q.legal-document-download-invited-legal](../part-4-requests/legal-document/download.md) (one-way door, open): The server counts a member as legal by role alone (admin or lawyer) and never reads the member's status, so a lawyer who was invited and has not joined, or a member taken off, still gets every thread in a downloaded Word file. Should only a member whose status is member count as legal? If no answer: wait.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

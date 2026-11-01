@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 15. Actions: 50. Rules: 408 (decided 131, removed 83, today 178, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 191.
+Things: 15. Actions: 50. Rules: 414 (decided 137, removed 83, today 178, unknown 16). Ripple rows: 64. Part-way rows: 18. Questions: 204.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 15. Actions: 50. Rules: 408 (decided 131, removed 83, today 178, unknown
 | part-0-front | 0 | 0 | 11 |
 | part-1-chat | 110 | 1 | 14 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 239 | 1 | 140 |
+| part-4-requests | 245 | 1 | 153 |
 | part-7-contracts | 18 | 15 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 8 | 0 | 2 |
@@ -52,25 +52,25 @@ Things: 15. Actions: 50. Rules: 408 (decided 131, removed 83, today 178, unknown
 | part-3-templates/legal-template/update.md | 3 | 0 | 2 |
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
-| part-4-requests/legal-activity/00-about.md | 8 | 0 | 5 |
-| part-4-requests/legal-activity/legal-intake-add-note.md | 13 | 0 | 0 |
+| part-4-requests/legal-activity/00-about.md | 9 | 0 | 7 |
+| part-4-requests/legal-activity/legal-intake-add-note.md | 14 | 0 | 0 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 25 | 0 | 5 |
-| part-4-requests/legal-comment/00-about.md | 11 | 0 | 20 |
-| part-4-requests/legal-comment/sync-comment.md | 6 | 0 | 0 |
+| part-4-requests/legal-comment/00-about.md | 12 | 0 | 21 |
+| part-4-requests/legal-comment/sync-comment.md | 7 | 0 | 5 |
 | part-4-requests/legal-document/00-about.md | 6 | 0 | 9 |
 | part-4-requests/legal-document/add.md | 3 | 0 | 3 |
 | part-4-requests/legal-document/delete.md | 5 | 0 | 2 |
-| part-4-requests/legal-document/download.md | 6 | 0 | 2 |
+| part-4-requests/legal-document/download.md | 6 | 0 | 3 |
 | part-4-requests/legal-document/open-in-editor.md | 6 | 1 | 3 |
-| part-4-requests/legal-document/reclaim-as-version.md | 3 | 0 | 4 |
+| part-4-requests/legal-document/reclaim-as-version.md | 3 | 0 | 6 |
 | part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |
 | part-4-requests/legal-document/update.md | 5 | 0 | 2 |
 | part-4-requests/legal-email/00-about.md | 3 | 0 | 5 |
 | part-4-requests/legal-email/create.md | 6 | 0 | 2 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 12 | 0 | 12 |
+| part-4-requests/legal-request/00-about.md | 14 | 0 | 14 |
 | part-4-requests/legal-request/delete.md | 3 | 0 | 1 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 13 | 0 | 2 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |

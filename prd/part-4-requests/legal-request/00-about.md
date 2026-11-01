@@ -461,9 +461,55 @@ examples: [legal-request.x.the-three-groups-who-may-read]
 proofs: []
 sources:
   - pm:answers.md:110 "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
+  - pm:request-2026-11-01-teams-roles-visibility.md:17 "Admin > view all requests , raise request , see all the things inside"
+  - pm:request-2026-11-01-teams-roles-visibility.md:18 "see all the things inside of their and their junior / reportee"
 ```
 
-**Settled simply, on purpose.** The PM asked for exactly three groups and no finer split at the row level: the requester, the attorney (legal, not only whoever one request happens to be assigned to), and the deal team or stakeholders on that request. There is no fourth group, no "assigned lawyer only" narrowing, and no exception list — the simplicity was asked for in as many words.
+**Settled simply, on purpose.** The PM asked for exactly three groups and no finer split at the row level: the requester, the attorney (legal, not only whoever one request happens to be assigned to), and the deal team or stakeholders on that request. There is no fourth group, no "assigned lawyer only" narrowing, and no exception list — the simplicity was asked for in as many words. Since 2026-11-01 the Teams × Roles layer widens this in exactly two directions and takes nothing away: an Admin sees every request whatever request they are on, and a Senior adds their reportees' requests. Both widenings are legal-request.r.roles-widen-who-may-read, under dec.2026-11-01.teams-and-roles-decide-visibility; this rule's three groups stand beneath them unchanged.
+
+#### legal-request.r.roles-widen-who-may-read · A role adds requests on top of the three groups: an Admin sees all of them, a Senior adds their reportees', a Junior adds none
+**The system shall** give each person, on either team, the requests their role adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see their own requests and their reportees' requests, and all the things inside those; a Junior shall see only their own; and each of the three roles may raise a request. What a request shows once it is open is the team's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+
+```rule
+id: legal-request.r.roles-widen-who-may-read
+ears: ubiquitous
+uses: [legal-request.f.submitter, legal-request.f.deal-team]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [legal-request.x.a-senior-sees-a-reportees-request]
+proofs: []
+sources:
+  - pm:request-2026-11-01-teams-roles-visibility.md:17 "Admin > view all requests , raise request , see all the things inside"
+  - pm:request-2026-11-01-teams-roles-visibility.md:18 "Senior > View their requests and their junior requests , raise request , see all the things inside of their and their junior / reportee"
+  - pm:request-2026-11-01-teams-roles-visibility.md:19 "Junior > view only their requests , raise request"
+  - pm:request-2026-11-01-teams-roles-visibility.md:20 "Legal > legal view , no per doc access"
+  - pm:request-2026-11-01-teams-roles-visibility.md:21 "Non-legal >> requester view , can access activity reply , take part in convo"
+```
+
+**An extension of the 2026-10-31 answer, not a reversal.** `pm:answers.md:110` said who is on a request; this adds the role layer above it and widens it in the two directions the PM named today, nothing more. A Legal reader's view stays ungated per document — one who sees a request sees its documents, which legal-request.r.who-may-read-a-request already says in its own sentence ("every document on it"), so no new per-document rule is written here. **Nothing in the code has any of this:** the platform's stored roles are `admin` and `lawyer`, no store holds a Senior, a Junior or a reportee, and mapping these roles onto the stored ones (or onto the spec's §14.4 teams) is the developers' once the model is settled — the PM deliberately did not say it, so this book does not either. Decided, no code.
+
+#### legal-request.r.a-junior-reports-to-one-named-senior · Each junior has one named senior, and that line is what "their reportees" means — built later in the flow
+**The system shall** hold, for each Junior, one named Senior they report to, and that reporting line shall be the whole meaning of "their reportees" in legal-request.r.roles-widen-who-may-read — not every senior of the team seeing every junior of the team.
+
+```rule
+id: legal-request.r.a-junior-reports-to-one-named-senior
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [legal-request.x.the-reporting-line-is-one-named-senior]
+proofs: []
+sources:
+  - pm:answers.md:184 "each junior has a named senior — but will come later in the flow"
+```
+
+**The line is the model; the build is deferred.** The PM answered this explicitly on 2026-11-01 and placed the build herself: "but will come later in the flow" (`pm:answers.md:184`). So this rule is what the model means today, and the code owes no store, no picker and no screen for it tomorrow — when the role layer is built, the line comes with whatever stage of the flow the PM puts it in, and nothing is a gap against this rule until then.
 
 #### legal-request.r.a-read-asks-who-is-reading · Reading a request, its thread or its documents asks who is reading, at the server
 **When** anybody reads a request, its thread or its documents, **the system shall** decide at the server, from the signed-in person and not from anything the browser sends, whether that person may read it under [legal-request.r.who-may-read-a-request](00-about.md), and return nothing they may not. Who may read what is decided, and so is where it is enforced: in gated `Legal Intake` read automations that test the signed-in person at the server, and then by taking direct access to the legal objects away from every role but legal's (dec.2026-11-01.reads-go-through-gated-automations).
@@ -500,6 +546,41 @@ then:
   - Roger and Grace read it too, because each is the requester or on the deal team
   - Priya reads nothing, and is not told whether RQ-1052 exists
   - what each of the first three sees further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
+proof: none
+```
+
+```example
+id: legal-request.x.a-senior-sees-a-reportees-request
+rules: [legal-request.r.roles-widen-who-may-read]
+case: who-may
+states: []
+given:
+  - Priya in sales is a Junior on the Non-Legal team and raised RQ-1077; she is on no other request
+  - Mei is the Senior Priya reports to, and is neither the requester nor on RQ-1077's deal team
+  - Dev is a Non-Legal Admin with no part on any request
+when: each of the three opens their dashboard
+then:
+  - Priya sees RQ-1077 and nothing else, because a Junior views only their own
+  - Mei sees her own requests and RQ-1077 with everything inside it, because Priya reports to her
+  - Dev sees every request, RQ-1077 among them, because an Admin views all
+  - each of them gets the requester view of what they see, being Non-Legal, and may read and reply on the activity
+  - today none of it runs: no store holds a role, a team or a reporting line, and every signed-in person reads everything
+proof: none
+```
+
+```example
+id: legal-request.x.the-reporting-line-is-one-named-senior
+rules: [legal-request.r.a-junior-reports-to-one-named-senior]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Priya, a Junior, reports to Mei; Arjun is another Senior on the same Non-Legal team
+  - Priya raised RQ-1077
+when: Mei and Arjun each open their dashboard
+then:
+  - Mei sees RQ-1077, because Priya is her reportee by the named line
+  - Arjun does not, because being a Senior of the same team puts nobody under him — only the named line does
+  - none of it is owed by the code yet: the PM placed the line later in the flow, so until that stage is built nothing is a gap against this rule
 proof: none
 ```
 
@@ -893,4 +974,30 @@ door: one-way
 who: whoever owns the tenant's roles — a platform decision, not the PM's, under pm:answers.md:111
 status: answered
 answer: option 1, the recommended one — pm:answers.md:174 "option 1: every read of a request, its thread, its documents and its comments goes through a gated Legal Intake automation". Decided by dec.2026-11-01.reads-go-through-gated-automations
+```
+
+```question
+id: q.legal-request-role-visibility
+blocks: [legal-request.r.roles-widen-who-may-read]
+ask: The 2026-10-31 answer says who is on a request — legal, the requester, the deal team. It gives nobody sight beyond the requests they are on, and it says nothing about roles. Does a role add requests on top of those groups — does a manager see their people's requests, does anybody see all of them — and what does a team membership change about what a shown request looks like?
+options: [a Teams by Roles matrix: an Admin sees every request, a Senior their own and their reportees', a Junior only their own, all three may raise one; Legal gets the legal view with no per-document gate and Non-Legal gets the requester view with the activity open to read and reply (recommended); no role layer — the 2026-10-31 groups are the whole answer; roles wait until the developers have mapped them onto the platform's stored roles]
+recommended: a Teams by Roles matrix: an Admin sees every request, a Senior their own and their reportees', a Junior only their own, all three may raise one; Legal gets the legal view with no per-document gate and Non-Legal gets the requester view with the activity open to read and reply
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, in the PM's own words — pm:answers.md:183 "Admin views all requests, raises requests and sees all the things inside; Senior views their requests and their junior / reportee requests, raises requests and sees all the things inside of their own and their reportees'; Junior views only their requests and raises requests". Decided by dec.2026-11-01.teams-and-roles-decide-visibility, where the whole matrix is stated once; carried by legal-request.r.roles-widen-who-may-read. It widens pm:answers.md:110 in two directions (Admin sees all; Senior adds reportees) and reverses none of it
+```
+
+```question
+id: q.legal-request-reporting-line
+blocks: [legal-request.r.a-junior-reports-to-one-named-senior]
+ask: The role layer gives a Senior their reportees' requests, and the 2026-11-01 request did not say what a reporting line IS — whether a junior reports to one named senior, or every senior in a team sees every junior in that team. Which is it, and when is the line built?
+options: [each junior has one named senior, and only that senior sees their requests (recommended); every senior in a team sees every junior in that team, with no named line; the line is left to the developers with the role mapping]
+recommended: each junior has one named senior, and only that senior sees their requests
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, answered explicitly — pm:answers.md:184 "each junior has a named senior — but will come later in the flow". The line is part of the model now and its build is deferred to later in the flow, so the code owes nothing for it yet. Decided by dec.2026-11-01.teams-and-roles-decide-visibility; carried by legal-request.r.a-junior-reports-to-one-named-senior
 ```
