@@ -103,4 +103,13 @@ describe('a typed message that names what is not attached', () => {
   it('is clear when the message matches what goes', () => {
     expect(staleMentions('Please find attached v2 of Mutual NDA.', docs, [{ doc: nda, v: 1 }], short)).toEqual([])
   })
+  it('does not read a shorter title inside a longer one', () => {
+    const plain: IntakeDocument = { id: 'd4', title: 'NDA.docx', versions: [{ name: 'x', by: 'y', when: '', n: 1, approved: true }] }
+    expect(staleMentions('Please find attached v2 of Mutual NDA.', [nda, plain], [{ doc: nda, v: 1 }], short)).toEqual([])
+    expect(staleMentions('Mutual NDA and the NDA', [nda, plain], [{ doc: nda, v: 1 }], short)).toEqual(['NDA'])
+  })
+  it('finds a title that ends in punctuation', () => {
+    const sow: IntakeDocument = { id: 'd5', title: 'SOW (Phase 2).docx', versions: [1, 2, 3].map((n) => ({ name: `v${n}`, by: 'y', when: '', n, approved: true })) }
+    expect(staleMentions('attached SOW (Phase 2) v2', [sow], [{ doc: sow, v: 2 }], short)).toEqual(['SOW (Phase 2) v2'])
+  })
 })

@@ -5,10 +5,12 @@
 import type { ReactElement } from 'react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
-export function Tip({ label, children }: { label: string; children: ReactElement }) {
+export function Tip({ label, children }: { label: string; children: ReactElement<{ disabled?: boolean }> }) {
+  // a disabled button sends no pointer events, so its label hangs on a wrapper while it is off
+  const off = children.props.disabled === true
   return (
     <Tooltip delayDuration={240}>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipTrigger asChild>{off ? <span className="cv-tip-off">{children}</span> : children}</TooltipTrigger>
       <TooltipContent side="top" sideOffset={8} className="cv-tip">
         {label}
       </TooltipContent>

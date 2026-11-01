@@ -18,7 +18,7 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
@@ -1080,13 +1080,17 @@ export default function RequestPage() {
   const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
   const { data: settingsRows } = useIntakeSettings()
   const mailFrom = settingsRows?.[0]?.outlook
+  // a deal-team row keeps only a user id: its address comes from the user list (kept stable for the dialog's memo)
+  const emailOf = useCallback((id: string) => people.byId.get(id)?.email, [people.byId])
   // While an email this request handed to Outlook is still watched (a draft, or replies for 30
   // days after sending), its "emailed" and "replied" lines arrive from the server's own sync
   // within about 2 minutes: read the thread again when the window comes back, and once a minute.
+  // Only the thread: the sync writes lines, never documents (a reply's file becomes a version
+  // through "Add as new version", which reads the documents again itself).
   const watching = (activityRows ?? []).some((row) => row.ev === 'email' && (row.at ?? 0) > Date.now() - 30 * 86_400_000)
   useEffect(() => {
     if (!watching) return
-    const again = () => refresh(ENTITY.legalActivity, ENTITY.legalDocument)
+    const again = () => refresh(ENTITY.legalActivity)
     const id = setInterval(again, 60_000)
     addEventListener('focus', again)
     return () => {
@@ -2747,7 +2751,7 @@ export default function RequestPage() {
       {emailing && doc && (
         <EmailWithOutlook
           r={r}
-          emailOf={(id) => people.byId.get(id)?.email}
+          emailOf={emailOf}
           docs={docs}
           docId={doc.id}
           at={at}

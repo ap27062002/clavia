@@ -121,6 +121,8 @@ export function draftBody(toName: string, fromName: string, items: Pick[], bulle
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// a name standing on its own: no letter or digit right before or after it, whatever it starts or ends with
+const word = (name: string) => `(?<![\\w])${escape(name)}(?![\\w])`
 
 /**
  * What a typed message names that the email does not attach
@@ -129,9 +131,13 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  */
 export function staleMentions(text: string, docs: IntakeDocument[], items: Pick[], shortTitle: (d: IntakeDocument) => string): string[] {
   const out: string[] = []
+  const namesOf = (d: IntakeDocument) => [...new Set([titleOf(d), shortTitle(d)].filter((n) => n.length > 2))]
   for (const d of docs) {
-    const names = [...new Set([titleOf(d), shortTitle(d)].filter((n) => n.length > 2))]
-    const named = names.filter((n) => new RegExp(`\\b${escape(n)}\\b`, 'i').test(text))
+    const names = namesOf(d)
+    // another document's longer name that holds this one ("Mutual NDA" holds "NDA") is not a mention of it
+    const longer = docs.flatMap((o) => (o.id === d.id ? [] : namesOf(o))).filter((o) => names.some((n) => o.length > n.length && o.toLowerCase().includes(n.toLowerCase())))
+    const said = longer.reduce((t, o) => t.replace(new RegExp(word(o), 'gi'), (m) => ' '.repeat(m.length)), text)
+    const named = names.filter((n) => new RegExp(word(n), 'i').test(said))
     if (!named.length) continue
     const pick = items.find((p) => p.doc.id === d.id)
     if (!pick) {
@@ -140,9 +146,8 @@ export function staleMentions(text: string, docs: IntakeDocument[], items: Pick[
     }
     const n = numberOf(d, pick.v)
     for (const name of named) {
-      const e = escape(name)
-      const re = new RegExp(`\\b${e}\\b[,:]?\\s*v(\\d+)|\\bv(\\d+)\\s+of\\s+(?:the\\s+)?${e}\\b`, 'gi')
-      for (const m of text.matchAll(re)) {
+      const re = new RegExp(`${word(name)}[,:]?\\s*v(\\d+)|\\bv(\\d+)\\s+of\\s+(?:the\\s+)?${word(name)}`, 'gi')
+      for (const m of said.matchAll(re)) {
         const k = Number(m[1] ?? m[2])
         if (k !== n && !out.includes(`${titleOf(d)} v${k}`)) out.push(`${titleOf(d)} v${k}`)
       }
@@ -228,6 +233,8 @@ export default function EmailWithOutlook({
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState('')
   const [discard, setDiscard] = useState(false)
+  // the draft is in Outlook but the browser blocked its tab: a link the person opens themselves
+  const [draftLink, setDraftLink] = useState('')
 
   const items: Pick[] = [...sel].flatMap(([id, v]) => {
     const doc = docs.find((d) => d.id === id)
@@ -335,11 +342,14 @@ export default function EmailWithOutlook({
       res = undefined
     }
     setAsking(false)
-    if (res?.ok && res.webLink) {
-      if (win) win.location.href = res.webLink
-      else window.open(res.webLink, '_blank', 'noopener')
+    if (res?.ok) {
+      // the draft exists from here on: never offer to make it again
       onDone(res.toast || 'Opened in Outlook as a draft')
-      onClose()
+      if (win && res.webLink) win.location.href = res.webLink
+      else win?.close()
+      // a blocked tab cannot be opened after the call; keep the dialog open on a link instead
+      if (!win && res.webLink) setDraftLink(res.webLink)
+      else onClose()
     } else {
       win?.close()
       setError(res?.error || 'Could not open it in Outlook. Try again.')
@@ -375,10 +385,10 @@ export default function EmailWithOutlook({
         // a click outside does nothing: only Cancel, × or Esc close it (G3)
         backdrop={false}
         // in the review, Escape goes back to compose; on compose it asks first when anything was typed
-        onEscape={(close) => (stage === 'review' ? setStage('compose') : edited ? setDiscard(true) : close())}
+        onEscape={(close) => (draftLink ? close() : stage === 'review' ? setStage('compose') : edited ? setDiscard(true) : close())}
       >
         {(close) => {
-          const leave = () => (edited ? setDiscard(true) : close())
+          const leave = () => (edited && !draftLink ? setDiscard(true) : close())
           return stage === 'compose' ? (
             <>
               <header className="mx-rqf-head">
@@ -622,12 +632,20 @@ export default function EmailWithOutlook({
                     {error}
                   </div>
                 )}
+                {draftLink && (
+                  <div className="mx-em-warn" role="status">
+                    <span>The draft is in Outlook. Your browser blocked the new tab.</span>
+                    <a className="mx-em-link" href={draftLink} target="_blank" rel="noopener noreferrer">
+                      Open the draft
+                    </a>
+                  </div>
+                )}
               </div>
               <footer className="mx-rqf-foot">
-                <button className="pb-btn" type="button" disabled={asking} onClick={() => setStage('compose')}>
+                <button className="pb-btn" type="button" disabled={asking || !!draftLink} onClick={() => setStage('compose')}>
                   Back
                 </button>
-                <button className="pb-btn pb-btn--primary mx-em-go" type="button" disabled={asking} onClick={() => void openInOutlook()}>
+                <button className="pb-btn pb-btn--primary mx-em-go" type="button" disabled={asking || !!draftLink} onClick={() => void openInOutlook()}>
                   <Logo />
                   {asking ? 'Opening…' : 'Open in Outlook'}
                 </button>

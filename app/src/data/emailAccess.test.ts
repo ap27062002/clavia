@@ -1,5 +1,7 @@
+import { readFileSync, readdirSync } from 'fs'
+import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
-import { canEmail } from '@/data/members'
+import { ADMIN_ROLE_IDS, canEmail } from '@/data/members'
 import { adaptActivity, documentVersionsOf } from '@/data/intakeRecords'
 
 describe('canEmail (legal-email.create.r.who-may)', () => {
@@ -44,5 +46,18 @@ describe('approved versions', () => {
       { id: 'd1', document_key: 'd1', versions: [{ n: 1 }, { n: 2, approval: { state: 'approved' } }] },
     ])
     expect(vs.map((v) => v.approved)).toEqual([false, true])
+  })
+})
+
+describe('the Admin role ids the app draws the Outlook icon for', () => {
+  it('are exactly the ones Legal Email | Create checks (its newest export in backend/)', () => {
+    const dir = resolve(__dirname, '../../../backend/entities/WORKFLOW_DEFINITION')
+    const newest = readdirSync(dir)
+      .filter((f) => f.startsWith('6ae729e16db84f2d754854ee_'))
+      .sort((a, b) => Number(a.split('_')[1]!.split('.')[0]) - Number(b.split('_')[1]!.split('.')[0]))
+      .at(-1)!
+    const code = readFileSync(resolve(dir, newest), 'utf8')
+    const server = /Set ADMIN_ROLES = \[([^\]]*)\]/.exec(code)?.[1]?.match(/[0-9a-f]{24}/g) ?? []
+    expect([...server].sort()).toEqual([...ADMIN_ROLE_IDS].sort())
   })
 })
