@@ -19,13 +19,22 @@ import { mentionParts } from './mentions'
  * A line that stored no mentions is returned as the string it is, untouched: that is every reply
  * in the comments pane, because `Change Comment` has no field on a reply for a mention to go in.
  */
-export function Words({ text, mentions }: { text: string; mentions?: { name?: string }[] }) {
+export function Words({
+  text,
+  mentions,
+  atClass = 'rqx-at',
+}: {
+  text: string
+  mentions?: { name?: string }[]
+  /** the class a named person is drawn with: the timeline's `rqx-at`, or the comments pane's `wd-at` */
+  atClass?: string
+}) {
   if (!mentions?.length) return <>{text}</>
   return (
     <>
       {mentionParts(text, mentions).map((p, i) =>
         p.at ? (
-          <span className="rqx-at" key={i}>
+          <span className={atClass} key={i}>
             {p.text}
           </span>
         ) : (
