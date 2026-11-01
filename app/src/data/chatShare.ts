@@ -234,8 +234,10 @@ export function useCaseAccess(caseId: string | undefined) {
   const request = useMemo(() => caseAccessRequest(caseId ?? ''), [caseId])
   const { data, isLoading, isSuccess, error } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId, retry: false } })
   const access = caseAccessOf(data)
-  // refused outright, or answered with no record: either way the person cannot open it
-  return { ...access, loading: isLoading, denied: !!error || (isSuccess && !access.ownerId) }
+  // Answered with no record: the person cannot open it. A refused read says nothing about the
+  // chat: the platform refuses this data source to the code app itself ("forbidden datasource:
+  // not found"), for every chat. The copilot lookup's answer decides `denied` (caseControls).
+  return { ...access, loading: isLoading, refused: !!error, denied: isSuccess && !access.ownerId }
 }
 
 const mappingKey = (caseId: string) => ['chat-role-mapping', caseId] as const

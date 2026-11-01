@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { costBand, costOf, threadCost, usd } from '@/clavia/chat/cost'
+import CostButton, { CostRing } from '@/clavia/chat/CostButton'
 import Composer from '@/clavia/chat/Composer'
 import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Prose } from '@/clavia/chat/Markdown'
@@ -30,29 +31,6 @@ const PlaybookAgentThread = lazy(() => import('@/clavia/playbooks/PlaybookAgentT
 const PlaybookChatGate = lazy(() => import('@/clavia/playbooks/PlaybookChatGate'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
-function CostRing({ total }: { total: number }) {
-  const C = 37.7 // 2πr, r = 6
-  const on = Math.min(total / 5, 1) * C
-  return (
-    <span className="cost-ring" data-band={costBand(total)} aria-hidden="true">
-      <svg viewBox="0 0 16 16">
-        <circle className="cost-ring-t" cx="8" cy="8" r="6" fill="none" strokeWidth="2.5" />
-        <circle
-          className="cost-ring-f"
-          cx="8"
-          cy="8"
-          r="6"
-          fill="none"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeDasharray={`${on.toFixed(2)} ${(C - on).toFixed(2)}`}
-          transform="rotate(-90 8 8)"
-        />
-      </svg>
-    </span>
-  )
-}
-
 /* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
 function useOpenArtifact() {
   const navigate = useNavigate()
@@ -565,13 +543,7 @@ export function ThreadView({
         <Title key={thread.id} thread={thread} openMenu={openMenu} chatCase={chatCase} />
         <div className="presence" />
         <div className="thread-cost">
-          <button className="xp-btn cost-btn" type="button" title={`This chat has cost ${usd(total)}`} data-band={costBand(total)}>
-            <CostRing total={total} />
-            <span className="cost-cur" aria-hidden="true">
-              $
-            </span>
-            <span className="cost-btn-v">{total.toFixed(2)}</span>
-          </button>
+          <CostButton total={total} />
         </div>
         <div className="thread-share">
           {/* a chat is shared once it is a platform case; before that there is nothing to grant */}
