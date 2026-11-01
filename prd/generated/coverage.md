@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 15. Actions: 49. Rules: 397 (decided 129, removed 83, today 170, unknown 15). Ripple rows: 63. Part-way rows: 18. Questions: 176.
+Things: 15. Actions: 50. Rules: 403 (decided 129, removed 83, today 176, unknown 15). Ripple rows: 64. Part-way rows: 18. Questions: 178.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 15. Actions: 49. Rules: 397 (decided 129, removed 83, today 170, unknown
 | part-0-front | 0 | 0 | 11 |
 | part-1-chat | 110 | 1 | 14 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 228 | 0 | 127 |
+| part-4-requests | 234 | 0 | 129 |
 | part-7-contracts | 18 | 15 | 7 |
 | part-9-settings | 21 | 0 | 6 |
 | conventions | 8 | 0 | 2 |
@@ -61,6 +61,7 @@ Things: 15. Actions: 49. Rules: 397 (decided 129, removed 83, today 170, unknown
 | part-4-requests/legal-document/00-about.md | 6 | 0 | 9 |
 | part-4-requests/legal-document/add.md | 3 | 0 | 3 |
 | part-4-requests/legal-document/delete.md | 5 | 0 | 2 |
+| part-4-requests/legal-document/download.md | 6 | 0 | 2 |
 | part-4-requests/legal-document/open-in-editor.md | 5 | 0 | 2 |
 | part-4-requests/legal-document/reclaim-as-version.md | 3 | 0 | 4 |
 | part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |

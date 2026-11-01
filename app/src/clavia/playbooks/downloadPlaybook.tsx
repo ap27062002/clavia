@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { usePlaybookClauses, usePlaybookVersions, type PlaybookRow } from '@/data'
 import type { PlaybookSnap } from '@/clavia/data/playbooks'
 import { parseSnapshot, toClause } from '@/clavia/playbooks/playbookModel'
+import { safeFileName, saveBlob } from '@/lib/saveFile'
 
 const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -42,17 +43,10 @@ export function playbookAsWord(pb: Pick<PlaybookSnap, 'name' | 'description' | '
 }
 
 /** The file's name: the playbook's, without the characters a file name cannot hold. */
-export const playbookFileName = (name: string | undefined) =>
-  `${(name || 'Untitled playbook').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Untitled playbook'}.doc`
+export const playbookFileName = (name: string | undefined) => `${safeFileName(name, 'Untitled playbook')}.doc`
 
 function save(pb: Pick<PlaybookSnap, 'name' | 'description' | 'clauses'>) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob(['﻿' + playbookAsWord(pb)], { type: 'application/msword' }))
-  a.download = playbookFileName(pb.name)
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  saveBlob(new Blob(['﻿' + playbookAsWord(pb)], { type: 'application/msword' }), playbookFileName(pb.name))
 }
 
 /**

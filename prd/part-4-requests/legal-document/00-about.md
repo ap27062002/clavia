@@ -77,7 +77,7 @@ The request row's own answer is a cascade, which the PM closed again in as many 
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Delete a document](../../answers/legal-document-delete.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Reclaim an editor session as a new version](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
+**What happens when someone acts on it:** [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Delete a document](../../answers/legal-document-delete.md), [Download a version as a Word file with the comments the person may read](../../answers/legal-document-download.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Reclaim an editor session as a new version](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -364,6 +364,7 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | open in an editor | legal-document.open-in-editor | pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 | reclaim an editor session as a version | legal-document.reclaim-as-version | pm:answers.md:102 "10 minutes, the same for both SharePoint and Google Docs, as the 2026-10-30 spec already says" |
 | reconnect after a token expires | legal-document.reconnect-editor | pm:request-2026-10-31-sharepoint.md:13 "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
+| download a version with its comments | legal-document.download | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_17.json:28 "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see" |
 
 ## 11. History rule
 Every automation that writes a document writes one row on the request's activity thread beside it, which is the `legal_activity` record and its own page. The automation is named in words below, because none of the seven has a page yet.

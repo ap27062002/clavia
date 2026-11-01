@@ -11,8 +11,8 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 ## Counts
 
-- Open questions: 20
-- One-way doors (cannot be undone): 8
+- Open questions: 21
+- One-way doors (cannot be undone): 9
 - Two-way doors (can change later): 12
 - Answered, not yet carried into the book: 0
 
@@ -66,25 +66,33 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.legal-document-add-who-may | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-#### legal-request
-
-4. Whatever the answer on who may read, the app cannot enforce it today. Every screen reads through one data source that takes the object's name and the whole filter from the browser, so any signed-in person can send it by hand and read any object, and the same is true of the general create, update and delete data sources. Moving the screens onto reads that go through a gated automation does not close this by itself, because the general data source would still answer. Closing it needs the platform to refuse a direct read of `legal_request`, `legal_activity` and `legal_document` to people outside legal, which is a change to the tenant's roles (object permissions), and then the screens read through gated automations that run on legal's behalf. Which should it be? (q.legal-request-read-boundary-mechanism-is-the-platforms-call)
+4. The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal? (q.legal-document-download-assignee-reads-all)
 
    Options:
-   - take direct read and write of the legal objects away from every role but legal's through object permissions, and move the Intake list, the request page and the requester view onto gated read automations that apply legal-request.r.who-may-read-a-request (recommended)
-   - keep the general data source open and move the screens onto gated automations only, accepting that a hand-made call still reads everything
-   - keep things as they are and treat the browser's filters as enough
+   - no, only legal reads every thread, and an assignee who is not legal reads like anyone else (recommended)
+   - yes, whoever handles the request reads every thread, legal or not
 
    If you say nothing: we wait for your answer
-   This decides: Reading a request, its thread or its documents asks who is reading, at the server (legal-request.r.a-read-asks-who-is-reading)
-   Who should answer: whoever owns the tenant's roles — a platform decision, not the PM's, under pm:answers.md:111
-   Answer line: `| q.legal-request-read-boundary-mechanism-is-the-platforms-call | <your name> | <yyyy-mm-dd> | <your answer> |`
+   This decides: The copy holds every thread for legal, and only their own for anyone else (legal-document.download.r.the-copy-holds-only-threads-the-person-may-read)
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-document-download-assignee-reads-all | <your name> | <yyyy-mm-dd> | <your answer> |`
+
+5. The server counts a member as legal by role alone (admin or lawyer) and never reads the member's status, so a lawyer who was invited and has not joined, or a member taken off, still gets every thread in a downloaded Word file. Should only a member whose status is member count as legal? (q.legal-document-download-invited-legal)
+
+   Options:
+   - only a member whose status is member counts as legal, and an invited or removed member reads like anyone else (recommended)
+   - the role alone decides, whatever the status
+
+   If you say nothing: we wait for your answer
+   This decides: The copy holds every thread for legal, and only their own for anyone else (legal-document.download.r.the-copy-holds-only-threads-the-person-may-read)
+   Who should answer: the PM, Apoorva Ankit
+   Answer line: `| q.legal-document-download-invited-legal | <your name> | <yyyy-mm-dd> | <your answer> |`
 
 ### Part 7: contracts
 
 #### obj-lb-contract-review-clause
 
-5. On the web Review screen, Track changes off would let a person change a clause's words with no suggestion card and no mark, so the other side would see the new words but not that they changed. Is an untracked edit allowed at all in a legal review? (q.obj-lb-contract-review-clause-untracked-edit-allowed)
+6. On the web Review screen, Track changes off would let a person change a clause's words with no suggestion card and no mark, so the other side would see the new words but not that they changed. Is an untracked edit allowed at all in a legal review? (q.obj-lb-contract-review-clause-untracked-edit-allowed)
 
    Options:
    - yes, but every untracked edit still writes a history row with the words before and after (recommended)
@@ -96,7 +104,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM team
    Answer line: `| q.obj-lb-contract-review-clause-untracked-edit-allowed | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-6. Where should the web Review screen save accepted, rejected and edited text while a review is in progress, and when a review is finished? The Word add-in never makes a version: it edits the open .docx through Word, and Word's own save is the only history; the backend keeps only the analysis. The web has no Word file, its text is one block of HTML on a document version, and no code splits it by clause yet. Whatever is picked, the Word add-in writes the same contract and review-clause rows, so a new field there changes its records too. (q.obj-lb-contract-review-clause-where-redline-work-is-saved)
+7. Where should the web Review screen save accepted, rejected and edited text while a review is in progress, and when a review is finished? The Word add-in never makes a version: it edits the open .docx through Word, and Word's own save is the only history; the backend keeps only the analysis. The web has no Word file, its text is one block of HTML on a document version, and no code splits it by clause yet. Whatever is picked, the Word add-in writes the same contract and review-clause rows, so a new field there changes its records too. (q.obj-lb-contract-review-clause-where-redline-work-is-saved)
 
    Options:
    - keep the working state on one record per review (each clause's current text, its open suggestions and its original), write one history row per accept, reject and edit, and on Finish review save a NEW document version with the reviewed text, as text only until the Doc API can make the .docx from it, never overwriting an earlier version (recommended)
@@ -108,7 +116,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM team
    Answer line: `| q.obj-lb-contract-review-clause-where-redline-work-is-saved | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-7. Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Today every review write needs a member row. Intake moved to "any signed-in user may act until roles exist" (dec.2026-10-31.intake-people-are-platform-users), but that decision left contracts and reviews on member rows. (q.obj-lb-contract-review-clause-who-may-redline)
+8. Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Today every review write needs a member row. Intake moved to "any signed-in user may act until roles exist" (dec.2026-10-31.intake-people-are-platform-users), but that decision left contracts and reviews on member rows. (q.obj-lb-contract-review-clause-who-may-redline)
 
    Options:
    - any signed-in user, as Intake does until roles exist (recommended)
@@ -122,7 +130,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-document-version
 
-8. While the Doc API is down, Finish review can save the reviewed text only as text. When the Doc API answers again, a .docx can be made from a saved version. Which version is the one sent out to the other side? (q.obj-lb-document-version-which-version-becomes-the-docx)
+9. While the Doc API is down, Finish review can save the reviewed text only as text. When the Doc API answers again, a .docx can be made from a saved version. Which version is the one sent out to the other side? (q.obj-lb-document-version-which-version-becomes-the-docx)
 
    Options:
    - the newest version Finish review saved, made into a .docx when someone asks for the file, and earlier versions are never sent unless picked by hand (recommended)
@@ -140,7 +148,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### feat
 
-9. How deep should Intake settings be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). What is worth knowing before answering: the settings row is read live by the Channels, Request details and Routing rules screens, and Channels and Request details each say in their own code that they offer no Save, because the one save that exists writes a column Intake never reads. So a feature written at any depth is mostly a record of settings a legal admin can see and cannot change. The two things that do write — the request-number counter the create run raises, and the one routing-rule toggle — belong to two different objects, only one of which is this part's. (q.settings-depth)
+10. How deep should Intake settings be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). What is worth knowing before answering: the settings row is read live by the Channels, Request details and Routing rules screens, and Channels and Request details each say in their own code that they offer no Save, because the one save that exists writes a column Intake never reads. So a feature written at any depth is mostly a record of settings a legal admin can see and cannot change. The two things that do write — the request-number counter the create run raises, and the one routing-rule toggle — belong to two different objects, only one of which is this part's. (q.settings-depth)
 
    Options:
    - small, covering what the settings row holds and the one save that exists
@@ -153,7 +161,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.settings-depth | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-10. How deep should the web Review redline be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). Every action page is written today with all its cases named, but every behaviour waits on a PM question. (q.web-review-redline-depth)
+11. How deep should the web Review redline be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). Every action page is written today with all its cases named, but every behaviour waits on a PM question. (q.web-review-redline-depth)
 
    Options:
    - medium: the happy path, the refusals, two people at once and the history, with the rest answered as the questions close (recommended)
@@ -169,7 +177,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### canvas
 
-11. A playbook opened from the Playbooks address or from a project page opens full screen and can never be put beside anything: no full-screen control is drawn on it, and the branch of the code that would have offered the conversation from that control cannot be reached, because nothing ever puts such a canvas out of full screen. Should a playbook that took the window over be able to sit beside something, and if so beside what? (q.canvas-a-list-canvas-can-never-leave-full-screen)
+12. A playbook opened from the Playbooks address or from a project page opens full screen and can never be put beside anything: no full-screen control is drawn on it, and the branch of the code that would have offered the conversation from that control cannot be reached, because nothing ever puts such a canvas out of full screen. Should a playbook that took the window over be able to sit beside something, and if so beside what? (q.canvas-a-list-canvas-can-never-leave-full-screen)
 
    Options:
    - it stays full screen and the only way to a conversation is Edit with Chat, which is already on the header, and the unreachable branch is deleted (recommended)
@@ -181,7 +189,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM, Apoorva Ankit
    Answer line: `| q.canvas-a-list-canvas-can-never-leave-full-screen | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-12. A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas? (q.chat-three-card-kinds-leave-the-chat)
+13. A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas? (q.chat-three-card-kinds-leave-the-chat)
 
    Options:
    - all five open in the canvas, so the canvas always follows the flow and nothing the chat points at is reached by leaving the conversation (recommended)
@@ -196,7 +204,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### chat-thread
 
-13. Since 2026-10-31 the rail's History lists only the person's conversations with the Clavia agent, as the enterprise chat's does. The conversations this app still keeps in the browser — one from Ask Clavia on a vault, a project's chats, a template's Create Draft — are no longer listed anywhere. A vault's comes back if the same question is asked again, a project's from the project page, but a template's draft conversation has no way back once it is left. Should History list them? (q.chat-history-leaves-out-the-chat-store)
+14. Since 2026-10-31 the rail's History lists only the person's conversations with the Clavia agent, as the enterprise chat's does. The conversations this app still keeps in the browser — one from Ask Clavia on a vault, a project's chats, a template's Create Draft — are no longer listed anywhere. A vault's comes back if the same question is asked again, a project's from the project page, but a template's draft conversation has no way back once it is left. Should History list them? (q.chat-history-leaves-out-the-chat-store)
 
    Options:
    - no: History lists only the agent's conversations, and each surface that still starts a conversation in the browser moves to the agent, so everything lands in one list (recommended)
@@ -212,7 +220,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-comment
 
-14. A comment's `mentions` hold a `userId` beside a name, and nothing says which table the id belongs to. The object declares no foreign key on it, an entry is kept when either half is filled, and the first entry becomes the thread's assignee — which is stored against the platform's own `USER` table. So one field feeds another whose target is declared, while declaring none itself. What does a mention's id name? (q.legal-comment-mentions-userid-target-is-the-developers-call)
+15. A comment's `mentions` hold a `userId` beside a name, and nothing says which table the id belongs to. The object declares no foreign key on it, an entry is kept when either half is filled, and the first entry becomes the thread's assignee — which is stored against the platform's own `USER` table. So one field feeds another whose target is declared, while declaring none itself. What does a mention's id name? (q.legal-comment-mentions-userid-target-is-the-developers-call)
 
    Options:
    - the platform's own user id, the same table the assignee is declared against, which is what feeding the assignee from it implies (recommended)
@@ -226,7 +234,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-document
 
-15. A new version reads the document's version list, adds one and writes the whole list back. Two people putting a version on one document at the same moment can each write a list that leaves out the other's. What should happen? (q.legal-document-add-same-time)
+16. A new version reads the document's version list, adds one and writes the whole list back. Two people putting a version on one document at the same moment can each write a list that leaves out the other's. What should happen? (q.legal-document-add-same-time)
 
    Options:
    - the second run reads the list again just before it writes and adds its one version there (recommended)
@@ -238,7 +246,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the developers who own the Legal Document automations (LB-68)
    Answer line: `| q.legal-document-add-same-time | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-16. A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at? (q.legal-document-signing-envelope-is-the-developers-call)
+17. A document carries the id of the envelope it went out in. The signing automation keeps the envelopes as a list on the request, not as a record of their own, so the id points at an item inside another record's JSON. What should it point at? (q.legal-document-signing-envelope-is-the-developers-call)
 
    Options:
    - an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
@@ -254,7 +262,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-contract-review-clause
 
-17. Two people have the same contract open in Review. One accepts a suggestion on a clause; the other, whose screen is not yet reloaded, rejects the same suggestion or edits the same clause. What should happen? (q.obj-lb-contract-review-clause-two-people-same-clause)
+18. Two people have the same contract open in Review. One accepts a suggestion on a clause; the other, whose screen is not yet reloaded, rejects the same suggestion or edits the same clause. What should happen? (q.obj-lb-contract-review-clause-two-people-same-clause)
 
    Options:
    - the second write is refused because the clause changed since it was loaded, and the screen reloads that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere (recommended)
@@ -266,7 +274,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
    Who should answer: the PM team
    Answer line: `| q.obj-lb-contract-review-clause-two-people-same-clause | <your name> | <yyyy-mm-dd> | <your answer> |`
 
-18. What does Restore original cover, and what does it do to the history? It puts the counterparty version's words back and opens their suggestions again. (q.obj-lb-contract-review-clause-what-restore-original-undoes)
+19. What does Restore original cover, and what does it do to the history? It puts the counterparty version's words back and opens their suggestions again. (q.obj-lb-contract-review-clause-what-restore-original-undoes)
 
    Options:
    - one clause at a time, from that clause's own control, and it writes one more history row and deletes none (recommended)
@@ -280,7 +288,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### obj-lb-document-version
 
-19. Today's Review has Complete review, which refuses while any clause is ungraded and writes a first-pass summary, and saves no text. The redline adds Finish review, which saves the reviewed text as a new version. Are they one button or two, and may Finish review run while suggestions are still open? (q.obj-lb-document-version-finish-and-complete-review)
+20. Today's Review has Complete review, which refuses while any clause is ungraded and writes a first-pass summary, and saves no text. The redline adds Finish review, which saves the reviewed text as a new version. Are they one button or two, and may Finish review run while suggestions are still open? (q.obj-lb-document-version-finish-and-complete-review)
 
    Options:
    - two buttons: Complete review stays for grading, Finish review saves the text, and Finish review refuses while any suggestion is open (recommended)
@@ -296,7 +304,7 @@ This file is made by pm_questions.py. Do not edit it; it is rewritten on each ru
 
 #### legal-intake-settings
 
-20. The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column. (q.legal-intake-settings-split-switch)
+21. The settings row declares a Split asks switch. The PM settled on 2026-10-29, under dec.2026-10-27.pm-is-the-reference, that three asks in one message go into one request and that splitting is not something the product does, so the switch has nothing to turn on. This is not reopening that: it asks only what happens to the column. (q.legal-intake-settings-split-switch)
 
    Options:
    - the column comes off the row, so nothing in the store suggests splitting is a thing a workspace can ask for (recommended)
