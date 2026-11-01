@@ -222,6 +222,16 @@ function useSettled(value: string, ms = 400) {
 }
 
 /**
+ * After a person is picked from the list: the search text goes, and the field takes focus
+ * back, so the next name can be typed at once (LB-222). The focus waits a frame because the
+ * first pick swaps the field for the one with chips, a new input.
+ */
+export function readyForNextName(setQuery: (q: string) => void, input: React.RefObject<HTMLInputElement | null>) {
+  setQuery('')
+  requestAnimationFrame(() => input.current?.focus())
+}
+
+/**
  * The enterprise chat's "Invite people" list (`www` carbon `UsersSelectWidget`): it opens on a
  * click with the app's people already listed, 30 at a time and more as it is scrolled to its end;
  * each row is a tick box, a face, the name and under it the email (else the username); a tick
@@ -365,6 +375,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
   const [listOpen, setListOpen] = useState(false)
   const addRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const [fieldEl, setFieldEl] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     if (!listOpen) return
@@ -409,6 +420,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
     setInviting(true)
     setInvalid(null)
     setStaged((s) => (s.some((p) => p.key === key) ? s.filter((p) => p.key !== key) : [...s, personOfUser(u)]))
+    readyForNextName(setQuery, searchRef)
   }
   const resetCompose = () => {
     setInviting(false)
@@ -485,6 +497,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
                 </span>
               ))}
               <input
+                ref={searchRef}
                 className="sh-search"
                 type="search"
                 value={query}
@@ -548,6 +561,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
         <div className="sh-add" ref={addRef}>
           <div className="sh-add-field" ref={setFieldEl} onMouseDown={openList}>
             <input
+              ref={searchRef}
               className="sh-search"
               type="search"
               value={query}

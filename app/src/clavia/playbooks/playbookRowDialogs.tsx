@@ -21,7 +21,7 @@ import {
   type PickerPerson,
   type PlaybookRow,
 } from '@/data'
-import { Avatar, Dropdown, Ic, LINK_IC, PeopleList, TICK, X_IC, personOfUser, type Person as SharePerson, type Pop } from '@/clavia/chat/ShareChat'
+import { Avatar, Dropdown, Ic, LINK_IC, PeopleList, TICK, X_IC, personOfUser, readyForNextName, type Person as SharePerson, type Pop } from '@/clavia/chat/ShareChat'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { usePlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
@@ -70,18 +70,22 @@ export function RenamePlaybookDialog({ row, onClose }: { row: PlaybookRow; onClo
     }
   }
 
+  // the name selected on opening, ready to be typed over. The ref is stable: an inline one is
+  // a new function each render, so React detached and re-attached it on every key, `input`
+  // went back to null in between, and each key selected the whole name again — the next key
+  // then replaced it, leaving one character (LB-219)
   const input = useRef<HTMLInputElement>(null)
+  const selectOnOpen = useCallback((el: HTMLInputElement | null) => {
+    if (el && !input.current) requestAnimationFrame(() => (el.focus(), el.select()))
+    input.current = el
+  }, [])
   return (
     <ClaviaDialog label="Rename playbook" className="pb-confirm pb-rename" onClose={onClose} busy={busy}>
       {(close) => (
         <>
           <h2 className="pb-dlg-t">Rename Playbook</h2>
           <input
-            ref={(el) => {
-              // the name selected on opening, ready to be typed over
-              if (el && !input.current) requestAnimationFrame(() => (el.focus(), el.select()))
-              input.current = el
-            }}
+            ref={selectOnOpen}
             className="pb-rename-in"
             type="text"
             value={name}
@@ -176,6 +180,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
   const [listOpen, setListOpen] = useState(false)
   const addRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const [fieldEl, setFieldEl] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     if (!listOpen) return
@@ -217,6 +222,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
     const key = `u:${u.id}`
     setInvalid(null)
     setStaged((s) => (s.some((p) => p.key === key) ? s.filter((p) => p.key !== key) : people.includes(String(u.id)) ? s : [...s, personOfUser(u)]))
+    readyForNextName(setQuery, searchRef)
   }
   const resetCompose = () => {
     setStaged([])
@@ -289,6 +295,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
             </span>
           ))}
         <input
+          ref={searchRef}
           className="sh-search"
           type="search"
           value={query}

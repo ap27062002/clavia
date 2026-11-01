@@ -1,0 +1,43 @@
+// pbFit's arithmetic, apart from the DOM so it can be tested: every column as wide as its
+// widest content, the widest one (the lead, never the last) gives way first when space is
+// short, and the space left over is shared equally between the columns as the gap.
+//
+// The tracks and gaps never add up to more than the room there is. They used to, by a
+// fraction of a pixel: the room was read as a whole number (clientWidth rounds) and the gap
+// was rounded to one decimal, up as often as down. The lead's track is minmax(0, …), so it
+// took the overflow — and a lead exactly as wide as its widest name (a list of short names,
+// like the Playbooks "Yours" tab) cut that name to "Untitled playbo…" (LB-215).
+
+export const MIN_GAP = 24
+export const LEAD_FLOOR = 160
+
+export interface FitResult {
+  /** Each column's grid track. */
+  tracks: string[]
+  /** The gap between columns, in px. */
+  gap: number
+}
+
+export function fitColumns(widths: readonly number[], avail: number): FitResult {
+  const w = [...widths]
+  const n = w.length
+  let lead = 0
+  w.forEach((x, i) => {
+    if (i < n - 1 && x > w[lead]!) lead = i
+  })
+  const sum = w.reduce((a, b) => a + b, 0)
+  let gap = n > 1 ? (avail - sum) / (n - 1) : 0
+  const tight = gap < MIN_GAP
+  if (tight) {
+    gap = MIN_GAP
+    w[lead] = Math.max(LEAD_FLOOR, w[lead]! - (sum + MIN_GAP * (n - 1) - avail))
+  } else {
+    // down to the tenth, never up, so the row never asks for more than `avail`
+    gap = Math.floor(gap * 10) / 10
+  }
+  // when the columns do not fit even with the lead cut to its floor, a minmax(0, …) lead
+  // resolves to 0 and its heading sits on the next one (Intake's Request over Type at
+  // ~1100px). Hold the floor and let the table scroll instead.
+  const leadTrack = (x: number) => (tight ? `${x}px` : `minmax(0, ${x}px)`)
+  return { tracks: w.map((x, i) => (i === lead ? leadTrack(x) : `${x}px`)), gap }
+}
