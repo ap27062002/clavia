@@ -1,9 +1,9 @@
 // Who may see one chat, and the writes that change it — the enterprise chat's "Share Chat"
 // dialog (`www` carbon `ShareEntityRecordModal/components/ShareRecordModal`), call for call.
 //
-// Book: chat-thread.r.only-the-starter-may-read-it. The choices (three roles, link access, who
-// may share) are in prd-work/pm/request-2026-10-31-chat-history-chargepoint-parity.md; the
-// decision page that carries them into the book is not written yet.
+// Book: chat-thread.r.only-the-starter-may-read-it, and the choices behind it (three roles, link
+// access, who may share, what each role may do) in
+// prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
 // Roles: backend/docs/features/chat-sharing-roles.md.
 //
 // ── THE GRANTS ARE THE PLATFORM'S ──
@@ -189,21 +189,53 @@ export const caseAccessRequest = (caseId: string) => ({
   },
 })
 
-export function caseAccessOf(answer: unknown): { ownerId?: string; canShare: boolean } {
+/**
+ * What the reader may do in the chat, from the rights the case record gives them: the enterprise
+ * chat's `getChatCapabilities`. `ALL` is every right. Until the record has been read every
+ * capability is true, as there, so nothing flickers off and on for the owner.
+ */
+export interface ChatCapabilities {
+  /** write in the composer and have the assistant answer (CREATE) */
+  canSend: boolean
+  /** add comments (COMMENT) */
+  canComment: boolean
+  /** rename the chat (EDIT) */
+  canEdit: boolean
+  /** delete the chat (DELETE) */
+  canDelete: boolean
+  /** open the Share dialog (SHARE) */
+  canShare: boolean
+}
+
+const EVERY: ChatCapabilities = { canSend: true, canComment: true, canEdit: true, canDelete: true, canShare: true }
+
+export function capabilitiesOf(permissions: readonly string[] | undefined): ChatCapabilities {
+  if (!permissions) return EVERY
+  const may = (right: string) => permissions.includes('ALL') || permissions.includes(right)
+  return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }
+}
+
+export function caseAccessOf(answer: unknown): { ownerId?: string; permissions?: string[] } & ChatCapabilities {
   const r = (answer as { response?: { ownerUserId?: unknown; currentUserPermissions?: unknown } } | undefined)?.response
-  const perms = Array.isArray(r?.currentUserPermissions) ? r.currentUserPermissions : []
+  const permissions = Array.isArray(r?.currentUserPermissions) ? r.currentUserPermissions.filter((p): p is string => typeof p === 'string') : undefined
   const owner = r?.ownerUserId
   return {
     ownerId: typeof owner === 'number' || typeof owner === 'string' ? String(owner) : undefined,
-    canShare: perms.includes('SHARE'),
+    permissions,
+    ...capabilitiesOf(r ? (permissions ?? []) : undefined),
   }
 }
 
-/** Who owns the chat and whether the person looking may share it. */
-export function useCaseAccess(caseId: string) {
-  const request = useMemo(() => caseAccessRequest(caseId), [caseId])
-  const { data, isLoading, error } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId } })
-  return { ...caseAccessOf(data), loading: isLoading, error }
+/**
+ * Who owns the chat and what the person looking may do in it. `denied` is the platform refusing
+ * to show the chat at all: the enterprise chat then quietly opens a new chat instead.
+ */
+export function useCaseAccess(caseId: string | undefined) {
+  const request = useMemo(() => caseAccessRequest(caseId ?? ''), [caseId])
+  const { data, isLoading, isSuccess, error } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId, retry: false } })
+  const access = caseAccessOf(data)
+  // refused outright, or answered with no record: either way the person cannot open it
+  return { ...access, loading: isLoading, denied: !!error || (isSuccess && !access.ownerId) }
 }
 
 const mappingKey = (caseId: string) => ['chat-role-mapping', caseId] as const

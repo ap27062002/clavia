@@ -20,6 +20,7 @@ export default function HomeScreen() {
         chatId={caseId}
         placeholder="Ask anything, or hand over a piece of work…"
         chatSource="new_chat"
+        header
       />
     </Suspense>
   )

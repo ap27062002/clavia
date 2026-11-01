@@ -185,16 +185,18 @@ team is not a route in. That rules out the arrangement the code has today, where
 whatever is in the reader's own page (chat-thread.r.who-may), and it also rules out the easiest
 thing to build instead, which is letting any seat read any conversation.
 
-**Since 2026-10-31 the grant has a mechanism.** Share opens the enterprise chat's Share Chat
-dialog. It grants a person one of three roles on the chat, Admin, Contributor or Commenter, or opens
-it to anyone with the link, and it writes each grant through the platform
-(`fe:data/chatShare.ts:244 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
-Copying the enterprise chat this way is a decision the starter's rule above does not yet record:
-the roles, link access and who may share are written in
-`prd-work/pm/request-2026-10-31-chat-history-chargepoint-parity.md`, and the decision page that
-carries them into this rule is still to be written. Until it is, what a Commenter may do in the
-chat (read only, as the enterprise chat allows; no composer) is not enforced on screen, and the
-header's presence element is still empty (q.chat-presence-is-empty).
+**Since 2026-10-31 the grant has a mechanism**, decided in
+dec.2026-10-31.chat-sharing-follows-the-enterprise-chat: the enterprise chat's. Share opens its Share
+Chat dialog. It grants a person one of three roles on the chat, Admin, Contributor or Commenter, or
+opens it to anyone with the link, and it writes each grant through the platform
+(`fe:data/chatShare.ts:274 "post('/api/governance/share', shareRequest(caseId, input.current, input.write))"`).
+Each control then follows the right it needs, as there: the composer CREATE, Rename EDIT, Delete
+DELETE, Share SHARE and the Comments box COMMENT
+(`fe:data/chatShare.ts:215 "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }"`),
+so a Commenter reads and comments and does nothing else. A link to a chat the platform will not show
+the person opens a new chat, with no message
+(`fe:clavia/chat/CaseChatHeader.tsx:31 "if (denied) navigate('/', { replace: true })"`). The header's
+presence element is still empty (q.chat-presence-is-empty).
 
 #### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
 **The system shall** let a person pin a conversation, mark one as unread and archive one, and **shall** keep all three on the record so each survives a reload — leaving how each is stored, and how pinning and archiving change the order and the contents of the rail, to whoever builds it.
@@ -434,15 +436,14 @@ sources:
   - fe:clavia/history/HistoryScreen.tsx:156 "Find all your chat history here"
   - fe:clavia/history/HistoryScreen.tsx:199 "{pinnedRows.rows.length > 0 && <HistoryTable label="
   - fe:clavia/history/HistoryScreen.tsx:202 "Recents"
-  - fe:data/chatCase.ts:126 "no `includeAllChats`"
+  - fe:data/chatCase.ts:128 "includeAllChats: true,"
   - fe:data/chatCase.ts:111 "export const HISTORY_PINNED_LIMIT = 2000"
 ```
 
-`includeAllChats` is what the enterprise chat's own History page sends. This page does not send it:
-what it widens the list to is the platform's to say, and this book has not read it. Until it is read,
-the page asks for the reader's own conversations, as the rail does, so it never lists what
-chat-thread.r.only-the-starter-may-read-it says only their starter may read
-(`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
+`includeAllChats` is what the enterprise chat's own History page sends for its "All" filter: every
+kind of chat the agent has (its agent chats, routines and artifacts), not other people's chats.
+Who may see a chat is its grants (chat-thread.r.only-the-starter-may-read-it), so a chat shared
+with the reader is listed and nobody else's is (`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
 
 #### chat-thread.r.the-history-page-reads-thirty-at-a-time · Recents comes thirty at a time
 **While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, say `Loading more…` while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
