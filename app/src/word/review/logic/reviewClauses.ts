@@ -36,6 +36,8 @@ export interface ReviewClause {
   title: string
   position: ClausePosition
   clauseText?: string
+  /** The OBJ_lb_playbook_clause key the review row was graded against (`playbook_clause`). */
+  playbookClauseKey?: string
   /** Why the clause landed where it did, and the points behind it. */
   summary?: string
   reasons?: ClauseReason[]
