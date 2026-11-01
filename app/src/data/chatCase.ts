@@ -380,7 +380,7 @@ export function usePlaybookKeys(caseIds: string[], ready = true) {
     query: { enabled: ready && ids.length > 0 && !!automationId, placeholderData: keepPreviousData },
   })
   const keys = useMemo(() => playbookKeysOf(data), [data])
-  return { keys, isLoading: ids.length > 0 && (isLoading || !automationId) }
+  return { keys, isLoading: ids.length > 0 && !!automationId && isLoading }
 }
 
 /**

@@ -92,14 +92,7 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
     },
     // read the record again once the name is written, so the header shows it at once
     rename: (name) =>
-      act(
-        async () => {
-          await actions.rename(caseId, name)
-          await refetch()
-        },
-        'Chat renamed.',
-        'This chat could not be renamed.',
-      ),
+      act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.').then(() => void refetch()),
     archive: () =>
       void act(
         async () => {
@@ -112,7 +105,8 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
     askDelete: () => setConfirming(true),
     ownerId: access.ownerId,
     can: access,
-    denied: access.denied || missing,
+    // not while the first reply runs: the case may not be written yet
+    denied: access.denied || (missing && !busy),
     dialog: (
       confirming ? (
         <ClaviaConfirm

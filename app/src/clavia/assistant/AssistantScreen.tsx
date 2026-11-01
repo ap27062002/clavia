@@ -133,7 +133,7 @@ const UNSAVED = 'Send a message first. A chat is saved, and can be pinned or arc
 
 /**
  * The chat's header, as every other conversation's (the prototype's thread head): the name with
- * its menu (Pin, Mark as unread, Rename, Add to project, Delete), the cost, Share, Comment and
+ * its menu (Pin, Rename, Add to project, Delete), the cost, Share, Comment and
  * the More menu. Before the first message there is no saved chat yet, so the items that act on
  * it are shown greyed with why, as on a new chat.
  */
@@ -155,7 +155,6 @@ function Head() {
     chatCase
       ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
       : { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: UNSAVED, run: () => {} },
-    { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
     // as the enterprise chat's: Rename needs EDIT and Delete needs DELETE on the chat
     ...(chatCase && !chatCase.can.canEdit
       ? []

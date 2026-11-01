@@ -6,8 +6,8 @@
 // the app's realtime channel. That event is a hint, not the data: it says "read again". It
 // names the card's artifact, which the row carries only once the first change made it (that
 // first change posts the card into the chat instead of sending the event). So until then the
-// draft is read every few seconds while a reply runs; after it, the event alone drives the card,
-// and a read when each reply ends stays as the fallback for an event that never arrives.
+// draft is read every few seconds while a reply runs; after it, the event drives the card, and a
+// slow read while a reply runs and a read when each reply ends stay as the fallback.
 //
 // Show Request sends the event twice: bare, for the platform chat, and with this app's id
 // (applicationId app-7d0745e1e831), because useMqttSubscribe hears only its own app's topics.
@@ -23,11 +23,11 @@ export function useChatDraft(): RequestRow | undefined {
 }
 
 /** Reads the open chat's draft again, such as after the card's own Submit. */
-export function useChatDraftReread(): () => void {
+export function useChatDraftReread(): () => Promise<unknown> {
   const caseId = useAssistantBridge((s) => s.caseId)
   const { refetch } = useDraftForChat(caseId)
-  return useCallback(() => {
-    if (caseId) refetch()
+  return useCallback(async () => {
+    if (caseId) await refetch()
   }, [caseId, refetch])
 }
 
@@ -46,10 +46,11 @@ export function useChatDraftRefresh(): void {
     seen.current = replies
     if (caseId) refetch()
   }, [replies, caseId, refetch])
-  // only until the card's artifact exists: from then on Show Request's event says when to read
+  // often until the card's artifact exists; after that Show Request's event says when to read,
+  // and a slow read stays as the fallback for an event that never arrives
   useEffect(() => {
-    if (!busy || !caseId || artifactId) return
-    const t = setInterval(refetch, 2500)
+    if (!busy || !caseId) return
+    const t = setInterval(refetch, artifactId ? 10000 : 2500)
     return () => clearInterval(t)
   }, [busy, caseId, artifactId, refetch])
 }

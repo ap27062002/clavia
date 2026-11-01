@@ -19,7 +19,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
-import { useCreateRequest, type IntakeCardView } from '@/data'
+import { failureMessage, useCreateRequest, type IntakeCardView } from '@/data'
 
 /** a small icon at its own size; the canvas's Ic is fixed at the header's */
 const Sm = ({ d, size }: { d: string; size: number }) => (
@@ -66,14 +66,18 @@ function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
       disabled={!open && (!submit.enabled || !submit.params || isPending || sent)}
       onClick={async () => {
         if (open) return navigate(`/intake/${open}`)
+        // the card submits its draft: the draft row already holds every field Show Request showed
+        const requestId = typeof submit.params?.requestId === 'string' ? submit.params.requestId : undefined
+        if (!requestId) return toast.error('The request was not submitted. Try again.')
         setSent(true)
         try {
-          await createRequest(submit.params as { requestId?: string })
+          await createRequest({ requestId })
+          await reread()
         } catch (e) {
-          toast(e instanceof Error ? e.message : 'The request was not submitted. Try again.')
+          toast.error(failureMessage(e, 'The request was not submitted. Try again.'))
+          void reread()
         } finally {
           setSent(false)
-          reread()
         }
       }}
     >
