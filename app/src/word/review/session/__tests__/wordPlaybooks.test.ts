@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const network = vi.hoisted(() => ({
   call: vi.fn(),
   mutateAsync: vi.fn(),
-  create: vi.fn(),
 }))
 
 vi.mock('react', async (load) => ({
@@ -18,7 +17,6 @@ vi.mock('@unifyapps/app-builder-sdk/hooks/workflow', () => ({
 }))
 vi.mock('@/lib/data', () => ({
   useData: () => ({ data: undefined, loading: false, error: undefined, refetch: () => {} }),
-  useCreateRecord: () => network.create,
 }))
 vi.mock('@/data/callable', () => ({
   useCallable: () => ({ call: network.call }),
@@ -26,7 +24,7 @@ vi.mock('@/data/callable', () => ({
 
 const data = await import('@/data/wordPlaybooks')
 
-const document = { documentText: 'MUTUAL NDA\nThe parties agree…', trackedChanges: [] }
+const documentText = 'MUTUAL NDA\nThe parties agree…'
 
 beforeEach(() => {
   Object.values(network).forEach((fn) => fn.mockReset())
@@ -37,30 +35,29 @@ afterEach(() => {
 })
 
 describe('the analysis and Edit with AI on this workspace', () => {
-  it('point at the data sources made on orbit, for the automations the old add-in ran', () => {
-    expect(data.ANALYSE_PLAYBOOK_DOCUMENT.id).toBe('e_6ae4e0ef417713780eed649c')
-    expect(data.ANALYSE_PLAYBOOK_DOCUMENT.automationId).toBe('6a6748003e134e549715ae8c')
+  it('point at the data sources made on orbit', () => {
+    expect(data.ANALYSE_PLAYBOOK_DOCUMENT.id).toBe('e_6ae653f2b4f0d14b27cb8b15')
+    expect(data.ANALYSE_PLAYBOOK_DOCUMENT.automationId).toBe('6acf2c7d57eccf7a5e14f16b')
     expect(data.REFINE_PLAYBOOK_CLAUSE.id).toBe('e_6ae4e0ef417713780eed649f')
     expect(data.REFINE_PLAYBOOK_CLAUSE.automationId).toBe('6ab4da6257877b064e8fe265')
     expect(data.isAnalysisSetUp).toBe(true)
     expect(data.isRefineSetUp).toBe(true)
   })
 
-  it('saves the document first, then sends its text, tracked changes and the playbook', async () => {
-    network.mutateAsync.mockResolvedValue({ response: { id: 'doc_1', properties: {} } })
-    network.call.mockResolvedValue({ issue: [] })
+  it('sends only the document text and the playbook record id, and saves nothing first', async () => {
+    network.call.mockResolvedValue({ recordId: 'e_review' })
     const { analyse } = data.useAnalysePlaybook()
 
-    await analyse(document, 'art_1')
+    await expect(analyse(documentText, 'e_playbook_1')).resolves.toBe('e_review')
+    expect(network.call).toHaveBeenCalledWith({ documentText, playbookId: 'e_playbook_1' })
+    expect(network.mutateAsync).not.toHaveBeenCalled()
+  })
 
-    // the read, then the save, both before the analysis
-    expect(network.mutateAsync).toHaveBeenCalledTimes(2)
-    expect(network.mutateAsync.mock.invocationCallOrder[1]).toBeLessThan(network.call.mock.invocationCallOrder[0])
-    expect(network.call).toHaveBeenCalledWith({
-      documentText: document.documentText,
-      trackedChanges: document.trackedChanges,
-      artifactsId: 'art_1',
-    })
+  it('fails with a message when the analysis answers no row', async () => {
+    network.call.mockResolvedValue({ recordId: '' })
+    const { analyse } = data.useAnalysePlaybook()
+
+    await expect(analyse(documentText, 'e_playbook_1')).rejects.toThrow('could not review this document')
   })
 
   it('sends Edit with AI the clause and the instruction as given', async () => {
@@ -74,64 +71,65 @@ describe('the analysis and Edit with AI on this workspace', () => {
   })
 })
 
-describe('saving the open document where the analysis reads it', () => {
-  const tracked = [{ kind: 'Added', author: 'Counterparty Legal', date: '2026-10-28', text: 'ten (10)' }]
-  const saveCall = () => network.mutateAsync.mock.calls[1][0].data
+describe('reading the review rows', () => {
+  const sent = () => network.mutateAsync.mock.calls[0][0].data
 
-  it('writes both fields onto the existing row, with the object checks off', async () => {
-    network.mutateAsync.mockResolvedValueOnce({
-      response: { id: 'doc_1', properties: { documentText: 'old', trackedChanges: [] } },
+  it('reads the row the reply named, by id, and answers it flat', async () => {
+    network.mutateAsync.mockResolvedValue({
+      response: { id: 'e_review', modifiedTime: 5, properties: { sourceArtifactId: 'e_playbook_1' } },
     })
-    await data.useSaveDocument()({ ...document, trackedChanges: tracked })
+    const { readReview } = data.useAnalysePlaybook()
 
-    expect(network.mutateAsync.mock.calls[0][0].data.inputs).toMatchObject({
-      object_type: 'chargepoint_document_text',
+    await expect(readReview('e_review')).resolves.toMatchObject({ id: 'e_review', sourceArtifactId: 'e_playbook_1' })
+    expect(sent().inputs).toMatchObject({
+      object_type: 'ms_addin_contract_review',
       numberOfRecordsToFetch: 'SINGLE',
+      triggerInputCondition: { operator: 'AND', filters: [{ property: 'id', filter: { operator: 'EQUAL', value: 'e_review' } }] },
     })
-    expect(saveCall().id).toBe(data.SAVE_DOCUMENT.id)
-    expect(saveCall().inputs).toMatchObject({
-      object_type: 'chargepoint_document_text',
-      skipSchemaValidation: true,
-      recordId: 'doc_1',
-      updateFields: [
-        { fieldName: 'properties.documentText', actionType: 'SET', setValue: document.documentText },
-        { fieldName: 'properties.trackedChanges', actionType: 'SET', setValue: tracked },
-      ],
-    })
-    expect(network.create).not.toHaveBeenCalled()
   })
 
-  it('creates the row with the text only when there is none, then writes both fields', async () => {
-    network.mutateAsync.mockResolvedValueOnce({ id: 'e_node_id', response: null })
-    network.create.mockResolvedValue({ id: 'doc_new' })
-    await data.useSaveDocument()({ ...document, trackedChanges: tracked })
+  it("looks for this playbook's newest row since the run started, made or last changed by this reader", async () => {
+    network.mutateAsync.mockResolvedValue({ response: { objects: [{ id: 'e_review', properties: {} }], hasMore: false } })
+    const { findReview } = data.useAnalysePlaybook()
 
-    expect(network.create).toHaveBeenCalledWith({ documentText: document.documentText })
-    expect(saveCall().inputs.recordId).toBe('doc_new')
+    await expect(findReview({ playbookId: 'e_playbook_1', userId: '109625', since: 1000 })).resolves.toMatchObject({
+      id: 'e_review',
+    })
+    expect(sent().inputs).toMatchObject({
+      object_type: 'ms_addin_contract_review',
+      numberOfRecordsToFetch: 'MULTIPLE',
+      sortBy: [{ field: 'mTm', order: 'DESC' }],
+      page: { limit: 1, offset: 0 },
+      triggerInputCondition: {
+        operator: 'AND',
+        filters: [
+          { property: 'properties_sourceArtifactId', filter: { operator: 'EQUAL', value: 'e_playbook_1' } },
+          { property: 'mTm', filter: { operator: 'GTE', value: 1000 } },
+          {
+            operator: 'OR',
+            filters: [
+              { property: 'oUId', filter: { operator: 'EQUAL', value: '109625' } },
+              { property: 'lMBy', filter: { operator: 'EQUAL', value: '109625' } },
+            ],
+          },
+        ],
+      },
+    })
   })
 
-  it('stops with a message when the row could not be made', async () => {
-    network.mutateAsync.mockResolvedValueOnce({ response: null })
-    network.create.mockResolvedValue(undefined)
+  it('answers nothing while no such row has landed', async () => {
+    network.mutateAsync.mockResolvedValue({ response: { objects: [], hasMore: false } })
+    const { findReview } = data.useAnalysePlaybook()
 
-    await expect(data.useSaveDocument()(document)).rejects.toThrow('could not be saved')
-    expect(network.mutateAsync).toHaveBeenCalledTimes(1)
+    await expect(findReview({ playbookId: 'e_playbook_1', userId: '109625', since: 1000 })).resolves.toBeUndefined()
   })
 })
 
-describe('reading the analysis reply', () => {
-  it('tells a playbook-name answer apart from a review', () => {
-    expect(data.selectAskedForPlaybook({ playbookName: 'Mutual NDA' })).toBe(true)
-    expect(data.selectIssues({ playbookName: 'Mutual NDA' })).toEqual([])
-    expect(data.selectAskedForPlaybook({ issue: [] })).toBe(false)
-    expect(data.selectAskedForPlaybook({ issue: [{ provision: 'Term' }] })).toBe(false)
-    expect(data.selectAskedForPlaybook(undefined)).toBe(false)
-    expect(data.selectAskedForPlaybook({ playbookName: null })).toBe(false)
-  })
-
-  it('reads the recommended name, trimmed, and nothing for a blank one', () => {
-    expect(data.selectRecommendedName({ playbookName: '  Mutual NDA ' })).toBe('Mutual NDA')
-    expect(data.selectRecommendedName({ playbookName: ' ' })).toBeUndefined()
+describe('reading the replies', () => {
+  it('reads the row id, and nothing for a blank one', () => {
+    expect(data.selectRecordId({ recordId: ' e_review ' })).toBe('e_review')
+    expect(data.selectRecordId({ recordId: '' })).toBeUndefined()
+    expect(data.selectRecordId(undefined)).toBeUndefined()
   })
 
   it('reads the reworded clause, and nothing for an empty one', () => {

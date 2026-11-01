@@ -11,10 +11,11 @@ import { titleFor } from '@/clavia/chat/planner'
 import type { Thread } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
-import { pbUid, pbWhen, usePlaybookStore } from '@/clavia/data/playbookStore'
+import { pbUid, pbWhen } from '@/clavia/data/pbFormat'
 import { useProjectStore } from '@/clavia/data/projectStore'
 import type { Project, ProjectChat } from '@/clavia/data/projects'
 import { CONTRACT_STATUS_LABEL, labelOf, useContracts } from '@/data'
+import { useAllPlaybooks, usePlaybookClauseCounts } from '@/data/playbooks'
 import { useVaultStore } from '@/clavia/data/vaultStore'
 import { NavIcon } from '@/clavia/icons'
 import DetailPage from '@/clavia/shared/DetailPage'
@@ -24,6 +25,7 @@ import PickDialog from '@/clavia/shared/PickDialog'
 import { Tile } from '@/clavia/shared/cells'
 import { useSignedInName } from '@/data/signedInName'
 import { StatusMenu } from '@/clavia/projects/ProjectsListScreen'
+import { playbookChoices, projectPlaybookItems } from '@/clavia/projects/projectPlaybooks'
 
 type ItemType = 'chat' | 'vault' | 'playbook' | 'request'
 interface Item {
@@ -66,8 +68,8 @@ export default function ProjectPage() {
   const p = useProjectStore((s) => s.projects.find((x) => x.id === projectId))
   const update = useProjectStore((s) => s.update)
   const vaults = useVaultStore((s) => s.vaults)
-  const playbooks = usePlaybookStore((s) => s.playbooks)
-  // contracts are read live (LB-40); the project itself, its vaults and playbooks are still the prototype's
+  // contracts (LB-40) and playbooks (LB-49) are read live, playbooks by key; the project itself and its vaults are still the prototype's
+  const { playbooks } = useAllPlaybooks()
   const { contracts } = useContracts()
   const seed = useChatStore((s) => s.seed)
   const openArtifact = useArtifactStore((s) => s.openArtifact)
@@ -75,6 +77,8 @@ export default function ProjectPage() {
   const me = useSignedInName()
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const [picking, setPicking] = useState<'vaults' | 'playbooks' | 'requests' | null>(null)
+  // clauses are counted for what is on screen: the project's own, or every playbook while the picker is open
+  const { counts } = usePlaybookClauseCounts(picking === 'playbooks' ? playbooks.map((b) => b.playbook_key) : (p?.playbooks ?? []))
 
   if (!p) return <Navigate to="/projects" replace />
 
@@ -82,10 +86,10 @@ export default function ProjectPage() {
   const items: Item[] = [
     ...p.chats.map((c) => ({ id: `chat:${c.id}`, type: 'chat' as const, name: c.title, about: `${c.by.split(' ')[0]} asked`, updated: c.when, ref: c.id })),
     ...p.vaults.flatMap((id) => vaults.filter((v) => v.id === id).map((v) => ({ id: `vault:${id}`, type: 'vault' as const, name: v.name, about: plural(v.files.length, 'file'), updated: v.updated, ref: id }))),
-    ...p.playbooks.flatMap((id) => playbooks.filter((b) => b.id === id).map((b) => ({ id: `pb:${id}`, type: 'playbook' as const, name: b.name, about: plural(b.clauses.length, 'clause'), updated: b.updated, ref: id }))),
+    ...projectPlaybookItems(p.playbooks, playbooks, counts),
     ...p.requests.flatMap((id) => contracts.filter((c) => c.contract_key === id).map((c) => ({ id: `req:${id}`, type: 'request' as const, name: c.title ?? id, about: labelOf(CONTRACT_STATUS_LABEL, c.status), updated: iso(c.updated_at ?? c.created_at), ref: id }))),
   ]
-  const names = [...p.vaults.map((id) => vaults.find((v) => v.id === id)?.name), ...p.playbooks.map((id) => playbooks.find((b) => b.id === id)?.name)].filter(Boolean) as string[]
+  const names = [...p.vaults.map((id) => vaults.find((v) => v.id === id)?.name), ...p.playbooks.map((id) => playbooks.find((b) => b.playbook_key === id)?.name)].filter(Boolean) as string[]
 
   const openChat = (c: ProjectChat) => navigate(`/chat/${seed(projectThread(p, c, names))}`)
   const open = (it: Item) => {
@@ -110,7 +114,7 @@ export default function ProjectPage() {
     (what === 'vaults'
       ? vaults.map((v) => ({ id: v.id, label: v.name || 'Untitled vault', sub: plural(v.files.length, 'file') }))
       : what === 'playbooks'
-        ? playbooks.map((b) => ({ id: b.id, label: b.name, sub: plural(b.clauses.length, 'clause') }))
+        ? playbookChoices(playbooks, counts)
         : contracts.map((c) => ({ id: c.contract_key, label: c.title ?? c.contract_key, sub: c.contract_key }))
     ).filter((x) => !p[what].includes(x.id))
 

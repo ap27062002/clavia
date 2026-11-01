@@ -4,28 +4,28 @@
       "kind": "automation",
       "id": "6ae182ccf0959a6e5a711f6f",
       "name": "LB | playbook.archive",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae185a10b29da15b96fce87",
       "name": "LB | playbook.publish",
-      "version": 0,
+      "version": 2,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae185a8dd4a2e2af451e16b",
       "name": "LB | playbook.restore_version",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae185aef0959a6e5a716110",
       "name": "LB | playbook.duplicate",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
@@ -74,14 +74,14 @@
       "kind": "automation",
       "id": "6ae1a3d90b29da15b98ab40e",
       "name": "LB | playbook.import_from_eb",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6adca356a9322f77ca4a336b",
       "name": "Legal Intake | Create Request",
-      "version": 0,
+      "version": 4,
       "stale": false
     },
     {
@@ -102,14 +102,14 @@
       "kind": "automation",
       "id": "6adca4097922217b4163b717",
       "name": "Legal Intake | Update Field",
-      "version": 4,
+      "version": 7,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6adcfd7f230de622dde3affc",
       "name": "Legal Intake | Update Draft",
-      "version": 2,
+      "version": 4,
       "stale": false
     },
     {
@@ -123,7 +123,7 @@
       "kind": "automation",
       "id": "6add009a4c0e205463f23018",
       "name": "Legal Intake | Add Note",
-      "version": 1,
+      "version": 5,
       "stale": false
     },
     {
@@ -137,7 +137,7 @@
       "kind": "automation",
       "id": "6addd56ffabd1f57db884308",
       "name": "Legal Intake | Signing",
-      "version": 2,
+      "version": 3,
       "stale": false
     },
     {
@@ -221,21 +221,21 @@
       "kind": "automation",
       "id": "6ae307518ca2527ac1dab5bb",
       "name": "Legal Intake | Create Request (gated)",
-      "version": 6,
+      "version": 7,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae30f909f98372f255c3544",
       "name": "Legal Intake | Check Details",
-      "version": 1,
+      "version": 2,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ae3110f56c6807dc1e6dbdf",
       "name": "Legal Intake | Route Request",
-      "version": 0,
+      "version": 1,
       "stale": false
     },
     {
@@ -255,9 +255,9 @@
     {
       "kind": "automation",
       "id": "6ae43df83687116aedfd403d",
-      "name": null,
-      "version": null,
-      "stale": true
+      "name": "Legal Intake | Delete Request",
+      "version": 1,
+      "stale": false
     },
     {
       "kind": "automation",
@@ -270,13 +270,41 @@
       "kind": "automation",
       "id": "6a6748003e134e549715ae8c",
       "name": "Chargepoint | Legal Use Case | Sending Agreement for Analysis",
-      "version": 7,
+      "version": 169,
       "stale": false
     },
     {
       "kind": "automation",
       "id": "6ab4da6257877b064e8fe265",
       "name": "Chargepoint || Refine With AI",
+      "version": 66,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae5f8112d67f044db3938c9",
+      "name": null,
+      "version": null,
+      "stale": true
+    },
+    {
+      "kind": "automation",
+      "id": "6acf2c7d57eccf7a5e14f16b",
+      "name": null,
+      "version": null,
+      "stale": true
+    },
+    {
+      "kind": "automation",
+      "id": "6ad0b3845b46b51bd731c983",
+      "name": "Chargepoint | Legal Use Case | Doc Suggestions",
+      "version": 2,
+      "stale": false
+    },
+    {
+      "kind": "automation",
+      "id": "6ae661adbd879d1920bebfd9",
+      "name": "Ask Clavia | Get playbook by name",
       "version": 3,
       "stale": false
     },
@@ -368,7 +396,7 @@
       "kind": "object",
       "id": "OBJ_lb_playbook",
       "name": "LB Playbook",
-      "version": 1,
+      "version": 3,
       "stale": false
     },
     {
@@ -471,14 +499,35 @@
     },
     {
       "kind": "object",
+      "id": "ms_addin_contract_review",
+      "name": "MS Add-in | Contract Review",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "object",
+      "id": "chargepoint_legal_playbook_final",
+      "name": "Chargepoint Legal | Playbook Final",
+      "version": 3,
+      "stale": false
+    },
+    {
+      "kind": "object",
       "id": "OBJ_lb_request",
       "name": "LB Request",
-      "version": 2,
+      "version": 3,
       "stale": false
     },
     {
       "kind": "ai-agent",
       "id": "legal_brain_word_agent",
+      "name": "Legal Brain Word Assistant",
+      "version": 0,
+      "stale": false
+    },
+    {
+      "kind": "ai-agent",
+      "id": "e_6ad3251c4557fe49f9837b64",
       "name": null,
       "version": null,
       "stale": true
@@ -661,21 +710,6 @@
         "kind": "object",
         "id": "OBJ_lb_playbook_version",
         "name": "LB Playbook Version"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae185a10b29da15b96fce87",
-        "name": "LB | playbook.publish",
-        "part": "node Read the member who is publishing"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
       },
       "via": "storage read",
       "fields": []
@@ -916,21 +950,6 @@
         "kind": "object",
         "id": "OBJ_lb_playbook",
         "name": "LB Playbook"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae185aef0959a6e5a716110",
-        "name": "LB | playbook.duplicate",
-        "part": "node Read the candidate owners"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
       },
       "via": "storage read",
       "fields": []
@@ -1844,21 +1863,6 @@
         "kind": "automation",
         "id": "6ae1a3d90b29da15b98ab40e",
         "name": "LB | playbook.import_from_eb",
-        "part": "node Read the members"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae1a3d90b29da15b98ab40e",
-        "name": "LB | playbook.import_from_eb",
         "part": "node Create the new playbook drafts"
       },
       "to": {
@@ -2142,6 +2146,23 @@
     {
       "from": {
         "kind": "automation",
+        "id": "6adca356a9322f77ca4a336b",
+        "name": "Legal Intake | Create Request",
+        "part": "node Callable"
+      },
+      "to": {
+        "kind": "automation",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.show }}",
+        "name": null
+      },
+      "via": "call node",
+      "fields": [
+        "view"
+      ]
+    },
+    {
+      "from": {
+        "kind": "automation",
         "id": "6adca357a9322f77ca4a339d",
         "name": "Legal Intake | Get Request",
         "part": "node Storage"
@@ -2369,12 +2390,12 @@
         "kind": "automation",
         "id": "6adca4097922217b4163b717",
         "name": "Legal Intake | Update Field",
-        "part": "node Read the team, to match the signed-in user against a member record"
+        "part": "node Read the intake settings, for the timezone of the due cutoff"
       },
       "to": {
         "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
+        "id": "legal_intake_settings",
+        "name": "Legal | Intake settings"
       },
       "via": "storage read",
       "fields": []
@@ -2423,23 +2444,6 @@
       },
       "via": "storage write",
       "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6adca4097922217b4163b717",
-        "name": "Legal Intake | Update Field",
-        "part": "node Mask the request's free text now it is done (a failure keeps the Done move)"
-      },
-      "to": {
-        "kind": "automation",
-        "id": "6ae378a375c9f421854882ed",
-        "name": "Legal Intake | Mask at completion"
-      },
-      "via": "call node",
-      "fields": [
-        "*"
-      ]
     },
     {
       "from": {
@@ -2551,26 +2555,11 @@
         "kind": "automation",
         "id": "6adcfd7f230de622dde3affc",
         "name": "Legal Intake | Update Draft",
-        "part": "node Storage"
-      },
-      "to": {
-        "kind": "object",
-        "id": "e_ai_agent_conversation_state",
-        "name": null
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6adcfd7f230de622dde3affc",
-        "name": "Legal Intake | Update Draft",
         "part": "node Callable"
       },
       "to": {
         "kind": "automation",
-        "id": "689aed17aebbc06353598193",
+        "id": "{{ n_settings.outputs.objects[0].properties.automationIds.show }}",
         "name": null
       },
       "via": "call node",
@@ -2632,21 +2621,6 @@
         "kind": "object",
         "id": "legal_request",
         "name": "Legal | Request"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6add009a4c0e205463f23018",
-        "name": "Legal Intake | Add Note",
-        "part": "node Read the team, to match the signed-in user against a member record"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
       },
       "via": "storage read",
       "fields": []
@@ -2860,24 +2834,6 @@
       },
       "via": "storage write",
       "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6addd56ffabd1f57db884308",
-        "name": "Legal Intake | Signing",
-        "part": "node Mask the request's free text now it is done (a failure keeps the signing)"
-      },
-      "to": {
-        "kind": "automation",
-        "id": "6ae378a375c9f421854882ed",
-        "name": "Legal Intake | Mask at completion"
-      },
-      "via": "call node",
-      "fields": [
-        "*",
-        "masked"
-      ]
     },
     {
       "from": {
@@ -3894,21 +3850,6 @@
         "kind": "automation",
         "id": "6ae307518ca2527ac1dab5bb",
         "name": "Legal Intake | Create Request (gated)",
-        "part": "node Read the team, to match the signed-in user against a member record"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae307518ca2527ac1dab5bb",
-        "name": "Legal Intake | Create Request (gated)",
         "part": "node Read the draft as it is before the submission"
       },
       "to": {
@@ -4326,21 +4267,6 @@
         "kind": "automation",
         "id": "6ae30f909f98372f255c3544",
         "name": "Legal Intake | Check Details",
-        "part": "node Read the team, to match the signed-in user against a member record"
-      },
-      "to": {
-        "kind": "object",
-        "id": "OBJ_lb_member",
-        "name": "LB Member"
-      },
-      "via": "storage read",
-      "fields": []
-    },
-    {
-      "from": {
-        "kind": "automation",
-        "id": "6ae30f909f98372f255c3544",
-        "name": "Legal Intake | Check Details",
         "part": "node Read the workspace request detail settings"
       },
       "to": {
@@ -4634,6 +4560,231 @@
         "name": "Legal | Activity"
       },
       "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Read the request that is to be deleted"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node The contract the request itself points at, if it names one"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Contracts that point back at this request, the more reliable test of the two"
+      },
+      "to": {
+        "kind": "object",
+        "id": "OBJ_lb_contract",
+        "name": "LB Contract"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node The request's documents, read before the delete so their versions can be counted"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node How many thread lines the request has, before the delete"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node How many comments the request has, before the delete"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Delete every thread line of the request (legal-request.delete.r.takes-the-thread)"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Delete every comment on the request"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Sweep comments left hanging off those documents"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Delete every document of the request, each taking the versions held on it"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Thread lines still left after the delete"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_activity",
+        "name": "Legal | Activity"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Comments still left after the delete"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_comment",
+        "name": "Legal | Comment"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Documents still left after the delete"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_document",
+        "name": "Legal | Document"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Delete the request itself, last of all"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage write",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae43df83687116aedfd403d",
+        "name": "Legal Intake | Delete Request",
+        "part": "node Read the request again, to prove it has gone"
+      },
+      "to": {
+        "kind": "object",
+        "id": "legal_request",
+        "name": "Legal | Request"
+      },
+      "via": "storage read",
       "fields": []
     },
     {
@@ -5109,6 +5260,36 @@
       "fields": [
         "llmResponse"
       ]
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae661adbd879d1920bebfd9",
+        "name": "Ask Clavia | Get playbook by name",
+        "part": "node List every playbook name"
+      },
+      "to": {
+        "kind": "object",
+        "id": "chargepoint_legal_playbook_final",
+        "name": "Chargepoint Legal | Playbook Final"
+      },
+      "via": "storage read",
+      "fields": []
+    },
+    {
+      "from": {
+        "kind": "automation",
+        "id": "6ae661adbd879d1920bebfd9",
+        "name": "Ask Clavia | Get playbook by name",
+        "part": "node Fetch the playbook with this exact name"
+      },
+      "to": {
+        "kind": "object",
+        "id": "chargepoint_legal_playbook_final",
+        "name": "Chargepoint Legal | Playbook Final"
+      },
+      "via": "storage read",
+      "fields": []
     },
     {
       "from": {
@@ -5826,15 +6007,27 @@
   "unknown": [
     {
       "kind": "automation",
-      "id": "6ae43df83687116aedfd403d",
+      "id": "6ae5f8112d67f044db3938c9",
       "name": null,
       "reason": "entity-not-cached"
     },
     {
+      "kind": "automation",
+      "id": "6acf2c7d57eccf7a5e14f16b",
+      "name": null,
+      "reason": "entity-write"
+    },
+    {
       "kind": "ai-agent",
       "id": "legal_brain_word_agent",
+      "name": "Legal Brain Word Assistant",
+      "reason": "its tools are not in the cache (get_agent)"
+    },
+    {
+      "kind": "ai-agent",
+      "id": "e_6ad3251c4557fe49f9837b64",
       "name": null,
-      "reason": "entity-not-cached"
+      "reason": "entity-write"
     }
   ]
 }

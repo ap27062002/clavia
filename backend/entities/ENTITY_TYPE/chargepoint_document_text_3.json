@@ -4,8 +4,8 @@
   "entityType": "ENTITY_TYPE",
   "id": "chargepoint_document_text",
   "version": 3,
-  "cachedAt": "2026-10-31T02:00:00.000Z",
-  "source": "read",
+  "cachedAt": "2026-10-31T09:44:01.681Z",
+  "source": "solution-refresh",
   "ref": {
     "id": "chargepoint_document_text",
     "type": "ENTITY_TYPE",
@@ -165,6 +165,7 @@
     },
     "standard": false,
     "tags": [],
-    "version": 3
+    "version": 3,
+    "entityType": "ENTITY_TYPE"
   }
 }

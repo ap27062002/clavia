@@ -1,19 +1,17 @@
-import type { AnalysisIssue } from '@/data/wordPlaybooks'
 import type { ClauseRecords } from '@/word/engine/types'
 import { onlyThisRun } from '../logic/mergeRecords'
 import type { ReviewClause } from '../logic/reviewClauses'
-import { mergeClauses, toReviewClause, updateClause } from '../logic/reviewClauses'
+import { updateClause } from '../logic/reviewClauses'
 
 // The pane's session, kept outside React. Leaving the Playbook tab unmounts the pane but not this,
 // so a run still in flight, the Word records and the dismissed list are all there on the way back.
 // Nothing is saved: reloading the pane starts clean.
 
-/** The run in flight: which playbook, and the artifact it was run with. */
+/** The run in flight: which playbook, and when it started. */
 export interface RunWatch {
   playbookId: string
-  artifactId: string
-  /** How many clauses the playbook holds. */
-  expectedCount: number
+  /** When the run started, in epoch ms: the progress estimate counts from it. */
+  startedAt: number
 }
 
 export interface ReviewSession {
@@ -109,20 +107,14 @@ export function chooseSessionPlaybook(key: string, playbookId: string) {
   writeSession(key, { ...session, playbookId })
 }
 
-export function addSessionIssues(key: string, playbookId: string, issues: AnalysisIssue[]) {
-  const incoming = issues.flatMap((issue) => toReviewClause(issue) ?? [])
-  if (incoming.length === 0) return
+/** Puts a finished run's clauses into the session, whole, and ends the run. */
+export function finishSessionRun(key: string, playbookId: string, clauses: ReviewClause[]) {
   const session = getSession(key)
-  const merged = mergeClauses(session.reviews[playbookId] ?? NO_CLAUSES, incoming)
+  const { watched: _ended, ...rest } = session
   const isFailed = session.failedPlaybookId === playbookId
-  // the run is over once every clause of its playbook is in, whether streamed or answered
-  const { watched, ...rest } = session
-  const isComplete =
-    watched?.playbookId === playbookId && watched.expectedCount > 0 && merged.length >= watched.expectedCount
   writeSession(key, {
-    ...(isComplete ? rest : session),
-    reviews: { ...session.reviews, [playbookId]: merged },
-    // a scored clause means the review worked, whatever the request said
+    ...(session.watched?.playbookId === playbookId ? rest : session),
+    reviews: { ...session.reviews, [playbookId]: clauses },
     failedPlaybookId: isFailed ? undefined : session.failedPlaybookId,
     failedMessage: isFailed ? undefined : session.failedMessage,
   })
