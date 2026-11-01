@@ -13,6 +13,7 @@ import PopMenu, { MI, GLYPHS, type MenuEntry } from '@/clavia/chat/PopMenu'
 import { Prose } from '@/clavia/chat/Markdown'
 import { ClarificationPairs } from '@/clavia/chat/Clarifications'
 import { ShareButton } from '@/clavia/chat/ShareChat'
+import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import type { CaseControls } from '@/clavia/chat/caseControls'
 import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread, UserMessage } from '@/clavia/chat/types'
@@ -292,26 +293,28 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
               : // a chat with no messages is not saved anywhere yet: there is nothing to pin
                 { label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true, why: 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.', run: () => {} },
             { label: 'Mark as unread', icon: 'unread', keyHint: 'U', run: () => toast('Marked unread.') },
-            {
-              label: 'Rename',
-              icon: 'rename',
-              keyHint: 'R',
-              run: () => setRenaming(true),
-            },
+            // as the enterprise chat's: Rename needs EDIT and Delete needs DELETE on the chat
+            ...(chatCase && !chatCase.can.canEdit
+              ? []
+              : [{ label: 'Rename', icon: 'rename' as const, keyHint: 'R', run: () => setRenaming(true) }]),
             { label: 'Add to project', icon: 'project', more: true, run: () => toast('Adding chats to projects comes with the project page.') },
-            { rule: true },
-            {
-              label: 'Delete',
-              icon: 'trash',
-              keyHint: 'D',
-              danger: true,
-              run: () => {
-                if (chatCase) return chatCase.askDelete()
-                remove(thread.id)
-                navigate('/')
-                toast('Conversation deleted.')
-              },
-            },
+            ...(chatCase && !chatCase.can.canDelete
+              ? []
+              : [
+                  { rule: true as const },
+                  {
+                    label: 'Delete',
+                    icon: 'trash' as const,
+                    keyHint: 'D',
+                    danger: true,
+                    run: () => {
+                      if (chatCase) return chatCase.askDelete()
+                      remove(thread.id)
+                      navigate('/')
+                      toast('Conversation deleted.')
+                    },
+                  },
+                ]),
           ])
         }}
       >
@@ -480,6 +483,8 @@ export function ThreadView({
     return () => io.disconnect()
   }, [older])
 
+  // the Comments panel beside the conversation, opened from the header's Comment button
+  const [commenting, setCommenting] = useState(false)
   // the platform's own count when there is a case; a chat the app answers itself estimates
   const total = chatCase?.cost ?? threadCost(thread)
   const lastArtifact = [...thread.messages].reverse().find((m): m is BotMessage => m.role === 'bot' && !!m.artifact)?.artifact
@@ -507,6 +512,7 @@ export function ThreadView({
           {/* a chat is shared once it is a platform case; before that there is nothing to grant */}
           {chatCase ? <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} /> : null}
         </div>
+        {chatCase ? <CommentsButton open={commenting} onToggle={() => setCommenting((o) => !o)} /> : null}
         <div className="thread-actions">
           <div className="thread-arts">
             {lastArtifact && <ArtifactShortcut a={lastArtifact} />}
@@ -569,7 +575,8 @@ export function ThreadView({
             </svg>
           </button>
         )}
-        <div className="askwrap">
+        {/* a person the chat lets read and comment, but not write (a Commenter), gets no composer */}
+        <div className="askwrap" hidden={!!chatCase && !chatCase.can.canSend}>
           {agent?.dock ?? (
             <Composer
               key={thread.id}
@@ -591,6 +598,9 @@ export function ThreadView({
       </div>
 
       {menu && <PopMenu anchor={menu.anchor} items={menu.items} onClose={closeMenu} />}
+      {chatCase && commenting ? (
+        <ChatCommentsPanel caseId={chatCase.caseId} ownerId={chatCase.ownerId} canComment={chatCase.can.canComment} onClose={() => setCommenting(false)} />
+      ) : null}
       {chatCase?.dialog}
     </div>
   )

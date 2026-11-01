@@ -10,6 +10,7 @@ import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
 import { useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
+import { useCaseAccess, type ChatCapabilities } from '@/data/chatShare'
 
 export interface CaseControls {
   /** the platform case itself: what Share grants access to */
@@ -27,6 +28,12 @@ export interface CaseControls {
   askDelete: () => void
   /** the delete question, rendered wherever the header is */
   dialog: ReactNode
+  /** who started the chat */
+  ownerId?: string
+  /** what the person looking may do in it, from the rights the chat gives them */
+  can: ChatCapabilities
+  /** the platform will not show this chat to the person looking */
+  denied: boolean
 }
 
 /**
@@ -37,6 +44,7 @@ export interface CaseControls {
  */
 export function useCaseControls(caseId: string | undefined, { busy, onGone }: { busy: boolean; onGone: () => void }): CaseControls | undefined {
   const { record, refetch } = useChatCase(caseId)
+  const access = useCaseAccess(caseId)
   const { cases: pinnedCases } = usePinnedCases()
   const actions = useChatCaseActions()
   const { run } = useOneAtATime()
@@ -91,6 +99,9 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
         'This chat could not be archived.',
       ),
     askDelete: () => setConfirming(true),
+    ownerId: access.ownerId,
+    can: access,
+    denied: access.denied,
     dialog: (
       confirming ? (
         <ClaviaConfirm

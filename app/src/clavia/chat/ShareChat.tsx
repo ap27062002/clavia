@@ -2,11 +2,12 @@
 // `ShareEntityRecordModal/components/ShareRecordModal`), in Clavia's look. Who has access and
 // with which role, General access (Restricted, or anyone with the link), Copy Link, and the
 // invite step the first pick opens. The header's Share button wears the answer — a lock, people
-// or a globe — and shows only to someone the chat lets share (`SHARE`).
+// or a globe — and shows only to someone the chat lets share (`SHARE` or `ALL`).
 //
 // Every change is a real grant on the chat's `service_hub_case`, sent the moment it is made, the
 // way the enterprise chat sends it: `@/data/chatShare` has the calls and why each is shaped so.
-// Book: prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
+// Book: chat-thread.r.only-the-starter-may-read-it and
+// prd/decisions/dec.2026-10-31.chat-sharing-follows-the-enterprise-chat.md.
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
@@ -576,7 +577,7 @@ function ShareDialog({ caseId, ownerId, onClose }: { caseId: string; ownerId: st
                       {p.name}
                       {p.key === selfId ? <span className="sh-you">you</span> : null}
                     </span>
-                    {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
+                    {p.email ? <span className="sh-sub">{p.email}</span> : null}
                   </span>
                   {p.roleId === 'owner' ? (
                     <span className="sh-owner">Owner</span>

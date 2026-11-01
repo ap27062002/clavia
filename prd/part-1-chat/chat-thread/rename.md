@@ -58,7 +58,7 @@ proofs: []
 sources:
   - pm:request-2026-10-31-chat-history-chargepoint-parity.md:13 "I want complete parity"
   - pm:request-2026-10-31-chat-history-chargepoint-parity.md:18 "check beehaviour here if not done and then match completely"
-  - fe:clavia/chat/ThreadScreen.tsx:299 "run: () => setRenaming(true),"
+  - fe:clavia/chat/ThreadScreen.tsx:299 "run: () => setRenaming(true)"
   - fe:clavia/history/chatRowActions.tsx:51 "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]"
   - fe:clavia/chat/RenameChatDialog.tsx:9 "export const RENAME_CHAT_TITLE = 'Rename Chat'"
   - fe:clavia/chat/RenameChatDialog.tsx:57 "onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}"

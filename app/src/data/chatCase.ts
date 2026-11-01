@@ -123,9 +123,9 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
     isArchived: false,
     isBookmarked: input.pinned,
     aiAgentId: CLAVIA_AGENT_ID,
-    // no `includeAllChats` (the enterprise chat's page sends it): until a second user has shown
-    // it lists only chats the reader owns or was granted, the page asks for the reader's own,
-    // as the rail does (chat-thread.r.only-the-starter-may-read-it)
+    // the enterprise chat's History sends it for its "All" filter: every kind of chat this agent
+    // has (not only agent chats), never other people's — who can see a chat is its grants
+    includeAllChats: true,
     SortBy: sort.sortBy,
     ...(q ? { searchQuery: q } : {}),
   }
