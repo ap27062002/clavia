@@ -125,6 +125,12 @@ sources:
   - pm:answers.md:101 "is read as loose wording rather than a literal widening"
 ```
 
+How a lawyer or a legal admin is known, for this control: the signed-in user's Legal Brain app role
+is Legal or Admin. The member record is not read. Harshal Kotti chose this on 2026-11-01, and also
+chose to let the Legal role read users so the server can read the caller's roles; Default Role
+cannot, so for anyone else the read fails and they are refused. Every other document control still
+reads the member role; see `prd-work/findings.md`.
+
 The 2026-10-30 spec's own words — naming the request's deal team and legal — are read as loose
 rather than literal: **this does not widen any other document control either.** The spec's wording
 raised the question once, for every document action on the page at once; the answer settles it the
