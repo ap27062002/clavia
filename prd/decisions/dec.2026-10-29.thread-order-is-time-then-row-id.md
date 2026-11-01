@@ -11,10 +11,10 @@ status: agreed
 The old thread had an order number. A writer read the highest number on the request and added one, and
 the read ordered by that number, then the clock, then the row id. LB-72 moved the thread to
 `legal_activity`, which has **no order number at all**: the read now sorts by the clock and then by
-the row's own id (`fe:data/intakeRecords.ts:1844 "{ field: 'properties.at', order: 'DESC' }"` and
-`fe:data/intakeRecords.ts:1845 "{ field: 'id', order: 'DESC' }"`, both descending since LB-97, with
+the row's own id (`fe:data/intakeRecords.ts:1999 "{ field: 'properties.at', order: 'DESC' }"` and
+`fe:data/intakeRecords.ts:2000 "{ field: 'id', order: 'DESC' }"`, both descending since LB-97, with
 the adapted list turned round before it is drawn —
-`fe:data/intakeRecords.ts:1851 "rows.map(adaptActivity).reverse()"` — so the keys and their order
+`fe:data/intakeRecords.ts:2015 ".map(adaptActivity)"` — so the keys and their order
 are the ones chosen here and the thread still reads oldest-first), and the three automations that used
 to allocate the number say in their own deployment notes that the allocation went with the move
 (`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_1.json:23 "seq allocation and duplicate retry removed"`).
@@ -74,4 +74,4 @@ The screen that draws the thread said in its own header comment that the server 
 `f.stale-seq-comment-over-the-thread-read` in `prd-work/findings.md`. It changed nothing about the
 order the code produces. LB-52 corrected it to name the read's own order
 (`fe:clavia/intake/RequestPage.tsx:421 "ordered by (at, id)"`), and gave the contract page's merge of
-its two activity reads the same row-id tiebreak (`fe:data/contracts.ts:502 "(a.at ?? 0) - (b.at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)"`).
+its two activity reads the same row-id tiebreak (`fe:data/contracts.ts:520 "(a.at ?? 0) - (b.at ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)"`).
