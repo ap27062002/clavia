@@ -6576,3 +6576,47 @@ button.pbp-scope:hover { background: var(--tint); }
 .thread.cv-assistant{display:flex;flex-direction:column}
 .cv-assistant > .cv-copilot{flex:1;min-height:0}
 .cv-assistant .thread-scroll{flex:1;min-height:0;overflow-y:auto}
+
+/* The platform copilot paints with the platform's own palette: a purple brand and cool grays,
+   so its hovers, chips and buttons (the clarification card's options, for one) look like the
+   builder, not Clavia. Every colour token the block uses is built from these palette ramps, so
+   re-pointing the ramps re-themes all of it. The block declares them on every element under
+   `.ua-variables` inside `:where()`, which has no specificity, so one class selector on each
+   element wins. Brand becomes Clavia's ink on warm neutrals; gray becomes the warm grays. */
+.cv-copilot, .cv-copilot * {
+  --palette-brand-25: #FAF9F6;
+  --palette-brand-50: #F4F2EF;
+  --palette-brand-100: #F0EDE7;
+  --palette-brand-200: #E8E4DF;
+  --palette-brand-300: #D8D3CC;
+  --palette-brand-400: #9A968E;
+  --palette-brand-500: #3A3834;
+  --palette-brand-600: #1A1A18;
+  --palette-brand-700: #121210;
+  --palette-brand-800: #0D1F16;
+  --palette-brand-900: #0D1F16;
+  --palette-brand-950: #0A1610;
+  --palette-alpha-brand-05: rgba(26, 26, 24, 0.03);
+  --palette-alpha-brand-10: rgba(26, 26, 24, 0.05);
+  --palette-alpha-brand-20: rgba(26, 26, 24, 0.07);
+  --palette-alpha-brand-30: rgba(26, 26, 24, 0.10);
+  --palette-alpha-brand-40: rgba(26, 26, 24, 0.16);
+  --palette-alpha-brand-50: rgba(26, 26, 24, 0.24);
+  --palette-alpha-brand-60: rgba(26, 26, 24, 0.40);
+  --palette-alpha-brand-70: rgba(26, 26, 24, 0.56);
+  --palette-alpha-brand-80: rgba(26, 26, 24, 0.72);
+  --palette-alpha-brand-90: rgba(26, 26, 24, 0.86);
+  --palette-alpha-brand-100: #1A1A18;
+  --palette-gray-25: #FAF9F6;
+  --palette-gray-50: #F4F2EF;
+  --palette-gray-100: #F0EDE7;
+  --palette-gray-200: #E8E4DF;
+  --palette-gray-300: #D8D3CC;
+  --palette-gray-400: #9A968E;
+  --palette-gray-500: #6B6862;
+  --palette-gray-600: #524F4A;
+  --palette-gray-700: #3A3834;
+  --palette-gray-800: #26251F;
+  --palette-gray-900: #1A1A18;
+  --palette-gray-950: #121210;
+}
