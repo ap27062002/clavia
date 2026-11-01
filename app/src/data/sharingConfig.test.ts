@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { ALL_APP_USERS, SHARING, defaultAudience, sharingOn, workspaceOffered } from './sharingConfig'
 
 describe("the app's sharing settings", () => {
-  it('this deploy shares, starts a first publish restricted, and offers everyone at the workspace', () => {
+  it('this deploy shares, offers everyone at the workspace, and starts a first publish on it', () => {
     expect(sharingOn()).toBe(true)
-    expect(defaultAudience()).toBe('restricted')
+    expect(defaultAudience()).toBe('workspace')
     expect(workspaceOffered()).toBe(true)
     expect(SHARING.workspaceUserGroupId).toBe(ALL_APP_USERS)
   })

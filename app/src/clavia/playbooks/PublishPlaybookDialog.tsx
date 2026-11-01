@@ -9,7 +9,8 @@
 //     does not show that end.
 //     Copy waits for the first publish.
 //   * Visible to — opens "Who can view this?": Restricted, only the owner and the people they
-//     add (the default, unless it already has an audience), or everyone at the workspace.
+//     add, or everyone at the workspace (the app's default, sharingConfig.ts, unless it
+//     already has an audience).
 //   * One action: Publish, then Done right after it (with the Published banner on top),
 //     then, on a later open, Publish Changes, held back until the playbook or who can view
 //     it changed. Changing who can view it after a publish drops the Done again.
@@ -185,7 +186,7 @@ export default function PublishPlaybookDialog({
   // the name offered counts as free until it is edited (the enterprise chat's isUniqueNameDirty);
   // one edit is enough, even back to the offered name
   const [nameEdited, setNameEdited] = useState(false)
-  // a first publish starts on the app's default audience (restricted unless it says otherwise)
+  // a first publish starts on the app's default audience (sharingConfig.ts)
   const [audience, setAudience] = useState<Audience>(storedAudience ?? defaultAudience())
   const [people, setPeople] = useState<string[]>(storedPeople)
   // who could see it as last published, which Publish Changes compares the draft against

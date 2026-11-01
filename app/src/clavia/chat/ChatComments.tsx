@@ -4,6 +4,7 @@
 // without writing to the assistant; a Commenter can do only this. Its words are the enterprise
 // chat's (`interfaces-matrix:ChatComments`).
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { failureMessage } from '@/data'
 import { useChatComments, useChatCommentActions } from '@/data/chatComments'
@@ -123,8 +124,10 @@ export function ChatCommentsPanel({
       </ol>
     )
 
-  return (
-    <aside className="cc-panel" aria-label="Comments">
+  // on the page's right edge, never inside the chat column: beside a docked playbook the chat is
+  // the left column, and a panel inside it opened in the middle of the page (LB-220)
+  return createPortal(
+    <aside className="cv-app cc-panel" aria-label="Comments">
       <header className="cc-head">
         <span className="cc-title">Comments</span>
         <span className="cc-dot" aria-hidden="true">
@@ -166,6 +169,7 @@ export function ChatCommentsPanel({
           Comment
         </button>
       </form>
-    </aside>
+    </aside>,
+    document.body,
   )
 }
