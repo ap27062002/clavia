@@ -154,7 +154,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
-| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 2 |
+| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 4 |
 
 ## screens
 

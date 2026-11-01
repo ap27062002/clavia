@@ -33,7 +33,7 @@ The date the person asked for (`neededBy`) is never undercut and never lost:
 
 | Automation | Id | Version | Change |
 |---|---|---|---|
-| Legal Intake \| Update Draft | `6adcfd7f230de622dde3affc` | v13, deployed | A `neededBy` that lands on a non-working day or a holiday (from the intake settings) settles back to the working day before it. Decided by Vinay Khatri on 2026-11-01: needed-by is a deadline, so the earlier working day. |
+| Legal Intake \| Update Draft | `6adcfd7f230de622dde3affc` | v14, deployed | A `neededBy` that lands on a non-working day or a holiday (from the intake settings) settles back to the working day before it. Decided by Vinay Khatri on 2026-11-01: needed-by is a deadline, so the earlier working day. |
 | Legal Intake \| Update Field | `6adca4097922217b4163b717` | v8, deployed | Setting `due` by hand also writes `dueSource = manual`, the column's own word for a person by hand. |
 
 ## Evidence (orbit.uat, 1 Nov 2026)
@@ -49,3 +49,10 @@ The date the person asked for (`neededBy`) is never undercut and never lost:
 | Asked date on a weekday (Update Draft v13) | test `6ae73ea7659a54485d0cf818` (`2026-11-20`) | neededBy Fri 20 Nov, unchanged ✅ |
 
 The Sunday case came from RQ-1475: the person said "5 weeks from now" and the assistant sent `2026-12-06` (trace on case `e_6ae71831c66626739d7c5109`, turn 4).
+
+## Review follow-ups (Update Draft v14, deployed)
+
+- A move back never lands before the moment of the call: "today, a Sunday" keeps Sunday (test `6ae750a2659a54485d100176`).
+- A number at midnight UTC is read as that calendar day (test `6ae7509a6c50a7193cdf8178`: Mon 7 Dec stays Mon 7 Dec).
+- A future Sunday still moves to the Friday before (test `6ae750a6659a54485d1001a5`).
+- Open for the PM: q.legal-intake-settings-re-route-and-a-hand-set-due, q.legal-intake-settings-notice-deadline-on-a-day-off.

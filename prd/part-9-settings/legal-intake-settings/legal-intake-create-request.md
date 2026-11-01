@@ -399,7 +399,7 @@ sources:
   - pm:answers.md:35 "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
   - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "due = Math.max(neededBy, floorMs)"
   - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "due = Math.max(neededBy, existingDue)"
-  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_13.json:1034 "set.neededBy = onWorkingDay(e)"
+  - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_14.json:1035 "set.neededBy = onWorkingDay(e)"
 ```
 
 **One rule now, where the old layer had two.** The resolving half was decided on the submit page and
@@ -1057,6 +1057,30 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-intake-settings-re-route-and-a-hand-set-due
+blocks: [legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored, legal-request.f.due-source]
+ask: A lawyer can set a request's due date by hand, and the source then reads manual. Running the routing rules again on purpose (again = true) recomputes the due date from the rule and the date the person asked for, so it can replace the lawyer's date and relabel its source as requester or rule. This was already so for a rule with working days before LB-94. Which should win when a request is routed again?
+options: [a due date set by hand stays, with its source, and routing again changes only the owner and the handling; routing again recomputes the due date as today, and a person sets it by hand again afterwards if they want; routing again keeps the later of the hand-set date and the recomputed one, and the source names whichever won]
+recommended: a due date set by hand stays, with its source, and routing again changes only the owner and the handling
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.legal-intake-settings-notice-deadline-on-a-day-off
+blocks: [legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored, legal-request.f.needed-by]
+ask: When the date a person asks for lands on a weekend or a holiday, it now moves back to the working day before it (dec.2026-11-01.a-needed-by-on-a-day-off-moves-back, decided by the developer). The same column holds a termination's notice deadline, so a notice deadline on a Sunday is now kept as the Friday before. Is that right for every kind of request, or should a legal deadline be kept as stated?
+options: [every needed-by date, notice deadlines included, moves back to the working day before; a notice deadline is kept exactly as stated and only other needed-by dates move back; no date moves: every needed-by date is kept as stated, weekend or not]
+recommended: every needed-by date, notice deadlines included, moves back to the working day before
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+```
 
 ```question
 id: q.legal-intake-settings-self-serve-nda-sends-itself

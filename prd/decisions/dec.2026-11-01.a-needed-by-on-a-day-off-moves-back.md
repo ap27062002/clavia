@@ -34,4 +34,9 @@ holiday, the last working day before it is the latest moment the team can still 
 back keeps the promise and moving forward would break it. The floor is untouched: when the moved-back
 date is sooner than the matched rule's working days, the due date is still the floor. Legal Intake |
 Update Draft does the move, with the working days, holidays and timezone of the intake settings.
-This is a two-way door; the PM team may switch it to the later working day.
+Two limits keep the move safe. A move that would land before the moment of the call keeps the date as
+asked, so a needed-by is never stored in the past ("Saturday" asked on a Friday evening stays Saturday).
+And a date sent as a number at midnight UTC is read as that calendar day, so a timezone west of UTC
+cannot turn a Monday into the Sunday before it. This is a two-way door; the PM team may switch it to
+the later working day. Whether notice deadlines follow it is asked in
+q.legal-intake-settings-notice-deadline-on-a-day-off.
