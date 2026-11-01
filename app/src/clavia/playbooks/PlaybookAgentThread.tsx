@@ -23,6 +23,7 @@
 // makes ours, and the chat moves onto it (/chat/pb-ses-<key>?case=…), which docks it beside
 // the conversation: the enterprise chat's canvas opening by itself on that reply. A create
 // chat reopened later goes straight to the playbook it made, never importing a second.
+import { FILES_ONLY_TEXT, platformOrder, sentFilesOf, shownText, type ComposerExtra, type SentFile } from '@/data/composerAttachments'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -60,6 +61,8 @@ const thoughtStep = (m: CopilotMessage): TraceStep => ({
 /** What the thread knows beyond the messages: the person's thumbs, set here before a reload. */
 export interface TurnOptions {
   reactions?: Record<string, 'like' | 'dislike' | undefined>
+  /** The files sent from this page, by the text they went with, and when they left. */
+  sentFiles?: ReadonlyMap<string, readonly { files: SentFile[]; at: number }[]>
 }
 
 const reactionOf = (m: CopilotMessage, over: TurnOptions['reactions']) => {
@@ -105,6 +108,7 @@ export function toMessages(
   // on the turn's last reply, and the turn's other replies cost nothing more
   let turnCost = 0
   let turnLast: BotMessage | undefined
+  const taken = new Set<{ files: SentFile[]; at: number }>()
   const closeTurn = () => {
     if (card && turnBuilt && turnReply) turnReply.artifact = card
     if (turnLast) turnLast.cost = turnCost
@@ -119,9 +123,18 @@ export function toMessages(
     if (isUser(m)) {
       closeTurn()
       turnCost = Number((m.additional as { llmUsageDetails?: { cost?: unknown } } | undefined)?.llmUsageDetails?.cost) || 0
-      const text = m.text ?? ''
+      const text = shownText(m.text ?? '')
       const pairs = isClarificationResponse(m) || m.isOptimistic ? parseClarificationText(text) : undefined
-      out.push({ role: 'user', text, ...(m.isOptimistic ? {} : { id: m.messageId }), ...(pairs ? { pairs } : {}) })
+      // the hook's stand-in for a message being sent carries no files, nor does the stored
+      // one until the reply is done: the files sent with that text show from the moment it leaves
+      const own = sentFilesOf(m as { attachments?: unknown; message?: unknown })
+      // each send with this text is taken once, oldest first, by a message sent no earlier than it
+      const sentWith = own.length
+        ? undefined
+        : opts.sentFiles?.get(m.text ?? '')?.find((s) => !taken.has(s) && (m.isOptimistic || (m.createdTime ?? 0) >= s.at - 5_000))
+      if (sentWith) taken.add(sentWith)
+      const files = own.length ? own : (sentWith?.files ?? [])
+      out.push({ role: 'user', text, ...(m.isOptimistic ? {} : { id: m.messageId }), ...(pairs ? { pairs } : {}), ...(files.length ? { files } : {}) })
       steps = []
       lastFollowups = undefined
     } else if (m.isThought) {
@@ -286,6 +299,15 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const markSent = () => {
     sentFrom.current = sigOf(agentPlaybookOf(mergedRef.current))
   }
+  // the files each send carried, shown on its message while the platform's copy has none
+  const sentFiles = useRef(new Map<string, { files: SentFile[]; at: number }[]>())
+  /** The text a send goes with: files alone go with an invisible stand-in the SDK will take. */
+  const outgoing = (t: string, params: { attachments?: unknown }) => {
+    const files = platformOrder(sentFilesOf({ attachments: params.attachments }))
+    const text = t.trim() || !files.length ? t : FILES_ONLY_TEXT
+    if (files.length) sentFiles.current.set(text, [...(sentFiles.current.get(text) ?? []), { files, at: Date.now() }])
+    return text
+  }
   // a create chat names no playbook: there is none yet; its intent tags the conversation
   // so the history rail can bring it back
   const extra = useMemo(
@@ -298,6 +320,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
 
   // Build with AI's brief: sent once, as soon as the copilot can take it
   const brief = (state as { brief?: string } | null)?.brief
+  // what the Create Playbook box sent with it: its files and tools
+  const briefExtra = (state as { extra?: ComposerExtra } | null)?.extra
 
   // opened with no conversation (from the list, a link, the history rail): this playbook's
   // latest one, found by the playbook every message names in its runtime context
@@ -337,10 +361,10 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     if (!brief || sent.current || !isConfigured) return
     sent.current = true
     markSent()
-    send(brief, { ...extra, runtimeContext: { ...extra.runtimeContext, intent: 'create_playbook' } }).catch((e: unknown) =>
+    send(outgoing(brief, briefExtra ?? {}), { ...extra, ...briefExtra, runtimeContext: { ...extra.runtimeContext, intent: 'create_playbook' } }).catch((e: unknown) =>
       toast(failureMessage(e, 'The brief could not be sent to Clavia.')),
     )
-  }, [brief, isConfigured, send, extra])
+  }, [brief, briefExtra, isConfigured, send, extra])
 
   // the conversation's id in the address, once there is one; the brief leaves with it
   const wrote = useRef(startCase)
@@ -458,9 +482,9 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     : { kind: 'playbook', name, sub: `Playbook · Version ${playbook?.version ?? 1}`, href: `/playbooks/${playbookKey}` }
   // the person's thumbs, ahead of the next read; a failed call takes them back
   const [reactions, setReactions] = useState<Record<string, 'like' | 'dislike' | undefined>>({})
-  const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card, { reactions })
+  const messages = toMessages(merged, working || (!!brief && !chatId), currentThought, card, { reactions, sentFiles: sentFiles.current })
   // a create chat is named from what was asked, as the conversation is
-  const firstAsk = merged.find((m) => isUser(m))?.text ?? brief ?? ''
+  const firstAsk = shownText(merged.find((m) => isUser(m))?.text ?? brief ?? '')
   const title = isNew ? draftName(firstAsk) || 'New playbook' : name
   const thread: Thread = { id: pbThreadId(playbookKey), title, meta: 'now', messages }
   // what is typed on the sheet is saved first, and the agent is handed the playbook as it
@@ -482,7 +506,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const say = (t: string, params: Record<string, unknown> = {}) => {
     markSent()
     return withPlaybook()
-      .then((x) => send(t, { ...x, ...params }))
+      .then((x) => send(outgoing(t, params), { ...x, ...params }))
       .then(() => {
         // the conversation's own status, once the send has reached it
         setTimeout(() => void history.reload().catch(() => {}), 1500)
@@ -493,7 +517,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         return false
       })
   }
-  const ask = (t: string) => say(t)
+  const ask = (t: string, more: ComposerExtra = {}) => say(t, { ...more })
 
   // the agent's questions take the composer's place until answered or closed — never while
   // it is still answering, and not again once closed
@@ -549,6 +573,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       onAsk={ask}
       onSend={ask}
       agent={{
+        agentId: CLAVIA_AGENT_ID,
         generating: working,
         onStop: () =>
           void stop()
