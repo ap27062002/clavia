@@ -68,6 +68,14 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 - [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
 - [Rename a document or one of its versions](legal-document-update.md) (`legal-document.update`)
 
+## legal-email
+
+Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-email/00-about.md)
+
+- [Draft and hand a document email to Outlook](legal-email-create.md) (`legal-email.create`)
+- [Log a counterparty's reply on the request's thread](legal-email-log-reply.md) (`legal-email.log-reply`)
+- [Mark an email sent once Outlook's own Sent Items shows it went](legal-email-mark-sent.md) (`legal-email.mark-sent`)
+
 ## legal-request
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)

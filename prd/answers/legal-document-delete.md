@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Started from:** "Delete" on Request page (the same ⋯ menu, drawn as a danger item).
 - **Where the code starts it:** `screen.request-page.delete-document`.
 - **Its own rules:** 5 (1 decided, 4 today).
-- **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-comment.l.document → cascade; legal-request.l.main-document → keep; legal-comment.l.document → cascade; legal-request.l.main-document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 8 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → keep; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -64,6 +64,10 @@ today; it does not re-decide that rule.
 
 - **legal-comment.l.document** (legal-comment → legal-document): **cascade**. Every comment thread on the document is destroyed too — the decided rule, which no code performs: `Legal Document | Change` writes only `legal_document` and `legal_activity`, and touches no `legal_comment` row at all.
   - Rule [legal-comment.r.a-delete-takes-the-comments-with-it](../part-4-requests/legal-comment/00-about.md) (decided): **When** a document or a request is deleted, **the system shall** destroy every comment thread on it in the same run and for good, so nothing of a thread is left hidden or orphaned behind a record that has gone.
+- **legal-email.l.attachment-document** (legal-email → legal-document): **keep**. An email's attachment list keeps naming the deleted document and the version it actually sent, for the same reason.
+  - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) (decided): **The system shall** keep an email's row and its activity line unchanged when the document it was sent from, or any document it attached, is later deleted, because the email is the record of what already left the mailbox, not a live view of the document today.
+- **legal-email.l.document** (legal-email → legal-document): **keep**. An email already sent or drafted from this document keeps naming it by id; the email is the record of what already left the mailbox, not a live view of the document, so deleting the document does not unsend or change it.
+  - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (its words are above).
 - **legal-request.l.main-document** (legal-request → legal-document): **keep**. The request keeps pointing at the deleted document's id on `mainDocumentId`; `Legal Document | Change` never touches `legal_request`.
   - Rule [legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo](../part-4-requests/legal-document/delete.md) · Today's delete sets the removed flag; the delete's own toast offers Undo rather than asking first (its words are above).
 
@@ -73,6 +77,10 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 - **legal-comment.l.document** (legal-comment stores it at `documentId`): **cascade**. Home: [legal-comment.l.document](../part-4-requests/legal-comment/00-about.md).
   - Rule [legal-comment.r.a-delete-takes-the-comments-with-it](../part-4-requests/legal-comment/00-about.md) · Deleting a document or a request destroys its comments for good (its words are above).
+- **legal-email.l.attachment-document** (legal-email stores it at `attachments[].docId`): **keep**. Home: [legal-email.l.attachment-document](../part-4-requests/legal-email/00-about.md).
+  - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (its words are above).
+- **legal-email.l.document** (legal-email stores it at `documentId`): **keep**. Home: [legal-email.l.document](../part-4-requests/legal-email/00-about.md).
+  - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (its words are above).
 - **legal-request.l.main-document** (legal-request stores it at `mainDocumentId`): **keep**. Home: [legal-request.l.main-document](../part-4-requests/legal-request/00-about.md).
   - Rule [legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers-undo](../part-4-requests/legal-document/delete.md) · Today's delete sets the removed flag; the delete's own toast offers Undo rather than asking first (its words are above).
 
@@ -108,6 +116,7 @@ History types it writes, and the triggers that listen to them:
 ## 9. Rules on other pages that decide part of this
 
 - [legal-comment.r.a-delete-takes-the-comments-with-it](../part-4-requests/legal-comment/00-about.md) · Deleting a document or a request destroys its comments for good (decided).
+- [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) · Deleting the document an email was sent from does not touch the email (decided).
 
 ## 10. Open questions on the way
 
