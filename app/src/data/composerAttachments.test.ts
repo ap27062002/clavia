@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   isImageSent,
+  fileGlyph,
+  fileTypeName,
+  imagesFirst,
+  FILES_ONLY_TEXT,
+  shownText,
   sentFilesOf,
   MAX_FILES,
   checkFiles,
@@ -107,5 +112,28 @@ describe('sentFilesOf', () => {
     expect(isImageSent({ name: 'x', mimeType: 'image/png' })).toBe(true)
     expect(isImageSent({ name: 'shot.JPG' })).toBe(true)
     expect(isImageSent({ name: 'nda.pdf' })).toBe(false)
+  })
+})
+
+describe('how a file looks', () => {
+  it('picks the glyph by type', () => {
+    expect(fileGlyph('a.PDF')).toMatch(/\/pdf-artifact-02\.svg$/)
+    expect(fileGlyph('a.doc')).toMatch(/\/docx-artifact-02\.svg$/)
+    expect(fileGlyph('a.txt')).toMatch(/\/text-artifact-02\.svg$/)
+    expect(fileGlyph('photo', 'image/png')).toMatch(/\/image-artifact-02\.svg$/)
+    expect(fileGlyph('run.py')).toMatch(/\/generic-artifact-02\.svg$/)
+  })
+  it('names Office files by product, others by type', () => {
+    expect(fileTypeName('MSA.docx')).toBe('Microsoft Word')
+    expect(fileTypeName('a.xls')).toBe('Microsoft Excel')
+    expect(fileTypeName('deck.pptx')).toBe('Microsoft PowerPoint')
+    expect(fileTypeName('terms.csv')).toBe('CSV')
+    expect(fileTypeName('Vendor.zip')).toBe('ZIP')
+  })
+  it('puts images first, keeping order', () => {
+    expect(imagesFirst(['a.pdf', 'b.png', 'c.csv', 'd.jpg'], (n) => /png|jpg/.test(n))).toEqual(['b.png', 'd.jpg', 'a.pdf', 'c.csv'])
+  })
+  it('hides the files-only stand-in', () => {
+    expect(shownText(FILES_ONLY_TEXT)).toBe('')
   })
 })

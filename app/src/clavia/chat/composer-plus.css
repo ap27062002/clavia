@@ -33,28 +33,31 @@
 .cpa-warn-x svg { width: 14px; height: 14px; }
 .ask.has-warn { margin-top: 40px; }
 
-/* Attachments: an image is a bare 48px tile, a file a compact card; × on the corner. */
-.cpa-list { display: flex; gap: 8px; overflow-x: auto; padding: 14px 16px 0; scrollbar-width: thin; }
-.ask-mini .cpa-list { flex: 0 0 100%; order: -1; margin: 0; padding: 8px 4px 4px; }
+/* Attachments, as the enterprise chat's composer: an image is a bare 48px tile (its picture
+   fills it, radius 6), a file a 264x48 card (padding 8, gap 8, a 28px glyph, name and type in
+   12/16); 12px between them, images first; x on the corner. */
+.cpa-list { display: flex; gap: 12px; overflow-x: auto; padding: 14px 16px 6px; scrollbar-width: thin; }
+.ask-mini .cpa-list { flex: 0 0 100%; order: -1; margin: 0; padding: 8px 4px 6px; }
 .cpa-item {
   position: relative; flex: none; display: flex; align-items: center; gap: 8px;
-  max-width: 260px; height: 48px; padding: 4px 12px 4px 4px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  width: 264px; height: 48px; padding: 8px; box-sizing: border-box;
+  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff;
 }
 .cpa-item.is-img { width: 48px; padding: 0; overflow: visible; }
-.cpa-thumb { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; }
-.cpa-ic { width: 38px; height: 38px; border-radius: 8px; flex: none; display: grid; place-items: center; background: var(--tint); color: var(--text-soft); }
-.cpa-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-right: 10px; }
-.cpa-name { font-size: 12.8px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cpa-sub { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; }
+.cpa-thumb { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
+.cpa-ic { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
+.cpa-ic img { width: 28px; height: 28px; display: block; }
+.cpa-txt { min-width: 0; display: flex; flex-direction: column; padding-right: 8px; }
+.cpa-name { font-size: 12px; line-height: 16px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpa-sub { font-size: 12px; line-height: 16px; color: #6A6662; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cpa-btn { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
 .cpa-btn svg { width: 12px; height: 12px; }
 /* Remove: a 20px grey disc with a white ring on the corner (DeleteMediaItemButton). */
 .cpa-x {
-  position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%;
-  background: #F2F0EE; color: #6A6662; border: 1px solid #fff;
+  position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
+  background: #EDEBE8; color: #6A6662; border: 1px solid #fff;
 }
-.cpa-x:hover { background: #EDEBE8; color: #6A6662; }
+.cpa-x:hover { background: #DBD6D1; color: #201F1E; }
 .cpa-x svg { width: 12px; height: 12px; stroke-width: 3; }
 /* A failed upload: red border, a red "!" on the corner that gives way to remove on hover
    (ErrorMediaItemButton), "File upload failed" under the name, a grey picture for an image. */
@@ -65,7 +68,7 @@
 .cpa-item.is-err:hover .cpa-x { display: grid; }
 .cpa-item.is-err:hover .cpa-bang { display: none; }
 .cpa-bang {
-  position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%;
+  position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
   display: grid; place-items: center; background: #D92D20; color: #fff; border: 1px solid #fff;
   font-size: 12px; font-weight: 700; line-height: 1;
 }
@@ -89,8 +92,3 @@
 .sp-frame { width: 100%; height: 100%; border: 0; display: block; }
 .sp-loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--surface); color: var(--text-soft); font-size: 13px; }
 .sp-loader .cpa-spin { width: 24px; height: 24px; }
-
-/* Dictate, beside send; red while it listens. */
-.cpa-mic { display: grid; place-items: center; margin-left: auto; }
-.ask .askbar .cpa-mic + .send { margin-left: 4px; }
-.cpa-mic.on { color: #C2412D; background: #FBEDEA; }

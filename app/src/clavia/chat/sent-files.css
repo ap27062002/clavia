@@ -1,14 +1,17 @@
-/* A sent message's files, above its bubble and aligned with it, as the enterprise chat's
-   Media block draws them on the person's side: images as tiles, other files as cards. */
-.msg-user .msg-files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
-.msg-file {
-  display: flex; align-items: center; gap: 8px; max-width: 260px; height: 52px; padding: 6px 14px 6px 6px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; text-decoration: none;
+/* A sent message's files, above its bubble, as the enterprise chat's sent Media block draws
+   them on the person's side: 264x48 cards (padding 8, gap 8, radius 12, a hairline border),
+   two to a row with 8px between, right-aligned with the bubble; a 28px picture or glyph, the
+   name and the type in 12/16. */
+.msg-user .msg-files { display: grid; grid-template-columns: 264px; justify-content: end; gap: 8px; margin-bottom: 8px; }
+.msg-user .msg-files.is-two { grid-template-columns: repeat(2, 264px); }
+@media (max-width: 640px) { .msg-user .msg-files.is-two { grid-template-columns: minmax(0, 264px); } }
+.msg-user .msg-file {
+  display: flex; align-items: center; gap: 8px; min-width: 0; max-width: none; height: 48px; padding: 8px; box-sizing: border-box;
+  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff; color: inherit; text-decoration: none;
 }
-.msg-file:hover { border-color: var(--line-strong); }
-.msg-file.is-img { width: 120px; height: 120px; padding: 0; overflow: hidden; }
-.msg-file.is-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.msg-file-ic { width: 40px; height: 40px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--tint); color: var(--text-soft); }
-.msg-file-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.msg-file-name { font-size: 13px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msg-file-sub { font-size: 11.5px; color: var(--text-faint); }
+.msg-user .msg-file:hover { border-color: #EDEBE8; }
+.msg-file .msg-file-glyph, .msg-file .msg-file-thumb { width: 28px; height: 28px; flex: none; display: block; }
+.msg-file .msg-file-thumb { border-radius: 4px; object-fit: cover; }
+.msg-file-txt { min-width: 0; display: flex; flex-direction: column; }
+.msg-file-name { font-size: 12px; line-height: 16px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-file-sub { font-size: 12px; line-height: 16px; color: #6A6662; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -66,4 +66,13 @@ describe('the agent playbook thread', () => {
     const out = toMessages([msg({ messageType: 'Fan', text: 'brief' }), canvas(3), msg({ messageType: 'Bot', text: 'Built it.' })], false, undefined, undefined)
     expect(out.some((m) => m.role === 'bot' && m.artifact)).toBe(false)
   })
+
+  it("shows the files a send carried on its message until the platform's copy has them", () => {
+    const files = [{ name: 'a.pdf', url: '/f/a', fileType: 'pdf' }]
+    const sentFiles = new Map([['\u200B', { files, at: 10 }]])
+    const out = toMessages([msg({ messageType: 'Fan', text: '\u200B', isOptimistic: true, messageId: 'local-1' })], true, undefined, undefined, { sentFiles })
+    expect(out[0]).toMatchObject({ role: 'user', text: '', files })
+    const stored = toMessages([msg({ messageType: 'Fan', text: 'hi', createdTime: 20, attachments: [{ name: 'b.png', url: '/f/b' }] })], false, undefined, undefined, { sentFiles: new Map([['hi', { files, at: 10 }]]) })
+    expect(stored[0]).toMatchObject({ files: [{ name: 'b.png', url: '/f/b' }] })
+  })
 })

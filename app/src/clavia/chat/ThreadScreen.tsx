@@ -2,7 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
-import { isImageSent, type ComposerExtra } from '@/data/composerAttachments'
+import { fileGlyph, fileTypeName, imagesFirst, isImageSent, type ComposerExtra } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -189,27 +189,28 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
   )
 }
 
-/** The files a message carried, above its bubble: images as tiles, others as file cards. */
+/**
+ * The files a message carried, above its bubble, as the enterprise chat's sent Media block:
+ * 264px cards two to a row, each a picture or the type's glyph, the name and the type —
+ * images first. They show from the moment the message leaves.
+ */
 function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
+  const shown = imagesFirst(files, isImageSent)
   return (
-    <div className="msg-files">
-      {files.map((f, i) =>
-        isImageSent(f) && f.url ? (
-          <a key={i} className="msg-file is-img" href={f.url} target="_blank" rel="noreferrer" title={f.name}>
-            <img src={f.url} alt={f.name} />
-          </a>
-        ) : (
-          <a key={i} className="msg-file" href={f.url} target="_blank" rel="noreferrer" title={f.name}>
-            <span className="msg-file-ic" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z" /><path d="M14 3.5V8h4.5" /></svg>
-            </span>
-            <span className="msg-file-txt">
-              <span className="msg-file-name">{f.name}</span>
-              <span className="msg-file-sub">{(f.fileType || f.name.split('.').pop() || '').toUpperCase()}</span>
-            </span>
-          </a>
-        ),
-      )}
+    <div className={`msg-files${shown.length > 1 ? ' is-two' : ''}`}>
+      {shown.map((f, i) => (
+        <a key={i} className="msg-file" href={f.url} target="_blank" rel="noreferrer" title={f.name}>
+          {isImageSent(f) && f.url ? (
+            <img className="msg-file-thumb" src={f.url} alt="" />
+          ) : (
+            <img className="msg-file-glyph" src={fileGlyph(f.name, f.mimeType)} alt="" />
+          )}
+          <span className="msg-file-txt">
+            <span className="msg-file-name">{f.name}</span>
+            <span className="msg-file-sub">{fileTypeName(f.fileType ? `x.${f.fileType}` : f.name, f.mimeType)}</span>
+          </span>
+        </a>
+      ))}
     </div>
   )
 }

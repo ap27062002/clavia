@@ -7,7 +7,7 @@
 // beside it until the agent has built the playbook (request-2026-10-31-playbook-create-
 // chargepoint-flow; the prototype's buildPlaybook made an empty draft first).
 import { useNavigate } from 'react-router-dom'
-import type { ComposerExtra } from '@/data/composerAttachments'
+import { FILES_ONLY_TEXT, type ComposerExtra } from '@/data/composerAttachments'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
@@ -22,7 +22,9 @@ const CHEV = (
 
 export default function PlaybookCreateScreen() {
   const navigate = useNavigate()
-  const start = (brief: string, extra?: ComposerExtra) => navigate(`/chat/${pbThreadId(NEW_PLAYBOOK)}`, { state: { brief, extra } })
+  // files sent alone still start the chat: they go with the invisible stand-in as the brief
+  const start = (brief: string, extra?: ComposerExtra) =>
+    navigate(`/chat/${pbThreadId(NEW_PLAYBOOK)}`, { state: { brief: brief.trim() || (extra?.attachments?.length ? FILES_ONLY_TEXT : brief), extra } })
 
   return (
     <div className="home pb-create">

@@ -162,6 +162,45 @@ export function skippedNote(names: readonly string[]): string | undefined {
   return `Not added (unsupported type): ${names.length > 10 ? `${shown}, …` : shown}`
 }
 
+// ─── how a file looks ─────────────────────────────────────────────────────
+
+const GLYPH_BASE = 'https://assets.unifyapps.com/images/platform/enterprise-search'
+const GLYPH_BY_EXT: Record<string, string> = {
+  pdf: 'pdf', doc: 'docx', docx: 'docx', odt: 'docx', rtf: 'docx', ppt: 'pptx', pptx: 'pptx', xls: 'xlsx', xlsx: 'xlsx',
+  csv: 'csv', md: 'md', txt: 'text', json: 'json', html: 'html', htm: 'html', zip: 'zip',
+}
+const IMAGE_EXT = /^(png|jpe?g|gif|webp|svg|heic|heif|tiff?)$/i
+const extName = (name: string) => (name.includes('.') ? name.split('.').pop()!.toLowerCase() : '')
+
+/** The enterprise chat's file glyph for a file (its `*-artifact-02.svg` set), by type. */
+export function fileGlyph(name: string, mimeType = ''): string {
+  const ext = extName(name)
+  const key = mimeType.startsWith('image/') || IMAGE_EXT.test(ext) ? 'image' : (GLYPH_BY_EXT[ext] ?? 'generic')
+  return `${GLYPH_BASE}/${key}-artifact-02.svg`
+}
+
+/** The line under a file's name (getFileTypeName): Office files by product, others by type. */
+export function fileTypeName(name: string, mimeType = ''): string {
+  const ext = extName(name)
+  if (/^docx?$/.test(ext) || mimeType.includes('wordprocessingml') || mimeType === 'application/msword') return 'Microsoft Word'
+  if (/^xlsx?$/.test(ext) || mimeType.includes('spreadsheetml') || mimeType === 'application/vnd.ms-excel') return 'Microsoft Excel'
+  if (/^pptx?$/.test(ext) || mimeType.includes('presentationml') || mimeType === 'application/vnd.ms-powerpoint') return 'Microsoft PowerPoint'
+  return ext.toUpperCase()
+}
+
+/** Images first, then the other files, each in the order attached (as the box shows them). */
+export function imagesFirst<F>(files: readonly F[], isImage: (f: F) => boolean): F[] {
+  return [...files.filter(isImage), ...files.filter((f) => !isImage(f))]
+}
+
+/**
+ * The SDK's send drops a message with no text, though the enterprise chat sends files alone.
+ * A message of files only goes with this one invisible character as its text, which no
+ * screen shows (prd-work/findings.md).
+ */
+export const FILES_ONLY_TEXT = '\u200B'
+export const shownText = (text: string) => text.replace(/\u200B/g, '')
+
 // ─── tools ────────────────────────────────────────────────────────────────
 
 export type ComposerTool = 'deepResearch'

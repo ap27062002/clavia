@@ -16,7 +16,18 @@ import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
 import { useComposerAttachments } from '@/clavia/chat/useComposerAttachments'
 import { useSharePoint } from '@/clavia/chat/useSharePoint'
-import { useDictation } from '@/clavia/chat/useDictation'
+import { playDictationSound, useDictation } from '@/clavia/chat/useDictation'
+import { DictationRecordingControls, MicrophoneProblemPopover } from '@/clavia/chat/DictationControls'
+import {
+  applyDictationResult,
+  clearDictationTake,
+  restartDictationTake,
+  splitAtDraft,
+  startDictationTake,
+  typedDuringTake,
+  type DictationTake,
+  type DraftRange,
+} from '@/data/dictationTake'
 import { SharePointPicker } from '@/clavia/chat/SharePointPicker'
 import { SHAREPOINT_TEXT } from '@/data/sharePoint'
 import {
@@ -24,6 +35,9 @@ import {
   ATTACHMENT_WARNING,
   TOOL_LABEL,
   defaultToolsOf,
+  fileGlyph,
+  fileTypeName,
+  imagesFirst,
   toolsOffered,
   type ComposerExtra,
   type ComposerTool,
@@ -208,7 +222,95 @@ export default function Composer({
   const [warned, setWarned] = useState(false)
   const sp = useSharePoint(cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
-  const dictation = useDictation((phrase) => setText((t) => (t.trim() ? `${t.replace(/\s+$/, '')} ${phrase}` : phrase)))
+  // dictation, as the enterprise chat's: what is heard lands at the caret as a grey, italic
+  // draft until the recording ends; typing keeps it recording; ✕ or Esc drops the words since
+  // the last keystroke, ✓ or Enter keeps them and sends nothing (data/dictationTake.ts)
+  const textNow = useRef(text)
+  textNow.current = text
+  const take = useRef<DictationTake | null>(null)
+  const draftNow = useRef<DraftRange | null>(null)
+  const [draft, setDraftState] = useState<DraftRange | null>(null)
+  const setDraft = (d: DraftRange | null) => {
+    draftNow.current = d
+    setDraftState(d)
+  }
+  const failed = useRef(false)
+  const mirror = useRef<HTMLDivElement>(null)
+  const putCaret = (at: number) =>
+    requestAnimationFrame(() => {
+      const b = box.current
+      if (b && document.activeElement === b) b.setSelectionRange(at, at)
+    })
+  const dictation = useDictation({
+    onResult: (transcript) => {
+      if (!take.current) return
+      const r = applyDictationResult(textNow.current, take.current, transcript, draftNow.current)
+      take.current = r.take
+      textNow.current = r.text
+      setText(r.text)
+      setDraft(r.draft)
+      putCaret(r.take.to)
+    },
+    onRestart: () => {
+      if (take.current) take.current = restartDictationTake(take.current)
+    },
+    onFailure: () => {
+      failed.current = true
+      playDictationSound('dictation-disconnected')
+    },
+  })
+  const startDictation = () => {
+    const b = box.current
+    const at = b ? [b.selectionStart, b.selectionEnd] : [text.length, text.length]
+    take.current = startDictationTake(text, at[0]!, at[1]!)
+    setDraft({ from: take.current.from, to: take.current.from })
+    failed.current = false
+    dictation.start()
+    b?.focus()
+  }
+  const acceptDictation = () => {
+    dictation.stop()
+    take.current = null
+    setDraft(null)
+  }
+  const cancelDictation = () => {
+    if (take.current) {
+      const r = clearDictationTake(textNow.current, take.current, draftNow.current)
+      setText(r.text)
+      putCaret(r.take.from)
+    }
+    acceptDictation()
+  }
+  // a recording that ends on its own (a failure, a blocked mic) leaves what it heard as typed
+  useEffect(() => {
+    if (!dictation.listening) {
+      take.current = null
+      setDraft(null)
+    }
+  }, [dictation.listening])
+  // leaving the tab keeps what was said, as Done does
+  useEffect(() => {
+    if (!dictation.listening) return
+    const hidden = () => document.visibilityState === 'hidden' && acceptDictation()
+    document.addEventListener('visibilitychange', hidden)
+    return () => document.removeEventListener('visibilitychange', hidden)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dictation.listening])
+  const drafted = dictation.listening ? splitAtDraft(text, draft) : null
+  // the copy that draws the draft sits exactly over the text box, scrolled with it
+  useLayoutEffect(() => {
+    const b = box.current
+    const m = mirror.current
+    if (!drafted || !b || !m) return
+    const cs = getComputedStyle(b)
+    for (const k of ['font', 'letterSpacing', 'lineHeight', 'textIndent', 'padding', 'borderWidth', 'borderStyle', 'boxSizing', 'textTransform', 'wordSpacing', 'tabSize'] as const)
+      (m.style as unknown as Record<string, string>)[k] = cs[k] as string
+    m.style.top = `${b.offsetTop}px`
+    m.style.left = `${b.offsetLeft}px`
+    m.style.width = `${b.offsetWidth}px`
+    m.style.height = `${b.offsetHeight}px`
+    m.scrollTop = b.scrollTop
+  })
   const fileIn = useRef<HTMLInputElement>(null)
   const folderIn = useRef<HTMLInputElement>(null)
 
@@ -245,6 +347,7 @@ export default function Composer({
       setPlusOpen(false)
       setMdlOpen(false)
       setCasc(null)
+      dictation.dismissProblem()
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && close()
     document.addEventListener('click', close)
@@ -253,6 +356,7 @@ export default function Composer({
       document.removeEventListener('click', close)
       document.removeEventListener('keydown', esc)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // the + menu hangs below, and flips up (pinned to fit) when the window runs out
@@ -500,14 +604,14 @@ export default function Composer({
       )}
       {cp && files.files.length > 0 && (
         <div className="cpa-list" aria-label="Attachments">
-          {files.files.map((f) => {
+          {imagesFirst(files.files, (f) => f.type.startsWith('image/')).map((f) => {
             const folder = files.notes[f.name]
             const image = f.type.startsWith('image/')
             const loading = f.status === 'uploading'
             // while it goes up the enterprise chat shows only a spinner where the picture or
             // icon will be, and the file's type under its name (Spacious/CompactMediaItem)
             const failed = f.status === 'error'
-            const sub = failed ? 'File upload failed' : (folder?.note ?? (f.name.split('.').pop() ?? '').toUpperCase())
+            const sub = failed ? 'File upload failed' : folder ? `ZIP · ${folder.note}` : fileTypeName(f.name, f.type)
             return (
               <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${loading ? ' is-loading' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={failed ? 'Something went wrong while uploading this file. Try again.' : (folder?.skipped ?? f.name)}>
                 {image ? (
@@ -517,7 +621,7 @@ export default function Composer({
                 ) : (
                   <>
                     <span className="cpa-ic">
-                      {loading ? <span className="cpa-spin" aria-label="Uploading" /> : <Ic k={folder ? 'folderup' : 'doc'} />}
+                      {loading ? <span className="cpa-spin" aria-label="Uploading" /> : <img src={fileGlyph(f.name, f.type)} alt="" />}
                     </span>
                     <span className="cpa-txt">
                       <span className="cpa-name">{f.name}</span>
@@ -538,14 +642,31 @@ export default function Composer({
         ref={box}
         rows={rows ?? (mini ? 1 : 2)}
         aria-label={ariaLabel}
-        placeholder={hinted?.hint ?? placeholder}
+        className={drafted ? 'dict-drafting' : undefined}
+        placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
         value={text}
+        onScroll={(e) => {
+          if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop
+        }}
         onChange={(e) => {
+          if (dictation.listening && take.current) {
+            const t = typedDuringTake(textNow.current, e.target.value, e.target.selectionStart, take.current, draftNow.current)
+            take.current = t.take
+            setDraft(t.draft)
+          }
           setText(e.target.value)
           scan(e.target.value, e.target.selectionStart)
         }}
         onBlur={() => setTimeout(() => setTok(null), 120)}
         onKeyDown={(e) => {
+          // while recording, Esc cancels and Enter is Done: nothing is sent
+          if (dictation.listening && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey))) {
+            e.preventDefault()
+            e.stopPropagation()
+            if (e.key === 'Escape') cancelDictation()
+            else acceptDictation()
+            return
+          }
           if (tok && tokList.length) {
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault()
@@ -576,6 +697,14 @@ export default function Composer({
           }
         }}
       />
+      {drafted && (
+        <div className="dict-mirror" ref={mirror} aria-hidden="true">
+          {drafted[0]}
+          <span className="dict-draft">{drafted[1]}</span>
+          {drafted[2]}
+          {'\u200B'}
+        </div>
+      )}
       <div className="askbar">
         <span className="plus" ref={plusWrap}>
           <button
@@ -795,24 +924,36 @@ export default function Composer({
           </button>
         ) : (
           <>
-          {cp && dictation.supported && (
+          {cp && dictation.listening ? (
+            <DictationRecordingControls onCancel={cancelDictation} onAccept={acceptDictation} failed={failed} />
+          ) : cp && dictation.supported && (
+            <span className="dict-anchor">
+            {dictation.problem && <MicrophoneProblemPopover problem={dictation.problem} onDismiss={dictation.dismissProblem} />}
             <button
-              className={`iconbtn cpa-mic${dictation.listening ? ' on' : ''}`}
+              className="iconbtn cpa-mic"
               type="button"
-              aria-label={dictation.listening ? 'Stop dictating' : 'Dictate'}
-              aria-pressed={dictation.listening}
-              title={dictation.listening ? 'Stop dictating' : 'Dictate'}
-              onClick={dictation.toggle}
+              aria-label="Dictate"
+              title="Dictate"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.stopPropagation()
+                startDictation()
+              }}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="9" y="3" width="6" height="11" rx="3" />
                 <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
               </svg>
             </button>
+            </span>
           )}
-          <button className="send" type="button" aria-label="Send" disabled={!canSend || (cp && !!files.held)} onClick={submit}>
-            <SendArrow />
-          </button>
+          {/* the enterprise chat shows send only once there is something to send, and never
+              while recording; elsewhere it always stands */}
+          {(!cp || (canSend && !dictation.listening)) && (
+            <button className="send" type="button" aria-label="Send message" title={cp ? 'Send message' : undefined} disabled={!canSend || (cp && !!files.held)} onClick={submit}>
+              <SendArrow />
+            </button>
+          )}
           </>
         )}
       </div>

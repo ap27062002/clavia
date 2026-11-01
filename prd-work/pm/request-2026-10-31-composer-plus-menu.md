@@ -81,3 +81,32 @@ Then: "yourself taste the complete behavior of all the drop down menu options. C
 for each and every case." Every row was tried. Two things were fixed: removing the Deep
 Research pill no longer takes focus off the text box (ToolPill prevents the mousedown), and
 Dictate no longer reads a ref while drawing.
+
+2026-11-01, on http://localhost:5178/playbooks/new, word for word: "Here, the chat behavior should be
+completely similar to that of ChargePoint. Like currently, you can see that the mic functionality
+works differently than the ChargePoint. I want the complete same behavior. If you want to keep the
+code base or library for the dictation completely similar to that of www, you can do that. Then also
+check for all the proper functions, that is add photos and files works correctly, correctly
+attachment git edits in the similar manner with similar UI, do everything works correctly for it.
+Then upload folder should also work correctly same as the charge point. Also the loading state of
+attachment is currently wrong and all. After this is done, check how does the also check if
+something needs to be done for the deep research thing. After this is done, we have only SharePoint
+left, and in SharePoint what I want to do is check how it is done in ChargePoint, because here do I
+need to connect SharePoint first, and how does it happen in ChargePoint? Is the connection already
+made? And also once this is fixed, when some attachment is added, I type some message and then just
+hit, the attachment is not shown here in the chat even when I have added it in the main message."
+
+What changed, each read off the enterprise chat live and its www source:
+
+- Dictate works as there: what is heard lands at the caret as a grey, italic draft; typing keeps it
+  recording; a 16-bar waveform and outlined ✕ (Cancel) and ✓ (Done) stand in place of mic and send;
+  ✕ or Esc drops the words since the last keystroke, ✓ or Enter keeps them and sends nothing;
+  leaving the tab is Done; "Listening..." in the empty box; its start, stop and disconnected sounds;
+  a popover when the mic is blocked, missing, busy or cannot connect.
+- So send shows only once there is something to send, and not while recording, as there. This
+  undoes the earlier "send always shown" (2026-10-31), which the request for "complete same
+  behavior" overrides.
+- Attachment cards as there: 264x48 file cards with the type's glyph and "Microsoft Word", "PDF",
+  "CSV"; a folder reads "ZIP · 2 files · 1 skipped"; images first; 12px apart.
+- A sent message shows its files at once, above its bubble, two 264px cards to a row, as there.
+  Files alone can be sent.
