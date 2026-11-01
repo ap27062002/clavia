@@ -104,7 +104,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 13 | 0 | 0 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 25 | 0 | 5 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 7 | 0 | 18 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 10 | 0 | 19 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 6 | 0 | 0 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 6 | 0 | 9 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 3 | 0 | 3 |
@@ -192,6 +192,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Deleting a request does not destroy the emails sent or drafted from it](decisions/dec.2026-11-01.an-email-survives-a-request-delete.md) | dec.2026-11-01.an-email-survives-a-request-delete | decision | agreed | 0 | 0 | 0 |
 | [Email with Outlook is built to the PM's own spec — a drafted, reviewed handoff to Outlook, never a direct send](decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md) | dec.2026-11-01.email-with-outlook-is-the-spec | decision | agreed | 0 | 0 | 0 |
 | [The Outlook OAuth connection record lives in Settings, not as a page of this book](decisions/dec.2026-11-01.outlook-connection-lives-in-settings.md) | dec.2026-11-01.outlook-connection-lives-in-settings | decision | agreed | 0 | 0 | 0 |
+| [Resolving or reopening a comment thread notifies both its author and its assignee](decisions/dec.2026-11-01.resolve-reopen-notifies-author-and-assignee.md) | dec.2026-11-01.resolve-reopen-notifies-author-and-assignee | decision | agreed | 0 | 0 | 0 |
+| [Resolve, reopen and status stay open to anyone who can reach the request](decisions/dec.2026-11-01.resolve-reopen-stays-ungated.md) | dec.2026-11-01.resolve-reopen-stays-ungated | decision | agreed | 0 | 0 | 0 |
+| [Resolving a thread will tick off its assigned task, once a task record exists to tie it to](decisions/dec.2026-11-01.resolve-will-tie-to-an-assigned-task.md) | dec.2026-11-01.resolve-will-tie-to-an-assigned-task | decision | agreed | 0 | 0 | 0 |
 | [What happens to emails sent during a failed subscription renewal is the developers' call](decisions/dec.2026-11-01.subscription-renewal-gap-is-the-developers-call.md) | dec.2026-11-01.subscription-renewal-gap-is-the-developers-call | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

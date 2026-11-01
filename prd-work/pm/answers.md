@@ -162,3 +162,11 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-email-sent-dedupe | Apoorva Ankit | 2026-11-01 | yes — once a legal-email row is sent, a second delivery for the same ClaviaEmailId is a no-op |
 | q.legal-email-reply-dedupe | Apoorva Ankit | 2026-11-01 | yes — keep the inbox message's own id on the activity line, and refuse to log it a second time |
 | q.legal-email-reply-docx-which-document-if-several-were-sent | Apoorva Ankit | 2026-11-01 | ask the person which of the attached documents the reply's file is a new version of, rather than guessing |
+| q.legal-comment-reopen-target-status | Apoorva Ankit | 2026-11-01 | always Open, the way both the prototype and the real backend already do it |
+| q.legal-comment-resolve-reopen-record | Apoorva Ankit | 2026-11-01 | add a line on the thread itself, echoing the who and when the activity line already carries, with no new stored field needed |
+| q.legal-comment-resolve-reopen-notify | Apoorva Ankit | 2026-11-01 | tell both the author and the assignee |
+| q.legal-comment-resolve-reopen-permissions | Apoorva Ankit | 2026-11-01 | anyone who can already reach the request, the way both builds do it today |
+| q.legal-comment-resolve-ties-to-assigned-task | Apoorva Ankit | 2026-11-01 | add the link, once a task record this app tracks separately from the comment exists to tie it to |
+| q.legal-comment-delete-confirmation | Apoorva Ankit | 2026-11-01 | both: confirm first, and still offer Undo after |
+| q.legal-comment-highlight-on-resolve | Apoorva Ankit | 2026-11-01 | yes, defocus on resolve is intended, and clicking a resolved thread from the list already restores its highlight, so nothing changes |
+| q.legal-comment-resolved-threads-hidden-by-default | Apoorva Ankit | 2026-11-01 | keep "All statuses" as the default, the way both builds already draw it |
