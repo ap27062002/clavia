@@ -3,7 +3,7 @@
 // page. It is open from the moment the chat opens: empty ("Your request takes shape here") until
 // the agent's first update_draft makes the draft, then filled in as the agent learns more. Submit
 // sends "Submit the request" into the chat, as the prototype's does, and the agent submits it.
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
@@ -23,18 +23,34 @@ const DONE_D = '<path d="m5.5 12.5 4 4 9-9.5"/>'
 const CLIP_D = '<path d="M20.5 11.5 12.6 19.4a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/>'
 /** the missing items that hold a draft back, as `Legal Intake | Update Draft` names them */
 const BLOCKING = ['Their document', 'The final document', 'Their DPA or questions']
+/** the request's icon, for the chat header's way back to this panel */
+export const CHAT_REQUEST_D = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M10 12h5M10 15.5h5"/>'
+/** submitted means legal gave it a number; request_key falls back to the row id before that */
+const numberOf = (r: RequestRow | undefined) => (r && r.legal_status !== 'draft' && r.request_key !== r.id ? r.request_key : undefined)
 
 function SubmitButton({ r }: { r: RequestRow | undefined }) {
   const send = useAssistantBridge((s) => s.send)
   const busy = useAssistantBridge((s) => s.busy)
   const navigate = useNavigate()
-  const done = r && r.legal_status !== 'draft' ? r.request_key : undefined
+  const done = numberOf(r)
+  // set on click, so a second click before the reply starts sends nothing
+  const [sent, setSent] = useState(false)
+  useEffect(() => {
+    if (!sent) return
+    if (busy) return setSent(false)
+    const t = setTimeout(() => setSent(false), 8000)
+    return () => clearTimeout(t)
+  }, [sent, busy])
   return (
     <button
       className={`xp-btn rqa-submit${done ? ' is-done' : ''}`}
       type="button"
-      disabled={!done && (!r || r.ready !== true || busy || !send)}
-      onClick={() => (done ? navigate(`/intake/${done}`) : send?.('Submit the request'))}
+      disabled={!done && (!r || r.ready !== true || busy || sent || !send)}
+      onClick={() => {
+        if (done) return navigate(`/intake/${done}`)
+        setSent(true)
+        send?.('Submit the request')
+      }}
     >
       {done && (
         <span className="rqa-submit-ic">
@@ -65,7 +81,8 @@ function Card({ r }: { r: RequestRow | undefined }) {
     )
 
   const first = me === SIGNED_IN_UNKNOWN ? me : me.split(' ')[0]!
-  const draft = r.legal_status === 'draft'
+  const number = numberOf(r)
+  const draft = !number
   const cp = r.counterparty_info
   const who = cp?.legal_name || cp?.name
   const deal = r.deal_info
@@ -98,7 +115,7 @@ function Card({ r }: { r: RequestRow | undefined }) {
         ) : (
           <div className="rqa-status">
             <span className="rqa-status-dot" />
-            Submitted as {r.request_key} · with legal
+            Submitted as {number} · with legal
           </div>
         )}
         <h2 className="rqb-title">{r.title ?? 'New request'}</h2>

@@ -15,18 +15,21 @@
 // The agent needs no DEPLOYMENT for this route: the callables route reaches it from `agentId`
 // alone. It learns what to do from its intake-drafting skill, and builds the draft with its
 // update_draft tool (`Legal Intake | Update Draft`), which stamps the draft with this chat's id.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 // The copilot block ships its own stylesheet. Without this import the chat mounts
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
-import { useChatDraft } from '@/clavia/assistant/useChatDraft'
+import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
 import Composer from '@/clavia/chat/Composer'
 import { STARTS } from '@/clavia/intake/requestDraft'
+import { FILES_ONLY_TEXT, type ComposerExtra } from '@/data/composerAttachments'
 import { useRereadCaseLists } from '@/data/chatCase'
 
 const GREETING =
@@ -49,15 +52,40 @@ function Bridge() {
   useEffect(() => set({ caseId: chatId && chatId !== 'new' ? chatId : undefined }), [chatId, set])
   useEffect(() => set({ busy: isGenerating }), [isGenerating, set])
   useEffect(() => set({ send: (message: string) => sendMessage({ message }) }), [sendMessage, set])
+  useChatDraftRefresh()
   return null
 }
 
-/** The opening, before the first message: the greeting, three ways to begin, and the composer. */
-function Opening({ onStart }: { onStart: (text: string) => void }) {
+/** The opening, before the first message: the greeting, three ways to begin, and the composer.
+ * sendMessage is a no-op until the copilot has registered, so the opening stays until the chat
+ * shows the message was taken (a reply starts or the conversation gets its id); if it never
+ * does, the composer gets the words back. */
+function Opening({ onStart }: { onStart: () => void }) {
   const { sendMessage } = useCopilotActions()
-  const start = (text: string) => {
-    sendMessage({ message: text })
-    onStart(text)
+  const { chatId, isGenerating } = useCopilotStatus()
+  const [pending, setPending] = useState(false)
+  const taken = useRef<((ok: boolean) => void) | null>(null)
+  useEffect(() => {
+    if (!taken.current || !(isGenerating || (chatId && chatId !== 'new'))) return
+    taken.current(true)
+    onStart()
+  }, [isGenerating, chatId, onStart])
+  const start = (text: string, extra?: ComposerExtra): Promise<boolean> | false => {
+    if (taken.current) return false
+    const files = extra?.attachments
+    sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
+    setPending(true)
+    return new Promise<boolean>((resolve) => {
+      const t = setTimeout(() => done(false), 8000)
+      const done = (ok: boolean) => {
+        clearTimeout(t)
+        taken.current = null
+        setPending(false)
+        if (!ok) toast('Clavia is still starting. Try again in a moment.')
+        resolve(ok)
+      }
+      taken.current = done
+    })
   }
   return (
     <>
@@ -70,7 +98,7 @@ function Opening({ onStart }: { onStart: (text: string) => void }) {
             <div className="sugg">
               <div className="sugg-h">Suggestions</div>
               {STARTS.map((t) => (
-                <button key={t} className="sugg-it" type="button" onClick={() => start(t)}>
+                <button key={t} className="sugg-it" type="button" disabled={pending} onClick={() => void start(t)}>
                   {SUGG_AR}
                   <span>{t}</span>
                 </button>
@@ -80,7 +108,14 @@ function Opening({ onStart }: { onStart: (text: string) => void }) {
         </div>
       </div>
       <div className="thread-dock">
-        <Composer mini noModel ariaLabel="Write a message" placeholder="Write a message…" onSend={(text) => start(text)} />
+        <Composer
+          mini
+          noModel
+          ariaLabel="Write a message"
+          placeholder="Write a message…"
+          copilot={{ agentId: CLAVIA_AGENT_ID }}
+          onSend={(text, extra) => start(text, extra)}
+        />
       </div>
     </>
   )
@@ -88,23 +123,33 @@ function Opening({ onStart }: { onStart: (text: string) => void }) {
 
 function Head() {
   const title = useChatDraft()?.title ?? 'New request'
+  const shut = useArtifactStore((s) => !s.open)
   return (
     <header className="thread-head">
       <div className="thread-title">
         <span className="thread-title-text">{title}</span>
       </div>
+      {/* the panel's close leaves the chat; this brings the request back */}
+      {shut && (
+        <button className="icon-btn" type="button" aria-label="Show the request" title="Show the request" onClick={openRequest}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
+        </button>
+      )}
     </header>
   )
 }
+
+const openRequest = () => useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
 
 export default function AssistantScreen() {
   const reread = useRereadCaseLists()
   const replied = useAssistantBridge((s) => s.replied)
   const [started, setStarted] = useState(false)
+  const begin = useCallback(() => setStarted(true), [])
 
   // the request is beside the chat from the moment it opens, as the prototype's is
   useEffect(() => {
-    useArtifactStore.getState().openArtifact(chatRequestArtifact(), { route: '/assistant' })
+    openRequest()
     return () => {
       useAssistantBridge.getState().set({ caseId: undefined, send: undefined, busy: false })
     }
@@ -115,7 +160,7 @@ export default function AssistantScreen() {
       <CopilotProvider agentId={CLAVIA_AGENT_ID} {...CLAVIA_COPILOT} placeholder="Write a message…" className="cv-copilot flex h-full min-h-0 flex-col">
         <Bridge />
         <Head />
-        {!started && <Opening onStart={() => setStarted(true)} />}
+        {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
         <div className="cv-copilot-chat relative min-h-0 flex-1" hidden={!started}>
           <CopilotChat
