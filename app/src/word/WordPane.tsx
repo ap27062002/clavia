@@ -11,9 +11,10 @@
 
 import { Suspense, lazy } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
+import { BookOpenSolidIcon } from '@/word/ask/icons'
 
 import './word.css'
 
@@ -43,7 +44,9 @@ export default function WordPane() {
 export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; onSwitch: (playbook: boolean) => void }) {
   return (
     <>
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      {/* clips the history drawer, which waits off to the right (translateX(100%)): unclipped,
+          it widened the page and Word showed scroll bars on the whole pane (LB-240) */}
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <Suspense
           fallback={
             <div className="flex h-full items-center justify-center text-muted-foreground">
@@ -54,16 +57,26 @@ export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; 
           {isPlaybook ? <PlaybookReviewScreen /> : <AskScreen />}
         </Suspense>
       </div>
-      <nav className="word-tabs" aria-label="Word pane">
-        <button type="button" className="word-tab" aria-current={isPlaybook ? 'page' : undefined} onClick={() => onSwitch(true)}>
-          <BookOpen className="word-tab-icon" fill="currentColor" strokeWidth={1.5} aria-hidden />
-          <span>Playbook</span>
-        </button>
-        <button type="button" className="word-tab" aria-current={isPlaybook ? undefined : 'page'} onClick={() => onSwitch(false)}>
-          <ClaviaQuill tone="paper" size={18} className="word-tab-icon" />
-          <span>Ask Clavia</span>
-        </button>
-      </nav>
+      <WordTabBar isPlaybook={isPlaybook} onSwitch={onSwitch} />
     </>
+  )
+}
+
+/**
+ * The tab bar at the foot of the pane, as the UnifyApps add-in draws it (LB-245): a solid grey
+ * open book for Playbook, the full green Clavia quill for Ask Clavia, each over its label.
+ */
+export function WordTabBar({ isPlaybook, onSwitch }: { isPlaybook: boolean; onSwitch: (playbook: boolean) => void }) {
+  return (
+    <nav className="word-tabs" aria-label="Word pane">
+      <button type="button" className="word-tab" aria-current={isPlaybook ? 'page' : undefined} onClick={() => onSwitch(true)}>
+        <BookOpenSolidIcon className="word-tab-icon word-tab-book" />
+        <span>Playbook</span>
+      </button>
+      <button type="button" className="word-tab" aria-current={isPlaybook ? undefined : 'page'} onClick={() => onSwitch(false)}>
+        <ClaviaQuill tone="paper" className="word-tab-icon word-tab-quill" />
+        <span>Ask Clavia</span>
+      </button>
+    </nav>
   )
 }

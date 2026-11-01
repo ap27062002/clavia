@@ -5,6 +5,17 @@
   --word-pane-text: rgb(32 31 30);
   background-color: var(--word-pane-bg);
   color: var(--word-pane-text);
+  /* the pane is exactly the frame: nothing in it may widen or lengthen the page (LB-240). Only
+     the chat thread and the clause list scroll, each inside itself. */
+  overflow: hidden;
+}
+
+/* In Word the pane is the whole page, so the page itself never scrolls (LB-240). The history
+   drawer, parked off to the right, made the page wider than the frame, and Word drew scroll bars
+   round the whole pane. Scoped by :has so the web app's pages keep their own scrolling. */
+html:has(.word-pane),
+html:has(.word-pane) body {
+  overflow: hidden;
 }
 
 /* The empty chat's welcome (LB-198, LB-235), as the UnifyApps add-in draws it: the quill, "Ask
@@ -43,8 +54,9 @@
   color: rgb(0 0 0 / 0.6);
 }
 
-/* The tab bar at the foot of the pane (LB-198): Playbook and Ask Clavia, each an icon over its
-   label, the open one in full ink and the other soft, as the ChargePoint add-in has it. */
+/* The tab bar at the foot of the pane (LB-198, LB-245), as the UnifyApps add-in draws it: each tab
+   an icon over its label; the open tab's label in ink, the other's grey, both at regular weight.
+   The Playbook icon is a solid open book in dark grey, the Ask Clavia icon the full green quill. */
 .word-pane .word-tabs {
   display: flex;
   flex-shrink: 0;
@@ -62,22 +74,30 @@
   font-family: Geist, sans-serif;
   font-size: 11px;
   line-height: 14px;
-  color: rgb(0 0 0 / 0.45);
+  font-weight: 400;
+  color: #8f8a85;
   transition: color 0.15s;
 }
 .word-pane .word-tab:hover {
-  color: rgb(0 0 0 / 0.7);
+  color: #4a4745;
 }
 .word-pane .word-tab[aria-current='page'] {
   color: var(--word-pane-text);
-  font-weight: 500;
 }
 .word-pane .word-tab-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
-.word-pane .word-tab:not([aria-current='page']) .word-tab-icon {
-  opacity: 0.55;
+.word-pane .word-tab-book {
+  color: #6a6662;
+}
+.word-pane .word-tab[aria-current='page'] .word-tab-book {
+  color: #4a4745;
+}
+/* the quill at 20px: its barbs drawn at the 56px greeting's weight would be hairlines here, so
+   they are thickened until the vane reads as the greeting's full leaf */
+.word-pane .word-tab-quill .cq-qb {
+  stroke-width: 1.7;
 }
 
 /* The Ask header, as the old page drew it (b_7iSHB): 40px tall, the chat title on the left
@@ -256,6 +276,21 @@
 .word-pane [data-block-id='sdkCopilotInputPanel'] {
   padding-top: 8px;
   padding-bottom: 12px;
+}
+
+/* The composer's outline (LB-242), as the UnifyApps add-in has it: a faint line at rest, and a
+   1px mid-grey one round the whole box while the cursor is in it, so a white box on the white
+   pane shows where you are typing. The SDK draws the box as .ua-copilot-input with its own
+   `border` and a theme border colour (border-secondary / border-tertiary) that is near-white
+   here. Its rules sit under :where(), so these win on class count alone. */
+.word-pane .ua-copilot-input {
+  border-width: 1px;
+  border-style: solid;
+  border-color: #edebe8;
+  transition: border-color 120ms ease;
+}
+.word-pane .ua-copilot-input:focus-within {
+  border-color: #b4ada7;
 }
 
 /* The copilot values the old page's theme sets on top of the palettes (read off its live copilot

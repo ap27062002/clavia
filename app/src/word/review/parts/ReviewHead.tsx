@@ -39,7 +39,12 @@ export default function ReviewHead({
   onPositionChange: (position: ClausePosition | undefined) => void
 }) {
   const name = title.trim() || 'Untitled playbook'
-  const nameText = <span className="min-w-0 truncate text-sm font-semibold text-[var(--cv-text)]">{name}</span>
+  const nameText = (
+    // 15px semi-bold with a dotted underline, as the UnifyApps add-in writes the playbook's name (LB-246)
+    <span className="min-w-0 truncate text-[15px] leading-5 font-semibold text-[var(--cv-text)] underline decoration-[var(--cv-text-faint)] decoration-dotted underline-offset-4">
+      {name}
+    </span>
+  )
 
   return (
     <div
