@@ -211,11 +211,22 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()"
 ```
 
-**Nothing records where the date came from.** The run writes the date and writes no due source at
-all, so [legal-request.f.due-source](../../part-4-requests/legal-request/00-about.md#2-fields) is
-empty on every request this automation makes.
+**This run does not record where the date came from; the run after it does.** This run writes the
+date and no due source, so
+[legal-request.f.due-source](../../part-4-requests/legal-request/00-about.md#2-fields) is empty
+when the row is first stored. Legal Intake | Route Request, which the gated wrapper calls once the
+row exists, writes it
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1108 "properties.dueSource"`):
+`requester` when the person asked for a date
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "dueSource = 'requester'"`),
+`rule` when the matched rule's days set it
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "dueSource = 'rule'"`), and
+otherwise the source the row already had, which is often empty
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1013 "dueSource = existingSource"`).
+A due date set by hand later records `manual`
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_8.json:570 "set('dueSource', 'manual')"`).
 [legal-request.conflict.due-source-values](../../part-4-requests/legal-request/00-about.md#13-conflicts)
-is where that sits on the record; what it costs is in
+is where the words sit on the record; how the asked-for date is used is in
 legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored.
 
 #### legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready · A draft is refused while anything blocking is still missing from it
@@ -405,7 +416,9 @@ from now" said on Sunday 1 Nov gave Sunday 6 Dec, and is now kept as Friday 4 De
 Route Request, which this run's gated wrapper calls once the row exists, then stores the later of
 that date and the floor as the due date and writes `requester` as the due source. The floor is the
 matched rule's working days; where no rule fits, or the rule sets no days, it is the due date the
-row already carries, which is the settings' default this run stamps. Before LB-94 that second path
+row already carries. That is the date this run stamped: the days of the rule, or the fallback rule, its
+own routing picked, else the settings' default, else five
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_0.json:1613 "int dueIn = rt.dueIn instanceof Number ? rt.dueIn as int : ((st.defaultDueIn instanceof Number) ? st.defaultDueIn as int : 5)"`). Before LB-94 that second path
 kept the default and ignored the asked date (RQ-1422, RQ-1541 were due Thursday 5 Nov when Friday
 20 Nov was asked). A due date later set by hand records `manual` instead
 (legal-request.f.due-source).
@@ -518,7 +531,7 @@ was a few lines inside the submitting run with no way in of its own, and the tri
 written by nothing — so there was nothing to refuse and nothing to test. LB-113 made routing an
 automation again: `Legal Intake | Route Request` sets the triaged mark and refuses a second run on an
 already-triaged request unless the caller asks for it again on purpose
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:28 "triaged is refused unless the caller asks for it again on purpose"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:27 "triaged is refused unless the caller asks for it again on purpose"`),
 which is the refusal the PM asked for, word for word. The gated wrapper runs it exactly once per
 submission and never passes the ask-again flag
 (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json:1917 "again"`).
@@ -690,10 +703,13 @@ examples: [legal-intake-settings.legal-intake-create-request.x.no-rule-fits]
 proofs: []
 sources:
   - pm:answers.md:13 "routing leaves the status alone"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_0.json:23 "Status and stage are never written"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1088 "properties.assigneeName"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1093 "properties.handling"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_2.json:1113 "properties.triaged"
 ```
 
-Honoured at this end, and the two halves of what happens next are on the change-one-field run:
+Honoured at this end. Route Request's write sets the owner, the handling, the rule's name, the due
+date, the due source, the triaged mark and the last-active moment, and no status. The two halves of what happens next are on the change-one-field run:
 legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work where the rules handed
 the work to Clavia, and legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand where
 they handed it to a lawyer. Neither is a thing this run does; the only reason the first half is named
@@ -775,11 +791,12 @@ states: []
 given:
   - the workspace works Monday to Friday, with a cutoff of five in the afternoon and the following Monday on its holiday list
   - an ask arrives at seven on a Friday evening and the rule that fits gives two working days
+  - the person asking names no date of their own
 when: the request is stored
 then:
   - the count starts from Tuesday, because Friday evening is after the cutoff, the weekend is not worked and the Monday is a holiday
   - the date stored is Thursday at five in the afternoon of the workspace's own timezone
-  - nothing on the request says where the date came from, because the run writes no due source
+  - this run writes no due source; once Route Request runs, the due source reads `rule`, because the rule's two days set the date and nobody asked for one
   - read back: the Intake list shows the request due on that Thursday
 proof: none
 ```

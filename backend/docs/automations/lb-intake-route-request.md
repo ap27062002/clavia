@@ -16,7 +16,7 @@ Automation id `6ae3110f56c6807dc1e6dbdf`, deployed (version 2, deployment 3). Ca
 | in | `id` | string | the `legal_request` row id; required |
 | in | `again` | boolean | true re-routes a request that is already triaged |
 | out | `due` | integer | epoch ms written to `legal_request.due` |
-| out | `dueSource` | string | `requester`, `rule`, `default`, or the source the row already had |
+| out | `dueSource` | string | `requester`, `rule`, `default`, or the source the row already had, left as it was (often empty) when nobody asked a date and no rule days apply |
 | out | `ruleName`, `handling`, `assignee`, `say`, `activity` | | as before |
 
 ## Due date (book: `legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored`)
@@ -24,10 +24,10 @@ Automation id `6ae3110f56c6807dc1e6dbdf`, deployed (version 2, deployment 3). Ca
 The date the person asked for (`neededBy`) is never undercut and never lost:
 
 1. A matched rule with working days: due = later of `neededBy` and now + rule days. Source `requester` when `neededBy` is set, else `rule`.
-2. No rule days, row already carries a due (the settings default stamped by Create Request): due = later of `neededBy` and that due, source `requester`. With no `neededBy` the due and source are left as they were. **Changed for LB-94 on 2026-11-01**: before, this branch kept the default and ignored `neededBy` (RQ-1422, RQ-1541 got Thu 5 Nov instead of the asked Fri 20 Nov, with an empty source).
+2. No rule days, row already carries a due (the one Create Request stamped: its own routing's rule days, else the settings `defaultDueIn`, else 5): due = later of `neededBy` and that due, source `requester`. With no `neededBy` the due and source are left as they were, so the source is often empty. **Changed for LB-94 on 2026-11-01**: before, this branch kept the default and ignored `neededBy` (RQ-1422, RQ-1541 got Thu 5 Nov instead of the asked Fri 20 Nov, with an empty source).
 3. No rule days and no due: due = later of `neededBy` and now + `defaultDueIn`, source `requester` or `default`.
 
-`dueSource` is a plain string (pm:answers.md:136).
+`dueSource` is a plain string (pm:answers.md:136). Create Request writes none. The writers are Route Request (`requester`, `rule`, `default`, or the existing value; field list in `6ae3110f56c6807dc1e6dbdf_2.json` line 1108) and Update Field (`manual`, `6adca4097922217b4163b717_8.json` line 570).
 
 ## Related LB-94 changes in other automations
 

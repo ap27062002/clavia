@@ -4,8 +4,8 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adcfd7f230de622dde3affc",
   "version": 13,
-  "cachedAt": "2026-11-01T13:31:51.725Z",
-  "source": "LB-94 fixes",
+  "cachedAt": "2026-11-01T14:23:50.538Z",
+  "source": "LB-94 deployed",
   "ref": {
     "kind": "automation",
     "id": "6adcfd7f230de622dde3affc"
@@ -14,14 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793182464480,
     "deleted": false,
-    "deployedVersion": 13,
+    "deployedVersion": 14,
     "deploymentState": {
-      "deployedAt": 1793490265727,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae67d591e12162b2edf5ef4",
+      "deployedAt": 1793540920034,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6ae743371e12162b2e1b303f",
+      "deploymentNotes": "LB-94: a needed-by date that lands on a non-working day or holiday settles back to the working day before it.",
       "status": "DEPLOYED",
-      "version": 13,
-      "workflowVersion": 12
+      "version": 14,
+      "workflowVersion": 13
     },
     "description": "The agent's update_draft tool, and the form beside the chat: makes the chat's draft request on the agent's first call, stores what was learned about it with where each fact came from, works out what is still missing for its type and which routing rule it would meet, and names the chat after it.",
     "edges": [
@@ -226,9 +227,9 @@
     "id": "6adcfd7f230de622dde3affc",
     "lastModifiedBy": 87133,
     "lastPlatformUpdateBy": 87133,
-    "lastPlatformUpdateOn": 1793539580876,
+    "lastPlatformUpdateOn": 1793540920034,
     "lcName": "legal intake | update draft",
-    "modifiedTime": 1793539580876,
+    "modifiedTime": 1793540920034,
     "name": "Legal Intake | Update Draft",
     "nodes": [
       {
