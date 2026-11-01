@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 13. Actions: 42. Rules: 382 (decided 131, removed 83, today 166, unknown 2). Ripple rows: 62. Part-way rows: 18. Questions: 177.
+Things: 13. Actions: 42. Rules: 383 (decided 132, removed 83, today 166, unknown 2). Ripple rows: 62. Part-way rows: 18. Questions: 177.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 13. Actions: 42. Rules: 382 (decided 131, removed 83, today 166, unknown
 | part-0-front | 0 | 0 | 10 |
 | part-1-chat | 110 | 1 | 14 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 231 | 1 | 136 |
+| part-4-requests | 232 | 1 | 136 |
 | part-9-settings | 21 | 0 | 6 |
 | conventions | 8 | 0 | 2 |
 
@@ -55,7 +55,7 @@ Things: 13. Actions: 42. Rules: 382 (decided 131, removed 83, today 166, unknown
 | part-4-requests/legal-activity/legal-intake-add-note.md | 13 | 0 | 0 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 25 | 0 | 5 |
-| part-4-requests/legal-comment/00-about.md | 10 | 0 | 19 |
+| part-4-requests/legal-comment/00-about.md | 11 | 0 | 19 |
 | part-4-requests/legal-comment/sync-comment.md | 6 | 0 | 0 |
 | part-4-requests/legal-document/00-about.md | 6 | 0 | 9 |
 | part-4-requests/legal-document/add.md | 3 | 0 | 3 |

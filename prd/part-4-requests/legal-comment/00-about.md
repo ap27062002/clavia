@@ -549,6 +549,44 @@ then:
 proof: none
 ```
 
+#### legal-comment.r.resolving-clears-the-assignee · Resolving a thread's "task" means clearing who has it to answer
+**When** a thread is resolved, **the system shall** clear its assignee, so the one thing on this record that stands in for a task — who has it to answer — reads back empty once the thread no longer needs one.
+
+```rule
+id: legal-comment.r.resolving-clears-the-assignee
+ears: event
+uses: [legal-comment.f.assignee, legal-comment.f.assignee-name, legal-comment.f.status]
+cases: []
+states: [legal-comment.s.resolved]
+status: decided
+decision: dec.2026-11-01.resolve-will-tie-to-an-assigned-task
+questions: []
+examples: [legal-comment.x.resolving-clears-the-assignee]
+proofs: []
+sources:
+  - pm:answers.md:173 "the assignee field is the task: resolving a thread clears legal-comment.f.assignee, and nothing new is built"
+```
+
+**Not built yet (`ours: no-code-yet`).** Neither build clears the assignee on resolve today: the real
+backend's `resolve` branch only sets `status`, and the prototype's `wcSet` does the same. No separate
+task record is built or planned — this rule is the whole of what "ties to an assigned task" means on
+this object.
+
+```example
+id: legal-comment.x.resolving-clears-the-assignee
+rules: [legal-comment.r.resolving-clears-the-assignee]
+case: outside
+states: [legal-comment.s.resolved]
+given:
+  - Ana's thread on v2 of the Northwind NDA is assigned to Grace
+when: Roger resolves it
+then:
+  - the thread's status becomes Resolved
+  - its assignee is cleared, and Grace no longer has it to answer
+  - read back: reopening the Comments tab shows the thread resolved with no assignee shown
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -827,8 +865,8 @@ recommended: the assignee field is the task: resolving a thread clears legal-com
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the assignee field is the task, pm:answers.md:173 "the assignee field is the task: resolving a thread clears legal-comment.f.assignee, and nothing new is built". The recommended option. Carried by legal-comment.r.resolving-clears-the-assignee
 ```
 
 ```question

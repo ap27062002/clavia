@@ -25,7 +25,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01
 answers: [q.legal-comment-resolve-ties-to-assigned-task]
-changes: [q.legal-comment-resolve-ties-to-assigned-task, q.legal-comment-which-task-record-resolve-ties-to]
+changes: [q.legal-comment-resolve-ties-to-assigned-task, q.legal-comment-which-task-record-resolve-ties-to, legal-comment.r.resolving-clears-the-assignee]
 may_change_if: this part's book ever gains a task thing of its own, which this decision does not create
 ```
 

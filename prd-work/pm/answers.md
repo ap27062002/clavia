@@ -170,3 +170,4 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-comment-delete-confirmation | Apoorva Ankit | 2026-11-01 | both: confirm first, and still offer Undo after |
 | q.legal-comment-highlight-on-resolve | Apoorva Ankit | 2026-11-01 | yes, defocus on resolve is intended, and clicking a resolved thread from the list already restores its highlight, so nothing changes |
 | q.legal-comment-resolved-threads-hidden-by-default | Apoorva Ankit | 2026-11-01 | keep "All statuses" as the default, the way both builds already draw it |
+| q.legal-comment-which-task-record-resolve-ties-to | Apoorva Ankit | 2026-11-01 | the assignee field is the task: resolving a thread clears legal-comment.f.assignee, and nothing new is built |
