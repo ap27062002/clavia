@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 78. Full grid (every action x every link of its thing, in or out): 214 pairs, 171 not answered anywhere. The full grid is only counted.
+Required pairs: 79. Full grid (every action x every link of its thing, in or out): 234 pairs, 190 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -60,6 +60,7 @@ Required pairs: 78. Full grid (every action x every link of its thing, in or out
 | legal-request.legal-intake-update-draft | legal-request.l.draft-case | touches | keep legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
 | legal-request.legal-intake-update-draft | legal-request.l.submitter | touches | copy legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling |
 | legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.only-this-turn-is-written-and-a-value-it-cannot-read-is-reported |
+| obj-lb-document-version.finish-review | obj-lb-document-version.l.document | touches | unknown q.obj-lb-contract-review-clause-where-redline-work-is-saved |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request | touches | keep obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.who | touches | copy obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member |
 | obj-lb-request.assign | obj-lb-request.l.assignee | touches | new-for-all obj-lb-request.assign.r.points-it-at-the-person-picked |

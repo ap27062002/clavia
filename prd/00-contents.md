@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 8 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 9 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -128,6 +128,21 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 6 |
 | [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 21 | 0 | 6 |
 
+## part-7-contracts
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Redline a contract on the web Review screen](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
+| [Contract review clause](part-7-contracts/obj-lb-contract-review-clause/00-about.md) | obj-lb-contract-review-clause | thing | draft | 6 | 3 | 3 |
+| [Accept every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-all.md) | obj-lb-contract-review-clause.accept-all | action | draft | 1 | 1 | 0 |
+| [Accept one suggested change on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md) | obj-lb-contract-review-clause.accept-suggestion | action | draft | 1 | 1 | 0 |
+| [Edit one clause's wording on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/edit-clause.md) | obj-lb-contract-review-clause.edit-clause | action | draft | 3 | 3 | 1 |
+| [Reject every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/reject-all.md) | obj-lb-contract-review-clause.reject-all | action | draft | 1 | 1 | 0 |
+| [Reject one suggested change on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/reject-suggestion.md) | obj-lb-contract-review-clause.reject-suggestion | action | draft | 1 | 1 | 0 |
+| [Restore a clause to the original wording on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/restore-original.md) | obj-lb-contract-review-clause.restore-original | action | draft | 1 | 1 | 1 |
+| [Contract document version](part-7-contracts/obj-lb-document-version/00-about.md) | obj-lb-document-version | thing | draft | 1 | 0 | 0 |
+| [Finish a web review and save the reviewed text as a new version](part-7-contracts/obj-lb-document-version/finish-review.md) | obj-lb-document-version.finish-review | action | draft | 3 | 4 | 2 |
+
 ## part-9-settings
 
 | page | id | kind | status | rules | open | questions |
@@ -143,6 +158,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 0 |
 | [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
+| [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
 
 ## decisions
 
