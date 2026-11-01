@@ -43,7 +43,7 @@ export interface CaseControls {
  * conversation was archived or deleted, to take the person somewhere that still exists.
  */
 export function useCaseControls(caseId: string | undefined, { busy, onGone }: { busy: boolean; onGone: () => void }): CaseControls | undefined {
-  const { record, refetch } = useChatCase(caseId)
+  const { record, missing, refetch } = useChatCase(caseId)
   const access = useCaseAccess(caseId)
   const { cases: pinnedCases } = usePinnedCases()
   const actions = useChatCaseActions()
@@ -90,7 +90,9 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
         pinned ? 'This chat could not be unpinned.' : 'This chat could not be pinned.',
       ).finally(() => setPinnedNow(undefined))
     },
-    rename: (name) => act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.'),
+    // read the record again once the name is written, so the header shows it at once
+    rename: (name) =>
+      act(() => actions.rename(caseId, name), 'Chat renamed.', 'This chat could not be renamed.').then(() => void refetch()),
     archive: () =>
       void act(
         async () => {
@@ -103,7 +105,8 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
     askDelete: () => setConfirming(true),
     ownerId: access.ownerId,
     can: access,
-    denied: access.denied,
+    // not while the first reply runs: the case may not be written yet
+    denied: access.denied || (missing && !busy),
     dialog: (
       confirming ? (
         <ClaviaConfirm
