@@ -47,11 +47,20 @@ export const WORD_COPILOT_SETTINGS = {
     enableTableExpansion: true,
     canvasVariant: 'floating',
   },
+  // ONE ROW WHEN EMPTY, as the ChargePoint add-in's composer: "+", the placeholder and send on one
+  // line of a round pill (Sujal's side-by-side, 2026-11-02). The SDK draws its roomy two-row box on
+  // a small copilot whenever the mode is 'comfortable' or there is a model picker, so the mode is
+  // 'compact' (one row; the SDK still widens it to two rows when a selection chip, an attachment
+  // or text that runs past the row needs the room) and there are no extra buttons — no Skills, no
+  // Model Switcher, which ChargePoint does not show either. `actions: []` so none come back.
   composer: {
-    mode: 'comfortable',
+    mode: 'compact',
+    actions: [],
     expandOnFocus: false,
     enterKeyBehavior: 'SEND_MESSAGE',
-    autoFocus: true,
+    // off: a composer focused on open drew the mid-grey focus outline (LB-242) all the time,
+    // so at rest it looked focused; ChargePoint's sits unfocused with its light line
+    autoFocus: false,
     autocomplete: false,
     attachmentListAlignment: 'top',
     attachmentAction: { supportedFileTypes: ['*'], multipleFiles: false, fileVisibility: 'ALL_USERS' },
@@ -105,48 +114,4 @@ export function wordCopilotAddOns(selection: string) {
     responseActions: RESPONSE_ACTIONS,
     reference: wordSelectionReference(selection),
   } as Settings['addOns']
-}
-
-/**
- * The composer's buttons beyond attach and send: the model picker (when switched on) and skills.
- * The picker is added whenever it is on, even with no models to offer, as the old page did: on a
- * small copilot a composer with a model picker is the roomy two-row box, not the one-line bar.
- */
-export function wordComposerActions(modelSelectorEnabled: boolean, models: { id: string }[]) {
-  const actions: unknown[] = []
-  if (modelSelectorEnabled) {
-    actions.push({
-      id: 'messageInputAct_bFmC3',
-      label: 'Model Switcher',
-      alignment: 'end',
-      type: 'STANDARD',
-      action: 'modelSelector',
-      icon: 'SvgDatabase02',
-      variant: 'icon',
-      enabled: true,
-      mode: 'mapped',
-      enableSearch: true,
-      data: models,
-      mapping: {
-        // the rows come flat from `useData`, so the paths have no `properties.` in front
-        id: { path: 'id', key: 'id' },
-        name: { path: 'name', key: 'name' },
-        description: { path: 'description', key: 'description' },
-        iconUrl: { path: 'iconUrl', key: 'iconUrl' },
-        modelGroup: { path: 'modelGroup', key: 'modelGroup' },
-      },
-      addOns: { dictation: {}, voiceMode: {} },
-    })
-  }
-  actions.push({
-    id: 'messageInputAct_kB8xY',
-    label: 'Skills',
-    alignment: 'end',
-    type: 'STANDARD',
-    action: 'skillLibrary',
-    icon: 'BookOpen01',
-    variant: 'icon',
-    addOns: { dictation: {}, voiceMode: {} },
-  })
-  return actions as NonNullable<Settings['composer']>['actions']
 }

@@ -68,12 +68,10 @@ describe("a clause with no wording of its own, given the playbook's", () => {
     const drawn = toReviewedClause(withPlaybookOptions(byTitle('Payment terms'), [playbookClause()]));
     const redline = drawn.detail?.suggestion?.redline ?? [];
     expect(redline.filter((span) => span.change === 'deleted').map((span) => span.text.trim())).toEqual([
-      'forty-five',
-      '45',
+      'forty-five (45)',
     ]);
     expect(redline.filter((span) => span.change === 'inserted').map((span) => span.text.trim())).toEqual([
-      'thirty',
-      '30',
+      'thirty (30)',
     ]);
     expect(drawn.detail?.suggestion?.positions?.map((option) => option.label)).toEqual([
       'Starting Position',
