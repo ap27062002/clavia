@@ -47,9 +47,9 @@ sources:
   - pm:answers.md:91 "a request accepts only Word .docx documents, and .doc, .pdf, .rtf, .txt and .odt are refused"
   - pm:answers.md:91 "a new version of an existing document must be a .docx too"
   - pm:answers.md:91 "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:496 "LB-192: a request takes only Word .docx files, as a new document and as a new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:496 "boolean badName = !name.toLowerCase().endsWith('.docx')"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:496 "Only Word .docx files can be added."
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:524 "LB-192: a request takes only Word .docx files, as a new document and as a new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:524 "boolean badName = !name.toLowerCase().endsWith('.docx')"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:524 "Only Word .docx files can be added."
   - fe:data/docxOnly.ts:14 "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
   - fe:data/docxOnly.ts:35 "export function splitDocx<T extends { name: string }>(picked: T[])"
   - fe:clavia/intake/RequestPage.tsx:1977 "accept={DOCX_ACCEPT}"
@@ -78,8 +78,8 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:1267 "title = doc.title ? str(doc.title) : fname.replaceAll"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:1267 "Our revision"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "title = doc.title ? str(doc.title) : fname.replaceAll"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:450 "Our revision"
   - fe:clavia/intake/RequestPage.tsx:861 "await addDocument({ documentId: d.id, file: toLegalFile(f), whose })"
 ```
 
@@ -98,9 +98,9 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:1267 "a comparison is read-only: it takes no new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:1267 "which request? give requestId (or the documentId of one of its documents)"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_6.json:1267 "nothing to add: give templateKey or file"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "a comparison is read-only: it takes no new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "which request? give requestId (or the documentId of one of its documents)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json:1295 "nothing to add: give templateKey or file"
 ```
 
 ## 3. Examples

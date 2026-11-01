@@ -38,291 +38,301 @@ flowchart LR
   n34["automation Legal Intake Route Request · 6ae3110f56c6807dc1e6dbdf"]
   n35["automation Legal Intake QA test records test only · 6ae34f098ca2527ac107ac01"]
   n36["automation Legal Intake Mask at completion · 6ae378a375c9f421854882ed"]
-  n37["automation 6ae43df83687116aedfd403d · 6ae43df83687116aedfd403d"]
+  n37["automation Legal Intake Delete Request · 6ae43df83687116aedfd403d"]
   n38["automation Legal Intake Refresh Summary · 6ae500e33687116aedcd57db"]
   n39["automation Chargepoint Legal Use Case Sending Agreement for Analysis · 6a6748003e134e549715ae8c"]
   n40["automation Chargepoint Refine With AI · 6ab4da6257877b064e8fe265"]
-  n41["automation LB intake.post_activity · 6ae1a2d3ee6a624e0e15fa3d"]
-  n42["automation LB intake.change_status · 6ae1a2dedd4a2e2af4580aec"]
-  n43["automation LB intake.check_details · 6ae1a3c8e88be842a131fa90"]
-  n44["automation LB intake.route_request · 6ae1a3f1dd4a2e2af4583dcf"]
-  n45["automation LB intake.create_request · 6ae1a4eee88be842a1321ac6"]
-  n46["automation LB intake.resolve_actor · 6ae1ad46c683b83e43c3378f"]
-  n47["object LB Member · OBJ_lb_member"]
-  n48["object LB Counterparty · OBJ_lb_counterparty"]
-  n49["object LB Workspace · OBJ_lb_workspace"]
-  n50["object LB Connector · OBJ_lb_connector"]
-  n51["object LB Routing Rule · OBJ_lb_routing_rule"]
-  n52["object LB Deal · OBJ_lb_deal"]
-  n53["object LB Playbook · OBJ_lb_playbook"]
-  n54["object LB Playbook Clause · OBJ_lb_playbook_clause"]
-  n55["object LB Playbook Version · OBJ_lb_playbook_version"]
-  n56["object LB Contract · OBJ_lb_contract"]
-  n57["object LB Request Document · OBJ_lb_request_document"]
-  n58["object LB Contract Review Clause · OBJ_lb_contract_review_clause"]
-  n59["object LB Request Activity · OBJ_lb_request_activity"]
-  n60["object LB Document Version · OBJ_lb_document_version"]
-  n61["object Legal Request · legal_request"]
-  n62["object Legal Intake settings · legal_intake_settings"]
-  n63["object Legal Activity · legal_activity"]
-  n64["object Legal Document · legal_document"]
-  n65["object Legal Comment · legal_comment"]
-  n66["object Legal Template · legal_template"]
-  n67["object Chargepoint Document Text · chargepoint_document_text"]
-  n68["object LB Request · OBJ_lb_request"]
-  n69["AI agent legal_brain_word_agent · legal_brain_word_agent"]
-  n70["object e_artifact_detail · e_artifact_detail"]
-  n71["object e_playbook · e_playbook"]
-  n72["automation n_settings.outputs.objects 0 .properties.automationIds.add_doc · n_settings.outputs.objects 0 .properties.automationIds.add_doc"]
-  n73["object service_hub_case · service_hub_case"]
-  n74["object e_ai_agent_conversation_state · e_ai_agent_conversation_state"]
-  n75["automation 689aed17aebbc06353598193 · 689aed17aebbc06353598193"]
-  n76["automation n_settings.outputs.objects 0 .properties.automationIds.doc_api · n_settings.outputs.objects 0 .properties.automationIds.doc_api"]
-  n77["object service_hub_message · service_hub_message"]
-  n78["automation 67a31b86addac8605df79166 · 67a31b86addac8605df79166"]
-  n79["automation 66dfd76eb70dad256986b784 · 66dfd76eb70dad256986b784"]
-  n1 -->|storage read| n53
-  n1 -->|storage read| n56
-  n1 -->|storage write| n53
-  n1 -->|storage write| n54
-  n1 -->|storage write| n55
-  n2 -->|storage read| n53
-  n2 -->|storage read| n54
-  n2 -->|storage read| n55
-  n2 -->|storage read| n47
-  n2 -->|storage write| n55
-  n2 -->|storage write| n53
-  n3 -->|storage read| n53
-  n3 -->|storage read| n55
-  n3 -->|storage read| n54
+  n41["automation 6ae5f8112d67f044db3938c9 · 6ae5f8112d67f044db3938c9"]
+  n42["automation 6acf2c7d57eccf7a5e14f16b · 6acf2c7d57eccf7a5e14f16b"]
+  n43["automation Chargepoint Legal Use Case Doc Suggestions · 6ad0b3845b46b51bd731c983"]
+  n44["automation Ask Clavia Get playbook by name · 6ae661adbd879d1920bebfd9"]
+  n45["automation LB intake.post_activity · 6ae1a2d3ee6a624e0e15fa3d"]
+  n46["automation LB intake.change_status · 6ae1a2dedd4a2e2af4580aec"]
+  n47["automation LB intake.check_details · 6ae1a3c8e88be842a131fa90"]
+  n48["automation LB intake.route_request · 6ae1a3f1dd4a2e2af4583dcf"]
+  n49["automation LB intake.create_request · 6ae1a4eee88be842a1321ac6"]
+  n50["automation LB intake.resolve_actor · 6ae1ad46c683b83e43c3378f"]
+  n51["object LB Member · OBJ_lb_member"]
+  n52["object LB Counterparty · OBJ_lb_counterparty"]
+  n53["object LB Workspace · OBJ_lb_workspace"]
+  n54["object LB Connector · OBJ_lb_connector"]
+  n55["object LB Routing Rule · OBJ_lb_routing_rule"]
+  n56["object LB Deal · OBJ_lb_deal"]
+  n57["object LB Playbook · OBJ_lb_playbook"]
+  n58["object LB Playbook Clause · OBJ_lb_playbook_clause"]
+  n59["object LB Playbook Version · OBJ_lb_playbook_version"]
+  n60["object LB Contract · OBJ_lb_contract"]
+  n61["object LB Request Document · OBJ_lb_request_document"]
+  n62["object LB Contract Review Clause · OBJ_lb_contract_review_clause"]
+  n63["object LB Request Activity · OBJ_lb_request_activity"]
+  n64["object LB Document Version · OBJ_lb_document_version"]
+  n65["object Legal Request · legal_request"]
+  n66["object Legal Intake settings · legal_intake_settings"]
+  n67["object Legal Activity · legal_activity"]
+  n68["object Legal Document · legal_document"]
+  n69["object Legal Comment · legal_comment"]
+  n70["object Legal Template · legal_template"]
+  n71["object Chargepoint Document Text · chargepoint_document_text"]
+  n72["object MS Add-in Contract Review · ms_addin_contract_review"]
+  n73["object Chargepoint Legal Playbook Final · chargepoint_legal_playbook_final"]
+  n74["object LB Request · OBJ_lb_request"]
+  n75["AI agent Legal Brain Word Assistant · legal_brain_word_agent"]
+  n76["AI agent e_6ad3251c4557fe49f9837b64 · e_6ad3251c4557fe49f9837b64"]
+  n77["object e_artifact_detail · e_artifact_detail"]
+  n78["object e_playbook · e_playbook"]
+  n79["automation n_settings.outputs.objects 0 .properties.automationIds.add_doc · n_settings.outputs.objects 0 .properties.automationIds.add_doc"]
+  n80["automation n_settings.outputs.objects 0 .properties.automationIds.show · n_settings.outputs.objects 0 .properties.automationIds.show"]
+  n81["object service_hub_case · service_hub_case"]
+  n82["automation n_settings.outputs.objects 0 .properties.automationIds.doc_api · n_settings.outputs.objects 0 .properties.automationIds.doc_api"]
+  n83["object service_hub_message · service_hub_message"]
+  n84["automation 67a31b86addac8605df79166 · 67a31b86addac8605df79166"]
+  n85["object e_ai_agent_conversation_state · e_ai_agent_conversation_state"]
+  n86["automation 689aed17aebbc06353598193 · 689aed17aebbc06353598193"]
+  n87["automation 66dfd76eb70dad256986b784 · 66dfd76eb70dad256986b784"]
+  n1 -->|storage read| n57
+  n1 -->|storage read| n60
+  n1 -->|storage write| n57
+  n1 -->|storage write| n58
+  n1 -->|storage write| n59
+  n2 -->|storage read| n57
+  n2 -->|storage read| n58
+  n2 -->|storage read| n59
+  n2 -->|storage write| n59
+  n2 -->|storage write| n57
+  n3 -->|storage read| n57
+  n3 -->|storage read| n59
   n3 -->|storage read| n58
-  n3 -->|storage write| n54
-  n3 -->|storage write| n53
-  n4 -->|storage read| n53
-  n4 -->|storage read| n54
-  n4 -->|storage read| n55
-  n4 -->|storage read| n47
-  n4 -->|storage write| n53
-  n4 -->|storage write| n54
-  n4 -->|storage write| n55
-  n5 -->|storage write| n54
-  n5 -->|storage write| n53
-  n6 -->|storage read| n56
-  n6 -->|storage read| n53
-  n6 -->|storage read| n61
-  n6 -->|storage write| n56
-  n7 -->|storage read| n61
-  n7 -->|storage read| n47
-  n7 -->|storage read| n48
-  n7 -->|storage read| n56
-  n7 -->|storage write| n56
-  n7 -->|storage write| n61
-  n7 -->|storage write| n63
-  n7 -->|storage read| n64
-  n7 -->|storage read| n57
+  n3 -->|storage read| n62
+  n3 -->|storage write| n58
+  n3 -->|storage write| n57
+  n4 -->|storage read| n57
+  n4 -->|storage read| n58
+  n4 -->|storage read| n59
+  n4 -->|storage write| n57
+  n4 -->|storage write| n58
+  n4 -->|storage write| n59
+  n5 -->|storage write| n58
+  n5 -->|storage write| n57
+  n6 -->|storage read| n60
+  n6 -->|storage read| n57
+  n6 -->|storage read| n65
+  n6 -->|storage write| n60
+  n7 -->|storage read| n65
+  n7 -->|storage read| n51
+  n7 -->|storage read| n52
   n7 -->|storage read| n60
-  n7 -->|storage write| n57
   n7 -->|storage write| n60
+  n7 -->|storage write| n65
+  n7 -->|storage write| n67
+  n7 -->|storage read| n68
+  n7 -->|storage read| n61
+  n7 -->|storage read| n64
+  n7 -->|storage write| n61
+  n7 -->|storage write| n64
   n7 -->|call node| n6
-  n8 -->|storage read| n56
-  n8 -->|storage read| n53
-  n8 -->|storage read| n57
-  n8 -->|storage read| n47
   n8 -->|storage read| n60
-  n8 -->|storage read| n55
-  n8 -->|storage read| n54
-  n8 -->|storage read| n58
-  n8 -->|storage write| n58
-  n8 -->|storage write| n56
+  n8 -->|storage read| n57
   n8 -->|storage read| n61
-  n8 -->|storage write| n63
-  n9 -->|storage read| n58
-  n9 -->|storage read| n47
-  n9 -->|storage write| n58
-  n9 -->|storage read| n56
-  n9 -->|storage write| n56
-  n9 -->|storage read| n61
-  n9 -->|storage write| n63
-  n10 -->|storage read| n56
-  n10 -->|storage read| n58
-  n10 -->|storage read| n53
-  n10 -->|storage read| n47
-  n10 -->|storage write| n56
-  n10 -->|storage read| n61
-  n10 -->|storage write| n63
-  n11 -->|storage read| n70
-  n11 -->|storage read| n71
-  n11 -->|storage read| n53
-  n11 -->|storage read| n54
-  n11 -->|storage read| n47
-  n11 -->|storage write| n53
-  n11 -->|storage write| n54
-  n11 -->|storage write| n55
-  n12 -->|storage read| n61
-  n12 -->|storage read| n62
+  n8 -->|storage read| n51
+  n8 -->|storage read| n64
+  n8 -->|storage read| n59
+  n8 -->|storage read| n58
+  n8 -->|storage read| n62
+  n8 -->|storage write| n62
+  n8 -->|storage write| n60
+  n8 -->|storage read| n65
+  n8 -->|storage write| n67
+  n9 -->|storage read| n62
+  n9 -->|storage read| n51
+  n9 -->|storage write| n62
+  n9 -->|storage read| n60
+  n9 -->|storage write| n60
+  n9 -->|storage read| n65
+  n9 -->|storage write| n67
+  n10 -->|storage read| n60
+  n10 -->|storage read| n62
+  n10 -->|storage read| n57
+  n10 -->|storage read| n51
+  n10 -->|storage write| n60
+  n10 -->|storage read| n65
+  n10 -->|storage write| n67
+  n11 -->|storage read| n77
+  n11 -->|storage read| n78
+  n11 -->|storage read| n57
+  n11 -->|storage read| n58
+  n11 -->|storage write| n57
+  n11 -->|storage write| n58
+  n11 -->|storage write| n59
+  n12 -->|storage read| n65
   n12 -->|storage read| n66
-  n12 -->|storage write| n62
-  n12 -->|storage write| n61
-  n12 -->|storage write| n63
-  n12 -->|call node| n72
-  n13 -->|storage read| n61
-  n13 -->|storage read| n47
-  n13 -->|storage read| n64
-  n13 -->|storage read| n63
+  n12 -->|storage read| n70
+  n12 -->|storage write| n66
+  n12 -->|storage write| n65
+  n12 -->|storage write| n67
+  n12 -->|call node| n79
+  n12 -->|call node| n80
   n13 -->|storage read| n65
-  n13 -->|storage read| n62
-  n14 -->|storage read| n62
-  n14 -->|storage read| n61
-  n15 -->|storage read| n61
-  n15 -->|storage read| n47
-  n15 -->|storage write| n61
-  n15 -->|storage write| n63
-  n15 -->|call node| n36
-  n16 -->|storage read| n61
-  n16 -->|storage write| n61
-  n16 -->|storage read| n62
-  n16 -->|storage write| n73
-  n16 -->|storage read| n74
-  n16 -->|call node| n75
-  n17 -->|storage read| n61
-  n17 -->|storage write| n61
-  n17 -->|storage write| n63
-  n18 -->|storage read| n61
-  n18 -->|storage read| n47
-  n18 -->|storage write| n63
-  n18 -->|storage write| n61
-  n19 -->|storage read| n64
-  n19 -->|storage write| n65
-  n19 -->|storage write| n63
-  n19 -->|storage read| n65
-  n20 -->|storage read| n62
-  n20 -->|storage read| n61
-  n20 -->|storage read| n64
-  n20 -->|storage write| n61
-  n20 -->|storage write| n64
-  n20 -->|storage write| n63
-  n20 -->|call node| n36
-  n20 -->|call node| n76
-  n21 -->|storage read| n62
-  n21 -->|storage write| n62
-  n22 -->|storage read| n66
-  n23 -->|storage read| n73
-  n23 -->|storage read| n61
-  n23 -->|storage read| n77
-  n23 -->|storage read| n64
-  n23 -->|storage read| n63
+  n13 -->|storage read| n51
+  n13 -->|storage read| n68
+  n13 -->|storage read| n67
+  n13 -->|storage read| n69
+  n13 -->|storage read| n66
+  n14 -->|storage read| n66
+  n14 -->|storage read| n65
+  n15 -->|storage read| n65
+  n15 -->|storage read| n66
+  n15 -->|storage write| n65
+  n15 -->|storage write| n67
+  n16 -->|storage read| n65
+  n16 -->|storage write| n65
+  n16 -->|storage read| n66
+  n16 -->|storage write| n81
+  n16 -->|call node| n80
+  n17 -->|storage read| n65
+  n17 -->|storage write| n65
+  n17 -->|storage write| n67
+  n18 -->|storage read| n65
+  n18 -->|storage write| n67
+  n18 -->|storage write| n65
+  n19 -->|storage read| n68
+  n19 -->|storage write| n69
+  n19 -->|storage write| n67
+  n19 -->|storage read| n69
+  n20 -->|storage read| n66
+  n20 -->|storage read| n65
+  n20 -->|storage read| n68
+  n20 -->|storage write| n65
+  n20 -->|storage write| n68
+  n20 -->|storage write| n67
+  n20 -->|call node| n82
+  n21 -->|storage read| n66
+  n21 -->|storage write| n66
+  n22 -->|storage read| n70
+  n23 -->|storage read| n81
   n23 -->|storage read| n65
-  n23 -->|call node| n78
-  n23 -->|storage read| n62
-  n24 -->|storage read| n73
-  n24 -->|storage read| n61
-  n24 -->|storage read| n64
-  n24 -->|storage read| n70
-  n24 -->|storage write| n64
-  n24 -->|storage write| n63
-  n26 -->|storage read| n62
-  n26 -->|storage read| n64
-  n26 -->|call node| n76
-  n26 -->|storage write| n64
-  n26 -->|storage write| n63
-  n26 -->|storage read| n74
-  n26 -->|call node| n75
-  n27 -->|storage read| n64
-  n27 -->|storage write| n64
-  n27 -->|storage write| n63
-  n28 -->|storage read| n62
-  n28 -->|storage read| n64
+  n23 -->|storage read| n83
+  n23 -->|storage read| n68
+  n23 -->|storage read| n67
+  n23 -->|storage read| n69
+  n23 -->|call node| n84
+  n23 -->|storage read| n66
+  n24 -->|storage read| n81
+  n24 -->|storage read| n65
+  n24 -->|storage read| n68
+  n24 -->|storage read| n77
+  n24 -->|storage write| n68
+  n24 -->|storage write| n67
+  n26 -->|storage read| n66
+  n26 -->|storage read| n68
+  n26 -->|call node| n82
+  n26 -->|storage write| n68
+  n26 -->|storage write| n67
+  n26 -->|storage read| n85
+  n26 -->|call node| n86
+  n27 -->|storage read| n68
+  n27 -->|storage write| n68
+  n27 -->|storage write| n67
   n28 -->|storage read| n66
-  n28 -->|storage read| n61
-  n28 -->|call node| n76
-  n28 -->|storage write| n64
-  n28 -->|storage write| n63
-  n29 -->|storage read| n62
-  n29 -->|storage read| n64
-  n29 -->|call node| n76
-  n29 -->|storage write| n64
-  n29 -->|storage write| n63
-  n30 -->|storage read| n62
-  n30 -->|storage read| n64
-  n30 -->|call node| n76
-  n31 -->|storage read| n64
-  n31 -->|storage read| n61
-  n31 -->|storage write| n64
-  n31 -->|storage write| n63
-  n32 -->|storage read| n47
-  n32 -->|storage read| n61
-  n32 -->|storage read| n63
-  n32 -->|storage read| n64
+  n28 -->|storage read| n68
+  n28 -->|storage read| n70
+  n28 -->|storage read| n65
+  n28 -->|call node| n82
+  n28 -->|storage write| n68
+  n28 -->|storage write| n67
+  n29 -->|storage read| n66
+  n29 -->|storage read| n68
+  n29 -->|call node| n82
+  n29 -->|storage write| n68
+  n29 -->|storage write| n67
+  n30 -->|storage read| n66
+  n30 -->|storage read| n68
+  n30 -->|call node| n82
+  n31 -->|storage read| n68
+  n31 -->|storage read| n65
+  n31 -->|storage write| n68
+  n31 -->|storage write| n67
+  n32 -->|storage read| n65
+  n32 -->|storage read| n67
+  n32 -->|storage read| n68
   n32 -->|call node| n12
   n32 -->|call node| n34
-  n32 -->|storage write| n63
-  n32 -->|storage write| n61
-  n32 -->|storage write| n64
-  n32 -->|storage write| n62
-  n33 -->|storage read| n61
-  n33 -->|storage read| n47
-  n33 -->|storage read| n62
-  n33 -->|storage read| n64
-  n33 -->|storage write| n61
-  n34 -->|storage read| n61
-  n34 -->|storage read| n47
-  n34 -->|storage read| n62
+  n32 -->|storage write| n67
+  n32 -->|storage write| n65
+  n32 -->|storage write| n68
+  n32 -->|storage write| n66
+  n33 -->|storage read| n65
+  n33 -->|storage read| n66
+  n33 -->|storage read| n68
+  n33 -->|storage write| n65
+  n34 -->|storage read| n65
   n34 -->|storage read| n51
-  n34 -->|storage write| n61
-  n34 -->|storage write| n63
-  n35 -->|storage write| n61
-  n35 -->|storage read| n61
-  n35 -->|storage write| n63
-  n35 -->|storage write| n64
-  n36 -->|storage read| n61
-  n36 -->|storage write| n61
-  n36 -->|storage read| n63
-  n36 -->|storage write| n63
-  n38 -->|storage read| n61
-  n38 -->|storage read| n47
-  n38 -->|storage read| n62
-  n38 -->|storage read| n63
-  n38 -->|storage write| n61
-  n38 -->|storage read| n64
+  n34 -->|storage read| n66
+  n34 -->|storage read| n55
+  n34 -->|storage write| n65
+  n34 -->|storage write| n67
+  n35 -->|storage write| n65
+  n35 -->|storage read| n65
+  n35 -->|storage write| n67
+  n35 -->|storage write| n68
+  n36 -->|storage read| n65
+  n36 -->|storage write| n65
+  n36 -->|storage read| n67
+  n36 -->|storage write| n67
+  n37 -->|storage read| n65
+  n37 -->|storage read| n60
+  n37 -->|storage read| n68
+  n37 -->|storage read| n67
+  n37 -->|storage read| n69
+  n37 -->|storage write| n67
+  n37 -->|storage write| n69
+  n37 -->|storage write| n68
+  n37 -->|storage write| n65
   n38 -->|storage read| n65
-  n38 -->|call node| n79
-  n39 -->|storage read| n67
-  n39 -->|storage read| n70
-  n39 -->|call node| n79
+  n38 -->|storage read| n51
+  n38 -->|storage read| n66
+  n38 -->|storage read| n67
+  n38 -->|storage write| n65
+  n38 -->|storage read| n68
+  n38 -->|storage read| n69
+  n38 -->|call node| n87
   n39 -->|storage read| n71
-  n40 -->|storage read| n71
-  n40 -->|call node| n79
-  n41 -->|call node| n46
-  n41 -->|storage read| n68
-  n41 -->|storage read| n59
-  n41 -->|storage write| n59
-  n41 -->|storage write| n68
-  n42 -->|call node| n46
-  n42 -->|storage read| n68
-  n42 -->|storage read| n59
-  n42 -->|storage write| n68
-  n42 -->|storage write| n59
-  n43 -->|storage read| n68
-  n43 -->|storage read| n49
-  n43 -->|storage read| n57
-  n43 -->|storage read| n52
-  n43 -->|storage write| n68
-  n44 -->|storage read| n68
-  n44 -->|call node| n46
-  n44 -->|storage read| n51
-  n44 -->|storage read| n47
-  n44 -->|storage read| n59
-  n44 -->|storage read| n52
-  n44 -->|storage write| n68
-  n44 -->|storage write| n59
-  n45 -->|call node| n46
-  n45 -->|storage read| n68
-  n45 -->|storage write| n68
-  n45 -->|storage write| n57
-  n45 -->|storage write| n60
-  n45 -->|storage write| n59
-  n45 -->|call node| n43
-  n45 -->|call node| n44
-  n46 -->|storage read| n47
-  n46 -->|storage read| n68
+  n39 -->|storage read| n77
+  n39 -->|call node| n87
+  n39 -->|storage read| n78
+  n40 -->|storage read| n78
+  n40 -->|call node| n87
+  n44 -->|storage read| n73
+  n45 -->|call node| n50
+  n45 -->|storage read| n74
+  n45 -->|storage read| n63
+  n45 -->|storage write| n63
+  n45 -->|storage write| n74
+  n46 -->|call node| n50
+  n46 -->|storage read| n74
+  n46 -->|storage read| n63
+  n46 -->|storage write| n74
+  n46 -->|storage write| n63
+  n47 -->|storage read| n74
+  n47 -->|storage read| n53
+  n47 -->|storage read| n61
+  n47 -->|storage read| n56
+  n47 -->|storage write| n74
+  n48 -->|storage read| n74
+  n48 -->|call node| n50
+  n48 -->|storage read| n55
+  n48 -->|storage read| n51
+  n48 -->|storage read| n63
+  n48 -->|storage read| n56
+  n48 -->|storage write| n74
+  n48 -->|storage write| n63
+  n49 -->|call node| n50
+  n49 -->|storage read| n74
+  n49 -->|storage write| n74
+  n49 -->|storage write| n61
+  n49 -->|storage write| n64
+  n49 -->|storage write| n63
+  n49 -->|call node| n47
+  n49 -->|call node| n48
+  n50 -->|storage read| n51
+  n50 -->|storage read| n74
 ```

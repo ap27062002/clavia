@@ -6,26 +6,26 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 
 | Kind | Name | Id | Version | Stale |
 |---|---|---|---|---|
-| automation | `LB \| playbook.archive` | 6ae182ccf0959a6e5a711f6f | 0 | no |
-| automation | `LB \| playbook.publish` | 6ae185a10b29da15b96fce87 | 0 | no |
-| automation | `LB \| playbook.restore_version` | 6ae185a8dd4a2e2af451e16b | 0 | no |
-| automation | `LB \| playbook.duplicate` | 6ae185aef0959a6e5a716110 | 0 | no |
+| automation | `LB \| playbook.archive` | 6ae182ccf0959a6e5a711f6f | 1 | no |
+| automation | `LB \| playbook.publish` | 6ae185a10b29da15b96fce87 | 2 | no |
+| automation | `LB \| playbook.restore_version` | 6ae185a8dd4a2e2af451e16b | 1 | no |
+| automation | `LB \| playbook.duplicate` | 6ae185aef0959a6e5a716110 | 1 | no |
 | automation | `LB \| playbook.on_clause_change` | 6ae1882cc683b83e439326f7 | 1 | no |
 | automation | `LB \| playbook.match_contract` | 6ae1a13d557e6b6abcc046bf | 1 | no |
 | automation | `LB \| contract.open_from_request` | 6ae1a1900b29da15b974fb0c | 2 | no |
 | automation | `LB \| review.start` | 6ae1a21ce88be842a131aa2f | 1 | no |
 | automation | `LB \| review.decide_clause` | 6ae1a26a0b29da15b9799184 | 1 | no |
 | automation | `LB \| review.complete` | 6ae1a2b0ee6a624e0e15f782 | 2 | no |
-| automation | `LB \| playbook.import_from_eb` | 6ae1a3d90b29da15b98ab40e | 0 | no |
-| automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 0 | no |
+| automation | `LB \| playbook.import_from_eb` | 6ae1a3d90b29da15b98ab40e | 1 | no |
+| automation | `Legal Intake \| Create Request` | 6adca356a9322f77ca4a336b | 4 | no |
 | automation | `Legal Intake \| Get Request` | 6adca357a9322f77ca4a339d | 3 | no |
 | automation | `Legal Intake \| List Requests` | 6adca4087922217b4163b707 | 0 | no |
-| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 4 | no |
-| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 2 | no |
+| automation | `Legal Intake \| Update Field` | 6adca4097922217b4163b717 | 7 | no |
+| automation | `Legal Intake \| Update Draft` | 6adcfd7f230de622dde3affc | 4 | no |
 | automation | `Legal Intake \| Change Deal Team` | 6add009bf14ba609d4f885d9 | 0 | no |
-| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 1 | no |
+| automation | `Legal Intake \| Add Note` | 6add009a4c0e205463f23018 | 5 | no |
 | automation | `Legal Intake \| Change Comment` | 6add009cf14ba609d4f88640 | 0 | no |
-| automation | `Legal Intake \| Signing` | 6addd56ffabd1f57db884308 | 2 | no |
+| automation | `Legal Intake \| Signing` | 6addd56ffabd1f57db884308 | 3 | no |
 | automation | `Legal Intake \| Settings` | 6adde3a9fabd1f57db8a6177 | 0 | no |
 | automation | `Legal Intake \| List Templates` | 6add09274c0e205463f33859 | 0 | no |
 | automation | `Legal Intake \| Before Turn` | 6adcef0b3eb44e40e00be9a4 | 0 | no |
@@ -37,15 +37,19 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation | `Legal Document \| Compare` | 6add049d4c0e205463f2d4de | 0 | no |
 | automation | `Legal Document \| Export` | 6add049f4c0e205463f2d4f5 | 0 | no |
 | automation | `Legal Document \| Approval` | 6addd575fabd1f57db8843f2 | 0 | no |
-| automation | `Legal Intake \| Create Request (gated)` | 6ae307518ca2527ac1dab5bb | 6 | no |
-| automation | `Legal Intake \| Check Details` | 6ae30f909f98372f255c3544 | 1 | no |
-| automation | `Legal Intake \| Route Request` | 6ae3110f56c6807dc1e6dbdf | 0 | no |
+| automation | `Legal Intake \| Create Request (gated)` | 6ae307518ca2527ac1dab5bb | 7 | no |
+| automation | `Legal Intake \| Check Details` | 6ae30f909f98372f255c3544 | 2 | no |
+| automation | `Legal Intake \| Route Request` | 6ae3110f56c6807dc1e6dbdf | 1 | no |
 | automation | `Legal Intake \| QA test records (test only)` | 6ae34f098ca2527ac107ac01 | 3 | no |
 | automation | `Legal Intake \| Mask at completion` | 6ae378a375c9f421854882ed | 1 | no |
-| automation |  | 6ae43df83687116aedfd403d |  | yes |
+| automation | `Legal Intake \| Delete Request` | 6ae43df83687116aedfd403d | 1 | no |
 | automation | `Legal Intake \| Refresh Summary` | 6ae500e33687116aedcd57db | 2 | no |
-| automation | `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | 6a6748003e134e549715ae8c | 7 | no |
-| automation | `Chargepoint \|\| Refine With AI` | 6ab4da6257877b064e8fe265 | 3 | no |
+| automation | `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` | 6a6748003e134e549715ae8c | 169 | no |
+| automation | `Chargepoint \|\| Refine With AI` | 6ab4da6257877b064e8fe265 | 66 | no |
+| automation |  | 6ae5f8112d67f044db3938c9 |  | yes |
+| automation |  | 6acf2c7d57eccf7a5e14f16b |  | yes |
+| automation | `Chargepoint \| Legal Use Case \| Doc Suggestions` | 6ad0b3845b46b51bd731c983 | 2 | no |
+| automation | `Ask Clavia \| Get playbook by name` | 6ae661adbd879d1920bebfd9 | 3 | no |
 | automation | `LB \| intake.post_activity` | 6ae1a2d3ee6a624e0e15fa3d | 2 | no |
 | automation | `LB \| intake.change_status` | 6ae1a2dedd4a2e2af4580aec | 2 | no |
 | automation | `LB \| intake.check_details` | 6ae1a3c8e88be842a131fa90 | 2 | no |
@@ -58,7 +62,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | object | `LB Connector` | OBJ_lb_connector | 1 | no |
 | object | `LB Routing Rule` | OBJ_lb_routing_rule | 1 | no |
 | object | `LB Deal` | OBJ_lb_deal | 1 | no |
-| object | `LB Playbook` | OBJ_lb_playbook | 1 | no |
+| object | `LB Playbook` | OBJ_lb_playbook | 3 | no |
 | object | `LB Playbook Clause` | OBJ_lb_playbook_clause | 2 | no |
 | object | `LB Playbook Version` | OBJ_lb_playbook_version | 1 | no |
 | object | `LB Contract` | OBJ_lb_contract | 3 | no |
@@ -73,8 +77,11 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | object | `Legal \| Comment` | legal_comment | 0 | no |
 | object | `Legal \| Template` | legal_template | 0 | no |
 | object | `Chargepoint \| Document Text` | chargepoint_document_text | 3 | no |
-| object | `LB Request` | OBJ_lb_request | 2 | no |
-| ai-agent |  | legal_brain_word_agent |  | yes |
+| object | `MS Add-in \| Contract Review` | ms_addin_contract_review | 0 | no |
+| object | `Chargepoint Legal \| Playbook Final` | chargepoint_legal_playbook_final | 3 | no |
+| object | `LB Request` | OBJ_lb_request | 3 | no |
+| ai-agent | `Legal Brain Word Assistant` | legal_brain_word_agent | 0 | no |
+| ai-agent |  | e_6ad3251c4557fe49f9837b64 |  | yes |
 
 ## Wiring
 
@@ -92,7 +99,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| playbook.publish` | `node Read the playbook` | object `LB Playbook` | storage read |  |
 | automation `LB \| playbook.publish` | `node Read its clauses` | object `LB Playbook Clause` | storage read |  |
 | automation `LB \| playbook.publish` | `node Read its existing versions, to find the highest number` | object `LB Playbook Version` | storage read |  |
-| automation `LB \| playbook.publish` | `node Read the member who is publishing` | object `LB Member` | storage read |  |
 | automation `LB \| playbook.publish` | `node Write the version snapshot` | object `LB Playbook Version` | storage write |  |
 | automation `LB \| playbook.publish` | `node Read the version numbers again` | object `LB Playbook Version` | storage read |  |
 | automation `LB \| playbook.publish` | `node Write the version snapshot again` | object `LB Playbook Version` | storage write |  |
@@ -109,7 +115,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| playbook.duplicate` | `node Read the source's clause rows` | object `LB Playbook Clause` | storage read |  |
 | automation `LB \| playbook.duplicate` | `node Read the source's versions, for a copy taken from one of them` | object `LB Playbook Version` | storage read |  |
 | automation `LB \| playbook.duplicate` | `node Read the keys already in use, so the new one is free` | object `LB Playbook` | storage read |  |
-| automation `LB \| playbook.duplicate` | `node Read the candidate owners` | object `LB Member` | storage read |  |
 | automation `LB \| playbook.duplicate` | `node Create the new playbook as a draft` | object `LB Playbook` | storage write |  |
 | automation `LB \| playbook.duplicate` | `node Copy the clauses under the new keys` | object `LB Playbook Clause` | storage write |  |
 | automation `LB \| playbook.duplicate` | `node Record the starting version` | object `LB Playbook Version` | storage write |  |
@@ -170,7 +175,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `LB \| playbook.import_from_eb` | `node Read the Enterprise Brain playbook records` | object `e_playbook` | storage read |  |
 | automation `LB \| playbook.import_from_eb` | `node Read the Clavia playbooks` | object `LB Playbook` | storage read |  |
 | automation `LB \| playbook.import_from_eb` | `node Read the clause rows as they are now` | object `LB Playbook Clause` | storage read |  |
-| automation `LB \| playbook.import_from_eb` | `node Read the members` | object `LB Member` | storage read |  |
 | automation `LB \| playbook.import_from_eb` | `node Create the new playbook drafts` | object `LB Playbook` | storage write |  |
 | automation `LB \| playbook.import_from_eb` | `node Update one playbook's content fields` | object `LB Playbook` | storage write |  |
 | automation `LB \| playbook.import_from_eb` | `node Write the clause rows` | object `LB Playbook Clause` | storage write |  |
@@ -190,6 +194,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Create Request` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Create Request` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}` | call node |  |
+| automation `Legal Intake \| Create Request` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.show }}` | call node | `view` |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Get Request` | `node Storage` | object `Legal \| Document` | storage read |  |
@@ -205,11 +210,10 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| List Requests` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Update Field` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
+| automation `Legal Intake \| Update Field` | `node Read the intake settings, for the timezone of the due cutoff` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Read the request again just before the write` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Activity` | storage write |  |
-| automation `Legal Intake \| Update Field` | `node Mask the request's free text now it is done (a failure keeps the Done move)` | automation `Legal Intake \| Mask at completion` | call node | `*` |
 | automation `Legal Intake \| Update Field` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage write |  |
@@ -217,13 +221,11 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Update Draft` | `node Storage` | object `service_hub_case` | storage write |  |
-| automation `Legal Intake \| Update Draft` | `node Storage` | object `e_ai_agent_conversation_state` | storage read |  |
-| automation `Legal Intake \| Update Draft` | `node Callable` | automation `689aed17aebbc06353598193` | call node |  |
+| automation `Legal Intake \| Update Draft` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.show }}` | call node |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Change Deal Team` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Add Note` | `node Read the request being acted on` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Add Note` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Activity` | storage write |  |
 | automation `Legal Intake \| Add Note` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Change Comment` | `node Storage` | object `Legal \| Document` | storage read |  |
@@ -238,7 +240,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
 | automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Activity` | storage write |  |
-| automation `Legal Intake \| Signing` | `node Mask the request's free text now it is done (a failure keeps the signing)` | automation `Legal Intake \| Mask at completion` | call node | `*`, `masked` |
 | automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage read |  |
 | automation `Legal Intake \| Signing` | `node Callable` | automation `{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}` | call node | `*` |
 | automation `Legal Intake \| Signing` | `node Storage` | object `Legal \| Document` | storage write |  |
@@ -305,7 +306,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Request` | storage read |  |
 | automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Document` | storage write |  |
 | automation `Legal Document \| Approval` | `node Storage` | object `Legal \| Activity` | storage write |  |
-| automation `Legal Intake \| Create Request (gated)` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Create Request (gated)` | `node Read the draft as it is before the submission` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Create Request (gated)` | `node Read the chat's draft as it is before the submission` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Create Request (gated)` | `node Read the draft's activity lines before the submission` | object `Legal \| Activity` | storage read |  |
@@ -332,7 +332,6 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Create Request (gated)` | `node Read the documents after the undo` | object `Legal \| Document` | storage read |  |
 | automation `Legal Intake \| Create Request (gated)` | `node Read the request after the undo` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Check Details` | `node Read the request being acted on` | object `Legal \| Request` | storage read |  |
-| automation `Legal Intake \| Check Details` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Check Details` | `node Read the workspace request detail settings` | object `Legal \| Intake settings` | storage read |  |
 | automation `Legal Intake \| Check Details` | `node Read the documents already on the request` | object `Legal \| Document` | storage read |  |
 | automation `Legal Intake \| Check Details` | `node Store what is still missing on the request` | object `Legal \| Request` | storage write |  |
@@ -353,6 +352,21 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Legal Intake \| Mask at completion` | `node Mask only the detail field of the request` | object `Legal \| Request` | storage write |  |
 | automation `Legal Intake \| Mask at completion` | `node Fetch one page of the request's activity lines` | object `Legal \| Activity` | storage read |  |
 | automation `Legal Intake \| Mask at completion` | `node Mask only the free-text fields of this line` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Delete Request` | `node Read the request that is to be deleted` | object `Legal \| Request` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node The contract the request itself points at, if it names one` | object `LB Contract` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node Contracts that point back at this request, the more reliable test of the two` | object `LB Contract` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node The request's documents, read before the delete so their versions can be counted` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node How many thread lines the request has, before the delete` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node How many comments the request has, before the delete` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node Delete every thread line of the request (legal-request.delete.r.takes-the-thread)` | object `Legal \| Activity` | storage write |  |
+| automation `Legal Intake \| Delete Request` | `node Delete every comment on the request` | object `Legal \| Comment` | storage write |  |
+| automation `Legal Intake \| Delete Request` | `node Sweep comments left hanging off those documents` | object `Legal \| Comment` | storage write |  |
+| automation `Legal Intake \| Delete Request` | `node Delete every document of the request, each taking the versions held on it` | object `Legal \| Document` | storage write |  |
+| automation `Legal Intake \| Delete Request` | `node Thread lines still left after the delete` | object `Legal \| Activity` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node Comments still left after the delete` | object `Legal \| Comment` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node Documents still left after the delete` | object `Legal \| Document` | storage read |  |
+| automation `Legal Intake \| Delete Request` | `node Delete the request itself, last of all` | object `Legal \| Request` | storage write |  |
+| automation `Legal Intake \| Delete Request` | `node Read the request again, to prove it has gone` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Refresh Summary` | `node Read the request` | object `Legal \| Request` | storage read |  |
 | automation `Legal Intake \| Refresh Summary` | `node Read the team, to match the signed-in user against a member record` | object `LB Member` | storage read |  |
 | automation `Legal Intake \| Refresh Summary` | `node Read the settings, for the summary model` | object `Legal \| Intake settings` | storage read |  |
@@ -383,6 +397,8 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 | automation `Chargepoint \|\| Refine With AI` | `node Storage` | object `e_playbook` | storage read |  |
 | automation `Chargepoint \|\| Refine With AI` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
 | automation `Chargepoint \|\| Refine With AI` | `node Callable` | automation `66dfd76eb70dad256986b784` | call node | `llmResponse` |
+| automation `Ask Clavia \| Get playbook by name` | `node List every playbook name` | object `Chargepoint Legal \| Playbook Final` | storage read |  |
+| automation `Ask Clavia \| Get playbook by name` | `node Fetch the playbook with this exact name` | object `Chargepoint Legal \| Playbook Final` | storage read |  |
 | automation `LB \| intake.post_activity` | `node Resolve who is acting, and whether they may act on this request` | automation `LB \| intake.resolve_actor` | call node | `full_name`, `may_act`, `member_key`, `message`, `success` |
 | automation `LB \| intake.post_activity` | `node Read the request` | object `LB Request` | storage read |  |
 | automation `LB \| intake.post_activity` | `node Read the highest activity seq on this request` | object `LB Request Activity` | storage read |  |
@@ -431,5 +447,7 @@ Solution: `Legal Brain` (e_6ad809ea14919005cd488483) · tenant orbit.uat.unifyap
 
 ## Not checked
 
-- automation `6ae43df83687116aedfd403d` (6ae43df83687116aedfd403d): entity-not-cached
-- ai-agent `legal_brain_word_agent` (legal_brain_word_agent): entity-not-cached
+- automation `6ae5f8112d67f044db3938c9` (6ae5f8112d67f044db3938c9): entity-not-cached
+- automation `6acf2c7d57eccf7a5e14f16b` (6acf2c7d57eccf7a5e14f16b): entity-write
+- ai-agent `Legal Brain Word Assistant` (legal_brain_word_agent): its tools are not in the cache (get_agent)
+- ai-agent `e_6ad3251c4557fe49f9837b64` (e_6ad3251c4557fe49f9837b64): entity-write

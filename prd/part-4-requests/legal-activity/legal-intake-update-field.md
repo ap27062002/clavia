@@ -144,7 +144,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "Map STATUS_LABEL = [new: 'New', drafting: 'Drafting'"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "if (!STATUS_LABEL.containsKey(k)) { errors << 'unknown status ' + k; break }"
-  - be:entities/ENTITY_TYPE/legal_request_2.json:196 "draft"
+  - be:entities/ENTITY_TYPE/legal_request_3.json:69 "draft"
 ```
 
 Whether that is a loss depends on who is meant to be able to pull a request back out of legal's
@@ -577,7 +577,7 @@ sources:
 
 **Both halves are built, and when this was answered neither was.** The record declared four statuses
 then and cancelled was none of them; it holds the value now
-(`be:entities/ENTITY_TYPE/legal_request_2.json:224 "cancelled"`) and the run writes it from any open
+(`be:entities/ENTITY_TYPE/legal_request_3.json:227 "cancelled"`) and the run writes it from any open
 status. And the refusal the ruling asks for is there: a request that is Done refuses every status
 move, Cancelled included, by name
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_7.json:570 "if (curStatus == 'done')"`). The

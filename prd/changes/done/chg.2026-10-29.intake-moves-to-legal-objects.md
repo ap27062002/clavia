@@ -27,7 +27,7 @@ Intake does now. This note is the plan for that.
 
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| legal-request | added | part-4-requests/legal-request/00-about.md | the request record Intake reads and writes today: `be:entities/ENTITY_TYPE/legal_request_1.json:5 "legal_request"` |
+| legal-request | added | part-4-requests/legal-request/00-about.md | the request record Intake reads and writes today: `be:entities/ENTITY_TYPE/legal_request_3.json:3 "legal_request"` |
 | legal-request.f.* (58 rows) | added | part-4-requests/legal-request/00-about.md | one field row per top-level property of `legal_request_1.json`, with type, personal mark and meaning |
 | legal-request.s.draft | added | part-4-requests/legal-request/00-about.md | `be:entities/ENTITY_TYPE/legal_request_1.json "const\": \"draft\""` — a state the old record had no value for |
 | legal-request.s.new | added | part-4-requests/legal-request/00-about.md | the opening state |
@@ -57,13 +57,13 @@ Intake does now. This note is the plan for that.
 | legal-activity.l.document | added | part-4-requests/legal-activity/00-about.md | `ref.docId`, `points_to: unknown` — INV3 |
 | legal-activity.l.contract | added | part-4-requests/legal-activity/00-about.md | `contractId -> obj-lb-contract` |
 | legal-activity.history.*, legal-activity.keep.* | added | part-4-requests/legal-activity/00-about.md | K09 |
-| legal-document | added | part-4-requests/legal-document/00-about.md | `be:entities/ENTITY_TYPE/legal_document_4.json:5 "legal_document"` |
+| legal-document | added | part-4-requests/legal-document/00-about.md | `be:entities/ENTITY_TYPE/legal_document_5.json:3 "legal_document"` |
 | legal-document.f.* (13 rows) | added | part-4-requests/legal-document/00-about.md | one row per top-level property, including the `versions[]` array |
 | legal-document.l.request | added | part-4-requests/legal-document/00-about.md | `requestId -> legal-request` |
 | legal-document.l.last-edited-by | added | part-4-requests/legal-document/00-about.md | `lastEdited.userId`, `points_to: unknown` — INV3 |
 | legal-document.l.signing-envelope | added | part-4-requests/legal-document/00-about.md | `signing.envelopeId`, `points_to: unknown` — INV3 |
 | legal-document.history.*, legal-document.keep.* | added | part-4-requests/legal-document/00-about.md | K09 |
-| legal-comment | added | part-4-requests/legal-comment/00-about.md | `be:entities/ENTITY_TYPE/legal_comment_0.json:5 "legal_comment"` |
+| legal-comment | added | part-4-requests/legal-comment/00-about.md | `be:entities/ENTITY_TYPE/legal_comment_3.json:3 "legal_comment"` |
 | legal-comment.f.* (16 rows) | added | part-4-requests/legal-comment/00-about.md | one row per top-level property. `author.*`, `mentions[].name`, `text`, `replies[]` are personal |
 | legal-comment.l.request, .l.document | added | part-4-requests/legal-comment/00-about.md | `requestId`, `documentId` |
 | legal-comment.l.author | added | part-4-requests/legal-comment/00-about.md | `author.userId`, `points_to: unknown` — INV3 |
@@ -71,7 +71,7 @@ Intake does now. This note is the plan for that.
 | legal-comment.l.reply-author | added | part-4-requests/legal-comment/00-about.md | `replies[].author.userId`, `points_to: unknown` — INV3 |
 | legal-comment.l.assignee | added | part-4-requests/legal-comment/00-about.md | `assignee` holds a user id |
 | legal-comment.history.*, legal-comment.keep.* | added | part-4-requests/legal-comment/00-about.md | K09 |
-| legal-intake-settings | added | part-9-settings/legal-intake-settings/00-about.md | the one row that holds Intake's own defaults: `be:entities/ENTITY_TYPE/legal_intake_settings_0.json:5 "legal_intake_settings"` |
+| legal-intake-settings | added | part-9-settings/legal-intake-settings/00-about.md | the one row that holds Intake's own defaults: `be:entities/ENTITY_TYPE/legal_intake_settings_2.json:3 "legal_intake_settings"` |
 | legal-intake-settings.f.* (22 rows) | added | part-9-settings/legal-intake-settings/00-about.md | `nextNumber`, `defaultDueIn`, `cutoff`, `workingDays`, `holidays`, `detailsByType[]`, `design`, `channels`, `signing` and the rest |
 | legal-intake-settings.history.*, .keep.* | added | part-9-settings/legal-intake-settings/00-about.md | K09 |
 | legal-template | added | part-3-templates/legal-template/00-about.md | `be:entities/ENTITY_TYPE/legal_template_0.json:5 "legal_template"` |

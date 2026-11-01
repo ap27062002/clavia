@@ -4,26 +4,17 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae378a375c9f421854882ed",
   "version": 1,
-  "cachedAt": "2026-10-29T17:18:46.967Z",
-  "source": "read",
+  "cachedAt": "2026-10-29T17:08:34.858Z",
+  "source": "solution-refresh",
   "ref": {
-    "kind": "automation",
-    "id": "6ae378a375c9f421854882ed"
+    "id": "6ae378a375c9f421854882ed",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793292451699,
     "deleted": false,
-    "deployedVersion": 1,
-    "deploymentState": {
-      "deployedAt": 1793293789903,
-      "deployedBy": 109625,
-      "deployedDefinitionId": "6ae37ddd75c9f421854e7758",
-      "deploymentNotes": "LB-95: first deploy of Mask at completion v1 (masks request detail and note lines once a request is done).",
-      "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 1
-    },
     "description": "LB-95: once a request is Done, masks its free text: the request's detail, the words of its note and reply lines, and the body of every message line, each replaced by 'Masked once the request was done.'. Everything else is kept. Called by Update Field and Signing after a move into Done; refuses a request that is not Done; a second run changes nothing.",
     "edges": [
       {
@@ -208,9 +199,9 @@
     "id": "6ae378a375c9f421854882ed",
     "lastModifiedBy": 109625,
     "lastPlatformUpdateBy": 109625,
-    "lastPlatformUpdateOn": 1793293789904,
+    "lastPlatformUpdateOn": 1793293530640,
     "lcName": "legal intake | mask at completion",
-    "modifiedTime": 1793293789904,
+    "modifiedTime": 1793293530640,
     "name": "Legal Intake | Mask at completion",
     "nodes": [
       {

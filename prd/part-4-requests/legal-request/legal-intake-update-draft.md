@@ -282,8 +282,8 @@ sources:
 stored list alone when it could test nothing, and hands back a sentence saying why nothing was checked
 — a request with no type, a workspace with no settings row, settings it could not read, a type the
 settings list no details for, or a list of labels none of which it knows how to test
-(`be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_1.json:771 "a run that tested nothing leaves the stored list alone"`,
-`be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_1.json:927 "Return what is missing, or say nothing was checked"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json:711 "a run that tested nothing leaves the stored list alone"`,
+`be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json:867 "Return what is missing, or say nothing was checked"`).
 This run does not: a type with no list and an unreadable settings row both end as an empty missing
 list, which a reader cannot tell from a draft with nothing outstanding, and nothing says that nothing
 was checked. The create run overwrites the measurement the same way.
