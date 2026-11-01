@@ -42,13 +42,13 @@ const UID: Record<string, string> = { m1: '101', m2: '102', m3: '103' }
 const HOUR = 36e5
 
 /** A thread. Only the fields the card reads are set; the rest are genuinely absent. */
-const row = (over: Partial<CommentRow> = {}): CommentRow =>
+/** `who` names the fixture person (m1–m3); the row itself stores their platform user id. */
+const row = ({ who = 'm1', ...over }: Partial<CommentRow> & { who?: string } = {}): CommentRow =>
   ({
     id: 'c1',
     comment_key: 'CM-1',
     document: 'd1',
     version: 3,
-    who: 'm1',
     text: 'This survives termination for five years, which is longer than the term itself. We normally cap it at two.',
     quote: 'The obligations of confidentiality shall survive termination of this Agreement for a period of five (5) years.',
     mentions: [],
@@ -56,16 +56,13 @@ const row = (over: Partial<CommentRow> = {}): CommentRow =>
     replies: [],
     at: Date.now() - 3 * HOUR,
     ...over,
-    ...((w) => ({
-      who_user_id: over.who_user_id ?? UID[w],
-      owner_user_id: over.owner_user_id ?? UID[w],
-      who_label: over.who_label ?? USERS.find((u) => u.id === UID[w])?.name,
-    }))(over.who ?? 'm1'),
+    who_user_id: over.who_user_id ?? UID[who],
+    owner_user_id: over.owner_user_id ?? UID[who],
+    who_label: over.who_label ?? USERS.find((u) => u.id === UID[who])?.name,
   }) as CommentRow
 
 const reply = (n: number, who: string, text: string) => ({
   id: `r${n}`,
-  who,
   who_user_id: UID[who],
   owner_user_id: UID[who],
   who_label: USERS.find((u) => u.id === UID[who])?.name,
