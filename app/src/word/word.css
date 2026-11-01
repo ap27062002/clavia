@@ -322,6 +322,8 @@ html:has(.word-pane) body {
   --copilot-pill-text: #4a4745;
   --copilot-table-header-border-color: #edebe8;
   --copilot-table-row-border-color: #edebe8;
+  /* Clavia's quill beside "Thoughts" and on replies, at the reference add-in's 16px (LB-265) */
+  --copilot-message-avatar-size: 16px;
 }
 
 /* Ask Clavia's clause cards (src/word/ask/clauseCard). They are portalled into the copilot's

@@ -58,7 +58,7 @@ export default function ClauseDetail({
         />
       ) : actions.onViewPlaybookClause ? (
         <button
-          className="self-start ps-7 text-xs text-[var(--cv-gold)] underline-offset-2 hover:underline"
+          className="self-start ps-7 text-xs text-[var(--cv-text-soft)] no-underline transition-colors hover:text-[var(--cv-text)]"
           onClick={actions.onViewPlaybookClause}
           type="button"
         >

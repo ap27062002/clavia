@@ -9,13 +9,18 @@
 
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 
+import { quillDataUrl } from '@/clavia/Quill'
+
 type Settings = Partial<CopilotProps>
 
-/** The old page's avatar: a dotted image when idle, a dotted animation while thinking. */
-const AVATAR = {
-  idleImage:
-    'https://assets.unifyapps.com/images/platform/ai/avatars/ai-dotted.svg?color=brand&background=var(--palette-brand-400)',
-  thinkingLottie: 'https://assets.unifyapps.com/images/platform/enterprise-search/ai-dotted-animation.json',
+/**
+ * Clavia's avatar beside "Thoughts" and on its replies: the green quill, bare, as the reference
+ * add-in draws it (LB-265), not the old page's dark dotted circle. Still when idle, fading in and
+ * out while it thinks. Data URLs, so the pane needs no asset of its own to draw it.
+ */
+export const AVATAR = {
+  idleImage: quillDataUrl('still'),
+  thinkingImage: quillDataUrl('pulse'),
 }
 
 /** Settings that never change while the pane is open. */
@@ -95,7 +100,7 @@ export function wordCopilotAddOns(selection: string) {
       hideAvatar: false,
       position: 'bottom',
       idle: { type: 'IMAGE', imageUrl: AVATAR.idleImage },
-      thinking: { type: 'LOTTIE', lottie: { type: 'URL', src: AVATAR.thinkingLottie } },
+      thinking: { type: 'IMAGE', imageUrl: AVATAR.thinkingImage },
     },
     responseActions: RESPONSE_ACTIONS,
     reference: wordSelectionReference(selection),

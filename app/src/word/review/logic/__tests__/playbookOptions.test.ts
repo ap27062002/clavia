@@ -76,7 +76,7 @@ describe("a clause with no wording of its own, given the playbook's", () => {
       '30',
     ]);
     expect(drawn.detail?.suggestion?.positions?.map((option) => option.label)).toEqual([
-      'Starting position',
+      'Starting Position',
       'Fallback 3',
     ]);
   });

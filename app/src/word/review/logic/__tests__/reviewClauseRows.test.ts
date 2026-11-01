@@ -73,6 +73,7 @@ describe('the review clause rows as the pane keeps them', () => {
         // the option with the same wording lends the tracked changes its label and where it lands
         position: 'preferred',
         label: 'Starting position',
+        key: 'starting',
         wording: 'Liability is capped at the fees paid in the prior twelve months.',
         redline: [
           { text: 'Liability is capped at ' },
@@ -86,6 +87,7 @@ describe('the review clause rows as the pane keeps them', () => {
         id: 'option-1',
         position: 'fallback',
         label: 'Fallback',
+        key: 'fallback',
         wording: 'Liability is capped at the fees paid in the prior twenty-four months.',
       },
     ]);
