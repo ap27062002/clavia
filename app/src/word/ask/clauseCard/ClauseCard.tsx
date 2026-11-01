@@ -1,12 +1,15 @@
 // The Ask Clavia clause card: the clause, what is wrong with it, and three wordings to put in its
-// place, Strong to Light. Drawn in Clavia's look, as the ChargePoint add-in's Doc Suggestions
-// page is, and from the playbook review's own parts so the two tabs read the same.
+// place, Strong to Light. Laid out as the ChargePoint add-in's Doc Suggestions card is (LB-256):
+// the clause name with a "● Strong ▾" strength chip on top, only the redline of the picked
+// wording in the body, and "Reasoning ›" (folded), Dismiss and a black "Apply ▾" pill below.
+// Everything the agent explained (findings, notes, what it does, watch for, next steps) is kept,
+// folded under Reasoning (`reasoningFor`). The styles are word.css's `.word-ask-card*`.
 //
 // THE WRITES ARE THE REVIEW'S. Apply and Undo go through the same Word engine calls the review's
 // SuggestionCard makes (`applyClause`, `undoApply`), and an apply that did not land is shown with
 // the review's own UnappliedCard, from the same code tables. Nothing about Word is decided here.
 
-import { Check, ChevronDown, Loader2, Undo2, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Loader2, Undo2, X } from 'lucide-react'
 import { type ReactNode, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -14,13 +17,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
 import { applyClause } from '@/word/engine/apply/applyClause'
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { undoApply } from '@/word/engine/undo/undoApply'
-import { APPLY_MODE_LABEL, APPLY_MODES, DEFAULT_APPLY_MODE } from '@/word/review/labels'
+import { APPLY_MODE_LABEL, APPLY_MODES } from '@/word/review/labels'
 import { appliedIn } from '@/word/review/logic/wordRecords'
 import { RedlineSpans } from '@/word/review/parts/CardControls'
 import CommentComposer from '@/word/review/parts/CommentComposer'
@@ -28,16 +32,13 @@ import type { ApplyMode } from '@/word/review/types'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage, unappliedIn } from '@/word/unapplied/unapplied'
 
-import { CARD_STRENGTH_LABEL, type CardOption, type CardStrength, type ClauseCardModel } from './cardModel'
+import { CARD_STRENGTH_LABEL, type CardOption, type CardStrength, type ClauseCardModel, reasoningFor } from './cardModel'
 import { readCard, updateCard, useCardState } from './cardStore'
 import { cardClauseId, engineClauseFor, optionRedline } from './clauseDiff'
 
 /** The review's card shell, so a card in the chat reads as the same thing as one in the review. */
 const CARD_CLASS =
-  'flex w-full flex-col gap-3 rounded-xl border border-[var(--cv-line)] bg-[var(--cv-surface)] px-3.5 pt-3 pb-3 text-left animate-in fade-in-0 duration-200'
-
-const CHIP_CLASS =
-  'inline-flex h-5 max-w-full items-center truncate rounded-md bg-[var(--cv-bg-sunk)] px-1.5 text-[11px] font-medium text-[var(--cv-text-soft)]'
+  'word-ask-card flex w-full flex-col gap-2.5 rounded-xl border border-[var(--cv-line)] bg-[var(--cv-surface)] p-3 text-left animate-in fade-in-0 duration-200'
 
 /** Why Apply is off outside Word, in the review's words for the same fact. */
 const NO_WORD_REASON = 'Open this pane in Word to apply the wording to the document.'
@@ -170,7 +171,6 @@ export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; 
         updateCard(card.messageId, () => ({ selected: strength }))
       }}
       selected={selected}
-      title={title}
     />
   )
 }
@@ -179,30 +179,18 @@ function optionOf(card: ClauseCardModel, strength: CardStrength | undefined): Ca
   return strength ? card.options.find((option) => option.strength === strength) : undefined
 }
 
-/** The subject, with the type, risk and confidence chips when the agent gave them. */
-function CardTitle({ card }: { card: ClauseCardModel }) {
-  const chips = [
-    card.type,
-    card.risk ? `Risk: ${card.risk}` : undefined,
-    card.confidence ? `Confidence: ${card.confidence}` : undefined,
-  ].filter((chip): chip is string => Boolean(chip))
+/** The clause name, bold, with whatever the card puts on its right (the strength chip). */
+function CardTitle({ card, aside }: { card: ClauseCardModel; aside?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <p className="text-sm font-semibold text-[var(--cv-text)]">{card.subject}</p>
-      {chips.length ? (
-        <div className="flex flex-wrap gap-1">
-          {chips.map((chip) => (
-            <span className={cn(CHIP_CLASS, 'capitalize')} key={chip}>{chip}</span>
-          ))}
-        </div>
-      ) : null}
+    <div className="word-ask-card-head">
+      <p className="word-ask-card-name">{card.subject}</p>
+      {aside}
     </div>
   )
 }
 
 function ProposalBody({
   card,
-  title,
   selected,
   isPending,
   canWrite,
@@ -211,7 +199,6 @@ function ProposalBody({
   onDismiss,
 }: {
   card: ClauseCardModel
-  title: ReactNode
   selected: CardOption | undefined
   isPending: boolean
   canWrite: boolean
@@ -221,64 +208,41 @@ function ProposalBody({
   onDismiss: () => void
 }) {
   const [isCommenting, setIsCommenting] = useState(false)
-  const notes: [string, string | undefined][] = [
-    ['Assessment', card.assessment],
-    ['Response', card.response],
-    ['Match', card.match],
-    ['Matched provision', card.matchedProvision],
-    ['Basis', card.basis],
-    ['Jurisdiction', card.jurisdictionNote],
-  ]
+  const [isReasoningOpen, setIsReasoningOpen] = useState(false)
+  const reasoning = reasoningFor(card, selected)
   const canApply = canWrite && Boolean(selected) && Boolean(card.originalText)
 
   return (
     <div className={CARD_CLASS}>
-      {title}
-
-      <Bullets items={card.findings} />
-
-      {notes.some(([, value]) => value) ? (
-        <dl className="flex flex-col gap-1 text-xs leading-[1.5]">
-          {notes.map(([label, value]) =>
-            value ? (
-              <div key={label}>
-                <dt className="inline font-medium text-[var(--cv-text)]">{label}: </dt>
-                <dd className="inline text-[var(--cv-text-soft)]">{value}</dd>
-              </div>
-            ) : null,
-          )}
-        </dl>
-      ) : null}
-
-      <Bullets heading="What it does" items={card.whatItDoes} />
-      <Bullets heading="Watch for" items={card.watchItems} />
-
-      {card.options.length > 1 ? (
-        <StrengthSwitch
-          disabled={isPending}
-          onSelect={onSelect}
-          options={card.options}
-          selected={selected?.strength}
-        />
-      ) : null}
+      <CardTitle
+        aside={
+          selected ? (
+            <StrengthChip disabled={isPending} onSelect={onSelect} options={card.options} selected={selected.strength} />
+          ) : null
+        }
+        card={card}
+      />
 
       {selected ? (
         <div className="flex flex-col gap-1.5" key={selected.strength}>
           {selected.isDeletion ? (
             <p className="text-xs font-medium text-[var(--pos-walkaway,#B4472F)]">Deletes the clause.</p>
           ) : null}
-          <div className="word-review-fade-in">
+          <div className="word-ask-card-redline word-review-fade-in">
             <RedlineSpans spans={optionRedline(card.originalText, selected)} />
           </div>
-          {selected.description ? (
-            <p className="text-xs leading-[1.5] text-[var(--cv-text-soft)]">{selected.description}</p>
-          ) : null}
         </div>
       ) : (
         <p className="text-xs text-[var(--cv-text-soft)]">The agent sent no wording to apply.</p>
       )}
 
-      <Bullets heading="Next steps" items={card.actions} />
+      {isReasoningOpen && reasoning.length ? (
+        <div className="word-ask-card-reasoning" id={`${card.messageId}-reasoning`}>
+          {reasoning.map((paragraph, index) => (
+            <p key={`${String(index)}-${paragraph}`}>{paragraph}</p>
+          ))}
+        </div>
+      ) : null}
 
       {isCommenting ? (
         <CommentComposer
@@ -291,17 +255,23 @@ function ProposalBody({
           submitLabel={APPLY_MODE_LABEL.comment}
         />
       ) : (
-        <div className="flex min-h-8 flex-wrap items-center gap-2">
-          <Button
-            className="text-[13px] text-[var(--cv-text-soft)]"
-            disabled={isPending}
-            onClick={onDismiss}
-            size="xs"
-            variant="ghost"
-          >
-            Dismiss
-          </Button>
+        <div className="word-ask-card-foot">
+          {reasoning.length ? (
+            <button
+              aria-controls={`${card.messageId}-reasoning`}
+              aria-expanded={isReasoningOpen}
+              className="word-ask-card-link"
+              onClick={() => { setIsReasoningOpen((open) => !open) }}
+              type="button"
+            >
+              Reasoning
+              <ChevronRight className="word-ask-card-reasoning-chevron size-3.5" data-open={isReasoningOpen} />
+            </button>
+          ) : null}
           <span className="min-w-0 flex-1" />
+          <button className="word-ask-card-link" disabled={isPending} onClick={onDismiss} type="button">
+            Dismiss
+          </button>
           <ApplyButton
             disabled={!canApply || isPending}
             isPending={isPending}
@@ -318,60 +288,51 @@ function ProposalBody({
   )
 }
 
-function Bullets({ heading, items }: { heading?: string; items: string[] }) {
-  if (!items.length) return null
-  return (
-    <div className="flex flex-col gap-1">
-      {heading ? <p className="text-xs font-medium text-[var(--cv-text)]">{heading}</p> : null}
-      <ul className="flex list-disc flex-col gap-1 ps-4 text-[13px] leading-[1.55] text-[var(--cv-text-soft)] marker:text-[var(--cv-text-faint)]">
-        {items.map((item, index) => (
-          <li key={`${String(index)}-${item}`}>{item}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-/** Strong | Moderate | Light, as one segmented control. */
-function StrengthSwitch({
+/** "● Strong ▾": the wording strength, picked from a menu. Only a label when there is one option. */
+function StrengthChip({
   options,
   selected,
   disabled,
   onSelect,
 }: {
   options: CardOption[]
-  selected?: CardStrength
+  selected: CardStrength
   disabled?: boolean
   onSelect: (strength: CardStrength) => void
 }) {
+  const label = (
+    <>
+      <span aria-hidden className="word-ask-card-dot" data-strength={selected} />
+      {CARD_STRENGTH_LABEL[selected]}
+    </>
+  )
+  if (options.length < 2) return <span className="word-ask-card-chip">{label}</span>
   return (
-    <div aria-label="Wording strength" className="flex w-full rounded-lg bg-[var(--cv-bg-sunk)] p-0.5" role="radiogroup">
-      {options.map((option) => {
-        const isSelected = option.strength === selected
-        return (
-          <button
-            aria-checked={isSelected}
-            className={cn(
-              'h-6 flex-1 rounded-md text-xs transition-colors disabled:opacity-50',
-              isSelected
-                ? 'bg-[var(--cv-surface)] font-medium text-[var(--cv-text)] shadow-sm'
-                : 'text-[var(--cv-text-soft)] hover:text-[var(--cv-text)]',
-            )}
-            disabled={disabled}
-            key={option.strength}
-            onClick={() => { onSelect(option.strength) }}
-            role="radio"
-            type="button"
-          >
-            {CARD_STRENGTH_LABEL[option.strength]}
-          </button>
-        )
-      })}
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild disabled={disabled}>
+        <button aria-label={`Wording strength: ${CARD_STRENGTH_LABEL[selected]}`} className="word-ask-card-chip" type="button">
+          {label}
+          <ChevronDown className="size-3" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-32">
+        <DropdownMenuRadioGroup
+          onValueChange={(value) => { onSelect(value as CardStrength) }}
+          value={selected}
+        >
+          {options.map((option) => (
+            <DropdownMenuRadioItem className="text-[13px]" key={option.strength} value={option.strength}>
+              <span aria-hidden className="word-ask-card-dot" data-strength={option.strength} />
+              {CARD_STRENGTH_LABEL[option.strength]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
-/** "Apply as tracked change", with the other two ways in a menu beside it. */
+/** The black "Apply ▾" pill: the chevron opens the three ways to apply, tracked first. */
 function ApplyButton({
   disabled,
   isPending,
@@ -381,32 +342,22 @@ function ApplyButton({
   isPending: boolean
   onApply: (mode: ApplyMode) => void
 }) {
-  const others = APPLY_MODES.filter((mode) => mode !== DEFAULT_APPLY_MODE)
   return (
-    <div className="flex items-center">
-      <Button
-        className="rounded-e-none text-[13px]"
-        disabled={disabled}
-        onClick={() => { onApply(DEFAULT_APPLY_MODE) }}
-        size="xs"
-      >
-        {isPending ? <Loader2 className="size-3 animate-spin" /> : null}
-        {APPLY_MODE_LABEL[DEFAULT_APPLY_MODE]}
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild disabled={disabled}>
-          <Button aria-label="Other ways to apply" className="rounded-s-none border-s border-s-white/25 px-1.5" size="xs">
-            <ChevronDown className="size-3" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-48">
-          {others.map((mode) => (
-            <DropdownMenuItem className="text-[13px]" key={mode} onSelect={() => { onApply(mode) }}>
-              {APPLY_MODE_LABEL[mode]}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild disabled={disabled}>
+        <button aria-label="Apply" className="word-ask-card-apply" type="button">
+          {isPending ? <Loader2 className="size-3 animate-spin" /> : null}
+          Apply
+          <ChevronDown className="size-3" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-48">
+        {APPLY_MODES.map((mode) => (
+          <DropdownMenuItem className="text-[13px]" key={mode} onSelect={() => { onApply(mode) }}>
+            {APPLY_MODE_LABEL[mode]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
