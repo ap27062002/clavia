@@ -123,6 +123,11 @@ import {
   useOpenInWord,
   SHAREPOINT_NOT_SET_UP,
   isLegalUser,
+  canEmail,
+  useIntakeSettings,
+  useEmailWhatChanged,
+  useEmailCreate,
+  useEmailReplyToVersion,
   useSignedInUser,
   liveEditorFile,
   lastOpenedAt,
@@ -242,6 +247,10 @@ interface Said {
   mentions?: { name?: string }[]
   /** several people added to (or taken off) the deal team in one go, read as one line */
   team?: { verb: string; names: string[] }
+  /** someone outside the workspace wrote it: an email reply from the counterparty */
+  external?: boolean
+  /** an email line's ids (ev: "email", via: "outlook") */
+  email?: RequestActivityRow['email']
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -266,12 +275,14 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
     const who = row.who_label ?? 'Clavia'
     const isClavia = /^clavia$/i.test(who)
     const fromRequester = requesterSide.some((p) => samePerson({ userId: row.who_user_id, email: row.who_email }, p))
+    // a counterparty who replied to an email is neither legal nor the requester's side
+    const external = row.who_external === true
     return {
       id: row.id,
       who,
       whoId: row.who_user_id,
       isClavia,
-      isLegal: isClavia || !fromRequester,
+      isLegal: isClavia || (!fromRequester && !external),
       what: row.what ?? '',
       body: row.message_body ?? undefined,
       kind: row.kind ?? 'event',
@@ -283,6 +294,8 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined): Sa
       rule: row.rule_text ?? undefined,
       links: row.links?.length ? row.links : undefined,
       mentions: row.mentions?.length ? row.mentions : undefined,
+      external: external || undefined,
+      email: row.email,
     }
   })
 }
@@ -300,6 +313,8 @@ function readDocuments(docs: RequestDocumentRow[], versions: DocumentVersionRow[
       file: v.file_name,
       url: v.file_url,
       position: v.position,
+      n: v.number,
+      approved: v.approved,
       note: v.note,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
@@ -364,9 +379,19 @@ function Event({
   cont: boolean
   last: boolean
   time: string
-  ctx: { me?: string; first: string; here: string; go: (key: string) => void }
+  ctx: {
+    me?: string
+    first: string
+    here: string
+    go: (key: string) => void
+    /** "Add as new version" under an email reply that came with a file; legal only */
+    addVersion?: (e: Said, anchor: HTMLElement) => void
+    adding?: boolean
+  }
 }) {
   const said = SAID_KINDS.includes(e.kind)
+  // an email reply: Legal Email | Check writes "replied: <the reply's first 400 characters>"
+  const replied = e.kind === 'email' ? /^replied: ([\s\S]*)$/.exec(e.what) : null
   const mine = !!ctx.me && e.whoId === ctx.me
   const name = e.isClavia ? 'Clavia' : mine ? 'You' : e.who
   const fromThem = said && !mine && !e.isLegal
@@ -381,7 +406,9 @@ function Event({
       ? `${e.team.verb} ${e.team.names.length === 1 ? e.team.names[0] : `${e.team.names.length} people`} ${e.team.verb === 'added' ? 'to' : 'from'} the deal team`
       : mv
         ? 'moved this to'
-        : e.what
+        : replied
+          ? 'replied'
+          : e.what
   const ch = channelByKey(e.via)
   const kind = said ? e.kind : e.team ? 'team' : mv ? 'status' : e.isClavia ? 'clavia' : e.kind
   return (
@@ -400,7 +427,8 @@ function Event({
       </span>
       <div className="rqx-b">
         <div className="rqx-h">
-          <span className="rqx-who">{name}</span> <span className="rqx-what">{what}</span>
+          <span className="rqx-who">{name}</span>
+          {e.external && <span className="rqx-ext">External</span>} <span className="rqx-what">{what}</span>
           {ch ? <img className="rqx-via" src={ch.logo} alt="" /> : e.via ? <span className="rqx-what"> via {e.via}</span> : null}
           {mv && <span className="rqx-stage">{mv[1]}</span>}
           {e.team && e.team.names.length > 1 && (
@@ -432,6 +460,8 @@ function Event({
           <div className={`rqx-t${e.kind === 'note' ? ' is-note' : fromThem ? ' is-them' : ''}`}>
             <Words text={e.body || e.what} mentions={e.mentions} />
           </div>
+        ) : replied ? (
+          <div className="rqx-t is-them">{replied[1]}</div>
         ) : e.subject || e.body ? (
           <div className="rqx-t is-them rqx-msg">
             {e.subject && <div className="rqx-msg-s">{e.subject}</div>}
@@ -439,6 +469,11 @@ function Event({
           </div>
         ) : null}
         {e.rule && <span className="rqx-rule">{e.rule}</span>}
+        {replied && e.email?.has_attachments && e.email.message_id && ctx.addVersion && (
+          <button className="pb-btn rqx-addver" type="button" disabled={ctx.adding} onClick={(ev) => ctx.addVersion?.(e, ev.currentTarget)}>
+            Add as new version
+          </button>
+        )}
       </div>
     </div>
   )
@@ -1035,6 +1070,29 @@ export default function RequestPage() {
   const [ask, setAsk] = useState('')
   // the Email with Outlook dialog (prd-work/pm/request-2026-10-31-email-with-outlook.md)
   const [emailing, setEmailing] = useState(false)
+  // Email with Outlook's calls (legal-email.create) and the mailbox drafts go to (settings.outlook)
+  const { whatChanged } = useEmailWhatChanged()
+  const { emailCreate } = useEmailCreate()
+  const { replyToVersion } = useEmailReplyToVersion()
+  const replyGate = useOneAtATime()
+  // "Add as new version" under a reply that attached several documents: which one
+  const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
+  const { data: settingsRows } = useIntakeSettings()
+  const mailFrom = settingsRows?.[0]?.outlook
+  // While an email this request handed to Outlook is still watched (a draft, or replies for 30
+  // days after sending), its "emailed" and "replied" lines arrive from the server's own sync
+  // within about 2 minutes: read the thread again when the window comes back, and once a minute.
+  const watching = (activityRows ?? []).some((row) => row.ev === 'email' && (row.at ?? 0) > Date.now() - 30 * 86_400_000)
+  useEffect(() => {
+    if (!watching) return
+    const again = () => refresh(ENTITY.legalActivity, ENTITY.legalDocument)
+    const id = setInterval(again, 60_000)
+    addEventListener('focus', again)
+    return () => {
+      clearInterval(id)
+      removeEventListener('focus', again)
+    }
+  }, [watching, refresh])
   const [menu, setMenu] = useState<{
     anchor: HTMLElement
     kind: 'doc' | 'ver' | 'dots' | 'team' | 'docdots'
@@ -1913,11 +1971,31 @@ export default function RequestPage() {
   // The id check and the fallback are both in `gistToShow`, where they are tested.
   const gistLine = gistToShow(r.id, r, gist)
 
+  /** The reply's Word file as the next version of `documentId` (or of the one document the email attached). */
+  const addReplyVersion = (e: Said, documentId?: string) =>
+    void replyGate.run(async () => {
+      if (!e.email?.message_id) return
+      try {
+        const res = await replyToVersion({ emailId: e.email.email_id, messageId: e.email.message_id, documentId })
+        if (!res?.ok) {
+          toast.error(res?.error || 'Could not add the reply as a new version.')
+          return
+        }
+        const d = docs.find((x) => x.id === res.documentId)
+        toast.success(`Added as ${d ? `${shortTitle(d, cpName)} ` : ''}v${res.versionN ?? ''}`.trim())
+        refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+      } catch {
+        toast.error('Could not add the reply as a new version.')
+      }
+    })
   const eventCtx = {
     me: followerId(people.me),
     first,
     here: r.request_key,
     go: (key: string) => navigate(`/intake/${key}`),
+    // "Add as new version" under an email reply: legal only (Legal Email | Reply To Version refuses the rest)
+    addVersion: legal ? (e: Said, anchor: HTMLElement) => (e.email && e.email.doc_ids.length > 1 ? setReplyPick({ anchor, e }) : addReplyVersion(e)) : undefined,
+    adding: replyGate.busy,
   }
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
@@ -2483,10 +2561,13 @@ export default function RequestPage() {
                   </span>
                   <span className="rqp-tool-t">Download</span>
                 </button>
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" title="Email with Outlook" onClick={() => setEmailing(true)}>
-                  <img src={outlook} alt="" />
-                  <span className="rqp-tool-t">Email with Outlook</span>
-                </button>
+                {/* the request's assignee or a legal admin only (legal-email.create.r.who-may); Create refuses the rest */}
+                {canEmail(signedIn, r.assignee_user_id) && (
+                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" title="Email with Outlook" onClick={() => setEmailing(true)}>
+                    <img src={outlook} alt="" />
+                    <span className="rqp-tool-t">Email with Outlook</span>
+                  </button>
+                )}
                 {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
                     to legal (Legal Document | SharePoint refuses the rest) */}
                 {legal && (
@@ -2651,13 +2732,27 @@ export default function RequestPage() {
           docs={docs}
           docId={doc.id}
           at={at}
-          from={{ name: people.me.name ?? '', email: people.me.email }}
+          // the draft goes to the workspace's one Outlook mailbox for now, not the signed-in person's
+          from={{ name: mailFrom?.name || people.me.name || '', mailbox: mailFrom?.mailbox }}
           cpName={cpName}
           shortTitle={(d) => shortTitle(d, cpName)}
-          // NOT SENT. How the app reaches the person's Outlook, and whether it may, is the PM's
-          // to decide (a message to real people is a one-way door); nothing leaves the app yet.
-          onOpen={(m) => toast.info(`Outlook is not connected yet, so nothing was sent to ${m.to[0]?.name ?? 'anyone'}${m.to.length > 1 ? ` and ${m.to.length - 1} more` : ''}.`)}
+          whatChanged={(attachments) => whatChanged({ requestId: r.id, attachments })}
+          create={(m) => emailCreate({ requestId: r.id, documentId: doc.id, ...m })}
+          onDone={(say) => {
+            toast.success(say)
+            refresh(ENTITY.legalActivity)
+          }}
           onClose={() => setEmailing(false)}
+        />
+      )}
+      {replyPick && (
+        <PopMenu
+          anchor={replyPick.anchor}
+          onClose={() => setReplyPick(null)}
+          items={(replyPick.e.email?.doc_ids ?? []).map((id) => {
+            const d = docs.find((x) => x.id === id)
+            return { label: d ? shortTitle(d, cpName) : 'A removed document', run: () => addReplyVersion(replyPick.e, id) }
+          })}
         />
       )}
       {menu?.kind === 'ver' && doc && (

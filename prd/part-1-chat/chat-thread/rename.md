@@ -158,7 +158,7 @@ examples: [chat-thread.rename.x.escape-leaves-the-name-alone]
 proofs: []
 sources:
   - fe:clavia/shared/ClaviaDialog.tsx:44 "else close()"
-  - fe:clavia/shared/ClaviaDialog.tsx:51 "onClick={(e) => e.target === e.currentTarget && close()}"
+  - fe:clavia/shared/ClaviaDialog.tsx:54 "onClick={(e) => backdrop && e.target === e.currentTarget && close()}"
   - fe:clavia/chat/RenameChatDialog.tsx:46 "<CloseX onClick={close} />"
   - fe:clavia/chat/RenameChatDialog.tsx:64 "disabled={saving} onClick={close}"
 ```

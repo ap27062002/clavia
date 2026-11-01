@@ -358,5 +358,18 @@ control moves to app roles.
 | id | kind | what | evidence | what it blocks |
 |---|---|---|---|---|
 | f.outlook-connection-not-per-user | gap | **Nothing ties an Outlook connection to an app user.** orbit UAT has about 20 `microsoft_outlook` connections, each made by a different person, so "does this user have an active Outlook connection" has no answer today. | `list_connections` appName `microsoft_outlook`, 2026-10-31 | Open in Outlook doing anything. PM question 1 in `prd-work/pm/request-2026-10-31-email-with-outlook.md`. |
-| f.email-dialog-is-screens-only | doubt | **The Email with Outlook dialogs are built but send nothing.** Open in Outlook shows "Outlook is not connected yet, so nothing was sent". The summary and message are built from version notes, not by the agent, though the hint says "Drafted by Clavia". | `fe:clavia/intake/EmailWithOutlook.tsx` | The PM answers to questions 1–6 of the same request. |
+| f.email-dialog-is-screens-only | doubt | **(Closed 2026-11-01: Open in Outlook now calls Legal Email \| Create, and the panel calls What Changed.)** **The Email with Outlook dialogs are built but send nothing.** Open in Outlook shows "Outlook is not connected yet, so nothing was sent". The summary and message are built from version notes, not by the agent, though the hint says "Drafted by Clavia". | `fe:clavia/intake/EmailWithOutlook.tsx` | The PM answers to questions 1–6 of the same request. |
 
+
+## 2026-11-01 · Email with Outlook knows a legal admin by app role
+
+Email with Outlook (`legal-email.create.r.who-may`) is drawn and allowed for the request's assignee
+or a legal admin. A legal admin is the Admin app role (`66f6619ee1b7374cd11869e1`,
+`69d62dc61f85b1915f7de6fd`), on the screen (`canEmail`, fe:data/members.ts) and in `Legal Email |
+Create`; the member record is not read. Harshal Kotti chose this. The Legal role alone is not a
+legal admin, so a lawyer who is not the assignee does not see the control.
+
+| id | kind | what | evidence | what it blocks |
+|---|---|---|---|---|
+| f.no-way-to-approve-a-version | gap | **Nothing in the app approves a version, and only an approved version may be emailed.** `Legal Email | Create` and the attach list both need `versions[n].approval.state == 'approved'` (legal-email.create.r.only-an-approved-version-may-be-attached), but no screen, automation or book action writes `approval`. Until one does, every document reads "No approved version yet" and Email with Outlook can attach nothing outside test data set by hand. | be:6ae729e16db84f2d754854ee n_plan "approvedOf"; no writer of `approval` in app/src or backend/entities | every real use of Email with Outlook |
+| f.email-sent-and-replied-not-tested | doubt | **The "emailed" and "replied" lines and "Add as new version" are built but not seen working.** They need a real send from the test mailbox and a real reply; the hand-off's own test table says the same. | Clavia Email with Outlook hand-off, "Sent and replied: Not tested yet" | nothing built; the proof of mark-sent and log-reply |

@@ -52,6 +52,8 @@ export interface LegalPerson {
   /** Clavia acting on someone's behalf */
   agent?: boolean
   onBehalfOf?: LegalPerson
+  /** someone outside the workspace: a counterparty who replied to an email */
+  external?: boolean
 }
 
 export interface LegalFileRef {
@@ -194,7 +196,20 @@ export interface LegalActivityRow {
   internal?: boolean
   via?: string
   to?: string
-  ref?: { docId?: string; v?: number }
+  /**
+   * What the line points at. An email line (`ev: "email"`, `via: "outlook"`) also carries the
+   * email's row id, the Outlook message id, and — on a reply — its subject, whether it came
+   * with files, and the documents the email attached.
+   */
+  ref?: {
+    docId?: string
+    v?: number
+    emailId?: string
+    messageId?: string
+    subject?: string
+    hasAttachments?: boolean
+    docIds?: string[]
+  }
   msg?: { subject?: string; body?: string }
   rule?: string
   attachments?: LegalFileRef[]
@@ -225,6 +240,8 @@ export interface LegalDocumentVersion {
   pdf?: boolean
   /** the signed copy, once the version is signed */
   signedCopy?: unknown
+  /** set when the version is approved: only an approved version may be emailed */
+  approval?: { state?: string }
   at?: number
 }
 
@@ -331,6 +348,8 @@ export interface LegalIntakeSettingsRow {
   detailsByType?: { type?: string; fields?: string[] }[]
   channels?: Record<string, unknown>
   company?: unknown
+  /** the Outlook mailbox Email with Outlook hands drafts to — for now one test mailbox */
+  outlook?: { name?: string; mailbox?: string; connectionId?: string; mode?: string }
 }
 
 // ─── Rows, as the screens read them ──────────────────────────────────────────
@@ -475,6 +494,10 @@ export interface RequestActivityRow {
   portal?: boolean
   /** the people the line names, so the thread can draw a mention apart from the words (LB-96) */
   mentions?: { user_id?: string; name?: string }[]
+  /** someone outside the workspace wrote it: an email reply from the counterparty */
+  who_external?: boolean
+  /** an email line's ids: what "Add as new version" under a reply is sent */
+  email?: { email_id: string; message_id?: string; has_attachments: boolean; doc_ids: string[] }
 }
 
 export interface RequestDocumentRow {
@@ -520,6 +543,8 @@ export interface DocumentVersionRow {
   /** the version's own text: set only when no editable doc holds it */
   content?: string
   is_redline?: boolean
+  /** `approval.state` is `approved`: the only versions Email with Outlook may attach */
+  approved?: boolean
 }
 
 /** A reply as a card draws it. */
@@ -1509,6 +1534,15 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
     portal: row.internal === false,
     // The people the line names, in whichever shape the store hands them over (LB-96).
     mentions: readMentions(row.mentions),
+    who_external: row.who?.external === true || undefined,
+    email: row.ref?.emailId
+      ? {
+          email_id: row.ref.emailId,
+          message_id: row.ref.messageId,
+          has_attachments: row.ref.hasAttachments === true,
+          doc_ids: (row.ref.docIds ?? []).filter((id): id is string => typeof id === 'string' && !!id),
+        }
+      : undefined,
   }
 }
 
@@ -1591,6 +1625,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           file_url: v.file?.url,
           content: typeof v.text === 'string' ? markdownAsPlainText(v.text) : undefined,
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
+          approved: v.approval?.state === 'approved',
         } satisfies DocumentVersionRow
       })
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),

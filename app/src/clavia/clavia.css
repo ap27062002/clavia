@@ -6262,3 +6262,13 @@ button.pbp-scope:hover { background: var(--tint); }
 .mx-em-check:hover { box-shadow: inset 0 0 0 1.5px #A8A296; }
 .mx-em-check[aria-checked="true"] { background: var(--rail-bg, #0D1F16); box-shadow: none; }
 .mx-em-doc { min-height: 56px; }
+.mx-em-from { font-size: 13.5px; color: var(--text-soft); }
+.mx-em-sum-wait { font-size: 13px; color: var(--text-faint); animation: mxRead 300ms var(--ease-out, ease) backwards; }
+.mx-em-sum-err { font-size: 12.5px; color: #B4442F; }
+.mx-em-sum-none { margin-top: 2px; font-size: 12.5px; color: var(--text-faint); }
+.mx-em-link { padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.mx-em-warn { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; padding: 8px 12px; border-radius: 10px; background: #FBF5E8; box-shadow: inset 0 0 0 1px #F0E3C4; font-size: 12.5px; color: var(--text-soft); }
+.mx-em-warn > span { flex: 1; }
+.mx-em-err { margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: #FBEDEA; box-shadow: inset 0 0 0 1px #F2D3CC; font-size: 12.5px; color: #8E2F1E; }
+.rqx-ext { display: inline-flex; align-items: center; align-self: center; height: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #F3EEE4; font-size: 11px; font-weight: 500; color: #7A6440; }
+.rqx-addver { margin-top: 6px; height: 28px; font-size: 12.5px; }

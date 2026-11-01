@@ -158,6 +158,28 @@ export function isLegalUser(roleIds: readonly string[] | undefined): boolean {
   return (roleIds ?? []).some((id) => LEGAL_ROLE_IDS.has(id))
 }
 
+/**
+ * The Admin app roles: a legal admin, for Email with Outlook. The same ids Legal Email | Create
+ * checks the caller's app roles against; the member record is not read.
+ */
+export const ADMIN_ROLE_IDS: ReadonlySet<string> = new Set([
+  '66f6619ee1b7374cd11869e1', // Admin
+  '69d62dc61f85b1915f7de6fd', // Admin
+])
+
+/**
+ * Who may email from a request (legal-email.create.r.who-may): the person it is assigned to,
+ * or a legal admin. The server refuses anyone else; this only decides whether the Outlook
+ * icon is drawn.
+ */
+export function canEmail(
+  me: { userId?: string; roleIds?: readonly string[] },
+  assigneeUserId: string | undefined | null,
+): boolean {
+  if (me.userId && assigneeUserId && me.userId === assigneeUserId) return true
+  return (me.roleIds ?? []).some((id) => ADMIN_ROLE_IDS.has(id))
+}
+
 /** A member's name from a row id or a member key, falling back to the raw value. */
 export function memberName(index: MemberIndex, ref: string | undefined | null) {
   if (!ref) return null
