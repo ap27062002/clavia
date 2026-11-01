@@ -154,7 +154,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
-| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 2 |
+| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 20 | 0 | 4 |
 
 ## screens
 
@@ -206,6 +206,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A playbook is private to its owner until published, and Publish chooses its audience, as the enterprise chat's artifacts do](decisions/dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat.md) | dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 | [Who may read a request, kept deliberately simple — legal, the requester, and the deal team](decisions/dec.2026-10-31.simple-request-accessibility.md) | dec.2026-10-31.simple-request-accessibility | decision | agreed | 0 | 0 | 0 |
 | [A template's editor file lives in one shared library folder, and a Word save becomes a real version](decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) | dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | decision | agreed | 0 | 0 | 0 |
+| [A needed-by date that lands on a day off moves back to the working day before it](decisions/dec.2026-11-01.a-needed-by-on-a-day-off-moves-back.md) | dec.2026-11-01.a-needed-by-on-a-day-off-moves-back | decision | agreed | 0 | 0 | 0 |
 | [Deleting a request does not destroy the emails sent or drafted from it](decisions/dec.2026-11-01.an-email-survives-a-request-delete.md) | dec.2026-11-01.an-email-survives-a-request-delete | decision | agreed | 0 | 0 | 0 |
 | [Email with Outlook is built to the PM's own spec — a drafted, reviewed handoff to Outlook, never a direct send](decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md) | dec.2026-11-01.email-with-outlook-is-the-spec | decision | agreed | 0 | 0 | 0 |
 | [The Outlook OAuth connection record lives in Settings, not as a page of this book](decisions/dec.2026-11-01.outlook-connection-lives-in-settings.md) | dec.2026-11-01.outlook-connection-lives-in-settings | decision | agreed | 0 | 0 | 0 |
