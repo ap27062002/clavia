@@ -27,8 +27,8 @@ reason: pm:request-2026-11-01-teams-roles-visibility.md:16 "Roles > Admin , Seni
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-01
-answers: [q.legal-request-role-visibility, q.legal-request-reporting-line, q.legal-comment-role-visibility, q.legal-activity-messages-column-by-role, q.legal-activity-mention-outside-the-deal-team, q.legal-document-download-assignee-reads-all]
-changes: [legal-request.r.roles-widen-who-may-read, legal-request.r.a-junior-reports-to-one-named-senior, legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags, legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them]
+answers: [q.legal-request-role-visibility, q.legal-request-reporting-line, q.legal-comment-role-visibility, q.legal-activity-messages-column-by-role, q.legal-activity-mention-outside-the-deal-team, q.legal-document-download-assignee-reads-all, q.legal-activity-a-tag-grants-sight-and-reply]
+changes: [legal-request.r.roles-widen-who-may-read, legal-request.r.a-junior-reports-to-one-named-senior, legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags, legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them, legal-activity.r.a-tagged-reply-moves-nothing]
 ```
 
 ## 3. Why
@@ -90,6 +90,20 @@ senior seeing less than their junior
 (`pm:request-2026-11-01-teams-roles-visibility.md:82 "reading is absurd (a senior seeing less than their junior). Inference marked on the row."`).
 The inference mark travels onto
 legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags and is not to be dropped.
+
+**A tag grants sight and reply in both places, and what the reply does is a marked reading.** Asked
+the next day whether a tagged person can reply through the requester view's conditional "Legal needs
+something from you" board in both conditions — tagged in a doc comment, and tagged in an activity
+message — and what a tagged person's reply does to the request, the PM answered verbatim
+(`pm:answers.md:188 "the tagged person would be able to see their messages and comments and will be able to reply to that thus"`),
+answering q.legal-activity-a-tag-grants-sight-and-reply. Sight and reply are her words, for both
+places at once: doc comments already behave this way (the per-comment reply gated by mention), and
+activity messages must too. What the reply does to the request is not her words: the answer names no
+effect, and it was given to a question whose subject was exactly that, so it is read as **just a
+reply** — a tagged person's reply lands on the thread and moves nothing, and only the requester
+answering through the waiting board flips the wait back to legal. That reading is marked where it
+sits, exactly as the Senior-Legal inference above is, and is overturnable in one line. It is carried
+by legal-activity.r.a-tagged-reply-moves-nothing, which also keeps the board the requester's own.
 
 **The mention boundary fits what the deal team already is.** A legal member adding somebody to the
 deal team through the alert is a deal-team change, and `pm:answers.md:113` already allows exactly
